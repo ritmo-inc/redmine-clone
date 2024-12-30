@@ -16,7 +16,7 @@ def new_task():
         db.session.commit()
         flash('タスクが作成されました！', 'success')
         return redirect(url_for('main.home'))
-    return render_template('create_task.html', title='New Task', form=form)
+    return render_template('edit_task.html', title='タスクを追加', form=form, button_text='追加')
 
 @tasks.route("/task/<int:task_id>")
 @login_required
@@ -40,7 +40,7 @@ def update_task(task_id):
     elif request.method == 'GET':
         form.title.data = task.title
         form.content.data = task.content
-    return render_template('update_task.html', title='Update Task', form=form)
+    return render_template('edit_task.html', title='タスクを編集', form=form, button_text='更新')
 
 @tasks.route("/task/<int:task_id>/delete", methods=['POST'])
 @login_required

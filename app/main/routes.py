@@ -9,6 +9,4 @@ main = Blueprint('main', __name__)
 @main.route("/home")
 @login_required
 def home():
-    form = TaskForm()
-    tasks = Task.query.filter_by(author=current_user).all()
-    return render_template('home.html', tasks=tasks, form=form)
+    return render_template('home.html')

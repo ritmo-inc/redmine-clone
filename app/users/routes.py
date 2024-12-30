@@ -48,14 +48,14 @@ def account():
 
 @users.route("/admin/users")
 @login_required
-def admin_users():
+def user_list():
     if not current_user.is_admin:
         abort(403)
     users = User.query.all()
     form = RegistrationForm()
-    return render_template('admin_users.html', title='ユーザー一覧', users=users, form=form)
+    return render_template('user_list.html', title='ユーザー一覧', users=users, form=form)
 
-@users.route("/admin/users/add", methods=['POST'])
+@users.route("/admin/users/add", methods=['GET', 'POST'])
 @login_required
 def add_user():
     if not current_user.is_admin:
@@ -67,7 +67,28 @@ def add_user():
         db.session.add(user)
         db.session.commit()
         flash('ユーザーが追加されました！', 'success')
-    return redirect(url_for('users.admin_users'))
+        return redirect(url_for('users.user_list'))
+    return render_template('edit_user.html', title='ユーザーを追加', form=form, button_text='追加')
+
+@users.route("/admin/users/edit/<int:user_id>", methods=['GET', 'POST'])
+@login_required
+def edit_user(user_id):
+    if not current_user.is_admin:
+        abort(403)
+    user = User.query.get_or_404(user_id)
+    form = RegistrationForm()
+    if form.validate_on_submit():
+        user.username = form.username.data
+        user.email = form.email.data
+        if form.password.data:
+            user.password = generate_password_hash(form.password.data)
+        db.session.commit()
+        flash('ユーザー情報が更新されました！', 'success')
+        return redirect(url_for('users.user_list'))
+    elif request.method == 'GET':
+        form.username.data = user.username
+        form.email.data = user.email
+    return render_template('edit_user.html', title='ユーザーを編集', form=form, button_text='更新')
 
 @users.route("/admin/users/delete/<int:user_id>", methods=['POST'])
 @login_required
@@ -78,4 +99,4 @@ def delete_user(user_id):
     db.session.delete(user)
     db.session.commit()
     flash('ユーザーが削除されました！', 'success')
-    return redirect(url_for('users.admin_users'))
+    return redirect(url_for('users.user_list'))
