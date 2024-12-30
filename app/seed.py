@@ -17,3 +17,11 @@ with app.app_context():
         print('Admin user created.')
     else:
         print('Admin user already exists.')
+
+    if not User.query.filter_by(username='user').first():
+        user = User(username='user', email='user@example.com', password=generate_password_hash('password'), is_admin=False)
+        db.session.add(user)
+        db.session.commit()
+        print('Regular user created.')
+    else:
+        print('Regular user already exists.')

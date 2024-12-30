@@ -47,6 +47,7 @@
     ```sh
     pipenv run flask run
     ```
+    メールアドレスとパスワードはseed.tsにあるので参考にすること
 
 ## デプロイ手順
 
