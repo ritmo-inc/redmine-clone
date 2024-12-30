@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, url_for, flash, redirect, request
+from flask import Blueprint, render_template, url_for, flash, redirect, request, abort
 from app import db
 from app.tasks.forms import TaskForm
 from app.tasks.models import Task
@@ -40,7 +40,7 @@ def update_task(task_id):
     elif request.method == 'GET':
         form.title.data = task.title
         form.content.data = task.content
-    return render_template('create_task.html', title='Update Task', form=form)
+    return render_template('update_task.html', title='Update Task', form=form)
 
 @tasks.route("/task/<int:task_id>/delete", methods=['POST'])
 @login_required
