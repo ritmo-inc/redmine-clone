@@ -1,6 +1,42 @@
 {% extends "base.html" %}
-{% block title %}ホーム{% endblock %}
+{% block title %}タスクリスト{% endblock %}
 {% block content %}
-<h1 class="mt-5">ホームページ</h1>
-<p>ようこそ、タスク管理ツールへ！</p>
+<h1 class="mt-5">タスクリスト</h1>
+<button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#addTaskModal">
+    タスクを追加
+</button>
+
+<table id="taskTable" class="table table-striped"
+       data-toggle="table"
+       data-sortable="true"
+       data-search="true"
+       data-show-columns="true"
+       data-show-multi-sort="true"
+       data-sort-priority='[{"sortName": "date_posted", "sortOrder": "desc"}]'
+       data-multiple-sort="true">
+    <thead>
+        <tr>
+            <th data-field="title" data-sortable="true">タイトル</th>
+            <th data-field="date_posted" data-sortable="true">投稿日</th>
+            <th data-field="content" data-sortable="true">内容</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.date_posted }}</td>
+            <td>{{ task.content }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include "task_modal.html" %}
+
+<script>
+ $(function() {
+    $('#table').bootstrapTable()
+  })
+</script>
 {% endblock %}

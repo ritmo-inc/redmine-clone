@@ -52,3 +52,10 @@ def delete_task(task_id):
     db.session.commit()
     flash('タスクが削除されました！', 'success')
     return redirect(url_for('main.home'))
+
+@tasks.route("/tasks")
+@login_required
+def task_list():
+    tasks = Task.query.filter_by(author=current_user).all()
+    form = TaskForm()
+    return render_template('task_list.html', tasks=tasks, form=form)

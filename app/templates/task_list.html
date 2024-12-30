@@ -1,50 +1,55 @@
 {% extends "base.html" %}
 {% block title %}タスクリスト{% endblock %}
 {% block content %}
-<h1 class="mt-5">タスクリスト</h1>
-<form method="POST" action="{{ url_for('tasks.task_list') }}">
-    {{ form.hidden_tag() }}
-    <div class="form-group">
-        {{ form.title.label(class="form-control-label") }}
-        {{ form.title(class="form-control") }}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="display-4">タスクリスト</h1>
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addTaskModal">
+            タスクを追加
+        </button>
     </div>
-    <div class="form-group">
-        {{ form.content.label(class="form-control-label") }}
-        {{ form.content(class="form-control") }}
+
+    <div class="table-responsive">
+        <table id="taskTable" class="table table-hover table-bordered"
+               data-toggle="table"
+               data-sortable="true"
+               data-search="true"
+               data-show-columns="true"
+               data-show-multi-sort="true"
+               data-sort-priority='[{"sortName": "date_posted", "sortOrder": "desc"}]'
+               data-multiple-sort="true">
+            <thead class="thead-dark">
+                <tr>
+                    <th data-field="title" data-sortable="true">タイトル</th>
+                    <th data-field="date_posted" data-sortable="true">投稿日</th>
+                    <th data-field="content" data-sortable="true">内容</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.date_posted }}</td>
+                    <td>{{ task.content }}</td>
+                    <td>
+                        <a class="btn btn-secondary btn-sm" href="{{ url_for('tasks.update_task', task_id=task.id) }}">編集</a>
+                        <form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm">削除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-    <button type="submit" class="btn btn-primary">タスクを追加</button>
-</form>
-<input type="text" id="searchInput" placeholder="タスクを検索" class="form-control mb-3">
-<table id="taskTable" class="table table-striped">
-    <thead>
-        <tr>
-            <th data-sortable="true">タイトル</th>
-            <th data-sortable="true">投稿日</th>
-            <th>内容</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for task in tasks %}
-        <tr>
-            <td>{{ task.title }}</td>
-            <td>{{ task.date_posted }}</td>
-            <td>{{ task.content }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-table/1.18.3/bootstrap-table.min.js"></script>
+</div>
+
+{% include "add_task_modal.html" %}
+
 <script>
-    $(document).ready(function() {
-        $('#taskTable').bootstrapTable();
-        $('#searchInput').on('keyup', function() {
-            var value = $(this).val().toLowerCase();
-            $("#taskTable tbody tr").filter(function() {
-                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-            });
-        });
-    });
+ $(function() {
+    $('#taskTable').bootstrapTable()
+  })
 </script>
 {% endblock %}

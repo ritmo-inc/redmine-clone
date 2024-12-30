@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, url_for, flash, redirect, request
+from flask import Blueprint, render_template, url_for, flash, redirect, request, abort
 from app import db
 from app.users.forms import RegistrationForm, LoginForm
 from app.users.models import User
@@ -45,3 +45,37 @@ def logout():
 @login_required
 def account():
     return render_template('account.html', title='Account')
+
+@users.route("/admin/users")
+@login_required
+def admin_users():
+    if not current_user.is_admin:
+        abort(403)
+    users = User.query.all()
+    form = RegistrationForm()
+    return render_template('admin_users.html', title='ユーザー一覧', users=users, form=form)
+
+@users.route("/admin/users/add", methods=['POST'])
+@login_required
+def add_user():
+    if not current_user.is_admin:
+        abort(403)
+    form = RegistrationForm()
+    if form.validate_on_submit():
+        hashed_password = generate_password_hash(form.password.data)
+        user = User(username=form.username.data, email=form.email.data, password=hashed_password)
+        db.session.add(user)
+        db.session.commit()
+        flash('ユーザーが追加されました！', 'success')
+    return redirect(url_for('users.admin_users'))
+
+@users.route("/admin/users/delete/<int:user_id>", methods=['POST'])
+@login_required
+def delete_user(user_id):
+    if not current_user.is_admin:
+        abort(403)
+    user = User.query.get_or_404(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    flash('ユーザーが削除されました！', 'success')
+    return redirect(url_for('users.admin_users'))
