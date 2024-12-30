@@ -1,0 +1,19 @@
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from app import create_app, db
+from app.users.models import User
+from werkzeug.security import generate_password_hash
+
+app = create_app()
+
+with app.app_context():
+    db.create_all()
+    if not User.query.filter_by(username='admin').first():
+        admin = User(username='admin', email='admin@example.com', password=generate_password_hash('password'), is_admin=True)
+        db.session.add(admin)
+        db.session.commit()
+        print('Admin user created.')
+    else:
+        print('Admin user already exists.')

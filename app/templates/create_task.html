@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}タスクの作成{% endblock %}
+{% block content %}
+<h1 class="mt-5">タスクの作成</h1>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+        {{ form.title.label(class="form-control-label") }}
+        {{ form.title(class="form-control") }}
+    </div>
+    <div class="form-group">
+        {{ form.content.label(class="form-control-label") }}
+        {{ form.content(class="form-control") }}
+    </div>
+    <button type="submit" class="btn btn-primary">タスクを追加</button>
+</form>
+{% endblock %}
