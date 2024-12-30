@@ -4,9 +4,9 @@
 <div class="container mt-5">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="display-4">タスクリスト</h1>
-        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addTaskModal">
+        <a href="{{ url_for('tasks.new_task') }}" class="btn btn-primary">
             タスクを追加
-        </button>
+        </a>
     </div>
 
     <div class="table-responsive">
@@ -44,8 +44,6 @@
         </table>
     </div>
 </div>
-
-{% include "add_task_modal.html" %}
 
 <script>
  $(function() {
