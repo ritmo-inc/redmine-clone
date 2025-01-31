@@ -100,3 +100,6 @@ sudo apt-get update
 sudo apt-get install -y tk-dev liblzma-dev
 ```
 これをしてからasdf install python 3.12.8を実行
+
+
+TODO: Patchとcreateのタスク変更時に画面遷移がおかしいのを治す
