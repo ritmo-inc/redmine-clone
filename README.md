@@ -30,24 +30,27 @@
     ```sh
     pipenv install
     ```
+4. データベースを初期化します。
 
-4. データベースをマイグレーションします。
+    ```sh
+    flask db init
+    ```
+5. データベースをマイグレーションします。
 
     ```sh
     pipenv run flask db upgrade
     ```
-4. シードデータを挿入します。
+6. シードデータを挿入します。
 
     ```sh
     pipenv run python app/seed.py
     ```
 
-5. アプリケーションを起動します。
+7. アプリケーションを起動します。
 
     ```sh
     pipenv run flask run
     ```
-    メールアドレスとパスワードはseed.tsにあるので参考にすること
 
 ## デプロイ手順
 
