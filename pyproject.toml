@@ -1,0 +1,24 @@
+[project]
+name = "redmine-clone"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "KosukeIsogai",email = "kouiso@ritmo.co.jp"}
+]
+license = {text = "UNLICENSED"}
+readme = "README.md"
+requires-python = "3.12.8"
+dependencies = [
+    "flask (>=3.1.0,<4.0.0)",
+    "flask-sqlalchemy (>=3.1.1,<4.0.0)",
+    "flask-login (>=0.6.3,<0.7.0)",
+    "python-dotenv (>=1.0.1,<2.0.0)",
+    "flask-wtf (>=1.2.2,<2.0.0)",
+    "flask-migrate (>=4.1.0,<5.0.0)",
+    "email-validator (>=2.2.0,<3.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
