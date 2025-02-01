@@ -8,7 +8,7 @@
 
 - Python (最新バージョン)
 - asdf
-- pipenv
+- poetry
 
 ### セットアップ手順
 
@@ -25,31 +25,33 @@
     asdf install
     ```
 
-3. pipenvを使用して依存関係をインストールします。
+3. poetryを使用して依存関係をインストールします。
 
     ```sh
-    pipenv install
+    poetry install
     ```
+
 4. データベースを初期化します。
 
     ```sh
-    flask db init
     ```
+
 5. データベースをマイグレーションします。
 
     ```sh
-    pipenv run flask db upgrade
+    poetry run flask db upgrade
     ```
+
 6. シードデータを挿入します。
 
     ```sh
-    pipenv run python app/seed.py
+    poetry run python app/seed.py
     ```
 
 7. アプリケーションを起動します。
 
     ```sh
-    pipenv run flask run
+    poetry run flask run
     ```
 
 ## デプロイ手順
