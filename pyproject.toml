@@ -3,7 +3,7 @@ name = "redmine-clone"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "KosukeIsogai",email = "kouiso@ritmo.co.jp"}
+    {name = "KosukeIsogai", email = "kouiso@ritmo.co.jp"}
 ]
 license = {text = "UNLICENSED"}
 readme = "README.md"
@@ -18,7 +18,11 @@ dependencies = [
     "email-validator (>=2.2.0,<3.0.0)"
 ]
 
-
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [
+    { include = "app" }
+]
