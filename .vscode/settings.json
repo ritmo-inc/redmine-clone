@@ -12,7 +12,7 @@
   ],
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "source.organizeImports": true
+    "source.organizeImports": "explicit"
   },
   "python.analysis.typeCheckingMode": "basic",
   "python.testing.unittestEnabled": false,
