@@ -1,7 +1,12 @@
 {
   "recommendations": [
     "ms-python.python",
+    "ms-python.debugpy",
+    "ms-python.flake8",
+    "ms-python.black-formatter",
+    "ms-python.mypy-type-checker",
     "ms-python.vscode-pylance",
+    "ms-python.isort",
     "esbenp.prettier-vscode",
     "samuelcolvin.jinjahtml"
   ]
