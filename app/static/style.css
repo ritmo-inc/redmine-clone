@@ -1,0 +1,15 @@
+.table .未着手 {
+    background-color: #f8d7da;
+}
+
+.table .待機 {
+    background-color: #fff3cd;
+}
+
+.table .進行中 {
+    background-color: #d1ecf1;
+}
+
+.table .完了 {
+    background-color: #d4edda;
+}
