@@ -1,14 +1,16 @@
-from flask import Blueprint, render_template, url_for, flash, redirect, request, abort
-from app import db
-from app.time_tracking.models import TimeEntry
-from app.task.model import Task
-from flask_login import current_user, login_required
 from datetime import datetime
 
-time_tracking = Blueprint("time_tracking", __name__)
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
+from app import db
+from app.task.model import Task
+from app.timelog.models import TimeEntry
+
+timelog = Blueprint("timelog", __name__)
 
 
-@time_tracking.route("/task/<int:task_id>/start", methods=["POST"])
+@timelog.route("/task/<int:task_id>/start", methods=["POST"])
 @login_required
 def start_task(task_id):
     task = Task.query.get_or_404(task_id)
@@ -21,7 +23,7 @@ def start_task(task_id):
     return redirect(url_for("tasks.task", task_id=task.id))
 
 
-@time_tracking.route("/task/<int:task_id>/stop", methods=["POST"])
+@timelog.route("/task/<int:task_id>/stop", methods=["POST"])
 @login_required
 def stop_task(task_id):
     task = Task.query.get_or_404(task_id)
