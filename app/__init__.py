@@ -25,12 +25,12 @@ def create_app():
 
     from app.main.route import main
     from app.project.route import project_bp
-    from app.task.route import task
+    from app.task.route import task_bp
     from app.user.route import user
 
     app.register_blueprint(user)
     app.register_blueprint(main)
-    app.register_blueprint(task)
+    app.register_blueprint(task_bp)
     app.register_blueprint(project_bp)
 
     return app

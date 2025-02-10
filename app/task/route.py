@@ -5,10 +5,10 @@ from app import db
 from app.task.form import TaskForm
 from app.task.model import Task
 
-task = Blueprint("task", __name__)
+task_bp = Blueprint("task", __name__)
 
 
-@task.route("/task/new", methods=["GET", "POST"])
+@task_bp.route("/task/new", methods=["GET", "POST"])
 @login_required
 def new_task():
     form = TaskForm()
@@ -25,14 +25,14 @@ def new_task():
     )
 
 
-@task.route("/task/<int:task_id>")
+@task_bp.route("/task/<int:task_id>")
 @login_required
 def task(task_id):
     task = Task.query.get_or_404(task_id)
     return render_template("task.html", title=task.title, task=task)
 
 
-@task.route("/task/<int:task_id>/update", methods=["GET", "POST"])
+@task_bp.route("/task/<int:task_id>/update", methods=["GET", "POST"])
 @login_required
 def update_task(task_id):
     task = Task.query.get_or_404(task_id)
@@ -53,7 +53,7 @@ def update_task(task_id):
     )
 
 
-@task.route("/task/<int:task_id>/delete", methods=["POST"])
+@task_bp.route("/task/<int:task_id>/delete", methods=["POST"])
 @login_required
 def delete_task(task_id):
     task = Task.query.get_or_404(task_id)
@@ -65,7 +65,7 @@ def delete_task(task_id):
     return redirect(url_for("main.home"))
 
 
-@task.route("/task")
+@task_bp.route("/task")
 @login_required
 def task_list():
     task = Task.query.filter_by(author=current_user).all()
