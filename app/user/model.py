@@ -1,6 +1,8 @@
-from datetime import datetime
 from app import db, login_manager
 from flask_login import UserMixin
+from app.tracking.model import TimeEntry
+
+from app import db
 
 
 @login_manager.user_loader

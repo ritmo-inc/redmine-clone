@@ -22,9 +22,9 @@ def create_app():
     login_manager.init_app(app)
     migrate.init_app(app, db)  # 追加
 
-    from app.users.route import users
+    from app.user.route import users
     from app.main.routes import main
-    from app.tasks.route import tasks
+    from app.task.route import tasks
 
     app.register_blueprint(users)
     app.register_blueprint(main)

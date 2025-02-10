@@ -1,3 +1,8 @@
+from app import db
+
+from datetime import datetime
+
+
 class TimeEntry(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     task_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=False)

@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, url_for, flash, redirect, request, abort
 from app import db
 from app.time_tracking.models import TimeEntry
-from app.tasks.model import Task
+from app.task.model import Task
 from flask_login import current_user, login_required
 from datetime import datetime
 

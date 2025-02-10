@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, url_for, flash, redirect, request, abort
 from app import db
-from app.users.form import RegistrationForm, LoginForm
-from app.users.model import User
+from app.user.form import RegistrationForm, LoginForm
+from app.user.model import User
 from flask_login import login_user, current_user, logout_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
 
