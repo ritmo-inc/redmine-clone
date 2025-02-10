@@ -1,14 +1,16 @@
-from app import db
 from datetime import datetime
 
+from app import db
 
-class TimeEntry(db.Model):
+
+class TimeLog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    task_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)  # 追加
-    start_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    end_time = db.Column(db.DateTime, nullable=True)
-    duration = db.Column(db.Integer, nullable=True)  # 秒単位で記録
+    title = db.Column(db.String(128), nullable=False)
+    start_at = db.Column(db.DateTime, nullable=True)
+    time = db.Column(db.Integer, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    project_id = db.Column(db.Integer, db.ForeignKey("project.id"), nullable=True)
+    task_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=True)
 
     def __repr__(self):
-        return f"TimeEntry('{self.task_id}', '{self.start_time}', '{self.end_time}')"
+        return f"TimeLog('{self.title}', '{self.start_at}', '{self.time}')"
