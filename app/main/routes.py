@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
-from app.task.forms import TaskForm
+from app.task.form import TaskForm
 from app.task.model import Task
 
 main = Blueprint("main", __name__)

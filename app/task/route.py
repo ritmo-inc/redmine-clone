@@ -2,7 +2,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from app import db
-from app.task.forms import TaskForm
+from app.task.form import TaskForm
 from app.task.model import Task
 
 task = Blueprint("task", __name__)

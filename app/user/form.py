@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, PasswordField, StringField, SubmitField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
+from wtform import BooleanField, PasswordField, StringField, SubmitField
+from wtform.validators import DataRequired, Email, EqualTo, Length, ValidationError
 
 from app.user.model import User
 

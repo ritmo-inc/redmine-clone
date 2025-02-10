@@ -2,8 +2,8 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import login_required
 
 from app import db
-from app.project.forms import ProjectForm
-from app.project.models import Project
+from app.project.form import ProjectForm
+from app.project.model import Project
 
 project = Blueprint("project", __name__)
 

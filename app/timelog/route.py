@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.task.model import Task
-from app.timelog.models import TimeEntry
+from app.timelog.model import TimeEntry
 
 timelog = Blueprint("timelog", __name__)
 
