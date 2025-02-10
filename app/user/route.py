@@ -3,13 +3,13 @@ from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
-from app.users.form import LoginForm, RegistrationForm
-from app.users.model import User
+from app.user.form import LoginForm, RegistrationForm
+from app.user.model import User
 
-users = Blueprint("users", __name__)
+user = Blueprint("user", __name__)
 
 
-@users.route("/register", methods=["GET", "POST"])
+@user.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
@@ -22,11 +22,11 @@ def register():
         db.session.add(user)
         db.session.commit()
         flash("アカウントが作成されました！ログインしてください。", "success")
-        return redirect(url_for("users.login"))
+        return redirect(url_for("user.login"))
     return render_template("register.html", title="Register", form=form)
 
 
-@users.route("/login", methods=["GET", "POST"])
+@user.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
@@ -45,31 +45,29 @@ def login():
     return render_template("login.html", title="Login", form=form)
 
 
-@users.route("/logout")
+@user.route("/logout")
 def logout():
     logout_user()
     return redirect(url_for("main.home"))
 
 
-@users.route("/account")
+@user.route("/account")
 @login_required
 def account():
     return render_template("account.html", title="Account")
 
 
-@users.route("/admin/users")
+@user.route("/admin/user")
 @login_required
 def user_list():
     if not current_user.is_admin:
         abort(403)
-    users = User.query.all()
+    user = User.query.all()
     form = RegistrationForm()
-    return render_template(
-        "user_list.html", title="ユーザー一覧", users=users, form=form
-    )
+    return render_template("user_list.html", title="ユーザー一覧", user=user, form=form)
 
 
-@users.route("/admin/users/add", methods=["GET", "POST"])
+@user.route("/admin/user/add", methods=["GET", "POST"])
 @login_required
 def add_user():
     if not current_user.is_admin:
@@ -83,13 +81,13 @@ def add_user():
         db.session.add(user)
         db.session.commit()
         flash("ユーザーが追加されました！", "success")
-        return redirect(url_for("users.user_list"))
+        return redirect(url_for("user.user_list"))
     return render_template(
         "edit_user.html", title="ユーザーを追加", form=form, button_text="追加"
     )
 
 
-@users.route("/admin/users/edit/<int:user_id>", methods=["GET", "POST"])
+@user.route("/admin/user/edit/<int:user_id>", methods=["GET", "POST"])
 @login_required
 def edit_user(user_id):
     if not current_user.is_admin:
@@ -103,7 +101,7 @@ def edit_user(user_id):
             user.password = generate_password_hash(form.password.data)
         db.session.commit()
         flash("ユーザー情報が更新されました！", "success")
-        return redirect(url_for("users.user_list"))
+        return redirect(url_for("user.user_list"))
     elif request.method == "GET":
         form.username.data = user.username
         form.email.data = user.email
@@ -112,7 +110,7 @@ def edit_user(user_id):
     )
 
 
-@users.route("/admin/users/delete/<int:user_id>", methods=["POST"])
+@user.route("/admin/user/delete/<int:user_id>", methods=["POST"])
 @login_required
 def delete_user(user_id):
     if not current_user.is_admin:
@@ -121,4 +119,4 @@ def delete_user(user_id):
     db.session.delete(user)
     db.session.commit()
     flash("ユーザーが削除されました！", "success")
-    return redirect(url_for("users.user_list"))
+    return redirect(url_for("user.user_list"))

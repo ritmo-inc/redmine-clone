@@ -1,11 +1,15 @@
-{% extends "base.html" %}
-{% block title %}ようこそ{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}ようこそ{% endblock %} {% block
+content %}
 <div class="jumbotron mt-5">
-    <h1 class="display-4">ようこそ！</h1>
-    <p class="lead">これはRedmineクローンのタスク管理ツールです。</p>
-    <hr class="my-4">
-    <p>タスク管理を始めるには、以下のボタンをクリックしてください。</p>
-    <a class="btn btn-primary btn-lg" href="{{ url_for('tasks.task_list') }}" role="button">タスクリストを見る</a>
+  <h1 class="display-4">ようこそ！</h1>
+  <p class="lead">これはRedmineクローンのタスク管理ツールです。</p>
+  <hr class="my-4" />
+  <p>タスク管理を始めるには、以下のボタンをクリックしてください。</p>
+  <a
+    class="btn btn-primary btn-lg"
+    href="{{ url_for('task.task_list') }}"
+    role="button"
+    >タスクリストを見る</a
+  >
 </div>
 {% endblock %}

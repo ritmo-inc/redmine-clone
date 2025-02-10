@@ -1,13 +1,14 @@
-from flask import Blueprint, render_template, url_for, flash, redirect, request, abort
-from app import db
-from app.projects.forms import ProjectForm
-from app.projects.models import Project
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 
-projects = Blueprint("projects", __name__)
+from app import db
+from app.project.forms import ProjectForm
+from app.project.models import Project
+
+project = Blueprint("project", __name__)
 
 
-@projects.route("/project/new", methods=["GET", "POST"])
+@project.route("/project/new", methods=["GET", "POST"])
 @login_required
 def new_project():
     form = ProjectForm()
@@ -22,14 +23,14 @@ def new_project():
     )
 
 
-@projects.route("/project/<int:project_id>")
+@project.route("/project/<int:project_id>")
 @login_required
 def project(project_id):
     project = Project.query.get_or_404(project_id)
     return render_template("project.html", title=project.name, project=project)
 
 
-@projects.route("/project/<int:project_id>/update", methods=["GET", "POST"])
+@project.route("/project/<int:project_id>/update", methods=["GET", "POST"])
 @login_required
 def update_project(project_id):
     project = Project.query.get_or_404(project_id)
@@ -39,7 +40,7 @@ def update_project(project_id):
         project.description = form.description.data
         db.session.commit()
         flash("プロジェクトが更新されました！", "success")
-        return redirect(url_for("projects.project", project_id=project.id))
+        return redirect(url_for("project.project", project_id=project.id))
     elif request.method == "GET":
         form.name.data = project.name
         form.description.data = project.description
@@ -48,7 +49,7 @@ def update_project(project_id):
     )
 
 
-@projects.route("/project/<int:project_id>/delete", methods=["POST"])
+@project.route("/project/<int:project_id>/delete", methods=["POST"])
 @login_required
 def delete_project(project_id):
     project = Project.query.get_or_404(project_id)

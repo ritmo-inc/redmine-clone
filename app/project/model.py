@@ -11,7 +11,7 @@ class Project(db.Model):
     updated_at = db.Column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
-    tasks = db.relationship("Task", backref="project", lazy=True)
+    task = db.relationship("Task", backref="project", lazy=True)
     time_logs = db.relationship("TimeLog", backref="project", lazy=True)
 
     def __repr__(self):

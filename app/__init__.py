@@ -10,7 +10,7 @@ load_dotenv()
 
 db = SQLAlchemy()
 login_manager = LoginManager()
-login_manager.login_view = "users.login"
+login_manager.login_view = "user.login"
 migrate = Migrate()
 
 
@@ -24,13 +24,13 @@ def create_app():
     migrate.init_app(app, db)
 
     from app.main.routes import main
-    from app.project.route import projects  # 追加
-    from app.tasks.route import tasks
-    from app.users.route import users
+    from app.project.route import project  # 追加
+    from app.task.route import task
+    from app.user.route import user
 
-    app.register_blueprint(users)
+    app.register_blueprint(user)
     app.register_blueprint(main)
-    app.register_blueprint(tasks)
-    app.register_blueprint(projects)  # 追加
+    app.register_blueprint(task)
+    app.register_blueprint(project)  # 追加
 
     return app

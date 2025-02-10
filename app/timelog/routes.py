@@ -20,7 +20,7 @@ def start_task(task_id):
     db.session.add(time_entry)
     db.session.commit()
     flash("タスクが開始されました！", "success")
-    return redirect(url_for("tasks.task", task_id=task.id))
+    return redirect(url_for("task.task", task_id=task.id))
 
 
 @timelog.route("/task/<int:task_id>/stop", methods=["POST"])
@@ -37,4 +37,4 @@ def stop_task(task_id):
         ).total_seconds()
         db.session.commit()
         flash("タスクが停止されました！", "success")
-    return redirect(url_for("tasks.task", task_id=task.id))
+    return redirect(url_for("task.task", task_id=task.id))
