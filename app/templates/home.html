@@ -11,5 +11,17 @@ content %}
     role="button"
     >タスクリストを見る</a
   >
+  <a
+    class="btn btn-secondary btn-lg"
+    href="{{ url_for('project.new_project') }}"
+    role="button"
+    >プロジェクトを追加する</a
+  >
+  <a
+    class="btn btn-info btn-lg"
+    href="{{ url_for('user.user_list') }}"
+    role="button"
+    >ユーザー管理</a
+  >
 </div>
 {% endblock %}

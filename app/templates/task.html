@@ -1,0 +1,30 @@
+{% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %} {%
+block content %}
+<article class="media content-section">
+  <div class="media-body">
+    <div class="article-metadata">
+      <h2>{{ task.title }}</h2>
+      <small class="text-muted"
+        >{{ task.date_posted.strftime('%Y-%m-%d') }}</small
+      >
+      {% if task.user_id == current_user.id or current_user.is_admin %}
+      <div>
+        <a
+          class="btn btn-secondary btn-sm"
+          href="{{ url_for('task.update_task', task_id=task.id) }}"
+          >編集</a
+        >
+        <form
+          action="{{ url_for('task.delete_task', task_id=task.id) }}"
+          method="POST"
+          style="display: inline"
+        >
+          <button type="submit" class="btn btn-danger btn-sm">削除</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    <p class="article-content">{{ task.content }}</p>
+  </div>
+</article>
+{% endblock %}

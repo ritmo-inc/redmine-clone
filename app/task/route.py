@@ -1,9 +1,13 @@
+from datetime import datetime
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
+from app.project.model import Project
 from app.task.form import TaskForm
 from app.task.model import Task
+from app.user.model import User
 
 task_bp = Blueprint("task", __name__)
 
@@ -65,9 +69,59 @@ def delete_task(task_id):
     return redirect(url_for("main.home"))
 
 
+@task_bp.route("/task/<int:task_id>/start", methods=["POST"])
+@login_required
+def start_task(task_id):
+    task = Task.query.get_or_404(task_id)
+    if task.user_id != current_user.id:
+        abort(403)
+    task.status_id = Task.STATUS_IN_PROGRESS
+    task.start_at = datetime.utcnow()
+    db.session.commit()
+    return "", 204
+
+
+@task_bp.route("/task/<int:task_id>/stop", methods=["POST"])
+@login_required
+def stop_task(task_id):
+    task = Task.query.get_or_404(task_id)
+    if task.user_id != current_user.id:
+        abort(403)
+    if task.start_at:
+        elapsed = (datetime.utcnow() - task.start_at).total_seconds() / 60
+        task.time += int(elapsed)
+    task.status_id = Task.STATUS_WAITING
+    task.start_at = None
+    db.session.commit()
+    return "", 204
+
+
 @task_bp.route("/task")
 @login_required
 def task_list():
-    task = Task.query.filter_by(user_id=current_user.id).all()
-    form = TaskForm()
-    return render_template("task_list.html", task=task, form=form)
+    query = Task.query.filter_by(user_id=current_user.id)
+    # Apply filters
+    status = request.args.get("status", type=int)
+    if status:
+        query = query.filter_by(status_id=status)
+    project_id = request.args.get("project", type=int)
+    if project_id:
+        query = query.filter_by(project_id=project_id)
+    keyword = request.args.get("keyword")
+    if keyword:
+        query = query.filter(
+            Task.title.contains(keyword) | Task.content.contains(keyword)
+        )
+    user_id = request.args.get("user", type=int)
+    if user_id:
+        query = query.filter_by(user_id=user_id)
+
+    tasks = query.all()
+    return render_template(
+        "task_list.html",
+        tasks=tasks,
+        users=User.query.all(),
+        projects=Project.query.all(),
+        status_choices=Task.STATUS_CHOICES,
+        now=datetime.utcnow(),
+    )

@@ -13,7 +13,7 @@ project_bp = Blueprint("project", __name__)
 def new_project():
     form = ProjectForm()
     if form.validate_on_submit():
-        project = Project(name=form.name.data, description=form.description.data)
+        project = Project(title=form.name.data, description=form.description.data)
         db.session.add(project)
         db.session.commit()
         flash("プロジェクトが作成されました！", "success")

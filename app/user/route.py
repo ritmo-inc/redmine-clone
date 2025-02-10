@@ -120,3 +120,11 @@ def delete_user(user_id):
     db.session.commit()
     flash("ユーザーが削除されました！", "success")
     return redirect(url_for("user.user_list"))
+
+
+@user.route("/user/<int:user_id>/tasks")
+@login_required
+def user_tasks(user_id):
+    user = User.query.get_or_404(user_id)
+    tasks = Task.query.filter_by(user_id=user.id).all()
+    return render_template("user_tasks.html", tasks=tasks, user=user)
