@@ -3,6 +3,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
+from app.task.model import Task
 from app.user.form import LoginForm, RegistrationForm
 from app.user.model import User
 
@@ -62,9 +63,11 @@ def account():
 def user_list():
     if not current_user.is_admin:
         abort(403)
-    user = User.query.all()
+    users = User.query.all()
     form = RegistrationForm()
-    return render_template("user_list.html", title="ユーザー一覧", user=user, form=form)
+    return render_template(
+        "user_list.html", title="ユーザー一覧", users=users, form=form
+    )
 
 
 @user.route("/admin/user/add", methods=["GET", "POST"])

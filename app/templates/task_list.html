@@ -1,113 +1,110 @@
 {% extends "base.html" %} {% block title %}タスク一覧{% endblock %} {% block
-{% block title %}タスク一覧{% endblock %}
-{% block content %}er mt-5">
+content %}
 <div class="container mt-5">
-    <h1>タスク一覧</h1>
-    iv class="mb-3">
-    <div class="mb-3">inline" method="GET">
-        <form class="form-inline" method="GET">
-            <input type="text" name="keyword" class="form-control mr-2" placeholder="検索キーワード">
-            <select name="status" class="form-control mr-2">
-                <option value="">ステータス選択</option>
-                {% for id, label in status_choices.items() %}
-                <option value="{{ id }}">{{ label }}</option>
-                {% endfor %}class="form-control mr-2">
-            </select>="">ステータス選択</option>
-            <select name="project" class="form-control mr-2">
-                <option value="">プロジェクト選択</option>on>
-                {% for project in projects %}
-                <option value="{{ project.id }}">{{ project.name }}</option>
-                {% endfor %} class="form-control mr-2">
-            </select>="">プロジェクト選択</option>
-            <select name="user" class="form-control mr-2">
-                <option value="">担当者選択</option> value="{{ project.id }}">{{ project.name }}</option>
-                {% for user in users %} endfor %}
-                <option value="{{ user.id }}">{{ user.name }}</option>      </select>
-                {% endfor %}t" class="btn btn-primary">検索</button>
-            </select>
-            <button type="submit" class="btn btn-primary">検索</button>
-        </form>
-    </div>
-e"
-    <table class="table" "table"
-           data-toggle="table"
-           data-sort-name="due_at"
-           data-sort-order="asc"
-           data-multiple-sort="true">
-        <thead>
-            <tr>
-                <th data-sortable="true">タイトル</th>true">タイトル</th>
-                <th data-sortable="true">ステータス</th>sortable="true">ステータス</th>
-                <th data-sortable="true">優先度</th>-sortable="true">優先度</th>
-                <th data-sortable="true">期限</th>a-sortable="true">期限</th>
-                <th data-sortable="true">プロジェクト</th>ジェクト</th>
-                <th data-sortable="true">作業時間</th>le="true">作業時間</th>
-                <th>操作</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for task in tasks %}
-            <tr class="
-                {% if task.status_id == 3 %}table-info{% endif %}e_at and task.due_at < now %}table-danger{% endif %}"
-                {% if task.due_at and task.due_at < now %}table-danger{% endif %}
-            ">
-                <td>{{ task.title }}</td>get_status_label() }}</td>
-                <td>{{ task.get_status_label() }}</td></td>
-                <td>{{ task.get_priority_label() }}</td>
-                <td>{{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}</td>
-                <td>{{ task.project.name if task.project }}</td>
-                <td>{{ task.time }}分</td>
-                <td>
-                    <div class="btn-group">
-                        <a href="{{ url_for('task.update_task', task_id=task.id) }}" ask', task_id=task.id) }}"
-                           class="btn btn-sm btn-outline-primary">編集</a>
-                        <button type="button" 
-                                class="btn btn-sm btn-outline-danger"
-                                onclick="confirmDelete({{ task.id }})">削除</button>
-                        {% if task.status_id == 3 %}
-                        <button type="button"
-                                class="btn btn-sm btn-outline-warning"e({{ task.id }})"
-                                onclick="stopTimer({{ task.id }})">停止</button>
-                        {% else %}
-                        <button type="button"ton>
-                                class="btn btn-sm btn-outline-success"tatus_id == 3 %}
-                                onclick="startTimer({{ task.id }})">開始</button>ton
-                        {% endif %}  type="button"
-                    </div>        class="btn btn-sm btn-outline-warning"
-                </td>              onclick="stopTimer({{ task.id }})"
-            </tr>    >
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-tton"
-<script>s"
-function confirmDelete(taskId) { onclick="startTimer({{ task.id }})"
-    if (confirm('本当に削除しますか？')) {
-        fetch(`/task/${taskId}/delete`, {         開始
-            method: 'POST',           </button>
-            headers: {            {% endif %}
-                'Content-Type': 'application/json'
-            }
-        }).then(() => location.reload());
-    }
-}   </tbody>
+  <h1>タスク一覧</h1>
+  <div class="mb-3">
+    <form class="form-inline" method="GET">
+      <input
+        type="text"
+        name="keyword"
+        class="form-control mr-2"
+        placeholder="検索キーワード"
+      />
+      <select name="status" class="form-control mr-2">
+        <option value="">ステータス選択</option>
+        {% for id, label in status_choices.items() %}
+        <option value="{{ id }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="project" class="form-control mr-2">
+        <option value="">プロジェクト選択</option>
+        {% for project in projects %}
+        <option value="{{ project.id }}">{{ project.title }}</option>
+        {% endfor %}
+      </select>
+      <select name="user" class="form-control mr-2">
+        <option value="">担当者選択</option>
+        {% for user in users %}
+        <option value="{{ user.id }}">{{ user.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">検索</button>
+    </form>
+  </div>
+  <table
+    class="table"
+    data-toggle="table"
+    data-sort-name="due_at"
+    data-sort-order="asc"
+    data-multiple-sort="true"
+  >
+    <thead>
+      <tr>
+        <th data-sortable="true">タイトル</th>
+        <th data-sortable="true">ステータス</th>
+        <th data-sortable="true">優先度</th>
+        <th data-sortable="true">期限</th>
+        <th data-sortable="true">プロジェクト</th>
+        <th data-sortable="true">作業時間</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr
+        class="{% if task.status_id == 3 %}table-info{% endif %} {% if task.due_at and task.due_at < now %}table-danger{% endif %}"
+      >
+        <td>{{ task.title }}</td>
+        <td>{{ task.get_status_label() }}</td>
+        <td>{{ task.get_priority_label() }}</td>
+        <td>{{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}</td>
+        <td>{{ task.project.title if task.project }}</td>
+        <td>{{ task.time }}分</td>
+        <td>
+          <div class="btn-group">
+            <a
+              href="{{ url_for('task.update_task', task_id=task.id) }}"
+              class="btn btn-sm btn-outline-primary"
+              >編集</a
+            >
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              onclick="confirmDelete({{ task.id }})"
+            >
+              削除
+            </button>
+            {% if task.status_id == 3 %}
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-warning"
+              onclick="stopTimer({{ task.id }})"
+            >
+              停止
+            </button>
+            {% else %}
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-success"
+              onclick="startTimer({{ task.id }})"
+            >
+              開始
+            </button>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
   </table>
-function startTimer(taskId) {
-    fetch(`/task/${taskId}/start`, {
-        method: 'POST'
-    }).then(() => location.reload());
-}   if (confirm("本当に削除しますか？")) {
-ch(`/task/${taskId}/delete`, {
-function stopTimer(taskId) {: "POST",
-    fetch(`/task/${taskId}/stop`, {        headers: {
-
-
-
-
-
-
-{% endblock %}</script>}    }).then(() => location.reload());        method: 'POST'          "Content-Type": "application/json",
+</div>
+<script>
+  function confirmDelete(taskId) {
+    if (confirm("本当に削除しますか？")) {
+      fetch(`/task/${taskId}/delete`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
       }).then(() => location.reload());
     }

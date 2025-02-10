@@ -60,3 +60,12 @@ def delete_project(project_id):
     db.session.commit()
     flash("プロジェクトが削除されました！", "success")
     return redirect(url_for("main.home"))
+
+
+@project_bp.route("/projects")
+@login_required
+def project_list():
+    projects = Project.query.all()
+    return render_template(
+        "project_list.html", title="プロジェクト一覧", projects=projects
+    )
