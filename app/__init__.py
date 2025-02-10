@@ -34,3 +34,11 @@ def create_app():
     app.register_blueprint(project_bp)
 
     return app
+
+
+from app.user.model import User
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))

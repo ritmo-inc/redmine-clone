@@ -17,6 +17,7 @@ with app.app_context():
             name="admin",
             email="admin@example.com",
             password=generate_password_hash("password"),
+            is_admin=True,
         )
         db.session.add(admin)
         db.session.commit()
@@ -29,6 +30,7 @@ with app.app_context():
             name="user",
             email="user@example.com",
             password=generate_password_hash("password"),
+            is_admin=False,
         )
         db.session.add(user)
         db.session.commit()

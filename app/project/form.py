@@ -4,6 +4,8 @@ from wtforms.validators import DataRequired
 
 
 class ProjectForm(FlaskForm):
-    title = StringField("Title", validators=[DataRequired()])
-    description = TextAreaField("Description")
-    submit = SubmitField("Submit")
+    title = StringField(
+        "プロジェクト名", validators=[DataRequired()]
+    )  # titleフィールドに変更
+    description = TextAreaField("説明")
+    submit = SubmitField("保存")

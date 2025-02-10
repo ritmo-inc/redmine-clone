@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from app import db
+from app.timelog.model import TimeLog  # 追加
 
 
 class Task(db.Model):
