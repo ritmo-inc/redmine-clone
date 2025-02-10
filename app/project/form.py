@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtform import StringField, SubmitField, TextAreaField
-from wtform.validators import DataRequired
+from wtforms import StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired
 
 
 class ProjectForm(FlaskForm):
