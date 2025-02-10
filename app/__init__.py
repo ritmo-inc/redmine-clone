@@ -24,13 +24,13 @@ def create_app():
     migrate.init_app(app, db)
 
     from app.main.route import main
-    from app.project.route import project  # 追加
+    from app.project.route import project_bp
     from app.task.route import task
     from app.user.route import user
 
     app.register_blueprint(user)
     app.register_blueprint(main)
     app.register_blueprint(task)
-    app.register_blueprint(project)  # 追加
+    app.register_blueprint(project_bp)
 
     return app

@@ -5,10 +5,10 @@ from app import db
 from app.project.form import ProjectForm
 from app.project.model import Project
 
-project = Blueprint("project", __name__)
+project_bp = Blueprint("project", __name__)
 
 
-@project.route("/project/new", methods=["GET", "POST"])
+@project_bp.route("/project/new", methods=["GET", "POST"])
 @login_required
 def new_project():
     form = ProjectForm()
@@ -23,14 +23,14 @@ def new_project():
     )
 
 
-@project.route("/project/<int:project_id>")
+@project_bp.route("/project/<int:project_id>")
 @login_required
 def project(project_id):
     project = Project.query.get_or_404(project_id)
     return render_template("project.html", title=project.name, project=project)
 
 
-@project.route("/project/<int:project_id>/update", methods=["GET", "POST"])
+@project_bp.route("/project/<int:project_id>/update", methods=["GET", "POST"])
 @login_required
 def update_project(project_id):
     project = Project.query.get_or_404(project_id)
@@ -49,7 +49,7 @@ def update_project(project_id):
     )
 
 
-@project.route("/project/<int:project_id>/delete", methods=["POST"])
+@project_bp.route("/project/<int:project_id>/delete", methods=["POST"])
 @login_required
 def delete_project(project_id):
     project = Project.query.get_or_404(project_id)
