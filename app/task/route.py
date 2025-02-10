@@ -14,7 +14,7 @@ def new_task():
     form = TaskForm()
     if form.validate_on_submit():
         task = Task(
-            title=form.title.data, content=form.content.data, author=current_user
+            title=form.title.data, content=form.content.data, user_id=current_user
         )
         db.session.add(task)
         db.session.commit()
@@ -36,7 +36,7 @@ def task(task_id):
 @login_required
 def update_task(task_id):
     task = Task.query.get_or_404(task_id)
-    if task.author != current_user:
+    if task.user_id != current_user:
         abort(403)
     form = TaskForm()
     if form.validate_on_submit():
@@ -57,7 +57,7 @@ def update_task(task_id):
 @login_required
 def delete_task(task_id):
     task = Task.query.get_or_404(task_id)
-    if task.author != current_user:
+    if task.user_id != current_user:
         abort(403)
     db.session.delete(task)
     db.session.commit()
@@ -68,6 +68,6 @@ def delete_task(task_id):
 @task_bp.route("/task")
 @login_required
 def task_list():
-    task = Task.query.filter_by(author=current_user).all()
+    task = Task.query.filter_by(user_id=current_user.id).all()
     form = TaskForm()
     return render_template("task_list.html", task=task, form=form)

@@ -14,7 +14,7 @@ timelog = Blueprint("timelog", __name__)
 @login_required
 def start_task(task_id):
     task = Task.query.get_or_404(task_id)
-    if task.author != current_user:
+    if task.user_id != current_user:
         abort(403)
     time_entry = TimeEntry(task_id=task.id)
     db.session.add(time_entry)
@@ -27,7 +27,7 @@ def start_task(task_id):
 @login_required
 def stop_task(task_id):
     task = Task.query.get_or_404(task_id)
-    if task.author != current_user:
+    if task.user_id != current_user:
         abort(403)
     time_entry = TimeEntry.query.filter_by(task_id=task.id, end_time=None).first()
     if time_entry:
