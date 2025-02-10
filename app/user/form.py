@@ -6,9 +6,7 @@ from app.user.model import User
 
 
 class RegistrationForm(FlaskForm):
-    username = StringField(
-        "Username", validators=[DataRequired(), Length(min=2, max=20)]
-    )
+    name = StringField("name", validators=[DataRequired(), Length(min=2, max=20)])
     email = StringField("Email", validators=[DataRequired(), Email()])
     password = PasswordField("Password", validators=[DataRequired()])
     confirm_password = PasswordField(
@@ -16,12 +14,10 @@ class RegistrationForm(FlaskForm):
     )
     submit = SubmitField("Sign Up")
 
-    def validate_username(self, username):
-        user = User.query.filter_by(username=username.data).first()
+    def validate_name(self, name):
+        user = User.query.filter_by(name=name.data).first()
         if user:
-            raise ValidationError(
-                "That username is taken. Please choose a different one."
-            )
+            raise ValidationError("That name is taken. Please choose a different one.")
 
     def validate_email(self, email):
         user = User.query.filter_by(email=email.data).first()

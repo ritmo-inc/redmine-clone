@@ -1,7 +1,6 @@
-{% extends "base.html" %}
-{% block title %}アカウント{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}アカウント{% endblock %} {% block
+content %}
 <h1 class="mt-5">アカウント情報</h1>
-<p>ユーザー名: {{ current_user.username }}</p>
+<p>ユーザー名: {{ current_user.name }}</p>
 <p>メールアドレス: {{ current_user.email }}</p>
 {% endblock %}

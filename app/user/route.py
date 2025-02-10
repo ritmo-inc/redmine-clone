@@ -17,7 +17,7 @@ def register():
     if form.validate_on_submit():
         hashed_password = generate_password_hash(form.password.data)
         user = User(
-            username=form.username.data, email=form.email.data, password=hashed_password
+            name=form.name.data, email=form.email.data, password=hashed_password
         )
         db.session.add(user)
         db.session.commit()
@@ -76,7 +76,7 @@ def add_user():
     if form.validate_on_submit():
         hashed_password = generate_password_hash(form.password.data)
         user = User(
-            username=form.username.data, email=form.email.data, password=hashed_password
+            name=form.name.data, email=form.email.data, password=hashed_password
         )
         db.session.add(user)
         db.session.commit()
@@ -95,7 +95,7 @@ def edit_user(user_id):
     user = User.query.get_or_404(user_id)
     form = RegistrationForm()
     if form.validate_on_submit():
-        user.username = form.username.data
+        user.name = form.name.data
         user.email = form.email.data
         if form.password.data:
             user.password = generate_password_hash(form.password.data)
@@ -103,7 +103,7 @@ def edit_user(user_id):
         flash("ユーザー情報が更新されました！", "success")
         return redirect(url_for("user.user_list"))
     elif request.method == "GET":
-        form.username.data = user.username
+        form.name.data = user.name
         form.email.data = user.email
     return render_template(
         "edit_user.html", title="ユーザーを編集", form=form, button_text="更新"

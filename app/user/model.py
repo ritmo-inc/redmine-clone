@@ -3,6 +3,7 @@ from datetime import datetime
 from flask_login import UserMixin
 
 from app import db, login_manager
+from app.timelog.model import TimeLog
 
 
 @login_manager.user_loader

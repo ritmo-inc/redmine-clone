@@ -15,7 +15,7 @@
 1. リポジトリをクローンします。
 
    ```sh
-   git clone https://github.com/yourusername/redmine-clone.git
+   git clone https://github.com/yourname/redmine-clone.git
    cd redmine-clone
    ```
 

@@ -12,12 +12,11 @@ app = create_app()
 
 with app.app_context():
     db.create_all()
-    if not User.query.filter_by(username="admin").first():
+    if not User.query.filter_by(name="admin").first():
         admin = User(
-            username="admin",
+            name="admin",
             email="admin@example.com",
             password=generate_password_hash("password"),
-            is_admin=True,
         )
         db.session.add(admin)
         db.session.commit()
@@ -25,12 +24,11 @@ with app.app_context():
     else:
         print("Admin user already exists.")
 
-    if not User.query.filter_by(username="user").first():
+    if not User.query.filter_by(name="user").first():
         user = User(
-            username="user",
+            name="user",
             email="user@example.com",
             password=generate_password_hash("password"),
-            is_admin=False,
         )
         db.session.add(user)
         db.session.commit()
