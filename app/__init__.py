@@ -23,7 +23,7 @@ def create_app():
     login_manager.init_app(app)
     migrate.init_app(app, db)
 
-    from app.main.routes import main
+    from app.main.route import main
     from app.project.route import project  # 追加
     from app.task.route import task
     from app.user.route import user
