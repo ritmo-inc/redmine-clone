@@ -24,7 +24,7 @@ def register():
         db.session.commit()
         flash("アカウントが作成されました！ログインしてください。", "success")
         return redirect(url_for("user.login"))
-    return render_template("register.html", title="Register", form=form)
+    return render_template("user/register.html", title="Register", form=form)
 
 
 @user.route("/login", methods=["GET", "POST"])
@@ -43,7 +43,7 @@ def login():
                 "ログインに失敗しました。メールアドレスとパスワードを確認してください。",
                 "danger",
             )
-    return render_template("login.html", title="Login", form=form)
+    return render_template("user/login.html", title="Login", form=form)
 
 
 @user.route("/logout")
@@ -55,7 +55,7 @@ def logout():
 @user.route("/account")
 @login_required
 def account():
-    return render_template("account.html", title="Account")
+    return render_template("user/account.html", title="Account")
 
 
 @user.route("/admin/user")
@@ -66,7 +66,7 @@ def user_list():
     users = User.query.all()
     form = RegistrationForm()
     return render_template(
-        "user_list.html", title="ユーザー一覧", users=users, form=form
+        "user/list.html", title="ユーザー一覧", users=users, form=form
     )
 
 
@@ -86,7 +86,7 @@ def add_user():
         flash("ユーザーが追加されました！", "success")
         return redirect(url_for("user.user_list"))
     return render_template(
-        "edit_user.html", title="ユーザーを追加", form=form, button_text="追加"
+        "user/edit.html", title="ユーザーを追加", form=form, button_text="追加"
     )
 
 
@@ -109,7 +109,7 @@ def edit_user(user_id):
         form.name.data = user.name
         form.email.data = user.email
     return render_template(
-        "edit_user.html", title="ユーザーを編集", form=form, button_text="更新"
+        "user/edit.html", title="ユーザーを編集", form=form, button_text="更新"
     )
 
 
@@ -130,4 +130,4 @@ def delete_user(user_id):
 def user_tasks(user_id):
     user = User.query.get_or_404(user_id)
     tasks = Task.query.filter_by(user_id=user.id).all()
-    return render_template("user_tasks.html", tasks=tasks, user=user)
+    return render_template("user/tasks.html", tasks=tasks, user=user)

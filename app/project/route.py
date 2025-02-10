@@ -22,7 +22,7 @@ def new_project():
         flash("プロジェクトが作成されました！", "success")
         return redirect(url_for("main.home"))
     return render_template(
-        "edit_project.html", title="プロジェクトを追加", form=form, button_text="追加"
+        "project/edit.html", title="プロジェクトを追加", form=form, button_text="追加"
     )
 
 
@@ -30,7 +30,7 @@ def new_project():
 @login_required
 def project(project_id):
     project = Project.query.get_or_404(project_id)
-    return render_template("project.html", title=project.name, project=project)
+    return render_template("project/detail.html", title=project.name, project=project)
 
 
 @project_bp.route("/project/<int:project_id>/update", methods=["GET", "POST"])
@@ -48,7 +48,7 @@ def update_project(project_id):
         form.name.data = project.name
         form.description.data = project.description
     return render_template(
-        "edit_project.html", title="プロジェクトを編集", form=form, button_text="更新"
+        "project/edit.html", title="プロジェクトを編集", form=form, button_text="更新"
     )
 
 
@@ -67,5 +67,5 @@ def delete_project(project_id):
 def project_list():
     projects = Project.query.all()
     return render_template(
-        "project_list.html", title="プロジェクト一覧", projects=projects
+        "project/list.html", title="プロジェクト一覧", projects=projects
     )

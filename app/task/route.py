@@ -25,7 +25,7 @@ def new_task():
         flash("タスクが作成されました！", "success")
         return redirect(url_for("main.home"))
     return render_template(
-        "edit_task.html", title="タスクを追加", form=form, button_text="追加"
+        "task/edit.html", title="タスクを追加", form=form, button_text="追加"
     )
 
 
@@ -33,7 +33,7 @@ def new_task():
 @login_required
 def task(task_id):
     task = Task.query.get_or_404(task_id)
-    return render_template("task.html", title=task.title, task=task)
+    return render_template("task/detail.html", title=task.title, task=task)
 
 
 @task_bp.route("/task/<int:task_id>/update", methods=["GET", "POST"])
@@ -53,7 +53,7 @@ def update_task(task_id):
         form.title.data = task.title
         form.content.data = task.content
     return render_template(
-        "edit_task.html", title="タスクを編集", form=form, button_text="更新"
+        "task/edit.html", title="タスクを編集", form=form, button_text="更新"
     )
 
 
@@ -118,7 +118,7 @@ def task_list():
 
     tasks = query.all()
     return render_template(
-        "task_list.html",
+        "task/list.html",
         tasks=tasks,
         users=User.query.all(),
         projects=Project.query.all(),
