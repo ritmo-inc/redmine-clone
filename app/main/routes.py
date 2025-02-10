@@ -1,13 +1,12 @@
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
-from app.task.form import TaskForm
-from app.task.model import Task
+from app.tasks.forms import TaskForm
+from app.tasks.models import Task
 
-main = Blueprint("main", __name__)
-
+main = Blueprint('main', __name__)
 
 @main.route("/")
 @main.route("/home")
 @login_required
 def home():
-    return render_template("home.html")
+    return render_template('home.html')

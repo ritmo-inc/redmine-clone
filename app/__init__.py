@@ -9,22 +9,21 @@ load_dotenv()
 
 db = SQLAlchemy()
 login_manager = LoginManager()
-login_manager.login_view = "users.login"
+login_manager.login_view = 'users.login'
 migrate = Migrate()  # 追加
-
 
 def create_app():
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("SQLALCHEMY_DATABASE_URI")
+    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI')
 
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)  # 追加
 
-    from app.user.route import users
+    from app.users.routes import users
     from app.main.routes import main
-    from app.task.route import tasks
+    from app.tasks.routes import tasks
 
     app.register_blueprint(users)
     app.register_blueprint(main)
