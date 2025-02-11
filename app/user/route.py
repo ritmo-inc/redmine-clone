@@ -185,13 +185,3 @@ def update_user(user_id):
     return render_template(
         "user/edit.html", title="ユーザーを編集", form=form, button_text="更新"
     )
-
-
-@user.route("/user/<int:user_id>/delete", methods=["POST"])
-@login_required
-def delete_user(user_id):
-    user = User.query.get_or_404(user_id)
-    db.session.delete(user)
-    db.session.commit()
-    flash("ユーザーが削除されました！", "success")
-    return redirect(url_for("user.user_list"))
