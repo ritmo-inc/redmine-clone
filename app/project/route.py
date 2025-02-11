@@ -4,6 +4,7 @@ from flask_login import login_required
 from app import db
 from app.project.form import ProjectForm
 from app.project.model import Project
+from app.task.model import Task  # 追加
 
 project_bp = Blueprint("project", __name__)
 
