@@ -90,6 +90,20 @@ def delete_task(task_id):
     return redirect(url_for("main.home"))
 
 
+@task_bp.route("/task/delete", methods=["POST"])
+@login_required
+def delete_tasks():
+    task_ids = request.json.get("task_ids", [])
+    tasks = Task.query.filter(
+        Task.id.in_(task_ids), Task.user_id == current_user.id
+    ).all()
+    for task in tasks:
+        db.session.delete(task)
+    db.session.commit()
+    flash("選択したタスクが削除されました！", "success")
+    return "", 204
+
+
 @task_bp.route("/task/<int:task_id>/start", methods=["POST"])
 @login_required
 def start_task(task_id):
