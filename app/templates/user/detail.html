@@ -1,0 +1,29 @@
+{% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %} {%
+block content %}
+<div class="container mt-5">
+  <div class="card">
+    <div class="card-body">
+      <h1 class="card-title">
+        {{ user.name }}{% if user.is_admin %} (Admin){% endif %}
+      </h1>
+      <p class="card-text">メールアドレス: {{ user.email }}</p>
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="btn-group">
+          <a
+            href="{{ url_for('user.edit_user', user_id=user.id) }}"
+            class="btn btn-secondary"
+            >編集</a
+          >
+          <form
+            action="{{ url_for('user.delete_user', user_id=user.id) }}"
+            method="POST"
+            style="display: inline"
+          >
+            <button type="submit" class="btn btn-danger">削除</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

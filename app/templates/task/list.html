@@ -31,54 +31,47 @@ content %}
       <button type="submit" class="btn btn-primary">検索</button>
     </form>
   </div>
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th><input type="checkbox" id="selectAll" /></th>
-        <th>タイトル</th>
-        <th>ステータス</th>
-        <th>優先度</th>
-        <th>期限</th>
-        <th>プロジェクト</th>
-        <th>作業時間</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for task in tasks %}
-      <tr>
-        <td>
-          <input type="checkbox" class="task-checkbox" value="{{ task.id }}" />
-        </td>
-        <td>{{ task.title }}</td>
-        <td>{{ task.get_status_label() }}</td>
-        <td>{{ task.get_priority_label() }}</td>
-        <td>{{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}</td>
-        <td>{{ task.project.title if task.project }}</td>
-        <td>{{ task.time }}分</td>
-        <td>
-          <button
-            class="btn btn-sm btn-outline-primary"
-            data-toggle="modal"
-            data-target="#taskModal"
-            data-task-id="{{ task.id }}"
-          >
-            編集
-          </button>
-          <form
-            action="{{ url_for('task.delete_task', task_id=task.id) }}"
-            method="POST"
-            style="display: inline"
-          >
-            <button type="submit" class="btn btn-sm btn-outline-danger">
-              削除
-            </button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="row">
+    {% for task in tasks %}
+    <div class="col-md-4">
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">{{ task.title }}</h5>
+          <p class="card-text">ステータス: {{ task.get_status_label() }}</p>
+          <p class="card-text">優先度: {{ task.get_priority_label() }}</p>
+          <p class="card-text">
+            期限: {{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}
+          </p>
+          <p class="card-text">
+            プロジェクト: {{ task.project.title if task.project }}
+          </p>
+          <p class="card-text">作業時間: {{ task.time }}分</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="btn-group">
+              <button
+                class="btn btn-sm btn-outline-primary"
+                data-toggle="modal"
+                data-target="#taskModal"
+                data-task-id="{{ task.id }}"
+              >
+                編集
+              </button>
+              <form
+                action="{{ url_for('task.delete_task', task_id=task.id) }}"
+                method="POST"
+                style="display: inline"
+              >
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  削除
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
   <button id="deleteSelected" class="btn btn-danger">
     選択したタスクを削除
   </button>
@@ -107,7 +100,7 @@ content %}
         </button>
       </div>
       <div class="modal-body">
-        <form id="taskForm">
+        <form id="taskForm" class="needs-validation" novalidate>
           {{ form.hidden_tag() }}
           <div class="form-group">
             {{ form.title.label(class="form-control-label") }} {{
