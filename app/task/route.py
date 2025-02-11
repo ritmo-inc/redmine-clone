@@ -130,6 +130,7 @@ def stop_task(task_id):
 @task_bp.route("/task")
 @login_required
 def task_list():
+    form = TaskForm()
     query = Task.query.filter_by(user_id=current_user.id)
     status = request.args.get("status", type=int)
     if status:
@@ -153,6 +154,7 @@ def task_list():
         projects=Project.query.all(),
         status_choices=Task.STATUS_CHOICES,
         now=datetime.utcnow(),
+        form=form,
     )
 
 
