@@ -13,14 +13,11 @@ project_bp = Blueprint("project", __name__)
 def new_project():
     form = ProjectForm()
     if form.validate_on_submit():
-        project = Project(
-            title=form.title.data,  # nameからtitleに変更
-            description=form.description.data,
-        )
+        project = Project(title=form.title.data, description=form.description.data)
         db.session.add(project)
         db.session.commit()
         flash("プロジェクトが作成されました！", "success")
-        return redirect(url_for("main.home"))
+        return redirect(url_for("project.project_list"))
     return render_template(
         "project/edit.html", title="プロジェクトを追加", form=form, button_text="追加"
     )
@@ -30,7 +27,11 @@ def new_project():
 @login_required
 def project(project_id):
     project = Project.query.get_or_404(project_id)
-    return render_template("project/detail.html", title=project.name, project=project)
+    tasks = Task.query.filter_by(project_id=project_id).all()
+    total_time = sum(task.time for task in tasks)
+    return render_template(
+        "project/detail.html", project=project, tasks=tasks, total_time=total_time
+    )
 
 
 @project_bp.route("/project/<int:project_id>/update", methods=["GET", "POST"])
@@ -39,13 +40,13 @@ def update_project(project_id):
     project = Project.query.get_or_404(project_id)
     form = ProjectForm()
     if form.validate_on_submit():
-        project.name = form.name.data
+        project.title = form.title.data
         project.description = form.description.data
         db.session.commit()
         flash("プロジェクトが更新されました！", "success")
-        return redirect(url_for("project.project", project_id=project.id))
+        return redirect(url_for("project.project_list"))
     elif request.method == "GET":
-        form.name.data = project.name
+        form.title.data = project.title
         form.description.data = project.description
     return render_template(
         "project/edit.html", title="プロジェクトを編集", form=form, button_text="更新"
@@ -59,7 +60,7 @@ def delete_project(project_id):
     db.session.delete(project)
     db.session.commit()
     flash("プロジェクトが削除されました！", "success")
-    return redirect(url_for("main.home"))
+    return redirect(url_for("project.project_list"))
 
 
 @project_bp.route("/projects")

@@ -137,3 +137,61 @@ def user_tasks(user_id):
     user = User.query.get_or_404(user_id)
     tasks = Task.query.filter_by(user_id=user.id).all()
     return render_template("user/tasks.html", tasks=tasks, user=user)
+
+
+@user.route("/user/new", methods=["GET", "POST"])
+@login_required
+def new_user():
+    form = UserForm()
+    if form.validate_on_submit():
+        hashed_password = bcrypt.generate_password_hash(form.password.data).decode(
+            "utf-8"
+        )
+        user = User(
+            username=form.username.data,
+            email=form.email.data,
+            password=hashed_password,
+            is_admin=form.is_admin.data,
+        )
+        db.session.add(user)
+        db.session.commit()
+        flash("ユーザーが作成されました！", "success")
+        return redirect(url_for("user.user_list"))
+    return render_template(
+        "user/edit.html", title="ユーザーを追加", form=form, button_text="追加"
+    )
+
+
+@user.route("/user/<int:user_id>/update", methods=["GET", "POST"])
+@login_required
+def update_user(user_id):
+    user = User.query.get_or_404(user_id)
+    form = UserForm()
+    if form.validate_on_submit():
+        user.username = form.username.data
+        user.email = form.email.data
+        if form.password.data:
+            user.password = bcrypt.generate_password_hash(form.password.data).decode(
+                "utf-8"
+            )
+        user.is_admin = form.is_admin.data
+        db.session.commit()
+        flash("ユーザーが更新されました！", "success")
+        return redirect(url_for("user.user_list"))
+    elif request.method == "GET":
+        form.username.data = user.username
+        form.email.data = user.email
+        form.is_admin.data = user.is_admin
+    return render_template(
+        "user/edit.html", title="ユーザーを編集", form=form, button_text="更新"
+    )
+
+
+@user.route("/user/<int:user_id>/delete", methods=["POST"])
+@login_required
+def delete_user(user_id):
+    user = User.query.get_or_404(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    flash("ユーザーが削除されました！", "success")
+    return redirect(url_for("user.user_list"))

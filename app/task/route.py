@@ -10,6 +10,7 @@ from app.task.model import Task
 from app.user.model import User
 
 task_bp = Blueprint("task", __name__)
+report_bp = Blueprint("report", __name__)
 
 
 @task_bp.route("/task/new", methods=["GET", "POST"])
@@ -32,7 +33,7 @@ def new_task():
         db.session.add(task)
         db.session.commit()
         flash("タスクが作成されました！", "success")
-        return redirect(url_for("main.home"))
+        return redirect(url_for("task.task_list"))
     return render_template(
         "task/edit.html", title="タスクを追加", form=form, button_text="追加"
     )
@@ -63,7 +64,7 @@ def update_task(task_id):
         task.time = form.time.data
         db.session.commit()
         flash("タスクが更新されました！", "success")
-        return redirect(url_for("task.task", task_id=task.id))
+        return redirect(url_for("task.task_list"))
     elif request.method == "GET":
         form.title.data = task.title
         form.content.data = task.content
@@ -82,26 +83,22 @@ def update_task(task_id):
 @login_required
 def delete_task(task_id):
     task = Task.query.get_or_404(task_id)
-    if task.user_id != current_user:
-        abort(403)
     db.session.delete(task)
     db.session.commit()
     flash("タスクが削除されました！", "success")
-    return redirect(url_for("main.home"))
+    return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/task/delete", methods=["POST"])
 @login_required
 def delete_tasks():
-    task_ids = request.json.get("task_ids", [])
-    tasks = Task.query.filter(
-        Task.id.in_(task_ids), Task.user_id == current_user.id
-    ).all()
-    for task in tasks:
+    task_ids = request.form.getlist("task_ids")
+    for task_id in task_ids:
+        task = Task.query.get_or_404(task_id)
         db.session.delete(task)
     db.session.commit()
     flash("選択したタスクが削除されました！", "success")
-    return "", 204
+    return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/task/<int:task_id>/start", methods=["POST"])
@@ -110,10 +107,10 @@ def start_task(task_id):
     task = Task.query.get_or_404(task_id)
     if task.user_id != current_user.id:
         abort(403)
-    task.status_id = Task.STATUS_IN_PROGRESS
     task.start_at = datetime.utcnow()
     db.session.commit()
-    return "", 204
+    flash("タスクの時間計測を開始しました！", "success")
+    return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/task/<int:task_id>/stop", methods=["POST"])
@@ -123,19 +120,17 @@ def stop_task(task_id):
     if task.user_id != current_user.id:
         abort(403)
     if task.start_at:
-        elapsed = (datetime.utcnow() - task.start_at).total_seconds() / 60
-        task.time += int(elapsed)
-    task.status_id = Task.STATUS_WAITING
-    task.start_at = None
-    db.session.commit()
-    return "", 204
+        task.time += (datetime.utcnow() - task.start_at).seconds // 60
+        task.start_at = None
+        db.session.commit()
+        flash("タスクの時間計測を停止しました！", "success")
+    return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/task")
 @login_required
 def task_list():
     query = Task.query.filter_by(user_id=current_user.id)
-    # Apply filters
     status = request.args.get("status", type=int)
     if status:
         query = query.filter_by(status_id=status)
@@ -150,7 +145,6 @@ def task_list():
     user_id = request.args.get("user", type=int)
     if user_id:
         query = query.filter_by(user_id=user_id)
-
     tasks = query.all()
     return render_template(
         "task/list.html",
@@ -159,4 +153,22 @@ def task_list():
         projects=Project.query.all(),
         status_choices=Task.STATUS_CHOICES,
         now=datetime.utcnow(),
+    )
+
+
+@report_bp.route("/report")
+@login_required
+def report():
+    users = User.query.all()
+    return render_template("report.html", users=users)
+
+
+@report_bp.route("/report/<int:user_id>")
+@login_required
+def user_report(user_id):
+    user = User.query.get_or_404(user_id)
+    tasks = Task.query.filter_by(user_id=user_id).all()
+    total_time = sum(task.time for task in tasks)
+    return render_template(
+        "user_report.html", user=user, tasks=tasks, total_time=total_time
     )
