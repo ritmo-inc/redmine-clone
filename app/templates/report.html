@@ -1,0 +1,29 @@
+{% extends "base.html" %} {% block title %}プロジェクトレポート{% endblock %} {%
+block content %}
+<div class="container mt-5">
+  <h1 class="display-4">プロジェクトレポート</h1>
+  <div id="ganttChart"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"></script>
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css"
+  rel="stylesheet"
+/>
+<script>
+  var container = document.getElementById("ganttChart");
+  var items = new vis.DataSet([
+    {% for task in tasks %}
+    {
+      id: {{ task.id }},
+      content: "{{ task.title }}",
+      start: "{{ task.start_at }}",
+      end: "{{ task.due_at }}",
+    },
+    {% endfor %}
+  ]);
+  var options = {
+    editable: false,
+  };
+  var timeline = new vis.Timeline(container, items, options);
+</script>
+{% endblock %}

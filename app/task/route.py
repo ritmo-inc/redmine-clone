@@ -16,9 +16,18 @@ task_bp = Blueprint("task", __name__)
 @login_required
 def new_task():
     form = TaskForm()
+    form.project_id.choices = [(p.id, p.title) for p in Project.query.all()]
+    form.user_id.choices = [(u.id, u.name) for u in User.query.all()]
     if form.validate_on_submit():
         task = Task(
-            title=form.title.data, content=form.content.data, user_id=current_user
+            title=form.title.data,
+            content=form.content.data,
+            status_id=form.status_id.data,
+            priority_id=form.priority_id.data,
+            due_at=form.due_at.data,
+            project_id=form.project_id.data,
+            user_id=form.user_id.data,
+            time=form.time.data,
         )
         db.session.add(task)
         db.session.commit()
@@ -40,18 +49,30 @@ def task(task_id):
 @login_required
 def update_task(task_id):
     task = Task.query.get_or_404(task_id)
-    if task.user_id != current_user:
-        abort(403)
     form = TaskForm()
+    form.project_id.choices = [(p.id, p.title) for p in Project.query.all()]
+    form.user_id.choices = [(u.id, u.name) for u in User.query.all()]
     if form.validate_on_submit():
         task.title = form.title.data
         task.content = form.content.data
+        task.status_id = form.status_id.data
+        task.priority_id = form.priority_id.data
+        task.due_at = form.due_at.data
+        task.project_id = form.project_id.data
+        task.user_id = form.user_id.data
+        task.time = form.time.data
         db.session.commit()
         flash("タスクが更新されました！", "success")
         return redirect(url_for("task.task", task_id=task.id))
     elif request.method == "GET":
         form.title.data = task.title
         form.content.data = task.content
+        form.status_id.data = task.status_id
+        form.priority_id.data = task.priority_id
+        form.due_at.data = task.due_at
+        form.project_id.data = task.project_id
+        form.user_id.data = task.user_id
+        form.time.data = task.time
     return render_template(
         "task/edit.html", title="タスクを編集", form=form, button_text="更新"
     )

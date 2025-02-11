@@ -12,6 +12,7 @@ class RegistrationForm(FlaskForm):
     confirm_password = PasswordField(
         "Confirm Password", validators=[DataRequired(), EqualTo("password")]
     )
+    is_admin = BooleanField("Admin")
     submit = SubmitField("Sign Up")
 
     def validate_name(self, name):

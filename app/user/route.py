@@ -18,7 +18,10 @@ def register():
     if form.validate_on_submit():
         hashed_password = generate_password_hash(form.password.data)
         user = User(
-            name=form.name.data, email=form.email.data, password=hashed_password
+            name=form.name.data,
+            email=form.email.data,
+            password=hashed_password,
+            is_admin=form.is_admin.data,
         )
         db.session.add(user)
         db.session.commit()
@@ -79,7 +82,10 @@ def add_user():
     if form.validate_on_submit():
         hashed_password = generate_password_hash(form.password.data)
         user = User(
-            name=form.name.data, email=form.email.data, password=hashed_password
+            name=form.name.data,
+            email=form.email.data,
+            password=hashed_password,
+            is_admin=form.is_admin.data,
         )
         db.session.add(user)
         db.session.commit()

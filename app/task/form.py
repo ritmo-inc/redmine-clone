@@ -23,5 +23,6 @@ class TaskForm(FlaskForm):
     )
     due_at = DateTimeField("期限", format="%Y-%m-%d", validators=[Optional()])
     project_id = SelectField("プロジェクト", coerce=int)
+    user_id = SelectField("担当者", coerce=int)
     time = IntegerField("作業時間（分）", default=0)
     submit = SubmitField("保存")
