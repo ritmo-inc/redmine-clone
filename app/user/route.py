@@ -1,10 +1,11 @@
+import bcrypt  # bcryptをインポート
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.task.model import Task
-from app.user.form import LoginForm, RegistrationForm
+from app.user.form import LoginForm, RegistrationForm, UserForm
 from app.user.model import User
 
 user = Blueprint("user", __name__)
@@ -16,7 +17,14 @@ def register():
         return redirect(url_for("main.home"))
     form = RegistrationForm()
     if form.validate_on_submit():
-        hashed_password = generate_password_hash(form.password.data)
+        if form.password.data:
+            hashed_password = (
+                generate_password_hash(form.password.data)
+                if form.password.data
+                else None
+            )
+        else:
+            hashed_password = None
         user = User(
             name=form.name.data,
             email=form.email.data,
@@ -37,10 +45,17 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
-        if user and check_password_hash(user.password, form.password.data):
+        if (
+            user
+            and form.password.data
+            and check_password_hash(user.password, form.password.data)
+        ):
             login_user(user, remember=form.remember.data)
             next_page = request.args.get("next")
-            return redirect(next_page) if next_page else redirect(url_for("main.home"))
+            if next_page:
+                return redirect(next_page)
+            else:
+                return redirect(url_for("main.home"))
         else:
             flash(
                 "ログインに失敗しました。メールアドレスとパスワードを確認してください。",
@@ -80,7 +95,9 @@ def add_user():
         abort(403)
     form = RegistrationForm()
     if form.validate_on_submit():
-        hashed_password = generate_password_hash(form.password.data)
+        hashed_password = (
+            generate_password_hash(form.password.data) if form.password.data else None
+        )
         user = User(
             name=form.name.data,
             email=form.email.data,
@@ -148,7 +165,7 @@ def new_user():
             "utf-8"
         )
         user = User(
-            username=form.username.data,
+            name=form.username.data,  # 修正: username -> name
             email=form.email.data,
             password=hashed_password,
             is_admin=form.is_admin.data,
@@ -168,7 +185,7 @@ def update_user(user_id):
     user = User.query.get_or_404(user_id)
     form = UserForm()
     if form.validate_on_submit():
-        user.username = form.username.data
+        user.name = form.username.data  # 修正: username -> name
         user.email = form.email.data
         if form.password.data:
             user.password = bcrypt.generate_password_hash(form.password.data).decode(
@@ -179,7 +196,7 @@ def update_user(user_id):
         flash("ユーザーが更新されました！", "success")
         return redirect(url_for("user.user_list"))
     elif request.method == "GET":
-        form.username.data = user.username
+        form.username.data = user.name  # 修正: username -> name
         form.email.data = user.email
         form.is_admin.data = user.is_admin
     return render_template(
