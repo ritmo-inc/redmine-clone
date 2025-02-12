@@ -1,7 +1,6 @@
-import bcrypt  # bcryptをインポート
+from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
-from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.task.model import Task
@@ -45,20 +44,13 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
-        if (
-            user
-            and form.password.data
-            and check_password_hash(user.password, form.password.data)
-        ):
+        if user and check_password_hash(user.password, form.password.data):
             login_user(user, remember=form.remember.data)
             next_page = request.args.get("next")
-            if next_page:
-                return redirect(next_page)
-            else:
-                return redirect(url_for("main.home"))
+            return redirect(next_page) if next_page else redirect(url_for("main.home"))
         else:
             flash(
-                "ログインに失敗しました。メールアドレスとパスワードを確認してください。",
+                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
                 "danger",
             )
     return render_template("user/login.html", title="Login", form=form)
@@ -115,7 +107,7 @@ def add_user():
 
 @user.route("/admin/user/edit/<int:user_id>", methods=["GET", "POST"])
 @login_required
-def edit_user(user_id):
+def admin_edit_user(user_id):
     if not current_user.is_admin:
         abort(403)
     user = User.query.get_or_404(user_id)
@@ -138,7 +130,7 @@ def edit_user(user_id):
 
 @user.route("/admin/user/delete/<int:user_id>", methods=["POST"])
 @login_required
-def delete_user(user_id):
+def admin_delete_user(user_id):
     if not current_user.is_admin:
         abort(403)
     user = User.query.get_or_404(user_id)
@@ -161,11 +153,9 @@ def user_tasks(user_id):
 def new_user():
     form = UserForm()
     if form.validate_on_submit():
-        hashed_password = bcrypt.generate_password_hash(form.password.data).decode(
-            "utf-8"
-        )
+        hashed_password = generate_password_hash(form.password.data)
         user = User(
-            name=form.username.data,  # 修正: username -> name
+            name=form.username.data,
             email=form.email.data,
             password=hashed_password,
             is_admin=form.is_admin.data,
@@ -185,20 +175,42 @@ def update_user(user_id):
     user = User.query.get_or_404(user_id)
     form = UserForm()
     if form.validate_on_submit():
-        user.name = form.username.data  # 修正: username -> name
+        user.name = form.username.data
         user.email = form.email.data
         if form.password.data:
-            user.password = bcrypt.generate_password_hash(form.password.data).decode(
-                "utf-8"
-            )
+            user.password = generate_password_hash(form.password.data)
         user.is_admin = form.is_admin.data
         db.session.commit()
         flash("ユーザーが更新されました！", "success")
         return redirect(url_for("user.user_list"))
     elif request.method == "GET":
-        form.username.data = user.name  # 修正: username -> name
+        form.username.data = user.name
         form.email.data = user.email
         form.is_admin.data = user.is_admin
     return render_template(
         "user/edit.html", title="ユーザーを編集", form=form, button_text="更新"
     )
+
+
+@user.route("/users")
+@login_required
+def list():
+    users = User.query.all()
+    return render_template("user/list.html", users=users)
+
+
+@user.route("/user/<int:user_id>")
+@login_required
+def user_detail(user_id):
+    user = User.query.get_or_404(user_id)
+    return render_template("user/detail.html", user=user)
+
+
+@user.route("/user/<int:user_id>/delete", methods=["POST"])
+@login_required
+def delete_user(user_id):
+    user = User.query.get_or_404(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    flash("ユーザーが削除されました！", "success")
+    return redirect(url_for("user.list"))

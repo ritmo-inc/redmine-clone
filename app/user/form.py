@@ -15,24 +15,24 @@ from app.user.model import User
 
 
 class RegistrationForm(FlaskForm):
-    name: StringField = StringField(
+    name = StringField(
         "name", validators=[DataRequired(), Length(min=2, max=20)]
     )
-    email: StringField = StringField("Email", validators=[DataRequired(), Email()])
-    password: PasswordField = PasswordField("Password", validators=[DataRequired()])
-    confirm_password: PasswordField = PasswordField(
+    email = StringField("Email", validators=[DataRequired(), Email()])
+    password = PasswordField("Password", validators=[DataRequired()])
+    confirm_password = PasswordField(
         "Confirm Password", validators=[DataRequired(), EqualTo("password")]
     )
-    is_admin: BooleanField = BooleanField("Admin")
-    submit: SubmitField = SubmitField("Sign Up")
+    is_admin = BooleanField("Admin")
+    submit = SubmitField("Sign Up")
 
-    def validate_name(self, name: StringField) -> None:
-        user: TypingOptional[User] = User.query.filter_by(name=name.data).first()
+    def validate_name(self, name):
+        user = User.query.filter_by(name=name.data).first()
         if user:
             raise ValidationError("That name is taken. Please choose a different one.")
 
-    def validate_email(self, email: StringField) -> None:
-        user: TypingOptional[User] = User.query.filter_by(email=email.data).first()
+    def validate_email(self, email):
+        user = User.query.filter_by(email=email.data).first()
         if user:
             raise ValidationError("That email is taken. Please choose a different one.")
 
@@ -45,27 +45,25 @@ class LoginForm(FlaskForm):
 
 
 class UserForm(FlaskForm):
-    username: StringField = StringField(
+    username = StringField(
         "Username", validators=[DataRequired(), Length(min=2, max=20)]
     )
-    email: StringField = StringField("Email", validators=[DataRequired(), Email()])
-    password: PasswordField = PasswordField("Password", validators=[Optional()])
-    confirm_password: PasswordField = PasswordField(
+    email = StringField("Email", validators=[DataRequired(), Email()])
+    password = PasswordField("Password", validators=[Optional()])
+    confirm_password = PasswordField(
         "Confirm Password", validators=[Optional(), EqualTo("password")]
     )
-    is_admin: BooleanField = BooleanField("Admin")
-    submit: SubmitField = SubmitField("Save")
+    is_admin = BooleanField("Admin")
+    submit = SubmitField("Save")
 
-    def validate_username(self, username: StringField) -> None:
-        user: TypingOptional[User] = User.query.filter_by(
-            username=username.data
-        ).first()
+    def validate_username(self, username):
+        user = User.query.filter_by(username=username.data).first()
         if user:
             raise ValidationError(
                 "That username is taken. Please choose a different one."
             )
 
-    def validate_email(self, email: StringField) -> None:
-        user: TypingOptional[User] = User.query.filter_by(email=email.data).first()
+    def validate_email(self, email):
+        user = User.query.filter_by(email=email.data).first()
         if user:
             raise ValidationError("That email is taken. Please choose a different one.")

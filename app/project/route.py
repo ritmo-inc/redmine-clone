@@ -71,3 +71,10 @@ def project_list():
     return render_template(
         "project/list.html", title="プロジェクト一覧", projects=projects
     )
+
+
+@project_bp.route("/project/<int:project_id>")
+@login_required
+def project_detail(project_id):
+    project = Project.query.get_or_404(project_id)
+    return render_template("project/detail.html", project=project)

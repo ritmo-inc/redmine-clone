@@ -36,19 +36,21 @@
       <div class="collapse navbar-collapse" id="navbarNav">
         <ul class="navbar-nav">
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('task.task_list') }}"
-              >タスク一覧</a
+            <a class="nav-link" href="{{ url_for('main.home') }}">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('task_bp.list') }}">Tasks</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('project_bp.list') }}"
+              >Projects</a
             >
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('project.new_project') }}"
-              >プロジェクト追加</a
-            >
+            <a class="nav-link" href="{{ url_for('user.list') }}">Users</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('user.user_list') }}"
-              >ユーザー管理</a
-            >
+            <a class="nav-link" href="{{ url_for('main.report') }}">Reports</a>
           </li>
         </ul>
         <ul class="navbar-nav ml-auto">

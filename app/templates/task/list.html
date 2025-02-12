@@ -76,7 +76,6 @@ content %}
     選択したタスクを削除
   </button>
 </div>
-
 <!-- タスク追加・編集モーダル -->
 <div
   class="modal fade"
@@ -141,7 +140,6 @@ content %}
     </div>
   </div>
 </div>
-
 <script>
   function confirmDelete(taskId) {
     if (confirm("本当に削除しますか？")) {
@@ -153,13 +151,11 @@ content %}
       }).then(() => location.reload());
     }
   }
-
   function startTimer(taskId) {
     fetch(`/task/${taskId}/start`, {
       method: "POST",
     }).then(() => location.reload());
   }
-
   function stopTimer(taskId) {
     fetch(`/task/${taskId}/stop`, {
       method: "POST",

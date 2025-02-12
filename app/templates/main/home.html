@@ -1,33 +1,32 @@
-{% extends "base.html" %} {% block title %}ようこそ{% endblock %} {% block
+{% extends "base.html" %} {% block title %}Dashboard{% endblock %} {% block
 content %}
-<div class="jumbotron mt-5">
-  <h1 class="display-4">ようこそ！</h1>
-  <p class="lead">これはRedmineクローンのタスク管理ツールです。</p>
-  <hr class="my-4" />
-  <p>タスク管理を始めるには、以下のボタンをクリックしてください。</p>
-  <a
-    class="btn btn-primary btn-lg"
-    href="{{ url_for('task.task_list') }}"
-    role="button"
-    >タスクリストを見る</a
-  >
-  <a
-    class="btn btn-secondary btn-lg"
-    href="{{ url_for('project.new_project') }}"
-    role="button"
-    >プロジェクトを追加する</a
-  >
-  <a
-    class="btn btn-info btn-lg"
-    href="{{ url_for('user.user_list') }}"
-    role="button"
-    >ユーザー管理</a
-  >
-  <a
-    class="btn btn-success btn-lg"
-    href="{{ url_for('project.project_list') }}"
-    role="button"
-    >プロジェクト一覧を見る</a
-  >
+<div class="container mt-5">
+  <h1 class="display-4">Dashboard</h1>
+  <div class="row">
+    <div class="col-md-6">
+      <h2>プロジェクト</h2>
+      <ul class="list-group">
+        {% for project in projects %}
+        <li class="list-group-item">
+          <a href="{{ url_for('project.project', project_id=project.id) }}">
+            {{ project.title }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="col-md-6">
+      <h2>タスク</h2>
+      <ul class="list-group">
+        {% for task in tasks %}
+        <li class="list-group-item">
+          <a href="{{ url_for('task.task_detail', task_id=task.id) }}">
+            {{ task.title }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
 </div>
 {% endblock %}
