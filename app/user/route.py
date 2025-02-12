@@ -1,6 +1,6 @@
-from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.task.model import Task

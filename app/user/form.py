@@ -15,9 +15,7 @@ from app.user.model import User
 
 
 class RegistrationForm(FlaskForm):
-    name = StringField(
-        "name", validators=[DataRequired(), Length(min=2, max=20)]
-    )
+    name = StringField("name", validators=[DataRequired(), Length(min=2, max=20)])
     email = StringField("Email", validators=[DataRequired(), Email()])
     password = PasswordField("Password", validators=[DataRequired()])
     confirm_password = PasswordField(
