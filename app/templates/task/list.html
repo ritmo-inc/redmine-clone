@@ -32,7 +32,9 @@ content %}
     </form>
   </div>
   <div class="mb-3">
-    <button id="toggleView" class="btn btn-secondary">カードビューに切り替え</button>
+    <button id="toggleView" class="btn btn-secondary">
+      テーブルビューに切り替え
+    </button>
   </div>
   <div id="taskList" class="row">
     {% for task in tasks %}
@@ -212,17 +214,17 @@ content %}
       method: "POST",
     }).then(() => location.reload());
   }
-  document.getElementById('toggleView').addEventListener('click', function() {
-    var taskList = document.getElementById('taskList');
-    var taskTable = document.getElementById('taskTable');
-    if (taskList.classList.contains('d-none')) {
-      taskList.classList.remove('d-none');
-      taskTable.classList.add('d-none');
-      this.textContent = 'カードビューに切り替え';
+  document.getElementById("toggleView").addEventListener("click", function () {
+    var taskList = document.getElementById("taskList");
+    var taskTable = document.getElementById("taskTable");
+    if (taskList.classList.contains("d-none")) {
+      taskList.classList.remove("d-none");
+      taskTable.classList.add("d-none");
+      this.textContent = "テーブルビューに切り替え";
     } else {
-      taskList.classList.add('d-none');
-      taskTable.classList.remove('d-none');
-      this.textContent = 'テーブルビューに切り替え';
+      taskList.classList.add("d-none");
+      taskTable.classList.remove("d-none");
+      this.textContent = "カードビューに切り替え";
     }
   });
 </script>
