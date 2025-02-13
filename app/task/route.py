@@ -155,6 +155,10 @@ def task_list():
         status_choices=Task.STATUS_CHOICES,
         now=datetime.utcnow(),
         form=form,
+        selected_status=status,
+        selected_project=project_id,
+        selected_keyword=keyword,
+        selected_user=user_id,
     )
 
 
