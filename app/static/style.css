@@ -74,6 +74,24 @@ body {
     background-color: #d4edda;
 }
 
+/* Add styles for card and table views */
+.task-card {
+  display: flex;
+  flex-direction: column;
+}
+
+#taskTable {
+  width: 100%;
+}
+
+#toggleView {
+  margin-bottom: 20px;
+}
+
+.d-none {
+  display: none;
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 10px;
