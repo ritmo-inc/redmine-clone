@@ -2,22 +2,29 @@
 block content %}
 <div class="container mt-5">
   <h1 class="display-4">プロジェクト一覧</h1>
-  <div class="row">
-    {% for project in projects %}
-    <div class="col-md-4">
-      <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-          <h5 class="card-title">{{ project.title }}</h5>
-          <p class="card-text">{{ project.description }}</p>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>プロジェクト名</th>
+        <th>説明</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for project in projects %}
+      <tr>
+        <td>{{ project.title }}</td>
+        <td>{{ project.description }}</td>
+        <td>
           <a
             href="{{ url_for('project.project', project_id=project.id) }}"
             class="btn btn-primary"
             >詳細を見る</a
           >
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}

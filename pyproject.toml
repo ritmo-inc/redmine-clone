@@ -30,4 +30,5 @@ package-mode = false
 flake8 = "^7.1.1"
 isort = "^6.0.0"
 mypy = "^1.15.0"
+pytest = "^8.3.4"
 
