@@ -14,19 +14,6 @@ def home():
 @main.route("/report")
 @login_required
 def report():
-    # Dummy data for reports
-    project_reports = [
-        {
-            "project_name": "Project A",
-            "total_tasks": 10,
-            "completed_tasks": 5,
-            "in_progress_tasks": 3,
-        },
-        {
-            "project_name": "Project B",
-            "total_tasks": 8,
-            "completed_tasks": 4,
-            "in_progress_tasks": 2,
-        },
-    ]
+    # ダミーデータを削除し、実際のデータを取得する
+    project_reports = get_actual_project_reports()
     return render_template("report.html", project_reports=project_reports)
