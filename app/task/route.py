@@ -1,27 +1,16 @@
-from datetime import datetime
+from datetime import datetime, date
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for, jsonify
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
 from app.project.model import Project
 from app.task.form import TaskForm
-from app.task.model import Task
+from app.task.model import Task, TaskStatus
 from app.user.model import User
 
 task_bp = Blueprint("task", __name__)
 report_bp = Blueprint("report", __name__)
-
-# ステータスIDをクラス名に変換するフィルター
-@task_bp.app_template_filter('status_to_class')
-def status_to_class(status_id):
-    status_classes = {
-        Task.STATUS_NOT_STARTED: 'not-started',
-        Task.STATUS_WAITING: 'waiting',
-        Task.STATUS_IN_PROGRESS: 'in-progress',
-        Task.STATUS_COMPLETED: 'completed'
-    }
-    return status_classes.get(status_id, '')
 
 
 @task_bp.route("/task/new", methods=["GET", "POST"])
@@ -104,11 +93,11 @@ def delete_task(task_id):
 @login_required
 def delete_tasks():
     task_ids = request.form.getlist("task_ids")
-    for task_id in task_ids:
-        task = Task.query.get_or_404(task_id)
+    tasks = Task.query.filter(Task.id.in_(task_ids)).all()
+    for task in tasks:
         db.session.delete(task)
     db.session.commit()
-    flash("選択したタスクが削除されました！", "success")
+    flash(f"{len(tasks)}件のタスクが削除されました！", "success")
     return redirect(url_for("task.task_list"))
 
 
@@ -118,7 +107,7 @@ def start_task(task_id):
     task = Task.query.get_or_404(task_id)
     if task.user_id != current_user.id:
         abort(403)
-    task.start_work()
+    task.start_at = datetime.utcnow()
     db.session.commit()
     flash("タスクの時間計測を開始しました！", "success")
     return redirect(url_for("task.task_list"))
@@ -130,9 +119,11 @@ def stop_task(task_id):
     task = Task.query.get_or_404(task_id)
     if task.user_id != current_user.id:
         abort(403)
-    task.stop_work()
-    db.session.commit()
-    flash("タスクの時間計測を停止しました！", "success")
+    if task.start_at:
+        task.time += (datetime.utcnow() - task.start_at).seconds // 60
+        task.start_at = None
+        db.session.commit()
+        flash("タスクの時間計測を停止しました！", "success")
     return redirect(url_for("task.task_list"))
 
 
@@ -145,7 +136,6 @@ def task_list():
     user = request.args.get("user", type=int)
 
     query = Task.query.order_by(Task.created_at.desc())
-
     if keyword:
         query = query.filter(Task.title.contains(keyword))
     if status:
@@ -156,20 +146,21 @@ def task_list():
         query = query.filter_by(user_id=user)
 
     tasks = query.all()
-
+    now = datetime.now()  # 現在日時を取得（datetimeオブジェクト）
     tasks_data = [
         {
             "id": task.id,
             "title": task.title,
             "status": task.get_status_label(),
+            "status_class": task.get_status_class(),
             "priority": task.get_priority_label(),
-            "due_at": task.due_at.strftime("%Y-%m-%d") if task.due_at else None,
+            "priority_class": task.get_priority_class(),
+            "due_at": task.due_at,  # datetime オブジェクトをそのまま渡す
             "time": task.time,
-            "project": (
-                {"id": task.project.id, "title": task.project.title}
-                if task.project
-                else None
-            ),
+            "project": {
+                "id": task.project.id,
+                "title": task.project.title
+            } if task.project else None,
             "start_at": task.start_at,
         }
         for task in tasks
@@ -182,9 +173,10 @@ def task_list():
         selected_status=status,
         selected_project=project,
         selected_user=user,
-        status_choices=Task.STATUS_CHOICES,
+        status_choices=TaskStatus.choices(),
         projects=Project.query.all(),
         users=User.query.all(),
+        now=now,  # datetime オブジェクトをテンプレートに渡す
     )
 
 
@@ -204,65 +196,3 @@ def user_report(user_id):
     return render_template(
         "user_report.html", user=user, tasks=tasks, total_time=total_time
     )
-
-
-@task_bp.route("/task/<int:task_id>/status", methods=["POST"])
-@login_required
-def update_task_status(task_id):
-    task = Task.query.get_or_404(task_id)
-    if task.user_id != current_user.id and not current_user.is_admin:
-        abort(403)
-        
-    data = request.get_json()
-    new_status = int(data.get("status"))
-    
-    if new_status not in [status.value for status in TaskStatus]:
-        return jsonify({"error": "無効なステータスです"}), 400
-        
-    task.status_id = new_status
-    
-    # 進行中に変更された場合
-    if new_status == TaskStatus.IN_PROGRESS.value:
-        task.start_work()
-    
-    # 完了に変更された場合
-    if new_status == TaskStatus.COMPLETED.value:
-        task.stop_work()
-        task.progress = 100
-    
-    task.update_performance_metrics()
-    db.session.commit()
-    
-    return jsonify({
-        "message": "ステータスが更新されました",
-        "performance": {
-            "efficiency": task.calculate_efficiency(),
-            "total_time": task.total_time_spent,
-            "performance_index": task.performance_index
-        }
-    })
-
-
-@task_bp.route("/task/performance")
-@login_required
-def task_performance():
-    """タスクのパフォーマンス指標を表示"""
-    tasks = Task.query.filter_by(user_id=current_user.id).all()
-    performance_data = {
-        "tasks": [{
-            "id": task.id,
-            "title": task.title,
-            "estimated_hours": task.estimated_hours,
-            "actual_hours": task.actual_hours,
-            "efficiency": task.calculate_efficiency(),
-            "performance_index": task.performance_index,
-            "status": task.get_status_label()
-        } for task in tasks],
-        "summary": {
-            "total_tasks": len(tasks),
-            "completed_tasks": len([t for t in tasks if t.status == TaskStatus.COMPLETED]),
-            "total_time_spent": sum(t.total_time_spent for t in tasks),
-            "average_efficiency": sum(t.calculate_efficiency() for t in tasks) / len(tasks) if tasks else 0
-        }
-    }
-    return jsonify(performance_data)

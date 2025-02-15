@@ -1,31 +1,110 @@
 {% extends "base.html" %} {% block title %}Dashboard{% endblock %} {% block
 content %}
-<div class="container mt-5">
-  <h1 class="display-4">Dashboard</h1>
-  <div class="row">
-    <div class="col-md-6">
-      <h2>プロジェクト</h2>
-      <ul class="list-group">
-        {% for project in projects %}
-        <li class="list-group-item">
-          <a href="{{ url_for('project.project', project_id=project.id) }}">
-            {{ project.title }}
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
+<div class="container mt-4">
+  <h1 class="display-4 mb-4">ダッシュボード</h1>
+
+  <!-- プロジェクト進捗 -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="h5 mb-0">プロジェクト進捗状況</h2>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            {% for report in project_reports %}
+            <div class="col-md-4 mb-3">
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title">{{ report.project.title }}</h5>
+                  <div class="progress mb-2">
+                    <div
+                      class="progress-bar"
+                      role="progressbar"
+                      style="width: {{ report.completion_rate }}%"
+                      aria-valuenow="{{ report.completion_rate }}"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    >
+                      {{ report.completion_rate }}%
+                    </div>
+                  </div>
+                  <p class="card-text">
+                    タスク: {{ report.completed_tasks }}/{{ report.total_tasks
+                    }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="col-md-6">
-      <h2>タスク</h2>
-      <ul class="list-group">
-        {% for task in tasks %}
-        <li class="list-group-item">
-          <a href="{{ url_for('task.task_detail', task_id=task.id) }}">
-            {{ task.title }}
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
+  </div>
+
+  <div class="row">
+    <!-- 未完了タスク -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="h5 mb-0">未完了タスク</h2>
+        </div>
+        <div class="card-body">
+          <div class="list-group">
+            {% for task in tasks %}
+            <a
+              href="{{ url_for('task.task_detail', task_id=task.id) }}"
+              class="list-group-item list-group-item-action"
+            >
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1">{{ task.title }}</h6>
+                <small class="text-muted"
+                  >期限: {{ task.due_at.strftime('%Y-%m-%d') if task.due_at else
+                  '未設定' }}</small
+                >
+              </div>
+              <small class="text-muted"
+                >プロジェクト: {{ task.project.title }}</small
+              >
+            </a>
+            {% else %}
+            <p class="text-muted m-3">未完了のタスクはありません</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 最近の活動 -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="h5 mb-0">最近の活動</h2>
+        </div>
+        <div class="card-body">
+          <div class="list-group">
+            {% for task in recent_tasks %}
+            <a
+              href="{{ url_for('task.task_detail', task_id=task.id) }}"
+              class="list-group-item list-group-item-action"
+            >
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1">{{ task.title }}</h6>
+                <small class="text-muted"
+                  >{{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}</small
+                >
+              </div>
+              <small class="text-muted"
+                >ステータス: {{ task.status.label }}</small
+              >
+            </a>
+            {% else %}
+            <p class="text-muted m-3">最近の活動はありません</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
