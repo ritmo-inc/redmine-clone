@@ -1,5 +1,6 @@
-{% extends "base.html" %} {% block title %}タスク一覧{% endblock %} {% block
-content %}
+{% extends "base.html" %}
+{% block title %}タスク一覧{% endblock %}
+{% block content %}
 <div class="container mt-5">
   <h1>タスク一覧</h1>
   <div class="mb-3">
@@ -38,56 +39,11 @@ content %}
       <button type="submit" class="btn btn-primary">検索</button>
     </form>
   </div>
-  <div class="mb-3">
-    <button id="toggleView" class="btn btn-secondary">
-      テーブルビューに切り替え
-    </button>
-  </div>
-  <div id="taskList" class="row">
-    {% for task in tasks %}
-    <div class="col-md-4 task-card">
-      <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-          <h5 class="card-title">{{ task.title }}</h5>
-          <p class="card-text">ステータス: {{ task.get_status_label() }}</p>
-          <p class="card-text">優先度: {{ task.get_priority_label() }}</p>
-          <p class="card-text">
-            期限: {{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}
-          </p>
-          <p class="card-text">
-            プロジェクト: {{ task.project.title if task.project }}
-          </p>
-          <p class="card-text">作業時間: {{ task.time }}分</p>
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="btn-group">
-              <button
-                class="btn btn-sm btn-outline-primary"
-                data-toggle="modal"
-                data-target="#taskModal"
-                data-task-id="{{ task.id }}"
-              >
-                編集
-              </button>
-              <form
-                action="{{ url_for('task.delete_task', task_id=task.id) }}"
-                method="POST"
-                style="display: inline"
-              >
-                <button type="submit" class="btn btn-sm btn-outline-danger">
-                  削除
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-  <div id="taskTable" class="d-none">
+  <div id="taskTable">
     <table class="table table-striped">
       <thead>
         <tr>
+          <th><input type="checkbox" id="selectAll"></th>
           <th>タイトル</th>
           <th>ステータス</th>
           <th>優先度</th>
@@ -100,29 +56,21 @@ content %}
       <tbody>
         {% for task in tasks %}
         <tr>
+          <td><input type="checkbox" class="taskCheckbox" value="{{ task.id }}"></td>
           <td>{{ task.title }}</td>
-          <td>{{ task.get_status_label() }}</td>
-          <td>{{ task.get_priority_label() }}</td>
+          <td><span class="badge badge-info">{{ task.get_status_label() }}</span></td>
+          <td><span class="badge badge-warning">{{ task.get_priority_label() }}</span></td>
           <td>{{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}</td>
-          <td>{{ task.project.title if task.project }}</td>
+          <td><a href="{{ url_for('project.project_detail', project_id=task.project.id) }}">{{ task.project.title if task.project }}</a></td>
           <td>{{ task.time }}分</td>
           <td>
             <div class="btn-group">
-              <button
-                class="btn btn-sm btn-outline-primary"
-                data-toggle="modal"
-                data-target="#taskModal"
-                data-task-id="{{ task.id }}"
-              >
-                編集
+              <button class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#taskModal" data-task-id="{{ task.id }}">
+                <i class="fas fa-edit"></i>
               </button>
-              <form
-                action="{{ url_for('task.delete_task', task_id=task.id) }}"
-                method="POST"
-                style="display: inline"
-              >
+              <form action="{{ url_for('task.delete_task', task_id=task.id) }}" method="POST" style="display: inline">
                 <button type="submit" class="btn btn-sm btn-outline-danger">
-                  削除
+                  <i class="fas fa-trash-alt"></i>
                 </button>
               </form>
             </div>
@@ -137,24 +85,12 @@ content %}
   </button>
 </div>
 <!-- タスク追加・編集モーダル -->
-<div
-  class="modal fade"
-  id="taskModal"
-  tabindex="-1"
-  role="dialog"
-  aria-labelledby="taskModalLabel"
-  aria-hidden="true"
->
+<div class="modal fade" id="taskModal" tabindex="-1" role="dialog" aria-labelledby="taskModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="taskModalLabel">タスクを追加</h5>
-        <button
-          type="button"
-          class="close"
-          data-dismiss="modal"
-          aria-label="Close"
-        >
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
@@ -162,37 +98,29 @@ content %}
         <form id="taskForm" class="needs-validation" novalidate>
           {{ form.hidden_tag() }}
           <div class="form-group">
-            {{ form.title.label(class="form-control-label") }} {{
-            form.title(class="form-control", required=True) }}
+            {{ form.title.label(class="form-control-label") }} {{ form.title(class="form-control", required=True) }}
             <div class="invalid-feedback">タイトルを入力してください。</div>
           </div>
           <div class="form-group">
-            {{ form.content.label(class="form-control-label") }} {{
-            form.content(class="form-control") }}
+            {{ form.content.label(class="form-control-label") }} {{ form.content(class="form-control") }}
           </div>
           <div class="form-group">
-            {{ form.status_id.label(class="form-control-label") }} {{
-            form.status_id(class="form-control") }}
+            {{ form.status_id.label(class="form-control-label") }} {{ form.status_id(class="form-control") }}
           </div>
           <div class="form-group">
-            {{ form.priority_id.label(class="form-control-label") }} {{
-            form.priority_id(class="form-control") }}
+            {{ form.priority_id.label(class="form-control-label") }} {{ form.priority_id(class="form-control") }}
           </div>
           <div class="form-group">
-            {{ form.due_at.label(class="form-control-label") }} {{
-            form.due_at(class="form-control") }}
+            {{ form.due_at.label(class="form-control-label") }} {{ form.due_at(class="form-control") }}
           </div>
           <div class="form-group">
-            {{ form.project_id.label(class="form-control-label") }} {{
-            form.project_id(class="form-control") }}
+            {{ form.project_id.label(class="form-control-label") }} {{ form.project_id(class="form-control") }}
           </div>
           <div class="form-group">
-            {{ form.user_id.label(class="form-control-label") }} {{
-            form.user_id(class="form-control") }}
+            {{ form.user_id.label(class="form-control-label") }} {{ form.user_id(class="form-control") }}
           </div>
           <div class="form-group">
-            {{ form.time.label(class="form-control-label") }} {{
-            form.time(class="form-control") }}
+            {{ form.time.label(class="form-control-label") }} {{ form.time(class="form-control") }}
           </div>
           <button type="submit" class="btn btn-primary">保存</button>
         </form>
@@ -201,37 +129,29 @@ content %}
   </div>
 </div>
 <script>
-  function confirmDelete(taskId) {
-    if (confirm("本当に削除しますか？")) {
-      fetch(`/task/${taskId}/delete`, {
+  document.getElementById("selectAll").addEventListener("click", function () {
+    var checkboxes = document.querySelectorAll(".taskCheckbox");
+    checkboxes.forEach((checkbox) => {
+      checkbox.checked = this.checked;
+    });
+  });
+  document.querySelectorAll(".taskCheckbox").forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      var allChecked = document.querySelectorAll(".taskCheckbox:checked").length === document.querySelectorAll(".taskCheckbox").length;
+      document.getElementById("selectAll").checked = allChecked;
+    });
+  });
+  document.getElementById("deleteSelected").addEventListener("click", function () {
+    var selectedTasks = document.querySelectorAll(".taskCheckbox:checked");
+    var taskIds = Array.from(selectedTasks).map((checkbox) => checkbox.value);
+    if (taskIds.length > 0 && confirm("選択したタスクを本当に削除しますか？")) {
+      fetch(`/task/delete_selected`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        body: JSON.stringify({ task_ids: taskIds }),
       }).then(() => location.reload());
-    }
-  }
-  function startTimer(taskId) {
-    fetch(`/task/${taskId}/start`, {
-      method: "POST",
-    }).then(() => location.reload());
-  }
-  function stopTimer(taskId) {
-    fetch(`/task/${taskId}/stop`, {
-      method: "POST",
-    }).then(() => location.reload());
-  }
-  document.getElementById("toggleView").addEventListener("click", function () {
-    var taskList = document.getElementById("taskList");
-    var taskTable = document.getElementById("taskTable");
-    if (taskList.classList.contains("d-none")) {
-      taskList.classList.remove("d-none");
-      taskTable.classList.add("d-none");
-      this.textContent = "テーブルビューに切り替え";
-    } else {
-      taskList.classList.add("d-none");
-      taskTable.classList.remove("d-none");
-      this.textContent = "カードビューに切り替え";
     }
   });
 </script>
