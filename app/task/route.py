@@ -163,13 +163,10 @@ def task_list():
             "priority": task.get_priority_label(),
             "due_at": task.due_at.strftime("%Y-%m-%d") if task.due_at else None,
             "time": task.time,
-            "project": None
+            "project": None,
         }
         if task.project:
-            task_dict["project"] = {
-                "id": task.project.id,
-                "title": task.project.title
-            }
+            task_dict["project"] = {"id": task.project.id, "title": task.project.title}
         tasks_data.append(task_dict)
 
     return render_template(
