@@ -15,7 +15,7 @@ report_bp = Blueprint("report", __name__)
 
 @task_bp.route("/task/new", methods=["GET", "POST"])
 @login_required
-def new_task():
+def create_task():
     form = TaskForm()
     form.project_id.choices = [(p.id, p.title) for p in Project.query.all()]
     form.user_id.choices = [(u.id, u.name) for u in User.query.all()]
@@ -35,13 +35,13 @@ def new_task():
         flash("タスクが作成されました！", "success")
         return redirect(url_for("task.task_list"))
     return render_template(
-        "task/edit.html", title="タスクを追加", form=form, button_text="追加"
+        "task/new.html", title="新規タスク作成", form=form, button_text="作成"
     )
 
 
 @task_bp.route("/task/<int:task_id>")
 @login_required
-def task(task_id):
+def task_detail(task_id):
     task = Task.query.get_or_404(task_id)
     return render_template("task/detail.html", title=task.title, task=task)
 
@@ -135,44 +135,40 @@ def task_list():
     project = request.args.get("project", type=int)
     user = request.args.get("user", type=int)
 
-    query = Task.query
+    query = Task.query.order_by(Task.created_at.desc())
 
     if keyword:
         query = query.filter(Task.title.contains(keyword))
-
     if status:
         query = query.filter_by(status_id=status)
-
     if project:
         query = query.filter_by(project_id=project)
-
     if user:
         query = query.filter_by(user_id=user)
 
     tasks = query.all()
-    form = TaskForm()
-    form.project_id.choices = [(p.id, p.title) for p in Project.query.all()]
-    form.user_id.choices = [(u.id, u.name) for u in User.query.all()]
 
-    tasks_data = []
-    for task in tasks:
-        task_dict = {
+    tasks_data = [
+        {
             "id": task.id,
             "title": task.title,
             "status": task.get_status_label(),
             "priority": task.get_priority_label(),
             "due_at": task.due_at.strftime("%Y-%m-%d") if task.due_at else None,
             "time": task.time,
-            "project": None,
+            "project": (
+                {"id": task.project.id, "title": task.project.title}
+                if task.project
+                else None
+            ),
+            "start_at": task.start_at,
         }
-        if task.project:
-            task_dict["project"] = {"id": task.project.id, "title": task.project.title}
-        tasks_data.append(task_dict)
+        for task in tasks
+    ]
 
     return render_template(
         "task/list.html",
         tasks=tasks_data,
-        form=form,
         selected_keyword=keyword,
         selected_status=status,
         selected_project=project,

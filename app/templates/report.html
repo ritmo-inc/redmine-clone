@@ -10,7 +10,7 @@ block content %}
         <div class="card-body">
           <h5 class="card-title">
             <a
-              href="{{ url_for('project.project', project_id=report.project.id) }}"
+              href="{{ url_for('project.project_detail', project_id=report.project.id) }}"
               class="text-decoration-none"
             >
               {{ report.project.name }}

@@ -1,46 +1,153 @@
-{% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %} {%
-block content %}
-<div class="container mt-5">
-  <h2 class="display-4">{{ task.title }}</h2>
-  <p class="lead">{{ task.date_posted.strftime('%Y-%m-%d') }}</p>
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th>内容</th>
-        <th>ステータス</th>
-        <th>優先度</th>
-        <th>期限</th>
-        <th>作業時間</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>{{ task.content }}</td>
-        <td>{{ task.get_status_label() }}</td>
-        <td>{{ task.get_priority_label() }}</td>
-        <td>{{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}</td>
-        <td>{{ task.time }}分</td>
-        <td>
-          {% if task.user_id == current_user.id or current_user.is_admin %}
-          <a
-            href="{{ url_for('task.update_task', task_id=task.id) }}"
-            class="btn btn-sm btn-outline-primary"
-            >編集</a
-          >
-          <form
-            action="{{ url_for('task.delete_task', task_id=task.id) }}"
-            method="POST"
-            style="display: inline"
-          >
-            <button type="submit" class="btn btn-sm btn-outline-danger">
-              削除
-            </button>
-          </form>
+{% extends "base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <!-- パンくずリスト -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}" class="text-decoration-none"><i class="fas fa-home"></i> ホーム</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('task.task_list') }}" class="text-decoration-none"><i class="fas fa-tasks"></i> タスク一覧</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ task.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+      <h1 class="h3 mb-0">
+        {{ task.title }}
+        {% if task.status == '未着手' %}
+        <span class="badge bg-secondary ms-2">{{ task.get_status_label() }}</span>
+        {% elif task.status == '進行中' %}
+        <span class="badge bg-primary ms-2">{{ task.get_status_label() }}</span>
+        {% elif task.status == '完了' %}
+        <span class="badge bg-success ms-2">{{ task.get_status_label() }}</span>
+        {% else %}
+        <span class="badge bg-warning text-dark ms-2">{{ task.get_status_label() }}</span>
+        {% endif %}
+      </h1>
+      <div class="btn-group">
+        {% if task.user_id == current_user.id or current_user.is_admin %}
+        <a href="{{ url_for('task.update_task', task_id=task.id) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを編集">
+          <i class="fas fa-edit"></i> 編集
+        </a>
+        <button type="button" class="btn btn-outline-danger" onclick="confirmDelete()" data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを削除">
+          <i class="fas fa-trash"></i> 削除
+        </button>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-8">
+          <!-- タスクの内容 -->
+          <div class="mb-4">
+            <h5 class="mb-3"><i class="fas fa-align-left text-muted"></i> タスクの内容</h5>
+            <div class="p-3 bg-light rounded">
+              {{ task.content|nl2br }}
+            </div>
+          </div>
+
+          <!-- プロジェクト情報 -->
+          {% if task.project %}
+          <div class="mb-4">
+            <h5 class="mb-3"><i class="fas fa-project-diagram text-muted"></i> プロジェクト</h5>
+            <div class="d-flex align-items-center">
+              <a href="{{ url_for('project.project_detail', project_id=task.project.id) }}" class="text-decoration-none">
+                {{ task.project.title }}
+              </a>
+            </div>
+          </div>
           {% endif %}
-        </td>
-      </tr>
-    </tbody>
-  </table>
+        </div>
+
+        <div class="col-md-4">
+          <!-- タスク情報サイドバー -->
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title mb-3">タスク情報</h5>
+              
+              <div class="mb-3">
+                <small class="text-muted d-block mb-1">優先度</small>
+                {% if task.priority == '高' %}
+                <span class="badge bg-danger"><i class="fas fa-arrow-up"></i> {{ task.get_priority_label() }}</span>
+                {% elif task.priority == '中' %}
+                <span class="badge bg-warning text-dark"><i class="fas fa-equals"></i> {{ task.get_priority_label() }}</span>
+                {% else %}
+                <span class="badge bg-info text-dark"><i class="fas fa-arrow-down"></i> {{ task.get_priority_label() }}</span>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
+                <small class="text-muted d-block mb-1">期限</small>
+                {% if task.due_at %}
+                <span class="{% if task.due_at < now %}text-danger{% endif %}">
+                  <i class="far fa-calendar-alt"></i> {{ task.due_at.strftime('%Y-%m-%d') }}
+                  {% if task.due_at < now %}
+                  <span class="badge bg-danger ms-1">期限超過</span>
+                  {% endif %}
+                </span>
+                {% else %}
+                <span class="text-muted">設定なし</span>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
+                <small class="text-muted d-block mb-1">作業時間</small>
+                <span><i class="far fa-clock"></i> {{ task.time }}分</span>
+              </div>
+
+              <div class="mb-3">
+                <small class="text-muted d-block mb-1">作成日</small>
+                <span><i class="far fa-calendar"></i> {{ task.date_posted.strftime('%Y-%m-%d') }}</span>
+              </div>
+
+              <div>
+                <small class="text-muted d-block mb-1">担当者</small>
+                <span><i class="far fa-user"></i> {{ task.user.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- 削除確認モーダル -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">タスクの削除確認</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        このタスクを削除してもよろしいですか？<br>
+        <strong>{{ task.title }}</strong>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+        <form action="{{ url_for('task.delete_task', task_id=task.id) }}" method="POST" style="display: inline">
+          <button type="submit" class="btn btn-danger">削除する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 削除確認モーダルを表示
+  function confirmDelete() {
+    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+  }
+
+  // ツールチップの初期化
+  document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+  });
+</script>
 {% endblock %}

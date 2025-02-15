@@ -4,185 +4,525 @@
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2><i class="fas fa-tasks"></i> タスク一覧</h2>
-    <a href="{{ url_for('task.create_task') }}" class="btn btn-primary">
-      <i class="fas fa-plus"></i> 新規タスク
-    </a>
-  </div>
-
-  <div class="card mb-4">
-    <div class="card-body">
-      <form class="row g-3" method="GET">
-        <div class="col-md-3">
-          <div class="input-group">
-            <span class="input-group-text"><i class="fas fa-search"></i></span>
-            <input type="text" name="keyword" class="form-control" placeholder="検索キーワード" value="{{ selected_keyword }}">
-          </div>
-        </div>
-        <div class="col-md-2">
-          <select name="status" class="form-select">
-            <option value="">ステータス</option>
-            {% for id, label in status_choices.items() %}
-            <option value="{{ id }}" {% if id == selected_status %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-3">
-          <select name="project" class="form-select">
-            <option value="">プロジェクト</option>
-            {% for project in projects %}
-            <option value="{{ project.id }}" {% if project.id == selected_project %}selected{% endif %}>{{ project.title }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-2">
-          <select name="user" class="form-select">
-            <option value="">担当者</option>
-            {% for user in users %}
-            <option value="{{ user.id }}" {% if user.id == selected_user %}selected{% endif %}>{{ user.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-2">
-          <button type="submit" class="btn btn-primary w-100">
-            <i class="fas fa-filter"></i> フィルター
-          </button>
-        </div>
-      </form>
+    <div class="d-flex gap-2">
+      <div class="btn-group" role="group" aria-label="表示切替">
+        <button type="button" class="btn btn-outline-secondary active" id="tableViewBtn" data-bs-toggle="tooltip" data-bs-placement="top" title="テーブル表示">
+          <i class="fas fa-table"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary" id="cardViewBtn" data-bs-toggle="tooltip" data-bs-placement="top" title="カード表示">
+          <i class="fas fa-th-large"></i>
+        </button>
+      </div>
+      <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+        <i class="fas fa-filter"></i> フィルター
+      </button>
+      <a href="{{ url_for('task.create_task') }}" class="btn btn-primary">
+        <i class="fas fa-plus-circle"></i> 新規タスク
+      </a>
     </div>
   </div>
 
+  <!-- フィルター -->
+  <div class="collapse mb-4" id="filterCollapse">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-filter"></i> 検索フィルター</span>
+        <button type="button" class="btn btn-link btn-sm text-decoration-none" id="clearFilters">
+          <i class="fas fa-times"></i> クリア
+        </button>
+      </div>
+      <div class="card-body">
+        <form class="row g-3" method="GET" id="filterForm">
+          <div class="col-md-3">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-search"></i></span>
+              <input type="text" name="keyword" class="form-control" placeholder="タイトルで検索" value="{{ selected_keyword }}"
+                data-bs-toggle="tooltip" data-bs-placement="top" title="タスクのタイトルで検索">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select name="status" class="form-select" data-bs-toggle="tooltip" data-bs-placement="top" title="タスクのステータスでフィルター">
+              <option value="">全てのステータス</option>
+              {% for id, label in status_choices.items() %}
+              <option value="{{ id }}" {% if id==selected_status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select name="project" class="form-select" data-bs-toggle="tooltip" data-bs-placement="top"
+              title="プロジェクトでフィルター">
+              <option value="">全てのプロジェクト</option>
+              {% for project in projects %}
+              <option value="{{ project.id }}" {% if project.id==selected_project %}selected{% endif %}>{{ project.title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter"></i> フィルター適用
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- タスク一覧 -->
   <form id="deleteForm" action="{{ url_for('task.delete_tasks') }}" method="POST">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
-          <tr>
-            <th style="width: 40px">
-              <div class="form-check">
-                <input type="checkbox" class="form-check-input" id="selectAll">
-              </div>
-            </th>
-            <th>タイトル</th>
-            <th style="width: 120px">ステータス</th>
-            <th style="width: 100px">優先度</th>
-            <th style="width: 120px">期限</th>
-            <th style="width: 200px">プロジェクト</th>
-            <th style="width: 100px">作業時間</th>
-            <th style="width: 100px">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for task in tasks %}
-          <tr>
-            <td>
-              <div class="form-check">
-                <input type="checkbox" class="form-check-input taskCheckbox" name="task_ids" value="{{ task.id }}">
-              </div>
-            </td>
-            <td>
-              <a href="{{ url_for('task.task_detail', task_id=task.id) }}" class="text-decoration-none text-dark">
-                {{ task.title }}
-              </a>
-            </td>
-            <td>
-              {% if task.status == '未着手' %}
-                <span class="badge bg-secondary">{{ task.status }}</span>
-              {% elif task.status == '進行中' %}
-                <span class="badge bg-primary">{{ task.status }}</span>
-              {% elif task.status == '完了' %}
-                <span class="badge bg-success">{{ task.status }}</span>
-              {% else %}
-                <span class="badge bg-info">{{ task.status }}</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if task.priority == '高' %}
-                <span class="badge bg-danger">{{ task.priority }}</span>
-              {% elif task.priority == '中' %}
-                <span class="badge bg-warning text-dark">{{ task.priority }}</span>
-              {% else %}
-                <span class="badge bg-light text-dark">{{ task.priority }}</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if task.due_at %}
-                <i class="far fa-calendar-alt"></i> {{ task.due_at.strftime('%Y-%m-%d') }}
-              {% endif %}
-            </td>
-            <td>
-              {% if task.project %}
-                <a href="{{ url_for('project.project', project_id=task.project.id) }}" class="text-decoration-none">
-                  <i class="fas fa-project-diagram"></i> {{ task.project.title }}
+    <!-- テーブルビュー -->
+    <div id="tableView" class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 40px">
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" id="selectAll" data-bs-toggle="tooltip"
+                    data-bs-placement="top" title="全て選択/解除">
+                </div>
+              </th>
+              <th class="sortable" data-sort="title">
+                タイトル
+                <i class="fas fa-sort ms-1"></i>
+              </th>
+              <th class="sortable" data-sort="status" style="width: 120px">
+                ステータス
+                <i class="fas fa-sort ms-1"></i>
+              </th>
+              <th class="sortable" data-sort="priority" style="width: 100px">
+                優先度
+                <i class="fas fa-sort ms-1"></i>
+              </th>
+              <th class="sortable" data-sort="due_at" style="width: 120px">
+                期限
+                <i class="fas fa-sort ms-1"></i>
+              </th>
+              <th class="sortable" data-sort="project" style="width: 200px">
+                プロジェクト
+                <i class="fas fa-sort ms-1"></i>
+              </th>
+              <th class="sortable" data-sort="time" style="width: 100px">
+                作業時間
+                <i class="fas fa-sort ms-1"></i>
+              </th>
+              <th style="width: 100px" class="text-end">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td>
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input task-checkbox" name="task_ids" value="{{ task.id }}">
+                </div>
+              </td>
+              <td>
+                <a href="{{ url_for('task.task_detail', task_id=task.id) }}"
+                  class="text-decoration-none text-dark d-block text-truncate" style="max-width: 300px;"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="{{ task.title }}">
+                  {{ task.title }}
                 </a>
-              {% else %}
-                -
-              {% endif %}
-            </td>
-            <td>
-              <i class="far fa-clock"></i> {{ task.time }}分
-            </td>
-            <td>
-              <div class="btn-group">
-                <a href="{{ url_for('task.update_task', task_id=task.id) }}" class="btn btn-sm btn-outline-primary" title="編集">
+              </td>
+              <td>
+                {% if task.status == '未着手' %}
+                <span class="badge bg-secondary rounded-pill">{{ task.status }}</span>
+                {% elif task.status == '進行中' %}
+                <span class="badge bg-primary rounded-pill">{{ task.status }}</span>
+                {% elif task.status == '完了' %}
+                <span class="badge bg-success rounded-pill">{{ task.status }}</span>
+                {% else %}
+                <span class="badge bg-warning text-dark rounded-pill">{{ task.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if task.priority == '高' %}
+                <span class="badge bg-danger rounded-pill"><i class="fas fa-arrow-up"></i> {{ task.priority }}</span>
+                {% elif task.priority == '中' %}
+                <span class="badge bg-warning text-dark rounded-pill"><i class="fas fa-equals"></i> {{ task.priority }}</span>
+                {% else %}
+                <span class="badge bg-info text-dark rounded-pill"><i class="fas fa-arrow-down"></i> {{ task.priority }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if task.due_at %}
+                <small class="text-muted"><i class="far fa-calendar-alt"></i> {{ task.due_at }}</small>
+                {% endif %}
+              </td>
+              <td>
+                {% if task.project %}
+                <a href="{{ url_for('project.project_detail', project_id=task.project.id) }}" class="text-decoration-none">
+                  <i class="fas fa-project-diagram text-muted"></i> {{ task.project.title }}
+                </a>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+              <td>
+                <small class="text-muted"><i class="far fa-clock"></i> {{ task.time }}分</small>
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="{{ url_for('task.update_task', task_id=task.id) }}" class="btn btn-outline-primary"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを編集">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <button type="button" class="btn btn-outline-danger" onclick="deleteTask('{{ task.id }}')"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを削除">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- カードビュー -->
+    <div id="cardView" class="d-none">
+      <div class="row g-4">
+        {% for task in tasks %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm task-card">
+            <div class="card-header d-flex justify-content-between align-items-center bg-light py-2">
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input task-checkbox" name="task_ids" value="{{ task.id }}">
+              </div>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('task.update_task', task_id=task.id) }}" class="btn btn-outline-primary"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを編集">
                   <i class="fas fa-edit"></i>
                 </a>
-                <button type="button" class="btn btn-sm btn-outline-danger" 
-                        onclick="deleteTask('{{ task.id }}')" title="削除">
-                  <i class="fas fa-trash-alt"></i>
+                <button type="button" class="btn btn-outline-danger" onclick="deleteTask('{{ task.id }}')"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを削除">
+                  <i class="fas fa-trash"></i>
                 </button>
               </div>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title mb-3">
+                <a href="{{ url_for('task.task_detail', task_id=task.id) }}" class="text-decoration-none text-dark">
+                  {{ task.title }}
+                </a>
+              </h5>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                {% if task.status == '未着手' %}
+                <span class="badge bg-secondary rounded-pill">{{ task.status }}</span>
+                {% elif task.status == '進行中' %}
+                <span class="badge bg-primary rounded-pill">{{ task.status }}</span>
+                {% elif task.status == '完了' %}
+                <span class="badge bg-success rounded-pill">{{ task.status }}</span>
+                {% else %}
+                <span class="badge bg-warning text-dark rounded-pill">{{ task.status }}</span>
+                {% endif %}
+
+                {% if task.priority == '高' %}
+                <span class="badge bg-danger rounded-pill"><i class="fas fa-arrow-up"></i> {{ task.priority }}</span>
+                {% elif task.priority == '中' %}
+                <span class="badge bg-warning text-dark rounded-pill"><i class="fas fa-equals"></i> {{ task.priority }}</span>
+                {% else %}
+                <span class="badge bg-info text-dark rounded-pill"><i class="fas fa-arrow-down"></i> {{ task.priority }}</span>
+                {% endif %}
+              </div>
+              {% if task.project %}
+              <div class="mb-2">
+                <a href="{{ url_for('project.project_detail', project_id=task.project.id) }}" class="text-decoration-none">
+                  <i class="fas fa-project-diagram text-muted"></i> {{ task.project.title }}
+                </a>
+              </div>
+              {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+              <div class="d-flex justify-content-between align-items-center">
+                {% if task.due_at %}
+                <small class="text-muted"><i class="far fa-calendar-alt"></i> {{ task.due_at }}</small>
+                {% else %}
+                <small class="text-muted">期限なし</small>
+                {% endif %}
+                <small class="text-muted"><i class="far fa-clock"></i> {{ task.time }}分</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
     </div>
 
     <div class="mt-3">
-      <button type="submit" id="deleteSelected" class="btn btn-danger" disabled>
-        <i class="fas fa-trash-alt"></i> 選択したタスクを削除 (<span id="selectedCount">0</span>)
+      <button type="submit" id="deleteSelectedBtn" class="btn btn-danger" disabled data-bs-toggle="tooltip"
+        data-bs-placement="top" title="選択したタスクを一括削除">
+        <i class="fas fa-trash"></i> 選択したタスクを削除 (<span id="selectedCount">0</span>)
       </button>
     </div>
   </form>
 </div>
 
-<script>
-document.getElementById("selectAll").addEventListener("change", function() {
-  const checkboxes = document.querySelectorAll(".taskCheckbox");
-  checkboxes.forEach(checkbox => {
-    checkbox.checked = this.checked;
-  });
-  updateDeleteButton();
-});
-
-document.querySelectorAll(".taskCheckbox").forEach(checkbox => {
-  checkbox.addEventListener("change", function() {
-    const totalCheckboxes = document.querySelectorAll(".taskCheckbox").length;
-    const checkedCheckboxes = document.querySelectorAll(".taskCheckbox:checked").length;
-    document.getElementById("selectAll").checked = totalCheckboxes === checkedCheckboxes;
-    updateDeleteButton();
-  });
-});
-
-function updateDeleteButton() {
-  const selectedCount = document.querySelectorAll(".taskCheckbox:checked").length;
-  const deleteButton = document.getElementById("deleteSelected");
-  const countSpan = document.getElementById("selectedCount");
-  
-  deleteButton.disabled = selectedCount === 0;
-  countSpan.textContent = selectedCount;
-}
-
-function deleteTask(taskId) {
-  if (confirm('このタスクを削除してもよろしいですか？')) {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = `/task/${taskId}/delete`;
-    document.body.appendChild(form);
-    form.submit();
+<style>
+  .sortable {
+    cursor: pointer;
+    user-select: none;
   }
-}
+  .sortable:hover {
+    background-color: rgba(0,0,0,0.05);
+  }
+  .sortable.asc .fa-sort:before {
+    content: "\f0de";
+  }
+  .sortable.desc .fa-sort:before {
+    content: "\f0dd";
+  }
+  
+  /* カードビューのアニメーション */
+  .task-card {
+    transition: all 0.3s ease;
+  }
+  .task-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+  }
+  
+  /* ステータスバッジのアニメーション */
+  .badge {
+    transition: all 0.2s ease;
+  }
+  .badge:hover {
+    transform: scale(1.1);
+  }
+  
+  /* フィルターの展開アニメーション */
+  .collapse {
+    transition: all 0.3s ease-in-out;
+  }
+  
+  /* ローディングインジケータ */
+  .loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  .loading.active {
+    display: flex;
+  }
+  .loading-spinner {
+    width: 3rem;
+    height: 3rem;
+  }
+</style>
 
-// 初期状態の更新
-updateDeleteButton();
+<!-- ローディングインジケータ -->
+<div class="loading">
+  <div class="spinner-border text-primary loading-spinner" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const selectAll = document.getElementById('selectAll');
+    const taskCheckboxes = document.querySelectorAll('.task-checkbox');
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    const clearFiltersBtn = document.getElementById('clearFilters');
+    const filterForm = document.getElementById('filterForm');
+
+    function updateSelectedCount() {
+      const checkedCount = document.querySelectorAll('.task-checkbox:checked').length;
+      selectedCountSpan.textContent = checkedCount;
+      deleteSelectedBtn.disabled = checkedCount === 0;
+
+      // 全選択チェックボックスの状態を更新
+      const totalCheckboxes = taskCheckboxes.length;
+      selectAll.checked = checkedCount === totalCheckboxes && totalCheckboxes > 0;
+      selectAll.indeterminate = checkedCount > 0 && checkedCount < totalCheckboxes;
+    }
+
+    selectAll.addEventListener('change', function () {
+      taskCheckboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+      });
+      updateSelectedCount();
+    });
+
+    taskCheckboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', updateSelectedCount);
+    });
+
+    // フィルターをクリア
+    clearFiltersBtn.addEventListener('click', function () {
+      const inputs = filterForm.querySelectorAll('input, select');
+      inputs.forEach(input => {
+        if (input.type === 'text') {
+          input.value = '';
+        } else if (input.tagName === 'SELECT') {
+          input.selectedIndex = 0;
+        }
+      });
+      filterForm.submit();
+    });
+
+    // 初期状態の更新
+    updateSelectedCount();
+
+    // ツールチップの初期化
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+
+    // ビュー切り替え機能
+    const tableViewBtn = document.getElementById('tableViewBtn');
+    const cardViewBtn = document.getElementById('cardViewBtn');
+    const tableView = document.getElementById('tableView');
+    const cardView = document.getElementById('cardView');
+
+    // ローカルストレージからビュー設定を読み込む
+    const currentView = localStorage.getItem('taskListView') || 'table';
+    if (currentView === 'card') {
+      tableView.classList.add('d-none');
+      cardView.classList.remove('d-none');
+      tableViewBtn.classList.remove('active');
+      cardViewBtn.classList.add('active');
+    }
+
+    tableViewBtn.addEventListener('click', function() {
+      cardView.classList.add('d-none');
+      tableView.classList.remove('d-none');
+      cardViewBtn.classList.remove('active');
+      tableViewBtn.classList.add('active');
+      localStorage.setItem('taskListView', 'table');
+    });
+
+    cardViewBtn.addEventListener('click', function() {
+      tableView.classList.add('d-none');
+      cardView.classList.remove('d-none');
+      tableViewBtn.classList.remove('active');
+      cardViewBtn.classList.add('active');
+      localStorage.setItem('taskListView', 'card');
+    });
+
+    // フィルターフォームの自動送信
+    const filterInputs = document.querySelectorAll('#filterForm select, #filterForm input[type="text"]');
+    filterInputs.forEach(input => {
+      input.addEventListener('change', function() {
+        filterForm.submit();
+      });
+    });
+
+    // ソート機能
+    const sortableHeaders = document.querySelectorAll('.sortable');
+    let currentSort = {
+      column: localStorage.getItem('taskSortColumn') || 'due_at',
+      direction: localStorage.getItem('taskSortDirection') || 'asc'
+    };
+
+    // 初期ソート状態の復元
+    updateSortIndicators();
+
+    sortableHeaders.forEach(header => {
+      header.addEventListener('click', function() {
+        const column = this.dataset.sort;
+        
+        if (currentSort.column === column) {
+          currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+          currentSort.column = column;
+          currentSort.direction = 'asc';
+        }
+
+        // ソート状態を保存
+        localStorage.setItem('taskSortColumn', currentSort.column);
+        localStorage.setItem('taskSortDirection', currentSort.direction);
+
+        // ソートインジケータを更新
+        updateSortIndicators();
+
+        // URLパラメータを更新してリロード
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', currentSort.column);
+        url.searchParams.set('direction', currentSort.direction);
+        showLoading();
+        window.location.href = url.toString();
+      });
+    });
+
+    function updateSortIndicators() {
+      sortableHeaders.forEach(header => {
+        header.classList.remove('asc', 'desc');
+        if (header.dataset.sort === currentSort.column) {
+          header.classList.add(currentSort.direction);
+        }
+      });
+    }
+
+    // ローディング表示
+    function showLoading() {
+      document.querySelector('.loading').classList.add('active');
+    }
+
+    // フォーム送信時のローディング表示
+    document.querySelectorAll('form').forEach(form => {
+      form.addEventListener('submit', function() {
+        showLoading();
+      });
+    });
+
+    // ページ遷移リンクのローディング表示
+    document.querySelectorAll('a:not([target="_blank"])').forEach(link => {
+      link.addEventListener('click', function() {
+        if (!link.classList.contains('no-loading')) {
+          showLoading();
+        }
+      });
+    });
+
+    // キーボードショートカット
+    document.addEventListener('keydown', function(e) {
+      // Ctrl + F: フィルター表示/非表示
+      if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        const filterCollapse = new bootstrap.Collapse(document.getElementById('filterCollapse'));
+        filterCollapse.toggle();
+      }
+      // Ctrl + N: 新規タスク作成
+      if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        window.location.href = "{{ url_for('task.create_task') }}";
+      }
+      // Ctrl + V: ビュー切り替え
+      if (e.ctrlKey && e.key === 'v') {
+        e.preventDefault();
+        if (tableView.classList.contains('d-none')) {
+          tableViewBtn.click();
+        } else {
+          cardViewBtn.click();
+        }
+      }
+    });
+
+    // タスク数表示
+    const totalTasks = {{ tasks|length }};
+    document.querySelector('h2').innerHTML += ` <small class="text-muted">(${totalTasks}件)</small>`;
+  });
+
+  function deleteTask(taskId) {
+    if (confirm('このタスクを削除してもよろしいですか？')) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/task/${taskId}/delete`;
+      document.body.appendChild(form);
+      form.submit();
+    }
+  }
 </script>
 {% endblock %}
