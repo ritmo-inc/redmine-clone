@@ -23,5 +23,46 @@ block content %}
       </div>
     </div>
   </div>
+  <div class="mt-5">
+    <h2>進捗状況</h2>
+    <canvas id="ganttChart"></canvas>
+  </div>
 </div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var ctx = document.getElementById('ganttChart').getContext('2d');
+    var tasks = {{ tasks | tojson }};
+    var labels = tasks.map(task => task.title);
+    var data = tasks.map(task => ({
+      x: [new Date(task.start_date), new Date(task.end_date)],
+      y: task.title
+    }));
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '進捗状況',
+          data: data,
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          borderColor: 'rgba(75, 192, 192, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          x: {
+            type: 'time',
+            time: {
+              unit: 'day'
+            }
+          },
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  });
+</script>
 {% endblock %}

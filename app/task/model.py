@@ -39,6 +39,8 @@ class Task(db.Model):
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
     time_logs = db.relationship("TimeLog", backref="task", lazy=True)
+    start_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    end_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
     def __repr__(self):
         return f"Task('{self.title}', '{self.status_id}', '{self.priority_id}')"

@@ -4,7 +4,7 @@ from flask_login import login_required
 from app import db
 from app.project.form import ProjectForm
 from app.project.model import Project
-from app.task.model import Task  # 追加
+from app.task.model import Task
 
 project_bp = Blueprint("project", __name__)
 
@@ -30,8 +30,27 @@ def project(project_id):
     project = Project.query.get_or_404(project_id)
     tasks = Task.query.filter_by(project_id=project_id).all()
     total_time = sum(task.time for task in tasks)
+    tasks_data = []
+    for task in tasks:
+        task_data = {
+            "title": task.title,
+            "status": task.get_status_label(),
+            "priority": task.get_priority_label(),
+            "time": task.time,
+        }
+        if hasattr(task, "start_date") and hasattr(task, "end_date"):
+            task_data.update(
+                {
+                    "start_date": (
+                        task.start_date.isoformat() if task.start_date else None
+                    ),
+                    "end_date": task.end_date.isoformat() if task.end_date else None,
+                }
+            )
+        tasks_data.append(task_data)
+
     return render_template(
-        "project/detail.html", project=project, tasks=tasks, total_time=total_time
+        "project/detail.html", project=project, tasks=tasks_data, total_time=total_time
     )
 
 
@@ -71,10 +90,3 @@ def project_list():
     return render_template(
         "project/list.html", title="プロジェクト一覧", projects=projects
     )
-
-
-@project_bp.route("/project/<int:project_id>")
-@login_required
-def project_detail(project_id):
-    project = Project.query.get_or_404(project_id)
-    return render_template("project/detail.html", project=project)

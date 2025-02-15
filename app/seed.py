@@ -85,6 +85,8 @@ with app.app_context():
             "user_id": admin.id,
             "due_at": datetime.utcnow() + timedelta(days=7),
             "time": 120,
+            "start_date": datetime.utcnow(),
+            "end_date": datetime.utcnow() + timedelta(days=5),
         },
         {
             "title": "APIエンドポイント実装",
@@ -95,6 +97,8 @@ with app.app_context():
             "user_id": user.id,
             "due_at": datetime.utcnow() + timedelta(days=14),
             "time": 0,
+            "start_date": datetime.utcnow(),
+            "end_date": datetime.utcnow() + timedelta(days=10),
         },
         {
             "title": "UIデザイン作成",
@@ -105,6 +109,8 @@ with app.app_context():
             "user_id": admin.id,
             "due_at": datetime.utcnow() + timedelta(days=-1),
             "time": 180,
+            "start_date": datetime.utcnow(),
+            "end_date": datetime.utcnow() + timedelta(days=7),
         },
         {
             "title": "セキュリティテスト",
@@ -115,6 +121,8 @@ with app.app_context():
             "user_id": user.id,
             "due_at": datetime.utcnow() + timedelta(days=5),
             "time": 60,
+            "start_date": datetime.utcnow(),
+            "end_date": datetime.utcnow() + timedelta(days=5),
         },
         {
             "title": "サーバー構築",
@@ -125,6 +133,8 @@ with app.app_context():
             "user_id": admin.id,
             "due_at": datetime.utcnow() + timedelta(days=21),
             "time": 0,
+            "start_date": datetime.utcnow(),
+            "end_date": datetime.utcnow() + timedelta(days=10),
         },
     ]
 

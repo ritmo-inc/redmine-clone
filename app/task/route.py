@@ -130,35 +130,59 @@ def stop_task(task_id):
 @task_bp.route("/task")
 @login_required
 def task_list():
-    form = TaskForm()
-    query = Task.query.filter_by(user_id=current_user.id)
+    keyword = request.args.get("keyword", "")
     status = request.args.get("status", type=int)
+    project = request.args.get("project", type=int)
+    user = request.args.get("user", type=int)
+
+    query = Task.query
+
+    if keyword:
+        query = query.filter(Task.title.contains(keyword))
+
     if status:
         query = query.filter_by(status_id=status)
-    project_id = request.args.get("project", type=int)
-    if project_id:
-        query = query.filter_by(project_id=project_id)
-    keyword = request.args.get("keyword")
-    if keyword:
-        query = query.filter(
-            Task.title.contains(keyword) | Task.content.contains(keyword)
-        )
-    user_id = request.args.get("user", type=int)
-    if user_id:
-        query = query.filter_by(user_id=user_id)
+
+    if project:
+        query = query.filter_by(project_id=project)
+
+    if user:
+        query = query.filter_by(user_id=user)
+
     tasks = query.all()
+    form = TaskForm()
+    form.project_id.choices = [(p.id, p.title) for p in Project.query.all()]
+    form.user_id.choices = [(u.id, u.name) for u in User.query.all()]
+
+    tasks_data = []
+    for task in tasks:
+        task_dict = {
+            "id": task.id,
+            "title": task.title,
+            "status": task.get_status_label(),
+            "priority": task.get_priority_label(),
+            "due_at": task.due_at.strftime("%Y-%m-%d") if task.due_at else None,
+            "time": task.time,
+            "project": None
+        }
+        if task.project:
+            task_dict["project"] = {
+                "id": task.project.id,
+                "title": task.project.title
+            }
+        tasks_data.append(task_dict)
+
     return render_template(
         "task/list.html",
-        tasks=tasks,
-        users=User.query.all(),
-        projects=Project.query.all(),
-        status_choices=Task.STATUS_CHOICES,
-        now=datetime.utcnow(),
+        tasks=tasks_data,
         form=form,
-        selected_status=status,
-        selected_project=project_id,
         selected_keyword=keyword,
-        selected_user=user_id,
+        selected_status=status,
+        selected_project=project,
+        selected_user=user,
+        status_choices=Task.STATUS_CHOICES,
+        projects=Project.query.all(),
+        users=User.query.all(),
     )
 
 
