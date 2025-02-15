@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import date, datetime
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -157,10 +157,11 @@ def task_list():
             "priority_class": task.get_priority_class(),
             "due_at": task.due_at,  # datetime オブジェクトをそのまま渡す
             "time": task.time,
-            "project": {
-                "id": task.project.id,
-                "title": task.project.title
-            } if task.project else None,
+            "project": (
+                {"id": task.project.id, "title": task.project.title}
+                if task.project
+                else None
+            ),
             "start_at": task.start_at,
         }
         for task in tasks
