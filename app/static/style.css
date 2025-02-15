@@ -7,6 +7,11 @@ body {
     padding: 0;
 }
 
+/* 共通のスタイル */
+body {
+  background-color: #f8f9fa;
+}
+
 .container {
     max-width: 1200px;
     margin: 0 auto;
@@ -18,9 +23,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .card {
-    border: 1px solid #dee2e6;
-    border-radius: 0.25rem;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: none;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+    border-radius: 8px;
     margin-bottom: 20px;
 }
 
@@ -29,8 +34,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn {
-    border-radius: 0.25rem;
-    padding: 10px 20px;
+    border-radius: 6px;
+    padding: 0.375rem 1rem;
     text-transform: uppercase;
 }
 
@@ -58,6 +63,9 @@ h1, h2, h3, h4, h5, h6 {
     width: 100%;
     margin-bottom: 1rem;
     color: #212529;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    border-radius: 8px;
 }
 
 .table th,
@@ -70,17 +78,23 @@ h1, h2, h3, h4, h5, h6 {
 .table thead th {
     vertical-align: bottom;
     border-bottom: 2px solid #dee2e6;
+    background-color: #f8f9fa;
+    font-weight: 600;
 }
 
 .table tbody + tbody {
     border-top: 2px solid #dee2e6;
 }
 
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
 .table .table {
     background-color: #fff;
 }
 
-.form-control {
+.form-control, .form-select {
     display: block;
     width: 100%;
     padding: 0.375rem 0.75rem;
@@ -90,16 +104,16 @@ h1, h2, h3, h4, h5, h6 {
     background-color: #fff;
     background-clip: padding-box;
     border: 1px solid #ced4da;
-    border-radius: 0.25rem;
+    border-radius: 6px;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
-.form-control:focus {
+.form-control:focus, .form-select:focus {
     color: #495057;
     background-color: #fff;
     border-color: #80bdff;
     outline: 0;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.15);
 }
 
 .invalid-feedback {
@@ -183,13 +197,17 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 768px) {
     .container {
-        padding: 10px;
+        padding: 1rem;
     }
     .card {
         margin-bottom: 15px;
     }
     .btn {
         padding: 0.25rem 0.5rem;
+    }
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
     }
 }
 
@@ -207,4 +225,62 @@ h1, h2, h3, h4, h5, h6 {
 
 .table .完了 {
     background-color: #d4edda;
+}
+
+/* バッジのスタイル */
+.badge {
+  font-weight: 500;
+  padding: 0.5em 0.8em;
+}
+
+/* アイコンのスタイル */
+.fas, .far {
+  margin-right: 0.25rem;
+}
+
+/* リンクのスタイル */
+a {
+  text-decoration: none;
+  color: #0d6efd;
+}
+
+a:hover {
+  color: #0a58ca;
+}
+
+/* フィルターセクションのスタイル */
+.filter-section {
+  background-color: #fff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+/* ページヘッダーのスタイル */
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+/* チェックボックスのカスタマイズ */
+.form-check-input {
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+/* アニメーション効果 */
+.btn, .badge, .form-control, .form-select {
+  transition: all 0.2s ease-in-out;
+}
+
+/* フォーカス時のアウトライン */
+:focus {
+  outline: none;
+}
+
+.btn-group .btn {
+  padding: 0.25rem 0.5rem;
 }
