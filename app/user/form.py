@@ -65,3 +65,19 @@ class UserForm(FlaskForm):
         user = User.query.filter_by(email=email.data).first()
         if user:
             raise ValidationError("That email is taken. Please choose a different one.")
+
+
+class UserCreateForm(FlaskForm):
+    name = StringField('名前', validators=[DataRequired()])
+    email = StringField('メールアドレス', validators=[DataRequired(), Email()])
+    password = PasswordField('パスワード', validators=[DataRequired(), Length(min=6)])
+    password_confirm = PasswordField(
+        'パスワード（確認）',
+        validators=[DataRequired(), EqualTo('password', message='パスワードが一致しません')]
+    )
+    is_admin = BooleanField('管理者権限')
+    submit = SubmitField('作成')
+
+    def validate_email(self, field):
+        if User.query.filter_by(email=field.data).first():
+            raise ValidationError('このメールアドレスは既に使用されています。')

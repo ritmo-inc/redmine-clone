@@ -4,8 +4,6 @@ from datetime import datetime, timedelta
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from werkzeug.security import generate_password_hash
-
 from app import create_app, db
 from app.project.model import Project
 from app.task.model import Task
@@ -13,134 +11,149 @@ from app.user.model import User
 
 app = create_app()
 
-with app.app_context():
+def seed_database():
+    # データベースをクリア
+    db.drop_all()
     db.create_all()
-    if not User.query.filter_by(name="admin").first():
-        admin = User(
-            name="admin",
-            email="admin@example.com",
-            password=generate_password_hash("password"),
-            is_admin=True,
-        )
-        db.session.add(admin)
-        db.session.commit()
-        print("Admin user created.")
-    else:
-        print("Admin user already exists.")
 
-    if not User.query.filter_by(name="user").first():
-        user = User(
-            name="user",
-            email="user@example.com",
-            password=generate_password_hash("password"),
-            is_admin=False,
-        )
-        db.session.add(user)
-        db.session.commit()
-        print("Regular user created.")
-    else:
-        print("Regular user already exists.")
+    # 管理者ユーザーの作成
+    admin = User(
+        name="Admin User",
+        email="admin@example.com",
+        is_admin=True,
+        is_active=True
+    )
+    admin.set_password("password")
 
+    # 一般ユーザーの作成
+    user1 = User(
+        name="Test User 1",
+        email="user1@example.com",
+        is_admin=False,
+        is_active=True
+    )
+    user1.set_password("password")
+
+    user2 = User(
+        name="Test User 2",
+        email="user2@example.com",
+        is_admin=False,
+        is_active=True
+    )
+    user2.set_password("password")
+
+    # ユーザーの保存
+    db.session.add(admin)
+    db.session.add(user1)
+    db.session.add(user2)
+    db.session.commit()
+
+    # プロジェクトの作成
     projects_data = [
         {
             "title": "Webアプリケーション開発",
             "description": "新規顧客管理システムの開発",
+            "status": "active",
+            "due_date": datetime.utcnow() + timedelta(days=30)
         },
         {
             "title": "モバイルアプリ開発",
             "description": "iOSアプリのアップデート",
+            "status": "active",
+            "due_date": datetime.utcnow() + timedelta(days=60)
         },
         {
             "title": "インフラ整備",
             "description": "サーバー環境の最適化",
+            "status": "on_hold",
+            "due_date": datetime.utcnow() + timedelta(days=90)
         },
         {
             "title": "セキュリティ監査",
             "description": "システム全体のセキュリティチェック",
+            "status": "active",
+            "due_date": datetime.utcnow() + timedelta(days=45)
         },
         {
             "title": "デザインリニューアル",
             "description": "ウェブサイトのUI/UX改善",
-        },
+            "status": "completed",
+            "due_date": datetime.utcnow() + timedelta(days=15)
+        }
     ]
 
+    projects = []
     for project_data in projects_data:
-        if not Project.query.filter_by(title=project_data["title"]).first():
-            project = Project(**project_data)
-            db.session.add(project)
+        project = Project(**project_data)
+        # プロジェクトメンバーの追加
+        project.members.append(admin)
+        if project.title in ["Webアプリケーション開発", "モバイルアプリ開発"]:
+            project.members.append(user1)
+        if project.title in ["インフラ整備", "セキュリティ監査"]:
+            project.members.append(user2)
+        projects.append(project)
+        db.session.add(project)
     db.session.commit()
-    print("Projects created.")
 
-    admin = User.query.filter_by(name="admin").first()
-    user = User.query.filter_by(name="user").first()
-    projects = Project.query.all()
-
+    # タスクの作成
     tasks_data = [
         {
             "title": "データベース設計",
             "content": "ER図の作成とテーブル定義",
-            "status_id": Task.STATUS_IN_PROGRESS,
-            "priority_id": Task.PRIORITY_HIGH,
-            "project_id": projects[0].id,
-            "user_id": admin.id,
+            "status": "進行中",
+            "priority": "高",
+            "project": projects[0],
+            "user": admin,
             "due_at": datetime.utcnow() + timedelta(days=7),
-            "time": 120,
-            "start_date": datetime.utcnow(),
-            "end_date": datetime.utcnow() + timedelta(days=5),
+            "time": 120
         },
         {
             "title": "APIエンドポイント実装",
             "content": "RESTful APIの実装",
-            "status_id": Task.STATUS_NOT_STARTED,
-            "priority_id": Task.PRIORITY_MEDIUM,
-            "project_id": projects[0].id,
-            "user_id": user.id,
+            "status": "未着手",
+            "priority": "中",
+            "project": projects[0],
+            "user": user1,
             "due_at": datetime.utcnow() + timedelta(days=14),
-            "time": 0,
-            "start_date": datetime.utcnow(),
-            "end_date": datetime.utcnow() + timedelta(days=10),
+            "time": 0
         },
         {
             "title": "UIデザイン作成",
             "content": "モックアップデザインの作成",
-            "status_id": Task.STATUS_COMPLETED,
-            "priority_id": Task.PRIORITY_MEDIUM,
-            "project_id": projects[4].id,
-            "user_id": admin.id,
+            "status": "完了",
+            "priority": "中",
+            "project": projects[4],
+            "user": admin,
             "due_at": datetime.utcnow() + timedelta(days=-1),
-            "time": 180,
-            "start_date": datetime.utcnow(),
-            "end_date": datetime.utcnow() + timedelta(days=7),
+            "time": 180
         },
         {
             "title": "セキュリティテスト",
             "content": "脆弱性診断の実施",
-            "status_id": Task.STATUS_WAITING,
-            "priority_id": Task.PRIORITY_HIGH,
-            "project_id": projects[3].id,
-            "user_id": user.id,
+            "status": "待機",
+            "priority": "高",
+            "project": projects[3],
+            "user": user2,
             "due_at": datetime.utcnow() + timedelta(days=5),
-            "time": 60,
-            "start_date": datetime.utcnow(),
-            "end_date": datetime.utcnow() + timedelta(days=5),
+            "time": 60
         },
         {
             "title": "サーバー構築",
             "content": "本番環境のサーバーセットアップ",
-            "status_id": Task.STATUS_NOT_STARTED,
-            "priority_id": Task.PRIORITY_LOW,
-            "project_id": projects[2].id,
-            "user_id": admin.id,
+            "status": "未着手",
+            "priority": "低",
+            "project": projects[2],
+            "user": admin,
             "due_at": datetime.utcnow() + timedelta(days=21),
-            "time": 0,
-            "start_date": datetime.utcnow(),
-            "end_date": datetime.utcnow() + timedelta(days=10),
-        },
+            "time": 0
+        }
     ]
 
     for task_data in tasks_data:
-        if not Task.query.filter_by(title=task_data["title"]).first():
-            task = Task(**task_data)
-            db.session.add(task)
+        task = Task(**task_data)
+        db.session.add(task)
     db.session.commit()
-    print("Tasks created.")
+
+if __name__ == '__main__':
+    with app.app_context():
+        seed_database()

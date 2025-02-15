@@ -1,8 +1,6 @@
 .env
 
 instance/
-migrations/
-
 .mypy_cache/
 
 **/__pycache__/**

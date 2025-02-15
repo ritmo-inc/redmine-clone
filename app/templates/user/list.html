@@ -1,38 +1,141 @@
-{% extends "base.html" %} {% block title %}ユーザー一覧{% endblock %} {% block
-content %}
-<div class="container mt-5">
-  <h1 class="display-4">ユーザー一覧</h1>
-  <div class="row">
-    {% for user in users %}
-    <div class="col-md-4">
-      <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-          <h5 class="card-title">
-            {{ user.name }}{% if user.is_admin %} (Admin){% endif %}
-          </h5>
-          <p class="card-text">{{ user.email }}</p>
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="btn-group">
-              <a
-                href="{{ url_for('user.user_tasks', user_id=user.id) }}"
-                class="btn btn-sm btn-outline-primary"
-                >タスクを見る</a
-              >
-              <a
-                href="{{ url_for('user.admin_edit_user', user_id=user.id) }}"
-                class="btn btn-sm btn-outline-secondary"
-                >編集</a
-              >
+{% extends "base.html" %}
+{% block title %}ユーザー一覧{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users"></i> ユーザー一覧</h2>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+        <i class="fas fa-filter"></i> フィルター
+      </button>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('user.create_user') }}" class="btn btn-primary">
+        <i class="fas fa-user-plus"></i> 新規ユーザー
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- フィルター -->
+  <div class="collapse mb-4 filter-section" id="filterCollapse">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-filter"></i> 検索フィルター</span>
+        <button type="button" class="btn btn-link btn-sm text-decoration-none" id="clearFilters">
+          <i class="fas fa-times"></i> クリア
+        </button>
+      </div>
+      <div class="card-body">
+        <form class="row g-3" method="GET" id="filterForm">
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-search"></i></span>
+              <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"
+                value="{{ request.args.get('keyword', '') }}">
             </div>
-            <form
-              action="{{ url_for('user.delete_user', user_id=user.id) }}"
-              method="POST"
-              style="display: inline"
-            >
-              <button type="submit" class="btn btn-sm btn-outline-danger">
-                削除
-              </button>
-            </form>
+          </div>
+          <div class="col-md-4">
+            <select name="role" class="form-select">
+              <option value="">全ての役割</option>
+              <option value="admin" {% if request.args.get('role')=='admin' %}selected{% endif %}>管理者</option>
+              <option value="user" {% if request.args.get('role')=='user' %}selected{% endif %}>一般ユーザー</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <select name="status" class="form-select">
+              <option value="">全てのステータス</option>
+              <option value="active" {% if request.args.get('status')=='active' %}selected{% endif %}>アクティブ</option>
+              <option value="inactive" {% if request.args.get('status')=='inactive' %}selected{% endif %}>非アクティブ</option>
+            </select>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ユーザー一覧 -->
+  <div class="row g-4">
+    {% for user in users %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card user-card fade-in">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+          <div class="d-flex align-items-center">
+            <div class="avatar-container me-2">
+              {% if user.avatar_url %}
+              <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="rounded-circle" width="40" height="40">
+              {% else %}
+              <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center bg-{{ user.avatar_color }}">
+                {{ user.name[:1].upper() }}
+              </div>
+              {% endif %}
+            </div>
+            <div>
+              <h6 class="mb-0">{{ user.name }}</h6>
+              <small class="text-muted">{{ user.email }}</small>
+            </div>
+          </div>
+          {% if user.is_active %}
+          <span class="badge bg-success rounded-pill">アクティブ</span>
+          {% else %}
+          <span class="badge bg-secondary rounded-pill">非アクティブ</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <h6 class="mb-2">役割</h6>
+            {% if user.is_admin %}
+            <span class="badge bg-danger"><i class="fas fa-user-shield"></i> 管理者</span>
+            {% else %}
+            <span class="badge bg-info"><i class="fas fa-user"></i> 一般ユーザー</span>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <h6 class="mb-2">アクティビティ</h6>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">担当タスク</span>
+              <span class="badge bg-primary rounded-pill">{{ user.assigned_tasks|length }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">完了タスク</span>
+              <span class="badge bg-success rounded-pill">{{ user.completed_tasks|length }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">参加プロジェクト</span>
+              <span class="badge bg-info rounded-pill">{{ user.projects|length }}</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="mb-2">最近の活動</h6>
+            <div class="activity-timeline">
+              {% for activity in user.recent_activities[:3] %}
+              <div class="activity-item">
+                <i class="fas fa-circle text-primary"></i>
+                <div class="activity-content">
+                  <small class="text-muted">{{ activity.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                  <p class="mb-0">{{ activity.description }}</p>
+                </div>
+              </div>
+              {% else %}
+              <p class="text-muted mb-0"><small>最近の活動はありません</small></p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="btn-group w-100">
+            <a href="{{ url_for('user.user_detail', user_id=user.id) }}" class="btn btn-outline-primary">
+              <i class="fas fa-eye"></i> 詳細
+            </a>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('user.update_user', user_id=user.id) }}" class="btn btn-outline-warning">
+              <i class="fas fa-edit"></i> 編集
+            </a>
+            <button type="button" class="btn btn-outline-danger" onclick="confirmDeleteUser('{{ user.id }}')">
+              <i class="fas fa-trash"></i> 削除
+            </button>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -40,4 +143,58 @@ content %}
     {% endfor %}
   </div>
 </div>
+
+<!-- 削除確認モーダル -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteUserModalLabel">ユーザーの削除確認</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        このユーザーを削除してもよろしいですか？<br>
+        <strong>注意: この操作は取り消せません。</strong>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+        <form id="deleteUserForm" method="POST">
+          <button type="submit" class="btn btn-danger">削除する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // フィルターフォームの自動送信
+  const filterInputs = document.querySelectorAll('#filterForm select, #filterForm input[type="text"]');
+  filterInputs.forEach(input => {
+    input.addEventListener('change', function() {
+      filterForm.submit();
+    });
+  });
+
+  // フィルタークリア
+  document.getElementById('clearFilters').addEventListener('click', function() {
+    const inputs = filterForm.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      if (input.type === 'text') {
+        input.value = '';
+      } else if (input.tagName === 'SELECT') {
+        input.selectedIndex = 0;
+      }
+    });
+    filterForm.submit();
+  });
+});
+
+function confirmDeleteUser(userId) {
+  const deleteUserForm = document.getElementById('deleteUserForm');
+  deleteUserForm.action = `/user/${userId}/delete`;
+  const deleteUserModal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
+  deleteUserModal.show();
+}
+</script>
 {% endblock %}

@@ -1,13 +1,22 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
+from functools import wraps
 
 from app import db
 from app.task.model import Task
-from app.user.form import LoginForm, RegistrationForm, UserForm
+from app.user.form import LoginForm, RegistrationForm, UserForm, UserCreateForm
 from app.user.model import User
 
 user = Blueprint("user", __name__)
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or not current_user.is_admin:
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated_function
 
 
 @user.route("/register", methods=["GET", "POST"])
@@ -214,3 +223,23 @@ def delete_user(user_id):
     db.session.commit()
     flash("ユーザーが削除されました！", "success")
     return redirect(url_for("user.list"))
+
+
+@user.route('/create', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def create_user():
+    form = UserCreateForm()
+    if form.validate_on_submit():
+        user = User(
+            name=form.name.data,
+            email=form.email.data,
+            is_admin=form.is_admin.data,
+            is_active=True
+        )
+        user.set_password(form.password.data)
+        db.session.add(user)
+        db.session.commit()
+        flash('ユーザーを作成しました。', 'success')
+        return redirect(url_for('user.user_list'))
+    return render_template('user/create.html', form=form)

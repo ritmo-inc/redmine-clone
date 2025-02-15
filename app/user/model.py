@@ -1,20 +1,61 @@
 from datetime import datetime
-
 from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
+from app import db, login_manager
 
-from app import db
+# プロジェクトメンバーの中間テーブル
+project_members = db.Table('project_members',
+    db.Column('user_id', db.Integer, db.ForeignKey('user.id'), primary_key=True),
+    db.Column('project_id', db.Integer, db.ForeignKey('project.id'), primary_key=True),
+    db.Column('joined_at', db.DateTime, default=datetime.utcnow)
+)
 
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(64), unique=True, nullable=False)
+    name = db.Column(db.String(120), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    password = db.Column(db.String(128), nullable=False)
+    password = db.Column(db.String(60), nullable=False)
     is_admin = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(
-        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
-    )
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # リレーションシップ
+    tasks = db.relationship('Task', backref='user', lazy=True)
+    projects = db.relationship('Project', secondary=project_members, backref=db.backref('members', lazy='dynamic'))
+    activities = db.relationship('Activity', backref='user', lazy=True, order_by='desc(Activity.created_at)')
+
+    def set_password(self, password):
+        self.password = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password, password)
+
+    @property
+    def assigned_tasks(self):
+        return [task for task in self.tasks if not task.is_completed]
+
+    @property
+    def completed_tasks(self):
+        return [task for task in self.tasks if task.is_completed]
+
+    @property
+    def recent_activities(self):
+        return self.activities[:10]  # 最新の10件の活動を返す
 
     def __repr__(self):
         return f"User('{self.name}', '{self.email}')"
+
+class Activity(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    action_type = db.Column(db.String(50), nullable=False)  # 'task_created', 'task_completed' など
+    description = db.Column(db.String(255), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f"Activity('{self.action_type}', '{self.description}')"
