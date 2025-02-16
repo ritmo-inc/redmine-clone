@@ -9,9 +9,9 @@ from sqlalchemy.exc import IntegrityError
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
-from app import db, cache
+from app import db
 from app.task.model import Task
-from app.user.form import LoginForm, RegistrationForm, UserForm, UserCreateForm
+from app.user.form import LoginForm, RegistrationForm, UserForm
 from app.user.model import User
 from app.core.security import sanitize_input, validate_password_strength
 from app.core.exceptions import ValidationError
@@ -129,7 +129,6 @@ def logout():
 
 @user.route("/account")
 @login_required
-@cache.memoize(timeout=300)  # 5分間キャッシュ
 def account():
     return render_template(
         "user/account.html",
@@ -141,7 +140,6 @@ def account():
 @user.route("/admin/user")
 @login_required
 @admin_required
-@cache.memoize(timeout=60)  # 1分間キャッシュ
 def user_list():
     users = User.query.all()
     form = RegistrationForm()
@@ -177,9 +175,6 @@ def add_user():
             )
             db.session.add(user)
             db.session.commit()
-
-            # キャッシュの削除
-            cache.delete_memoized(user_list)
 
             flash(f"ユーザー {name} が作成されました。", "success")
             return redirect(url_for("user.user_list"))
@@ -312,17 +307,34 @@ def delete_user(user_id):
 @login_required
 @admin_required
 def create_user():
-    form = UserCreateForm()
+    form = RegistrationForm()
     if form.validate_on_submit():
-        user = User(
-            name=form.name.data,
-            email=form.email.data,
-            is_admin=form.is_admin.data,
-            is_active=True
-        )
-        user.set_password(form.password.data)
-        db.session.add(user)
-        db.session.commit()
-        flash('ユーザーを作成しました。', 'success')
-        return redirect(url_for('user.user_list'))
+        try:
+            if form.password.data:
+                validate_password_strength(form.password.data)
+                hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256:100000')
+            else:
+                hashed_password = None
+            name = sanitize_input(form.name.data.strip())
+            email = sanitize_input(form.email.data.lower().strip())
+            user = User(
+                name=name,
+                email=email,
+                password=hashed_password,
+                is_admin=form.is_admin.data,
+                is_active=True
+            )
+            db.session.add(user)
+            db.session.commit()
+            flash('ユーザーを作成しました。', 'success')
+            return redirect(url_for('user.user_list'))
+        except ValidationError as e:
+            flash(str(e), 'danger')
+        except IntegrityError:
+            db.session.rollback()
+            flash('このメールアドレスは既に登録されています。', 'danger')
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f'User creation error: {str(e)}')
+            flash('ユーザーの作成中にエラーが発生しました。', 'danger')
     return render_template('user/create.html', form=form)

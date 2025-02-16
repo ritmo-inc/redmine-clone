@@ -89,6 +89,7 @@ class Task(db.Model):
     priority_id = db.Column(
         db.Integer, nullable=False, default=TaskPriority.MEDIUM.value
     )
+    progress = db.Column(db.Integer, nullable=False, default=0)
     due_at = db.Column(db.DateTime)
     time = db.Column(db.Float, default=0.0)
     start_at = db.Column(db.DateTime)
@@ -104,6 +105,17 @@ class Task(db.Model):
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
 
+    # Relationships
+    project = db.relationship("Project", backref=db.backref("tasks", lazy=True))
+    user = db.relationship(
+        "User", foreign_keys=[user_id], backref=db.backref("assigned_tasks", lazy=True)
+    )
+    creator = db.relationship(
+        "User",
+        foreign_keys=[created_by],
+        backref=db.backref("created_tasks", lazy=True),
+    )
+
     @validates("title")
     def validate_title(self, key: str, title: str) -> str:
         if not title or len(title.strip()) == 0:
@@ -111,6 +123,12 @@ class Task(db.Model):
         if len(title) > 100:
             raise ValidationError("タイトルは100文字以内で入力してください")
         return title.strip()
+
+    @validates("progress")
+    def validate_progress(self, key: str, value: int) -> int:
+        if not isinstance(value, (int, float)) or value < 0 or value > 100:
+            raise ValidationError("進捗は0から100の間で入力してください")
+        return int(value)
 
     @validates("time")
     def validate_time(self, key: str, value: float) -> float:
@@ -122,20 +140,16 @@ class Task(db.Model):
     def is_completed(self) -> bool:
         return self.status_id == TaskStatus.COMPLETED.value
 
+    @hybrid_property
+    def status(self) -> TaskStatus:
+        return TaskStatus(self.status_id)
+
+    @hybrid_property
+    def priority(self) -> TaskPriority:
+        return TaskPriority(self.priority_id)
+
     def __repr__(self) -> str:
-        return f"Task('{self.title}', status='{self.get_status_label()}')"
-
-    def get_status_label(self) -> str:
-        return TaskStatus(self.status_id).label
-
-    def get_status_class(self) -> str:
-        return TaskStatus(self.status_id).css_class
-
-    def get_priority_label(self) -> str:
-        return TaskPriority(self.priority_id).label
-
-    def get_priority_class(self) -> str:
-        return TaskPriority(self.priority_id).css_class
+        return f"Task('{self.title}', status='{self.status.label}')"
 
     def start_work(self) -> bool:
         """作業開始"""

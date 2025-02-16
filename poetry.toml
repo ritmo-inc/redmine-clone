@@ -4,6 +4,8 @@ in-project = true
 
 [installer]
 parallel = true
+no-binary = []
+modern-installation = true
 
 [repositories]
 [repositories.pypi]

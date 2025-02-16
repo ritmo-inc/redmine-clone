@@ -1,12 +1,10 @@
 """Database seeding script"""
 
-import os
 import sys
 from datetime import datetime, timedelta
 
 import click
 from flask.cli import with_appcontext
-from werkzeug.security import generate_password_hash
 
 from app import create_app, db
 from app.project.model import Project
@@ -15,7 +13,7 @@ from app.timelog.model import ActivityType, TimeLog
 from app.user.model import User
 
 
-def seed_test_data():
+def seed_test_data() -> None:
     """テスト環境用のシードデータを作成"""
     create_users()
     create_projects()
@@ -25,7 +23,7 @@ def seed_test_data():
 
 @click.command("seed-db")
 @with_appcontext
-def seed_command():
+def seed_command() -> None:
     """データベースにシードデータを投入するコマンド"""
     try:
         seed_test_data()
@@ -35,40 +33,37 @@ def seed_command():
         sys.exit(1)
 
 
-def create_users():
+def create_users() -> None:
     """ユーザーデータの作成"""
     users_data = [
         {
             "name": "管理者",
             "email": "admin@example.com",
-            "password": "password",
             "department": "管理部",
             "is_admin": True,
         },
         {
             "name": "山田 太郎",
             "email": "user1@example.com",
-            "password": "password",
             "department": "開発部",
         },
         {
             "name": "鈴木 花子",
             "email": "user2@example.com",
-            "password": "password",
             "department": "デザイン部",
         },
     ]
 
     for data in users_data:
-        password = data.pop("password")
-        user = User(**data, password_hash=generate_password_hash(password))
+        user = User(**dict(data))
+        user.set_password("password")  # User.set_password メソッドを使用
         db.session.add(user)
 
     db.session.commit()
     click.echo("ユーザーデータを作成しました。")
 
 
-def create_projects():
+def create_projects() -> None:
     """プロジェクトデータの作成"""
     admin = User.query.filter_by(email="admin@example.com").first()
     user1 = User.query.filter_by(email="user1@example.com").first()
@@ -77,7 +72,12 @@ def create_projects():
     projects_data = [
         {
             "title": "顧客管理システムリニューアル",
-            "description": "既存の顧客管理システムを最新技術でリニューアル。\n- Python/Flask によるバックエンド刷新\n- レスポンシブデザインの適用\n- セキュリティ強化",
+            "description": (
+                "既存の顧客管理システムを最新技術でリニューアル。\n"
+                "- Python/Flask によるバックエンド刷新\n"
+                "- レスポンシブデザインの適用\n"
+                "- セキュリティ強化"
+            ),
             "status": "active",
             "start_date": datetime.now(),
             "end_date": datetime.now() + timedelta(days=90),
@@ -111,7 +111,7 @@ def create_projects():
     click.echo("プロジェクトデータを作成しました。")
 
 
-def create_tasks():
+def create_tasks() -> None:
     """タスクデータの作成"""
     admin = User.query.filter_by(email="admin@example.com").first()
     user1 = User.query.filter_by(email="user1@example.com").first()

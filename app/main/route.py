@@ -1,16 +1,14 @@
 from datetime import datetime, timedelta
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
-from flask import Blueprint, render_template, request, jsonify, abort, current_app
-from flask_login import login_required, current_user
-from sqlalchemy import func, case
+from flask import Blueprint, current_app, jsonify, render_template, request
+from flask_login import current_user, login_required
+from sqlalchemy import case, func
 from sqlalchemy.orm import joinedload
 
-from app.project.model import Project, Milestone
+from app.project.model import Milestone, Project
 from app.task.model import Task, TaskStatus
 from app.timelog.model import TimeLog
-from app import cache  # 直接appパッケージからインポート
-from app.core.security import sanitize_input
 
 main = Blueprint("main", __name__)
 
@@ -18,18 +16,15 @@ main = Blueprint("main", __name__)
 def get_date_range(period: str) -> tuple[datetime, datetime]:
     """期間に基づいて日付範囲を取得"""
     end_date = datetime.now()
-    periods = {
-        "7days": 7,
-        "30days": 30,
-        "3months": 90
-    }
+    periods = {"7days": 7, "30days": 30, "3months": 90}
     days = periods.get(period, 30)  # デフォルト30日
     start_date = end_date - timedelta(days=days)
     return start_date, end_date
 
 
-@cache.memoize(timeout=300)  # 5分間キャッシュ
-def get_project_reports(project_id: int = None, start_date: datetime = None, end_date: datetime = None) -> List[Dict[str, Any]]:
+def get_project_reports(
+    project_id: int = None, start_date: datetime = None, end_date: datetime = None
+) -> List[Dict[str, Any]]:
     """プロジェクトレポートを取得"""
     try:
         query = Project.query
@@ -39,10 +34,7 @@ def get_project_reports(project_id: int = None, start_date: datetime = None, end
                 return []
 
         # N+1問題を回避するためのJOIN
-        query = query.options(
-            joinedload(Project.tasks),
-            joinedload(Project.milestones)
-        )
+        query = query.options(joinedload(Project.tasks), joinedload(Project.milestones))
 
         projects = query.all()
         project_reports = []
@@ -54,59 +46,78 @@ def get_project_reports(project_id: int = None, start_date: datetime = None, end
             # タスク統計
             task_query = Task.query.filter_by(project_id=project.id)
             if start_date and end_date:
-                task_query = task_query.filter(Task.created_at.between(start_date, end_date))
+                task_query = task_query.filter(
+                    Task.created_at.between(start_date, end_date)
+                )
 
             total_tasks = task_query.count()
             if total_tasks == 0:
                 continue
 
-            completed_tasks = task_query.filter_by(status_id=TaskStatus.COMPLETED.value).count()
-            completion_rate = (completed_tasks / total_tasks * 100)
+            completed_tasks = task_query.filter_by(
+                status_id=TaskStatus.COMPLETED.value
+            ).count()
+            completion_rate = completed_tasks / total_tasks * 100
 
             # 時間統計の最適化（集計をDBで実行）
-            total_time = db.session.query(func.sum(TimeLog.time)).filter_by(project_id=project.id)
+            total_time = db.session.query(func.sum(TimeLog.time)).filter_by(
+                project_id=project.id
+            )
             if start_date and end_date:
-                total_time = total_time.filter(TimeLog.start_at.between(start_date, end_date))
+                total_time = total_time.filter(
+                    TimeLog.start_at.between(start_date, end_date)
+                )
             total_time = total_time.scalar() or 0
 
             # マイルストーン進捗の最適化
             milestone_stats = db.session.query(
-                func.count(Milestone.id).label('total'),
-                func.sum(case((Milestone.completed == True, 1), else_=0)).label('completed')
+                func.count(Milestone.id).label("total"),
+                func.sum(case((Milestone.completed == True, 1), else_=0)).label(
+                    "completed"
+                ),
             ).filter_by(project_id=project.id)
 
             if start_date and end_date:
-                milestone_stats = milestone_stats.filter(Milestone.due_date.between(start_date, end_date))
+                milestone_stats = milestone_stats.filter(
+                    Milestone.due_date.between(start_date, end_date)
+                )
 
             milestone_result = milestone_stats.first()
             total_milestones = milestone_result.total or 0
             completed_milestones = milestone_result.completed or 0
-            milestone_completion = (completed_milestones / total_milestones * 100) if total_milestones > 0 else 0
+            milestone_completion = (
+                (completed_milestones / total_milestones * 100)
+                if total_milestones > 0
+                else 0
+            )
 
             # パフォーマンス指標の最適化
-            performance_stats = db.session.query(
-                func.sum(Task.estimated_hours).label('planned'),
-                func.sum(Task.actual_hours).label('actual')
-            ).filter(
-                Task.project_id == project.id,
-                Task.estimated_hours > 0
-            ).first()
+            performance_stats = (
+                db.session.query(
+                    func.sum(Task.estimated_hours).label("planned"),
+                    func.sum(Task.actual_hours).label("actual"),
+                )
+                .filter(Task.project_id == project.id, Task.estimated_hours > 0)
+                .first()
+            )
 
             performance_index = 1.0
             if performance_stats.actual and performance_stats.actual > 0:
                 performance_index = performance_stats.planned / performance_stats.actual
 
-            project_reports.append({
-                "project": project,
-                "total_tasks": total_tasks,
-                "completed_tasks": completed_tasks,
-                "completion_rate": round(completion_rate, 1),
-                "total_time": total_time,
-                "total_milestones": total_milestones,
-                "completed_milestones": completed_milestones,
-                "milestone_completion": round(milestone_completion, 1),
-                "performance_index": round(performance_index, 2)
-            })
+            project_reports.append(
+                {
+                    "project": project,
+                    "total_tasks": total_tasks,
+                    "completed_tasks": completed_tasks,
+                    "completion_rate": round(completion_rate, 1),
+                    "total_time": total_time,
+                    "total_milestones": total_milestones,
+                    "completed_milestones": completed_milestones,
+                    "milestone_completion": round(milestone_completion, 1),
+                    "performance_index": round(performance_index, 2),
+                }
+            )
 
         return project_reports
     except Exception as e:
@@ -123,7 +134,12 @@ def home():
     projects = Project.query.order_by(Project.created_at.desc()).limit(5).all()
 
     # 未完了のタスクを取得
-    tasks = Task.query.filter(Task.status_id != TaskStatus.COMPLETED.value).order_by(Task.due_at.asc()).limit(5).all()
+    tasks = (
+        Task.query.filter(Task.status_id != TaskStatus.COMPLETED.value)
+        .order_by(Task.due_at.asc())
+        .limit(5)
+        .all()
+    )
 
     # プロジェクトの進捗状況を取得
     project_reports = get_project_reports()
@@ -136,7 +152,7 @@ def home():
         projects=projects,
         tasks=tasks,
         project_reports=project_reports,
-        recent_tasks=recent_tasks
+        recent_tasks=recent_tasks,
     )
 
 
@@ -161,7 +177,7 @@ def report():
         current_period=period,
         current_project_id=project_id,
         start_date=start_date.strftime("%Y-%m-%d"),
-        end_date=end_date.strftime("%Y-%m-%d")
+        end_date=end_date.strftime("%Y-%m-%d"),
     )
 
 
@@ -183,8 +199,12 @@ def report_data():
     chart_data = {
         "labels": [report["project"].title for report in project_reports],
         "completion_rates": [report["completion_rate"] for report in project_reports],
-        "milestone_completion": [report["milestone_completion"] for report in project_reports],
-        "performance_indices": [report["performance_index"] for report in project_reports]
+        "milestone_completion": [
+            report["milestone_completion"] for report in project_reports
+        ],
+        "performance_indices": [
+            report["performance_index"] for report in project_reports
+        ],
     }
 
     return jsonify(chart_data)

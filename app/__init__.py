@@ -4,51 +4,68 @@ from datetime import timedelta
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_caching import Cache
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
-from flask_talisman import Talisman
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
-from config import Config, DevelopmentConfig
 
 load_dotenv()
 
+# データベースとログインマネージャーの初期化
 db = SQLAlchemy()
 login_manager = LoginManager()
 login_manager.login_view = "user.login"
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate = Migrate()
-limiter = Limiter(key_func=get_remote_address)
 security = SecurityMiddleware()
 cache = Cache()
 
 
-def create_app(config_class=DevelopmentConfig):
+def create_app():
     app = Flask(__name__)
-    app.config.from_object(config_class)
+
+    # 基本設定
+    app.config["SECRET_KEY"] = (
+        os.environ.get("SECRET_KEY") or "dev-key-please-change-in-production"
+    )
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
+    app.config["SESSION_COOKIE_SECURE"] = not app.debug
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB
+    app.config["ITEMS_PER_PAGE"] = 20
+
+    # キャッシュ設定
+    app.config["CACHE_TYPE"] = "simple"
+    app.config["CACHE_DEFAULT_TIMEOUT"] = 300
+
+    # データベース設定
+    if app.testing:
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+        app.config["WTF_CSRF_ENABLED"] = False
+    else:
+        app.config["SQLALCHEMY_DATABASE_URI"] = (
+            os.environ.get("DATABASE_URL")
+            or f"sqlite:///{os.path.join(os.path.dirname(os.path.dirname(__file__)), 'instance', 'site.db')}"
+        )
 
     # 基本設定の初期化
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
-    limiter.init_app(app)
     security.init_app(app)
-
-    # キャッシュ設定
-    cache_config = {
-        "CACHE_TYPE": app.config.get("CACHE_TYPE", "SimpleCache"),
-        "CACHE_DEFAULT_TIMEOUT": app.config.get("CACHE_DEFAULT_TIMEOUT", 300),
-    }
-    cache.init_app(app, config=cache_config)
+    cache.init_app(app)
 
     # ロギング設定
-    setup_logging(app)
+    if not app.debug and not app.testing:
+        if not os.path.exists("logs"):
+            os.mkdir("logs")
+        setup_logging(app)
 
     # エラーハンドリング
     @app.errorhandler(404)
@@ -78,15 +95,15 @@ def create_app(config_class=DevelopmentConfig):
     app.register_blueprint(report_bp)
     app.register_blueprint(project_bp, url_prefix="/projects")
 
-    # グローバルなレート制限の設定
+    # ルートルート
     @app.route("/")
-    @limiter.limit("1000/day;100/hour;10/minute")
     def root():
         return redirect(url_for("main.home"))
 
     return app
 
 
+# ユーザーローダーの設定
 from app.user.model import User
 
 

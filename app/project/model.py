@@ -1,8 +1,7 @@
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Dict, List
 
-from sqlalchemy import func
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import validates
 
@@ -18,8 +17,8 @@ class ProjectStatus(Enum):
     @property
     def label(self) -> str:
         labels: Dict[ProjectStatus, str] = {
-            self.ACTIVE: "進行中",
-            self.COMPLETED: "完了",
+            ProjectStatus.ACTIVE: "進行中",
+            ProjectStatus.COMPLETED: "完了",
         }
         return labels[self]
 
@@ -65,6 +64,8 @@ class Project(db.Model):
     title = db.Column(db.String(100), nullable=False, index=True)
     description = db.Column(db.Text)
     status = db.Column(db.String(20), default=ProjectStatus.ACTIVE.value)
+    start_date = db.Column(db.DateTime, nullable=True)  # 開始日を追加
+    end_date = db.Column(db.DateTime, nullable=True)  # 終了日を追加
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
@@ -98,21 +99,21 @@ class Project(db.Model):
 
     @hybrid_property
     def is_active(self) -> bool:
-        return self.status == ProjectStatus.ACTIVE.value
+        return str(self.status) == ProjectStatus.ACTIVE.value
 
     @hybrid_property
     def is_completed(self) -> bool:
-        return self.status == ProjectStatus.COMPLETED.value
+        return bool(self.status == ProjectStatus.COMPLETED.value)
 
     def get_progress(self) -> float:
         """プロジェクトの進捗率を計算
         Returns:
             float: 進捗率（パーセンテージ）
         """
-        task_count = len(self.tasks)
+        task_count = len(self.tasks.all())
         if task_count == 0:
             return 0.0
         completed_count = sum(
-            1 for task in self.tasks if task.status_id == TaskStatus.COMPLETED.value
+            task.status_id == TaskStatus.COMPLETED.value for task in self.tasks
         )
-        return (completed_count / task_count) * 100
+        return float(completed_count) / float(task_count) * 100

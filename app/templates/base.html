@@ -7,7 +7,12 @@
       name="description"
       content="効率的なプロジェクト管理とタスク管理のためのツール"
     />
-    <title>{% block title %}{% endblock %} - Redmine Clone</title>
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="{{ url_for('static', filename='favicon.ico') }}"
+    />
+    <title>{% block title %}Redmine Clone{% endblock %} - Redmine Clone</title>
     <!-- preloadでクリティカルリソースを先読み -->
     <link
       rel="preload"
@@ -32,6 +37,10 @@
     />
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
       rel="stylesheet"
     />
     <link
@@ -118,7 +127,7 @@
           <ul class="navbar-nav me-auto">
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint == 'main.home' %} active{% endif %}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.home' %} active{% endif %}"
                 href="{{ url_for('main.home') }}"
               >
                 <i class="fas fa-home me-1" aria-hidden="true"></i>
@@ -128,8 +137,8 @@
             </li>
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint.startswith('task.') %} active{% endif %}"
-                href="{{ url_for('task.task_list') }}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('task.') %} active{% endif %}"
+                href="{{ url_for('task.list') }}"
               >
                 <i class="fas fa-list-check me-1" aria-hidden="true"></i>
                 <span>タスク</span>
@@ -141,8 +150,8 @@
             </li>
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint.startswith('project.') %} active{% endif %}"
-                href="{{ url_for('project.project_list') }}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('project.') %} active{% endif %}"
+                href="{{ url_for('project.list') }}"
               >
                 <i class="fas fa-project-diagram me-1" aria-hidden="true"></i>
                 <span>プロジェクト</span>
@@ -151,7 +160,7 @@
             {% if current_user.is_authenticated and current_user.is_admin %}
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint.startswith('user.') %} active{% endif %}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('user.') %} active{% endif %}"
                 href="{{ url_for('user.user_list') }}"
               >
                 <i class="fas fa-users me-1" aria-hidden="true"></i>
@@ -161,7 +170,7 @@
             {% endif %}
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint == 'main.report' %} active{% endif %}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.report' %} active{% endif %}"
                 href="{{ url_for('main.report') }}"
               >
                 <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
@@ -206,7 +215,7 @@
                 <li>
                   <a
                     class="dropdown-item py-2"
-                    href="{{ url_for('task.task_list', user=current_user.id) }}"
+                    href="{{ url_for('task.my_tasks') }}"
                   >
                     <i class="fas fa-tasks me-2" aria-hidden="true"></i
                     >マイタスク

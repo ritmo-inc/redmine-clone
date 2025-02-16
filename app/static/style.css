@@ -14,39 +14,113 @@ body {
 .progress {
   height: 8px;
   border-radius: 4px;
+  background-color: #e9ecef;
 }
 
-/* ナビゲーション */
-.navbar {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+.progress-bar {
+  transition: width 0.3s ease;
+}
+
+/* バッジ */
+.badge {
+  font-weight: 500;
+  padding: 0.35em 0.65em;
+}
+
+/* リストグループ */
+.list-group-item {
+  border-left: none;
+  border-right: none;
+  padding: 1rem;
+}
+
+.list-group-item:first-child {
+  border-top: none;
+}
+
+.list-group-item:last-child {
+  border-bottom: none;
+}
+
+/* ロード中オーバーレイ */
+.loading-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+.loading-overlay.active {
+  display: flex;
+}
+
+/* アクションボタン */
+.btn-link {
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  color: #6c757d;
+}
+
+.btn-link:hover {
+  color: #0d6efd;
+  background-color: #f8f9fa;
+  border-radius: 0.25rem;
+}
+
+/* チェックボックス */
+.form-check-input {
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
 }
 
 /* アクセシビリティ対応 */
 :focus {
-  outline: 3px solid rgba(13, 110, 253, 0.25);
-  outline-offset: 2px;
-}
 
-/* スクリーンリーダー用 */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
-/* レスポンシブ対応 */
-@media (max-width: 768px) {
-  .card {
-    margin-bottom: 1rem;
-  }
-  .table-responsive {
-    border-radius: 0.5rem;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-  }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}  }    gap: 0.5rem !important;    margin-top: 0.5rem;  .list-group-item .gap-3 {    }    align-items: flex-start !important;    flex-direction: column;  .list-group-item .d-flex {    }    width: 60px !important;  .progress {    }    margin-bottom: 1rem;  .card {@media (max-width: 768px) {/* レスポンシブ対応 */}  border: 0;  white-space: nowrap;  clip: rect(0, 0, 0, 0);  overflow: hidden;  margin: -1px;  padding: 0;  height: 1px;  width: 1px;  position: absolute;.sr-only {/* スクリーンリーダー用 */}  outline-offset: 2px;  outline: 3px solid rgba(13, 110, 253, 0.25);

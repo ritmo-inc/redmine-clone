@@ -40,6 +40,19 @@
         "--no-debugger"
       ],
       "jinja": true
+    },
+    {
+      "name": "Python: Tests",
+      "type": "python",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-v",
+        "--cov=app",
+        "--cov-report=term-missing"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": false
     }
   ]
 }

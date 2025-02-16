@@ -66,111 +66,176 @@ css は必要最低限にしていただき、bootstrap の記法でスタイル
 
 また、各行にチェックボックをつけて一括削除に対応してください。
 
-Yagniの法則に従ってください。
+Yagni の法則に従ってください。
 
 # Redmine Clone Project Development Guidelines
 
 ## Project Overview
 
-This is a Flask-based task management system inspired by Redmine. The project follows modern Python development practices and Flask application architecture patterns.
+This is a Flask-based task management system inspired by Redmine. The project aims to provide a simple but effective task management solution following modern Python development practices.
 
-## Code Style & Standards
+## Code Architecture
 
-### Python
-
-- Python version: 3.12.8
-- Follow PEP 8 guidelines
-- Use type hints for all function parameters and return values
-- Keep functions focused and single-purpose
-- Maximum line length: 88 characters (Black formatter default)
-
-### Flask Specific
-
-- Use Blueprint pattern for route organization
-- Follow RESTful API design principles
-- Implement proper error handling using Flask error handlers
-- Use Flask-SQLAlchemy for database operations
-- Implement proper form validation using WTForms
-
-### Database
-
-- Use migrations for all database changes
-- Write meaningful migration messages
-- Test migrations both up and down
-- Keep models in domain-specific folders
-
-### Templates
-
-- Use template inheritance from base.html
-- Implement proper CSRF protection
-- Use Bootstrap 5 for styling
-- Minimize custom CSS, prefer Bootstrap classes
-- Keep JavaScript minimal, prefer Bootstrap's built-in functionality
-
-### Testing
-
-- Write tests for all new features
-- Maintain test coverage above 80%
-- Use pytest for testing
-- Include both unit and integration tests
-
-## Security Guidelines
-
-- Always validate form input
-- Use CSRF protection for all forms
-- Implement proper user authentication
-- Use secure password hashing
-- Follow OWASP security guidelines
-- Keep dependencies updated
-
-## Git Workflow
-
-- Use feature branches for new development
-- Write meaningful commit messages
-- Reference issue numbers in commits where applicable
-- Keep commits focused and atomic
-- Pull requests must pass all CI checks
-
-## Project Structure
+### Directory Structure
 
 ```
 app/
-├── __init__.py          # Application factory
-├── config.py           # Configuration settings
-├── models/            # Domain models
-├── forms/             # WTForms classes
-├── routes/            # Blueprint routes
+├── __init__.py          # Application factory and configuration
+├── core/               # Core functionality and utilities
+├── user/               # User management module
+├── project/            # Project management module
+├── task/              # Task management module
+├── timelog/           # Time tracking module
 ├── templates/         # Jinja2 templates
-└── static/            # Static files
+└── static/            # Static assets
 ```
 
-## Development Setup
+### Design Patterns
 
-1. Use asdf for Python version management
-2. Use Poetry for dependency management
-3. Activate pre-commit hooks
-4. Set up local environment variables
+- Use Flask Blueprints for modular code organization
+- Follow Repository pattern for database operations
+- Implement Service Layer pattern for business logic
+- Use Flask-SQLAlchemy for ORM
+- Implement proper form validation using WTForms
 
-## Code Review Guidelines
+### Database Design
 
-- Check for type hints
-- Verify error handling
-- Ensure proper testing
-- Review security implications
-- Check for documentation
-- Verify UI/UX consistency
+- Use meaningful table names and relationships
+- Implement proper foreign key constraints
+- Use appropriate indexes for performance
+- Follow SQLAlchemy best practices
+- Use migrations for schema changes
+
+## Coding Standards
+
+### Python Style
+
+- Follow PEP 8 guidelines
+- Use type hints consistently
+- Maximum line length: 88 characters (Black default)
+- Use docstrings for all public functions/classes
+- Keep functions focused and single-purpose
+
+### Flask Guidelines
+
+- Use application factory pattern
+- Organize routes using Blueprints
+- Implement proper error handling
+- Use Flask-Login for authentication
+- Follow RESTful principles where applicable
+
+### Template Guidelines
+
+- Use template inheritance
+- Keep logic out of templates
+- Use Bootstrap classes consistently
+- Minimize custom CSS
+- Follow ARIA accessibility guidelines
+
+## Security Best Practices
+
+- Always validate user input
+- Use CSRF protection
+- Implement proper authentication
+- Follow secure password practices
+- Sanitize user-generated content
+- Use secure session configuration
+
+## Testing Strategy
+
+### Unit Tests
+
+- Test all models and forms
+- Mock external dependencies
+- Use pytest fixtures effectively
+- Test edge cases
+- Maintain high coverage
+
+### Integration Tests
+
+- Test API endpoints
+- Verify database operations
+- Check authentication flows
+- Test form submissions
+- Validate error handling
 
 ## Performance Considerations
 
 - Use database indexes appropriately
-- Implement caching where beneficial
-- Optimize database queries
+- Implement proper query optimization
+- Follow SQLAlchemy performance best practices
 - Monitor template rendering performance
+- Use efficient database relationships
 
 ## Documentation Requirements
 
-- Update README.md for significant changes
-- Document new API endpoints
-- Include docstrings for all functions
-- Keep requirements updated
-- Document configuration changes
+- Keep README.md updated
+- Document API endpoints
+- Include docstrings
+- Document configuration options
+- Maintain change log
+
+## Development Workflow
+
+1. Create feature branch
+2. Write tests first (TDD)
+3. Implement feature
+4. Run linters and formatters
+5. Submit pull request
+6. Get code review
+7. Address feedback
+8. Merge to main
+
+## Tools and Commands
+
+### Development Setup
+
+```bash
+poetry install
+poetry run flask db upgrade
+poetry run python -m app.seed
+```
+
+### Running Tests
+
+```bash
+poetry run pytest
+```
+
+### Code Formatting
+
+```bash
+poetry run black .
+poetry run isort .
+```
+
+### Type Checking
+
+```bash
+poetry run mypy .
+```
+
+## Deployment Guidelines
+
+- Use environment variables for configuration
+- Follow 12-factor app principles
+- Document deployment steps
+- Use proper logging configuration
+- Implement health checks
+- Monitor application metrics
+
+## Error Handling
+
+- Use appropriate HTTP status codes
+- Implement proper exception handling
+- Log errors appropriately
+- Provide user-friendly error messages
+- Handle edge cases gracefully
+
+Remember:
+
+- Keep it simple (KISS principle)
+- Don't repeat yourself (DRY principle)
+- You aren't gonna need it (YAGNI principle)
+- Write code for maintainability
+- Think about security first

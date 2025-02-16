@@ -1,9 +1,3 @@
-build:
-  - PYTHON_VERSION=3.12.8
-  - pip install poetry==2.0.1
-  - poetry config virtualenvs.in-project true
-  - poetry install
-
 services:
   - type: web
     name: redmine-clone
@@ -13,16 +7,19 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
+      - key: POETRY_VERSION
+        value: 2.0.1
       - key: DATABASE_URL
-        fromDatabase:
-          name: redmine-clone-db
-          property: connectionString
+        value: sqlite:///instance/site.db
       - key: SECRET_KEY
-        generateValue: true
+        sync: false
+      - key: FLASK_APP
+        value: app.py
       - key: FLASK_ENV
         value: production
-
-databases:
-  - name: redmine-clone-db
-    databaseName: redmine_clone
-    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    disk:
+      name: sqlite-data
+      mountPath: /opt/render/project/src/instance
+      sizeGB: 1

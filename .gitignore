@@ -4,7 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-build/
 develop-eggs/
 dist/
 downloads/
@@ -19,33 +18,24 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-*.manifest
-*.spec
+
+# Virtual Environment
+.env
+.venv
+venv/
+ENV/
 
 # Flask
 instance/
 .webassets-cache
-app.db
 
-# Migrations
-migrations/versions/__pycache__/
-
-# Environment
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+# Databases
+*.db
+*.sqlite3
 
 # IDE
 .idea/
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+.vscode/
 *.swp
 *.swo
 .DS_Store
@@ -53,19 +43,35 @@ venv.bak/
 # Testing
 .coverage
 htmlcov/
-.tox/
-.nox/
 .pytest_cache/
 .mypy_cache/
-.dmypy.json
-dmypy.json
+.tox/
+.nox/
 
 # Logs
+logs/*
+!logs/.gitkeep
 *.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
 
-# Editor backups
-*~
-*.bak
+# Migration
+migrations/*
+!migrations/README
+!migrations/alembic.ini
+!migrations/env.py
+!migrations/script.py.mako
+!migrations/versions/.gitkeep
+
+# Build
+build/
+*.mo
+*.pot
+
+# Documentation
+/site
+docs/_build/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

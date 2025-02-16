@@ -48,5 +48,17 @@
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
   "files.trimFinalNewlines": true,
-  "python.testing.nosetestsEnabled": false
+  "python.testing.nosetestsEnabled": false,
+  "python.formatting.blackPath": "${workspaceFolder}/.venv/bin/black",
+  "python.linting.flake8Path": "${workspaceFolder}/.venv/bin/flake8",
+  "python.linting.mypyPath": "${workspaceFolder}/.venv/bin/mypy",
+  "isort.path": [
+    "${workspaceFolder}/.venv/bin/isort"
+  ],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/.coverage": true
+  }
 }

@@ -32,9 +32,7 @@ werkzeug = "^3.0.1"
 pytz = "^2024.1"
 sqlalchemy = "^2.0.28"
 bleach = "^6.2.0"
-flask-caching = "^2.3.0"
-flask-limiter = "^3.10.1"
-flask-talisman = "^1.1.0"
+flask-caching = "^2.1.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
