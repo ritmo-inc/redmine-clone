@@ -65,3 +65,112 @@ css は必要最低限にしていただき、bootstrap の記法でスタイル
 また、プロジェクトは該当のプロジェクトに遷移できるようにリンクを付けてください。
 
 また、各行にチェックボックをつけて一括削除に対応してください。
+
+Yagniの法則に従ってください。
+
+# Redmine Clone Project Development Guidelines
+
+## Project Overview
+
+This is a Flask-based task management system inspired by Redmine. The project follows modern Python development practices and Flask application architecture patterns.
+
+## Code Style & Standards
+
+### Python
+
+- Python version: 3.12.8
+- Follow PEP 8 guidelines
+- Use type hints for all function parameters and return values
+- Keep functions focused and single-purpose
+- Maximum line length: 88 characters (Black formatter default)
+
+### Flask Specific
+
+- Use Blueprint pattern for route organization
+- Follow RESTful API design principles
+- Implement proper error handling using Flask error handlers
+- Use Flask-SQLAlchemy for database operations
+- Implement proper form validation using WTForms
+
+### Database
+
+- Use migrations for all database changes
+- Write meaningful migration messages
+- Test migrations both up and down
+- Keep models in domain-specific folders
+
+### Templates
+
+- Use template inheritance from base.html
+- Implement proper CSRF protection
+- Use Bootstrap 5 for styling
+- Minimize custom CSS, prefer Bootstrap classes
+- Keep JavaScript minimal, prefer Bootstrap's built-in functionality
+
+### Testing
+
+- Write tests for all new features
+- Maintain test coverage above 80%
+- Use pytest for testing
+- Include both unit and integration tests
+
+## Security Guidelines
+
+- Always validate form input
+- Use CSRF protection for all forms
+- Implement proper user authentication
+- Use secure password hashing
+- Follow OWASP security guidelines
+- Keep dependencies updated
+
+## Git Workflow
+
+- Use feature branches for new development
+- Write meaningful commit messages
+- Reference issue numbers in commits where applicable
+- Keep commits focused and atomic
+- Pull requests must pass all CI checks
+
+## Project Structure
+
+```
+app/
+├── __init__.py          # Application factory
+├── config.py           # Configuration settings
+├── models/            # Domain models
+├── forms/             # WTForms classes
+├── routes/            # Blueprint routes
+├── templates/         # Jinja2 templates
+└── static/            # Static files
+```
+
+## Development Setup
+
+1. Use asdf for Python version management
+2. Use Poetry for dependency management
+3. Activate pre-commit hooks
+4. Set up local environment variables
+
+## Code Review Guidelines
+
+- Check for type hints
+- Verify error handling
+- Ensure proper testing
+- Review security implications
+- Check for documentation
+- Verify UI/UX consistency
+
+## Performance Considerations
+
+- Use database indexes appropriately
+- Implement caching where beneficial
+- Optimize database queries
+- Monitor template rendering performance
+
+## Documentation Requirements
+
+- Update README.md for significant changes
+- Document new API endpoints
+- Include docstrings for all functions
+- Keep requirements updated
+- Document configuration changes

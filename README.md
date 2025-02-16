@@ -1,107 +1,123 @@
 # Redmine Clone
 
-このリポジトリは、Redmine のクローンとして機能するタスク管理ツールです。
+タスク管理システムの Redmine クローンプロジェクトです。Flask と Bootstrap 5 を使用して実装されています。
+
+## 必要条件
+
+- asdf (バージョン管理ツール)
+- Python 3.12.8
+- Poetry 2.0.1
 
 ## 環境構築
 
-### 前提条件
-
-- Python (最新バージョン)
-- asdf
-- poetry
-
-### セットアップ手順
-
-1. リポジトリをクローンします。
-
-   ```sh
-   git clone https://github.com/yourname/redmine-clone.git
-   cd redmine-clone
-   ```
-
-2. 必要な Python バージョンをインストールします。
-
-   ```sh
-   asdf install
-   ```
-
-3. poetry を使用して依存関係をインストールします。
-
-   ```sh
-   poetry install
-   ```
-
-4. データベースを初期化します。
-
-   ```sh
-   poetry run flask db init
-   ```
-
-5. データベースをマイグレーションします。
-
-   ```sh
-   poetry run flask db upgrade
-   ```
-
-6. シードデータを挿入します。
-
-   ```sh
-   poetry run python app/seed.py
-   ```
-
-7. アプリケーションを起動します。
-
-   ```sh
-   poetry run flask run
-   ```
-
-## デプロイ手順
-
-### Render.com へのデプロイ
-
-1. リポジトリを Render.com にリンクします。
-2. 自動デプロイを設定します。
-3. 環境変数を設定します。
-
-## 使用技術
-
-- Flask (最新バージョン)
-- Flask-Login
-- SQLite
-- Bootstrap (最新バージョン)
-
-## 機能
-
-- ユーザー認証 (メールアドレスとパスワード)
-- 権限ベースのユーザー管理 (一般ユーザーと管理者)
-- タスク管理 (CRUD 操作)
-- タスクリストページ (テーブル形式、検索機能、ソート機能)
-
-## タスクリストページ
-
-タスクリストページでは、ユーザーが自分のタスクを一覧表示し、検索およびソートすることができます。ページは以下の URL でアクセスできます。
-
-```
-/task
-```
-
-## 参考資料
-
-- [Bootstrap Table](https://bootstrap-table.com/docs/extensions/multiple-sort/)
-- [Flask-Login](https://jobcode.jp/flask-login/)
-- [Qiita: Flask-Login](https://qiita.com/mycndev/items/fc7a8fecd7d0b0d09828)
-
-```
-kouiso@ritmokouiso:<del>/develop/asdf/redmine-clone$ asdf install python 3.12.8 && asdf local python 3.12.8 python-build 3.12.8 /home/kouiso/.asdf/installs/python/3.12.8 Downloading Python-3.12.8.tar.xz... -> https://www.python.org/ftp/python/3.12.8/Python-3.12.8.tar.xz Installing Python-3.12.8... Traceback (most recent call last): File "<string>", line 1, in <module> File "/home/kouiso/.asdf/installs/python/3.12.8/lib/python3.12/tkinter/init.py", line 38, in <module> import _tkinter # If this fails your Python may not be configured for Tk ^^^^^^^^^^^^^^^ ModuleNotFoundError: No module named '_tkinter' WARNING: The Python tkinter extension was not compiled and GUI subsystem has been detected. Missing the Tk toolkit? Traceback (most recent call last): File "<string>", line 1, in <module> File "/home/kouiso/.asdf/installs/python/3.12.8/lib/python3.12/lzma.py", line 27, in <module> from _lzma import * ModuleNotFoundError: No module named '_lzma' WARNING: The Python lzma extension was not compiled. Missing the lzma lib? Installed Python-3.12.8 to /home/kouiso/.asdf/installs/python/3.12.8 kouiso@ritmokouiso:</del>/develop/asdf/redmine-clone$
-```
-
-→ 　対処方法
+1. asdf のインストール（未インストールの場合）
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y tk-dev liblzma-dev
+git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.13.1
+echo '. "$HOME/.asdf/asdf.sh"' >> ~/.bashrc
+echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
-これをしてから asdf install python 3.12.8 を実行
+2. Python プラグインのインストールとバージョン設定
 
-TODO: Patch と create のタスク変更時に画面遷移がおかしいのを治す
+```bash
+asdf plugin add python
+asdf install python 3.12.8
+asdf global python 3.12.8
+```
+
+3. プロジェクトのクローンとセットアップ
+
+```bash
+git clone [repository-url]
+cd redmine-clone
+```
+
+4. Poetry のインストールとセットアップ
+
+```bash
+asdf plugin add poetry
+asdf install poetry 2.0.1
+asdf global poetry 2.0.1
+poetry config virtualenvs.in-project true
+```
+
+5. 依存関係のインストール
+
+```bash
+poetry install
+```
+
+6. 環境変数の設定
+
+```bash
+cp .env.example .env
+# .envファイルを編集して適切な値を設定してください
+```
+
+7. データベースの初期化とマイグレーション
+
+```bash
+poetry run flask db upgrade
+```
+
+8. シードデータの投入
+
+```bash
+poetry run python -m app.seed
+```
+
+## 開発サーバーの起動
+
+```bash
+poetry run flask run
+```
+
+アプリケーションは http://localhost:5000 で利用可能になります。
+
+## テストの実行
+
+```bash
+poetry run pytest
+```
+
+## 開発ガイドライン
+
+詳細な開発ガイドラインは `.github/copilot-instructions.md` を参照してください。
+
+## ディレクトリ構造
+
+```
+app/
+├── __init__.py          # アプリケーション初期化
+├── main/               # メインルート
+├── project/            # プロジェクト関連
+├── task/              # タスク関連
+├── user/              # ユーザー関連
+├── templates/         # テンプレート
+└── static/            # 静的ファイル
+```
+
+## デプロイ
+
+このプロジェクトは Render へのデプロイに対応しています。
+デプロイ設定は `render.yaml` に定義されています。
+
+1. Render でアカウントを作成
+2. 新しい Web サービスを作成
+3. GitHub リポジトリを接続
+4. 環境変数を設定
+5. デプロイを実行
+
+## テストユーザー
+
+シードデータには以下のテストユーザーが含まれています：
+
+- 管理者: admin@example.com / password
+- 一般ユーザー 1: user1@example.com / password
+- 一般ユーザー 2: user2@example.com / password
+
+## ライセンス
+
+UNLICENSED

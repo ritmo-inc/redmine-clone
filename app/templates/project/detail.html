@@ -1,68 +1,219 @@
 {% extends "base.html" %} {% block title %}{{ project.title }}{% endblock %} {%
 block content %}
-<div class="container mt-5">
-  <div class="card">
+<div class="container mt-4">
+  <!-- パンくずリスト -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('main.home') }}" class="text-decoration-none"
+          ><i class="fas fa-home"></i> ホーム</a
+        >
+      </li>
+      <li class="breadcrumb-item">
+        <a
+          href="{{ url_for('project.project_list') }}"
+          class="text-decoration-none"
+          ><i class="fas fa-project-diagram"></i> プロジェクト一覧</a
+        >
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ project.title }}
+      </li>
+    </ol>
+  </nav>
+
+  <!-- プロジェクト詳細 -->
+  <div class="card shadow-sm mb-4">
+    <div
+      class="card-header bg-light d-flex justify-content-between align-items-center py-2"
+    >
+      <h1 class="h4 mb-0">
+        {{ project.title }}
+        <span
+          class="badge bg-{% if project.is_completed %}success{% else %}primary{% endif %} ms-2"
+        >
+          <i class="fas fa-circle me-1"></i>{{ project.status }}
+        </span>
+      </h1>
+      <div class="btn-group btn-group-sm">
+        <a
+          href="{{ url_for('project.update_project', project_id=project.id) }}"
+          class="btn btn-outline-primary"
+        >
+          <i class="fas fa-edit"></i>
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline-danger"
+          onclick="deleteProject()"
+        >
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
     <div class="card-body">
-      <h1 class="card-title">{{ project.title }}</h1>
-      <p class="card-text">{{ project.description }}</p>
-      <div class="d-flex justify-content-between align-items-center">
-        <div class="btn-group">
+      <!-- プロジェクトの説明 -->
+      <div class="mb-4">
+        <h6 class="text-muted mb-3">
+          <i class="fas fa-align-left"></i> プロジェクトの説明
+        </h6>
+        <div class="p-3 bg-light rounded">
+          {{ project.description|default('説明なし', true)|nl2br }}
+        </div>
+      </div>
+
+      <!-- 進捗状況 -->
+      <div class="mb-4">
+        <h6 class="text-muted mb-3">
+          <i class="fas fa-chart-pie"></i> 進捗状況
+        </h6>
+        <div class="progress" style="height: 25px">
+          {% set progress = project.get_progress() %}
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            style="width: {{ progress }}%;"
+            aria-valuenow="{{ progress }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            {{ "%.1f"|format(progress) }}%
+          </div>
+        </div>
+      </div>
+
+      <!-- タスク一覧 -->
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-muted mb-0">
+            <i class="fas fa-tasks"></i> タスク一覧
+          </h6>
           <a
-            href="{{ url_for('project.update_project', project_id=project.id) }}"
-            class="btn btn-secondary"
-            >編集</a
+            href="{{ url_for('task.create_task') }}"
+            class="btn btn-primary btn-sm"
           >
-          <form
-            action="{{ url_for('project.delete_project', project_id=project.id) }}"
-            method="POST"
-            style="display: inline"
-          >
-            <button type="submit" class="btn btn-danger">削除</button>
-          </form>
+            <i class="fas fa-plus"></i> 新規タスク
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>タイトル</th>
+                <th class="text-center" style="width: 120px">ステータス</th>
+                <th class="text-center" style="width: 100px">優先度</th>
+                <th class="text-center" style="width: 120px">期限</th>
+                <th class="text-end" style="width: 100px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+              <tr>
+                <td>
+                  <a
+                    href="{{ url_for('task.task_detail', task_id=task.id) }}"
+                    class="text-decoration-none"
+                  >
+                    {{ task.title }} {% if task.start_at %}
+                    <span class="badge bg-info ms-2">
+                      <i class="fas fa-clock"></i> 作業中
+                    </span>
+                    {% endif %}
+                  </a>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-{{ task.status_class }} rounded-pill">
+                    <i class="fas fa-circle me-1"></i>{{ task.status }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-{{ task.priority_class }} rounded-pill">
+                    <i class="fas fa-flag me-1"></i>{{ task.priority }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  {% if task.due_at %}
+                  <span
+                    class="badge {% if task.due_at < now %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill"
+                  >
+                    <i class="fas fa-calendar-alt me-1"></i>{{
+                    task.due_at.strftime('%m/%d') }}
+                  </span>
+                  {% else %}
+                  <span class="text-muted">-</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a
+                    href="{{ url_for('task.task_detail', task_id=task.id) }}"
+                    class="btn btn-outline-primary btn-sm"
+                  >
+                    <i class="fas fa-chevron-right"></i>
+                  </a>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                  <i class="fas fa-tasks me-2"></i>タスクが登録されていません
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
-  <div class="mt-5">
-    <h2>進捗状況</h2>
-    <canvas id="ganttChart"></canvas>
+</div>
+
+<!-- 削除確認モーダル -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">削除の確認</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-1">このプロジェクトを削除してもよろしいですか？</p>
+        <small class="text-danger">
+          <i class="fas fa-exclamation-triangle"></i> この操作は取り消せません
+        </small>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-sm btn-secondary"
+          data-bs-dismiss="modal"
+        >
+          キャンセル
+        </button>
+        <form
+          action="{{ url_for('project.delete_project', project_id=project.id) }}"
+          method="POST"
+        >
+          <button type="submit" class="btn btn-sm btn-danger">削除</button>
+        </form>
+      </div>
+    </div>
   </div>
 </div>
+
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var ctx = document.getElementById('ganttChart').getContext('2d');
-    var tasks = {{ tasks | tojson }};
-    var labels = tasks.map(task => task.title);
-    var data = tasks.map(task => ({
-      x: [new Date(task.start_date), new Date(task.end_date)],
-      y: task.title
-    }));
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: labels,
-        datasets: [{
-          label: '進捗状況',
-          data: data,
-          backgroundColor: 'rgba(75, 192, 192, 0.2)',
-          borderColor: 'rgba(75, 192, 192, 1)',
-          borderWidth: 1
-        }]
-      },
-      options: {
-        scales: {
-          x: {
-            type: 'time',
-            time: {
-              unit: 'day'
-            }
-          },
-          y: {
-            beginAtZero: true
-          }
-        }
-      }
-    });
+  document.addEventListener("DOMContentLoaded", function () {
+    // 削除確認モーダル
+    const deleteModal = new bootstrap.Modal(
+      document.getElementById("deleteModal")
+    );
+
+    window.deleteProject = function () {
+      deleteModal.show();
+    };
   });
 </script>
 {% endblock %}

@@ -43,5 +43,10 @@
     "--max-line-length=88"
   ],
   "mypy.enabled": true,
-  "mypy.dmypy": true
+  "mypy.dmypy": true,
+  "python.linting.mypyEnabled": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "python.testing.nosetestsEnabled": false
 }

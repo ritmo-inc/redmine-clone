@@ -1,71 +1,127 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from datetime import datetime, timedelta
+from functools import wraps
+from typing import Optional, Callable
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for, current_app
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
-from functools import wraps
+from sqlalchemy.exc import IntegrityError
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
-from app import db
+from app import db, cache
 from app.task.model import Task
 from app.user.form import LoginForm, RegistrationForm, UserForm, UserCreateForm
 from app.user.model import User
+from app.core.security import sanitize_input, validate_password_strength
+from app.core.exceptions import ValidationError
 
 user = Blueprint("user", __name__)
 
-def admin_required(f):
+# レート制限の設定
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=["200 per day", "50 per hour"]
+)
+
+def admin_required(f: Callable) -> Callable:
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if not current_user.is_authenticated or not current_user.is_admin:
+            current_app.logger.warning(
+                f"Unauthorized admin access attempt by user {current_user.id if current_user.is_authenticated else 'anonymous'}"
+            )
             abort(403)
         return f(*args, **kwargs)
     return decorated_function
 
 
 @user.route("/register", methods=["GET", "POST"])
+@limiter.limit("5 per hour")  # 登録試行回数の制限
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
+
     form = RegistrationForm()
     if form.validate_on_submit():
-        if form.password.data:
-            hashed_password = (
-                generate_password_hash(form.password.data)
-                if form.password.data
-                else None
+        try:
+            # パスワード強度の検証
+            if form.password.data:
+                validate_password_strength(form.password.data)
+                hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256:100000')
+            else:
+                hashed_password = None
+
+            # 入力値のサニタイズ
+            name = sanitize_input(form.name.data.strip())
+            email = sanitize_input(form.email.data.lower().strip())
+
+            user = User(
+                name=name,
+                email=email,
+                password=hashed_password,
+                is_admin=False,  # 管理者は登録フォームから作成不可
             )
-        else:
-            hashed_password = None
-        user = User(
-            name=form.name.data,
-            email=form.email.data,
-            password=hashed_password,
-            is_admin=form.is_admin.data,
-        )
-        db.session.add(user)
-        db.session.commit()
-        flash("アカウントが作成されました！ログインしてください。", "success")
-        return redirect(url_for("user.login"))
+            db.session.add(user)
+            db.session.commit()
+
+            flash("アカウントが作成されました！ログインしてください。", "success")
+            return redirect(url_for("user.login"))
+
+        except ValidationError as e:
+            flash(str(e), "danger")
+        except IntegrityError:
+            db.session.rollback()
+            flash("このメールアドレスは既に登録されています。", "danger")
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"User registration error: {str(e)}")
+            flash("アカウントの作成中にエラーが発生しました。", "danger")
+
     return render_template("user/register.html", title="Register", form=form)
 
 
 @user.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute")  # ログイン試行回数の制限
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
+
     form = LoginForm()
     if form.validate_on_submit():
-        user = User.query.filter_by(email=form.email.data).first()
-        if user and check_password_hash(user.password, form.password.data):
-            login_user(user, remember=form.remember.data)
-            next_page = request.args.get("next")
-            return redirect(next_page) if next_page else redirect(url_for("main.home"))
-        else:
-            flash(
-                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
-                "danger",
-            )
+        try:
+            email = sanitize_input(form.email.data.lower().strip())
+            user = User.query.filter_by(email=email).first()
+
+            if user and check_password_hash(user.password, form.password.data):
+                if user.is_active:
+                    login_user(user, remember=form.remember.data)
+                    user.last_login = datetime.utcnow()
+                    db.session.commit()
+
+                    next_page = request.args.get("next")
+                    if next_page and next_page.startswith('/'):  # 相対URLのみ許可
+                        return redirect(next_page)
+                    return redirect(url_for("main.home"))
+                else:
+                    flash("このアカウントは無効化されています。", "danger")
+            else:
+                flash(
+                    "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
+                    "danger",
+                )
+                current_app.logger.warning(
+                    f"Failed login attempt for email: {email}"
+                )
+        except Exception as e:
+            current_app.logger.error(f"Login error: {str(e)}")
+            flash("ログイン処理中にエラーが発生しました。", "danger")
+
     return render_template("user/login.html", title="Login", form=form)
 
 
 @user.route("/logout")
+@login_required
 def logout():
     logout_user()
     return redirect(url_for("main.home"))
@@ -73,45 +129,72 @@ def logout():
 
 @user.route("/account")
 @login_required
+@cache.memoize(timeout=300)  # 5分間キャッシュ
 def account():
-    return render_template("user/account.html", title="Account")
+    return render_template(
+        "user/account.html",
+        title="Account",
+        user=current_user
+    )
 
 
 @user.route("/admin/user")
 @login_required
+@admin_required
+@cache.memoize(timeout=60)  # 1分間キャッシュ
 def user_list():
-    if not current_user.is_admin:
-        abort(403)
     users = User.query.all()
     form = RegistrationForm()
     return render_template(
-        "user/list.html", title="ユーザー一覧", users=users, form=form
+        "user/list.html",
+        title="ユーザー一覧",
+        users=users,
+        form=form
     )
 
 
 @user.route("/admin/user/add", methods=["GET", "POST"])
 @login_required
+@admin_required
 def add_user():
-    if not current_user.is_admin:
-        abort(403)
     form = RegistrationForm()
     if form.validate_on_submit():
-        hashed_password = (
-            generate_password_hash(form.password.data) if form.password.data else None
-        )
-        user = User(
-            name=form.name.data,
-            email=form.email.data,
-            password=hashed_password,
-            is_admin=form.is_admin.data,
-        )
-        db.session.add(user)
-        db.session.commit()
-        flash("ユーザーが追加されました！", "success")
-        return redirect(url_for("user.user_list"))
-    return render_template(
-        "user/edit.html", title="ユーザーを追加", form=form, button_text="追加"
-    )
+        try:
+            if form.password.data:
+                validate_password_strength(form.password.data)
+                hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256:100000')
+            else:
+                hashed_password = None
+
+            name = sanitize_input(form.name.data.strip())
+            email = sanitize_input(form.email.data.lower().strip())
+
+            user = User(
+                name=name,
+                email=email,
+                password=hashed_password,
+                is_admin=form.is_admin.data,
+            )
+            db.session.add(user)
+            db.session.commit()
+
+            # キャッシュの削除
+            cache.delete_memoized(user_list)
+
+            flash(f"ユーザー {name} が作成されました。", "success")
+            return redirect(url_for("user.user_list"))
+
+        except ValidationError as e:
+            flash(str(e), "danger")
+        except IntegrityError:
+            db.session.rollback()
+            flash("このメールアドレスは既に登録されています。", "danger")
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"User creation error: {str(e)}")
+            flash("ユーザーの作成中にエラーが発生しました。", "danger")
+
+    return render_template("user/add.html", title="ユーザー追加", form=form)
 
 
 @user.route("/admin/user/edit/<int:user_id>", methods=["GET", "POST"])

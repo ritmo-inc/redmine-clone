@@ -1,0 +1,28 @@
+build:
+  - PYTHON_VERSION=3.12.8
+  - pip install poetry==2.0.1
+  - poetry config virtualenvs.in-project true
+  - poetry install
+
+services:
+  - type: web
+    name: redmine-clone
+    env: python
+    buildCommand: poetry install
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: redmine-clone-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+
+databases:
+  - name: redmine-clone-db
+    databaseName: redmine_clone
+    plan: free

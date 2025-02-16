@@ -3,321 +3,31 @@ body {
   background-color: #f8f9fa;
 }
 
-/* アクセシビリティ向上のためのフォーカス表示 */
+/* カード共通スタイル */
+.card {
+  border: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border-radius: 0.5rem;
+}
+
+/* プログレスバー */
+.progress {
+  height: 8px;
+  border-radius: 4px;
+}
+
+/* ナビゲーション */
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* アクセシビリティ対応 */
 :focus {
   outline: 3px solid rgba(13, 110, 253, 0.25);
   outline-offset: 2px;
 }
 
-/* カード共通スタイル */
-.card {
-  border: none;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  border-radius: 12px;
-  margin-bottom: 20px;
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* プログレスバーの改善 */
-.progress {
-  height: 8px;
-  border-radius: 4px;
-  background-color: #e9ecef;
-  overflow: hidden;
-}
-
-.progress-bar {
-  background-color: #0d6efd;
-  border-radius: 4px;
-  transition: width 0.6s ease;
-}
-
-/* ナビゲーションの改善 */
-.navbar {
-  padding: 0.8rem 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.navbar-nav .nav-link {
-  position: relative;
-  padding: 0.5rem 1rem;
-  transition: color 0.3s ease;
-}
-
-.navbar-nav .nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background-color: #fff;
-  transition: all 0.3s ease;
-  transform: translateX(-50%);
-}
-
-.navbar-nav .nav-link:hover::after {
-  width: 80%;
-}
-
-/* ローディング状態の改善 */
-.loading {
-  position: relative;
-  min-height: 200px;
-}
-
-.loading-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #0d6efd;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-/* タスクカードの改善 */
-.task-card {
-  border-left: 4px solid transparent;
-  transition: all 0.3s ease;
-}
-
-.task-card.priority-high {
-  border-left-color: var(--bs-danger);
-}
-
-.task-card.priority-medium {
-  border-left-color: var(--bs-warning);
-}
-
-.task-card.priority-low {
-  border-left-color: var(--bs-success);
-}
-
-/* レスポンシブ対応の強化 */
-@media (max-width: 768px) {
-  .card {
-    margin-bottom: 15px;
-  }
-
-  .navbar-nav .nav-link {
-    padding: 0.5rem;
-  }
-
-  .container {
-    padding-left: 15px;
-    padding-right: 15px;
-  }
-
-  .table-responsive {
-    margin-bottom: 1rem;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-  }
-}
-
-/* アニメーション効果 */
-.fade-in {
-  animation: fadeIn 0.5s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* プロジェクトカード */
-.project-card .card-footer {
-  background-color: transparent;
-}
-
-/* ユーザーカード */
-.user-card .avatar-placeholder {
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-
-.user-card .activity-timeline {
-  position: relative;
-  padding-left: 1.5rem;
-}
-
-.user-card .activity-item {
-  position: relative;
-  padding-bottom: 1rem;
-}
-
-.user-card .activity-item:last-child {
-  padding-bottom: 0;
-}
-
-.user-card .activity-item i {
-  position: absolute;
-  left: -1.5rem;
-  top: 0.25rem;
-  font-size: 0.5rem;
-}
-
-.user-card .activity-item::before {
-  content: '';
-  position: absolute;
-  left: -1.3rem;
-  top: 0.5rem;
-  bottom: -0.5rem;
-  width: 1px;
-  background-color: var(--bs-border-color);
-}
-
-.user-card .activity-item:last-child::before {
-  display: none;
-}
-
-.user-card .activity-content {
-  background-color: #f8f9fa;
-  padding: 0.5rem;
-  border-radius: 0.25rem;
-}
-
-/* レポートページ */
-.report-card canvas {
-  min-height: 300px;
-}
-
-/* アイコンの右マージン */
-.fas,
-.far {
-  margin-right: 0.25rem;
-}
-
-/* ソート可能なヘッダー */
-.sortable {
-  cursor: pointer;
-  user-select: none;
-}
-
-.sortable:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.sortable.asc .fa-sort:before {
-  content: "\f0de";
-}
-
-.sortable.desc .fa-sort:before {
-  content: "\f0dd";
-}
-
-/* フィルターセクション */
-.filter-section {
-  transition: all 0.3s ease-in-out;
-}
-
-/* バッジ */
-.badge {
-  transition: all 0.2s ease;
-}
-
-.badge:hover {
-  transform: scale(1.1);
-}
-
-/* フォーム要素 */
-.form-control:focus,
-.form-select:focus {
-  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
-}
-
-/* ボタングループ */
-.btn-group {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-/* モーダル */
-.modal-content {
-  border: none;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-}
-
-/* ツールチップ */
-.tooltip {
-  font-size: 0.875rem;
-}
-
-/* アラート */
-.alert {
-  border: none;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-/* アクティビティタイムライン */
-.activity-timeline {
-  position: relative;
-  padding-left: 1.5rem;
-}
-
-.activity-item {
-  position: relative;
-  padding-bottom: 1rem;
-}
-
-.activity-item::before {
-  content: '';
-  position: absolute;
-  left: -1.3rem;
-  top: 0.5rem;
-  bottom: -0.5rem;
-  width: 1px;
-  background-color: var(--bs-border-color);
-}
-
-.activity-item:last-child::before {
-  display: none;
-}
-
-/* ローディングオーバーレイ */
-.loading-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(255, 255, 255, 0.8);
-  z-index: 9999;
-  display: none;
-}
-
-.loading-overlay.active {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* スクリーンリーダー用の補助テキスト */
+/* スクリーンリーダー用 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -330,50 +40,13 @@ body {
   border: 0;
 }
 
-/* ステータスに応じたテーブル行の背景色 */
-.table .status-not-started {
-  background-color: var(--bs-danger-bg-subtle);
-}
-
-.table .status-waiting {
-  background-color: var(--bs-warning-bg-subtle);
-}
-
-.table .status-in-progress {
-  background-color: var(--bs-info-bg-subtle);
-}
-
-.table .status-completed {
-  background-color: var(--bs-success-bg-subtle);
-}
-
-/* 通知バッジのアニメーション */
-@keyframes notification-pulse {
-  0% {
-    transform: scale(1);
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .card {
+    margin-bottom: 1rem;
   }
-
-  50% {
-    transform: scale(1.2);
+  .table-responsive {
+    border-radius: 0.5rem;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
   }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-.notification-badge {
-  animation: notification-pulse 1s infinite;
-}
-
-/* タスクの依存関係を示す矢印 */
-.task-dependency::after {
-  content: '→';
-  margin: 0 0.5rem;
-  color: var(--bs-secondary);
-}
-
-/* プログレスバーのアニメーション */
-.progress-bar {
-  transition: width 0.6s ease;
 }

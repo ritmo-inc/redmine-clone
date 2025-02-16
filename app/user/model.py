@@ -23,11 +23,23 @@ class User(db.Model, UserMixin):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     # リレーションシップ
-    tasks = db.relationship('Task', backref='user', lazy=True)
-    projects = db.relationship('Project', secondary=project_members, backref=db.backref('members', lazy='dynamic'))
-    activities = db.relationship('Activity', backref='user', lazy=True, order_by='desc(Activity.created_at)')
+    tasks = db.relationship('Task',
+                          backref='user',
+                          lazy=True,
+                          foreign_keys='Task.user_id')  # user_idを明示的に指定
+    created_tasks = db.relationship('Task',
+                                  backref='creator',
+                                  lazy=True,
+                                  foreign_keys='Task.created_by')  # created_byを明示的に指定
+    projects = db.relationship('Project',
+                             secondary=project_members,
+                             backref=db.backref('members', lazy='dynamic'))
+    activities = db.relationship('Activity',
+                               backref='user',
+                               lazy=True,
+                               order_by='desc(Activity.created_at)')
 
     def set_password(self, password):
         self.password = generate_password_hash(password)

@@ -1,208 +1,233 @@
-{% extends "base.html" %}
-{% block title %}{{ task.title }}{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %} {%
+block content %}
 <div class="container mt-4">
   <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}" class="text-decoration-none"><i class="fas fa-home"></i> ホーム</a></li>
-      <li class="breadcrumb-item"><a href="{{ url_for('task.task_list') }}" class="text-decoration-none"><i class="fas fa-tasks"></i> タスク一覧</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{{ task.title }}</li>
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('main.home') }}" class="text-decoration-none"
+          ><i class="fas fa-home"></i> ホーム</a
+        >
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('task.task_list') }}" class="text-decoration-none"
+          ><i class="fas fa-tasks"></i> タスク一覧</a
+        >
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ task.title }}
+      </li>
     </ol>
   </nav>
 
-  <div class="card shadow-sm">
-    <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
-      <h1 class="h3 mb-0">
-        {{ task.title }}
-        {% if task.status == '未着手' %}
-        <span class="badge bg-secondary ms-2">{{ task.get_status_label() }}</span>
-        {% elif task.status == '進行中' %}
-        <span class="badge bg-primary ms-2">{{ task.get_status_label() }}</span>
-        {% elif task.status == '完了' %}
-        <span class="badge bg-success ms-2">{{ task.get_status_label() }}</span>
-        {% else %}
-        <span class="badge bg-warning text-dark ms-2">{{ task.get_status_label() }}</span>
-        {% endif %}
-      </h1>
-      <div class="btn-group">
-        {% if task.user_id == current_user.id or current_user.is_admin %}
-        <a href="{{ url_for('task.update_task', task_id=task.id) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを編集">
-          <i class="fas fa-edit"></i> 編集
-        </a>
-        <button type="button" class="btn btn-outline-danger" onclick="confirmDelete()" data-bs-toggle="tooltip" data-bs-placement="top" title="タスクを削除">
-          <i class="fas fa-trash"></i> 削除
-        </button>
-        {% endif %}
-      </div>
-    </div>
-    <div class="card-body">
-      <div class="row">
-        <div class="col-md-8">
+  <div class="row">
+    <div class="col-md-8">
+      <!-- タスク詳細 -->
+      <div class="card shadow-sm mb-4">
+        <div
+          class="card-header bg-light d-flex justify-content-between align-items-center py-2"
+        >
+          <h1 class="h4 mb-0">
+            {{ task.title }}
+            <span class="badge bg-{{ task.status_class }} ms-2">
+              <i class="fas fa-circle me-1"></i>{{ task.get_status_label() }}
+            </span>
+          </h1>
+          <div class="btn-group btn-group-sm">
+            {% if task.user_id == current_user.id or current_user.is_admin %}
+            <a
+              href="{{ url_for('task.update_task', task_id=task.id) }}"
+              class="btn btn-outline-primary"
+            >
+              <i class="fas fa-edit"></i>
+            </a>
+            <button
+              type="button"
+              class="btn btn-outline-danger"
+              onclick="deleteTask({{ task.id }})"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-body">
           <!-- タスクの内容 -->
           <div class="mb-4">
-            <h5 class="mb-3"><i class="fas fa-align-left text-muted"></i> タスクの内容</h5>
+            <h6 class="text-muted mb-3">
+              <i class="fas fa-align-left"></i> タスクの内容
+            </h6>
             <div class="p-3 bg-light rounded">
-              {{ task.content|nl2br }}
+              {{ task.content|default('内容なし', true)|nl2br }}
             </div>
           </div>
 
           <!-- プロジェクト情報 -->
           {% if task.project %}
-          <div class="mb-4">
-            <h5 class="mb-3"><i class="fas fa-project-diagram text-muted"></i> プロジェクト</h5>
-            <div class="d-flex align-items-center">
-              <a href="{{ url_for('project.project_detail', project_id=task.project.id) }}" class="text-decoration-none">
-                {{ task.project.title }}
-              </a>
-            </div>
+          <div>
+            <h6 class="text-muted mb-3">
+              <i class="fas fa-project-diagram"></i> プロジェクト
+            </h6>
+            <a
+              href="{{ url_for('project.project_detail', project_id=task.project.id) }}"
+              class="badge bg-secondary text-decoration-none"
+            >
+              {{ task.project.title }}
+            </a>
           </div>
           {% endif %}
         </div>
+      </div>
 
-        <div class="col-md-4">
-          <!-- タスク情報サイドバー -->
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title mb-3">タスク情報</h5>
-              
-              <div class="mb-3">
-                <small class="text-muted d-block mb-1">優先度</small>
-                {% if task.priority == '高' %}
-                <span class="badge bg-danger"><i class="fas fa-arrow-up"></i> {{ task.get_priority_label() }}</span>
-                {% elif task.priority == '中' %}
-                <span class="badge bg-warning text-dark"><i class="fas fa-equals"></i> {{ task.get_priority_label() }}</span>
-                {% else %}
-                <span class="badge bg-info text-dark"><i class="fas fa-arrow-down"></i> {{ task.get_priority_label() }}</span>
-                {% endif %}
-              </div>
+      <!-- コメントセクション -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-light py-2">
+          <h5 class="mb-0">
+            <i class="fas fa-comments text-muted"></i> コメント
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- コメントフォーム -->
+          <form
+            action="{{ url_for('task.add_comment', task_id=task.id) }}"
+            method="POST"
+            class="mb-4"
+          >
+            <div class="mb-3">
+              <textarea
+                class="form-control"
+                name="content"
+                rows="2"
+                placeholder="コメントを入力... (Ctrl + Enter で送信)"
+                required
+              ></textarea>
+            </div>
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fas fa-paper-plane"></i> 送信
+              </button>
+            </div>
+          </form>
 
-              <div class="mb-3">
-                <small class="text-muted d-block mb-1">期限</small>
-                {% if task.due_at %}
-                <span class="{% if task.due_at < now %}text-danger{% endif %}">
-                  <i class="far fa-calendar-alt"></i> {{ task.due_at.strftime('%Y-%m-%d') }}
-                  {% if task.due_at < now %}
-                  <span class="badge bg-danger ms-1">期限超過</span>
+          <!-- コメント一覧 -->
+          <div class="comments-list">
+            {% for comment in comments %}
+            <div class="comment mb-3 border-bottom pb-3">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <i class="fas fa-user-circle fa-2x text-muted"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <div
+                    class="d-flex justify-content-between align-items-center"
+                  >
+                    <h6 class="mb-0">{{ comment.user.name }}</h6>
+                    <small class="text-muted"
+                      >{{ comment.created_at.strftime('%m/%d %H:%M') }}</small
+                    >
+                  </div>
+                  <p class="mb-1 mt-2">{{ comment.content|nl2br }}</p>
+                  {% if comment.user_id == current_user.id or
+                  current_user.is_admin %}
+                  <button
+                    type="button"
+                    class="btn btn-link btn-sm text-danger p-0"
+                    onclick="deleteComment({{ comment.id }})"
+                  >
+                    <i class="fas fa-trash-alt"></i> 削除
+                  </button>
                   {% endif %}
-                </span>
-                {% else %}
-                <span class="text-muted">設定なし</span>
-                {% endif %}
-              </div>
-
-              <div class="mb-3">
-                <small class="text-muted d-block mb-1">作業時間</small>
-                <span><i class="far fa-clock"></i> {{ task.time }}分</span>
-              </div>
-
-              <div class="mb-3">
-                <small class="text-muted d-block mb-1">作成日</small>
-                <span><i class="far fa-calendar"></i> {{ task.date_posted.strftime('%Y-%m-%d') }}</span>
-              </div>
-
-              <div>
-                <small class="text-muted d-block mb-1">担当者</small>
-                <span><i class="far fa-user"></i> {{ task.user.name }}</span>
+                </div>
               </div>
             </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+              <i class="fas fa-comments fa-2x mb-2"></i>
+              <p class="mb-0">コメントはまだありません</p>
+            </div>
+            {% endfor %}
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- コメントセクション -->
-  <div class="card shadow-sm mt-4">
-    <div class="card-header bg-light">
-      <h5 class="mb-0"><i class="fas fa-comments text-muted"></i> コメント</h5>
-    </div>
-    <div class="card-body">
-      <!-- コメント入力フォーム -->
-      <form action="{{ url_for('task.add_comment', task_id=task.id) }}" method="POST" class="mb-4">
-        <div class="mb-3">
-          <textarea class="form-control" name="content" rows="3" placeholder="コメントを入力..." required></textarea>
-        </div>
-        <div class="text-end">
-          <button type="submit" class="btn btn-primary">
-            <i class="fas fa-paper-plane"></i> 送信
-          </button>
-        </div>
-      </form>
+    <div class="col-md-4">
+      <!-- タスク情報 -->
+      <div class="card shadow-sm sticky-top" style="top: 1rem">
+        <div class="card-body">
+          <h5 class="card-title h6 mb-4">タスク情報</h5>
 
-      <!-- コメント一覧 -->
-      <div class="comments-list">
-        {% for comment in comments %}
-        <div class="comment mb-3">
-          <div class="d-flex">
-            <div class="flex-shrink-0">
-              <i class="fas fa-user-circle fa-2x text-muted"></i>
-            </div>
-            <div class="flex-grow-1 ms-3">
-              <div class="d-flex justify-content-between align-items-center">
-                <h6 class="mb-0">{{ comment.user.name }}</h6>
-                <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-              </div>
-              <p class="mb-0 mt-2">{{ comment.content|nl2br }}</p>
-              {% if comment.user_id == current_user.id or current_user.is_admin %}
-              <div class="mt-2">
-                <button type="button" class="btn btn-link btn-sm text-danger p-0"
-                  onclick="confirmDeleteComment('{{ comment.id }}')">
-                  <i class="fas fa-trash-alt"></i> 削除
-                </button>
-              </div>
-              {% endif %}
-            </div>
+          <div class="mb-3">
+            <small class="text-muted d-block mb-1">優先度</small>
+            <span class="badge bg-{{ task.priority_class }} rounded-pill">
+              <i class="fas fa-flag me-1"></i>{{ task.get_priority_label() }}
+            </span>
+          </div>
+
+          <div class="mb-3">
+            <small class="text-muted d-block mb-1">期限</small>
+            {% if task.due_at %}
+            <span
+              class="badge {% if task.due_at < now %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill"
+            >
+              <i class="fas fa-calendar-alt me-1"></i>{{
+              task.due_at.strftime('%Y-%m-%d') }}
+            </span>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <small class="text-muted d-block mb-1">作業時間</small>
+            <span class="badge bg-info rounded-pill">
+              <i class="fas fa-clock me-1"></i>{{ task.time|default(0, true) }}
+              時間
+            </span>
+          </div>
+
+          <div class="mb-3">
+            <small class="text-muted d-block mb-1">担当者</small>
+            <span class="badge bg-light text-dark rounded-pill">
+              <i class="fas fa-user me-1"></i>{{
+              task.user.name|default('未割り当て', true) }}
+            </span>
           </div>
         </div>
-        {% else %}
-        <div class="text-center text-muted py-4">
-          <i class="fas fa-comments fa-2x mb-2"></i>
-          <p class="mb-0">コメントはまだありません</p>
-        </div>
-        {% endfor %}
       </div>
     </div>
   </div>
 </div>
 
 <!-- 削除確認モーダル -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="deleteModalLabel">タスクの削除確認</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">削除の確認</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
       </div>
       <div class="modal-body">
-        このタスクを削除してもよろしいですか？<br>
-        <strong>{{ task.title }}</strong>
+        <p class="mb-1">このタスクを削除してもよろしいですか？</p>
+        <small class="text-danger"
+          ><i class="fas fa-exclamation-triangle"></i>
+          この操作は取り消せません</small
+        >
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
-        <form action="{{ url_for('task.delete_task', task_id=task.id) }}" method="POST" style="display: inline">
-          <button type="submit" class="btn btn-danger">削除する</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- コメント削除確認モーダル -->
-<div class="modal fade" id="deleteCommentModal" tabindex="-1" aria-labelledby="deleteCommentModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="deleteCommentModalLabel">コメントの削除確認</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        このコメントを削除してもよろしいですか？
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
-        <form id="deleteCommentForm" method="POST" style="display: inline">
-          <button type="submit" class="btn btn-danger">削除する</button>
+        <button
+          type="button"
+          class="btn btn-sm btn-secondary"
+          data-bs-dismiss="modal"
+        >
+          キャンセル
+        </button>
+        <form id="deleteForm" method="POST">
+          <button type="submit" class="btn btn-sm btn-danger">削除</button>
         </form>
       </div>
     </div>
@@ -210,85 +235,53 @@
 </div>
 
 <script>
-  // 削除確認モーダルを表示
-  function confirmDelete() {
-    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-    deleteModal.show();
-  }
+  document.addEventListener("DOMContentLoaded", function () {
+    // 削除モーダル
+    const deleteModal = new bootstrap.Modal(
+      document.getElementById("deleteModal")
+    );
 
-  // ツールチップの初期化
-  document.addEventListener('DOMContentLoaded', function() {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-      return new bootstrap.Tooltip(tooltipTriggerEl)
-    });
-  });
+    // タスク削除
+    window.deleteTask = function (taskId) {
+      const form = document.getElementById("deleteForm");
+      form.action = `/task/${taskId}/delete`;
+      deleteModal.show();
+    };
 
-  // コメント削除確認モーダル
-  function confirmDeleteComment(commentId) {
-    const deleteCommentForm = document.getElementById('deleteCommentForm');
-    deleteCommentForm.action = `/task/comment/${commentId}/delete`;
-    const deleteCommentModal = new bootstrap.Modal(document.getElementById('deleteCommentModal'));
-    deleteCommentModal.show();
-  }
+    // コメント削除
+    window.deleteComment = function (commentId) {
+      const form = document.getElementById("deleteForm");
+      form.action = `/task/comment/${commentId}/delete`;
+      deleteModal.show();
+    };
 
-  // コメント送信時のローディング表示
-  document.querySelectorAll('form').forEach(form => {
-    form.addEventListener('submit', function() {
-      const submitBtn = form.querySelector('button[type="submit"]');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 送信中...';
-      }
-    });
-  });
-
-  // キーボードショートカット
-  document.addEventListener('keydown', function(e) {
-    // Ctrl + Enter: コメント送信
-    if (e.ctrlKey && e.key === 'Enter') {
-      const commentForm = document.querySelector('form[action*="add_comment"]');
-      if (commentForm) {
-        const textarea = commentForm.querySelector('textarea');
-        if (textarea.value.trim()) {
+    // コメント送信ショートカット (Ctrl + Enter)
+    const commentForm = document.querySelector('form[action*="add_comment"]');
+    if (commentForm) {
+      const textarea = commentForm.querySelector("textarea");
+      textarea.addEventListener("keydown", function (e) {
+        if (e.ctrlKey && e.key === "Enter" && textarea.value.trim()) {
           commentForm.submit();
         }
-      }
+      });
     }
+
+    // 送信中の表示
+    document.querySelectorAll("form").forEach((form) => {
+      form.addEventListener("submit", function () {
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) {
+          btn.disabled = true;
+          const originalContent = btn.innerHTML;
+          btn.innerHTML =
+            '<span class="spinner-border spinner-border-sm"></span>';
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = originalContent;
+          }, 3000);
+        }
+      });
+    });
   });
 </script>
-
-<style>
-  /* コメントのスタイル */
-  .comments-list {
-    max-height: 500px;
-    overflow-y: auto;
-  }
-  
-  .comment {
-    transition: background-color 0.2s ease;
-    padding: 1rem;
-    border-radius: 0.5rem;
-  }
-  
-  .comment:hover {
-    background-color: rgba(0,0,0,0.02);
-  }
-  
-  /* アニメーション */
-  .comment {
-    animation: fadeIn 0.5s ease;
-  }
-  
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
 {% endblock %}

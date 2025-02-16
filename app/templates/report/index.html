@@ -1,14 +1,16 @@
 {% extends "base.html" %}
-{% block title %}レポート{% endblock %}
+{% block title %}プロジェクトレポート{% endblock %}
 
 {% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 {% endblock %}
 
 {% block content %}
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-chart-line"></i> レポート</h2>
+    <h2><i class="fas fa-chart-line"></i> プロジェクトレポート</h2>
     <div class="d-flex gap-2">
       <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
         <i class="fas fa-filter"></i> フィルター
@@ -25,43 +27,47 @@
   </div>
 
   <!-- フィルター -->
-  <div class="collapse mb-4 filter-section" id="filterCollapse">
+  <div class="collapse mb-4" id="filterCollapse">
     <div class="card shadow-sm">
       <div class="card-header bg-light">
-        <span><i class="fas fa-filter"></i> レポートフィルター</span>
+        <h5 class="card-title mb-0"><i class="fas fa-filter"></i> レポートフィルター</h5>
       </div>
       <div class="card-body">
-        <form class="row g-3" method="GET" id="filterForm">
-          <div class="col-md-4">
-            <label class="form-label">期間</label>
-            <select name="period" class="form-select" id="periodSelect">
-              <option value="7days">過去7日間</option>
-              <option value="30days">過去30日間</option>
-              <option value="3months">過去3ヶ月</option>
-              <option value="custom">カスタム期間</option>
-            </select>
-          </div>
-          <div class="col-md-4 d-none" id="customDateRange">
-            <label class="form-label">カスタム期間</label>
-            <div class="input-group">
-              <input type="date" name="start_date" class="form-control">
-              <span class="input-group-text">〜</span>
-              <input type="date" name="end_date" class="form-control">
+        <form id="filterForm" method="GET">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">期間</label>
+              <select name="period" class="form-select" id="periodSelect">
+                <option value="7days" {% if current_period == "7days" %}selected{% endif %}>過去7日間</option>
+                <option value="30days" {% if current_period == "30days" %}selected{% endif %}>過去30日間</option>
+                <option value="3months" {% if current_period == "3months" %}selected{% endif %}>過去3ヶ月</option>
+                <option value="custom" {% if current_period == "custom" %}selected{% endif %}>カスタム期間</option>
+              </select>
             </div>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">プロジェクト</label>
-            <select name="project_id" class="form-select">
-              <option value="">全てのプロジェクト</option>
-              {% for project in projects %}
-              <option value="{{ project.id }}">{{ project.title }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-12">
-            <button type="submit" class="btn btn-primary">
-              <i class="fas fa-sync-alt"></i> 更新
-            </button>
+            <div class="col-md-4" id="customDateRange" {% if current_period != "custom" %}style="display: none;"{% endif %}>
+              <label class="form-label">カスタム期間</label>
+              <div class="input-group">
+                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                <span class="input-group-text">〜</span>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">プロジェクト</label>
+              <select name="project_id" class="form-select">
+                <option value="">全てのプロジェクト</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}" {% if project.id == current_project_id %}selected{% endif %}>
+                  {{ project.title }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-sync-alt"></i> 更新
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -70,240 +76,207 @@
 
   <!-- サマリーカード -->
   <div class="row g-4 mb-4">
-    <div class="col-md-3">
-      <div class="card bg-primary text-white fade-in">
+    {% for report in project_reports %}
+    <div class="col-md-6">
+      <div class="card h-100 shadow-sm fade-in">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <a href="{{ url_for('project.project_detail', project_id=report.project.id) }}" class="text-decoration-none">
+              {{ report.project.title }}
+            </a>
+          </h5>
+        </div>
         <div class="card-body">
-          <h6 class="card-title"><i class="fas fa-tasks"></i> 総タスク数</h6>
-          <h2 class="mb-0">{{ total_tasks }}</h2>
-          <small>前期間比 {{ task_growth }}%</small>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>タスク進捗:</span>
+                <div class="progress flex-grow-1 ms-2" style="height: 8px;">
+                  <div class="progress-bar" role="progressbar" style="width: {{ report.completion_rate }}%"
+                    aria-valuenow="{{ report.completion_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>総タスク数:</span>
+                <span class="badge bg-primary">{{ report.total_tasks }}</span>
+              </div>
+              <div class="d-flex justify-content-between mt-2">
+                <span>完了タスク:</span>
+                <span class="badge bg-success">{{ report.completed_tasks }}</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>マイルストーン:</span>
+                <div class="progress flex-grow-1 ms-2" style="height: 8px;">
+                  <div class="progress-bar bg-info" role="progressbar" style="width: {{ report.milestone_completion }}%"
+                    aria-valuenow="{{ report.milestone_completion }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>総マイルストーン:</span>
+                <span class="badge bg-info">{{ report.total_milestones }}</span>
+              </div>
+              <div class="d-flex justify-content-between mt-2">
+                <span>完了マイルストーン:</span>
+                <span class="badge bg-success">{{ report.completed_milestones }}</span>
+              </div>
+            </div>
+          </div>
+          <hr>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between">
+                <span>総作業時間:</span>
+                <span class="badge bg-secondary">{{ report.total_time }}分</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between">
+                <span>パフォーマンス指標:</span>
+                <span class="badge {% if report.performance_index >= 1 %}bg-success{% else %}bg-warning{% endif %}">
+                  {{ report.performance_index }}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card bg-success text-white fade-in">
-        <div class="card-body">
-          <h6 class="card-title"><i class="fas fa-check-circle"></i> 完了タスク</h6>
-          <h2 class="mb-0">{{ completed_tasks }}</h2>
-          <small>完了率 {{ completion_rate }}%</small>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card bg-warning text-dark fade-in">
-        <div class="card-body">
-          <h6 class="card-title"><i class="fas fa-clock"></i> 平均所要時間</h6>
-          <h2 class="mb-0">{{ avg_time }}分</h2>
-          <small>前期間比 {{ time_growth }}%</small>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card bg-info text-white fade-in">
-        <div class="card-body">
-          <h6 class="card-title"><i class="fas fa-project-diagram"></i> アクティブプロジェクト</h6>
-          <h2 class="mb-0">{{ active_projects }}</h2>
-          <small>完了プロジェクト {{ completed_projects }}</small>
-        </div>
-      </div>
-    </div>
+    {% endfor %}
   </div>
 
   <!-- チャート -->
   <div class="row g-4">
-    <div class="col-md-8">
-      <div class="card report-card fade-in">
+    <div class="col-md-6">
+      <div class="card shadow-sm fade-in">
         <div class="card-header bg-light">
-          <h5 class="card-title mb-0"><i class="fas fa-chart-line"></i> タスク推移</h5>
+          <h5 class="card-title mb-0"><i class="fas fa-chart-bar"></i> タスク完了率</h5>
         </div>
         <div class="card-body">
-          <canvas id="taskTrendChart"></canvas>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card report-card fade-in">
-        <div class="card-header bg-light">
-          <h5 class="card-title mb-0"><i class="fas fa-chart-pie"></i> ステータス分布</h5>
-        </div>
-        <div class="card-body">
-          <canvas id="statusDistributionChart"></canvas>
+          <canvas id="taskCompletionChart"></canvas>
         </div>
       </div>
     </div>
     <div class="col-md-6">
-      <div class="card report-card fade-in">
+      <div class="card shadow-sm fade-in">
         <div class="card-header bg-light">
-          <h5 class="card-title mb-0"><i class="fas fa-user-clock"></i> メンバー別作業時間</h5>
+          <h5 class="card-title mb-0"><i class="fas fa-chart-line"></i> マイルストーン進捗</h5>
         </div>
         <div class="card-body">
-          <canvas id="memberWorkloadChart"></canvas>
+          <canvas id="milestoneProgressChart"></canvas>
         </div>
       </div>
     </div>
-    <div class="col-md-6">
-      <div class="card report-card fade-in">
-        <div class="card-header bg-light">
-          <h5 class="card-title mb-0"><i class="fas fa-project-diagram"></i> プロジェクト進捗</h5>
-        </div>
-        <div class="card-body">
-          <canvas id="projectProgressChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 詳細データテーブル -->
-  <div class="card shadow-sm mt-4 fade-in">
-    <div class="card-header bg-light">
-      <h5 class="card-title mb-0"><i class="fas fa-table"></i> 詳細データ</h5>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th>プロジェクト</th>
-              <th>総タスク数</th>
-              <th>完了タスク</th>
-              <th>完了率</th>
-              <th>平均所要時間</th>
-              <th>進捗状況</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for project in project_stats %}
-            <tr>
-              <td>{{ project.title }}</td>
-              <td>{{ project.total_tasks }}</td>
-              <td>{{ project.completed_tasks }}</td>
-              <td>{{ project.completion_rate }}%</td>
-              <td>{{ project.avg_time }}分</td>
-              <td>
-                <div class="progress">
-                  <div class="progress-bar" role="progressbar" style="width: {{ project.progress }}%"
-                    aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ローディングインジケータ -->
-<div class="loading">
-  <div class="spinner-border text-primary loading-spinner" role="status">
-    <span class="visually-hidden">Loading...</span>
   </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  // カスタム期間の表示制御
+  // フィルターの制御
   const periodSelect = document.getElementById('periodSelect');
   const customDateRange = document.getElementById('customDateRange');
   
   periodSelect.addEventListener('change', function() {
-    customDateRange.classList.toggle('d-none', this.value !== 'custom');
+    customDateRange.style.display = this.value === 'custom' ? 'block' : 'none';
   });
 
-  // タスク推移チャート
-  const taskTrendCtx = document.getElementById('taskTrendChart').getContext('2d');
-  new Chart(taskTrendCtx, {
-    type: 'line',
-    data: {
-      labels: {{ dates|tojson }},
-      datasets: [{
-        label: '新規タスク',
-        data: {{ new_tasks|tojson }},
-        borderColor: '#0d6efd',
-        tension: 0.1
-      }, {
-        label: '完了タスク',
-        data: {{ completed_tasks_trend|tojson }},
-        borderColor: '#198754',
-        tension: 0.1
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false
-    }
-  });
-
-  // ステータス分布チャート
-  const statusDistributionCtx = document.getElementById('statusDistributionChart').getContext('2d');
-  new Chart(statusDistributionCtx, {
-    type: 'doughnut',
-    data: {
-      labels: ['未着手', '進行中', '完了', '保留中'],
-      datasets: [{
-        data: {{ status_distribution|tojson }},
-        backgroundColor: ['#6c757d', '#0d6efd', '#198754', '#ffc107']
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false
-    }
-  });
-
-  // メンバー別作業時間チャート
-  const memberWorkloadCtx = document.getElementById('memberWorkloadChart').getContext('2d');
-  new Chart(memberWorkloadCtx, {
-    type: 'bar',
-    data: {
-      labels: {{ member_names|tojson }},
-      datasets: [{
-        label: '作業時間（分）',
-        data: {{ member_workloads|tojson }},
-        backgroundColor: '#0d6efd'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false
-    }
-  });
-
-  // プロジェクト進捗チャート
-  const projectProgressCtx = document.getElementById('projectProgressChart').getContext('2d');
-  new Chart(projectProgressCtx, {
-    type: 'horizontalBar',
-    data: {
-      labels: {{ project_names|tojson }},
-      datasets: [{
-        label: '進捗率（%）',
-        data: {{ project_progress|tojson }},
-        backgroundColor: '#198754'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: {
-          beginAtZero: true,
-          max: 100
+  // チャートの初期化
+  fetch('/api/report/data' + window.location.search)
+    .then(response => response.json())
+    .then(data => {
+      // タスク完了率チャート
+      new Chart(document.getElementById('taskCompletionChart'), {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'タスク完了率 (%)',
+            data: data.completion_rates,
+            backgroundColor: 'rgba(13, 110, 253, 0.5)',
+            borderColor: 'rgb(13, 110, 253)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100
+            }
+          }
         }
-      }
-    }
-  });
+      });
+
+      // マイルストーン進捗チャート
+      new Chart(document.getElementById('milestoneProgressChart'), {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'マイルストーン完了率 (%)',
+            data: data.milestone_completion,
+            borderColor: 'rgb(23, 162, 184)',
+            backgroundColor: 'rgba(23, 162, 184, 0.1)',
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+    });
 });
 
 // PDF出力
 function exportToPDF() {
-  // PDFエクスポートの実装
-  alert('PDF出力機能は準備中です');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  
+  // タイトル
+  doc.setFontSize(20);
+  doc.text('プロジェクトレポート', 20, 20);
+  
+  // プロジェクトデータ
+  doc.setFontSize(12);
+  let y = 40;
+  {% for report in project_reports %}
+  doc.text('{{ report.project.title }}', 20, y);
+  doc.text(`タスク完了率: {{ report.completion_rate }}%`, 20, y + 10);
+  doc.text(`マイルストーン完了率: {{ report.milestone_completion }}%`, 20, y + 20);
+  y += 40;
+  {% endfor %}
+  
+  doc.save('project-report.pdf');
 }
 
 // Excel出力
 function exportToExcel() {
-  // Excelエクスポートの実装
-  alert('Excel出力機能は準備中です');
+  const data = [
+    ['プロジェクト', 'タスク完了率', 'マイルストーン完了率', '総作業時間', 'パフォーマンス指標']
+  ];
+  
+  {% for report in project_reports %}
+  data.push([
+    '{{ report.project.title }}',
+    '{{ report.completion_rate }}%',
+    '{{ report.milestone_completion }}%',
+    '{{ report.total_time }}分',
+    '{{ report.performance_index }}'
+  ]);
+  {% endfor %}
+  
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "レポート");
+  XLSX.writeFile(wb, 'project-report.xlsx');
 }
 </script>
 {% endblock %} 

@@ -1,225 +1,153 @@
 from datetime import datetime
 from enum import Enum
+from typing import Dict, List, Optional, Tuple
+
+from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.orm import validates
 
 from app import db
+from app.core.exceptions import ValidationError
 
 
-class TaskStatus(Enum):
-    NOT_STARTED = 1
-    WAITING = 2
-    IN_PROGRESS = 3
-    COMPLETED = 4
+class BaseEnum(Enum):
+    @classmethod
+    def choices(cls) -> List[Tuple[int, str]]:
+        return [(item.value, item.label) for item in cls]
 
     @property
-    def label(self):
-        return {
+    def label(self) -> str:
+        raise NotImplementedError
+
+    @property
+    def css_class(self) -> str:
+        raise NotImplementedError
+
+
+class TaskStatus(BaseEnum):
+    NOT_STARTED = 1
+    IN_PROGRESS = 2
+    COMPLETED = 3
+
+    @property
+    def label(self) -> str:
+        labels: Dict[TaskStatus, str] = {
             self.NOT_STARTED: "未着手",
-            self.WAITING: "待機中",
             self.IN_PROGRESS: "進行中",
             self.COMPLETED: "完了",
-        }[self]
+        }
+        return labels[self]
 
     @property
-    def css_class(self):
-        return {
+    def css_class(self) -> str:
+        classes: Dict[TaskStatus, str] = {
             self.NOT_STARTED: "secondary",
-            self.WAITING: "warning",
             self.IN_PROGRESS: "primary",
             self.COMPLETED: "success",
-        }[self]
-
-    @classmethod
-    def choices(cls):
-        return [(status.value, status.label) for status in cls]
+        }
+        return classes[self]
 
 
-class TaskPriority(Enum):
+class TaskPriority(BaseEnum):
     LOW = 1
     MEDIUM = 2
     HIGH = 3
 
     @property
-    def label(self):
-        return {self.LOW: "低", self.MEDIUM: "中", self.HIGH: "高"}[self]
+    def label(self) -> str:
+        labels: Dict[TaskPriority, str] = {
+            self.LOW: "低",
+            self.MEDIUM: "中",
+            self.HIGH: "高",
+        }
+        return labels[self]
 
     @property
-    def css_class(self):
-        return {self.LOW: "success", self.MEDIUM: "warning", self.HIGH: "danger"}[self]
-
-    @classmethod
-    def choices(cls):
-        return [(priority.value, priority.label) for priority in cls]
+    def css_class(self) -> str:
+        classes: Dict[TaskPriority, str] = {
+            self.LOW: "success",
+            self.MEDIUM: "warning",
+            self.HIGH: "danger",
+        }
+        return classes[self]
 
 
 class Task(db.Model):
+    """タスクモデル"""
+
+    __tablename__ = "task"
+
+    # 選択肢の定義
+    STATUS_CHOICES = TaskStatus.choices()
+    PRIORITY_CHOICES = TaskPriority.choices()
+
     id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(128), nullable=False)
-    content = db.Column(db.Text, nullable=True)
-    project_id = db.Column(db.Integer, db.ForeignKey("project.id"), nullable=True)
-    status_id = db.Column(db.Integer, default=TaskStatus.NOT_STARTED.value)
-    priority_id = db.Column(db.Integer, default=TaskPriority.MEDIUM.value)
-    due_at = db.Column(db.DateTime, nullable=True)
-    start_at = db.Column(db.DateTime, nullable=True)
-    time = db.Column(db.Integer, default=0)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    title = db.Column(db.String(100), nullable=False, index=True)
+    content = db.Column(db.Text)
+    status_id = db.Column(
+        db.Integer, nullable=False, default=TaskStatus.NOT_STARTED.value
+    )
+    priority_id = db.Column(
+        db.Integer, nullable=False, default=TaskPriority.MEDIUM.value
+    )
+    due_at = db.Column(db.DateTime)
+    time = db.Column(db.Float, default=0.0)
+    start_at = db.Column(db.DateTime)
+    project_id = db.Column(
+        db.Integer, db.ForeignKey("project.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
 
-    # 新しい機能: 依存関係
-    parent_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=True)
-    children = db.relationship(
-        "Task", backref=db.backref("parent", remote_side=[id]), foreign_keys=[parent_id]
-    )
+    @validates("title")
+    def validate_title(self, key: str, title: str) -> str:
+        if not title or len(title.strip()) == 0:
+            raise ValidationError("タイトルは必須です")
+        if len(title) > 100:
+            raise ValidationError("タイトルは100文字以内で入力してください")
+        return title.strip()
 
-    # 新しい機能: 前後のタスク
-    depends_on_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=True)
-    dependent_tasks = db.relationship(
-        "Task",
-        backref=db.backref("depends_on", remote_side=[id]),
-        foreign_keys=[depends_on_id],
-    )
+    @validates("time")
+    def validate_time(self, key: str, value: float) -> float:
+        if value < 0:
+            raise ValidationError("作業時間は0以上の値を入力してください")
+        return value
 
-    # 新しい機能: テンプレートフラグ
-    is_template = db.Column(db.Boolean, default=False)
-    template_name = db.Column(db.String(128), nullable=True)
+    @hybrid_property
+    def is_completed(self) -> bool:
+        return self.status_id == TaskStatus.COMPLETED.value
 
-    # 新しい機能: 進捗
-    progress = db.Column(db.Integer, default=0)
-    estimated_hours = db.Column(db.Float, default=0)
+    def __repr__(self) -> str:
+        return f"Task('{self.title}', status='{self.get_status_label()}')"
 
-    # パフォーマンスモニタリング用
-    last_activity_at = db.Column(db.DateTime, nullable=True)
-    total_time_spent = db.Column(db.Integer, default=0)  # 合計作業時間（分）
-    actual_hours = db.Column(db.Float, default=0)  # 実際の作業時間
-    performance_index = db.Column(db.Float, default=1.0)  # パフォーマンス指標
+    def get_status_label(self) -> str:
+        return TaskStatus(self.status_id).label
 
-    STATUS_CHOICES = [
-        (TaskStatus.NOT_STARTED.value, TaskStatus.NOT_STARTED.label),
-        (TaskStatus.WAITING.value, TaskStatus.WAITING.label),
-        (TaskStatus.IN_PROGRESS.value, TaskStatus.IN_PROGRESS.label),
-        (TaskStatus.COMPLETED.value, TaskStatus.COMPLETED.label),
-    ]
+    def get_status_class(self) -> str:
+        return TaskStatus(self.status_id).css_class
 
-    PRIORITY_CHOICES = [
-        (TaskPriority.LOW.value, TaskPriority.LOW.label),
-        (TaskPriority.MEDIUM.value, TaskPriority.MEDIUM.label),
-        (TaskPriority.HIGH.value, TaskPriority.HIGH.label),
-    ]
+    def get_priority_label(self) -> str:
+        return TaskPriority(self.priority_id).label
 
-    def __repr__(self):
-        return f"Task('{self.title}', status='{self.status.label}', priority='{self.priority.label}')"
+    def get_priority_class(self) -> str:
+        return TaskPriority(self.priority_id).css_class
 
-    @property
-    def status(self):
-        return TaskStatus(self.status_id)
-
-    @property
-    def priority(self):
-        return TaskPriority(self.priority_id)
-
-    def get_status_label(self):
-        return self.status.label
-
-    def get_priority_label(self):
-        return self.priority.label
-
-    def get_status_class(self):
-        return self.status.css_class
-
-    def get_priority_class(self):
-        return self.priority.css_class
-
-    def update_performance_metrics(self):
-        """パフォーマンス指標を更新"""
-        if self.estimated_hours > 0 and self.actual_hours > 0:
-            self.performance_index = self.estimated_hours / self.actual_hours
-
-        if self.last_activity_at:
-            time_diff = (
-                datetime.utcnow() - self.last_activity_at
-            ).total_seconds() / 3600
-            self.actual_hours += time_diff
-
-        self.last_activity_at = datetime.utcnow()
-
-    def start_work(self):
-        """作業開始時の処理"""
-        if not self.start_at:
-            self.start_at = datetime.utcnow()
-            self.last_activity_at = datetime.utcnow()
-            self.status_id = TaskStatus.IN_PROGRESS.value
-
-    def stop_work(self):
-        """作業終了時の処理"""
+    def start_work(self) -> bool:
+        """作業開始"""
         if self.start_at:
-            time_spent = (datetime.utcnow() - self.start_at).total_seconds() / 60
-            self.total_time_spent += int(time_spent)
-            self.actual_hours += time_spent / 60
-            self.start_at = None
-            self.update_performance_metrics()
-
-    def calculate_efficiency(self):
-        """タスクの効率性を計算"""
-        if self.estimated_hours > 0 and self.actual_hours > 0:
-            return (self.estimated_hours / self.actual_hours) * 100
-        return 0
-
-    def get_all_subtasks(self):
-        """全てのサブタスクを再帰的に取得"""
-        result = []
-        for child in self.children:
-            result.append(child)
-            result.extend(child.get_all_subtasks())
-        return result
-
-    def calculate_total_progress(self):
-        """タスクとサブタスクの合計進捗を計算"""
-        if not self.children:
-            return self.progress
-
-        subtasks = self.get_all_subtasks()
-        if not subtasks:
-            return self.progress
-
-        total_progress = self.progress
-        for subtask in subtasks:
-            total_progress += subtask.progress
-
-        return total_progress / (len(subtasks) + 1)
-
-    def can_start(self):
-        """タスクが開始可能かどうかをチェック"""
-        if self.depends_on and self.depends_on.status_id != self.STATUS_COMPLETED:
             return False
+        self.start_at = datetime.utcnow()
+        self.status_id = TaskStatus.IN_PROGRESS.value
         return True
 
-    def update_parent_progress(self):
-        """親タスクの進捗を更新"""
-        if self.parent:
-            self.parent.progress = self.parent.calculate_total_progress()
-            db.session.add(self.parent)
-
-    @classmethod
-    def get_status_choices(cls):
-        return TaskStatus.choices()
-
-    @classmethod
-    def get_priority_choices(cls):
-        return TaskPriority.choices()
-
-    def create_from_template(template_id):
-        """テンプレートからタスクを作成"""
-        template = Task.query.filter_by(id=template_id, is_template=True).first()
-        if not template:
-            return None
-
-        new_task = Task(
-            title=template.title,
-            content=template.content,
-            priority_id=template.priority_id,
-            estimated_hours=template.estimated_hours,
-            project_id=template.project_id,
-        )
-        return new_task
+    def stop_work(self) -> None:
+        """作業終了"""
+        if self.start_at:
+            time_spent = (datetime.utcnow() - self.start_at).total_seconds() / 3600
+            self.time = (self.time or 0) + time_spent
+            self.start_at = None

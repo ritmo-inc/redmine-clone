@@ -66,17 +66,17 @@
               {{ project.status }}
             </span>
           </div>
-          
+
           <p class="card-text text-muted mb-3">{{ project.description[:100] }}{% if project.description|length > 100 %}...{% endif %}</p>
-          
+
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <small class="text-muted">進捗状況</small>
-              <small class="text-muted">{{ project.completion_rate }}%</small>
+              <small class="text-muted">{{ project.get_progress() }}%</small>
             </div>
             <div class="progress">
-              <div class="progress-bar" role="progressbar" style="width: {{ project.completion_rate }}%"
-                aria-valuenow="{{ project.completion_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+              <div class="progress-bar" role="progressbar" style="width: {{ project.get_progress() }}%"
+                aria-valuenow="{{ project.get_progress() }}" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
           </div>
 
