@@ -8,7 +8,7 @@ from app.user.model import User
 class UserForm(FlaskForm):
     """ユーザー編集フォーム"""
 
-    username = StringField("名前", validators=[DataRequired(), Length(max=120)])
+    name = StringField("名前", validators=[DataRequired(), Length(max=120)])
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
     password = PasswordField("パスワード", validators=[Length(min=6)])
     is_admin = BooleanField("管理者権限")

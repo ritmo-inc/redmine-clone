@@ -74,7 +74,7 @@ class Project(db.Model):
 
     # リレーションシップ
     tasks = db.relationship(
-        "Task", backref="project", lazy="select", cascade="all, delete-orphan"
+        "Task", back_populates="project", lazy="select", cascade="all, delete-orphan"
     )
     milestones = db.relationship(
         "Milestone", backref="project", lazy="select", cascade="all, delete-orphan"
@@ -117,3 +117,21 @@ class Project(db.Model):
             task.status_id == TaskStatus.COMPLETED.value for task in self.tasks
         )
         return float(completed_count) / float(task_count) * 100
+
+    def is_accessible_by(self, user) -> bool:
+        """ユーザーがプロジェクトにアクセスできるかどうかを判定
+        Args:
+            user: アクセスを確認するユーザー
+        Returns:
+            bool: アクセス可能な場合はTrue
+        """
+        # 管理者は全てのプロジェクトにアクセス可能
+        if user.is_admin:
+            return True
+
+        # プロジェクト作成者はアクセス可能
+        if self.created_by == user.id:
+            return True
+
+        # プロジェクトに関連するタスクが割り当てられているユーザーはアクセス可能
+        return any(task.user_id == user.id for task in self.tasks)

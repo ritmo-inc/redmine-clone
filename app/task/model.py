@@ -81,47 +81,69 @@ class Task(db.Model):
     PRIORITY_CHOICES = TaskPriority.choices()
 
     id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(100), nullable=False, index=True)
-    content = db.Column(db.Text)
-    status_id = db.Column(
-        db.Integer, nullable=False, default=TaskStatus.NOT_STARTED.value
-    )
-    priority_id = db.Column(
-        db.Integer, nullable=False, default=TaskPriority.MEDIUM.value
-    )
+    title = db.Column(db.String(128), nullable=False)
+    content = db.Column(db.Text, nullable=True)
+    status_id = db.Column(db.Integer, nullable=False, default=TaskStatus.NOT_STARTED.value, index=True)
+    priority_id = db.Column(db.Integer, nullable=False, default=TaskPriority.MEDIUM.value, index=True)
+    project_id = db.Column(db.Integer, db.ForeignKey("project.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True)
+    parent_id = db.Column(db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True)
+    depends_on_id = db.Column(db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True)
+
     progress = db.Column(db.Integer, nullable=False, default=0)
-    due_at = db.Column(db.DateTime)
-    time = db.Column(db.Float, default=0.0)
-    start_at = db.Column(db.DateTime)
-    project_id = db.Column(
-        db.Integer, db.ForeignKey("project.id", ondelete="CASCADE"), nullable=False
-    )
-    user_id = db.Column(
-        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True
-    )
-    created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(
-        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
-    )
+    due_at = db.Column(db.DateTime, nullable=True, index=True)
+    start_at = db.Column(db.DateTime, nullable=True)
+    time = db.Column(db.Float, nullable=False, default=0.0)
+    estimated_hours = db.Column(db.Float, nullable=False, default=0.0)
+    actual_hours = db.Column(db.Float, nullable=False, default=0.0)
+    is_template = db.Column(db.Boolean, nullable=False, default=False)
+    template_name = db.Column(db.String(128), nullable=True)
+    performance_index = db.Column(db.Float, nullable=False, default=1.0)
+    last_activity_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # Relationships
-    project = db.relationship("Project", backref=db.backref("tasks", lazy=True))
-    user = db.relationship(
-        "User", foreign_keys=[user_id], backref=db.backref("assigned_tasks", lazy=True)
+    project = db.relationship(
+        "Project",
+        back_populates="tasks"
+    )
+    assignee = db.relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="assigned_tasks"
     )
     creator = db.relationship(
         "User",
         foreign_keys=[created_by],
-        backref=db.backref("created_tasks", lazy=True),
+        back_populates="created_tasks"
+    )
+    parent = db.relationship(
+        "Task",
+        remote_side=[id],
+        backref=db.backref("subtasks", lazy=True),
+        foreign_keys=[parent_id]
+    )
+    depends_on = db.relationship(
+        "Task",
+        remote_side=[id],
+        backref=db.backref("dependent_tasks", lazy=True),
+        foreign_keys=[depends_on_id]
+    )
+
+    __table_args__ = (
+        db.CheckConstraint("progress >= 0 AND progress <= 100", name="check_progress_range"),
+        db.CheckConstraint("estimated_hours >= 0", name="check_estimated_hours_positive"),
+        db.CheckConstraint("actual_hours >= 0", name="check_actual_hours_positive"),
     )
 
     @validates("title")
     def validate_title(self, key: str, title: str) -> str:
         if not title or len(title.strip()) == 0:
             raise ValidationError("タイトルは必須です")
-        if len(title) > 100:
-            raise ValidationError("タイトルは100文字以内で入力してください")
+        if len(title) > 128:
+            raise ValidationError("タイトルは128文字以内で入力してください")
         return title.strip()
 
     @validates("progress")
@@ -130,10 +152,10 @@ class Task(db.Model):
             raise ValidationError("進捗は0から100の間で入力してください")
         return int(value)
 
-    @validates("time")
-    def validate_time(self, key: str, value: float) -> float:
+    @validates("estimated_hours", "actual_hours")
+    def validate_hours(self, key: str, value: float) -> float:
         if value < 0:
-            raise ValidationError("作業時間は0以上の値を入力してください")
+            raise ValidationError(f"{key}は0以上の値を入力してください")
         return value
 
     @hybrid_property
@@ -163,5 +185,6 @@ class Task(db.Model):
         """作業終了"""
         if self.start_at:
             time_spent = (datetime.utcnow() - self.start_at).total_seconds() / 3600
+            self.actual_hours += time_spent
             self.time = (self.time or 0) + time_spent
             self.start_at = None

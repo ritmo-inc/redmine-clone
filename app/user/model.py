@@ -36,12 +36,18 @@ class User(db.Model, UserMixin):
     )
 
     # リレーションシップ
-    tasks = db.relationship(
-        "Task", backref="user", lazy=True, foreign_keys="Task.user_id"
-    )  # user_idを明示的に指定
+    assigned_tasks = db.relationship(
+        "Task",
+        foreign_keys="Task.user_id",
+        lazy=True,
+        back_populates="assignee"
+    )
     created_tasks = db.relationship(
-        "Task", backref="creator", lazy=True, foreign_keys="Task.created_by"
-    )  # created_byを明示的に指定
+        "Task",
+        foreign_keys="Task.created_by",
+        lazy=True,
+        back_populates="creator"
+    )
     projects = db.relationship(
         "Project",
         secondary=project_members,
@@ -60,12 +66,19 @@ class User(db.Model, UserMixin):
         return check_password_hash(self.password, password)
 
     @property
-    def assigned_tasks(self):
-        return [task for task in self.tasks if not task.is_completed]
+    def tasks(self):
+        """全てのタスク一覧"""
+        return self.assigned_tasks
+
+    @property
+    def active_tasks(self):
+        """未完了のタスク一覧"""
+        return [task for task in self.assigned_tasks if not task.is_completed]
 
     @property
     def completed_tasks(self):
-        return [task for task in self.tasks if task.is_completed]
+        """完了済みのタスク一覧"""
+        return [task for task in self.assigned_tasks if task.is_completed]
 
     @property
     def recent_activities(self):

@@ -54,7 +54,7 @@ content %}
           <div class="list-group">
             {% for task in tasks %}
             <a
-              href="{{ url_for('task.task_detail', task_id=task.id) }}"
+              href="{{ url_for('task.detail', task_id=task.id) }}"
               class="list-group-item list-group-item-action"
             >
               <div class="d-flex w-100 justify-content-between">
@@ -83,7 +83,7 @@ content %}
           <div class="list-group">
             {% for task in recent_tasks %}
             <a
-              href="{{ url_for('task.task_detail', task_id=task.id) }}"
+              href="{{ url_for('task.detail', task_id=task.id) }}"
               class="list-group-item list-group-item-action"
             >
               <div class="d-flex w-100 justify-content-between">

@@ -141,7 +141,33 @@ def account():
 @login_required
 @admin_required
 def user_list():
-    users = User.query.all()
+    # フィルターパラメータの取得
+    keyword = request.args.get('keyword', '').strip()
+    role = request.args.get('role', '')
+    status = request.args.get('status', '')
+
+    # クエリの構築
+    query = User.query
+
+    if keyword:
+        query = query.filter(
+            (User.name.ilike(f'%{keyword}%')) |
+            (User.email.ilike(f'%{keyword}%'))
+        )
+
+    if role:
+        if role == 'admin':
+            query = query.filter(User.is_admin == True)
+        elif role == 'user':
+            query = query.filter(User.is_admin == False)
+
+    if status:
+        if status == 'active':
+            query = query.filter(User.is_active == True)
+        elif status == 'inactive':
+            query = query.filter(User.is_active == False)
+
+    users = query.all()
     form = RegistrationForm()
     return render_template(
         "user/list.html",
@@ -262,7 +288,7 @@ def update_user(user_id):
     user = User.query.get_or_404(user_id)
     form = UserForm()
     if form.validate_on_submit():
-        user.name = form.username.data
+        user.name = form.name.data
         user.email = form.email.data
         if form.password.data:
             user.password = generate_password_hash(form.password.data)
@@ -271,7 +297,7 @@ def update_user(user_id):
         flash("ユーザーが更新されました！", "success")
         return redirect(url_for("user.user_list"))
     elif request.method == "GET":
-        form.username.data = user.name
+        form.name.data = user.name
         form.email.data = user.email
         form.is_admin.data = user.is_admin
     return render_template(

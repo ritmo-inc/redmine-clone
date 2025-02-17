@@ -51,9 +51,10 @@
               <div>
                 <h5 class="mb-1">
                   <a
-                    href="{{ url_for('task.detail', task_id=task.id) }}"
+                    href="{{ url_for('task.edit', task_id=task.id) }}"
                     class="text-decoration-none"
-                    >{{ task.title }}</a
+                    title="クリックして編集"
+                    ><i class="fas fa-edit me-1"></i>{{ task.title }}</a
                   >
                 </h5>
                 <p class="mb-1 text-muted small">
@@ -73,9 +74,17 @@
             </div>
             <div class="d-flex align-items-center gap-3">
               <span
-                class="badge {% if task.status_id == 1 %}bg-secondary{% elif task.status_id == 2 %}bg-primary{% elif task.status_id == 3 %}bg-success{% endif %}"
+                class="badge status-badge {% if task.status_id == 1 %}bg-secondary{% elif task.status_id == 2 %}bg-primary{% elif task.status_id == 3 %}bg-success{% endif %}"
+                role="button"
+                data-task-id="{{ task.id }}"
+                onclick="toggleTaskStatus(this, {{ task.id }})"
+                style="cursor: pointer; transition: all 0.3s ease;"
+                onmouseover="this.style.opacity='0.8'"
+                onmouseout="this.style.opacity='1'"
+                title="クリックでステータスを変更"
               >
-                {{ task.status.label if task.status else '未設定' }}
+                <i class="fas fa-spinner fa-spin d-none"></i>
+                <span class="status-text">{{ task.status.label if task.status else '未設定' }}</span>
               </span>
               <span
                 class="badge {% if task.priority_id == 1 %}bg-info{% elif task.priority_id == 2 %}bg-warning{% elif task.priority_id == 3 %}bg-danger{% endif %}"
@@ -193,6 +202,67 @@
       ) {
         e.preventDefault();
       }
+    });
+
+    // タスクステータスの切り替え
+    window.toggleTaskStatus = function(badge, taskId) {
+      // ローディング表示の開始
+      const spinner = badge.querySelector('.fa-spinner');
+      const statusText = badge.querySelector('.status-text');
+      spinner.classList.remove('d-none');
+      badge.style.pointerEvents = 'none';  // クリック防止
+
+      fetch(`/tasks/${taskId}/toggle-status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        credentials: 'same-origin'
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        // ステータスに応じてバッジの色とテキストを更新
+        const statusClasses = {
+          1: 'bg-secondary',
+          2: 'bg-primary',
+          3: 'bg-success'
+        };
+
+        // 古いステータスクラスを削除
+        badge.classList.remove('bg-secondary', 'bg-primary', 'bg-success');
+
+        // 新しいステータスクラスを追加
+        badge.classList.add(statusClasses[data.status]);
+        statusText.textContent = data.label;
+
+        // 成功フィードバック
+        const originalColor = badge.style.backgroundColor;
+        badge.style.backgroundColor = '#28a745';
+        setTimeout(() => {
+          badge.style.backgroundColor = originalColor;
+        }, 300);
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('ステータスの更新に失敗しました。');
+      })
+      .finally(() => {
+        // ローディング表示の終了
+        spinner.classList.add('d-none');
+        badge.style.pointerEvents = 'auto';  // クリック有効化
+      });
+    };
+
+    // ツールチップの初期化（Bootstrapのツールチップを使用している場合）
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
     });
   });
 </script>

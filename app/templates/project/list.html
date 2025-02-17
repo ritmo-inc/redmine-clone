@@ -8,7 +8,7 @@
       <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
         <i class="fas fa-filter"></i> フィルター
       </button>
-      <a href="{{ url_for('project.create_project') }}" class="btn btn-primary">
+      <a href="{{ url_for('project.new') }}" class="btn btn-primary">
         <i class="fas fa-plus-circle"></i> 新規プロジェクト
       </a>
     </div>
@@ -130,6 +130,7 @@
     </div>
   </form>
 </div>
+{% endblock content %}
 
 {% block scripts %}
 <script>
@@ -143,35 +144,29 @@ document.addEventListener('DOMContentLoaded', function() {
   selectAll.addEventListener('change', function() {
     projectCheckboxes.forEach(checkbox => {
       checkbox.checked = this.checked;
+    });
+    updateBulkDeleteButton();
+  });
 
+  projectCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+      updateBulkDeleteButton();
+    });
+  });
 
+  function updateBulkDeleteButton() {
+    const checkedCount = document.querySelectorAll('.project-select:checked').length;
+    bulkDeleteBtn.disabled = checkedCount === 0;
+    selectAll.checked = checkedCount === projectCheckboxes.length;
+  }
 
+  updateBulkDeleteButton();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{% endblock %}{% endblock %}</script>});  });    }      e.preventDefault();    if (!confirm(`選択した${checkedCount}件のプロジェクトを削除してもよろしいですか？`)) {    const checkedCount = document.querySelectorAll('.project-select:checked').length;  bulkDeleteForm.addEventListener('submit', function(e) {  // 一括削除の確認  }    bulkDeleteBtn.disabled = checkedCount === 0;    const checkedCount = document.querySelectorAll('.project-select:checked').length;  function updateBulkDeleteButton() {  // 一括削除ボタンの有効/無効を切り替え  });    });      updateBulkDeleteButton();      selectAll.checked = allChecked;      const allChecked = Array.from(projectCheckboxes).every(cb => cb.checked);    checkbox.addEventListener('change', function() {  projectCheckboxes.forEach(checkbox => {  // 個別のチェックボックスの処理  });    updateBulkDeleteButton();    });
+  document.getElementById('clearFilters').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('filterForm').reset();
+    updateBulkDeleteButton();
+  });
+});
+</script>
+{% endblock scripts %}

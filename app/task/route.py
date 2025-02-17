@@ -60,20 +60,30 @@ def detail(task_id):
 def edit(task_id):
     """タスクの編集"""
     task = Task.query.get_or_404(task_id)
-    form = TaskForm(obj=task)
-    if form.validate_on_submit():
-        task.title = form.title.data
-        task.content = form.content.data
-        task.status_id = form.status_id.data
-        task.priority_id = form.priority_id.data
-        task.project_id = form.project_id.data
-        task.user_id = form.user_id.data
-        task.due_at = form.due_at.data
-        task.progress = form.progress.data
-        db.session.commit()
-        flash("タスクを更新しました。", "success")
-        return redirect(url_for("task.detail", task_id=task.id))
-    return render_template("task/edit.html", form=form, task=task)
+
+    if request.method == "GET":
+        form = TaskForm(obj=task)
+    else:
+        form = TaskForm()
+        if form.validate_on_submit():
+            try:
+                # フォームの値をタスクオブジェクトに反映
+                form.populate_obj(task)
+                db.session.commit()
+                flash("タスクを更新しました。", "success")
+                return redirect(url_for("task.list"))
+            except Exception as e:
+                db.session.rollback()
+                flash("タスクの更新に失敗しました。", "danger")
+                current_app.logger.error(f"Task update error: {str(e)}")
+
+    return render_template(
+        "task/edit.html",
+        form=form,
+        task=task,
+        title="タスクの編集",
+        button_text="更新"
+    )
 
 
 @task_bp.route("/tasks/<int:task_id>/delete", methods=["POST"])
@@ -105,15 +115,31 @@ def bulk_delete():
 @task_bp.route("/tasks/<int:task_id>/toggle-status", methods=["POST"])
 @login_required
 def toggle_status(task_id):
-    """タスクのステータスを切り替え"""
+    """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
-    task.status_id = (
-        TaskStatus.COMPLETED.value
-        if task.status_id != TaskStatus.COMPLETED.value
-        else TaskStatus.IN_PROGRESS.value
-    )
+
+    # 現在のステータスに基づいて次のステータスを決定
+    status_cycle = {
+        TaskStatus.NOT_STARTED.value: TaskStatus.IN_PROGRESS.value,
+        TaskStatus.IN_PROGRESS.value: TaskStatus.COMPLETED.value,
+        TaskStatus.COMPLETED.value: TaskStatus.NOT_STARTED.value
+    }
+
+    task.status_id = status_cycle.get(task.status_id, TaskStatus.NOT_STARTED.value)
     db.session.commit()
-    return {"status": task.status_id, "message": "ステータスを更新しました"}
+
+    # ステータスのラベルを取得
+    status_labels = {
+        TaskStatus.NOT_STARTED.value: "未着手",
+        TaskStatus.IN_PROGRESS.value: "進行中",
+        TaskStatus.COMPLETED.value: "完了"
+    }
+
+    return {
+        "status": task.status_id,
+        "label": status_labels[task.status_id],
+        "message": "ステータスを更新しました"
+    }
 
 
 @task_bp.route("/task/<int:task_id>/start", methods=["POST"])

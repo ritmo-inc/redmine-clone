@@ -10,12 +10,12 @@ block content %}
       <div class="d-flex justify-content-between align-items-center">
         <div class="btn-group">
           <a
-            href="{{ url_for('user.edit_user', user_id=user.id) }}"
+            href="{{ url_for('user.admin_edit_user', user_id=user.id) }}"
             class="btn btn-secondary"
             >編集</a
           >
           <form
-            action="{{ url_for('user.delete_user', user_id=user.id) }}"
+            action="{{ url_for('user.admin_delete_user', user_id=user.id) }}"
             method="POST"
             style="display: inline"
           >
