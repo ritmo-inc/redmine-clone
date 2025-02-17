@@ -4,7 +4,7 @@ content %}
   <h1 class="display-4">{{ title }}</h1>
   <div class="card">
     <div class="card-body">
-      <form method="POST" action="{{ url_for('task.edit', task_id=task.id) }}" class="needs-validation" novalidate>
+      <form method="POST" action="{{ url_for('task.edit', task_id=task.id) }}" class="needs-validation" novalidate id="taskEditForm">
         {{ form.csrf_token }}
         <div class="form-group mb-3">
           {{ form.title.label(class="form-label") }}
@@ -112,9 +112,21 @@ content %}
             </div>
           </div>
         </div>
+        <div class="form-group mb-3">
+          {{ form.progress.label(class="form-label") }}
+          {{ form.progress(class="form-control", type="number", min="0", max="100") }}
+          {% if form.progress.errors %}
+            <div class="invalid-feedback d-block">
+              {% for error in form.progress.errors %}
+                {{ error }}
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
         <div class="mt-4">
-          <button type="submit" class="btn btn-primary">
-            <i class="fas fa-save"></i> {{ button_text }}
+          <button type="submit" class="btn btn-primary" id="submitButton">
+            <i class="fas fa-save"></i> <span class="button-text">{{ button_text }}</span>
+            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
           </button>
           <a href="{{ url_for('task.detail', task_id=task.id) }}" class="btn btn-secondary">
             <i class="fas fa-times"></i> キャンセル
@@ -124,4 +136,33 @@ content %}
     </div>
   </div>
 </div>
+
+<!-- フォーム送信時の処理 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('taskEditForm');
+    const submitButton = document.getElementById('submitButton');
+
+    if (form && submitButton) {
+        form.addEventListener('submit', function(e) {
+            const buttonText = submitButton.querySelector('.button-text');
+            const spinner = submitButton.querySelector('.spinner-border');
+
+            // フォームのバリデーションチェック
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+
+            // ボタンを無効化
+            submitButton.disabled = true;
+            // テキストを「更新中...」に変更
+            buttonText.textContent = '更新中...';
+            // スピナーを表示
+            spinner.classList.remove('d-none');
+        });
+    }
+});
+</script>
 {% endblock %}

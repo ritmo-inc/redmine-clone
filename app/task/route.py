@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for, current_app
 from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -60,22 +60,27 @@ def detail(task_id):
 def edit(task_id):
     """タスクの編集"""
     task = Task.query.get_or_404(task_id)
+    form = TaskForm(obj=task)
 
-    if request.method == "GET":
-        form = TaskForm(obj=task)
+    if form.validate_on_submit():
+        try:
+            current_app.logger.debug(f"タスク更新開始: task_id={task_id}")
+            # フォームの値をタスクオブジェクトに反映
+            form.populate_obj(task)
+            db.session.commit()
+            current_app.logger.debug(f"タスク更新完了: task_id={task_id}")
+            flash("タスクを更新しました。", "success")
+            return redirect(url_for("task.list"))
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            current_app.logger.error(f"タスク更新エラー (DB): task_id={task_id}, error={str(e)}")
+            flash("タスクの更新に失敗しました。データベースエラーが発生しました。", "danger")
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"タスク更新エラー: task_id={task_id}, error={str(e)}")
+            flash("タスクの更新に失敗しました。", "danger")
     else:
-        form = TaskForm()
-        if form.validate_on_submit():
-            try:
-                # フォームの値をタスクオブジェクトに反映
-                form.populate_obj(task)
-                db.session.commit()
-                flash("タスクを更新しました。", "success")
-                return redirect(url_for("task.list"))
-            except Exception as e:
-                db.session.rollback()
-                flash("タスクの更新に失敗しました。", "danger")
-                current_app.logger.error(f"Task update error: {str(e)}")
+        current_app.logger.debug(f"フォームバリデーションエラー: task_id={task_id}, errors={form.errors}")
 
     return render_template(
         "task/edit.html",
