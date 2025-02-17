@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import case, func
 from sqlalchemy.orm import joinedload
 
+from app import db
 from app.project.model import Milestone, Project
 from app.task.model import Task, TaskStatus
 from app.timelog.model import TimeLog
@@ -27,98 +28,115 @@ def get_project_reports(
 ) -> List[Dict[str, Any]]:
     """プロジェクトレポートを取得"""
     try:
+        current_app.logger.debug("Starting get_project_reports")
         query = Project.query
         if project_id:
             query = query.filter_by(id=project_id)
             if not query.first():
+                current_app.logger.debug(f"No project found with id {project_id}")
                 return []
 
         # N+1問題を回避するためのJOIN
         query = query.options(joinedload(Project.tasks), joinedload(Project.milestones))
 
         projects = query.all()
+        current_app.logger.debug(f"Found {len(projects)} projects")
         project_reports = []
 
         for project in projects:
-            if not project.is_accessible_by(current_user):
+            try:
+                current_app.logger.debug(f"Processing project {project.id}: {project.title}")
+
+                # 管理者は全てのプロジェクトにアクセス可能
+                if not current_user.is_admin and not project.is_accessible_by(current_user):
+                    continue
+
+                # タスク統計
+                task_query = Task.query.filter_by(project_id=project.id)
+                if start_date and end_date:
+                    task_query = task_query.filter(
+                        Task.created_at.between(start_date, end_date)
+                    )
+
+                total_tasks = task_query.count()
+                completed_tasks = task_query.filter_by(
+                    status_id=TaskStatus.COMPLETED.value
+                ).count()
+                completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+
+                current_app.logger.debug(f"Project {project.id} stats: total_tasks={total_tasks}, completed_tasks={completed_tasks}")
+
+                # 時間統計の最適化（集計をDBで実行）
+                total_time = (
+                    db.session.query(func.sum(TimeLog.hours))
+                    .join(Task)
+                    .filter(Task.project_id == project.id)
+                )
+                if start_date and end_date:
+                    total_time = total_time.filter(
+                        TimeLog.started_at.between(start_date, end_date)
+                    )
+                total_time = total_time.scalar() or 0
+
+                # マイルストーン進捗の最適化
+                milestone_stats = db.session.query(
+                    func.count(Milestone.id).label("total"),
+                    func.sum(case((Milestone.completed == True, 1), else_=0)).label(
+                        "completed"
+                    ),
+                ).filter_by(project_id=project.id)
+
+                if start_date and end_date:
+                    milestone_stats = milestone_stats.filter(
+                        Milestone.due_date.between(start_date, end_date)
+                    )
+
+                milestone_result = milestone_stats.first()
+                total_milestones = milestone_result.total or 0
+                completed_milestones = milestone_result.completed or 0
+                milestone_completion = (
+                    (completed_milestones / total_milestones * 100)
+                    if total_milestones > 0
+                    else 0
+                )
+
+                current_app.logger.debug(f"Project {project.id} milestones: total={total_milestones}, completed={completed_milestones}")
+
+                # パフォーマンス指標の最適化
+                performance_stats = (
+                    db.session.query(
+                        func.coalesce(func.sum(Task.estimated_hours), 0).label("planned"),
+                        func.coalesce(func.sum(Task.actual_hours), 0).label("actual"),
+                    )
+                    .filter(Task.project_id == project.id)
+                    .first()
+                )
+
+                performance_index = 1.0
+                if performance_stats.actual > 0 and performance_stats.planned > 0:
+                    performance_index = performance_stats.planned / performance_stats.actual
+
+                current_app.logger.debug(f"Project {project.id} performance: planned={performance_stats.planned}, actual={performance_stats.actual}")
+
+                project_reports.append(
+                    {
+                        "project": project,
+                        "total_tasks": total_tasks,
+                        "completed_tasks": completed_tasks,
+                        "completion_rate": round(completion_rate, 1),
+                        "total_time": round(total_time * 60),  # 時間を分に変換
+                        "total_milestones": total_milestones,
+                        "completed_milestones": completed_milestones,
+                        "milestone_completion": round(milestone_completion, 1),
+                        "performance_index": round(performance_index, 2)
+                    }
+                )
+                current_app.logger.debug(f"Successfully added project {project.id} to reports")
+            except Exception as e:
+                current_app.logger.error(f"Error processing project {project.id}: {str(e)}")
                 continue
 
-            # タスク統計
-            task_query = Task.query.filter_by(project_id=project.id)
-            if start_date and end_date:
-                task_query = task_query.filter(
-                    Task.created_at.between(start_date, end_date)
-                )
-
-            total_tasks = task_query.count()
-            if total_tasks == 0:
-                continue
-
-            completed_tasks = task_query.filter_by(
-                status_id=TaskStatus.COMPLETED.value
-            ).count()
-            completion_rate = completed_tasks / total_tasks * 100
-
-            # 時間統計の最適化（集計をDBで実行）
-            total_time = db.session.query(func.sum(TimeLog.time)).filter_by(
-                project_id=project.id
-            )
-            if start_date and end_date:
-                total_time = total_time.filter(
-                    TimeLog.start_at.between(start_date, end_date)
-                )
-            total_time = total_time.scalar() or 0
-
-            # マイルストーン進捗の最適化
-            milestone_stats = db.session.query(
-                func.count(Milestone.id).label("total"),
-                func.sum(case((Milestone.completed == True, 1), else_=0)).label(
-                    "completed"
-                ),
-            ).filter_by(project_id=project.id)
-
-            if start_date and end_date:
-                milestone_stats = milestone_stats.filter(
-                    Milestone.due_date.between(start_date, end_date)
-                )
-
-            milestone_result = milestone_stats.first()
-            total_milestones = milestone_result.total or 0
-            completed_milestones = milestone_result.completed or 0
-            milestone_completion = (
-                (completed_milestones / total_milestones * 100)
-                if total_milestones > 0
-                else 0
-            )
-
-            # パフォーマンス指標の最適化
-            performance_stats = (
-                db.session.query(
-                    func.sum(Task.estimated_hours).label("planned"),
-                    func.sum(Task.actual_hours).label("actual"),
-                )
-                .filter(Task.project_id == project.id, Task.estimated_hours > 0)
-                .first()
-            )
-
-            performance_index = 1.0
-            if performance_stats.actual and performance_stats.actual > 0:
-                performance_index = performance_stats.planned / performance_stats.actual
-
-            project_reports.append(
-                {
-                    "project": project,
-                    "total_tasks": total_tasks,
-                    "completed_tasks": completed_tasks,
-                    "completion_rate": round(completion_rate, 1),
-                    "total_time": total_time,
-                    "total_milestones": total_milestones,
-                    "completed_milestones": completed_milestones,
-                    "milestone_completion": round(milestone_completion, 1),
-                    "performance_index": round(performance_index, 2),
-                }
-            )
-
+        current_app.logger.debug(f"Completed get_project_reports, returning {len(project_reports)} reports")
         return project_reports
     except Exception as e:
         # エラーをログに記録

@@ -120,7 +120,7 @@ def login():
     return render_template("user/login.html", title="Login", form=form)
 
 
-@user.route("/logout")
+@user.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
     logout_user()
@@ -246,11 +246,24 @@ def admin_edit_user(user_id):
 def admin_delete_user(user_id):
     if not current_user.is_admin:
         abort(403)
-    user = User.query.get_or_404(user_id)
-    db.session.delete(user)
-    db.session.commit()
-    flash("ユーザーが削除されました！", "success")
-    return redirect(url_for("user.user_list"))
+    try:
+        user = User.query.get_or_404(user_id)
+
+        # ユーザーに関連するタスクの処理
+        Task.query.filter_by(user_id=user.id).update({"user_id": None})
+        Task.query.filter_by(created_by=user.id).update({"created_by": None})
+
+        # ユーザーの削除
+        db.session.delete(user)
+        db.session.commit()
+
+        flash("ユーザーが削除されました！", "success")
+        return redirect(url_for("user.user_list"))
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f"Error deleting user {user_id}: {str(e)}")
+        flash("データベースエラーが発生しました。", "danger")
+        return redirect(url_for("user.user_list"))
 
 
 @user.route("/user/<int:user_id>/tasks")

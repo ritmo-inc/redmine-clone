@@ -81,7 +81,7 @@
       <div class="card h-100 shadow-sm fade-in">
         <div class="card-header bg-light">
           <h5 class="card-title mb-0">
-            <a href="{{ url_for('project.project_detail', project_id=report.project.id) }}" class="text-decoration-none">
+            <a href="{{ url_for('project.detail', project_id=report.project.id) }}" class="text-decoration-none">
               {{ report.project.title }}
             </a>
           </h5>
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // フィルターの制御
   const periodSelect = document.getElementById('periodSelect');
   const customDateRange = document.getElementById('customDateRange');
-  
+
   periodSelect.addEventListener('change', function() {
     customDateRange.style.display = this.value === 'custom' ? 'block' : 'none';
   });
@@ -239,11 +239,11 @@ document.addEventListener('DOMContentLoaded', function() {
 function exportToPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  
+
   // タイトル
   doc.setFontSize(20);
   doc.text('プロジェクトレポート', 20, 20);
-  
+
   // プロジェクトデータ
   doc.setFontSize(12);
   let y = 40;
@@ -253,7 +253,7 @@ function exportToPDF() {
   doc.text(`マイルストーン完了率: {{ report.milestone_completion }}%`, 20, y + 20);
   y += 40;
   {% endfor %}
-  
+
   doc.save('project-report.pdf');
 }
 
@@ -262,7 +262,7 @@ function exportToExcel() {
   const data = [
     ['プロジェクト', 'タスク完了率', 'マイルストーン完了率', '総作業時間', 'パフォーマンス指標']
   ];
-  
+
   {% for report in project_reports %}
   data.push([
     '{{ report.project.title }}',
@@ -272,11 +272,11 @@ function exportToExcel() {
     '{{ report.performance_index }}'
   ]);
   {% endfor %}
-  
+
   const ws = XLSX.utils.aoa_to_sheet(data);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "レポート");
   XLSX.writeFile(wb, 'project-report.xlsx');
 }
 </script>
-{% endblock %} 
+{% endblock %}
