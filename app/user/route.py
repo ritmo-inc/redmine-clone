@@ -8,11 +8,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from sqlalchemy.exc import IntegrityError
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from sqlalchemy.sql import text
 
 from app import db
 from app.task.model import Task
 from app.user.form import LoginForm, RegistrationForm, UserForm
-from app.user.model import User
+from app.user.model import User, Activity
 from app.core.security import sanitize_input, validate_password_strength
 from app.core.exceptions import ValidationError
 
@@ -249,9 +250,18 @@ def admin_delete_user(user_id):
     try:
         user = User.query.get_or_404(user_id)
 
+        # プロジェクトメンバーシップの削除
+        user.projects = []
+
         # ユーザーに関連するタスクの処理
         Task.query.filter_by(user_id=user.id).update({"user_id": None})
         Task.query.filter_by(created_by=user.id).update({"created_by": None})
+
+        # タイムログの削除（NOT NULL制約があるため、関連レコードを削除）
+        db.session.execute(text("DELETE FROM time_log WHERE user_id = :user_id"), {"user_id": user.id})
+
+        # アクティビティの削除
+        Activity.query.filter_by(user_id=user.id).delete()
 
         # ユーザーの削除
         db.session.delete(user)
