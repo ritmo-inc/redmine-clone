@@ -65,6 +65,23 @@ class User(db.Model, UserMixin):
         """パスワードが正しいかチェック"""
         return check_password_hash(self.password, password)
 
+    def has_permission(self, permission):
+        """ユーザーが指定された権限を持っているかチェック
+
+        Args:
+            permission (str): チェックする権限名
+
+        Returns:
+            bool: 権限を持っている場合はTrue、そうでない場合はFalse
+        """
+        # 管理者は全ての権限を持つ
+        if self.is_admin:
+            return True
+
+        # 一般的な権限チェック
+        # 現時点では管理者以外の権限は制限する
+        return False
+
     @property
     def tasks(self):
         """全てのタスク一覧"""
