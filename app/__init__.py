@@ -8,6 +8,8 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import SQLAlchemyError
+from flask_wtf.csrf import CSRFProtect
+from markupsafe import Markup
 
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
@@ -23,9 +25,10 @@ login_manager.login_message_category = "warning"
 migrate = Migrate()
 security = SecurityMiddleware()
 cache = Cache()
+csrf = CSRFProtect()
 
 
-def create_app():
+def create_app(config_object=None):
     app = Flask(__name__)
 
     # 基本設定
@@ -60,6 +63,7 @@ def create_app():
     migrate.init_app(app, db)
     security.init_app(app)
     cache.init_app(app)
+    csrf.init_app(app)
 
     # ロギング設定
     if not app.debug and not app.testing:
@@ -82,6 +86,13 @@ def create_app():
         db.session.rollback()
         flash("データベースエラーが発生しました。", "danger")
         return redirect(url_for("main.home"))
+
+    # nl2brフィルターの追加
+    @app.template_filter('nl2br')
+    def nl2br_filter(text):
+        if not text:
+            return ""
+        return Markup(text.replace('\n', '<br>'))
 
     # Blueprint登録
     from app.main.route import main
