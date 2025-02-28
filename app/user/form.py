@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, PasswordField, StringField, EmailField
+from wtforms import BooleanField, PasswordField, StringField, EmailField, SubmitField
 from wtforms.validators import DataRequired, Length, ValidationError, Email
 
 from app.user.model import User
@@ -28,7 +28,12 @@ class RegistrationForm(FlaskForm):
     name = StringField("ユーザー名", validators=[DataRequired(), Length(max=120)])
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
     password = PasswordField("パスワード", validators=[DataRequired(), Length(min=6)])
+    password_confirm = PasswordField("パスワード（確認）", validators=[
+        DataRequired(),
+        Length(min=6)
+    ])
     is_admin = BooleanField("管理者権限")
+    submit = SubmitField("登録")
 
     def validate_email(self, field):
         if User.query.filter_by(email=field.data).first():
@@ -37,3 +42,7 @@ class RegistrationForm(FlaskForm):
     def validate_name(self, field):
         if User.query.filter_by(name=field.data).first():
             raise ValidationError("この名前は既に使用されています。")
+
+    def validate_password_confirm(self, field):
+        if field.data != self.password.data:
+            raise ValidationError("パスワードが一致しません。")
