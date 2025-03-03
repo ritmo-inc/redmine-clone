@@ -125,6 +125,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav me-auto">
+            {% if current_user.is_authenticated %}
             <li class="nav-item">
               <a
                 class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.home' %} active{% endif %}"
@@ -142,8 +143,7 @@
               >
                 <i class="fas fa-list-check me-1" aria-hidden="true"></i>
                 <span>タスク</span>
-                {% if current_user.is_authenticated and
-                current_user.has_new_tasks %}
+                {% if current_user.has_new_tasks %}
                 <span class="badge bg-white text-primary ms-2">New</span>
                 {% endif %}
               </a>
@@ -157,7 +157,7 @@
                 <span>プロジェクト</span>
               </a>
             </li>
-            {% if current_user.is_authenticated and current_user.is_admin %}
+            {% if current_user.is_admin %}
             <li class="nav-item">
               <a
                 class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('user.') %} active{% endif %}"
@@ -177,6 +177,7 @@
                 <span>レポート</span>
               </a>
             </li>
+            {% endif %}
           </ul>
           <ul class="navbar-nav">
             {% if current_user.is_authenticated %}
@@ -228,7 +229,11 @@
                     method="POST"
                     class="d-inline"
                   >
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input
+                      type="hidden"
+                      name="csrf_token"
+                      value="{{ csrf_token() }}"
+                    />
                     <button
                       type="submit"
                       class="dropdown-item py-2 text-danger"

@@ -8,6 +8,7 @@ from sqlalchemy.orm import validates
 from app import db
 from app.core.exceptions import ValidationError
 from app.task.model import TaskStatus
+from app.user.model import User  # Import the User model for type annotations
 
 
 class ProjectStatus(Enum):
@@ -25,34 +26,6 @@ class ProjectStatus(Enum):
     @classmethod
     def choices(cls) -> List[tuple]:
         return [(status.value, status.label) for status in cls]
-
-
-class Milestone(db.Model):
-    """マイルストーンモデル"""
-
-    __tablename__ = "milestone"
-
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(100), nullable=False)
-    description = db.Column(db.Text)
-    due_date = db.Column(db.DateTime, nullable=False)
-    completed = db.Column(db.Boolean, nullable=False, default=False)
-    project_id = db.Column(db.Integer, db.ForeignKey("project.id"), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(
-        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
-    )
-
-    @validates("title")
-    def validate_title(self, key: str, title: str) -> str:
-        if not title or len(title.strip()) == 0:
-            raise ValidationError("タイトルは必須です")
-        if len(title) > 100:
-            raise ValidationError("タイトルは100文字以内で入力してください")
-        return title.strip()
-
-    def __repr__(self) -> str:
-        return f"Milestone('{self.title}', completed={self.completed})"
 
 
 class Project(db.Model):
@@ -76,9 +49,6 @@ class Project(db.Model):
     tasks = db.relationship(
         "Task", back_populates="project", lazy="select", cascade="all, delete-orphan"
     )
-    milestones = db.relationship(
-        "Milestone", backref="project", lazy="select", cascade="all, delete-orphan"
-    )
 
     @validates("title")
     def validate_title(self, key: str, title: str) -> str:
@@ -99,26 +69,27 @@ class Project(db.Model):
 
     @hybrid_property
     def is_active(self) -> bool:
-        return str(self.status) == ProjectStatus.ACTIVE.value
+        return self.status == ProjectStatus.ACTIVE.value
 
     @hybrid_property
     def is_completed(self) -> bool:
-        return bool(self.status == ProjectStatus.COMPLETED.value)
+        return self.status == ProjectStatus.COMPLETED.value
 
     def get_progress(self) -> float:
         """プロジェクトの進捗率を計算
         Returns:
             float: 進捗率（パーセンテージ）
         """
-        task_count = len(self.tasks.all())
+        tasks = list(self.tasks)  # 一度だけクエリを実行
+        task_count = len(tasks)
         if task_count == 0:
             return 0.0
         completed_count = sum(
-            task.status_id == TaskStatus.COMPLETED.value for task in self.tasks
+            task.status_id == TaskStatus.COMPLETED.value for task in tasks
         )
         return float(completed_count) / float(task_count) * 100
 
-    def is_accessible_by(self, user) -> bool:
+    def is_accessible_by(self, user: User) -> bool:
         """ユーザーがプロジェクトにアクセスできるかどうかを判定
         Args:
             user: アクセスを確認するユーザー
@@ -133,5 +104,18 @@ class Project(db.Model):
         if self.created_by == user.id:
             return True
 
-        # プロジェクトに関連するタスクが割り当てられているユーザーはアクセス可能
-        return any(task.user_id == user.id for task in self.tasks)
+        # プロジェクトメンバーはアクセス可能
+        if self.members.filter_by(id=user.id).first() is not None:
+            return True
+
+        # それ以外のユーザーはアクセス不可
+        return False
+
+    def is_member(self, user: User) -> bool:
+        """ユーザーがプロジェクトのメンバーかどうかを判定
+        Args:
+            user: 確認するユーザー
+        Returns:
+            bool: メンバーの場合はTrue
+        """
+        return self.members.filter_by(id=user.id).first() is not None

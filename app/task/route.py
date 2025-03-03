@@ -1,7 +1,18 @@
 from datetime import date, datetime
+from typing import List, Union
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for, current_app
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required
+from sqlalchemy import and_
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
@@ -19,7 +30,20 @@ report_bp = Blueprint("report", __name__)
 @login_required
 def list():
     """タスク一覧を表示"""
-    tasks = Task.query.order_by(Task.created_at.desc()).all()
+    # 管理者は全タスクを表示
+    if current_user.is_admin:
+        tasks = Task.query.order_by(Task.created_at.desc()).all()
+    else:
+        # 一般ユーザーはアクセス権のあるプロジェクトのタスクのみ表示
+        accessible_projects = [
+            p.id for p in Project.query.all() if p.is_accessible_by(current_user)
+        ]
+        tasks = (
+            Task.query.filter(Task.project_id.in_(accessible_projects))
+            .order_by(Task.created_at.desc())
+            .all()
+        )
+
     return render_template("task/list.html", tasks=tasks)
 
 
@@ -28,7 +52,20 @@ def list():
 def new():
     """新規タスク作成"""
     form = TaskForm()
+
+    # プロジェクト選択肢をアクセス可能なものに制限
+    accessible_projects = [
+        p for p in Project.query.all() if p.is_accessible_by(current_user)
+    ]
+    form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
+
     if form.validate_on_submit():
+        # プロジェクトへのアクセス権を確認
+        project = Project.query.get(form.project_id.data)
+        if not project or not project.is_accessible_by(current_user):
+            flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
+            return redirect(url_for("task.list"))
+
         task = Task(
             title=form.title.data,
             content=form.content.data,
@@ -44,6 +81,7 @@ def new():
         db.session.commit()
         flash("タスクを作成しました。", "success")
         return redirect(url_for("task.detail", task_id=task.id))
+
     return render_template("task/new.html", form=form)
 
 
@@ -52,6 +90,13 @@ def new():
 def detail(task_id):
     """タスク詳細を表示"""
     task = Task.query.get_or_404(task_id)
+
+    # タスクが属するプロジェクトへのアクセス権をチェック
+    project = Project.query.get(task.project_id)
+    if not project or not project.is_accessible_by(current_user):
+        flash("このタスクへのアクセス権限がありません。", "danger")
+        return redirect(url_for("task.list"))
+
     return render_template("task/detail.html", task=task)
 
 
@@ -60,11 +105,31 @@ def detail(task_id):
 def edit(task_id):
     """タスクの編集"""
     task = Task.query.get_or_404(task_id)
+
+    # タスクが属するプロジェクトへのアクセス権をチェック
+    project = Project.query.get(task.project_id)
+    if not project or not project.is_accessible_by(current_user):
+        flash("このタスクへのアクセス権限がありません。", "danger")
+        return redirect(url_for("task.list"))
+
     form = TaskForm(obj=task)
+
+    # プロジェクト選択肢をアクセス可能なものに制限
+    accessible_projects = [
+        p for p in Project.query.all() if p.is_accessible_by(current_user)
+    ]
+    form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
     if form.validate_on_submit():
         try:
             current_app.logger.debug(f"タスク更新開始: task_id={task_id}")
+
+            # 選択されたプロジェクトへのアクセス権を確認
+            new_project = Project.query.get(form.project_id.data)
+            if not new_project or not new_project.is_accessible_by(current_user):
+                flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
+                return redirect(url_for("task.detail", task_id=task_id))
+
             # フォームの値をタスクオブジェクトに反映
             form.populate_obj(task)
             db.session.commit()
@@ -73,21 +138,26 @@ def edit(task_id):
             return redirect(url_for("task.list"))
         except SQLAlchemyError as e:
             db.session.rollback()
-            current_app.logger.error(f"タスク更新エラー (DB): task_id={task_id}, error={str(e)}")
-            flash("タスクの更新に失敗しました。データベースエラーが発生しました。", "danger")
+            current_app.logger.error(
+                f"タスク更新エラー (DB): task_id={task_id}, error={str(e)}"
+            )
+            flash(
+                "タスクの更新に失敗しました。データベースエラーが発生しました。",
+                "danger",
+            )
         except Exception as e:
             db.session.rollback()
-            current_app.logger.error(f"タスク更新エラー: task_id={task_id}, error={str(e)}")
+            current_app.logger.error(
+                f"タスク更新エラー: task_id={task_id}, error={str(e)}"
+            )
             flash("タスクの更新に失敗しました。", "danger")
     else:
-        current_app.logger.debug(f"フォームバリデーションエラー: task_id={task_id}, errors={form.errors}")
+        current_app.logger.debug(
+            f"フォームバリデーションエラー: task_id={task_id}, errors={form.errors}"
+        )
 
     return render_template(
-        "task/edit.html",
-        form=form,
-        task=task,
-        title="タスクの編集",
-        button_text="更新"
+        "task/edit.html", form=form, task=task, title="タスクの編集", button_text="更新"
     )
 
 
@@ -96,6 +166,22 @@ def edit(task_id):
 def delete(task_id):
     """タスクの削除"""
     task = Task.query.get_or_404(task_id)
+
+    # タスクが属するプロジェクトへのアクセス権をチェック
+    project = Project.query.get(task.project_id)
+    if not project or not project.is_accessible_by(current_user):
+        flash("このタスクへのアクセス権限がありません。", "danger")
+        return redirect(url_for("task.list"))
+
+    # タスク作成者またはプロジェクト作成者または管理者のみが削除可能
+    if (
+        task.created_by != current_user.id
+        and project.created_by != current_user.id
+        and not current_user.is_admin
+    ):
+        flash("このタスクを削除する権限がありません。", "danger")
+        return redirect(url_for("task.detail", task_id=task_id))
+
     db.session.delete(task)
     db.session.commit()
     flash("タスクを削除しました。", "success")
@@ -111,9 +197,29 @@ def bulk_delete():
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list"))
 
-    Task.query.filter(Task.id.in_(task_ids)).delete(synchronize_session=False)
+    # アクセス権のあるタスクのみを削除
+    tasks_to_delete = []
+    for task_id in task_ids:
+        task = Task.query.get(task_id)
+        if task:
+            project = Project.query.get(task.project_id)
+            # アクセス権とタスク削除権限をチェック
+            if (
+                project
+                and project.is_accessible_by(current_user)
+                and (
+                    task.created_by == current_user.id
+                    or project.created_by == current_user.id
+                    or current_user.is_admin
+                )
+            ):
+                tasks_to_delete.append(task)
+
+    for task in tasks_to_delete:
+        db.session.delete(task)
+
     db.session.commit()
-    flash(f"{len(task_ids)}件のタスクを削除しました。", "success")
+    flash(f"{len(tasks_to_delete)}件のタスクを削除しました。", "success")
     return redirect(url_for("task.list"))
 
 
@@ -123,11 +229,16 @@ def toggle_status(task_id):
     """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
 
+    # タスクが属するプロジェクトへのアクセス権をチェック
+    project = Project.query.get(task.project_id)
+    if not project or not project.is_accessible_by(current_user):
+        return {"error": "このタスクへのアクセス権限がありません。"}
+
     # 現在のステータスに基づいて次のステータスを決定
     status_cycle = {
         TaskStatus.NOT_STARTED.value: TaskStatus.IN_PROGRESS.value,
         TaskStatus.IN_PROGRESS.value: TaskStatus.COMPLETED.value,
-        TaskStatus.COMPLETED.value: TaskStatus.NOT_STARTED.value
+        TaskStatus.COMPLETED.value: TaskStatus.NOT_STARTED.value,
     }
 
     task.status_id = status_cycle.get(task.status_id, TaskStatus.NOT_STARTED.value)
@@ -137,13 +248,13 @@ def toggle_status(task_id):
     status_labels = {
         TaskStatus.NOT_STARTED.value: "未着手",
         TaskStatus.IN_PROGRESS.value: "進行中",
-        TaskStatus.COMPLETED.value: "完了"
+        TaskStatus.COMPLETED.value: "完了",
     }
 
     return {
         "status": task.status_id,
         "label": status_labels[task.status_id],
-        "message": "ステータスを更新しました"
+        "message": "ステータスを更新しました",
     }
 
 
@@ -152,6 +263,13 @@ def toggle_status(task_id):
 def start_task(task_id):
     try:
         task = Task.query.get_or_404(task_id)
+
+        # タスクが属するプロジェクトへのアクセス権をチェック
+        project = Project.query.get(task.project_id)
+        if not project or not project.is_accessible_by(current_user):
+            flash("このタスクへのアクセス権限がありません。", "danger")
+            return redirect(url_for("task.list"))
+
         if task.user_id != current_user.id:
             flash("割り当てられていないタスクは開始できません。", "danger")
             return redirect(url_for("task.detail", task_id=task_id))
@@ -184,6 +302,13 @@ def start_task(task_id):
 def stop_task(task_id):
     try:
         task = Task.query.get_or_404(task_id)
+
+        # タスクが属するプロジェクトへのアクセス権をチェック
+        project = Project.query.get(task.project_id)
+        if not project or not project.is_accessible_by(current_user):
+            flash("このタスクへのアクセス権限がありません。", "danger")
+            return redirect(url_for("task.list"))
+
         if task.user_id != current_user.id:
             flash("割り当てられていないタスクは停止できません。", "danger")
             return redirect(url_for("task.detail", task_id=task_id))

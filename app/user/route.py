@@ -1,45 +1,56 @@
 from datetime import datetime, timedelta
 from functools import wraps
-from typing import Optional, Callable
+from typing import Any, Callable, Optional, Union
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for, current_app
-from flask_login import current_user, login_required, login_user, logout_user
-from werkzeug.security import check_password_hash, generate_password_hash
-from sqlalchemy.exc import IntegrityError
+from flask import (
+    Blueprint,
+    Response,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import text
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
+from app.core.exceptions import ValidationError
+from app.core.security import sanitize_input, validate_password_strength
 from app.task.model import Task
 from app.user.form import LoginForm, RegistrationForm, UserForm
-from app.user.model import User, Activity
-from app.core.security import sanitize_input, validate_password_strength
-from app.core.exceptions import ValidationError
+from app.user.model import Activity, User
 
 user = Blueprint("user", __name__)
 
 # レート制限の設定
 limiter = Limiter(
-    key_func=get_remote_address,
-    default_limits=["200 per day", "50 per hour"]
+    key_func=get_remote_address, default_limits=["200 per day", "50 per hour"]
 )
+
 
 def admin_required(f: Callable) -> Callable:
     @wraps(f)
-    def decorated_function(*args, **kwargs):
+    def decorated_function(*args: Any, **kwargs: Any) -> Any:
         if not current_user.is_authenticated or not current_user.is_admin:
             current_app.logger.warning(
                 f"Unauthorized admin access attempt by user {current_user.id if current_user.is_authenticated else 'anonymous'}"
             )
             abort(403)
         return f(*args, **kwargs)
+
     return decorated_function
 
 
 @user.route("/register", methods=["GET", "POST"])
 @limiter.limit("5 per hour")  # 登録試行回数の制限
-def register():
+def register() -> Union[str, Response]:
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
 
@@ -49,7 +60,9 @@ def register():
             # パスワード強度の検証
             if form.password.data:
                 validate_password_strength(form.password.data)
-                hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256:100000')
+                hashed_password = generate_password_hash(
+                    form.password.data, method="pbkdf2:sha256:100000"
+                )
             else:
                 hashed_password = None
 
@@ -84,7 +97,7 @@ def register():
 
 @user.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
-def login():
+def login() -> Union[str, Response]:
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
 
@@ -101,7 +114,7 @@ def login():
                     db.session.commit()
 
                     next_page = request.args.get("next")
-                    if next_page and next_page.startswith('/'):  # 相対URLのみ許可
+                    if next_page and next_page.startswith("/"):  # 相対URLのみ許可
                         return redirect(next_page)
                     return redirect(url_for("main.home"))
                 else:
@@ -111,9 +124,7 @@ def login():
                     "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
                     "danger",
                 )
-                current_app.logger.warning(
-                    f"Failed login attempt for email: {email}"
-                )
+                current_app.logger.warning(f"Failed login attempt for email: {email}")
         except Exception as e:
             current_app.logger.error(f"Login error: {str(e)}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
@@ -123,71 +134,65 @@ def login():
 
 @user.route("/logout", methods=["GET", "POST"])
 @login_required
-def logout():
+def logout() -> Response:
     logout_user()
     return redirect(url_for("main.home"))
 
 
 @user.route("/account")
 @login_required
-def account():
-    return render_template(
-        "user/account.html",
-        title="Account",
-        user=current_user
-    )
+def account() -> str:
+    return render_template("user/account.html", title="Account", user=current_user)
 
 
 @user.route("/admin/user")
 @login_required
 @admin_required
-def user_list():
+def user_list() -> str:
     # フィルターパラメータの取得
-    keyword = request.args.get('keyword', '').strip()
-    role = request.args.get('role', '')
-    status = request.args.get('status', '')
+    keyword = request.args.get("keyword", "").strip()
+    role = request.args.get("role", "")
+    status = request.args.get("status", "")
 
     # クエリの構築
     query = User.query
 
     if keyword:
         query = query.filter(
-            (User.name.ilike(f'%{keyword}%')) |
-            (User.email.ilike(f'%{keyword}%'))
+            (User.name.ilike(f"%{keyword}%")) | (User.email.ilike(f"%{keyword}%"))
         )
 
     if role:
-        if role == 'admin':
+        if role == "admin":
             query = query.filter(User.is_admin == True)
-        elif role == 'user':
+        elif role == "user":
             query = query.filter(User.is_admin == False)
 
     if status:
-        if status == 'active':
+        if status == "active":
             query = query.filter(User.is_active == True)
-        elif status == 'inactive':
+        elif status == "inactive":
             query = query.filter(User.is_active == False)
 
     users = query.all()
     form = RegistrationForm()
     return render_template(
-        "user/list.html",
-        title="ユーザー一覧",
-        users=users,
-        form=form
+        "user/list.html", title="ユーザー一覧", users=users, form=form
     )
 
 
 @user.route("/admin/user/add", methods=["GET", "POST"])
 @login_required
 @admin_required
-def add_user():
+def add_user() -> Union[str, Response]:
     form = RegistrationForm()
     if form.validate_on_submit():
         try:
             if form.password.data:
                 validate_password_strength(form.password.data)
-                hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256:100000')
+                hashed_password = generate_password_hash(
+                    form.password.data, method="pbkdf2:sha256:100000"
+                )
             else:
                 hashed_password = None
 
@@ -221,7 +226,7 @@ def add_user():
 
 @user.route("/admin/user/edit/<int:user_id>", methods=["GET", "POST"])
 @login_required
-def admin_edit_user(user_id):
+def admin_edit_user(user_id: int) -> Union[str, Response]:
     if not current_user.is_admin:
         abort(403)
     user = User.query.get_or_404(user_id)
@@ -244,7 +249,7 @@ def admin_edit_user(user_id):
 
 @user.route("/admin/user/delete/<int:user_id>", methods=["POST"])
 @login_required
-def admin_delete_user(user_id):
+def admin_delete_user(user_id: int) -> Response:
     if not current_user.is_admin:
         abort(403)
     try:
@@ -258,7 +263,9 @@ def admin_delete_user(user_id):
         Task.query.filter_by(created_by=user.id).update({"created_by": None})
 
         # タイムログの削除（NOT NULL制約があるため、関連レコードを削除）
-        db.session.execute(text("DELETE FROM time_log WHERE user_id = :user_id"), {"user_id": user.id})
+        db.session.execute(
+            text("DELETE FROM time_log WHERE user_id = :user_id"), {"user_id": user.id}
+        )
 
         # アクティビティの削除
         Activity.query.filter_by(user_id=user.id).delete()
@@ -278,7 +285,7 @@ def admin_delete_user(user_id):
 
 @user.route("/user/<int:user_id>/tasks")
 @login_required
-def user_tasks(user_id):
+def user_tasks(user_id: int) -> str:
     user = User.query.get_or_404(user_id)
     tasks = Task.query.filter_by(user_id=user.id).all()
     return render_template("user/tasks.html", tasks=tasks, user=user)
@@ -286,7 +293,7 @@ def user_tasks(user_id):
 
 @user.route("/user/new", methods=["GET", "POST"])
 @login_required
-def new_user():
+def new_user() -> Union[str, Response]:
     form = UserForm()
     if form.validate_on_submit():
         hashed_password = generate_password_hash(form.password.data)
@@ -307,7 +314,7 @@ def new_user():
 
 @user.route("/user/<int:user_id>/update", methods=["GET", "POST"])
 @login_required
-def update_user(user_id):
+def update_user(user_id: int) -> Union[str, Response]:
     user = User.query.get_or_404(user_id)
     form = UserForm()
     if form.validate_on_submit():
@@ -330,21 +337,21 @@ def update_user(user_id):
 
 @user.route("/users")
 @login_required
-def list():
+def list() -> str:
     users = User.query.all()
     return render_template("user/list.html", users=users)
 
 
 @user.route("/user/<int:user_id>")
 @login_required
-def user_detail(user_id):
+def user_detail(user_id: int) -> str:
     user = User.query.get_or_404(user_id)
     return render_template("user/detail.html", user=user)
 
 
 @user.route("/user/<int:user_id>/delete", methods=["POST"])
 @login_required
-def delete_user(user_id):
+def delete_user(user_id: int) -> Response:
     user = User.query.get_or_404(user_id)
     db.session.delete(user)
     db.session.commit()
@@ -352,16 +359,18 @@ def delete_user(user_id):
     return redirect(url_for("user.list"))
 
 
-@user.route('/create', methods=['GET', 'POST'])
+@user.route("/create", methods=["GET", "POST"])
 @login_required
 @admin_required
-def create_user():
+def create_user() -> Union[str, Response]:
     form = RegistrationForm()
     if form.validate_on_submit():
         try:
             if form.password.data:
                 validate_password_strength(form.password.data)
-                hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256:100000')
+                hashed_password = generate_password_hash(
+                    form.password.data, method="pbkdf2:sha256:100000"
+                )
             else:
                 hashed_password = None
             name = sanitize_input(form.name.data.strip())
@@ -371,19 +380,19 @@ def create_user():
                 email=email,
                 password=hashed_password,
                 is_admin=form.is_admin.data,
-                is_active=True
+                is_active=True,
             )
             db.session.add(user)
             db.session.commit()
-            flash('ユーザーを作成しました。', 'success')
-            return redirect(url_for('user.user_list'))
+            flash("ユーザーを作成しました。", "success")
+            return redirect(url_for("user.user_list"))
         except ValidationError as e:
-            flash(str(e), 'danger')
+            flash(str(e), "danger")
         except IntegrityError:
             db.session.rollback()
-            flash('このメールアドレスは既に登録されています。', 'danger')
+            flash("このメールアドレスは既に登録されています。", "danger")
         except Exception as e:
             db.session.rollback()
-            current_app.logger.error(f'User creation error: {str(e)}')
-            flash('ユーザーの作成中にエラーが発生しました。', 'danger')
-    return render_template('user/create.html', form=form)
+            current_app.logger.error(f"User creation error: {str(e)}")
+            flash("ユーザーの作成中にエラーが発生しました。", "danger")
+    return render_template("user/create.html", form=form)

@@ -2,8 +2,10 @@
 
 from datetime import datetime
 from enum import Enum
+from typing import Any, Dict, Optional
 
 from sqlalchemy import Enum as SQLAlchemyEnum
+from sqlalchemy import func
 
 from app import db
 
@@ -61,7 +63,7 @@ class TimeLog(db.Model):
         """作業種別のラベルを取得"""
         return ActivityType(self.activity_type).label
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> Dict[str, Any]:
         """TimeLogオブジェクトを辞書に変換"""
         return {
             "id": self.id,
@@ -79,19 +81,19 @@ class TimeLog(db.Model):
     @staticmethod
     def get_total_hours_by_task(task_id: int) -> float:
         """タスクごとの合計作業時間を取得"""
-        return (
-            db.session.query(db.func.sum(TimeLog.hours))
+        result: Optional[float] = (
+            db.session.query(func.sum(TimeLog.hours))
             .filter_by(task_id=task_id)
             .scalar()
-            or 0.0
         )
+        return result or 0.0
 
     @staticmethod
     def get_total_hours_by_user(user_id: int) -> float:
         """ユーザーごとの合計作業時間を取得"""
-        return (
-            db.session.query(db.func.sum(TimeLog.hours))
+        result: Optional[float] = (
+            db.session.query(func.sum(TimeLog.hours))
             .filter_by(user_id=user_id)
             .scalar()
-            or 0.0
         )
+        return result or 0.0

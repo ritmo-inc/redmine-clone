@@ -3,8 +3,6 @@
 
 {% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 {% endblock %}
 
 {% block content %}
@@ -15,14 +13,6 @@
       <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
         <i class="fas fa-filter"></i> フィルター
       </button>
-      <div class="btn-group">
-        <button type="button" class="btn btn-primary" onclick="exportToPDF()">
-          <i class="fas fa-file-pdf"></i> PDF出力
-        </button>
-        <button type="button" class="btn btn-success" onclick="exportToExcel()">
-          <i class="fas fa-file-excel"></i> Excel出力
-        </button>
-      </div>
     </div>
   </div>
 
@@ -106,33 +96,11 @@
               </div>
             </div>
             <div class="col-md-6">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span>マイルストーン:</span>
-                <div class="progress flex-grow-1 ms-2" style="height: 8px;">
-                  <div class="progress-bar bg-info" role="progressbar" style="width: {{ report.milestone_completion }}%"
-                    aria-valuenow="{{ report.milestone_completion }}" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>総マイルストーン:</span>
-                <span class="badge bg-info">{{ report.total_milestones }}</span>
-              </div>
-              <div class="d-flex justify-content-between mt-2">
-                <span>完了マイルストーン:</span>
-                <span class="badge bg-success">{{ report.completed_milestones }}</span>
-              </div>
-            </div>
-          </div>
-          <hr>
-          <div class="row g-3">
-            <div class="col-md-6">
               <div class="d-flex justify-content-between">
                 <span>総作業時間:</span>
                 <span class="badge bg-secondary">{{ report.total_time }}分</span>
               </div>
-            </div>
-            <div class="col-md-6">
-              <div class="d-flex justify-content-between">
+              <div class="d-flex justify-content-between mt-2">
                 <span>パフォーマンス指標:</span>
                 <span class="badge {% if report.performance_index >= 1 %}bg-success{% else %}bg-warning{% endif %}">
                   {{ report.performance_index }}
@@ -148,23 +116,13 @@
 
   <!-- チャート -->
   <div class="row g-4">
-    <div class="col-md-6">
+    <div class="col-md-12">
       <div class="card shadow-sm fade-in">
         <div class="card-header bg-light">
           <h5 class="card-title mb-0"><i class="fas fa-chart-bar"></i> タスク完了率</h5>
         </div>
         <div class="card-body">
           <canvas id="taskCompletionChart"></canvas>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="card shadow-sm fade-in">
-        <div class="card-header bg-light">
-          <h5 class="card-title mb-0"><i class="fas fa-chart-line"></i> マイルストーン進捗</h5>
-        </div>
-        <div class="card-body">
-          <canvas id="milestoneProgressChart"></canvas>
         </div>
       </div>
     </div>
@@ -208,75 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
           }
         }
       });
-
-      // マイルストーン進捗チャート
-      new Chart(document.getElementById('milestoneProgressChart'), {
-        type: 'line',
-        data: {
-          labels: data.labels,
-          datasets: [{
-            label: 'マイルストーン完了率 (%)',
-            data: data.milestone_completion,
-            borderColor: 'rgb(23, 162, 184)',
-            backgroundColor: 'rgba(23, 162, 184, 0.1)',
-            fill: true
-          }]
-        },
-        options: {
-          responsive: true,
-          scales: {
-            y: {
-              beginAtZero: true,
-              max: 100
-            }
-          }
-        }
-      });
     });
 });
-
-// PDF出力
-function exportToPDF() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-
-  // タイトル
-  doc.setFontSize(20);
-  doc.text('プロジェクトレポート', 20, 20);
-
-  // プロジェクトデータ
-  doc.setFontSize(12);
-  let y = 40;
-  {% for report in project_reports %}
-  doc.text('{{ report.project.title }}', 20, y);
-  doc.text(`タスク完了率: {{ report.completion_rate }}%`, 20, y + 10);
-  doc.text(`マイルストーン完了率: {{ report.milestone_completion }}%`, 20, y + 20);
-  y += 40;
-  {% endfor %}
-
-  doc.save('project-report.pdf');
-}
-
-// Excel出力
-function exportToExcel() {
-  const data = [
-    ['プロジェクト', 'タスク完了率', 'マイルストーン完了率', '総作業時間', 'パフォーマンス指標']
-  ];
-
-  {% for report in project_reports %}
-  data.push([
-    '{{ report.project.title }}',
-    '{{ report.completion_rate }}%',
-    '{{ report.milestone_completion }}%',
-    '{{ report.total_time }}分',
-    '{{ report.performance_index }}'
-  ]);
-  {% endfor %}
-
-  const ws = XLSX.utils.aoa_to_sheet(data);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "レポート");
-  XLSX.writeFile(wb, 'project-report.xlsx');
-}
 </script>
 {% endblock %}

@@ -1,0 +1,183 @@
+{% extends "base.html" %} {% block title %}{{ project.title }} - メンバー管理{%
+endblock %} {% block content %}
+<div class="container mt-4">
+  <!-- パンくずリスト -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('main.home') }}" class="text-decoration-none">
+          <i class="bi bi-house-door"></i> ホーム
+        </a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('project.list') }}" class="text-decoration-none">
+          <i class="bi bi-kanban"></i> プロジェクト一覧
+        </a>
+      </li>
+      <li class="breadcrumb-item">
+        <a
+          href="{{ url_for('project.detail', project_id=project.id) }}"
+          class="text-decoration-none"
+        >
+          {{ project.title }}
+        </a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">メンバー管理</li>
+    </ol>
+  </nav>
+
+  <div class="row">
+    <div class="col-md-8">
+      <!-- プロジェクトメンバー一覧 -->
+      <div class="card shadow-sm mb-4">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="card-title mb-0">
+            <i class="bi bi-people"></i> プロジェクトメンバー
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if project.members.count() > 0 %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>名前</th>
+                  <th>メールアドレス</th>
+                  <th>役割</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for member in project.members %}
+                <tr>
+                  <td>{{ member.name }}</td>
+                  <td>{{ member.email }}</td>
+                  <td>
+                    {% if project.created_by == member.id %}
+                    <span class="badge bg-primary">作成者</span>
+                    {% else %}
+                    <span class="badge bg-secondary">メンバー</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if can_manage and project.created_by != member.id %}
+                    <form
+                      action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}"
+                      method="POST"
+                      onsubmit="return confirm('{{ member.name }}をプロジェクトから削除してもよろしいですか？');"
+                    >
+                      <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                      />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-danger"
+                      >
+                        <i class="bi bi-x-lg"></i> 削除
+                      </button>
+                    </form>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            プロジェクトにメンバーが登録されていません。
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <!-- メンバー追加フォーム -->
+      {% if can_manage and form.user_id.choices|length > 0 %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-person-plus"></i> メンバー追加
+          </h5>
+        </div>
+        <div class="card-body">
+          <form
+            action="{{ url_for('project.add_member', project_id=project.id) }}"
+            method="POST"
+          >
+            {{ form.csrf_token }}
+
+            <div class="mb-3">
+              {{ form.user_id.label(class="form-label") }} {{
+              form.user_id(class="form-select") }} {% for error in
+              form.user_id.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="d-grid">{{ form.submit(class="btn btn-primary") }}</div>
+          </form>
+        </div>
+      </div>
+      {% elif can_manage %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-person-plus"></i> メンバー追加
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> 追加できるユーザーがいません。
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- プロジェクト情報 -->
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-info-circle"></i> プロジェクト情報
+          </h5>
+        </div>
+        <div class="card-body">
+          <p><strong>プロジェクト名:</strong> {{ project.title }}</p>
+          <p>
+            <strong>ステータス:</strong>
+            <span
+              class="badge bg-{{ 'success' if project.status == 'completed' else 'primary' }}"
+            >
+              {{ project.status }}
+            </span>
+          </p>
+          <p>
+            <strong>作成者:</strong>
+            {% set creator =
+            project.members.filter_by(id=project.created_by).first() %} {% if
+            creator %}{{ creator.name }}{% else %}不明{% endif %}
+          </p>
+          <p><strong>メンバー数:</strong> {{ project.members.count() }}</p>
+          <p>
+            <strong>作成日:</strong> {{ project.created_at.strftime('%Y-%m-%d')
+            }}
+          </p>
+
+          <a
+            href="{{ url_for('project.detail', project_id=project.id) }}"
+            class="btn btn-outline-primary btn-sm"
+          >
+            <i class="bi bi-arrow-left"></i> プロジェクト詳細に戻る
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

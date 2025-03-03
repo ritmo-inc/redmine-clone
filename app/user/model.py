@@ -82,6 +82,26 @@ class User(db.Model, UserMixin):
         # 現時点では管理者以外の権限は制限する
         return False
 
+    def can_edit_project(self, project):
+        """ユーザーが指定されたプロジェクトを編集できるかチェック
+
+        Args:
+            project: 編集権限をチェックするプロジェクト
+
+        Returns:
+            bool: 編集権限がある場合はTrue
+        """
+        # 管理者は全てのプロジェクトを編集可能
+        if self.is_admin:
+            return True
+
+        # プロジェクト作成者は編集可能
+        if project.created_by == self.id:
+            return True
+
+        # それ以外のユーザーは編集不可
+        return False
+
     @property
     def tasks(self):
         """全てのタスク一覧"""

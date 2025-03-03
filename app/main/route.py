@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Union
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import Blueprint, Response, current_app, jsonify, render_template, request
 from flask_login import current_user, login_required
 from sqlalchemy import case, func
 from sqlalchemy.orm import joinedload
+from sqlalchemy.sql.expression import ColumnElement
 
 from app import db
-from app.project.model import Milestone, Project
+from app.project.model import Project
 from app.task.model import Task, TaskStatus
 from app.timelog.model import TimeLog
 
@@ -24,7 +25,9 @@ def get_date_range(period: str) -> tuple[datetime, datetime]:
 
 
 def get_project_reports(
-    project_id: int = None, start_date: datetime = None, end_date: datetime = None
+    project_id: Optional[int] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
 ) -> List[Dict[str, Any]]:
     """プロジェクトレポートを取得"""
     try:
@@ -37,7 +40,7 @@ def get_project_reports(
                 return []
 
         # N+1問題を回避するためのJOIN
-        query = query.options(joinedload(Project.tasks), joinedload(Project.milestones))
+        query = query.options(joinedload(Project.tasks))
 
         projects = query.all()
         current_app.logger.debug(f"Found {len(projects)} projects")
@@ -45,10 +48,13 @@ def get_project_reports(
 
         for project in projects:
             try:
-                current_app.logger.debug(f"Processing project {project.id}: {project.title}")
-
+                current_app.logger.debug(
+                    f"Processing project {project.id}: {project.title}"
+                )
                 # 管理者は全てのプロジェクトにアクセス可能
-                if not current_user.is_admin and not project.is_accessible_by(current_user):
+                if not current_user.is_admin and not project.is_accessible_by(
+                    current_user
+                ):
                     continue
 
                 # タスク統計
@@ -62,50 +68,33 @@ def get_project_reports(
                 completed_tasks = task_query.filter_by(
                     status_id=TaskStatus.COMPLETED.value
                 ).count()
-                completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+                completion_rate = (
+                    (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+                )
 
-                current_app.logger.debug(f"Project {project.id} stats: total_tasks={total_tasks}, completed_tasks={completed_tasks}")
+                current_app.logger.debug(
+                    f"Project {project.id} stats: total_tasks={total_tasks}, completed_tasks={completed_tasks}"
+                )
 
                 # 時間統計の最適化（集計をDBで実行）
-                total_time = (
+                time_query = (
                     db.session.query(func.sum(TimeLog.hours))
                     .join(Task)
                     .filter(Task.project_id == project.id)
                 )
                 if start_date and end_date:
-                    total_time = total_time.filter(
+                    time_query = time_query.filter(
                         TimeLog.started_at.between(start_date, end_date)
                     )
-                total_time = total_time.scalar() or 0
-
-                # マイルストーン進捗の最適化
-                milestone_stats = db.session.query(
-                    func.count(Milestone.id).label("total"),
-                    func.sum(case((Milestone.completed == True, 1), else_=0)).label(
-                        "completed"
-                    ),
-                ).filter_by(project_id=project.id)
-
-                if start_date and end_date:
-                    milestone_stats = milestone_stats.filter(
-                        Milestone.due_date.between(start_date, end_date)
-                    )
-
-                milestone_result = milestone_stats.first()
-                total_milestones = milestone_result.total or 0
-                completed_milestones = milestone_result.completed or 0
-                milestone_completion = (
-                    (completed_milestones / total_milestones * 100)
-                    if total_milestones > 0
-                    else 0
-                )
-
-                current_app.logger.debug(f"Project {project.id} milestones: total={total_milestones}, completed={completed_milestones}")
+                # Type annotation to resolve the mypy error
+                total_time: float = time_query.scalar() or 0
 
                 # パフォーマンス指標の最適化
                 performance_stats = (
                     db.session.query(
-                        func.coalesce(func.sum(Task.estimated_hours), 0).label("planned"),
+                        func.coalesce(func.sum(Task.estimated_hours), 0).label(
+                            "planned"
+                        ),
                         func.coalesce(func.sum(Task.actual_hours), 0).label("actual"),
                     )
                     .filter(Task.project_id == project.id)
@@ -114,9 +103,13 @@ def get_project_reports(
 
                 performance_index = 1.0
                 if performance_stats.actual > 0 and performance_stats.planned > 0:
-                    performance_index = performance_stats.planned / performance_stats.actual
+                    performance_index = (
+                        performance_stats.planned / performance_stats.actual
+                    )
 
-                current_app.logger.debug(f"Project {project.id} performance: planned={performance_stats.planned}, actual={performance_stats.actual}")
+                current_app.logger.debug(
+                    f"Project {project.id} performance: planned={performance_stats.planned}, actual={performance_stats.actual}"
+                )
 
                 project_reports.append(
                     {
@@ -125,18 +118,21 @@ def get_project_reports(
                         "completed_tasks": completed_tasks,
                         "completion_rate": round(completion_rate, 1),
                         "total_time": round(total_time * 60),  # 時間を分に変換
-                        "total_milestones": total_milestones,
-                        "completed_milestones": completed_milestones,
-                        "milestone_completion": round(milestone_completion, 1),
-                        "performance_index": round(performance_index, 2)
+                        "performance_index": round(performance_index, 2),
                     }
                 )
-                current_app.logger.debug(f"Successfully added project {project.id} to reports")
+                current_app.logger.debug(
+                    f"Successfully added project {project.id} to reports"
+                )
             except Exception as e:
-                current_app.logger.error(f"Error processing project {project.id}: {str(e)}")
+                current_app.logger.error(
+                    f"Error processing project {project.id}: {str(e)}"
+                )
                 continue
 
-        current_app.logger.debug(f"Completed get_project_reports, returning {len(project_reports)} reports")
+        current_app.logger.debug(
+            f"Completed get_project_reports, returning {len(project_reports)} reports"
+        )
         return project_reports
     except Exception as e:
         # エラーをログに記録
@@ -147,7 +143,7 @@ def get_project_reports(
 @main.route("/")
 @main.route("/home")
 @login_required
-def home():
+def home() -> str:
     # 最新のプロジェクトを取得
     projects = Project.query.order_by(Project.created_at.desc()).limit(5).all()
 
@@ -176,7 +172,7 @@ def home():
 
 @main.route("/report")
 @login_required
-def report():
+def report() -> str:
     period = request.args.get("period", "30days")
     project_id = request.args.get("project_id", type=int)
     start_date, end_date = get_date_range(period)
@@ -201,7 +197,7 @@ def report():
 
 @main.route("/api/report/data")
 @login_required
-def report_data():
+def report_data() -> Response:
     """レポートデータをJSON形式で提供するAPI"""
     period = request.args.get("period", "30days")
     project_id = request.args.get("project_id", type=int)
@@ -217,9 +213,6 @@ def report_data():
     chart_data = {
         "labels": [report["project"].title for report in project_reports],
         "completion_rates": [report["completion_rate"] for report in project_reports],
-        "milestone_completion": [
-            report["milestone_completion"] for report in project_reports
-        ],
         "performance_indices": [
             report["performance_index"] for report in project_reports
         ],
