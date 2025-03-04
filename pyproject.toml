@@ -7,7 +7,7 @@ authors = [
 ]
 license = {text = "UNLICENSED"}
 readme = "README.md"
-requires-python = ">=3.11.0,<3.12"
+requires-python = ">=3.12.8,<3.13"
 
 [tool.poetry]
 name = "redmine-clone"
@@ -18,7 +18,7 @@ license = "UNLICENSED"
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = ">=3.11.0,<3.12"
+python = ">=3.12.8,<3.13"
 flask = ">=3.1.0,<4.0.0"
 flask-sqlalchemy = ">=3.1.1,<4.0.0"
 flask-login = ">=0.6.3,<0.7.0"
