@@ -16,7 +16,6 @@ description = "A Flask-based task management system inspired by Redmine"
 authors = ["KosukeIsogai <kouiso@ritmo.co.jp>"]
 license = "UNLICENSED"
 readme = "README.md"
-package-mode = false
 
 [tool.poetry.dependencies]
 python = ">=3.12.8,<3.13"
