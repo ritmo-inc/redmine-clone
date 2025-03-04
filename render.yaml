@@ -2,7 +2,7 @@ services:
   - type: web
     name: redmine-clone
     env: python
-    buildCommand: poetry install
+    buildCommand: ./render-build.sh
     startCommand: gunicorn app:app
     envVars:
       - key: PYTHON_VERSION
