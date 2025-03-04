@@ -3,7 +3,7 @@ services:
     name: redmine-clone
     env: python
     buildCommand: poetry install --no-dev --no-root
-    startCommand: gunicorn app:app
+    startCommand: cd $RENDER_PROJECT_DIR && gunicorn app:app
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
