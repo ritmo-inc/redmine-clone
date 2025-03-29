@@ -83,13 +83,33 @@ class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(128), nullable=False)
     content = db.Column(db.Text, nullable=True)
-    status_id = db.Column(db.Integer, nullable=False, default=TaskStatus.NOT_STARTED.value, index=True)
-    priority_id = db.Column(db.Integer, nullable=False, default=TaskPriority.MEDIUM.value, index=True)
-    project_id = db.Column(db.Integer, db.ForeignKey("project.id", ondelete="CASCADE"), nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True, index=True)
-    created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True)
-    parent_id = db.Column(db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True)
-    depends_on_id = db.Column(db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True)
+    status_id = db.Column(
+        db.Integer, nullable=False, default=TaskStatus.NOT_STARTED.value, index=True
+    )
+    priority_id = db.Column(
+        db.Integer, nullable=False, default=TaskPriority.MEDIUM.value, index=True
+    )
+    project_id = db.Column(
+        db.Integer,
+        db.ForeignKey("project.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    created_by = db.Column(
+        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
+    parent_id = db.Column(
+        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
+    )
+    depends_on_id = db.Column(
+        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
+    )
 
     progress = db.Column(db.Integer, nullable=False, default=0)
     due_at = db.Column(db.DateTime, nullable=True, index=True)
@@ -102,39 +122,38 @@ class Task(db.Model):
     performance_index = db.Column(db.Float, nullable=False, default=1.0)
     last_activity_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = db.Column(
+        db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
 
     # Relationships
-    project = db.relationship(
-        "Project",
-        back_populates="tasks"
-    )
+    project = db.relationship("Project", back_populates="tasks")
     assignee = db.relationship(
-        "User",
-        foreign_keys=[user_id],
-        back_populates="assigned_tasks"
+        "User", foreign_keys=[user_id], back_populates="assigned_tasks"
     )
     creator = db.relationship(
-        "User",
-        foreign_keys=[created_by],
-        back_populates="created_tasks"
+        "User", foreign_keys=[created_by], back_populates="created_tasks"
     )
     parent = db.relationship(
         "Task",
         remote_side=[id],
         backref=db.backref("subtasks", lazy=True),
-        foreign_keys=[parent_id]
+        foreign_keys=[parent_id],
     )
     depends_on = db.relationship(
         "Task",
         remote_side=[id],
         backref=db.backref("dependent_tasks", lazy=True),
-        foreign_keys=[depends_on_id]
+        foreign_keys=[depends_on_id],
     )
 
     __table_args__ = (
-        db.CheckConstraint("progress >= 0 AND progress <= 100", name="check_progress_range"),
-        db.CheckConstraint("estimated_hours >= 0", name="check_estimated_hours_positive"),
+        db.CheckConstraint(
+            "progress >= 0 AND progress <= 100", name="check_progress_range"
+        ),
+        db.CheckConstraint(
+            "estimated_hours >= 0", name="check_estimated_hours_positive"
+        ),
         db.CheckConstraint("actual_hours >= 0", name="check_actual_hours_positive"),
     )
 
@@ -188,3 +207,17 @@ class Task(db.Model):
             self.actual_hours += time_spent
             self.time = (self.time or 0) + time_spent
             self.start_at = None
+
+    def can_start(self) -> bool:
+        """タスクが開始可能かどうかを判定
+        依存関係のあるタスクがすべて完了している場合にのみ開始可能
+        """
+        # 依存関係がなければ開始可能
+        if not self.depends_on:
+            return True
+
+        # 依存関係のあるタスクが完了していなければ開始不可
+        if self.depends_on and not self.depends_on.is_completed:
+            return False
+
+        return True

@@ -1,25 +1,16 @@
 from datetime import datetime
+from typing import List, Optional
 
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, login_manager
 
-# プロジェクトメンバーの中間テーブル
-project_members = db.Table(
-    "project_members",
-    db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
-    db.Column("project_id", db.Integer, db.ForeignKey("project.id"), primary_key=True),
-    db.Column("joined_at", db.DateTime, default=datetime.utcnow),
-)
-
 
 @login_manager.user_loader
-def load_user(user_id: int) -> "User":
-    user = User.query.get(int(user_id))
-    if user is None:
-        raise ValueError(f"User with id {user_id} not found")
-    return user
+def load_user(user_id: int) -> Optional["User"]:
+    """ユーザーID からユーザーを検索するローダー関数"""
+    return User.query.get(int(user_id))
 
 
 class User(db.Model, UserMixin):
@@ -37,22 +28,12 @@ class User(db.Model, UserMixin):
 
     # リレーションシップ
     assigned_tasks = db.relationship(
-        "Task",
-        foreign_keys="Task.user_id",
-        lazy=True,
-        back_populates="assignee"
+        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="assignee"
     )
     created_tasks = db.relationship(
-        "Task",
-        foreign_keys="Task.created_by",
-        lazy=True,
-        back_populates="creator"
+        "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
-    projects = db.relationship(
-        "Project",
-        secondary=project_members,
-        backref=db.backref("members", lazy="dynamic"),
-    )
+    # プロジェクトメンバーシップリレーションシップは project/model.py で定義されています
     activities = db.relationship(
         "Activity", backref="user", lazy=True, order_by="desc(Activity.created_at)"
     )
@@ -100,6 +81,26 @@ class User(db.Model, UserMixin):
             return True
 
         # それ以外のユーザーは編集不可
+        return False
+
+    def can_delete_project(self, project):
+        """ユーザーが指定されたプロジェクトを削除できるかチェック
+
+        Args:
+            project: 削除権限をチェックするプロジェクト
+
+        Returns:
+            bool: 削除権限がある場合はTrue
+        """
+        # 管理者は全てのプロジェクトを削除可能
+        if self.is_admin:
+            return True
+
+        # プロジェクト作成者は削除可能
+        if project.created_by == self.id:
+            return True
+
+        # それ以外のユーザーは削除不可
         return False
 
     @property

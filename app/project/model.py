@@ -10,6 +10,24 @@ from app.core.exceptions import ValidationError
 from app.task.model import TaskStatus
 from app.user.model import User  # Import the User model for type annotations
 
+# プロジェクトメンバーシップの中間テーブル
+project_members = db.Table(
+    "project_members",
+    db.Column(
+        "project_id",
+        db.Integer,
+        db.ForeignKey("project.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    db.Column(
+        "user_id",
+        db.Integer,
+        db.ForeignKey("user.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    db.Column("created_at", db.DateTime, default=datetime.utcnow),
+)
+
 
 class ProjectStatus(Enum):
     ACTIVE = "active"
@@ -48,6 +66,13 @@ class Project(db.Model):
     # リレーションシップ
     tasks = db.relationship(
         "Task", back_populates="project", lazy="select", cascade="all, delete-orphan"
+    )
+    # メンバーシップリレーションシップの定義
+    members = db.relationship(
+        "User",
+        secondary=project_members,
+        backref=db.backref("projects", lazy="dynamic"),
+        lazy="dynamic",
     )
 
     @validates("title")

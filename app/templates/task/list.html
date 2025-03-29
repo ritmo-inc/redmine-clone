@@ -35,120 +35,151 @@
           </button>
         </div>
       </div>
-      <div class="list-group list-group-flush">
-        {% for task in tasks %}
-        <div class="list-group-item">
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center">
-              <div class="form-check me-3">
-                <input
-                  type="checkbox"
-                  class="form-check-input task-select"
-                  name="selected_tasks[]"
-                  value="{{ task.id }}"
-                />
-              </div>
-              <div>
-                <h5 class="mb-1">
-                  <a
-                    href="{{ url_for('task.detail', task_id=task.id) }}"
-                    class="text-decoration-none"
-                    ><i class="fas fa-tasks me-1"></i>{{ task.title }}</a
-                  >
-                </h5>
-                <p class="mb-1 text-muted small">
-                  {% if task.project %}
-                  <i class="fas fa-project-diagram"></i>
-                  <a
-                    href="{{ url_for('project.detail', project_id=task.project_id) }}"
-                    class="text-decoration-none"
-                    >{{ task.project.title }}</a
-                  >
-                  | {% endif %} <i class="fas fa-user"></i> {{ task.user.name if
-                  task.user else '未割当' }} |
-                  <i class="fas fa-calendar"></i> 期限: {% if task.due_at %}{{
-                  task.due_at.strftime('%Y-%m-%d') }}{% else %}未設定{% endif %}
-                </p>
-              </div>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-              <span
-                class="badge status-badge {% if task.status_id == 1 %}bg-secondary{% elif task.status_id == 2 %}bg-primary{% elif task.status_id == 3 %}bg-success{% endif %}"
-                role="button"
-                data-task-id="{{ task.id }}"
-                onclick="toggleTaskStatus(this, {{ task.id }})"
-                style="cursor: pointer; transition: all 0.3s ease;"
-                onmouseover="this.style.opacity='0.8'"
-                onmouseout="this.style.opacity='1'"
-                title="クリックでステータスを変更"
-              >
-                <i class="fas fa-spinner fa-spin d-none"></i>
-                <span class="status-text">{{ task.status.label if task.status else '未設定' }}</span>
-              </span>
-              <span
-                class="badge {% if task.priority_id == 1 %}bg-info{% elif task.priority_id == 2 %}bg-warning{% elif task.priority_id == 3 %}bg-danger{% endif %}"
-              >
-                {{ task.priority.label if task.priority else '未設定' }}
-              </span>
-              <div class="progress" style="width: 100px">
-                <div
-                  class="progress-bar"
-                  role="progressbar"
-                  style="width: {{ task.progress }}%;"
-                  aria-valuenow="{{ task.progress }}"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                >
-                  {{ task.progress }}%
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 40px"></th>
+              <th>タイトル</th>
+              <th>プロジェクト</th>
+              <th>担当者</th>
+              <th>ステータス</th>
+              <th>優先度</th>
+              <th>期限</th>
+              <th>進捗</th>
+              <th style="width: 60px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td class="align-middle">
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input task-select"
+                    name="selected_tasks[]"
+                    value="{{ task.id }}"
+                  />
                 </div>
-              </div>
-              <div class="dropdown">
-                <button
-                  class="btn btn-link text-dark p-0"
-                  type="button"
-                  data-bs-toggle="dropdown"
+              </td>
+              <td class="align-middle">
+                <a
+                  href="{{ url_for('task.detail', task_id=task.id) }}"
+                  class="text-decoration-none fw-bold"
+                  >{{ task.title }}</a
                 >
-                  <i class="fas fa-ellipsis-v"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="{{ url_for('task.edit', task_id=task.id) }}"
-                    >
-                      <i class="fas fa-edit"></i> 編集
-                    </a>
-                  </li>
-                  <li>
-                    <form
-                      action="{{ url_for('task.delete', task_id=task.id) }}"
-                      method="post"
-                      class="d-inline"
-                      onsubmit="return confirm('このタスクを削除してもよろしいですか？');"
-                    >
-                      <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ csrf_token() }}"
-                      />
-                      <button type="submit" class="dropdown-item text-danger">
-                        <i class="fas fa-trash"></i> 削除
-                      </button>
-                    </form>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        {% else %}
-        <div class="list-group-item text-center py-4">
-          <p class="text-muted mb-0">
-            {% if is_my_tasks %} 割り当てられたタスクはありません {% else %}
-            タスクはありません {% endif %}
-          </p>
-        </div>
-        {% endfor %}
+              </td>
+              <td class="align-middle">
+                <a
+                  href="{{ url_for('project.detail', project_id=task.project_id) }}"
+                  class="text-decoration-none"
+                  >{{ task.project.title }}</a
+                >
+              </td>
+              <td class="align-middle">
+                {{ task.assignee.name if task.assignee else '未割当' }}
+              </td>
+              <td class="align-middle">
+                <span
+                  class="badge status-badge bg-{{ task.status.css_class }}"
+                  role="button"
+                  data-task-id="{{ task.id }}"
+                  onclick="toggleTaskStatus(this, {{ task.id }})"
+                  style="cursor: pointer; transition: all 0.3s ease"
+                  onmouseover="this.style.opacity='0.8'"
+                  onmouseout="this.style.opacity='1'"
+                  title="クリックでステータスを変更"
+                >
+                  <i class="fas fa-spinner fa-spin d-none"></i>
+                  <span class="status-text">{{ task.status.label }}</span>
+                </span>
+              </td>
+              <td class="align-middle">
+                <span class="badge bg-{{ task.priority.css_class }}">
+                  {{ task.priority.label }}
+                </span>
+              </td>
+              <td class="align-middle">
+                {% if task.due_at %} {{ task.due_at.strftime('%Y-%m-%d') }} {%
+                else %}
+                <span class="text-muted">未設定</span>
+                {% endif %}
+              </td>
+              <td class="align-middle" style="width: 150px">
+                <div class="progress" style="height: 10px">
+                  <div
+                    class="progress-bar"
+                    role="progressbar"
+                    style="width: {{ task.progress }}%;"
+                    aria-valuenow="{{ task.progress }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  ></div>
+                </div>
+                <small class="text-muted">{{ task.progress }}%</small>
+              </td>
+              <td class="align-middle text-end">
+                <div class="dropdown">
+                  <button
+                    class="btn btn-sm btn-outline-secondary"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    <i class="fas fa-ellipsis-v"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        href="{{ url_for('task.detail', task_id=task.id) }}"
+                      >
+                        <i class="fas fa-eye"></i> 詳細
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        href="{{ url_for('task.edit', task_id=task.id) }}"
+                      >
+                        <i class="fas fa-edit"></i> 編集
+                      </a>
+                    </li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                      <form
+                        action="{{ url_for('task.delete', task_id=task.id) }}"
+                        method="post"
+                        class="d-inline"
+                        onsubmit="return confirm('このタスクを削除してもよろしいですか？');"
+                      >
+                        <input
+                          type="hidden"
+                          name="csrf_token"
+                          value="{{ csrf_token() }}"
+                        />
+                        <button type="submit" class="dropdown-item text-danger">
+                          <i class="fas fa-trash"></i> 削除
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="9" class="text-center py-4">
+                <p class="text-muted mb-0">
+                  {% if is_my_tasks %} 割り当てられたタスクはありません {% else
+                  %} タスクはありません {% endif %}
+                </p>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
     </div>
   </form>
@@ -175,8 +206,11 @@
       checkbox.addEventListener("change", function () {
         const allChecked = Array.from(taskCheckboxes).every((cb) => cb.checked);
         const anyChecked = Array.from(taskCheckboxes).some((cb) => cb.checked);
+
+        // すべてのチェックボックスが選択されたら、全体のチェックボックスも自動でONにする
         selectAll.checked = allChecked;
         selectAll.indeterminate = anyChecked && !allChecked;
+
         updateBulkDeleteButton();
       });
     });
@@ -204,63 +238,64 @@
     });
 
     // タスクステータスの切り替え
-    window.toggleTaskStatus = function(badge, taskId) {
+    window.toggleTaskStatus = function (badge, taskId) {
       // ローディング表示の開始
-      const spinner = badge.querySelector('.fa-spinner');
-      const statusText = badge.querySelector('.status-text');
-      spinner.classList.remove('d-none');
-      badge.style.pointerEvents = 'none';  // クリック防止
+      const spinner = badge.querySelector(".fa-spinner");
+      const statusText = badge.querySelector(".status-text");
+      spinner.classList.remove("d-none");
+      badge.style.pointerEvents = "none"; // クリック防止
 
       fetch(`/tasks/${taskId}/toggle-status`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token() }}'
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token() }}",
         },
-        credentials: 'same-origin'
+        credentials: "same-origin",
       })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        return response.json();
-      })
-      .then(data => {
-        // ステータスに応じてバッジの色とテキストを更新
-        const statusClasses = {
-          1: 'bg-secondary',
-          2: 'bg-primary',
-          3: 'bg-success'
-        };
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          return response.json();
+        })
+        .then((data) => {
+          // ステータスに応じてバッジのクラスとテキストを更新
+          const statusClasses = {
+            1: "bg-secondary", // 未着手
+            2: "bg-primary", // 進行中
+            3: "bg-success", // 完了
+          };
 
-        // 古いステータスクラスを削除
-        badge.classList.remove('bg-secondary', 'bg-primary', 'bg-success');
+          // 古いステータスクラスを削除
+          badge.classList.remove("bg-secondary", "bg-primary", "bg-success");
+          // 新しいステータスクラスを追加
+          badge.classList.add(statusClasses[data.status]);
+          statusText.textContent = data.label;
 
-        // 新しいステータスクラスを追加
-        badge.classList.add(statusClasses[data.status]);
-        statusText.textContent = data.label;
-
-        // 成功フィードバック
-        const originalColor = badge.style.backgroundColor;
-        badge.style.backgroundColor = '#28a745';
-        setTimeout(() => {
-          badge.style.backgroundColor = originalColor;
-        }, 300);
-      })
-      .catch(error => {
-        console.error('Error:', error);
-        alert('ステータスの更新に失敗しました。');
-      })
-      .finally(() => {
-        // ローディング表示の終了
-        spinner.classList.add('d-none');
-        badge.style.pointerEvents = 'auto';  // クリック有効化
-      });
+          // 成功フィードバック（一瞬緑色にする）
+          const originalColor = badge.style.backgroundColor;
+          badge.style.backgroundColor = "#28a745";
+          setTimeout(() => {
+            badge.style.backgroundColor = originalColor;
+          }, 300);
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("ステータスの更新に失敗しました。");
+        })
+        .finally(() => {
+          // ローディング表示の終了
+          spinner.classList.add("d-none");
+          badge.style.pointerEvents = "auto"; // クリック有効化
+        });
     };
 
-    // ツールチップの初期化（Bootstrapのツールチップを使用している場合）
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
-    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    // ツールチップの初期化（Bootstrapのツールチップを使用）
+    const tooltipTriggerList = [].slice.call(
+      document.querySelectorAll("[title]")
+    );
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
       return new bootstrap.Tooltip(tooltipTriggerEl);
     });
   });

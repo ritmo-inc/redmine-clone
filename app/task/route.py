@@ -275,8 +275,8 @@ def start_task(task_id):
             return redirect(url_for("task.detail", task_id=task_id))
 
         # 既に進行中のタスクがある場合は停止
-        running_tasks = Task.query.filter_by(
-            user_id=current_user.id, start_at=None
+        running_tasks = Task.query.filter(
+            Task.user_id == current_user.id, Task.start_at.isnot(None)
         ).all()
         for running_task in running_tasks:
             running_task.stop_work()
@@ -357,7 +357,7 @@ def user_report(user_id):
         tasks = Task.query.filter_by(user_id=user_id).all()
         total_time = sum(task.time for task in tasks if task.time is not None)
         return render_template(
-            "user_report.html", user=user, tasks=tasks, total_time=total_time
+            "report/user_report.html", user=user, tasks=tasks, total_time=total_time
         )
     except Exception as e:
         flash("ユーザーレポートの取得に失敗しました。", "danger")
