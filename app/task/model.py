@@ -212,12 +212,5 @@ class Task(db.Model):
         """タスクが開始可能かどうかを判定
         依存関係のあるタスクがすべて完了している場合にのみ開始可能
         """
-        # 依存関係がなければ開始可能
-        if not self.depends_on:
-            return True
-
-        # 依存関係のあるタスクが完了していなければ開始不可
-        if self.depends_on and not self.depends_on.is_completed:
-            return False
-
-        return True
+        # 依存関係がない、または依存タスクが完了していれば開始可能
+        return not self.depends_on or self.depends_on.is_completed

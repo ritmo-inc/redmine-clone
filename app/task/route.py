@@ -1,9 +1,5 @@
-from datetime import date, datetime
-from typing import List, Union
-
 from flask import (
     Blueprint,
-    abort,
     current_app,
     flash,
     redirect,
@@ -232,7 +228,8 @@ def toggle_status(task_id):
     # タスクが属するプロジェクトへのアクセス権をチェック
     project = Project.query.get(task.project_id)
     if not project or not project.is_accessible_by(current_user):
-        return {"error": "このタスクへのアクセス権限がありません。"}
+        flash("このタスクへのアクセス権限がありません。", "danger")
+        return redirect(url_for("task.list"))
 
     # 現在のステータスに基づいて次のステータスを決定
     status_cycle = {
@@ -258,10 +255,11 @@ def toggle_status(task_id):
     }
 
 
-@task_bp.route("/task/<int:task_id>/start", methods=["POST"])
+@task_bp.route("/tasks/<int:task_id>/start", methods=["POST"])
 @login_required
 def start_task(task_id):
     try:
+        current_app.logger.debug(f"タスク開始処理: task_id={task_id}")
         task = Task.query.get_or_404(task_id)
 
         # タスクが属するプロジェクトへのアクセス権をチェック
@@ -276,7 +274,7 @@ def start_task(task_id):
 
         # 既に進行中のタスクがある場合は停止
         running_tasks = Task.query.filter(
-            Task.user_id == current_user.id, Task.start_at.isnot(None)
+            and_(Task.user_id == current_user.id, Task.start_at != None)
         ).all()
         for running_task in running_tasks:
             running_task.stop_work()
@@ -289,18 +287,21 @@ def start_task(task_id):
 
         task.start_work()
         db.session.commit()
+        current_app.logger.debug(f"タスク開始完了: task_id={task_id}")
         flash("タスクの時間計測を開始しました！", "success")
     except Exception as e:
         db.session.rollback()
+        current_app.logger.error(f"タスク開始エラー: task_id={task_id}, error={str(e)}")
         flash("タスクの開始中にエラーが発生しました。", "danger")
 
     return redirect(url_for("task.detail", task_id=task_id))
 
 
-@task_bp.route("/task/<int:task_id>/stop", methods=["POST"])
+@task_bp.route("/tasks/<int:task_id>/stop", methods=["POST"])
 @login_required
 def stop_task(task_id):
     try:
+        current_app.logger.debug(f"タスク停止処理: task_id={task_id}")
         task = Task.query.get_or_404(task_id)
 
         # タスクが属するプロジェクトへのアクセス権をチェック
@@ -316,9 +317,11 @@ def stop_task(task_id):
         if task.start_at:
             task.stop_work()
             db.session.commit()
+            current_app.logger.debug(f"タスク停止完了: task_id={task_id}")
             flash("タスクの時間計測を停止しました！", "success")
     except Exception as e:
         db.session.rollback()
+        current_app.logger.error(f"タスク停止エラー: task_id={task_id}, error={str(e)}")
         flash("タスクの停止中にエラーが発生しました。", "danger")
 
     return redirect(url_for("task.detail", task_id=task_id))
