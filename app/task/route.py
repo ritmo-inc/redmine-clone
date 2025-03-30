@@ -83,7 +83,7 @@ def new():
 
 @task_bp.route("/tasks/<int:task_id>")
 @login_required
-def detail(task_id):
+def detail(task_id: int):
     """タスク詳細を表示"""
     task = Task.query.get_or_404(task_id)
 
@@ -98,7 +98,7 @@ def detail(task_id):
 
 @task_bp.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
 @login_required
-def edit(task_id):
+def edit(task_id: int):
     """タスクの編集"""
     task = Task.query.get_or_404(task_id)
 
@@ -159,7 +159,7 @@ def edit(task_id):
 
 @task_bp.route("/tasks/<int:task_id>/delete", methods=["POST"])
 @login_required
-def delete(task_id):
+def delete(task_id: int):
     """タスクの削除"""
     task = Task.query.get_or_404(task_id)
 
@@ -221,7 +221,7 @@ def bulk_delete():
 
 @task_bp.route("/tasks/<int:task_id>/toggle-status", methods=["POST"])
 @login_required
-def toggle_status(task_id):
+def toggle_status(task_id: int):
     """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
 
@@ -257,7 +257,7 @@ def toggle_status(task_id):
 
 @task_bp.route("/tasks/<int:task_id>/start", methods=["POST"])
 @login_required
-def start_task(task_id):
+def start_task(task_id: int):
     try:
         current_app.logger.debug(f"タスク開始処理: task_id={task_id}")
         task = Task.query.get_or_404(task_id)
@@ -289,9 +289,11 @@ def start_task(task_id):
         db.session.commit()
         current_app.logger.debug(f"タスク開始完了: task_id={task_id}")
         flash("タスクの時間計測を開始しました！", "success")
-    except Exception as e:
+    except Exception as error:
         db.session.rollback()
-        current_app.logger.error(f"タスク開始エラー: task_id={task_id}, error={str(e)}")
+        current_app.logger.error(
+            f"タスク開始エラー: task_id={task_id}, error={str(error)}"
+        )
         flash("タスクの開始中にエラーが発生しました。", "danger")
 
     return redirect(url_for("task.detail", task_id=task_id))
@@ -299,7 +301,7 @@ def start_task(task_id):
 
 @task_bp.route("/tasks/<int:task_id>/stop", methods=["POST"])
 @login_required
-def stop_task(task_id):
+def stop_task(task_id: int):
     try:
         current_app.logger.debug(f"タスク停止処理: task_id={task_id}")
         task = Task.query.get_or_404(task_id)
@@ -319,9 +321,11 @@ def stop_task(task_id):
             db.session.commit()
             current_app.logger.debug(f"タスク停止完了: task_id={task_id}")
             flash("タスクの時間計測を停止しました！", "success")
-    except Exception as e:
+    except Exception as error:
         db.session.rollback()
-        current_app.logger.error(f"タスク停止エラー: task_id={task_id}, error={str(e)}")
+        current_app.logger.error(
+            f"タスク停止エラー: task_id={task_id}, error={str(error)}"
+        )
         flash("タスクの停止中にエラーが発生しました。", "danger")
 
     return redirect(url_for("task.detail", task_id=task_id))
@@ -346,7 +350,7 @@ def report():
     try:
         users = User.query.filter_by(is_active=True).all()
         return render_template("report.html", users=users)
-    except Exception as e:
+    except Exception:
         flash("レポートの取得に失敗しました。", "danger")
         return redirect(url_for("main.home"))
 
@@ -354,7 +358,7 @@ def report():
 @report_bp.route("/report/<int:user_id>")
 @login_required
 @require_permission("view_reports")
-def user_report(user_id):
+def user_report(user_id: int):
     try:
         user = User.query.get_or_404(user_id)
         tasks = Task.query.filter_by(user_id=user_id).all()
@@ -362,6 +366,6 @@ def user_report(user_id):
         return render_template(
             "report/user_report.html", user=user, tasks=tasks, total_time=total_time
         )
-    except Exception as e:
+    except Exception:
         flash("ユーザーレポートの取得に失敗しました。", "danger")
         return redirect(url_for("report.report"))

@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List, Optional, Tuple
+from typing import List, Tuple
 
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import validates
@@ -30,21 +30,23 @@ class TaskStatus(BaseEnum):
 
     @property
     def label(self) -> str:
-        labels: Dict[TaskStatus, str] = {
-            self.NOT_STARTED: "未着手",
-            self.IN_PROGRESS: "進行中",
-            self.COMPLETED: "完了",
-        }
-        return labels[self]
+        # 辞書の型アノテーションを削除
+        if self == self.NOT_STARTED:
+            return "未着手"
+        elif self == self.IN_PROGRESS:
+            return "進行中"
+        else:  # self == self.COMPLETED
+            return "完了"
 
     @property
     def css_class(self) -> str:
-        classes: Dict[TaskStatus, str] = {
-            self.NOT_STARTED: "secondary",
-            self.IN_PROGRESS: "primary",
-            self.COMPLETED: "success",
-        }
-        return classes[self]
+        # 辞書の型アノテーションを削除
+        if self == self.NOT_STARTED:
+            return "secondary"
+        elif self == self.IN_PROGRESS:
+            return "primary"
+        else:  # self == self.COMPLETED
+            return "success"
 
 
 class TaskPriority(BaseEnum):
@@ -54,21 +56,23 @@ class TaskPriority(BaseEnum):
 
     @property
     def label(self) -> str:
-        labels: Dict[TaskPriority, str] = {
-            self.LOW: "低",
-            self.MEDIUM: "中",
-            self.HIGH: "高",
-        }
-        return labels[self]
+        # 辞書の型アノテーションを削除
+        if self == self.LOW:
+            return "低"
+        elif self == self.MEDIUM:
+            return "中"
+        else:  # self == self.HIGH
+            return "高"
 
     @property
     def css_class(self) -> str:
-        classes: Dict[TaskPriority, str] = {
-            self.LOW: "success",
-            self.MEDIUM: "warning",
-            self.HIGH: "danger",
-        }
-        return classes[self]
+        # 辞書の型アノテーションを削除
+        if self == self.LOW:
+            return "success"
+        elif self == self.MEDIUM:
+            return "warning"
+        else:  # self == self.HIGH
+            return "danger"
 
 
 class Task(db.Model):
@@ -179,7 +183,7 @@ class Task(db.Model):
 
     @hybrid_property
     def is_completed(self) -> bool:
-        return self.status_id == TaskStatus.COMPLETED.value
+        return bool(self.status_id == TaskStatus.COMPLETED.value)
 
     @hybrid_property
     def status(self) -> TaskStatus:
@@ -213,4 +217,5 @@ class Task(db.Model):
         依存関係のあるタスクがすべて完了している場合にのみ開始可能
         """
         # 依存関係がない、または依存タスクが完了していれば開始可能
-        return not self.depends_on or self.depends_on.is_completed
+        result = self.depends_on is None or bool(self.depends_on.is_completed)
+        return result

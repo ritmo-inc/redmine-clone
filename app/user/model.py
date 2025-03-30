@@ -1,19 +1,23 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, List, TypeVar
 
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, login_manager
 
+# 型変数を定義
+T = TypeVar("T")
 
-@login_manager.user_loader
-def load_user(user_id: int) -> Optional["User"]:
+
+@login_manager.user_loader  # type: ignore[no-untyped-def]
+def load_user(user_id: int) -> "User | None":
     """ユーザーID からユーザーを検索するローダー関数"""
-    return User.query.get(int(user_id))
+    user: "User | None" = User.query.get(int(user_id))
+    return user
 
 
-class User(db.Model, UserMixin):
+class User(UserMixin, db.Model):  # type: ignore[name-defined]
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -38,15 +42,15 @@ class User(db.Model, UserMixin):
         "Activity", backref="user", lazy=True, order_by="desc(Activity.created_at)"
     )
 
-    def set_password(self, password):
+    def set_password(self, password: str) -> None:
         """パスワードをハッシュ化して設定"""
         self.password = generate_password_hash(password)
 
-    def check_password(self, password):
+    def check_password(self, password: str) -> bool:
         """パスワードが正しいかチェック"""
         return check_password_hash(self.password, password)
 
-    def has_permission(self, permission):
+    def has_permission(self, permission: str) -> bool:
         """ユーザーが指定された権限を持っているかチェック
 
         Args:
@@ -63,7 +67,7 @@ class User(db.Model, UserMixin):
         # 現時点では管理者以外の権限は制限する
         return False
 
-    def can_edit_project(self, project):
+    def can_edit_project(self, project: Any) -> bool:
         """ユーザーが指定されたプロジェクトを編集できるかチェック
 
         Args:
@@ -83,7 +87,7 @@ class User(db.Model, UserMixin):
         # それ以外のユーザーは編集不可
         return False
 
-    def can_delete_project(self, project):
+    def can_delete_project(self, project: Any) -> bool:
         """ユーザーが指定されたプロジェクトを削除できるかチェック
 
         Args:
@@ -104,29 +108,45 @@ class User(db.Model, UserMixin):
         return False
 
     @property
-    def tasks(self):
+    def tasks(self) -> List[Any]:
         """全てのタスク一覧"""
-        return self.assigned_tasks
+        try:
+            return list(self.assigned_tasks)  # type: ignore
+        except (TypeError, AttributeError):
+            return []
 
     @property
-    def active_tasks(self):
+    def active_tasks(self) -> List[Any]:
         """未完了のタスク一覧"""
-        return [task for task in self.assigned_tasks if not task.is_completed]
+        try:
+            tasks = list(self.assigned_tasks)  # type: ignore
+            return [task for task in tasks if not task.is_completed]
+        except (TypeError, AttributeError):
+            return []
 
     @property
-    def completed_tasks(self):
+    def completed_tasks(self) -> List[Any]:
         """完了済みのタスク一覧"""
-        return [task for task in self.assigned_tasks if task.is_completed]
+        try:
+            tasks = list(self.assigned_tasks)  # type: ignore
+            return [task for task in tasks if task.is_completed]
+        except (TypeError, AttributeError):
+            return []
 
     @property
-    def recent_activities(self):
-        return self.activities[:10]  # 最新の10件の活動を返す
+    def recent_activities(self) -> List[Any]:
+        """最新の10件の活動を返す"""
+        try:
+            activities = list(self.activities)  # type: ignore
+            return activities[:10] if len(activities) >= 10 else activities
+        except (TypeError, AttributeError, IndexError):
+            return []
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"User('{self.name}', '{self.email}')"
 
 
-class Activity(db.Model):
+class Activity(db.Model):  # type: ignore[name-defined]
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     action_type = db.Column(
@@ -135,5 +155,5 @@ class Activity(db.Model):
     description = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Activity('{self.action_type}', '{self.description}')"
