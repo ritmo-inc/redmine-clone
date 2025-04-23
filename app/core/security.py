@@ -43,7 +43,11 @@ def sanitize_input(text: str) -> str:
     ]
     allowed_attrs = {"a": ["href", "title"], "abbr": ["title"], "acronym": ["title"]}
 
-    return bleach.clean(text, tags=allowed_tags, attributes=allowed_attrs, strip=True)
+    # 行長制限に対応して引数を分割
+    clean_text = bleach.clean(
+        text, tags=allowed_tags, attributes=allowed_attrs, strip=True
+    )
+    return str(clean_text)
 
 
 def validate_password_strength(password: str) -> None:
@@ -70,5 +74,7 @@ def validate_password_strength(password: str) -> None:
     if not re.search(r"\d", password):
         raise ValidationError("パスワードには数字を含める必要があります。")
 
-    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
+    # 特殊文字のパターンを変数に分割して行長を短くする
+    special_chars = r"[!@#$%^&*(),.?\":{}|<>]"
+    if not re.search(special_chars, password):
         raise ValidationError("パスワードには特殊文字を含める必要があります。")
