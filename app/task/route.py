@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Any, Union, cast
 
-from flask import Blueprint
+from flask import (
+    Blueprint,
+)
 from flask import Response as FlaskResponse
 from flask import (
     abort,
