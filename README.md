@@ -1,6 +1,6 @@
 # Redmine クローン
 
-Redmineにインスパイアされた、最新のPythonプラクティスとBootstrap 5で構築されたFlaskベースのタスク管理システムです。
+Redmine にインスパイアされた、最新の Python プラクティスと Bootstrap 5 で構築された Flask ベースのタスク管理システムです。
 
 ## 機能
 
@@ -9,18 +9,18 @@ Redmineにインスパイアされた、最新のPythonプラクティスとBoot
 - タスク追跡
 - 時間記録
 - レポート生成
-- RESTful API設計
+- RESTful API 設計
 - Bootstrap 5 UI
 
 ## 要件
 
-- Python 3.12.8
+- Python 3.11.11
 - Poetry 2.0.1
 - SQLite3
 
 ## クイックスタート
 
-### asdfの使用
+### asdf の使用
 
 ```bash
 # まだasdfをインストールしていない場合
@@ -33,9 +33,9 @@ echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
 # Pythonプラグインの追加
 asdf plugin add python
 
-# Python 3.12.8のインストール
-asdf install python 3.12.8
-asdf global python 3.12.8
+# Python 3.11.11のインストール
+asdf install python 3.11.11
+asdf global python 3.11.11
 
 # Poetryのインストール
 curl -sSL https://install.python-poetry.org | python3 -
@@ -83,19 +83,19 @@ curl -sSL https://install.python-poetry.org | python3 -
 
 ## 開発
 
-### VSCodeのセットアップ
+### VSCode のセットアップ
 
 1. 推奨拡張機能のインストール:
 
-   - VSCodeを開く
+   - VSCode を開く
    - Ctrl/Cmd + Shift + P を押す
    - "Show Recommended Extensions"と入力
    - すべての推奨拡張機能をインストール
 
-2. Pythonインタープリターの設定:
+2. Python インタープリターの設定:
    - Ctrl/Cmd + Shift + P を押す
    - "Python: Select Interpreter"と入力
-   - .venvフォルダからインタープリターを選択
+   - .venv フォルダからインタープリターを選択
 
 ### テストの実行
 
@@ -172,12 +172,12 @@ app/
 ### Render
 
 1. このリポジトリをフォーク
-2. Renderで新しいWebサービスを作成
+2. Render で新しい Web サービスを作成
 3. フォークしたリポジトリを接続
 4. 環境変数の追加:
-   - `PYTHON_VERSION`: 3.12.8
+   - `PYTHON_VERSION`: 3.11.11
    - `SECRET_KEY`: あなたのシークレットキー
-   - `DATABASE_URL`: あなたのデータベースURL
+   - `DATABASE_URL`: あなたのデータベース URL
 
 ## 貢献
 
@@ -190,6 +190,7 @@ app/
 ## デフォルトログイン
 
 シードスクリプト実行後:
+
 - メール: admin@example.com
 - パスワード: password
 

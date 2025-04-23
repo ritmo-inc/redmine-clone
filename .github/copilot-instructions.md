@@ -15,7 +15,7 @@ migrations/
 .mypy_cache/
 
 **/**pycache**/**
-使用する Python のバージョンは 3.12.8、Poetry は 2.0.1 とし、asdf で設定してください。
+使用する Python のバージョンは 3.11.11、Poetry は 2.0.1 とし、asdf で設定してください。
 seed.py で環境構築時にコマンドを実行すればテストに使えるシードデータがすべて入るようにしてください。
 poetry.toml には以下の設定を必須としてください。
 [virtualenvs]
@@ -35,7 +35,7 @@ authors = [
 ]
 license = {text = "UNLICENSED"}
 readme = "README.md"
-requires-python = "3.12.8"
+requires-python = "3.11.11"
 dependencies = [
 "flask (>=3.1.0,<4.0.0)",
 "flask-sqlalchemy (>=3.1.1,<4.0.0)",
