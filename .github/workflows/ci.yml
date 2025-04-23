@@ -43,6 +43,8 @@ jobs:
         run: poetry install
 
       - name: Run tests
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY || 'test-secret-key-for-ci' }}
         run: |
           poetry run pytest --cov=app --cov-report=xml
 
