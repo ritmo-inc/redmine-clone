@@ -123,7 +123,6 @@ def get_project_reports(
         return []
 
 
-@main.route("/")
 @main.route("/home")
 @login_required
 def home() -> str:
