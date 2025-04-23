@@ -30,9 +30,18 @@ content %}
                     </div>
                   </div>
                   <p class="card-text">
-                    タスク: {{ report.completed_tasks }}/{{ report.total_tasks
-                    }}
+                    タスク: {{ report.completed_tasks }}/{{ report.total_tasks }}
                   </p>
+                  {% if 'total_time' in report %}
+                  <p class="card-text text-muted">
+                    <small>総作業時間: {{ report.total_time }}分</small>
+                  </p>
+                  {% endif %}
+                  {% if 'performance_index' in report %}
+                  <p class="card-text text-muted">
+                    <small>パフォーマンス指標: {{ report.performance_index }}</small>
+                  </p>
+                  {% endif %}
                 </div>
               </div>
             </div>

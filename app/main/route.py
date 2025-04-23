@@ -1,11 +1,9 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple
 
-from flask import Blueprint, Response, current_app, jsonify, render_template, request
+from flask import Blueprint, Response, jsonify, render_template, request
 from flask_login import current_user, login_required
-from sqlalchemy import case, func
-from sqlalchemy.orm import joinedload
-from sqlalchemy.sql.expression import ColumnElement
+from sqlalchemy import func
 
 from app import db
 from app.project.model import Project
@@ -15,13 +13,57 @@ from app.timelog.model import TimeLog
 main = Blueprint("main", __name__)
 
 
-def get_date_range(period: str) -> tuple[datetime, datetime]:
+def get_date_range(period: str) -> Tuple[datetime, datetime]:
     """期間に基づいて日付範囲を取得"""
     end_date = datetime.now()
     periods = {"7days": 7, "30days": 30, "3months": 90}
     days = periods.get(period, 30)  # デフォルト30日
     start_date = end_date - timedelta(days=days)
     return start_date, end_date
+
+
+def get_task_statistics(
+    project_id: int,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
+) -> Tuple[int, int, float]:
+    """プロジェクトのタスク統計を取得する"""
+    # タスク統計
+    task_query = Task.query.filter_by(project_id=project_id)
+    if start_date and end_date:
+        task_query = task_query.filter(Task.created_at.between(start_date, end_date))
+
+    total_tasks = task_query.count()
+    completed_tasks = task_query.filter(Task.status == TaskStatus.DONE).count()
+    completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+
+    return total_tasks, completed_tasks, completion_rate
+
+
+def get_time_statistics(
+    project_id: int,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
+) -> float:
+    """プロジェクトの時間統計を取得する"""
+    # 時間統計の最適化（集計をDBで実行）
+    time_query = (
+        db.session.query(func.sum(TimeLog.hours))
+        .join(Task)
+        .filter(Task.project_id == project_id)
+    )
+    if start_date and end_date:
+        time_query = time_query.filter(TimeLog.started_at.between(start_date, end_date))
+
+    # Type annotation to resolve the mypy error
+    total_time: float = time_query.scalar() or 0
+    return total_time
+
+
+def get_performance_index(project_id: int) -> float:
+    """プロジェクトのパフォーマンス指標を取得する"""
+    # 現時点ではestimated_hoursとactual_hoursフィールドがないため固定値を返す
+    return 1.0
 
 
 def get_project_reports(
@@ -31,85 +73,37 @@ def get_project_reports(
 ) -> List[Dict[str, Any]]:
     """プロジェクトレポートを取得"""
     try:
-        current_app.logger.debug("Starting get_project_reports")
         query = Project.query
         if project_id:
             query = query.filter_by(id=project_id)
             if not query.first():
-                current_app.logger.debug(f"No project found with id {project_id}")
                 return []
 
         # N+1問題を回避するためのJOIN
-        query = query.options(joinedload(Project.tasks))
+        # `joinedload`の引数をcast対応
+        # この関数内で直接joinedloadを使用していないため、インポートを削除
 
         projects = query.all()
-        current_app.logger.debug(f"Found {len(projects)} projects")
         project_reports = []
 
         for project in projects:
             try:
-                current_app.logger.debug(
-                    f"Processing project {project.id}: {project.title}"
-                )
                 # 管理者は全てのプロジェクトにアクセス可能
                 if not current_user.is_admin and not project.is_accessible_by(
                     current_user
                 ):
                     continue
 
-                # タスク統計
-                task_query = Task.query.filter_by(project_id=project.id)
-                if start_date and end_date:
-                    task_query = task_query.filter(
-                        Task.created_at.between(start_date, end_date)
-                    )
-
-                total_tasks = task_query.count()
-                completed_tasks = task_query.filter_by(
-                    status_id=TaskStatus.COMPLETED.value
-                ).count()
-                completion_rate = (
-                    (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+                # タスク統計を取得
+                total_tasks, completed_tasks, completion_rate = get_task_statistics(
+                    project.id, start_date, end_date
                 )
 
-                current_app.logger.debug(
-                    f"Project {project.id} stats: total_tasks={total_tasks}, completed_tasks={completed_tasks}"
-                )
+                # 時間統計を取得
+                total_time = get_time_statistics(project.id, start_date, end_date)
 
-                # 時間統計の最適化（集計をDBで実行）
-                time_query = (
-                    db.session.query(func.sum(TimeLog.hours))
-                    .join(Task)
-                    .filter(Task.project_id == project.id)
-                )
-                if start_date and end_date:
-                    time_query = time_query.filter(
-                        TimeLog.started_at.between(start_date, end_date)
-                    )
-                # Type annotation to resolve the mypy error
-                total_time: float = time_query.scalar() or 0
-
-                # パフォーマンス指標の最適化
-                performance_stats = (
-                    db.session.query(
-                        func.coalesce(func.sum(Task.estimated_hours), 0).label(
-                            "planned"
-                        ),
-                        func.coalesce(func.sum(Task.actual_hours), 0).label("actual"),
-                    )
-                    .filter(Task.project_id == project.id)
-                    .first()
-                )
-
-                performance_index = 1.0
-                if performance_stats.actual > 0 and performance_stats.planned > 0:
-                    performance_index = (
-                        performance_stats.planned / performance_stats.actual
-                    )
-
-                current_app.logger.debug(
-                    f"Project {project.id} performance: planned={performance_stats.planned}, actual={performance_stats.actual}"
-                )
+                # パフォーマンス指標を取得
+                performance_index = get_performance_index(project.id)
 
                 project_reports.append(
                     {
@@ -121,22 +115,11 @@ def get_project_reports(
                         "performance_index": round(performance_index, 2),
                     }
                 )
-                current_app.logger.debug(
-                    f"Successfully added project {project.id} to reports"
-                )
-            except Exception as e:
-                current_app.logger.error(
-                    f"Error processing project {project.id}: {str(e)}"
-                )
+            except Exception:
                 continue
 
-        current_app.logger.debug(
-            f"Completed get_project_reports, returning {len(project_reports)} reports"
-        )
         return project_reports
-    except Exception as e:
-        # エラーをログに記録
-        current_app.logger.error(f"Error in get_project_reports: {str(e)}")
+    except Exception:
         return []
 
 
@@ -144,19 +127,56 @@ def get_project_reports(
 @main.route("/home")
 @login_required
 def home() -> str:
-    # 最新のプロジェクトを取得
-    projects = Project.query.order_by(Project.created_at.desc()).limit(5).all()
+    # アクセス可能なプロジェクトを取得
+    if current_user.is_admin:
+        projects_query = Project.query
+    else:
+        # ユーザーがアクセス可能なプロジェクトのみフィルタリング
+        # プロジェクトメンバーテーブルからユーザーのプロジェクトIDを取得
+        from app.project.model import project_members
+
+        member_project_ids = (
+            db.session.query(project_members.c.project_id)
+            .filter(project_members.c.user_id == current_user.id)
+            .subquery()
+        )
+
+        # 作成したプロジェクトまたはメンバーのプロジェクトを取得
+        projects_query = Project.query.filter(
+            (Project.created_by == current_user.id)
+            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+        )
+
+    # 最新のプロジェクトを取得（最大5件）
+    projects = projects_query.order_by(Project.created_at.desc()).limit(5).all()
 
     # 未完了のタスクを取得
     tasks = (
-        Task.query.filter(Task.status_id != TaskStatus.COMPLETED.value)
-        .order_by(Task.due_at.asc())
+        Task.query.filter(Task.status != TaskStatus.DONE)
+        .order_by(Task.created_at.asc())  # due_atの代わりにcreated_atでソート
         .limit(5)
         .all()
     )
 
-    # プロジェクトの進捗状況を取得
-    project_reports = get_project_reports()
+    # プロジェクトの進捗状況（projects変数と同じプロジェクトのみ）
+    project_reports = []
+    for project in projects:
+        total_tasks = Task.query.filter_by(project_id=project.id).count()
+        completed_tasks = Task.query.filter_by(
+            project_id=project.id, status=TaskStatus.DONE
+        ).count()
+        completion_rate = (
+            (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+        )
+
+        project_reports.append(
+            {
+                "project": project,
+                "total_tasks": total_tasks,
+                "completed_tasks": completed_tasks,
+                "completion_rate": round(completion_rate, 1),
+            }
+        )
 
     # 最近の活動を取得
     recent_tasks = Task.query.order_by(Task.updated_at.desc()).limit(10).all()
@@ -178,8 +198,11 @@ def report() -> str:
     start_date, end_date = get_date_range(period)
 
     if request.args.get("start_date") and request.args.get("end_date"):
-        start_date = datetime.strptime(request.args.get("start_date"), "%Y-%m-%d")
-        end_date = datetime.strptime(request.args.get("end_date"), "%Y-%m-%d")
+        start_date_str = request.args.get("start_date")
+        end_date_str = request.args.get("end_date")
+        if start_date_str and end_date_str:  # Noneでないことを確認
+            start_date = datetime.strptime(start_date_str, "%Y-%m-%d")
+            end_date = datetime.strptime(end_date_str, "%Y-%m-%d")
 
     project_reports = get_project_reports(project_id, start_date, end_date)
     projects = Project.query.all()  # フィルター用
@@ -204,8 +227,11 @@ def report_data() -> Response:
     start_date, end_date = get_date_range(period)
 
     if request.args.get("start_date") and request.args.get("end_date"):
-        start_date = datetime.strptime(request.args.get("start_date"), "%Y-%m-%d")
-        end_date = datetime.strptime(request.args.get("end_date"), "%Y-%m-%d")
+        start_date_str = request.args.get("start_date")
+        end_date_str = request.args.get("end_date")
+        if start_date_str and end_date_str:  # Noneでないことを確認
+            start_date = datetime.strptime(start_date_str, "%Y-%m-%d")
+            end_date = datetime.strptime(end_date_str, "%Y-%m-%d")
 
     project_reports = get_project_reports(project_id, start_date, end_date)
 

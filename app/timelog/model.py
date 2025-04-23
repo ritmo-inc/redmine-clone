@@ -2,12 +2,14 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Any, Dict, Optional
+from typing import Dict, Optional
 
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy import func
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app import db
+from app.core.exceptions import ValidationError
 
 
 class ActivityType(str, Enum):
@@ -30,32 +32,55 @@ class ActivityType(str, Enum):
         }[self]
 
 
-class TimeLog(db.Model):
+class TimeLog(db.Model):  # type: ignore
     """Time log model for tracking work time on tasks"""
 
-    id = db.Column(db.Integer, primary_key=True)
-    task_id = db.Column(
+    __tablename__ = "time_log"
+
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    task_id: Mapped[int] = mapped_column(
         db.Integer, db.ForeignKey("task.id", ondelete="CASCADE"), nullable=False
     )
-    user_id = db.Column(
+    user_id: Mapped[int] = mapped_column(
         db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False
     )
-    hours = db.Column(db.Float, nullable=False)
-    activity_type = db.Column(
+    hours: Mapped[float] = mapped_column(db.Float, nullable=False)
+    activity_type: Mapped[ActivityType] = mapped_column(
         SQLAlchemyEnum(ActivityType), nullable=False, default=ActivityType.DEVELOPMENT
     )
-    comment = db.Column(db.Text)
-    started_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = db.Column(
+    comment: Mapped[Optional[str]] = mapped_column(db.Text)
+    started_at: Mapped[datetime] = mapped_column(
+        db.DateTime, nullable=False, default=datetime.utcnow
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        db.DateTime, nullable=False, default=datetime.utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
 
     # リレーションシップ
-    task = db.relationship("Task", backref=db.backref("time_logs", lazy=True))
-    user = db.relationship("User", backref=db.backref("time_logs", lazy=True))
+    task = relationship("Task", backref=db.backref("time_logs", lazy=True))
+    user = relationship("User", backref=db.backref("time_logs", lazy=True))
 
-    def __repr__(self):
+    # バリデーション
+    @validates("hours")
+    def validate_hours(self, key: str, value: float) -> float:
+        """作業時間が有効か検証する"""
+        if value is None or value < 0:
+            raise ValidationError("作業時間は0以上の値を入力してください")
+        if value > 24:
+            raise ValidationError("作業時間は24時間以内で入力してください")
+        return value
+
+    @validates("comment")
+    def validate_comment(self, key: str, value: Optional[str]) -> Optional[str]:
+        """コメントの長さを検証する"""
+        if value and len(value) > 1000:
+            raise ValidationError("コメントは1000文字以内で入力してください")
+        return value
+
+    def __repr__(self) -> str:
         return f"<TimeLog {self.id}: {self.hours}h on Task {self.task_id}>"
 
     @property
@@ -63,7 +88,7 @@ class TimeLog(db.Model):
         """作業種別のラベルを取得"""
         return ActivityType(self.activity_type).label
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> Dict[str, object]:
         """TimeLogオブジェクトを辞書に変換"""
         return {
             "id": self.id,

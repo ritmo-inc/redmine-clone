@@ -1,140 +1,198 @@
-# Redmine Clone
+# Redmine クローン
 
-A Flask-based task management system inspired by Redmine, built with modern Python practices and Bootstrap 5.
+Redmineにインスパイアされた、最新のPythonプラクティスとBootstrap 5で構築されたFlaskベースのタスク管理システムです。
 
-## Features
+## 機能
 
-- User Authentication and Authorization
-- Project Management
-- Task Tracking
-- Time Logging
-- Report Generation
-- RESTful API Design
+- ユーザー認証と認可
+- プロジェクト管理
+- タスク追跡
+- 時間記録
+- レポート生成
+- RESTful API設計
 - Bootstrap 5 UI
 
-## Requirements
+## 要件
 
 - Python 3.12.8
 - Poetry 2.0.1
 - SQLite3
 
-## Quick Start
+## クイックスタート
 
-### Using asdf
+### asdfの使用
 
 ```bash
-# Install asdf if you haven't already
+# まだasdfをインストールしていない場合
 git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.13.1
 
-# Add to your shell (for bash)
+# シェルに追加（bashの場合）
 echo '. "$HOME/.asdf/asdf.sh"' >> ~/.bashrc
 echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
 
-# Add Python plugin
+# Pythonプラグインの追加
 asdf plugin add python
 
-# Install Python 3.12.8
+# Python 3.12.8のインストール
 asdf install python 3.12.8
 asdf global python 3.12.8
 
-# Install Poetry
+# Poetryのインストール
 curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-### Project Setup
+### プロジェクトのセットアップ
 
-1. Clone the repository:
+1. リポジトリをクローン:
 
    ```bash
    git clone https://github.com/yourusername/redmine-clone.git
    cd redmine-clone
    ```
 
-2. Install dependencies:
+2. 依存関係のインストール:
 
    ```bash
    poetry install
    ```
 
-3. Create environment file:
+3. 環境ファイルの作成:
 
    ```bash
    cp .env.example .env
    ```
 
-4. Initialize the database:
+4. データベースの初期化:
 
    ```bash
    poetry run flask db upgrade
    ```
 
-5. Load sample data (optional):
+5. サンプルデータの読み込み（オプション）:
 
    ```bash
    poetry run python -m app.seed
    ```
 
-6. Run the development server:
+6. 開発サーバーの実行:
    ```bash
    poetry run flask run
    ```
 
-The application will be available at http://localhost:5000
+アプリケーションは http://localhost:5000 で利用可能になります
 
-## Development
+## 開発
 
-### VSCode Setup
+### VSCodeのセットアップ
 
-1. Install recommended extensions:
+1. 推奨拡張機能のインストール:
 
-   - Open VSCode
-   - Press Ctrl/Cmd + Shift + P
-   - Type "Show Recommended Extensions"
-   - Install all recommended extensions
+   - VSCodeを開く
+   - Ctrl/Cmd + Shift + P を押す
+   - "Show Recommended Extensions"と入力
+   - すべての推奨拡張機能をインストール
 
-2. Configure Python interpreter:
-   - Press Ctrl/Cmd + Shift + P
-   - Type "Python: Select Interpreter"
-   - Choose the interpreter from .venv folder
+2. Pythonインタープリターの設定:
+   - Ctrl/Cmd + Shift + P を押す
+   - "Python: Select Interpreter"と入力
+   - .venvフォルダからインタープリターを選択
 
-### Running Tests
+### テストの実行
 
 ```bash
 poetry run pytest
 ```
 
-With coverage:
+カバレッジ付き:
 
 ```bash
 poetry run pytest --cov=app --cov-report=term-missing
 ```
 
-### Code Quality
+### コード品質
 
-Format code:
+コードのフォーマット:
 
 ```bash
 poetry run black .
 poetry run isort .
 ```
 
-Run linters:
+リンターの実行:
 
 ```bash
 poetry run flake8 .
 poetry run mypy .
 ```
 
-### Pre-commit Hooks
+### プリコミットフック
 
-Install pre-commit hooks:
+プリコミットフックのインストール:
 
 ```bash
 poetry run pre-commit install
 ```
 
-## Database Migrations
+## データベースマイグレーション
 
-Create a migration:
+マイグレーションの作成:
 
-This project is unlicensed - see the [LICENSE](LICENSE) file for details.## License5. Create a Pull Request4. Push to the branch3. Commit your changes2. Create your feature branch1. Fork the repository## Contributing- Password: password- Email: admin@example.comAfter running seed script:## Default Login - `DATABASE_URL`: your-database-url - `SECRET_KEY`: your-secret-key - `PYTHON_VERSION`: 3.12.84. Add environment variables:3. Connect your forked repository2. Create a new Web Service on Render1. Fork this repository### Render## Deployment`└── static/            # Static assets├── templates/         # Jinja2 templates├── timelog/           # Time tracking├── task/              # Task management├── project/            # Project management├── user/               # User management├── core/               # Core functionality├── __init__.py          # Application factoryapp/`## Project Structure`poetry run flask db downgrade`bashRevert migrations:`poetry run flask db upgrade`bashApply migrations:`poetry run flask db migrate -m "migration description"`bash
+```bash
+poetry run flask db migrate -m "migration description"
+```
+
+マイグレーションの適用:
+
+```bash
+poetry run flask db upgrade
+```
+
+マイグレーションの巻き戻し:
+
+```bash
+poetry run flask db downgrade
+```
+
+## プロジェクト構造
+
+```
+app/
+├── __init__.py          # アプリケーションファクトリ
+├── core/               # コア機能
+├── user/               # ユーザー管理
+├── project/            # プロジェクト管理
+├── task/              # タスク管理
+├── timelog/           # 時間追跡
+├── templates/         # Jinja2テンプレート
+└── static/            # 静的アセット
+```
+
+## デプロイ
+
+### Render
+
+1. このリポジトリをフォーク
+2. Renderで新しいWebサービスを作成
+3. フォークしたリポジトリを接続
+4. 環境変数の追加:
+   - `PYTHON_VERSION`: 3.12.8
+   - `SECRET_KEY`: あなたのシークレットキー
+   - `DATABASE_URL`: あなたのデータベースURL
+
+## 貢献
+
+1. リポジトリをフォーク
+2. 機能ブランチを作成
+3. 変更をコミット
+4. ブランチにプッシュ
+5. プルリクエストを作成
+
+## デフォルトログイン
+
+シードスクリプト実行後:
+- メール: admin@example.com
+- パスワード: password
+
+## ライセンス
+
+このプロジェクトはライセンスなし - 詳細は[LICENSE](LICENSE)ファイルを参照してください。

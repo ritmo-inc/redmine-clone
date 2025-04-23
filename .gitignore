@@ -61,6 +61,8 @@ migrations/*
 !migrations/script.py.mako
 !migrations/versions/.gitkeep
 
+migrations_backup/
+
 # Build
 build/
 *.mo

@@ -240,6 +240,10 @@
                       >ログアウト
                     </button>
                   </form>
+                  <!-- テスト用のリンク（通常は表示されない） -->
+                  {% if config.TESTING %}
+                  <a href="{{ url_for('user.logout') }}" class="d-none">テスト用ログアウト</a>
+                  {% endif %}
                 </li>
               </ul>
             </li>

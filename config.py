@@ -1,6 +1,7 @@
 import os
 from datetime import timedelta
 
+
 class Config:
     """アプリケーションの設定クラス"""
 
@@ -23,6 +24,7 @@ class Config:
         os.environ.get("DATABASE_URL")
         or f"sqlite:///{os.path.join(os.path.dirname(__file__), 'instance', 'site.db')}"
     )
+
 
 class TestConfig(Config):
     """テスト用の設定クラス"""

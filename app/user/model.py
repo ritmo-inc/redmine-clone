@@ -1,23 +1,32 @@
 from datetime import datetime
-from typing import Any, List, TypeVar
+from typing import TYPE_CHECKING, Any, List, Optional, TypeVar, cast
 
+from flask import current_app
 from flask_login import UserMixin
+from sqlalchemy.orm import relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, login_manager
+
+# 型チェック時のみインポートする
+if TYPE_CHECKING:
+    from sqlalchemy.orm.dynamic import AppenderQuery
+
+    from app.project.model import Project
 
 # 型変数を定義
 T = TypeVar("T")
 
 
-@login_manager.user_loader  # type: ignore[no-untyped-def]
-def load_user(user_id: int) -> "User | None":
-    """ユーザーID からユーザーを検索するローダー関数"""
-    user: "User | None" = User.query.get(int(user_id))
-    return user
+@login_manager.user_loader
+def load_user(user_id: str) -> Optional["User"]:
+    """ユーザーをロードする関数"""
+    return db.session.get(User, int(user_id))
 
 
 class User(UserMixin, db.Model):  # type: ignore[name-defined]
+    __tablename__ = "user"
+
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -31,15 +40,22 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
     )
 
     # リレーションシップ
-    assigned_tasks = db.relationship(
+    tasks = relationship(
         "Task", foreign_keys="Task.user_id", lazy=True, back_populates="assignee"
     )
-    created_tasks = db.relationship(
+    created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
-    # プロジェクトメンバーシップリレーションシップは project/model.py で定義されています
+    # member_projectsはProject.membersのbackrefで定義されているため、ここでは明示しない
+    # SQLAlchemyの動的関係として存在する
+    if TYPE_CHECKING:
+        member_projects: (
+            "AppenderQuery[Project]"  # SQLAlchemyのdynamicリレーションシップ
+        )
+
+    # アクティビティリレーションシップ
     activities = db.relationship(
-        "Activity", backref="user", lazy=True, order_by="desc(Activity.created_at)"
+        "Activity", backref="user", lazy="dynamic", order_by="desc(Activity.created_at)"
     )
 
     def set_password(self, password: str) -> None:
@@ -63,11 +79,25 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
         if self.is_admin:
             return True
 
-        # 一般的な権限チェック
-        # 現時点では管理者以外の権限は制限する
-        return False
+        # 一般ユーザーの権限マッピング
+        user_permissions = {
+            # プロジェクト関連
+            "create_project": True,  # すべてのユーザーがプロジェクトを作成可能
+            "edit_project": False,  # プロジェクト作成者のみが編集可能（is_accessible_byで確認）
+            "delete_project": False,  # プロジェクト作成者のみが削除可能（can_delete_projectで確認）
+            # タスク関連
+            "create_task": True,  # すべてのユーザーがタスクを作成可能
+            "edit_task": False,  # タスク作成者または割当先ユーザーのみ（ルートで確認）
+            "delete_task": False,  # タスク作成者のみ（ルートで確認）
+            # レポート関連
+            "view_reports": False,  # 管理者のみがレポートを閲覧可能
+            # ユーザー管理関連
+            "manage_users": False,  # 管理者のみがユーザーを管理可能
+        }
 
-    def can_edit_project(self, project: Any) -> bool:
+        return user_permissions.get(permission, False)
+
+    def can_edit_project(self, project: "Project") -> bool:
         """ユーザーが指定されたプロジェクトを編集できるかチェック
 
         Args:
@@ -87,7 +117,7 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
         # それ以外のユーザーは編集不可
         return False
 
-    def can_delete_project(self, project: Any) -> bool:
+    def can_delete_project(self, project: "Project") -> bool:
         """ユーザーが指定されたプロジェクトを削除できるかチェック
 
         Args:
@@ -108,18 +138,10 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
         return False
 
     @property
-    def tasks(self) -> List[Any]:
-        """全てのタスク一覧"""
-        try:
-            return list(self.assigned_tasks)  # type: ignore
-        except (TypeError, AttributeError):
-            return []
-
-    @property
     def active_tasks(self) -> List[Any]:
         """未完了のタスク一覧"""
         try:
-            tasks = list(self.assigned_tasks)  # type: ignore
+            tasks = list(self.tasks)
             return [task for task in tasks if not task.is_completed]
         except (TypeError, AttributeError):
             return []
@@ -128,18 +150,29 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
     def completed_tasks(self) -> List[Any]:
         """完了済みのタスク一覧"""
         try:
-            tasks = list(self.assigned_tasks)  # type: ignore
+            tasks = list(self.tasks)
             return [task for task in tasks if task.is_completed]
         except (TypeError, AttributeError):
             return []
 
     @property
-    def recent_activities(self) -> List[Any]:
+    def projects_list(self) -> List[Any]:
+        """参加プロジェクト一覧"""
+        try:
+            # dynamicローダーを使用しているため、all()で実体化
+            return list(self.member_projects.all())
+        except (TypeError, AttributeError):
+            return []
+
+    @property
+    def recent_activities(self) -> List["Activity"]:
         """最新の10件の活動を返す"""
         try:
-            activities = list(self.activities)  # type: ignore
-            return activities[:10] if len(activities) >= 10 else activities
-        except (TypeError, AttributeError, IndexError):
+            # activitiesは動的に取得されるため、limit(10).all()を使用
+            activities = self.activities.limit(10).all()
+            return cast(List["Activity"], activities)
+        except (TypeError, AttributeError):
+            current_app.logger.error("ユーザーの活動取得中にエラーが発生しました")
             return []
 
     def __repr__(self) -> str:
@@ -147,6 +180,10 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
 
 
 class Activity(db.Model):  # type: ignore[name-defined]
+    """ユーザーの活動履歴を記録するモデル"""
+
+    __tablename__ = "activity"
+
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     action_type = db.Column(

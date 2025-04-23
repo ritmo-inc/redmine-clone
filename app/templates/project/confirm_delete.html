@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}プロジェクト削除の確認{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">プロジェクト削除の確認</h1>
+
+    <div class="alert alert-danger">
+        <strong>警告:</strong> このプロジェクトを削除しようとしています。この操作は元に戻せません。
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>{{ project.title }}</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>説明:</strong> {{ project.description|nl2br }}</p>
+            <p><strong>ステータス:</strong> {{ project.status }}</p>
+            <p><strong>開始日:</strong> {{ project.start_date|default('未設定') }}</p>
+            <p><strong>終了日:</strong> {{ project.end_date|default('未設定') }}</p>
+        </div>
+    </div>
+
+    {% if tasks %}
+    <div class="alert alert-warning">
+        <strong>注意:</strong> このプロジェクトには {{ tasks|length }} 件のタスクが関連付けられています。
+        削除を実行すると、これらのタスクもすべて削除されます。
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>関連タスク一覧 ({{ tasks|length }}件)</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>タイトル</th>
+                            <th>ステータス</th>
+                            <th>担当者</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.title }}</td>
+                            <td><span class="badge bg-{{ task.status.css_class }}">{{ task.status.label }}</span></td>
+                            <td>{{ task.assignee.name if task.assignee else '未割当' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        このプロジェクトに関連するタスクはありません。
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('project.delete', project_id=project.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        {% if tasks %}
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="confirm_with_tasks" id="confirm_with_tasks" required>
+            <label class="form-check-label" for="confirm_with_tasks">
+                このプロジェクトに関連する {{ tasks|length }} 件のタスクも削除することを確認します
+            </label>
+        </div>
+        {% endif %}
+
+        <div class="d-flex">
+            <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-secondary me-2">キャンセル</a>
+            <button type="submit" class="btn btn-danger">削除を実行</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

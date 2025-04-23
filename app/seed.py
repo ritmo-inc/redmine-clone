@@ -1,206 +1,108 @@
-"""Database seeding script"""
+from werkzeug.security import generate_password_hash
 
-import sys
-from datetime import datetime, timedelta
-
-import click
-from flask.cli import with_appcontext
-
-from app import create_app, db
-from app.project.model import Project
-from app.task.model import Task, TaskPriority, TaskStatus
-from app.timelog.model import ActivityType, TimeLog
+from app import db
+from app.project.model import Project, ProjectStatus
+from app.task.model import Task
 from app.user.model import User
 
 
 def seed_test_data() -> None:
-    """テスト環境用のシードデータを作成"""
-    create_users()
-    create_projects()
-    create_tasks()
-    create_timelogs()
+    """テスト用のシードデータを作成する"""
+    # 既存データがある場合は作成しない（ユニーク制約違反を防ぐ）
+    if User.query.count() > 0:
+        return
 
+    # 管理者ユーザーの作成
+    admin = User(
+        name="admin",
+        email="admin@example.com",
+        password=generate_password_hash("password"),
+        is_admin=True,
+        is_active=True,
+    )
+    db.session.add(admin)
 
-@click.command("seed-db")
-@with_appcontext
-def seed_command() -> None:
-    """データベースにシードデータを投入するコマンド"""
-    try:
-        seed_test_data()
-        click.echo("データベースのシードが完了しました。")
-    except Exception as e:
-        click.echo(f"エラーが発生しました: {e}", err=True)
-        sys.exit(1)
+    # 一般ユーザーの作成
+    user1 = User(
+        name="user1",
+        email="user1@example.com",
+        password=generate_password_hash("password"),
+        is_admin=False,
+        is_active=True,
+    )
+    db.session.add(user1)
 
+    user2 = User(
+        name="user2",
+        email="user2@example.com",
+        password=generate_password_hash("password"),
+        is_admin=False,
+        is_active=True,
+    )
+    db.session.add(user2)
 
-def create_users() -> None:
-    """ユーザーデータの作成"""
-    users_data = [
-        {
-            "name": "管理者",
-            "email": "admin@example.com",
-            "department": "管理部",
-            "is_admin": True,
-        },
-        {
-            "name": "山田 太郎",
-            "email": "user1@example.com",
-            "department": "開発部",
-        },
-        {
-            "name": "鈴木 花子",
-            "email": "user2@example.com",
-            "department": "デザイン部",
-        },
-    ]
-
-    for data in users_data:
-        user = User(**dict(data))
-        user.set_password("password")  # User.set_password メソッドを使用
-        db.session.add(user)
-
+    # 一度コミットしてIDを取得
     db.session.commit()
-    click.echo("ユーザーデータを作成しました。")
 
+    # プロジェクトの作成
+    project1 = Project(
+        title="テストプロジェクト1",
+        description="これはテスト用のプロジェクト1です",
+        status=ProjectStatus.ACTIVE.value,
+        created_by=admin.id,
+    )
+    db.session.add(project1)
 
-def create_projects() -> None:
-    """プロジェクトデータの作成"""
-    admin = User.query.filter_by(email="admin@example.com").first()
-    user1 = User.query.filter_by(email="user1@example.com").first()
-    user2 = User.query.filter_by(email="user2@example.com").first()
+    project2 = Project(
+        title="テストプロジェクト2",
+        description="これはテスト用のプロジェクト2です",
+        status=ProjectStatus.ACTIVE.value,
+        created_by=user1.id,
+    )
+    db.session.add(project2)
 
-    projects_data = [
-        {
-            "title": "顧客管理システムリニューアル",
-            "description": (
-                "既存の顧客管理システムを最新技術でリニューアル。\n"
-                "- Python/Flask によるバックエンド刷新\n"
-                "- レスポンシブデザインの適用\n"
-                "- セキュリティ強化"
-            ),
-            "status": "active",
-            "start_date": datetime.now(),
-            "end_date": datetime.now() + timedelta(days=90),
-            "members": [admin, user1],
-        },
-        {
-            "title": "社内ポータルサイト開発",
-            "description": "従業員向け情報共有ポータルの新規開発。\n- 部署別の情報管理\n- 社内文書管理機能\n- 勤怠管理連携",
-            "status": "active",
-            "start_date": datetime.now() + timedelta(days=7),
-            "end_date": datetime.now() + timedelta(days=60),
-            "members": [admin, user2],
-        },
-        {
-            "title": "モバイルアプリUI改善",
-            "description": "既存アプリのユーザビリティ向上プロジェクト。\n- UIの刷新\n- アクセシビリティ対応\n- パフォーマンス改善",
-            "status": "active",
-            "start_date": datetime.now() - timedelta(days=30),
-            "end_date": datetime.now() + timedelta(days=15),
-            "members": [user2],
-        },
-    ]
-
-    for data in projects_data:
-        members = data.pop("members")
-        project = Project(**data)
-        project.members.extend(members)
-        db.session.add(project)
-
+    # 一度コミットしてIDを取得
     db.session.commit()
-    click.echo("プロジェクトデータを作成しました。")
 
+    # プロジェクトメンバーの追加
+    project1.members.append(admin)
+    project1.members.append(user1)
+    project2.members.append(user1)
+    project2.members.append(user2)
 
-def create_tasks() -> None:
-    """タスクデータの作成"""
-    admin = User.query.filter_by(email="admin@example.com").first()
-    user1 = User.query.filter_by(email="user1@example.com").first()
-    user2 = User.query.filter_by(email="user2@example.com").first()
+    # タスクの作成
+    task1 = Task(
+        title="タスク1",
+        description="テストタスク1の説明",
+        project_id=project1.id,
+        status_name="open",
+        priority_name="medium",
+        user_id=user1.id,
+        created_by=admin.id,
+    )
+    db.session.add(task1)
 
-    project1 = Project.query.filter_by(title="顧客管理システムリニューアル").first()
-    project2 = Project.query.filter_by(title="社内ポータルサイト開発").first()
-    project3 = Project.query.filter_by(title="モバイルアプリUI改善").first()
+    task2 = Task(
+        title="タスク2",
+        description="テストタスク2の説明",
+        project_id=project1.id,
+        status_name="in_progress",
+        priority_name="high",
+        user_id=admin.id,
+        created_by=admin.id,
+    )
+    db.session.add(task2)
 
-    tasks_data = [
-        {
-            "title": "要件定義ドキュメント作成",
-            "content": "現行システムの課題分析と新システムの要件定義をまとめる",
-            "status_id": TaskStatus.COMPLETED.value,
-            "priority_id": TaskPriority.HIGH.value,
-            "project": project1,
-            "assignee": admin,
-            "due_at": datetime.now() + timedelta(days=7),
-            "progress": 100,
-            "time": 480,
-        },
-        {
-            "title": "データベース設計",
-            "content": "新システムのER図作成とテーブル定義書の作成",
-            "status_id": TaskStatus.IN_PROGRESS.value,
-            "priority_id": TaskPriority.HIGH.value,
-            "project": project1,
-            "assignee": user1,
-            "due_at": datetime.now() + timedelta(days=14),
-            "progress": 60,
-            "time": 180,
-        },
-        {
-            "title": "ワイヤーフレーム作成",
-            "content": "各画面のワイヤーフレームをFigmaで作成",
-            "status_id": TaskStatus.IN_PROGRESS.value,
-            "priority_id": TaskPriority.MEDIUM.value,
-            "project": project2,
-            "assignee": user2,
-            "due_at": datetime.now() + timedelta(days=5),
-            "progress": 40,
-            "time": 240,
-        },
-        {
-            "title": "アクセシビリティ監査",
-            "content": "WCAG 2.1ガイドラインに基づく現状分析",
-            "status_id": TaskStatus.NOT_STARTED.value,
-            "priority_id": TaskPriority.HIGH.value,
-            "project": project3,
-            "assignee": user2,
-            "due_at": datetime.now() + timedelta(days=7),
-            "progress": 0,
-            "time": 0,
-        },
-    ]
+    task3 = Task(
+        title="タスク3",
+        description="テストタスク3の説明",
+        project_id=project2.id,
+        status_name="open",
+        priority_name="low",
+        user_id=user2.id,
+        created_by=user1.id,
+    )
+    db.session.add(task3)
 
-    for data in tasks_data:
-        task = Task(**data)
-        db.session.add(task)
-
+    # 変更をコミット
     db.session.commit()
-    click.echo("タスクデータを作成しました。")
-
-
-def create_timelogs():
-    """タイムログデータの作成"""
-    tasks = Task.query.all()
-    for task in tasks:
-        if task.time > 0:
-            timelog = TimeLog(
-                task_id=task.id,
-                user_id=task.assignee.id if task.assignee else None,
-                hours=task.time / 60,  # 分から時間に変換
-                activity_type=ActivityType.DEVELOPMENT,
-                comment=f"{task.title}の作業",
-                started_at=datetime.now() - timedelta(days=1),
-            )
-            db.session.add(timelog)
-
-    db.session.commit()
-    click.echo("タイムログデータを作成しました。")
-
-
-if __name__ == "__main__":
-    app = create_app()
-    with app.app_context():
-        # データベースの初期化
-        db.drop_all()
-        db.create_all()
-
-        # シードデータの投入
-        seed_test_data()

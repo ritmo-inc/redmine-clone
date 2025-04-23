@@ -1,7 +1,11 @@
-from datetime import datetime
+from datetime import date
+from typing import Any
+
 from flask_wtf import FlaskForm
 from wtforms import (
-    DateTimeField,
+    DateField,
+    FloatField,
+    HiddenField,
     IntegerField,
     SelectField,
     StringField,
@@ -15,79 +19,76 @@ from wtforms.validators import (
     Optional,
     ValidationError,
 )
-from app.project.model import Project
-from app.task.model import Task
+
+from app.task.model import TaskPriority
 from app.user.model import User
-from flask_login import current_user
 
 
 class TaskForm(FlaskForm):
+    """タスク作成/編集フォーム"""
+
     title = StringField(
         "タイトル",
         validators=[
             DataRequired(message="タイトルは必須です"),
-            Length(min=1, max=128, message="タイトルは1〜128文字で入力してください"),
+            Length(max=100, message="タイトルは100文字以内で入力してください"),
         ],
     )
     content = TextAreaField(
         "内容",
         validators=[
             Optional(),
-            Length(max=2000, message="内容は2000文字以内で入力してください"),
+            Length(max=1000, message="内容は1000文字以内で入力してください"),
         ],
+        render_kw={"rows": 5},
     )
-    status_id = SelectField(
+    status_id = StringField(
         "ステータス",
-        choices=Task.STATUS_CHOICES,
-        coerce=int,
-        validators=[DataRequired(message="ステータスを選択してください")],
+        validators=[DataRequired(message="ステータスは必須です")],
     )
     priority_id = SelectField(
         "優先度",
-        choices=Task.PRIORITY_CHOICES,
+        choices=[(str(i.value), i.label) for i in TaskPriority],
+        validators=[Optional()],
         coerce=int,
-        validators=[DataRequired(message="優先度を選択してください")],
     )
     progress = IntegerField(
         "進捗 (%)",
-        default=0,
-        validators=[
-            DataRequired(message="進捗は必須です"),
-            NumberRange(min=0, max=100, message="進捗は0から100の間で入力してください"),
-        ],
-    )
-    due_at = DateTimeField("期限", format="%Y-%m-%d", validators=[Optional()])
-    project_id = SelectField(
-        "プロジェクト",
-        coerce=int,
-        validators=[DataRequired(message="プロジェクトを選択してください")],
-    )
-    user_id = SelectField(
-        "担当者",
-        coerce=int,
-        validators=[DataRequired(message="担当者を選択してください")],
-    )
-    time = IntegerField(
-        "作業時間（分）",
-        default=0,
         validators=[
             Optional(),
-            NumberRange(min=0, message="作業時間は0分以上で入力してください"),
+            NumberRange(min=0, max=100, message="進捗は0～100の間で入力してください"),
+        ],
+    )
+    due_at = DateField("期限", validators=[Optional()], format="%Y-%m-%d")
+    project_id = HiddenField(
+        "プロジェクトID", validators=[DataRequired(message="プロジェクトIDは必須です")]
+    )
+    user_id = SelectField("担当者", validators=[Optional()], coerce=int)
+    time = FloatField(
+        "作業時間（時間）",
+        validators=[
+            Optional(),
+            NumberRange(min=0, message="作業時間は0以上の値を入力してください"),
         ],
     )
     submit = SubmitField("保存")
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        # プロジェクト選択肢の設定
-        self.project_id.choices = [
-            (p.id, p.title) for p in Project.query.order_by(Project.title).all()
-        ]
+        # プロジェクト選択肢の設定はroute.pyで行うため、ここでは設定しない
+
         # ユーザー選択肢の設定
         self.user_id.choices = [
-            (u.id, u.name) for u in User.query.filter_by(is_active=True).order_by(User.name).all()
+            (u.id, u.name)
+            for u in User.query.filter_by(is_active=True).order_by(User.name).all()
         ]
 
-    def validate_due_at(self, field):
-        if field.data and field.data < datetime.now():
-            raise ValidationError("期限は現在時刻より後に設定してください")
+    def validate_due_at(self, due_at: DateField) -> None:
+        """期限日のバリデーション"""
+        if due_at.data and due_at.data < date.today():
+            raise ValidationError("期限は現在日付より後に設定してください")
+
+    def validate_progress(self, progress: IntegerField) -> None:
+        """進捗率のバリデーション"""
+        if progress.data is not None and (progress.data < 0 or progress.data > 100):
+            raise ValidationError("進捗率は0から100の間で入力してください。")

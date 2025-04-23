@@ -1,6 +1,6 @@
 """カスタム例外クラスの定義"""
 
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 
 class BaseAppException(Exception):
@@ -14,7 +14,7 @@ class BaseAppException(Exception):
 class ValidationError(BaseAppException):
     """バリデーションエラーを表す例外クラス"""
 
-    def __init__(self, message: str, errors: Optional[Dict] = None):
+    def __init__(self, message: str, errors: Optional[Dict[str, Any]] = None):
         """
         初期化
         Args:
