@@ -34,8 +34,11 @@ def setup_logging(app: Flask) -> None:
     Args:
         app: Flaskアプリケーションインスタンス
     """
-    if not os.path.exists("logs"):
-        os.mkdir("logs")
+    try:
+        if not os.path.exists("logs"):
+            os.makedirs("logs", exist_ok=True)
+    except Exception as e:
+        app.logger.warning(f"ログディレクトリの作成に失敗しました: {e}")
 
     # 本番環境かどうかを確認
     is_production = not app.debug and not app.testing
