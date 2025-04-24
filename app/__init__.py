@@ -2,7 +2,6 @@ import os
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
-from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_caching import Cache
 from flask_login import LoginManager
@@ -16,8 +15,6 @@ from werkzeug.wrappers.response import Response
 
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
-
-load_dotenv()
 
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
@@ -35,17 +32,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app = Flask(__name__)
 
     # 基本設定
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
-    if not app.config["SECRET_KEY"]:
-        if app.debug or app.testing:
-            app.config["SECRET_KEY"] = "dev-key-please-change-in-production"
-            app.logger.warning(
-                "開発用の SECRET_KEY が使用されています。本番環境では必ず環境変数で設定してください。"
-            )
-        else:
-            raise RuntimeError(
-                "SECRET_KEY 環境変数が設定されていません。本番環境では必須です。"
-            )
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-default-key-please-change")
+    if app.config["SECRET_KEY"] == "render-deployment-default-key-please-change":
+        app.logger.warning(
+            "デフォルトの SECRET_KEY が使用されています。セキュリティのために環境変数で設定することを推奨します。"
+        )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
     app.config["SESSION_COOKIE_SECURE"] = not app.debug
