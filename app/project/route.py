@@ -76,11 +76,6 @@ def list() -> ResponseType:
     )
 
 
-@project_bp.route("")
-@login_required
-def list_no_slash() -> ResponseType:
-    """プロジェクト一覧を表示（末尾にスラッシュがないURL用）"""
-    return cast(ResponseType, list())  # 明示的に戻り値型を指定
 
 
 @project_bp.route("/<int:project_id>")

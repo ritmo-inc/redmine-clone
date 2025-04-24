@@ -71,11 +71,6 @@ def list() -> ResponseType:
     return cast(ResponseType, render_template("task/list.html", tasks=tasks))
 
 
-@task_bp.route("")
-@login_required
-def list_no_slash() -> ResponseType:
-    """タスク一覧を表示（末尾にスラッシュがないURL用）"""
-    return cast(ResponseType, list())
 
 
 @task_bp.route("/new", methods=["GET", "POST"])
@@ -867,9 +862,8 @@ def reopen(task_id: int) -> ResponseType:
 @task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
 @login_required
 def start(task_id: int) -> ResponseType:
-    """タスク開始"""
-    # 実装はstart_taskと同じ
-    return cast(ResponseType, start_task(task_id))
+    """タスク開始（時間記録機能に統合）"""
+    return redirect(url_for("timelog.start_tracking", task_id=task_id))
 
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])
