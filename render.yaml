@@ -2,23 +2,24 @@ services:
   - type: web
     name: redmine-clone
     runtime: python
-    buildCommand: pip install gunicorn && pip install poetry==1.7.1 && poetry install --no-dev && mkdir -p instance && python -m flask db stamp head || true && python -m flask db upgrade || true
+    buildCommand: pip install gunicorn && pip install -r requirements.txt && mkdir -p instance
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
-      - key: POETRY_VERSION
-        value: 1.7.1
       - key: DATABASE_URL
         value: sqlite:///instance/site.db
       - key: SECRET_KEY
-        sync: false
+        value: "render-deployment-fixed-key-for-testing-only"
       - key: FLASK_APP
         value: app.py
       - key: FLASK_ENV
         value: production
+      - key: PORT
+        value: 8000
     healthCheckPath: /
     autoDeploy: true
+    branch: devin/1745467802-fix-render-deployment-clean
     disk:
       name: sqlite-data
       mountPath: /opt/render/project/src/instance

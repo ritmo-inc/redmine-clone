@@ -34,8 +34,11 @@ def setup_logging(app: Flask) -> None:
     Args:
         app: Flaskアプリケーションインスタンス
     """
-    if not os.path.exists("logs"):
-        os.mkdir("logs")
+    try:
+        if not os.path.exists("logs"):
+            os.makedirs("logs", exist_ok=True)
+    except Exception as e:
+        app.logger.warning(f"ログディレクトリの作成に失敗しました: {e}")
 
     # 本番環境かどうかを確認
     is_production = not app.debug and not app.testing
@@ -50,20 +53,6 @@ def setup_logging(app: Flask) -> None:
             "[%(asctime)s] %(levelname)s in %(module)s: %(message)s"
         )
 
-    # メインのアプリケーションログハンドラー
-    file_handler = RotatingFileHandler(
-        "logs/redmine_clone.log", maxBytes=1024 * 1024, backupCount=10  # 1MB
-    )
-    file_handler.setFormatter(formatter)
-    file_handler.setLevel(logging.INFO)
-
-    # エラーログ用の別ハンドラー
-    error_file_handler = RotatingFileHandler(
-        "logs/error.log", maxBytes=1024 * 1024, backupCount=10
-    )
-    error_file_handler.setFormatter(formatter)
-    error_file_handler.setLevel(logging.ERROR)
-
     # コンソール出力ハンドラー（Render向け）
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setFormatter(formatter)
@@ -73,9 +62,28 @@ def setup_logging(app: Flask) -> None:
     app.logger.setLevel(logging.INFO)
 
     # ハンドラーの追加
-    app.logger.addHandler(file_handler)
-    app.logger.addHandler(error_file_handler)
     app.logger.addHandler(console_handler)
+
+    if app.debug or app.testing:
+        try:
+            # メインのアプリケーションログハンドラー
+            file_handler = RotatingFileHandler(
+                "logs/redmine_clone.log", maxBytes=1024 * 1024, backupCount=10  # 1MB
+            )
+            file_handler.setFormatter(formatter)
+            file_handler.setLevel(logging.INFO)
+
+            # エラーログ用の別ハンドラー
+            error_file_handler = RotatingFileHandler(
+                "logs/error.log", maxBytes=1024 * 1024, backupCount=10
+            )
+            error_file_handler.setFormatter(formatter)
+            error_file_handler.setLevel(logging.ERROR)
+
+            app.logger.addHandler(file_handler)
+            app.logger.addHandler(error_file_handler)
+        except Exception as e:
+            app.logger.warning(f"ファイルログハンドラーの設定に失敗しました: {e}")
 
     # リクエストログの設定
     @app.before_request
