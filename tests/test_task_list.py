@@ -123,7 +123,7 @@ def test_task_start_stop_simplified(auth_client: FlaskClient, app: Flask) -> Non
 def test_tasks_list_view(auth_client: FlaskClient, app: Flask) -> None:
     """タスク一覧表示のテスト"""
     # 未フィルタリング
-    response = auth_client.get("/task")
+    response = auth_client.get("/task", follow_redirects=True)
     assert response.status_code == 200
     assert "タスク一覧".encode("utf-8") in response.data
     # テストデータのタスクが表示されているか確認
@@ -133,15 +133,15 @@ def test_tasks_list_view(auth_client: FlaskClient, app: Flask) -> None:
 def test_tasks_filtered_by_status(auth_client: FlaskClient, app: Flask) -> None:
     """ステータスでフィルタリングされたタスク一覧のテスト"""
     # 未着手タスクでフィルタリング
-    response = auth_client.get("/task?status=1")  # NOT_STARTED
+    response = auth_client.get("/task?status=1", follow_redirects=True)  # NOT_STARTED
     assert response.status_code == 200
 
     # 進行中タスクでフィルタリング
-    response = auth_client.get("/task?status=2")  # IN_PROGRESS
+    response = auth_client.get("/task?status=2", follow_redirects=True)  # IN_PROGRESS
     assert response.status_code == 200
 
     # 完了済みタスクでフィルタリング
-    response = auth_client.get("/task?status=4")  # COMPLETED
+    response = auth_client.get("/task?status=4", follow_redirects=True)  # COMPLETED
     assert response.status_code == 200
 
 
@@ -153,7 +153,7 @@ def test_tasks_filtered_by_project(auth_client: FlaskClient, app: Flask) -> None
         assert project is not None
 
         # プロジェクトでフィルタリング
-        response = auth_client.get(f"/task?project_id={project.id}")
+        response = auth_client.get(f"/task?project_id={project.id}", follow_redirects=True)
         assert response.status_code == 200
 
         # プロジェクトに関連するタスクが表示されているか確認は省略
@@ -164,7 +164,7 @@ def test_tasks_filtered_by_user(auth_client: FlaskClient, app: Flask) -> None:
     """ユーザーでフィルタリングされたタスク一覧のテスト"""
     with app.app_context():
         # 自分のタスクでフィルタリング
-        response = auth_client.get("/task?assigned_to_me=1")
+        response = auth_client.get("/task?assigned_to_me=1", follow_redirects=True)
         assert response.status_code == 200
 
         # タスクが表示されているか確認（実際のデータに依存するためコンテンツのチェックは省略）
@@ -194,7 +194,7 @@ def test_tasks_search(auth_client: FlaskClient, app: Flask) -> None:
 
         # タスク名で検索
         search_term = task.title[:5]  # タイトルの一部を検索語として使用
-        response = auth_client.get(f"/task?search={search_term}")
+        response = auth_client.get(f"/task?search={search_term}", follow_redirects=True)
         assert response.status_code == 200
 
         # 検索結果にタスクが含まれているか確認は省略
