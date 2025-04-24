@@ -22,7 +22,8 @@ ResponseType = FlaskResponse | WerkzeugResponse | str
 project_bp = Blueprint("project", __name__)
 
 
-@project_bp.route("/")
+@project_bp.route("/", defaults={"trailing_slash": True})
+@project_bp.route("", defaults={"trailing_slash": False})
 @login_required
 def list() -> ResponseType:
     """プロジェクト一覧を表示"""

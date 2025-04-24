@@ -35,7 +35,8 @@ task_bp = Blueprint("task", __name__)
 report_bp = Blueprint("report", __name__)
 
 
-@task_bp.route("/")
+@task_bp.route("/", defaults={"trailing_slash": True})
+@task_bp.route("", defaults={"trailing_slash": False})
 @login_required
 def list() -> ResponseType:
     """タスク一覧を表示"""
