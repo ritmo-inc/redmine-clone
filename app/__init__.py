@@ -41,7 +41,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
             )
         else:
             app.logger.warning(
-                "SECRET_KEY が設定されていません。セキュリティのために環境変数で設定することを推奨します。"
+                "SECRET_KEY が設定されていません。ランダムな値を生成します。"
             )
             app.config["SECRET_KEY"] = os.urandom(24).hex()
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
