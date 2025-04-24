@@ -15,6 +15,10 @@ services:
         value: app.py
       - key: FLASK_ENV
         value: production
+      - key: PORT
+        value: 8000
+      - key: LOG_LEVEL
+        value: info
     healthCheckPath: /
     autoDeploy: true
     disk:
