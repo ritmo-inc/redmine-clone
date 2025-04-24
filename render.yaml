@@ -3,7 +3,7 @@ services:
     name: redmine-clone
     runtime: python
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt && mkdir -p instance && mkdir -p migrations/versions && touch migrations/versions/.gitkeep && export SECRET_KEY="render-deployment-fixed-key" && FLASK_APP=app.py python -m flask db init || true && FLASK_APP=app.py python -m flask db migrate -m "initial migration" || true && FLASK_APP=app.py python -m flask db upgrade || true
-    startCommand: SECRET_KEY="render-deployment-fixed-key" gunicorn -c gunicorn.conf.py "app:create_app()"
+    startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
