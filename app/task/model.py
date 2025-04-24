@@ -18,7 +18,7 @@ class TaskStatus(str, Enum):
 
     TODO = "todo"
     IN_PROGRESS = "in_progress"
-    IN_REVIEW = "in_review"
+    # IN_REVIEW status removed as it's not used in the application (YAGNI)
     DONE = "done"
 
     @property
@@ -26,7 +26,6 @@ class TaskStatus(str, Enum):
         return {
             self.TODO: "未対応",
             self.IN_PROGRESS: "進行中",
-            self.IN_REVIEW: "レビュー中",
             self.DONE: "完了",
         }[self]
 
@@ -35,7 +34,6 @@ class TaskStatus(str, Enum):
         return {
             self.TODO: "secondary",
             self.IN_PROGRESS: "primary",
-            self.IN_REVIEW: "warning",
             self.DONE: "success",
         }[self]
 
@@ -291,26 +289,6 @@ class Task(db.Model):  # type: ignore
             raise TypeError(
                 f"status_id must be a string, got {type(id_value).__name__}"
             )
-
-    @property
-    def priority_id(self) -> int:
-        """priority_idプロパティへのアクセス互換性のため"""
-        return self.priority
-
-    @priority_id.setter
-    def priority_id(self, value: int) -> None:
-        """priority_idプロパティへの代入互換性のため"""
-        self.priority = value
-
-    @property
-    def content(self) -> Optional[str]:
-        """contentプロパティへのアクセス互換性のため"""
-        return self.description
-
-    @content.setter
-    def content(self, value: Optional[str]) -> None:
-        """contentプロパティへの代入互換性のため"""
-        self.description = value
 
     # タスク進捗管理機能
     def update_progress(self, progress: int) -> None:

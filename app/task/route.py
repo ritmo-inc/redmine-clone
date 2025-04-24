@@ -114,7 +114,7 @@ def new() -> ResponseType:
         # Task コンストラクタではなく、属性を個別に設定する形式に変更
         task = Task()
         task.title = sanitize_input(form.title.data.strip())
-        task.description = sanitize_input(form.content.data)
+        task.description = sanitize_input(form.description.data)
         task.status_id = form.status_id.data
         task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data
@@ -220,7 +220,7 @@ def edit(task_id: int) -> ResponseType:
 
         # データの更新
         task.title = sanitize_input(form.title.data.strip())
-        task.description = sanitize_input(form.content.data)
+        task.description = sanitize_input(form.description.data)
         task.status_id = form.status_id.data
         task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data

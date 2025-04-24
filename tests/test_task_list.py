@@ -45,7 +45,7 @@ def test_task_creation(auth_client: FlaskClient, app: Flask) -> None:
 
         task_data = {
             "title": "Test Task",
-            "content": "Test Content",
+            "description": "Test Content",
             "status_id": TaskStatus.TODO.value,  # TodoのステータスIDを使用
             "priority_id": 2,  # MEDIUM
             "project_id": project.id,  # 実際のプロジェクトIDを使用
