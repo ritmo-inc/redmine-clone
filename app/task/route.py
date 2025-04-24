@@ -72,8 +72,6 @@ def list() -> ResponseType:
     return cast(ResponseType, render_template("task/list.html", tasks=tasks))
 
 
-
-
 @task_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def new() -> ResponseType:

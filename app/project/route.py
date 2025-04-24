@@ -77,8 +77,6 @@ def list() -> ResponseType:
     )
 
 
-
-
 @project_bp.route("/<int:project_id>")
 @login_required
 def detail(project_id: int) -> ResponseType:

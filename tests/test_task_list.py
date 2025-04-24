@@ -153,7 +153,9 @@ def test_tasks_filtered_by_project(auth_client: FlaskClient, app: Flask) -> None
         assert project is not None
 
         # プロジェクトでフィルタリング
-        response = auth_client.get(f"/task?project_id={project.id}", follow_redirects=True)
+        response = auth_client.get(
+            f"/task?project_id={project.id}", follow_redirects=True
+        )
         assert response.status_code == 200
 
         # プロジェクトに関連するタスクが表示されているか確認は省略
