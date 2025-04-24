@@ -71,7 +71,7 @@ block content %}
               <i class="fas fa-align-left"></i> タスクの内容
             </h6>
             <div class="p-3 bg-light rounded">
-              {{ task.content|default('内容なし', true)|nl2br }}
+              {{ task.description|default('内容なし', true)|nl2br }}
             </div>
           </div>
 

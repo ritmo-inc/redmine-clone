@@ -34,7 +34,7 @@ class TaskForm(FlaskForm):
             Length(max=100, message="タイトルは100文字以内で入力してください"),
         ],
     )
-    content = TextAreaField(
+    description = TextAreaField(
         "内容",
         validators=[
             Optional(),

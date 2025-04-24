@@ -11,7 +11,7 @@ from app.task.model import Task
 def test_project_list(auth_client: FlaskClient, app: Flask) -> None:
     """プロジェクト一覧表示のテスト"""
     # プロジェクト一覧ページにアクセス
-    response = auth_client.get("/projects")
+    response = auth_client.get("/projects", follow_redirects=True)
     assert response.status_code == 200
     assert "プロジェクト".encode("utf-8") in response.data
     # サンプルプロジェクト名をチェック

@@ -36,6 +36,7 @@ report_bp = Blueprint("report", __name__)
 
 
 @task_bp.route("/")
+@task_bp.route("")
 @login_required
 def list() -> ResponseType:
     """タスク一覧を表示"""
@@ -69,13 +70,6 @@ def list() -> ResponseType:
         )
 
     return cast(ResponseType, render_template("task/list.html", tasks=tasks))
-
-
-@task_bp.route("")
-@login_required
-def list_no_slash() -> ResponseType:
-    """タスク一覧を表示（末尾にスラッシュがないURL用）"""
-    return cast(ResponseType, list())
 
 
 @task_bp.route("/new", methods=["GET", "POST"])
@@ -114,7 +108,7 @@ def new() -> ResponseType:
         # Task コンストラクタではなく、属性を個別に設定する形式に変更
         task = Task()
         task.title = sanitize_input(form.title.data.strip())
-        task.description = sanitize_input(form.content.data)
+        task.description = sanitize_input(form.description.data)
         task.status_id = form.status_id.data
         task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data
@@ -220,7 +214,7 @@ def edit(task_id: int) -> ResponseType:
 
         # データの更新
         task.title = sanitize_input(form.title.data.strip())
-        task.description = sanitize_input(form.content.data)
+        task.description = sanitize_input(form.description.data)
         task.status_id = form.status_id.data
         task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data
@@ -867,9 +861,8 @@ def reopen(task_id: int) -> ResponseType:
 @task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
 @login_required
 def start(task_id: int) -> ResponseType:
-    """タスク開始"""
-    # 実装はstart_taskと同じ
-    return cast(ResponseType, start_task(task_id))
+    """タスク開始（時間記録機能に統合）"""
+    return redirect(url_for("timelog.start_tracking", task_id=task_id))
 
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])

@@ -1,15 +1,8 @@
-[project]
-name = "redmine-clone"
-version = "0.1.0"
-description = "A Flask-based task management system inspired by Redmine"
-authors = [
-    {name = "KosukeIsogai", email = "kouiso@ritmo.co.jp"}
-]
-license = {text = "UNLICENSED"}
-readme = "README.md"
-requires-python = "3.11.11"
+# Project metadata is defined in the tool.poetry section below
 
 [tool.poetry]
+# Disable package mode since this is an application, not a library
+package-mode = false
 name = "redmine-clone"
 version = "0.1.0"
 description = "A Flask-based task management system inspired by Redmine"
