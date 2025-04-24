@@ -63,7 +63,7 @@ def setup_logging(app: Flask) -> None:
 
     # ハンドラーの追加
     app.logger.addHandler(console_handler)
-    
+
     if app.debug or app.testing:
         try:
             # メインのアプリケーションログハンドラー
@@ -79,7 +79,7 @@ def setup_logging(app: Flask) -> None:
             )
             error_file_handler.setFormatter(formatter)
             error_file_handler.setLevel(logging.ERROR)
-            
+
             app.logger.addHandler(file_handler)
             app.logger.addHandler(error_file_handler)
         except Exception as e:
