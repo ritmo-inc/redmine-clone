@@ -85,42 +85,40 @@ body {
 
 /* アクセシビリティ対応 */
 :focus {
+  outline: 3px solid rgba(13, 110, 253, 0.25);
+  outline-offset: 2px;
+}
 
+/* スクリーンリーダー用 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}  }    gap: 0.5rem !important;    margin-top: 0.5rem;  .list-group-item .gap-3 {    }    align-items: flex-start !important;    flex-direction: column;  .list-group-item .d-flex {    }    width: 60px !important;  .progress {    }    margin-bottom: 1rem;  .card {@media (max-width: 768px) {/* レスポンシブ対応 */}  border: 0;  white-space: nowrap;  clip: rect(0, 0, 0, 0);  overflow: hidden;  margin: -1px;  padding: 0;  height: 1px;  width: 1px;  position: absolute;.sr-only {/* スクリーンリーダー用 */}  outline-offset: 2px;  outline: 3px solid rgba(13, 110, 253, 0.25);
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .card {
+    margin-bottom: 1rem;
+  }
+  
+  .progress {
+    width: 60px !important;
+  }
+  
+  .list-group-item .d-flex {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  
+  .list-group-item .gap-3 {
+    margin-top: 0.5rem;
+    gap: 0.5rem !important;
+  }
+}
