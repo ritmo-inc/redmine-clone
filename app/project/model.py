@@ -11,11 +11,35 @@ from app.core.exceptions import ValidationError
 # 型チェック時のみインポート
 if TYPE_CHECKING:
     from app.task.model import Task
-    from app.user.model import User
 
-# プロジェクトメンバーシップの中間テーブル
+if TYPE_CHECKING:
+    pass
+
+
+class ProjectStatus(Enum):
+    """プロジェクトステータスの列挙型"""
+
+    ACTIVE = "active"
+    COMPLETED = "completed"
+
+    @property
+    def label(self) -> str:
+        """ステータスの表示名を取得"""
+        labels: Dict[ProjectStatus, str] = {
+            ProjectStatus.ACTIVE: "進行中",
+            ProjectStatus.COMPLETED: "完了",
+        }
+        return labels[self]
+
+    @classmethod
+    def choices(cls) -> List[tuple]:
+        """フォーム選択肢用のタプルリストを取得"""
+        return [(status.value, status.label) for status in cls]
+
+
+# プロジェクトメンバーの関連付けテーブル
 project_members = db.Table(
-    "project_members",
+    "project_member",
     db.Column(
         "project_id",
         db.Integer,
@@ -32,23 +56,6 @@ project_members = db.Table(
 )
 
 
-class ProjectStatus(Enum):
-    ACTIVE = "active"
-    COMPLETED = "completed"
-
-    @property
-    def label(self) -> str:
-        labels: Dict[ProjectStatus, str] = {
-            ProjectStatus.ACTIVE: "進行中",
-            ProjectStatus.COMPLETED: "完了",
-        }
-        return labels[self]
-
-    @classmethod
-    def choices(cls) -> List[tuple]:
-        return [(status.value, status.label) for status in cls]
-
-
 class Project(db.Model):
     """プロジェクトモデル"""
 
@@ -60,12 +67,8 @@ class Project(db.Model):
     status: Mapped[str] = mapped_column(
         db.String(20), default=ProjectStatus.ACTIVE.value
     )
-    start_date: Mapped[Optional[datetime]] = mapped_column(
-        db.DateTime, nullable=True
-    )  # 開始日
-    end_date: Mapped[Optional[datetime]] = mapped_column(
-        db.DateTime, nullable=True
-    )  # 終了日
+    start_date: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
+    end_date: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
@@ -80,10 +83,7 @@ class Project(db.Model):
     )
     # メンバーシップリレーションシップの定義
     members = relationship(
-        "User",
-        secondary=project_members,
-        backref=db.backref("member_projects", lazy="dynamic"),
-        lazy="dynamic",
+        "User", secondary=project_members, lazy="dynamic", overlaps="member_users"
     )
 
     def __init__(
@@ -114,6 +114,7 @@ class Project(db.Model):
 
     @validates("title")
     def validate_title(self, key: str, title: str) -> str:
+        """タイトルのバリデーション"""
         if not title or len(title.strip()) == 0:
             raise ValidationError("タイトルは必須です")
         if len(title) > 100:
@@ -122,6 +123,7 @@ class Project(db.Model):
 
     @validates("status")
     def validate_status(self, key: str, status: str) -> str:
+        """ステータスのバリデーション"""
         if status not in [s.value for s in ProjectStatus]:
             raise ValidationError("無効なステータスです")
         return status
@@ -131,10 +133,12 @@ class Project(db.Model):
 
     @hybrid_property
     def is_active(self) -> bool:
+        """プロジェクトが進行中かどうか"""
         return bool(self.status == ProjectStatus.ACTIVE.value)
 
     @hybrid_property
     def is_completed(self) -> bool:
+        """プロジェクトが完了しているかどうか"""
         return bool(self.status == ProjectStatus.COMPLETED.value)
 
     def get_progress(self) -> float:
@@ -142,71 +146,14 @@ class Project(db.Model):
         Returns:
             float: 進捗率（パーセンテージ）
         """
-        # 循環インポートを避けるため、関数内でインポート
         from app.task.model import Task
 
-        # プロジェクトに関連するタスクを直接クエリで取得
         task_list = Task.query.filter_by(project_id=self.id).all()
         task_count = len(task_list)
 
         if task_count == 0:
             return 0.0
 
-        # タスク進捗の合計を計算
         total_progress = sum(task.progress for task in task_list)
 
-        # 平均進捗率を計算
         return float(total_progress) / float(task_count)
-
-    def is_accessible_by(self, user: "User") -> bool:
-        """ユーザーがプロジェクトにアクセスできるかどうかを判定
-        Args:
-            user: アクセスを確認するユーザー
-        Returns:
-            bool: アクセス可能な場合はTrue
-        """
-        # 管理者は全てのプロジェクトにアクセス可能
-        if user.is_admin:
-            return True
-
-        # プロジェクト作成者はアクセス可能
-        if self.created_by == user.id:
-            return True
-
-        # プロジェクトメンバーはアクセス可能
-        if self.is_member(user):
-            return True
-
-        # それ以外のユーザーはアクセス不可
-        return False
-
-    def is_member(self, user: "User") -> bool:
-        """ユーザーがプロジェクトのメンバーかどうかを判定
-        Args:
-            user: 確認するユーザー
-        Returns:
-            bool: メンバーの場合はTrue
-        """
-        return self.members.filter_by(id=user.id).first() is not None
-
-    def has_write_permission(self, user: "User") -> bool:
-        """ユーザーがプロジェクトに対して書き込み権限を持っているかどうかを判定
-        Args:
-            user: 権限を確認するユーザー
-        Returns:
-            bool: 書き込み権限がある場合はTrue
-        """
-        # 管理者は全てのプロジェクトに書き込み可能
-        if user.is_admin:
-            return True
-
-        # プロジェクト作成者は書き込み可能
-        if self.created_by == user.id:
-            return True
-
-        # プロジェクトメンバーは書き込み可能
-        if self.is_member(user):
-            return True
-
-        # それ以外のユーザーは書き込み不可
-        return False

@@ -10,8 +10,6 @@ from app import db, login_manager
 
 # 型チェック時のみインポートする
 if TYPE_CHECKING:
-    from sqlalchemy.orm.dynamic import AppenderQuery
-
     from app.project.model import Project
 
 # 型変数を定義
@@ -25,17 +23,15 @@ def load_user(user_id: str) -> Optional["User"]:
 
 
 class User(UserMixin, db.Model):
+    """ユーザーモデル"""
+
     __tablename__ = "user"
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
-    password: Mapped[str] = mapped_column(
-        db.String(255), nullable=False
-    )  # 長さを255に変更
-    department: Mapped[Optional[str]] = mapped_column(
-        db.String(120), nullable=True
-    )  # 部署フィールドを追加
+    password: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    department: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -52,15 +48,16 @@ class User(UserMixin, db.Model):
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
-    # member_projectsはProject.membersのbackrefで定義されているため、ここでは明示しない
-    # SQLAlchemyの動的関係として存在する
-    if TYPE_CHECKING:
-        member_projects: (
-            "AppenderQuery[Project]"  # SQLAlchemyのdynamicリレーションシップ
-        )
+    member_projects = relationship(
+        "Project",
+        secondary="project_member",
+        lazy="dynamic",
+        backref=db.backref("member_users", lazy="dynamic"),
+        overlaps="members",
+    )
 
     # アクティビティリレーションシップ
-    activities = db.relationship(
+    activities = relationship(
         "Activity", backref="user", lazy="dynamic", order_by="desc(Activity.created_at)"
     )
 
