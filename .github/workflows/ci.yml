@@ -43,6 +43,8 @@ jobs:
         run: poetry install
 
       - name: Run tests
+        env:
+          SECRET_KEY: github-actions-test-key
         run: |
           poetry run pytest --cov=app --cov-report=xml
 
