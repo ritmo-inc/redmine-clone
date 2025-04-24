@@ -842,27 +842,27 @@ def delete_endpoint() -> ResponseType:
     return redirect(url_for("task.list"))
 
 
-@task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])
-@login_required
-def close(task_id: int) -> ResponseType:
-    """タスククローズ"""
-    # 実装は完了処理と同じ
-    return cast(ResponseType, complete_task(task_id))
-
-
-@task_bp.route("/<int:task_id>/reopen", methods=["GET", "POST"])
-@login_required
-def reopen(task_id: int) -> ResponseType:
-    """タスク再オープン"""
-    # 実装は完了処理と同じ
-    return cast(ResponseType, complete_task(task_id))
-
-
-@task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
-@login_required
-def start(task_id: int) -> ResponseType:
-    """タスク開始（時間記録機能に統合）"""
-    return redirect(url_for("timelog.start_tracking", task_id=task_id))
+# @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])
+# @login_required
+# def close(task_id: int) -> ResponseType:
+#     """タスククローズ"""
+#     # 実装は完了処理と同じ
+#     return cast(ResponseType, complete_task(task_id))
+#
+#
+# @task_bp.route("/<int:task_id>/reopen", methods=["GET", "POST"])
+# @login_required
+# def reopen(task_id: int) -> ResponseType:
+#     """タスク再オープン"""
+#     # 実装は完了処理と同じ
+#     return cast(ResponseType, complete_task(task_id))
+#
+#
+# @task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
+# @login_required
+# def start(task_id: int) -> ResponseType:
+#     """タスク開始（時間記録機能に統合）"""
+#     return redirect(url_for("timelog.start_tracking", task_id=task_id))
 
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])
