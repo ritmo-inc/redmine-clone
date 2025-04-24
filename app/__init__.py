@@ -23,7 +23,7 @@ from werkzeug.wrappers.response import Response
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
 
-load_dotenv()
+# load_dotenv() already called above
 
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
