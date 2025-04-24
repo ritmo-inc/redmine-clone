@@ -2,7 +2,13 @@ import os
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    def load_dotenv():
+        pass
+
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_caching import Cache
 from flask_login import LoginManager
