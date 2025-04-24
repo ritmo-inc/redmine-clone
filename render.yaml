@@ -2,7 +2,7 @@ services:
   - type: web
     name: redmine-clone
     runtime: python
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && mkdir -p instance && mkdir -p migrations && mkdir -p migrations/versions && touch migrations/versions/.gitkeep && python -c "import os; os.environ['SECRET_KEY'] = 'render-deployment-fixed-key'; from app import create_app; app = create_app(); from app import db; db.create_all()"
+    buildCommand: pip install gunicorn && pip install -r requirements.txt && mkdir -p instance && python -c "import os; os.environ['SECRET_KEY'] = 'render-deployment-fixed-key'; from app import create_app; app = create_app(); from app import db; db.create_all()"
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
