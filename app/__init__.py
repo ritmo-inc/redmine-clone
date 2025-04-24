@@ -32,7 +32,9 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app = Flask(__name__)
 
     # 基本設定
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-default-key-please-change")
+    app.config["SECRET_KEY"] = os.environ.get(
+        "SECRET_KEY", "render-deployment-default-key-please-change"
+    )
     if app.config["SECRET_KEY"] == "render-deployment-default-key-please-change":
         app.logger.warning(
             "デフォルトの SECRET_KEY が使用されています。セキュリティのために環境変数で設定することを推奨します。"
