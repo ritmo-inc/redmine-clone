@@ -14,21 +14,21 @@ from app.core.exceptions import ValidationError
 
 class ActivityType(str, Enum):
     DEVELOPMENT = "development"
-    DESIGN = "design"
-    TESTING = "testing"
-    DOCUMENTATION = "documentation"
     MEETING = "meeting"
-    OTHER = "other"
+    OTHER = "other"  # その他の活動はこのカテゴリにまとめる
+    # DESIGN = "design"  # 削除
+    # TESTING = "testing"  # 削除
+    # DOCUMENTATION = "documentation"  # 削除
 
     @property
     def label(self) -> str:
         return {
             self.DEVELOPMENT: "開発",
-            self.DESIGN: "設計",
-            self.TESTING: "テスト",
-            self.DOCUMENTATION: "ドキュメント作成",
             self.MEETING: "ミーティング",
             self.OTHER: "その他",
+            # self.DESIGN: "設計",  # 削除
+            # self.TESTING: "テスト",  # 削除
+            # self.DOCUMENTATION: "ドキュメント作成",  # 削除
         }[self]
 
 

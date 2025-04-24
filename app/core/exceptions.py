@@ -25,19 +25,19 @@ class ValidationError(BaseAppException):
         self.errors = errors or {}
 
 
-class ResourceNotFoundError(BaseAppException):
-    """リソースが見つからない場合の例外"""
-
-    pass
-
-
-class PermissionDeniedError(BaseAppException):
-    """権限がない場合の例外"""
-
-    pass
-
-
-class DatabaseError(BaseAppException):
-    """データベース操作に関連するエラー"""
-
-    pass
+# class ResourceNotFoundError(BaseAppException):
+#     """リソースが見つからない場合の例外"""
+#
+#     pass
+#
+#
+# class PermissionDeniedError(BaseAppException):
+#     """権限がない場合の例外"""
+#
+#     pass
+#
+#
+# class DatabaseError(BaseAppException):
+#     """データベース操作に関連するエラー"""
+#
+#     pass

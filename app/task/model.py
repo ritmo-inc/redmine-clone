@@ -268,23 +268,17 @@ class Task(db.Model):
         """タスクのステータスをIDで設定する"""
         # 文字列が渡された場合
         if isinstance(id_value, str):
-            # 直接TaskStatusの値と比較を試みる
+            # 直接TaskStatusの値と比較
             for status in TaskStatus:
                 if status.value == id_value:
                     self.status = status
                     return
-
-            # status_nameとして処理を試みる
-            try:
-                self.status_name = id_value
-                return
-            except ValueError:
-                # 値が見つからない場合
-                valid_values = [status.value for status in TaskStatus]
-                raise ValueError(
-                    f"Invalid status value: {id_value}. "
-                    f"Valid values are: {valid_values}"
-                )
+            # 一致するステータスがない場合
+            valid_values = [status.value for status in TaskStatus]
+            raise ValueError(
+                f"Invalid status value: {id_value}. "
+                f"Valid values are: {valid_values}"
+            )
         else:
             raise TypeError(
                 f"status_id must be a string, got {type(id_value).__name__}"

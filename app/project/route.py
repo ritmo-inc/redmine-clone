@@ -160,7 +160,7 @@ def edit(project_id: int) -> ResponseType:
             flash("このプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("project.list"))
         # プロジェクト作成者または管理者だけが編集可能
-        elif not current_user.can_edit_project(project):
+        elif not current_user.has_permission("edit_project", project):
             flash("このプロジェクトを編集する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -210,7 +210,7 @@ def delete(project_id: int) -> ResponseType:
             flash("このプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("project.list"))
         # 削除権限のチェック
-        elif not current_user.can_delete_project(project):
+        elif not current_user.has_permission("delete_project", project):
             flash("このプロジェクトを削除する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
