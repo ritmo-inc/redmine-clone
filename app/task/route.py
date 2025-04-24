@@ -144,7 +144,7 @@ def detail(task_id: int) -> ResponseType:
         return redirect(url_for("task.list"))
 
     # コメント機能は一時的に無効化
-    comments: list[Any] = []  # type: ignore
+    comments: list[Any] = []
     comment_form = None
 
     # 編集権限の確認

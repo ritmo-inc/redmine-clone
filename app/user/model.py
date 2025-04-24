@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any, List, Optional, TypeVar, cast
 
 from flask import current_app
 from flask_login import UserMixin
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, login_manager
@@ -24,18 +24,24 @@ def load_user(user_id: str) -> Optional["User"]:
     return db.session.get(User, int(user_id))
 
 
-class User(UserMixin, db.Model):  # type: ignore[name-defined]
+class User(UserMixin, db.Model):
     __tablename__ = "user"
 
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(120), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password = db.Column(db.String(255), nullable=False)  # 長さを255に変更
-    department = db.Column(db.String(120), nullable=True)  # 部署フィールドを追加
-    is_admin = db.Column(db.Boolean, default=False)
-    is_active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = db.Column(
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
+    email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
+    password: Mapped[str] = mapped_column(
+        db.String(255), nullable=False
+    )  # 長さを255に変更
+    department: Mapped[Optional[str]] = mapped_column(
+        db.String(120), nullable=True
+    )  # 部署フィールドを追加
+    is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
+    is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        db.DateTime, nullable=False, default=datetime.utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
 
@@ -179,18 +185,22 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
         return f"User('{self.name}', '{self.email}')"
 
 
-class Activity(db.Model):  # type: ignore[name-defined]
+class Activity(db.Model):
     """ユーザーの活動履歴を記録するモデル"""
 
     __tablename__ = "activity"
 
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    action_type = db.Column(
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        db.Integer, db.ForeignKey("user.id"), nullable=False
+    )
+    action_type: Mapped[str] = mapped_column(
         db.String(50), nullable=False
     )  # 'task_created', 'task_completed' など
-    description = db.Column(db.String(255), nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    description: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        db.DateTime, nullable=False, default=datetime.utcnow
+    )
 
     def __repr__(self) -> str:
         return f"Activity('{self.action_type}', '{self.description}')"
