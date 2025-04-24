@@ -1,9 +1,8 @@
 # Project metadata is defined in the tool.poetry section below
-# Disable package mode since this is an application, not a library
-[tool.poetry.package-mode]
-enable = false
 
 [tool.poetry]
+# Disable package mode since this is an application, not a library
+package-mode = false
 name = "redmine-clone"
 version = "0.1.0"
 description = "A Flask-based task management system inspired by Redmine"
