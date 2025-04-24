@@ -10,7 +10,7 @@ services:
       - key: DATABASE_URL
         value: sqlite:///instance/site.db
       - key: SECRET_KEY
-        value: "render-deployment-default-key-please-change-in-dashboard"
+        sync: false
       - key: FLASK_APP
         value: app.py
       - key: FLASK_ENV

@@ -2,7 +2,8 @@ import os
 
 from app import create_app
 
-os.environ.setdefault("SECRET_KEY", "render-deployment-default-key-please-change")
+if os.environ.get("FLASK_ENV") == "development" and not os.environ.get("SECRET_KEY"):
+    os.environ["SECRET_KEY"] = "dev-key"
 
 app = create_app()
 
