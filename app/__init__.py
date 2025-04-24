@@ -32,18 +32,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app = Flask(__name__)
 
     # 基本設定
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
-    if not app.config["SECRET_KEY"]:
-        if app.debug or app.testing:
-            app.config["SECRET_KEY"] = "dev-key"
-            app.logger.warning(
-                "開発用の SECRET_KEY が使用されています。本番環境では必ず環境変数で設定してください。"
-            )
-        else:
-            app.logger.warning(
-                "SECRET_KEY が設定されていません。ランダムな値を生成します。"
-            )
-            app.config["SECRET_KEY"] = os.urandom(24).hex()
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-fixed-key")
+    if app.config["SECRET_KEY"] == "render-deployment-fixed-key":
+        app.logger.warning(
+            "デフォルトの SECRET_KEY が使用されています。セキュリティのために環境変数で設定することを推奨します。"
+        )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
     app.config["SESSION_COOKIE_SECURE"] = not app.debug
