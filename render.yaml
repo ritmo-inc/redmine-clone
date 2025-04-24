@@ -10,7 +10,7 @@ services:
       - key: DATABASE_URL
         value: sqlite:///instance/site.db
       - key: SECRET_KEY
-        generateValue: true
+        value: "render-deployment-fixed-key-for-testing-only"
       - key: FLASK_APP
         value: app.py
       - key: FLASK_ENV
