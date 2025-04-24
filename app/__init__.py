@@ -2,7 +2,12 @@ import os
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_caching import Cache
 from flask_login import LoginManager
@@ -16,8 +21,6 @@ from werkzeug.wrappers.response import Response
 
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
-
-load_dotenv()
 
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
