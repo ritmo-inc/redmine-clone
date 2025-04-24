@@ -1,9 +1,9 @@
 import os
 
-from app import create_app
+if not os.environ.get("SECRET_KEY"):
+    os.environ["SECRET_KEY"] = "render-deployment-fixed-key"
 
-if os.environ.get("FLASK_ENV") == "development" and not os.environ.get("SECRET_KEY"):
-    os.environ["SECRET_KEY"] = "dev-key"
+from app import create_app
 
 app = create_app()
 
