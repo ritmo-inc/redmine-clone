@@ -3,7 +3,7 @@ services:
     name: redmine-clone
     runtime: python
     rootDir: ""
-    buildCommand: pip install --upgrade pip && pip install gunicorn && pip install poetry==2.0.1 && poetry config virtualenvs.create false && poetry install --without dev && mkdir -p instance && python -m flask db stamp head || true && python -m flask db upgrade || true
+    buildCommand: pip install --upgrade pip && pip install gunicorn python-dotenv && pip install poetry==2.0.1 && poetry config virtualenvs.create false && poetry install --without dev && mkdir -p instance && python -m flask db stamp head || true && python -m flask db upgrade || true
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
