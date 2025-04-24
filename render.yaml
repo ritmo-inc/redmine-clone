@@ -21,6 +21,7 @@ services:
         value: info
     healthCheckPath: /
     autoDeploy: true
+    branch: devin/1745467802-fix-render-deployment-clean
     disk:
       name: sqlite-data
       mountPath: /opt/render/project/src/instance
