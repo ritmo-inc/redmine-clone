@@ -21,12 +21,6 @@ from app.task.model import Task
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
 from app.user.model import Activity, User
 
-# from app.issue.models import Issue
-# from app.status.models import Status
-# from app.tracker.models import Tracker
-# from app.priority.models import Priority
-# from app.constants import USER_ROLE
-
 # 共通のレスポンス型を定義
 ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
@@ -456,32 +450,6 @@ def user_tasks(user_id: int) -> str:
     user = User.query.get_or_404(user_id)
     tasks = Task.query.filter_by(user_id=user.id).all()
     return render_template("user/tasks.html", tasks=tasks, user=user)
-
-
-@user.route("/user/new", methods=["GET", "POST"])
-@login_required
-@admin_required
-def new_user() -> ResponseType:
-    """旧関数 - add_userに統合"""
-    return cast(ResponseType, redirect(url_for("user.add_user")))
-
-
-@user.route("/create", methods=["GET", "POST"])
-@login_required
-@admin_required
-def create_user() -> ResponseType:
-    """旧関数 - add_userに統合"""
-    return cast(ResponseType, redirect(url_for("user.add_user")))
-
-
-@user.route("/user/<int:user_id>/update", methods=["GET", "POST"])
-@login_required
-@admin_required
-def update_user(user_id: int) -> ResponseType:
-    """旧関数 - admin_edit_userに統合"""
-    return cast(
-        ResponseType, redirect(url_for("user.admin_edit_user", user_id=user_id))
-    )
 
 
 @user.route("/users")
