@@ -29,8 +29,8 @@ print("Updated service configuration written to /tmp/fixed_service_config.json")
 
 print("Use the following command to update the service configuration:")
 print(
-    "curl -X PATCH -H \"Authorization: Bearer $RENDER_API_KEY\" "
-    "-H \"Content-Type: application/json\" "
+    'curl -X PATCH -H "Authorization: Bearer $RENDER_API_KEY" '
+    '-H "Content-Type: application/json" '
     "-d @/tmp/fixed_service_config.json "
     "https://api.render.com/v1/services/srv-cv0m8s0gph6c738p826g"
 )
