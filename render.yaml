@@ -2,7 +2,7 @@ services:
   - type: web
     name: redmine-clone
     runtime: python
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && mkdir -p instance && mkdir -p migrations/versions && python -m flask db init || true && python -m flask db migrate || true && python -m flask db upgrade || true
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && mkdir -p instance && mkdir -p migrations/versions && touch migrations/versions/.gitkeep && python -m flask db init || true && python -m flask db migrate -m "initial migration" || true && python -m flask db upgrade || true
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
