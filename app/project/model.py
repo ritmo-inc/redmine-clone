@@ -49,7 +49,7 @@ class ProjectStatus(Enum):
         return [(status.value, status.label) for status in cls]
 
 
-class Project(db.Model):  # type: ignore
+class Project(db.Model):
     """プロジェクトモデル"""
 
     __tablename__ = "project"

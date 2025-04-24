@@ -67,7 +67,7 @@ class TaskPriority(int, Enum):
         }[self]
 
 
-class Task(db.Model):  # type: ignore
+class Task(db.Model):
     """Task model definition"""
 
     __tablename__ = "task"
@@ -266,7 +266,7 @@ class Task(db.Model):  # type: ignore
         return self.status.value
 
     @status_id.setter
-    def status_id(self, id_value) -> None:
+    def status_id(self, id_value: str) -> None:
         """タスクのステータスをIDで設定する"""
         # 文字列が渡された場合
         if isinstance(id_value, str):
