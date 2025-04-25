@@ -31,17 +31,17 @@
                             管理者ログイン: admin@example.com / admin123
                         </div>
 
-                        <form method="POST" action="{{ url_for('user.standalone_login') }}">
+                        <form method="POST" action="{{ url_for('direct_login') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             
                             <div class="mb-3">
                                 <label for="email" class="form-label">メールアドレス</label>
-                                <input type="email" class="form-control" id="email" name="email" value="admin@example.com" required>
+                                <input type="email" class="form-control" id="email" name="email" value="admin@example.com" required autocomplete="username">
                             </div>
                             
                             <div class="mb-3">
                                 <label for="password" class="form-label">パスワード</label>
-                                <input type="password" class="form-control" id="password" name="password" value="admin123" required>
+                                <input type="password" class="form-control" id="password" name="password" value="admin123" required autocomplete="current-password">
                             </div>
                             
                             <div class="mb-3 form-check">

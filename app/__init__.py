@@ -53,22 +53,20 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     elif os.environ.get("DATABASE_URL"):
         app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     else:
-        db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "simple.db")
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///simple.db"
+        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
         
         # Ensure the database file exists and has proper permissions
+        db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "simple.db")
         if not os.path.exists(db_path):
             with open(db_path, "w"):
                 pass
             os.chmod(db_path, 0o777)  # rwxrwxrwx
         else:
             os.chmod(db_path, 0o777)  # rwxrwxrwx
-
-        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:////{os.path.abspath(db_path)}"
-        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-        
-        # Use simple engine options with absolute path
+            
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-            "connect_args": {"check_same_thread": False, "uri": True},
+            "connect_args": {"check_same_thread": False},
         }
 
         app.logger.info(f"Using database at: {db_path}")
