@@ -2,11 +2,10 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, List, Optional, TypeVar, cast
 
 from flask import current_app
-from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app import db, login_manager
+from app import db
 
 # 型チェック時のみインポートする
 if TYPE_CHECKING:
@@ -16,13 +15,12 @@ if TYPE_CHECKING:
 T = TypeVar("T")
 
 
-@login_manager.user_loader
-def load_user(user_id: str) -> Optional["User"]:
-    """ユーザーをロードする関数"""
-    return db.session.get(User, int(user_id))
+def get_user_by_id(user_id: int) -> Optional["User"]:
+    """ユーザーIDからユーザーを取得する関数"""
+    return db.session.get(User, user_id)
 
 
-class User(UserMixin, db.Model):
+class User(db.Model):
     """ユーザーモデル"""
 
     __tablename__ = "user"
