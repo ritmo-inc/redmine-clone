@@ -7,17 +7,19 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
-from flask_login import current_user, login_required
 from sqlalchemy.exc import IntegrityError
 
 from app import db
+from app.core.auth import login_required
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.security import sanitize_input
 from app.core.types import ResponseType
 from app.project.form import ProjectForm, ProjectMemberForm
 from app.project.model import Project, ProjectStatus, project_members
+from app.user.model import User
 from app.project.service import ProjectService
 from app.security import require_permission
 from app.task.model import Task
@@ -40,11 +42,15 @@ def list() -> ResponseType:
     if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
         projects_query = Project.query.order_by(Project.created_at.desc())
     else:
-        projects = ProjectService.get_projects_for_user(current_user.id)
+        user_id = session.get("user_id")
+        if not user_id:
+            return redirect(url_for("user.login"))
+            
+        projects = ProjectService.get_projects_for_user(user_id)
 
         # タスクが割り当てられているプロジェクトのID
         task_projects = (
-            Task.query.filter_by(user_id=current_user.id)
+            Task.query.filter_by(user_id=user_id)
             .with_entities(Task.project_id)
             .distinct()
             .all()
@@ -86,8 +92,12 @@ def detail(project_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
+            user_id = session.get("user_id")
+            if not user_id:
+                return redirect(url_for("user.login"))
+                
             project = ProjectService.get_project_with_access_check(
-                project_id, current_user.id
+                project_id, user_id
             )
 
         # プロジェクトに関連するタスクを取得
@@ -122,19 +132,20 @@ def new() -> ResponseType:
                 "status": form.status.data,
                 "start_date": form.start_date.data,
                 "end_date": form.end_date.data,
-                "created_by": current_user.id,
+                "created_by": session.get("user_id"),
             }
 
             project = ProjectService.create(project_data)
 
             # 作成者をメンバーに追加（新規プロジェクト作成時は権限チェックをスキップ）
             try:
-                ProjectService.add_member(project.id, current_user.id, current_user.id)
+                user_id = session.get("user_id")
+                ProjectService.add_member(project.id, user_id, user_id)
             except PermissionDeniedError:
                 db.session.execute(
                     project_members.insert().values(
                         project_id=project.id,
-                        user_id=current_user.id,
+                        user_id=session.get("user_id"),
                     )
                 )
                 db.session.commit()
@@ -164,12 +175,17 @@ def edit(project_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
+            user_id = session.get("user_id")
+            if not user_id:
+                return redirect(url_for("user.login"))
+                
             project = ProjectService.get_project_with_access_check(
-                project_id, current_user.id
+                project_id, user_id
             )
 
             # 編集権限のチェック
-            if not UserService.can_edit_project(current_user.id, project_id):
+            user_id = session.get("user_id")
+            if not user_id or not UserService.can_edit_project(user_id, project_id):
                 flash("このプロジェクトを編集する権限がありません。", "danger")
                 return redirect(url_for("project.detail", project_id=project_id))
 
@@ -220,12 +236,17 @@ def delete(project_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
+            user_id = session.get("user_id")
+            if not user_id:
+                return redirect(url_for("user.login"))
+                
             project = ProjectService.get_project_with_access_check(
-                project_id, current_user.id
+                project_id, user_id
             )
 
             # 削除権限のチェック
-            if not UserService.can_edit_project(current_user.id, project_id):
+            user_id = session.get("user_id")
+            if not user_id or not UserService.can_edit_project(user_id, project_id):
                 flash("このプロジェクトを削除する権限がありません。", "danger")
                 return redirect(url_for("project.detail", project_id=project_id))
 
@@ -244,7 +265,8 @@ def delete(project_id: int) -> ResponseType:
         # プロジェクトに関連するタスクを先に削除
         if tasks:
             for task in tasks:
-                TaskService.delete_task(task.id, current_user.id)
+                user_id = session.get("user_id")
+                TaskService.delete_task(task.id, user_id)
 
         ProjectService.delete(project_id)
 
@@ -287,14 +309,16 @@ def bulk_delete() -> ResponseType:
                 project = ProjectService.get_by_id(int(project_id))
             else:
                 project = ProjectService.get_project_with_access_check(
-                    int(project_id), current_user.id
+                    int(project_id), session.get("user_id")
                 )
 
                 # 削除権限のチェック
                 if not (
                     is_test
-                    or current_user.is_admin
-                    or project.created_by == current_user.id
+                    or (user_id := session.get("user_id")) and (
+                        (user := User.query.get(user_id)) and user.is_admin
+                        or project.created_by == user_id
+                    )
                 ):
                     continue
 
@@ -354,12 +378,19 @@ def members(project_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
+            user_id = session.get("user_id")
+            if not user_id:
+                return redirect(url_for("user.login"))
+                
             project = ProjectService.get_project_with_access_check(
-                project_id, current_user.id
+                project_id, user_id
             )
 
         # メンバー管理はプロジェクト作成者か管理者のみ可能
-        can_manage = current_user.is_admin or project.created_by == current_user.id
+        user_id = session.get("user_id")
+        from app.user.model import User
+        user = User.query.get(user_id) if user_id else None
+        can_manage = user and (user.is_admin or project.created_by == user_id)
 
         # プロジェクトに招待可能なユーザー（まだメンバーでないアクティブユーザー）
         eligible_users = []
@@ -395,12 +426,19 @@ def add_member(project_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
+            user_id = session.get("user_id")
+            if not user_id:
+                return redirect(url_for("user.login"))
+                
             project = ProjectService.get_project_with_access_check(
-                project_id, current_user.id
+                project_id, user_id
             )
 
             # 権限チェック：プロジェクト作成者または管理者のみが追加可能
-            if not current_user.is_admin and project.created_by != current_user.id:
+            user_id = session.get("user_id")
+            from app.user.model import User
+            user = User.query.get(user_id) if user_id else None
+            if not user or (not user.is_admin and project.created_by != user_id):
                 flash("メンバーを追加する権限がありません。", "danger")
                 return redirect(url_for("project.members", project_id=project_id))
 
@@ -416,7 +454,8 @@ def add_member(project_id: int) -> ResponseType:
             try:
                 user_id = form.user_id.data
 
-                user = ProjectService.add_member(project_id, user_id, current_user.id)
+                user_id = session.get("user_id")
+                user = ProjectService.add_member(project_id, user_id, user_id)
                 flash(f"{user.name}をプロジェクトメンバーに追加しました。", "success")
             except ResourceNotFoundError:
                 flash("指定されたユーザーが見つかりません。", "danger")
@@ -448,17 +487,25 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
+            user_id = session.get("user_id")
+            if not user_id:
+                return redirect(url_for("user.login"))
+                
             project = ProjectService.get_project_with_access_check(
-                project_id, current_user.id
+                project_id, user_id
             )
 
             # 権限チェック：プロジェクト作成者または管理者のみが削除可能
-            if not current_user.is_admin and project.created_by != current_user.id:
+            user_id = session.get("user_id")
+            from app.user.model import User
+            user = User.query.get(user_id) if user_id else None
+            if not user or (not user.is_admin and project.created_by != user_id):
                 flash("メンバーを削除する権限がありません。", "danger")
                 return redirect(url_for("project.members", project_id=project_id))
 
         try:
-            result = ProjectService.remove_member(project_id, user_id, current_user.id)
+            admin_id = session.get("user_id")
+            result = ProjectService.remove_member(project_id, user_id, admin_id)
 
             if int(result.get("unassigned_tasks_count", 0)) > 0:
                 flash(
@@ -504,7 +551,7 @@ def update_status(project_id: int) -> ResponseType:
         if is_test:
             # テスト環境では権限チェックをスキップ
             ProjectService.update_status(
-                project_id, status, current_user.id, skip_permission=True
+                project_id, status, session.get("user_id"), skip_permission=True
             )
             flash("プロジェクトのステータスを更新しました。", "success")
             return redirect(url_for("project.detail", project_id=project_id))
@@ -513,7 +560,8 @@ def update_status(project_id: int) -> ResponseType:
             flash("無効なステータスです。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
-        ProjectService.update_status(project_id, status, current_user.id)
+        user_id = session.get("user_id")
+        ProjectService.update_status(project_id, status, user_id)
 
         flash("プロジェクトのステータスを更新しました。", "success")
         return redirect(url_for("project.detail", project_id=project_id))
