@@ -47,7 +47,7 @@ class UserService(BaseService):
                 base_dir = os.path.abspath(
                     os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
                 )
-                db_path = os.path.join(base_dir, "instance", "site.db")
+                db_path = os.path.join(base_dir, "simple.db")
                 current_app.logger.info(f"Direct SQLite path: {db_path}")
 
                 if not os.path.exists(db_path):

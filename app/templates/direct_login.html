@@ -31,7 +31,7 @@
                             管理者ログイン: admin@example.com / admin123
                         </div>
 
-                        <form method="POST" action="{{ url_for('direct_login') }}">
+                        <form method="POST" action="{{ url_for('user.standalone_login') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             
                             <div class="mb-3">

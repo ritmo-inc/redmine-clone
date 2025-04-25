@@ -53,46 +53,31 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     elif os.environ.get("DATABASE_URL"):
         app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     else:
-        base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-        instance_dir = os.path.join(base_dir, "instance")
-
-        if not os.path.exists(instance_dir):
-            os.makedirs(instance_dir, exist_ok=True)
-            os.chmod(instance_dir, 0o777)  # Full permissions
-
-        db_path = os.path.join(instance_dir, "site.db")
-
+        db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "simple.db")
+        
         # Ensure the database file exists and has proper permissions
         if not os.path.exists(db_path):
             with open(db_path, "w"):
                 pass
-            os.chmod(db_path, 0o666)  # rw-rw-rw-
+            os.chmod(db_path, 0o777)  # rwxrwxrwx
         else:
-            os.chmod(db_path, 0o666)  # rw-rw-rw-
+            os.chmod(db_path, 0o777)  # rwxrwxrwx
 
-        abs_db_path = os.path.abspath(db_path)
-        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{abs_db_path}"
+        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:////{os.path.abspath(db_path)}"
+        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+        
+        # Use simple engine options with absolute path
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-            "connect_args": {"check_same_thread": False},
-            "poolclass": NullPool,
+            "connect_args": {"check_same_thread": False, "uri": True},
         }
 
         app.logger.info(f"Using database at: {db_path}")
         app.logger.info(f"Database file exists: {os.path.exists(db_path)}")
-
-        if os.path.exists(db_path):
-            try:
-                os.chmod(db_path, 0o777)  # Ensure database file has full permissions
-                app.logger.info(
-                    f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
-                )
-                app.logger.info(f"Dir perms: {oct(os.stat(instance_dir).st_mode)[-3:]}")
-            except Exception as e:
-                app.logger.error(f"Error setting database permissions: {e}")
+        app.logger.info(f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
+        app.logger.info(f"Directory permissions: {oct(os.stat(os.path.dirname(db_path)).st_mode)[-3:]}")
 
         try:
             import sqlite3
-
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
             cursor.execute("SELECT 1")
