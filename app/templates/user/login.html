@@ -3,6 +3,16 @@
 {% block content %}
 <h1 class="mt-5">ログイン</h1>
 
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} mt-3">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
 <div class="alert alert-info">
     管理者ログイン: admin@example.com / admin123
 </div>
@@ -32,15 +42,5 @@
 console.log('Login page loaded');
 // No JavaScript form handling - using standard form submission
 </script>
-
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        {% for category, message in messages %}
-            <div class="alert alert-{{ category }} mt-3">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-{% endwith %}
 
 {% endblock %}
