@@ -56,7 +56,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "simple.db")
         app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:////{db_path}"
         app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-        
+
         # Ensure the database file exists and has proper permissions
         if not os.path.exists(db_path):
             with open(db_path, "w"):
@@ -64,18 +64,23 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
             os.chmod(db_path, 0o777)  # rwxrwxrwx
         else:
             os.chmod(db_path, 0o777)  # rwxrwxrwx
-            
+
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
             "connect_args": {"check_same_thread": False},
         }
 
         app.logger.info(f"Using database at: {db_path}")
         app.logger.info(f"Database file exists: {os.path.exists(db_path)}")
-        app.logger.info(f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
-        app.logger.info(f"Directory permissions: {oct(os.stat(os.path.dirname(db_path)).st_mode)[-3:]}")
+        app.logger.info(
+            f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
+        )
+        app.logger.info(
+            f"Directory permissions: {oct(os.stat(os.path.dirname(db_path)).st_mode)[-3:]}"
+        )
 
         try:
             import sqlite3
+
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
             cursor.execute("SELECT 1")
