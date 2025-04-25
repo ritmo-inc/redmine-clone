@@ -25,9 +25,7 @@ if os.path.exists(instance_dir):
 
         try:
             os.chmod(db_path, 0o666)  # rw-rw-rw-
-            print(
-                f"Updated DB file perms: {oct(os.stat(db_path).st_mode)[-3:]}"
-            )
+            print(f"Updated DB file perms: {oct(os.stat(db_path).st_mode)[-3:]}")
         except Exception as e:
             print(f"Error setting database file permissions: {e}")
     else:

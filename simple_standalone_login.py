@@ -19,8 +19,10 @@ app.config["DEBUG"] = True
 @app.route("/")
 def index():
     if "user_id" in session:
-        return (f"You are logged in as {session.get('user_name', 'Unknown')}. "
-                f"<a href='/home'>Go to Home</a> | <a href='/logout'>Logout</a>")
+        return (
+            f"You are logged in as {session.get('user_name', 'Unknown')}. "
+            f"<a href='/home'>Go to Home</a> | <a href='/logout'>Logout</a>"
+        )
     return redirect(url_for("login"))
 
 
