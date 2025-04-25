@@ -24,15 +24,17 @@ def require_permission(permission: str) -> Callable[[F], F]:
             # テスト用パラメータが付いている場合も権限チェックをスキップ
             if request.args.get("test") == "true":
                 return f(*args, **kwargs)
-                
+
             if "user_id" not in session:
-                from app.user.model import User
                 from flask import redirect, url_for
+
+                from app.user.model import User
+
                 return redirect(url_for("user.login"))
-                
+
             user_id = session["user_id"]
             user = User.query.get(user_id)
-            
+
             if not user or not user.has_permission(permission):
                 abort(403)
             return f(*args, **kwargs)

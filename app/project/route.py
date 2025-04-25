@@ -90,7 +90,7 @@ def detail(project_id: int) -> ResponseType:
             project = ProjectService.get_by_id(project_id)
         else:
             user_id = session.get("user_id")
-            if not user_id:
+            if user_id is None:
                 return redirect(url_for("user.login"))
 
             project = ProjectService.get_project_with_access_check(project_id, user_id)
@@ -134,7 +134,8 @@ def new() -> ResponseType:
             # 作成者をメンバーに追加（新規プロジェクト作成時は権限チェックをスキップ）
             try:
                 user_id = session.get("user_id")
-                ProjectService.add_member(project.id, user_id, user_id)
+                if user_id is not None:
+                    ProjectService.add_member(project.id, user_id, user_id)
             except PermissionDeniedError:
                 db.session.execute(
                     project_members.insert().values(
@@ -169,7 +170,7 @@ def edit(project_id: int) -> ResponseType:
             project = ProjectService.get_by_id(project_id)
         else:
             user_id = session.get("user_id")
-            if not user_id:
+            if user_id is None:
                 return redirect(url_for("user.login"))
 
             project = ProjectService.get_project_with_access_check(project_id, user_id)
@@ -227,7 +228,7 @@ def delete(project_id: int) -> ResponseType:
             project = ProjectService.get_by_id(project_id)
         else:
             user_id = session.get("user_id")
-            if not user_id:
+            if user_id is None:
                 return redirect(url_for("user.login"))
 
             project = ProjectService.get_project_with_access_check(project_id, user_id)
@@ -254,7 +255,8 @@ def delete(project_id: int) -> ResponseType:
         if tasks:
             for task in tasks:
                 user_id = session.get("user_id")
-                TaskService.delete_task(task.id, user_id)
+                if user_id is not None:
+                    TaskService.delete_task(task.id, user_id)
 
         ProjectService.delete(project_id)
 
@@ -295,8 +297,12 @@ def bulk_delete() -> ResponseType:
             if is_test:
                 project = ProjectService.get_by_id(int(project_id))
             else:
+                user_id = session.get("user_id")
+                if user_id is None:
+                    return redirect(url_for("user.login"))
+
                 project = ProjectService.get_project_with_access_check(
-                    int(project_id), session.get("user_id")
+                    int(project_id), user_id
                 )
 
                 # 削除権限のチェック
@@ -367,7 +373,7 @@ def members(project_id: int) -> ResponseType:
             project = ProjectService.get_by_id(project_id)
         else:
             user_id = session.get("user_id")
-            if not user_id:
+            if user_id is None:
                 return redirect(url_for("user.login"))
 
             project = ProjectService.get_project_with_access_check(project_id, user_id)
@@ -413,7 +419,7 @@ def add_member(project_id: int) -> ResponseType:
             project = ProjectService.get_by_id(project_id)
         else:
             user_id = session.get("user_id")
-            if not user_id:
+            if user_id is None:
                 return redirect(url_for("user.login"))
 
             project = ProjectService.get_project_with_access_check(project_id, user_id)
@@ -471,25 +477,28 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         ):
             project = ProjectService.get_by_id(project_id)
         else:
-            user_id = session.get("user_id")
-            if not user_id:
+            current_user_id = session.get("user_id")
+            if current_user_id is None:
                 return redirect(url_for("user.login"))
 
-            project = ProjectService.get_project_with_access_check(project_id, user_id)
+            project = ProjectService.get_project_with_access_check(
+                project_id, current_user_id
+            )
 
             # 権限チェック：プロジェクト作成者または管理者のみが削除可能
-            user_id = session.get("user_id")
             from app.user.model import User
 
-            user = User.query.get(user_id) if user_id else None
+            user = User.query.get(current_user_id)
             if not user or (not user.is_admin and project.created_by != user_id):
                 flash("メンバーを削除する権限がありません。", "danger")
                 return redirect(url_for("project.members", project_id=project_id))
 
         try:
             admin_id = session.get("user_id")
-            result = ProjectService.remove_member(project_id, user_id, admin_id)
+            if admin_id is None:
+                return redirect(url_for("user.login"))
 
+            result = ProjectService.remove_member(project_id, user_id, admin_id)
             if int(result.get("unassigned_tasks_count", 0)) > 0:
                 flash(
                     f"{result['user_name']}に割り当てられていた"
@@ -532,8 +541,12 @@ def update_status(project_id: int) -> ResponseType:
 
         if is_test:
             # テスト環境では権限チェックをスキップ
+            user_id = session.get("user_id")
+            if user_id is None:
+                return redirect(url_for("user.login"))
+
             ProjectService.update_status(
-                project_id, status, session.get("user_id"), skip_permission=True
+                project_id, status, user_id, skip_permission=True
             )
             flash("プロジェクトのステータスを更新しました。", "success")
             return redirect(url_for("project.detail", project_id=project_id))
@@ -543,6 +556,9 @@ def update_status(project_id: int) -> ResponseType:
             return redirect(url_for("project.detail", project_id=project_id))
 
         user_id = session.get("user_id")
+        if user_id is None:
+            return redirect(url_for("user.login"))
+
         ProjectService.update_status(project_id, status, user_id)
 
         flash("プロジェクトのステータスを更新しました。", "success")

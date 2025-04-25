@@ -76,7 +76,7 @@ def admin_required(f: Callable) -> Callable:
 def register() -> ResponseType:
     # テスト環境の場合は権限チェックをスキップ
     if (
-        current_user.is_authenticated
+        "user_id" in session
         and not current_app.config.get("TESTING", False)
         and request.args.get("test") != "true"
     ):

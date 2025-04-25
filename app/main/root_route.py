@@ -9,7 +9,7 @@ root = Blueprint("root", __name__)
 
 
 @root.route("/")
-def index():
+def index() -> str:
     """ルートURLへのアクセスをホームページにリダイレクト"""
     if "user_id" in session:
         return render_template(
