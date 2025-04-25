@@ -4,8 +4,7 @@ from functools import wraps
 from typing import Any, Callable, Optional, TypeVar, cast
 
 import bleach
-from flask import Flask, Response, abort, current_app, request
-from flask_login import current_user
+from flask import Flask, Response, abort, current_app, request, session
 from flask_wtf.csrf import CSRFProtect
 
 # 型変数の定義
@@ -25,8 +24,16 @@ def require_permission(permission: str) -> Callable[[F], F]:
             # テスト用パラメータが付いている場合も権限チェックをスキップ
             if request.args.get("test") == "true":
                 return f(*args, **kwargs)
-
-            if not current_user.has_permission(permission):
+                
+            if "user_id" not in session:
+                from app.user.model import User
+                from flask import redirect, url_for
+                return redirect(url_for("user.login"))
+                
+            user_id = session["user_id"]
+            user = User.query.get(user_id)
+            
+            if not user or not user.has_permission(permission):
                 abort(403)
             return f(*args, **kwargs)
 

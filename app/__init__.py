@@ -2,9 +2,8 @@ import os
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
-from flask import Flask, flash, redirect, render_template, url_for
+from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_caching import Cache
-from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
@@ -17,12 +16,7 @@ from werkzeug.wrappers.response import Response
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
 
-# データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
-login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user.login"  # Set login view
-login_manager.login_message = "このページにアクセスするにはログインが必要です。"
-login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
 security: SecurityMiddleware = SecurityMiddleware()
 cache: Cache = Cache()
@@ -115,7 +109,6 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
     # 基本設定の初期化
     db.init_app(app)
-    login_manager.init_app(app)
     migrate.init_app(app, db)
     security.init_app(app)
     cache.init_app(app)
@@ -245,13 +238,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     return app
 
 
-# ユーザーローダーの設定
-@login_manager.user_loader  # type: ignore
-def load_user(user_id: str) -> Optional[Any]:
-    # ここでUserモデルを直接インポートして使用
-    from app.user.model import User
-
-    try:
-        return User.query.get(int(user_id))
-    except Exception:
-        return None
+# ユーザーローダー関数は不要になりました - セッションベース認証に移行
+# @login_manager.user_loader
+# def load_user(user_id: str) -> Optional[Any]:
+#     from app.user.model import User
+#     try:
+#         return User.query.get(int(user_id))
+#     except Exception:
+#         return None
