@@ -1,8 +1,6 @@
 """Detailed database connection test script"""
 
 import os
-import sys
-import time
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
@@ -28,7 +26,7 @@ if os.path.exists(instance_dir):
         try:
             os.chmod(db_path, 0o666)  # rw-rw-rw-
             print(
-                f"Updated database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
+                f"Updated DB file perms: {oct(os.stat(db_path).st_mode)[-3:]}"
             )
         except Exception as e:
             print(f"Error setting database file permissions: {e}")

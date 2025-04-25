@@ -2,7 +2,6 @@
 
 from flask import (
     Flask,
-    flash,
     redirect,
     render_template_string,
     request,
@@ -21,7 +20,8 @@ LOGIN_TEMPLATE = """
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simple Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" 
+          rel="stylesheet">
 </head>
 <body>
     <div class="container mt-5">
@@ -35,16 +35,19 @@ LOGIN_TEMPLATE = """
                 </div>
                 
                 <form method="POST" action="/login" class="needs-validation">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token }}">
+                    <input type="hidden" name="csrf_token" 
+                           value="{{ csrf_token() if csrf_token }}">
                     
                     <div class="mb-3">
                         <label for="email" class="form-label">メールアドレス</label>
-                        <input type="email" class="form-control" id="email" name="email" value="admin@example.com" required>
+                        <input type="email" class="form-control" id="email" 
+                               name="email" value="admin@example.com" required>
                     </div>
                     
                     <div class="mb-3">
                         <label for="password" class="form-label">パスワード</label>
-                        <input type="password" class="form-control" id="password" name="password" value="admin123" required>
+                        <input type="password" class="form-control" id="password" 
+                               name="password" value="admin123" required>
                     </div>
                     
                     <div class="mb-3 form-check">
@@ -76,7 +79,8 @@ HOME_TEMPLATE = """
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" 
+          rel="stylesheet">
 </head>
 <body>
     <div class="container mt-5">
