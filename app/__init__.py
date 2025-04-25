@@ -184,8 +184,6 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         """テスト用の単純なルート"""
         return "Test route works!"
 
-    @app.route("/login", methods=["GET", "POST"])
-    @app.route("/user/login", methods=["GET", "POST"])
     @app.route("/user/direct-login", methods=["GET", "POST"])
     def direct_login() -> str | Response:
         """直接ログイン処理（リダイレクトなし）"""
