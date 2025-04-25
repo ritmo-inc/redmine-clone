@@ -1,7 +1,10 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union, cast
 
 from flask import Blueprint, Response, jsonify, render_template, request
+from werkzeug.wrappers.response import Response as WerkzeugResponse
+
+ResponseType = Union[str, Response, WerkzeugResponse]
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
@@ -88,10 +91,19 @@ def get_project_reports(
 
         for project in projects:
             try:
+                from flask import session
+                from app.user.model import User
+                
+                user_id = session.get('user_id')
+                if not user_id:
+                    continue
+                    
+                user = User.query.get(user_id)
+                if not user:
+                    continue
+                
                 # 管理者は全てのプロジェクトにアクセス可能
-                if not current_user.is_admin and not project.is_accessible_by(
-                    current_user
-                ):
+                if not user.is_admin and not project.is_accessible_by(user):
                     continue
 
                 # タスク統計を取得
@@ -124,27 +136,55 @@ def get_project_reports(
 
 
 @main.route("/home")
-@login_required
-def home() -> str:
-    # アクセス可能なプロジェクトを取得
-    if current_user.is_admin:
-        projects_query = Project.query
-    else:
-        # ユーザーがアクセス可能なプロジェクトのみフィルタリング
-        # プロジェクトメンバーテーブルからユーザーのプロジェクトIDを取得
-        from app.project.model import project_members
+def home() -> ResponseType:
+    """ホームページを表示"""
+    from flask import redirect, url_for, session, current_app, flash
+    from app.user.model import User
+    
+    if 'user_id' not in session:
+        current_app.logger.info("No user_id in session, redirecting to login")
+        return redirect(url_for("user.login"))
+    
+    try:
+        user_id = session.get('user_id')
+        current_app.logger.info(f"Attempting to load user with ID: {user_id}")
+        
+        user = User.query.get(user_id)
+        if not user:
+            current_app.logger.warning(f"User with ID {user_id} not found in database")
+            session.clear()
+            return redirect(url_for("user.login"))
+            
+        current_app.logger.info(f"User {user.name} (ID: {user.id}) loaded successfully")
+        
+        # アクセス可能なプロジェクトを取得
+        if user.is_admin:
+            current_app.logger.info(f"User {user.id} is admin, showing all projects")
+            projects_query = Project.query
+        else:
+            # ユーザーがアクセス可能なプロジェクトのみフィルタリング
+            # プロジェクトメンバーテーブルからユーザーのプロジェクトIDを取得
+            from app.project.model import project_members
+            
+            current_app.logger.info(f"Filtering projects for user {user.id}")
+            member_project_ids = (
+                db.session.query(project_members.c.project_id)
+                .filter(project_members.c.user_id == user.id)
+                .subquery()
+            )
 
-        member_project_ids = (
-            db.session.query(project_members.c.project_id)
-            .filter(project_members.c.user_id == current_user.id)
-            .subquery()
-        )
-
-        # 作成したプロジェクトまたはメンバーのプロジェクトを取得
-        projects_query = Project.query.filter(
-            (Project.created_by == current_user.id)
-            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-        )
+            # 作成したプロジェクトまたはメンバーのプロジェクトを取得
+            projects_query = Project.query.filter(
+                (Project.created_by == user.id)
+                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+            )
+    except Exception as e:
+        current_app.logger.error(f"Error in home route: {str(e)}")
+        import traceback
+        current_app.logger.error(f"Traceback: {traceback.format_exc()}")
+        session.clear()
+        flash("エラーが発生しました。再度ログインしてください。", "danger")
+        return redirect(url_for("user.login"))
 
     # 最新のプロジェクトを取得（最大5件）
     projects = projects_query.order_by(Project.created_at.desc()).limit(5).all()
@@ -190,8 +230,17 @@ def home() -> str:
 
 
 @main.route("/report")
-@login_required
-def report() -> str:
+def report() -> ResponseType:
+    from flask import redirect, url_for, session
+    from app.user.model import User
+    
+    if 'user_id' not in session:
+        return redirect(url_for("user.login"))
+        
+    user = User.query.get(session['user_id'])
+    if not user:
+        session.clear()
+        return redirect(url_for("user.login"))
     period = request.args.get("period", "30days")
     project_id = request.args.get("project_id", type=int)
     start_date, end_date = get_date_range(period)
@@ -218,8 +267,17 @@ def report() -> str:
 
 
 @main.route("/api/report/data")
-@login_required
-def report_data() -> Response:
+def report_data() -> ResponseType:
+    from flask import redirect, url_for, session
+    from app.user.model import User
+    
+    if 'user_id' not in session:
+        return redirect(url_for("user.login"))
+        
+    user = User.query.get(session['user_id'])
+    if not user:
+        session.clear()
+        return redirect(url_for("user.login"))
     """レポートデータをJSON形式で提供するAPI"""
     period = request.args.get("period", "30days")
     project_id = request.args.get("project_id", type=int)
