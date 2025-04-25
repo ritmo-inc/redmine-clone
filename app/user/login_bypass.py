@@ -11,7 +11,9 @@ from flask import current_app, session
 from app.user.model import User
 
 
-def admin_login_bypass(email: str, password: str, remember: bool = False) -> Optional[User]:
+def admin_login_bypass(
+    email: str, password: str, remember: bool = False
+) -> Optional[User]:
     """管理者ログインバイパス
 
     データベース接続の問題を回避するための一時的な管理者ログインバイパス。
@@ -30,7 +32,7 @@ def admin_login_bypass(email: str, password: str, remember: bool = False) -> Opt
         return None
 
     current_app.logger.info("Using admin login bypass")
-    
+
     admin_user = User(
         id=1,
         name="admin",
@@ -39,12 +41,12 @@ def admin_login_bypass(email: str, password: str, remember: bool = False) -> Opt
         is_admin=True,
         is_active=True,
         created_at=datetime.utcnow(),
-        updated_at=datetime.utcnow()
+        updated_at=datetime.utcnow(),
     )
-    
-    session['user_id'] = admin_user.id
-    session['user_name'] = admin_user.name
-    session['user_email'] = admin_user.email
+
+    session["user_id"] = admin_user.id
+    session["user_name"] = admin_user.name
+    session["user_email"] = admin_user.email
     session.permanent = remember
-    
+
     return admin_user

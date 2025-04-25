@@ -13,10 +13,8 @@ root = Blueprint("root", __name__)
 def index():
     """ルートURLへのアクセスをホームページにリダイレクト"""
     if current_user.is_authenticated:
-        return render_template("main/home.html", 
-                              projects=[], 
-                              tasks=[], 
-                              project_reports=[], 
-                              recent_tasks=[])
+        return render_template(
+            "main/home.html", projects=[], tasks=[], project_reports=[], recent_tasks=[]
+        )
     else:
         return render_template("user/login.html", title="Login")

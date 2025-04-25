@@ -3,7 +3,7 @@ from typing import Union, cast
 
 from flask import Blueprint
 from flask import Response as FlaskResponse
-from flask import abort, flash, redirect, render_template, request, session, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app import db

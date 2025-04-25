@@ -34,80 +34,106 @@ class UserService(BaseService):
         """
         try:
             current_app.logger.info(f"Authenticating user with email: {email}")
-            
+
             try:
-                import sqlite3
                 import os
+                import sqlite3
+
                 from flask import session
-                
+
                 db_uri = current_app.config.get("SQLALCHEMY_DATABASE_URI", "Unknown")
                 current_app.logger.info(f"Database URI during authentication: {db_uri}")
-                
-                base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+
+                base_dir = os.path.abspath(
+                    os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+                )
                 db_path = os.path.join(base_dir, "instance", "site.db")
                 current_app.logger.info(f"Direct SQLite path: {db_path}")
-                
+
                 if not os.path.exists(db_path):
-                    current_app.logger.error(f"Database file does not exist at {db_path}")
+                    current_app.logger.error(
+                        f"Database file does not exist at {db_path}"
+                    )
                     return None
-                
+
                 conn = sqlite3.connect(db_path)
                 cursor = conn.cursor()
-                
-                cursor.execute("SELECT id, name, email, password FROM user WHERE email = ?", (email,))
+
+                cursor.execute(
+                    "SELECT id, name, email, password FROM user WHERE email = ?",
+                    (email,),
+                )
                 user_data = cursor.fetchone()
-                
+
                 if not user_data:
-                    current_app.logger.info(f"User with email {email} not found in database")
+                    current_app.logger.info(
+                        f"User with email {email} not found in database"
+                    )
                     conn.close()
                     return None
-                
+
                 user_id, user_name, user_email, hashed_password = user_data
-                
+
                 if check_password_hash(hashed_password, password):
-                    current_app.logger.info(f"Password check successful for user ID: {user_id}")
-                    
+                    current_app.logger.info(
+                        f"Password check successful for user ID: {user_id}"
+                    )
+
                     user = User.query.get(user_id)
-                    
-                    session['user_id'] = user_id
-                    session['user_name'] = user_name
-                    session['user_email'] = user_email
-                    
+
+                    session["user_id"] = user_id
+                    session["user_name"] = user_name
+                    session["user_email"] = user_email
+
                     conn.close()
                     if user is not None:
                         return cast(User, user)
                     return None
-                
+
                 current_app.logger.info("Authentication failed: invalid password")
                 conn.close()
                 return None
-                
+
             except Exception as db_error:
-                current_app.logger.error(f"Direct database connection error: {str(db_error)}")
+                current_app.logger.error(
+                    f"Direct database connection error: {str(db_error)}"
+                )
                 current_app.logger.error(f"Error type: {type(db_error).__name__}")
-                
-                fallback_user: Optional[User] = User.query.filter_by(email=email).first()
-                current_app.logger.info(f"Fallback query - User found: {fallback_user is not None}")
-                
-                if fallback_user and check_password_hash(fallback_user.password, password):
-                    current_app.logger.info(f"Fallback - Password check successful for user: {fallback_user.id}")
-                    
+
+                fallback_user: Optional[User] = User.query.filter_by(
+                    email=email
+                ).first()
+                current_app.logger.info(
+                    f"Fallback query - User found: {fallback_user is not None}"
+                )
+
+                if fallback_user and check_password_hash(
+                    fallback_user.password, password
+                ):
+                    current_app.logger.info(
+                        f"Fallback - Password check successful for user: {fallback_user.id}"
+                    )
+
                     from flask import session
-                    session['user_id'] = fallback_user.id
-                    session['user_name'] = fallback_user.name
-                    session['user_email'] = fallback_user.email
-                    
+
+                    session["user_id"] = fallback_user.id
+                    session["user_name"] = fallback_user.name
+                    session["user_email"] = fallback_user.email
+
                     return fallback_user
-                
+
                 return None
-            
+
         except Exception as e:
             current_app.logger.error(f"Authentication error: {str(e)}")
             current_app.logger.error(f"Error type: {type(e).__name__}")
-            
+
             import traceback
-            current_app.logger.error(f"Authentication stack trace: {traceback.format_exc()}")
-            
+
+            current_app.logger.error(
+                f"Authentication stack trace: {traceback.format_exc()}"
+            )
+
             return None
 
     @classmethod
@@ -133,27 +159,33 @@ class UserService(BaseService):
         """
         try:
             current_app.logger.info(f"Creating user with name: {name}, email: {email}")
-            
+
             try:
                 db_uri = current_app.config.get("SQLALCHEMY_DATABASE_URI", "Unknown")
                 current_app.logger.info(f"Database URI: {db_uri}")
-                
+
                 result = db.session.execute(text("SELECT 1")).scalar()
                 current_app.logger.info(f"Database connection test: {result}")
             except Exception as db_error:
                 current_app.logger.error(f"Database connection error: {str(db_error)}")
-                current_app.logger.error(f"Database error type: {type(db_error).__name__}")
+                current_app.logger.error(
+                    f"Database error type: {type(db_error).__name__}"
+                )
                 raise
-            
-            user = User(name=name, email=email, department=department, is_admin=is_admin)
-            user.password = generate_password_hash(password, method="pbkdf2:sha256:100000")
-            
+
+            user = User(
+                name=name, email=email, department=department, is_admin=is_admin
+            )
+            user.password = generate_password_hash(
+                password, method="pbkdf2:sha256:100000"
+            )
+
             current_app.logger.info("Adding user to database session")
             db.session.add(user)
-            
+
             current_app.logger.info("Committing database session")
             db.session.commit()
-            
+
             current_app.logger.info(f"User created successfully with ID: {user.id}")
             return user
         except Exception as e:
@@ -161,10 +193,11 @@ class UserService(BaseService):
             current_app.logger.error(f"User creation error: {str(e)}")
             current_app.logger.error(f"Error type: {type(e).__name__}")
             current_app.logger.error(f"Error details: {repr(e)}")
-            
+
             import traceback
+
             current_app.logger.error(f"Stack trace: {traceback.format_exc()}")
-            
+
             raise
 
     @classmethod

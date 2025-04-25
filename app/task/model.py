@@ -8,19 +8,23 @@ from enum import Enum
 from typing import Optional
 
 from flask import session
+
 from app.user.model import User
+
 
 def get_current_user() -> User | None:
     """セッションからユーザーを取得する"""
-    if 'user_id' not in session:
+    if "user_id" not in session:
         return None
-    user_id = session.get('user_id')
+    user_id = session.get("user_id")
     if user_id is None:
         return None
     user = User.query.get(user_id)
     if user is not None:
         return user  # type: ignore
     return None
+
+
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates

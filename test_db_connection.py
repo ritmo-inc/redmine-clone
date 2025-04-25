@@ -1,6 +1,8 @@
 """Test database connection directly"""
+
 import os
 import sys
+
 from sqlalchemy import create_engine, text
 
 db_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "instance"))
@@ -16,11 +18,11 @@ print(f"Database URI: {db_uri}")
 
 try:
     engine = create_engine(db_uri)
-    
+
     with engine.connect() as conn:
         result = conn.execute(text("SELECT 1")).scalar()
         print(f"Connection test result: {result}")
-        
+
         try:
             users = conn.execute(text("SELECT * FROM user")).fetchall()
             print(f"Found {len(users)} users in the database")
@@ -28,7 +30,7 @@ try:
                 print(f"User: {user}")
         except Exception as e:
             print(f"Error querying users: {e}")
-    
+
     print("Database connection successful!")
 except Exception as e:
     print(f"Database connection error: {e}")

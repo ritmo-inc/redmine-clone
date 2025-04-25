@@ -40,9 +40,7 @@ class User(UserMixin, db.Model):
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
-    last_login: Mapped[Optional[datetime]] = mapped_column(
-        db.DateTime, nullable=True
-    )
+    last_login: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
 
     # リレーションシップ
     tasks = relationship(

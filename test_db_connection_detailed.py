@@ -1,7 +1,9 @@
 """Detailed database connection test script"""
+
 import os
 import sys
 import time
+
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
@@ -18,14 +20,16 @@ print(f"Database file exists: {os.path.exists(db_path)}")
 if os.path.exists(instance_dir):
     print(f"Database directory permissions: {oct(os.stat(instance_dir).st_mode)[-3:]}")
     print(f"Database directory owner: {os.stat(instance_dir).st_uid}")
-    
+
     if os.path.exists(db_path):
         print(f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
         print(f"Database file owner: {os.stat(db_path).st_uid}")
-        
+
         try:
             os.chmod(db_path, 0o666)  # rw-rw-rw-
-            print(f"Updated database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
+            print(
+                f"Updated database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
+            )
         except Exception as e:
             print(f"Error setting database file permissions: {e}")
     else:
@@ -36,6 +40,7 @@ else:
 print("\n=== Testing direct SQLite connection ===")
 try:
     import sqlite3
+
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     cursor.execute("SELECT 1")
@@ -110,7 +115,7 @@ test_db_path = os.path.join(instance_dir, "test_connection.db")
 try:
     if os.path.exists(test_db_path):
         os.remove(test_db_path)
-    
+
     engine = create_engine(f"sqlite:///{test_db_path}")
     conn = engine.connect()
     conn.execute(text("CREATE TABLE test (id INTEGER PRIMARY KEY, value TEXT)"))
@@ -118,10 +123,12 @@ try:
     result = conn.execute(text("SELECT * FROM test")).fetchall()
     print(f"Test database creation successful: {result}")
     conn.close()
-    
+
     if os.path.exists(test_db_path):
         print(f"Test database file created successfully: {test_db_path}")
-        print(f"Test database file permissions: {oct(os.stat(test_db_path).st_mode)[-3:]}")
+        print(
+            f"Test database file permissions: {oct(os.stat(test_db_path).st_mode)[-3:]}"
+        )
 except Exception as e:
     print(f"Test database creation failed: {e}")
     print(f"Error type: {type(e).__name__}")

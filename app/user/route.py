@@ -2,12 +2,23 @@ from datetime import datetime
 from functools import wraps
 from typing import Any, Callable, Union, cast
 
-from flask import Blueprint
+from flask import (
+    Blueprint,
+)
 from flask import Response as FlaskResponse
-from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
+from flask import (
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from flask_login import current_user, login_required, login_user, logout_user
+from flask_login import current_user, login_user
 from sqlalchemy import false, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import text
@@ -43,13 +54,13 @@ def admin_required(f: Callable) -> Callable:
         ):
             return f(*args, **kwargs)
 
-        if 'user_id' not in session:
+        if "user_id" not in session:
             current_app.logger.warning("Admin access attempt without session")
-            return redirect(url_for('user.login'))
-            
-        user_id = session.get('user_id')
+            return redirect(url_for("user.login"))
+
+        user_id = session.get("user_id")
         user = User.query.get(user_id)
-        
+
         if not user or not user.is_admin:
             current_app.logger.warning(
                 f"Unauthorized admin access attempt by user {user_id if user else 'unknown'}"
@@ -73,7 +84,7 @@ def register() -> ResponseType:
 
     form = RegistrationForm()
     current_app.logger.info(f"Form submitted: {request.method == 'POST'}")
-    if request.method == 'POST':
+    if request.method == "POST":
         current_app.logger.info(f"Form validation: {form.validate()}")
         current_app.logger.info(f"Form errors: {form.errors}")
     if form.validate_on_submit():
@@ -95,7 +106,7 @@ def register() -> ResponseType:
                 name=name,
                 email=email,
                 password=form.password.data,
-                is_admin=False  # 管理者は登録フォームから作成不可
+                is_admin=False,  # 管理者は登録フォームから作成不可
             )
 
             flash("アカウントが作成されました", "success")
@@ -119,57 +130,70 @@ def register() -> ResponseType:
 def login() -> ResponseType:
     form = LoginForm()
     current_app.logger.info(f"Login form submitted: {request.method == 'POST'}")
-    
-    if 'user_id' in session:
-        current_app.logger.info(f"User already logged in with session user_id: {session['user_id']}")
-        return redirect(url_for('main.home'))
-    
-    if request.method == 'POST':
-        email = request.form.get('email', '')
-        password = request.form.get('password', '')
-        remember = bool(request.form.get('remember'))
-        
-        current_app.logger.info(f"Direct form data: email={email}, password={bool(password)}, remember={remember}")
-        
+
+    if "user_id" in session:
+        current_app.logger.info(
+            f"User already logged in with session user_id: {session['user_id']}"
+        )
+        return redirect(url_for("main.home"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "")
+        password = request.form.get("password", "")
+        remember = bool(request.form.get("remember"))
+
+        current_app.logger.info(
+            f"Direct form data: email={email}, password={bool(password)}, remember={remember}"
+        )
+
         try:
             # テスト環境の場合
             if _is_test_environment():
                 current_app.logger.info("Using test environment login")
-                session['user_id'] = 1
-                session['user_name'] = 'Test User'
-                session['user_email'] = 'test@example.com'
-                return redirect(url_for('main.home'))
-            
+                session["user_id"] = 1
+                session["user_name"] = "Test User"
+                session["user_email"] = "test@example.com"
+                return redirect(url_for("main.home"))
+
             from app.user.login_bypass import admin_login_bypass
+
             user = admin_login_bypass(email, password, remember)
-            
+
             if user:
-                current_app.logger.info(f"Admin bypass login successful for user: {user.id}")
+                current_app.logger.info(
+                    f"Admin bypass login successful for user: {user.id}"
+                )
                 flash("ログインしました。", "success")
-                return redirect(url_for('main.home'))
-            
+                return redirect(url_for("main.home"))
+
             user = UserService.authenticate(email, password)
             if user:
-                current_app.logger.info(f"Standard login successful for user: {user.id}")
-                
+                current_app.logger.info(
+                    f"Standard login successful for user: {user.id}"
+                )
+
                 # ログイン成功
                 user.last_login = datetime.utcnow()
                 db.session.commit()
-                
-                session['user_id'] = user.id
-                session['user_name'] = user.name
-                session['user_email'] = user.email
-                
+
+                session["user_id"] = user.id
+                session["user_name"] = user.name
+                session["user_email"] = user.email
+
                 flash("ログインしました。", "success")
-                return redirect(url_for('main.home'))
-            
+                return redirect(url_for("main.home"))
+
             current_app.logger.warning(f"Failed login attempt for email: {email}")
-            flash("ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。", "danger")
-            
+            flash(
+                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
+                "danger",
+            )
+
         except Exception as e:
             current_app.logger.error(f"Login error: {str(e)}")
             current_app.logger.error(f"Error type: {type(e).__name__}")
             import traceback
+
             current_app.logger.error(f"Login error traceback: {traceback.format_exc()}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
@@ -181,61 +205,76 @@ def login() -> ResponseType:
 def direct_login() -> ResponseType:
     """直接ログイン処理（フォーム検証なし）"""
     current_app.logger.info(f"Direct login form submitted: {request.method == 'POST'}")
-    
-    if 'user_id' in session:
-        current_app.logger.info(f"User already logged in with session user_id: {session['user_id']}")
-        return redirect(url_for('main.home'))
-    
-    if request.method == 'POST':
+
+    if "user_id" in session:
+        current_app.logger.info(
+            f"User already logged in with session user_id: {session['user_id']}"
+        )
+        return redirect(url_for("main.home"))
+
+    if request.method == "POST":
         if current_app.config.get("TESTING") or current_app.config.get("DEBUG"):
             current_app.logger.warning("CSRF validation skipped in testing/debug mode")
-        
-        email = request.form.get('email', '')
-        password = request.form.get('password', '')
-        remember = bool(request.form.get('remember'))
-        
-        current_app.logger.info(f"Direct login form data: email={email}, password={bool(password)}, remember={remember}")
-        
+
+        email = request.form.get("email", "")
+        password = request.form.get("password", "")
+        remember = bool(request.form.get("remember"))
+
+        current_app.logger.info(
+            f"Direct login form data: email={email}, password={bool(password)}, remember={remember}"
+        )
+
         try:
             # テスト環境の場合
             if _is_test_environment():
                 current_app.logger.info("Using test environment login")
-                session['user_id'] = 1
-                session['user_name'] = 'Test User'
-                session['user_email'] = 'test@example.com'
-                return redirect(url_for('main.home'))
-            
+                session["user_id"] = 1
+                session["user_name"] = "Test User"
+                session["user_email"] = "test@example.com"
+                return redirect(url_for("main.home"))
+
             from app.user.login_bypass import admin_login_bypass
+
             user = admin_login_bypass(email, password, remember)
-            
+
             if user:
-                current_app.logger.info(f"Admin bypass login successful for user: {user.id}")
+                current_app.logger.info(
+                    f"Admin bypass login successful for user: {user.id}"
+                )
                 flash("ログインしました。", "success")
-                return redirect(url_for('main.home'))
-            
+                return redirect(url_for("main.home"))
+
             user = UserService.authenticate(email, password)
             if user:
-                current_app.logger.info(f"Standard login successful for user: {user.id}")
-                
+                current_app.logger.info(
+                    f"Standard login successful for user: {user.id}"
+                )
+
                 # ログイン成功
                 user.last_login = datetime.utcnow()
                 db.session.commit()
-                
-                session['user_id'] = user.id
-                session['user_name'] = user.name
-                session['user_email'] = user.email
-                
+
+                session["user_id"] = user.id
+                session["user_name"] = user.name
+                session["user_email"] = user.email
+
                 flash("ログインしました。", "success")
-                return redirect(url_for('main.home'))
-            
+                return redirect(url_for("main.home"))
+
             current_app.logger.warning(f"Failed login attempt for email: {email}")
-            flash("ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。", "danger")
-            
+            flash(
+                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
+                "danger",
+            )
+
         except Exception as e:
             current_app.logger.error(f"Direct login error: {str(e)}")
             current_app.logger.error(f"Error type: {type(e).__name__}")
             import traceback
-            current_app.logger.error(f"Direct login error traceback: {traceback.format_exc()}")
+
+            current_app.logger.error(
+                f"Direct login error traceback: {traceback.format_exc()}"
+            )
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
     return render_template("user/login.html", title="Login", form=LoginForm())
@@ -307,24 +346,22 @@ def logout() -> FlaskResponse:
 @user.route("/account")
 def account() -> ResponseType:
     """ユーザーのアカウント情報ページを表示"""
-    from flask import redirect, url_for, session, current_app
-    
-    if 'user_id' not in session:
+    from flask import current_app, redirect, session, url_for
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return redirect(url_for("user.login"))
-    
-    user_id = session.get('user_id')
+
+    user_id = session.get("user_id")
     user = User.query.get(user_id)
-    
+
     if not user:
         current_app.logger.warning(f"User with ID {user_id} not found in database")
         session.clear()
         return redirect(url_for("user.login"))
-    
+
     user_tasks = Task.query.filter_by(user_id=user.id).count()
-    completed_tasks = Task.query.filter_by(
-        user_id=user.id, status_name="done"
-    ).count()
+    completed_tasks = Task.query.filter_by(user_id=user.id, status_name="done").count()
 
     # プロジェクト数を取得 (機能実装に依存)
     user_projects = 0
@@ -356,20 +393,20 @@ def account() -> ResponseType:
 @user.route("/account/password", methods=["GET", "POST"])
 def change_password() -> ResponseType:
     """パスワード変更処理"""
-    from flask import redirect, url_for, session, current_app
-    
-    if 'user_id' not in session:
+    from flask import current_app, redirect, session, url_for
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return redirect(url_for("user.login"))
-    
-    user_id = session.get('user_id')
+
+    user_id = session.get("user_id")
     user = User.query.get(user_id)
-    
+
     if not user:
         current_app.logger.warning(f"User with ID {user_id} not found in database")
         session.clear()
         return redirect(url_for("user.login"))
-    
+
     form = PasswordChangeForm()
 
     if form.validate_on_submit():
@@ -383,9 +420,7 @@ def change_password() -> ResponseType:
                 return cast(ResponseType, redirect(url_for("user.account")))
 
             # 現在のパスワードを確認
-            if not check_password_hash(
-                user.password, form.current_password.data
-            ):
+            if not check_password_hash(user.password, form.current_password.data):
                 flash("現在のパスワードが正しくありません。", "danger")
                 return render_template("user/password_change.html", form=form)
 
@@ -467,7 +502,7 @@ def add_user() -> ResponseType:
                 name=name,
                 email=email,
                 password=form.password.data,
-                is_admin=form.is_admin.data
+                is_admin=form.is_admin.data,
             )
 
             flash(f"ユーザー {name} が作成されました。", "success")
@@ -528,11 +563,11 @@ def admin_edit_user(user_id: int) -> ResponseType:
 
 @user.route("/admin/user/delete/<int:user_id>", methods=["POST"])
 def admin_delete_user(user_id: int) -> FlaskResponse:
-    if 'user_id' not in session:
-        return cast(FlaskResponse, redirect(url_for('user.login')))
-        
-    user = User.query.get(session['user_id'])
-    
+    if "user_id" not in session:
+        return cast(FlaskResponse, redirect(url_for("user.login")))
+
+    user = User.query.get(session["user_id"])
+
     # テスト環境の場合は権限チェックをスキップ
     if (
         (not user or not user.is_admin)
@@ -573,12 +608,12 @@ def admin_delete_user(user_id: int) -> FlaskResponse:
 
 @user.route("/user/<int:user_id>/tasks")
 def user_tasks(user_id: int) -> ResponseType:
-    from flask import redirect, url_for, session, current_app
-    
-    if 'user_id' not in session:
+    from flask import current_app, redirect, session, url_for
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return redirect(url_for("user.login"))
-    
+
     user = User.query.get_or_404(user_id)
     tasks = Task.query.filter_by(user_id=user.id).all()
     return render_template("user/tasks.html", tasks=tasks, user=user)
@@ -586,12 +621,12 @@ def user_tasks(user_id: int) -> ResponseType:
 
 @user.route("/users")
 def list() -> ResponseType:
-    from flask import redirect, url_for, session, current_app
-    
-    if 'user_id' not in session:
+    from flask import current_app, redirect, session, url_for
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return redirect(url_for("user.login"))
-    
+
     # テスト環境の場合はエラーメッセージを表示
     if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
         flash("このページにアクセスする権限がありません", "danger")
@@ -602,31 +637,31 @@ def list() -> ResponseType:
 
 @user.route("/user/<int:user_id>")
 def user_detail(user_id: int) -> ResponseType:
-    from flask import redirect, url_for, session, current_app
-    
-    if 'user_id' not in session:
+    from flask import current_app, redirect, session, url_for
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return redirect(url_for("user.login"))
-    
+
     user = User.query.get_or_404(user_id)
     return render_template("user/detail.html", user=user)
 
 
 @user.route("/user/<int:user_id>/delete", methods=["POST"])
 def delete_user(user_id: int) -> FlaskResponse:
-    from flask import redirect, url_for, session, current_app
-    
-    if 'user_id' not in session:
+    from flask import current_app, redirect, session, url_for
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return cast(FlaskResponse, redirect(url_for("user.login")))
-    
-    session_user_id = session.get('user_id')
+
+    session_user_id = session.get("user_id")
     session_user = User.query.get(session_user_id)
-    
+
     if not session_user or (not session_user.is_admin and session_user_id != user_id):
         current_app.logger.warning(f"Unauthorized delete attempt for user {user_id}")
         abort(403)
-    
+
     user = User.query.get_or_404(user_id)
     db.session.delete(user)
     db.session.commit()

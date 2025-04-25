@@ -1,9 +1,18 @@
 """Standalone login app for testing"""
-from flask import Flask, render_template_string, request, session, redirect, url_for, flash
+
+from flask import (
+    Flask,
+    flash,
+    redirect,
+    render_template_string,
+    request,
+    session,
+    url_for,
+)
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'test-key'
-app.config['TEMPLATES_AUTO_RELOAD'] = True
+app.config["SECRET_KEY"] = "test-key"
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 LOGIN_TEMPLATE = """
 <!DOCTYPE html>
@@ -85,39 +94,43 @@ HOME_TEMPLATE = """
 </html>
 """
 
-@app.route('/')
-def index():
-    if 'user_id' in session:
-        return render_template_string(
-            HOME_TEMPLATE, 
-            user_name=session.get('user_name', 'User'),
-            user_email=session.get('user_email', '')
-        )
-    return redirect(url_for('login'))
 
-@app.route('/login', methods=['GET', 'POST'])
+@app.route("/")
+def index():
+    if "user_id" in session:
+        return render_template_string(
+            HOME_TEMPLATE,
+            user_name=session.get("user_name", "User"),
+            user_email=session.get("user_email", ""),
+        )
+    return redirect(url_for("login"))
+
+
+@app.route("/login", methods=["GET", "POST"])
 def login():
     messages = []
-    
-    if request.method == 'POST':
-        email = request.form.get('email', '')
-        password = request.form.get('password', '')
-        
-        if email == 'admin@example.com' and password == 'admin123':
-            session['user_id'] = 1
-            session['user_name'] = 'Admin'
-            session['user_email'] = 'admin@example.com'
-            messages.append(('success', 'Login successful!'))
-            return redirect(url_for('index'))
+
+    if request.method == "POST":
+        email = request.form.get("email", "")
+        password = request.form.get("password", "")
+
+        if email == "admin@example.com" and password == "admin123":
+            session["user_id"] = 1
+            session["user_name"] = "Admin"
+            session["user_email"] = "admin@example.com"
+            messages.append(("success", "Login successful!"))
+            return redirect(url_for("index"))
         else:
-            messages.append(('danger', 'Login failed!'))
-    
+            messages.append(("danger", "Login failed!"))
+
     return render_template_string(LOGIN_TEMPLATE, messages=messages, csrf_token=None)
 
-@app.route('/logout')
+
+@app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for('login'))
+    return redirect(url_for("login"))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     app.run(debug=True, port=5002)

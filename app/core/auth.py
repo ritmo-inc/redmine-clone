@@ -7,11 +7,10 @@ from functools import wraps
 from typing import Any, Callable, TypeVar, cast
 
 from flask import current_app, redirect, session, url_for
-from werkzeug.wrappers.response import Response
 
 from app.user.model import User
 
-F = TypeVar('F', bound=Callable[..., Any])
+F = TypeVar("F", bound=Callable[..., Any])
 
 
 def login_required(f: F) -> F:
@@ -26,22 +25,23 @@ def login_required(f: F) -> F:
     Returns:
         デコレートされた関数
     """
+
     @wraps(f)
     def decorated_function(*args: Any, **kwargs: Any) -> Any:
-        if 'user_id' not in session:
+        if "user_id" not in session:
             current_app.logger.info("No user_id in session, redirecting to login")
             return redirect(url_for("user.login"))
-        
-        user_id = session.get('user_id')
+
+        user_id = session.get("user_id")
         user = User.query.get(user_id)
-        
+
         if not user:
             current_app.logger.warning(f"User with ID {user_id} not found in database")
             session.clear()
             return redirect(url_for("user.login"))
-            
+
         return f(*args, **kwargs)
-    
+
     return cast(F, decorated_function)
 
 
@@ -57,29 +57,30 @@ def admin_required(f: F) -> F:
     Returns:
         デコレートされた関数
     """
+
     @wraps(f)
     def decorated_function(*args: Any, **kwargs: Any) -> Any:
         from flask import abort
-        
+
         if (
             current_app.config.get("TESTING", False)
             or current_app.get("test") == "true"
         ):
             return f(*args, **kwargs)
-            
-        if 'user_id' not in session:
+
+        if "user_id" not in session:
             current_app.logger.warning("Admin access attempt without session")
-            return redirect(url_for('user.login'))
-            
-        user_id = session.get('user_id')
+            return redirect(url_for("user.login"))
+
+        user_id = session.get("user_id")
         user = User.query.get(user_id)
-        
+
         if not user or not user.is_admin:
             current_app.logger.warning(
                 f"Unauthorized admin access attempt by user {user_id if user else 'unknown'}"
             )
             abort(403)
-            
+
         return f(*args, **kwargs)
-    
+
     return cast(F, decorated_function)

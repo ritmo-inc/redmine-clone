@@ -1,17 +1,16 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple, Union, cast
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from flask import Blueprint, Response, jsonify, render_template, request
-from werkzeug.wrappers.response import Response as WerkzeugResponse
-
-ResponseType = Union[str, Response, WerkzeugResponse]
-from flask_login import current_user, login_required
 from sqlalchemy import func
+from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
 from app.project.model import Project
 from app.task.model import Task, TaskStatus
 from app.timelog.model import TimeLog
+
+ResponseType = Union[str, Response, WerkzeugResponse]
 
 main = Blueprint("main", __name__)
 
@@ -92,16 +91,17 @@ def get_project_reports(
         for project in projects:
             try:
                 from flask import session
+
                 from app.user.model import User
-                
-                user_id = session.get('user_id')
+
+                user_id = session.get("user_id")
                 if not user_id:
                     continue
-                    
+
                 user = User.query.get(user_id)
                 if not user:
                     continue
-                
+
                 # 管理者は全てのプロジェクトにアクセス可能
                 if not user.is_admin and not project.is_accessible_by(user):
                     continue
@@ -138,25 +138,26 @@ def get_project_reports(
 @main.route("/home")
 def home() -> ResponseType:
     """ホームページを表示"""
-    from flask import redirect, url_for, session, current_app, flash
+    from flask import current_app, flash, redirect, session, url_for
+
     from app.user.model import User
-    
-    if 'user_id' not in session:
+
+    if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
         return redirect(url_for("user.login"))
-    
+
     try:
-        user_id = session.get('user_id')
+        user_id = session.get("user_id")
         current_app.logger.info(f"Attempting to load user with ID: {user_id}")
-        
+
         user = User.query.get(user_id)
         if not user:
             current_app.logger.warning(f"User with ID {user_id} not found in database")
             session.clear()
             return redirect(url_for("user.login"))
-            
+
         current_app.logger.info(f"User {user.name} (ID: {user.id}) loaded successfully")
-        
+
         # アクセス可能なプロジェクトを取得
         if user.is_admin:
             current_app.logger.info(f"User {user.id} is admin, showing all projects")
@@ -165,7 +166,7 @@ def home() -> ResponseType:
             # ユーザーがアクセス可能なプロジェクトのみフィルタリング
             # プロジェクトメンバーテーブルからユーザーのプロジェクトIDを取得
             from app.project.model import project_members
-            
+
             current_app.logger.info(f"Filtering projects for user {user.id}")
             member_project_ids = (
                 db.session.query(project_members.c.project_id)
@@ -181,6 +182,7 @@ def home() -> ResponseType:
     except Exception as e:
         current_app.logger.error(f"Error in home route: {str(e)}")
         import traceback
+
         current_app.logger.error(f"Traceback: {traceback.format_exc()}")
         session.clear()
         flash("エラーが発生しました。再度ログインしてください。", "danger")
@@ -231,13 +233,14 @@ def home() -> ResponseType:
 
 @main.route("/report")
 def report() -> ResponseType:
-    from flask import redirect, url_for, session
+    from flask import redirect, session, url_for
+
     from app.user.model import User
-    
-    if 'user_id' not in session:
+
+    if "user_id" not in session:
         return redirect(url_for("user.login"))
-        
-    user = User.query.get(session['user_id'])
+
+    user = User.query.get(session["user_id"])
     if not user:
         session.clear()
         return redirect(url_for("user.login"))
@@ -268,13 +271,14 @@ def report() -> ResponseType:
 
 @main.route("/api/report/data")
 def report_data() -> ResponseType:
-    from flask import redirect, url_for, session
+    from flask import redirect, session, url_for
+
     from app.user.model import User
-    
-    if 'user_id' not in session:
+
+    if "user_id" not in session:
         return redirect(url_for("user.login"))
-        
-    user = User.query.get(session['user_id'])
+
+    user = User.query.get(session["user_id"])
     if not user:
         session.clear()
         return redirect(url_for("user.login"))

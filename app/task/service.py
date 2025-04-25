@@ -7,17 +7,20 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from flask import session
+
 from app.user.model import User
+
 
 def get_current_user() -> User | None:
     """セッションからユーザーを取得する"""
-    if 'user_id' not in session:
+    if "user_id" not in session:
         return None
-    user_id = session.get('user_id')
+    user_id = session.get("user_id")
     if user_id is None:
         return None
     user = User.query.get(user_id)
     return user  # type: ignore
+
 
 from app import db
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
