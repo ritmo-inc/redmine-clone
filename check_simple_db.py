@@ -1,4 +1,5 @@
 """Check simple.db file and connection status"""
+
 import os
 import sqlite3
 
@@ -14,11 +15,13 @@ if not os.path.exists(db_path):
     with open(db_path, "w"):
         pass
     os.chmod(db_path, 0o777)  # rwxrwxrwx
-    print(f"Database file created with permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
+    print(
+        f"Database file created with permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
+    )
 else:
     print(f"Database permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
     print(f"Database file size: {os.path.getsize(db_path)} bytes")
-    
+
     if oct(os.stat(db_path).st_mode)[-3:] != "777":
         try:
             os.chmod(db_path, 0o777)  # rwxrwxrwx
@@ -29,22 +32,24 @@ else:
 try:
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
-    
+
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
     tables = cursor.fetchall()
     print(f"Tables in database: {tables}")
-    
+
     if not tables:
         print("Creating test table...")
-        cursor.execute("CREATE TABLE test_connection (id INTEGER PRIMARY KEY, name TEXT)")
+        cursor.execute(
+            "CREATE TABLE test_connection (id INTEGER PRIMARY KEY, name TEXT)"
+        )
         cursor.execute("INSERT INTO test_connection (name) VALUES (?)", ("test",))
         conn.commit()
         print("Test table created and data inserted")
-    
+
     cursor.execute("SELECT * FROM test_connection")
     result = cursor.fetchall()
     print(f"Test table data: {result}")
-    
+
     conn.close()
     print("Database connection and query successful")
 except Exception as e:

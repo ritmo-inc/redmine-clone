@@ -1,4 +1,5 @@
 """Check database file permissions and location"""
+
 import os
 import sys
 
@@ -22,7 +23,7 @@ if os.path.exists(instance_dir):
     print(f"Instance directory permissions: {oct(os.stat(instance_dir).st_mode)[-3:]}")
     print(f"site.db path: {site_db_path}")
     print(f"site.db exists: {os.path.exists(site_db_path)}")
-    
+
     if os.path.exists(site_db_path):
         print(f"site.db permissions: {oct(os.stat(site_db_path).st_mode)[-3:]}")
 
@@ -31,6 +32,7 @@ print(f"DATABASE_URL: {os.environ.get('DATABASE_URL', 'Not set')}")
 
 try:
     import sqlite3
+
     print("\nTrying to connect to simple.db directly:")
     conn = sqlite3.connect(simple_db_path)
     cursor = conn.cursor()

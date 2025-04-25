@@ -1,6 +1,8 @@
 """Simple login test with inline HTML template"""
+
 import os
 import sqlite3
+
 from flask import Flask, flash, redirect, request, session, url_for
 
 app = Flask(__name__)
@@ -16,53 +18,60 @@ print(f"Database exists: {os.path.exists(db_path)}")
 if os.path.exists(db_path):
     print(f"Database permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
 
+
 @app.route("/")
 def index():
     if "user_id" in session:
         return f"Logged in as {session.get('user_name')} (ID: {session.get('user_id')})"
     return redirect(url_for("login"))
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     error_message = ""
     success_message = ""
-    
+
     if request.method == "POST":
         email = request.form.get("email", "")
         password = request.form.get("password", "")
-        
+
         print(f"Login attempt: {email}, {bool(password)}")
-        
+
         try:
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
-            
-            cursor.execute("SELECT id, name, email, password FROM user WHERE email = ?", (email,))
+
+            cursor.execute(
+                "SELECT id, name, email, password FROM user WHERE email = ?", (email,)
+            )
             user = cursor.fetchone()
-            
+
             if user:
                 user_id, name, user_email, hashed_password = user
-                
+
                 session["user_id"] = user_id
                 session["user_name"] = name
                 session["user_email"] = user_email
-                
-                cursor.execute("UPDATE user SET last_login = CURRENT_TIMESTAMP WHERE id = ?", (user_id,))
+
+                cursor.execute(
+                    "UPDATE user SET last_login = CURRENT_TIMESTAMP WHERE id = ?",
+                    (user_id,),
+                )
                 conn.commit()
-                
+
                 success_message = "ログインしました。"
                 return redirect(url_for("index"))
-            
+
             error_message = "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。"
-            
+
         except Exception as e:
             print(f"Login error: {e}")
             print(f"Error type: {type(e).__name__}")
             error_message = f"ログイン処理中にエラーが発生しました: {e}"
         finally:
-            if 'conn' in locals():
+            if "conn" in locals():
                 conn.close()
-    
+
     html = f"""
     <!DOCTYPE html>
     <html>
@@ -114,8 +123,9 @@ def login():
     </body>
     </html>
     """
-    
+
     return html
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

@@ -1,5 +1,7 @@
 """Minimal Flask app to test database connection"""
+
 import os
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
@@ -19,41 +21,46 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
+
 class Test(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), nullable=False)
 
-@app.route('/')
+
+@app.route("/")
 def index():
     try:
         with app.app_context():
             from sqlalchemy import inspect
+
             inspector = inspect(db.engine)
             tables = inspector.get_table_names()
             print(f"Tables in database: {tables}")
-            
-            if 'test' in tables:
-                columns = [c['name'] for c in inspector.get_columns('test')]
+
+            if "test" in tables:
+                columns = [c["name"] for c in inspector.get_columns("test")]
                 print(f"Columns in test table: {columns}")
-                
-                if 'name' not in columns:
+
+                if "name" not in columns:
                     print("Dropping test table with incorrect schema")
                     from sqlalchemy import text
+
                     db.session.execute(text("DROP TABLE test"))
                     db.session.commit()
-            
+
             db.create_all()
-        
+
         with app.app_context():
             test = Test(name="test")
             db.session.add(test)
             db.session.commit()
-        
+
         with app.app_context():
             tests = Test.query.all()
             return f"Database connection successful! Records: {len(tests)}"
     except Exception as e:
         return f"Database connection error: {str(e)}"
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

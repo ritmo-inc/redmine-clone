@@ -1,4 +1,5 @@
 """Setup database file with proper permissions"""
+
 import os
 import sqlite3
 
@@ -24,11 +25,12 @@ print(f"Set database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}")
 try:
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
-    
+
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='user'")
     if not cursor.fetchone():
         print("Creating user table...")
-        cursor.execute('''
+        cursor.execute(
+            """
         CREATE TABLE user (
             id INTEGER PRIMARY KEY,
             name TEXT NOT NULL,
@@ -41,20 +43,27 @@ try:
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             last_login TIMESTAMP
         )
-        ''')
-        
+        """
+        )
+
         from werkzeug.security import generate_password_hash
-        admin_password = generate_password_hash("admin123", method="pbkdf2:sha256:100000")
-        cursor.execute('''
+
+        admin_password = generate_password_hash(
+            "admin123", method="pbkdf2:sha256:100000"
+        )
+        cursor.execute(
+            """
         INSERT INTO user (name, email, password, is_admin)
         VALUES (?, ?, ?, ?)
-        ''', ("admin", "admin@example.com", admin_password, True))
-        
+        """,
+            ("admin", "admin@example.com", admin_password, True),
+        )
+
         conn.commit()
         print("Created admin user: admin@example.com / admin123")
     else:
         print("User table already exists")
-    
+
     conn.close()
     print("Database setup completed successfully")
 except Exception as e:

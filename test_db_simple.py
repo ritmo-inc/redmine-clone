@@ -1,4 +1,5 @@
 """Simple script to test SQLite database connection"""
+
 import os
 import sqlite3
 
@@ -17,18 +18,20 @@ try:
     cursor.execute("SELECT 1")
     result = cursor.fetchone()
     print(f"Connection successful! Result: {result}")
-    
-    cursor.execute("CREATE TABLE IF NOT EXISTS test_connection (id INTEGER PRIMARY KEY, name TEXT)")
+
+    cursor.execute(
+        "CREATE TABLE IF NOT EXISTS test_connection (id INTEGER PRIMARY KEY, name TEXT)"
+    )
     print("Table created successfully")
-    
+
     cursor.execute("INSERT INTO test_connection (name) VALUES (?)", ("test",))
     conn.commit()
     print("Data inserted successfully")
-    
+
     cursor.execute("SELECT * FROM test_connection")
     result = cursor.fetchall()
     print(f"Query result: {result}")
-    
+
     conn.close()
     print("Connection closed successfully")
 except Exception as e:
