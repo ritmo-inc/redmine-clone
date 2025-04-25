@@ -70,10 +70,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         else:
             os.chmod(db_path, 0o666)  # rw-rw-rw-
 
-        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}?mode=rwc"
+        abs_db_path = os.path.abspath(db_path)
+        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{abs_db_path}"
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
             "poolclass": NullPool,
-            "connect_args": {"check_same_thread": False, "uri": True},
+            "connect_args": {"check_same_thread": False},
         }
 
         app.logger.info(f"Using database at: {db_path}")

@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
   console.log('Form submission handler loaded');
   
-  const forms = document.querySelectorAll('form:not([data-no-auto-submit])');
+  const forms = document.querySelectorAll('form:not([data-no-auto-submit]):not(#login-form)');
   console.log('Found forms:', forms.length);
   
   forms.forEach((form, index) => {
