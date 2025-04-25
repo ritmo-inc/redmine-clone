@@ -74,6 +74,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{abs_db_path}"
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
             "connect_args": {"check_same_thread": False},
+            "poolclass": NullPool,
         }
 
         app.logger.info(f"Using database at: {db_path}")
@@ -229,7 +230,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
                     "danger",
                 )
 
-        return render_template("user/login.html", title="Login")
+        return render_template("direct_login.html", title="直接ログイン")
 
     return app
 

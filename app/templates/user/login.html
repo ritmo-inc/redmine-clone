@@ -17,7 +17,8 @@
     管理者ログイン: admin@example.com / admin123
 </div>
 
-<form method="POST" action="{{ url_for('user.direct_login') }}" class="needs-validation" id="login-form" data-no-auto-submit="true">
+<!-- Use a simple form with hardcoded action to avoid JavaScript interference -->
+<form method="POST" action="{{ url_for('user.direct_login') }}" class="needs-validation no-loading" id="login-form" data-no-auto-submit="true">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     
     <div class="mb-3">
@@ -37,6 +38,27 @@
     
     <button type="submit" class="btn btn-primary" id="login-button">ログイン</button>
 </form>
+
+<script>
+// Completely disable all JavaScript form handling for the login form
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Login page loaded - using direct form submission only');
+    
+    // Remove any existing event listeners by cloning the form
+    const form = document.getElementById('login-form');
+    if (form) {
+        const newForm = form.cloneNode(true);
+        if (form.parentNode) {
+            form.parentNode.replaceChild(newForm, form);
+        }
+    }
+    
+    // Disable the loading overlay for this page
+    window.showLoading = function() { 
+        console.log('Loading overlay disabled for login page');
+    };
+});
+</script>
 
 <script>
 console.log('Login page loaded');

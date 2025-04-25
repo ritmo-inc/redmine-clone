@@ -1,10 +1,18 @@
 document.addEventListener('DOMContentLoaded', function() {
   console.log('Form submission handler loaded');
   
-  const forms = document.querySelectorAll('form:not([data-no-auto-submit])');
-  console.log('Found forms:', forms.length);
+  const forms = document.querySelectorAll('form:not([data-no-auto-submit]):not(#login-form)');
+  console.log('Found forms (excluding login form):', forms.length);
+  
+  const isLoginPage = window.location.pathname.includes('/login');
+  console.log('Is login page:', isLoginPage);
   
   forms.forEach((form, index) => {
+    if (form.id === 'login-form' || (isLoginPage && form.querySelector('input[name="password"]'))) {
+      console.log('Skipping login form:', form.id);
+      return;
+    }
+    
     console.log(`Form ${index} method before:`, form.getAttribute('method'));
     
     form.setAttribute('method', 'POST');
@@ -31,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     form.addEventListener('submit', function(event) {
-      console.log('Form submit event triggered');
+      console.log('Form submit event triggered for:', form.id);
       event.preventDefault();
       
       const formData = new FormData(form);

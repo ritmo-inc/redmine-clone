@@ -123,22 +123,16 @@ def register() -> ResponseType:
 @user.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
 def login() -> ResponseType:
-    """ログインページを表示する関数 - direct_loginにリダイレクト"""
+    """ログインページを表示する関数 - standalone_loginにリダイレクト"""
     if request.method == "POST":
-        return redirect(url_for("user.direct_login"), code=307)  # 307: Temporary Redirect (POSTを維持)
-    return render_template("user/login.html", title="Login")
+        return redirect(url_for("user.standalone_login"), code=307)  # 307: Temporary Redirect (POSTを維持)
+    return redirect(url_for("user.standalone_login"))
 
-
-@user.route("/direct-login", methods=["GET", "POST"])
+@user.route("/standalone-login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
-def direct_login() -> ResponseType:
-    """直接ログイン処理（フォーム検証なし）"""
-    current_app.logger.info(f"Direct login form submitted: {request.method == 'POST'}")
-
+def standalone_login() -> ResponseType:
+    """スタンドアロンログインページ（シンプルなHTML）"""
     if "user_id" in session:
-        current_app.logger.info(
-            f"User already logged in with session user_id: {session['user_id']}"
-        )
         return redirect(url_for("main.home"))
 
     if request.method == "POST":
@@ -146,47 +140,91 @@ def direct_login() -> ResponseType:
         password = request.form.get("password", "")
         remember = bool(request.form.get("remember"))
 
-        current_app.logger.info(
-            f"Direct login: email={email}, pwd={bool(password)}, remember={remember}"
-        )
+        # テスト環境の場合は自動ログイン
+        if _is_test_environment():
+            session["user_id"] = 1
+            session["user_name"] = "Test User"
+            session["user_email"] = "test@example.com"
+            flash("ログインしました。", "success")
+            return redirect(url_for("main.home"))
 
         try:
-            # テスト環境の場合
-            if _is_test_environment():
-                current_app.logger.info("Using test environment login")
-                session["user_id"] = 1
-                session["user_name"] = "Test User"
-                session["user_email"] = "test@example.com"
-                return redirect(url_for("main.home"))
-
             from app.user.login_bypass import admin_login_bypass
-
             user = admin_login_bypass(email, password, remember)
 
             if not user:
                 user = UserService.authenticate(email, password)
 
+            # ログイン成功
             if user:
-                # ログイン成功
-                user.last_login = datetime.utcnow()
-                db.session.commit()
-
                 session["user_id"] = user.id
                 session["user_name"] = user.name
                 session["user_email"] = user.email
-
+                
+                user.last_login = datetime.utcnow()
+                db.session.commit()
+                
                 flash("ログインしました。", "success")
                 return redirect(url_for("main.home"))
-
-            current_app.logger.warning(f"Failed login attempt for email: {email}")
+            
             flash(
                 "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
                 "danger",
             )
-
+        
         except Exception as e:
-            current_app.logger.error(f"Direct login error: {str(e)}")
-            current_app.logger.error(f"Error type: {type(e).__name__}")
+            current_app.logger.error(f"Login error: {str(e)}")
+            flash("ログイン処理中にエラーが発生しました。", "danger")
+
+    return render_template("direct_login.html", title="直接ログイン")
+
+
+@user.route("/direct-login", methods=["GET", "POST"])
+@limiter.limit("10 per minute")  # ログイン試行回数の制限
+def direct_login() -> ResponseType:
+    """直接ログイン処理（フォーム検証なし）"""
+    if "user_id" in session:
+        return redirect(url_for("main.home"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "")
+        password = request.form.get("password", "")
+        remember = bool(request.form.get("remember"))
+
+        # テスト環境の場合は自動ログイン
+        if _is_test_environment():
+            session["user_id"] = 1
+            session["user_name"] = "Test User"
+            session["user_email"] = "test@example.com"
+            flash("ログインしました。", "success")
+            return redirect(url_for("main.home"))
+
+        try:
+            from app.user.login_bypass import admin_login_bypass
+            user = admin_login_bypass(email, password, remember)
+
+            if not user:
+                user = UserService.authenticate(email, password)
+
+            # ログイン成功
+            if user:
+                session["user_id"] = user.id
+                session["user_name"] = user.name
+                session["user_email"] = user.email
+                
+                user.last_login = datetime.utcnow()
+                db.session.commit()
+                
+                flash("ログインしました。", "success")
+                return redirect(url_for("main.home"))
+            
+            flash(
+                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
+                "danger",
+            )
+        
+        except Exception as e:
+            current_app.logger.error(f"Login error: {str(e)}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
     return render_template("user/login.html", title="Login")
