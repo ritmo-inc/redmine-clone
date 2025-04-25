@@ -2,7 +2,6 @@
 
 import os
 import sqlite3
-from datetime import datetime
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
@@ -194,8 +193,8 @@ def check_db():
 
         conn.close()
 
-        result += f"<p><a href='/create-db'>データベース作成/リセット</a></p>"
-        result += f"<p><a href='/direct-login'>ログインページへ</a></p>"
+        result += "<p><a href='/create-db'>データベース作成/リセット</a></p>"
+        result += "<p><a href='/direct-login'>ログインページへ</a></p>"
 
         return result
     except Exception as e:
