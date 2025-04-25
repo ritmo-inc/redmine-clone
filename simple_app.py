@@ -1,6 +1,5 @@
 """Simple Flask application for testing login"""
 
-import os
 from datetime import datetime
 
 from flask import Flask, flash, redirect, render_template, request, url_for

@@ -1,8 +1,5 @@
 """Minimal Flask application for testing login"""
 
-import os
-from datetime import datetime
-
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 
@@ -35,7 +32,6 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "")
         password = request.form.get("password", "")
-        remember = bool(request.form.get("remember"))
 
         if email == "admin@example.com" and password == "admin123":
             session["user_id"] = 1

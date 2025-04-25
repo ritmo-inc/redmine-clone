@@ -1,7 +1,6 @@
 """データベース初期化スクリプト"""
 
 import os
-import sys
 
 from sqlalchemy import text
 from werkzeug.security import generate_password_hash
