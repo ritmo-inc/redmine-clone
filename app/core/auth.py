@@ -77,7 +77,7 @@ def admin_required(f: F) -> F:
 
         if not user or not user.is_admin:
             current_app.logger.warning(
-                f"Unauthorized admin access attempt by user {user_id if user else 'unknown'}"
+                f"Unauthorized admin access: user {user_id if user else 'unknown'}"
             )
             abort(403)
 
