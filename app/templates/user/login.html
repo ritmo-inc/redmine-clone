@@ -17,7 +17,7 @@
     管理者ログイン: admin@example.com / admin123
 </div>
 
-<form method="POST" action="{{ url_for('user.direct_login') }}" class="needs-validation" id="login-form">
+<form method="POST" action="/user/direct-login" class="needs-validation" id="login-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     
     <div class="mb-3">
