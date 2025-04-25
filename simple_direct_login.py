@@ -2,9 +2,8 @@
 
 import os
 import sqlite3
-from datetime import datetime
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, request, session, url_for
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dev-key-for-testing"
@@ -210,8 +209,8 @@ def check_db():
 
         conn.close()
 
-        result += f"<p><a href='/create-db'>Create/Reset Database</a></p>"
-        result += f"<p><a href='/login'>Go to Login</a></p>"
+        result += "<p><a href='/create-db'>Create/Reset Database</a></p>"
+        result += "<p><a href='/login'>Go to Login</a></p>"
 
         return result
     except Exception as e:
