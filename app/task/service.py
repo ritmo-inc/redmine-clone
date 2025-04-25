@@ -8,6 +8,11 @@ from typing import Any, Dict, List, Optional
 
 from flask import session
 
+from app import db
+from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
+from app.core.service import BaseService
+from app.project.model import Project
+from app.task.model import Task, TaskStatus
 from app.user.model import User
 
 
@@ -20,14 +25,6 @@ def get_current_user() -> User | None:
         return None
     user = User.query.get(user_id)
     return user  # type: ignore
-
-
-from app import db
-from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
-from app.core.service import BaseService
-from app.project.model import Project
-from app.task.model import Task, TaskStatus
-from app.user.model import User
 
 
 class TaskService(BaseService):
