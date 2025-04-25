@@ -1,7 +1,6 @@
 """Check database file permissions and location"""
 
 import os
-import sys
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
 print(f"Base directory: {base_dir}")
