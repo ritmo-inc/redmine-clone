@@ -63,7 +63,7 @@ def admin_required(f: Callable) -> Callable:
 
         if not user or not user.is_admin:
             current_app.logger.warning(
-                f"Unauthorized admin access attempt by user {user_id if user else 'unknown'}"
+                f"Unauthorized admin access: user {user_id if user else 'unknown'}"
             )
             abort(403)
         return f(*args, **kwargs)
@@ -138,7 +138,7 @@ def login() -> ResponseType:
         remember = bool(request.form.get("remember"))
 
         current_app.logger.info(
-            f"Direct form data: email={email}, password={bool(password)}, remember={remember}"
+            f"Form data: email={email}, pwd={bool(password)}, remember={remember}"
         )
 
         try:
@@ -216,7 +216,7 @@ def direct_login() -> ResponseType:
         remember = bool(request.form.get("remember"))
 
         current_app.logger.info(
-            f"Direct login form data: email={email}, password={bool(password)}, remember={remember}"
+            f"Direct login: email={email}, pwd={bool(password)}, remember={remember}"
         )
 
         try:
