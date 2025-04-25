@@ -13,7 +13,6 @@ from flask import (
 from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app.core.auth import login_required
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.security import sanitize_input
 from app.core.types import ResponseType
@@ -31,7 +30,6 @@ project_bp = Blueprint("project", __name__)
 
 @project_bp.route("/")
 @project_bp.route("")
-@login_required
 def list() -> ResponseType:
     """プロジェクト一覧を表示"""
     # ページネーション設定
@@ -81,7 +79,6 @@ def list() -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>")
-@login_required
 def detail(project_id: int) -> ResponseType:
     """プロジェクト詳細を表示"""
     try:
@@ -117,7 +114,6 @@ def detail(project_id: int) -> ResponseType:
 
 
 @project_bp.route("/new", methods=["GET", "POST"])
-@login_required
 @require_permission("create_project")
 def new() -> ResponseType:
     """新規プロジェクト作成"""
@@ -161,7 +157,6 @@ def new() -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>/edit", methods=["GET", "POST"])
-@login_required
 @require_permission("edit_project")
 def edit(project_id: int) -> ResponseType:
     """プロジェクトの編集"""
@@ -220,7 +215,6 @@ def edit(project_id: int) -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>/delete", methods=["POST"])
-@login_required
 @require_permission("delete_project")
 def delete(project_id: int) -> ResponseType:
     """プロジェクトの削除"""
@@ -281,7 +275,6 @@ def delete(project_id: int) -> ResponseType:
 
 
 @project_bp.route("/bulk-delete", methods=["POST"])
-@login_required
 @require_permission("delete_project")
 def bulk_delete() -> ResponseType:
     """プロジェクトの一括削除"""
@@ -363,7 +356,6 @@ def bulk_delete() -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>/members")
-@login_required
 def members(project_id: int) -> ResponseType:
     """プロジェクトメンバー一覧表示"""
     try:
@@ -410,7 +402,6 @@ def members(project_id: int) -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>/members/add", methods=["POST"])
-@login_required
 def add_member(project_id: int) -> ResponseType:
     """プロジェクトメンバー追加"""
     try:
@@ -470,7 +461,6 @@ def add_member(project_id: int) -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>/members/<int:user_id>/remove", methods=["POST"])
-@login_required
 def remove_member(project_id: int, user_id: int) -> ResponseType:
     """プロジェクトメンバー削除"""
     try:
@@ -528,7 +518,6 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
 
 
 @project_bp.route("/<int:project_id>/status", methods=["POST"])
-@login_required
 def update_status(project_id: int) -> ResponseType:
     """プロジェクトのステータス更新"""
     try:
