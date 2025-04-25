@@ -39,7 +39,7 @@ class ProjectStatus(Enum):
 
 # プロジェクトメンバーの関連付けテーブル
 project_members = db.Table(
-    "project_member",
+    "project_members",
     db.Column(
         "project_id",
         db.Integer,

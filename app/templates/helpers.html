@@ -1,0 +1,17 @@
+{# Template helpers for session-based authentication #}
+
+{% macro get_current_user() %}
+  {% with user = session.get('user_id') and get_user(session.get('user_id')) %}
+    {{ user }}
+  {% endwith %}
+{% endmacro %}
+
+{% macro is_authenticated() %}
+  {{ session.get('user_id') is not none }}
+{% endmacro %}
+
+{% macro is_admin() %}
+  {% with user = session.get('user_id') and get_user(session.get('user_id')) %}
+    {{ user and user.is_admin }}
+  {% endwith %}
+{% endmacro %}

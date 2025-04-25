@@ -7,7 +7,20 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from flask_login import current_user
+from flask import session
+from app.user.model import User
+
+def get_current_user() -> User | None:
+    """セッションからユーザーを取得する"""
+    if 'user_id' not in session:
+        return None
+    user_id = session.get('user_id')
+    if user_id is None:
+        return None
+    user = User.query.get(user_id)
+    if user is not None:
+        return user  # type: ignore
+    return None
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
@@ -211,7 +224,8 @@ class Task(db.Model):
         """タスクを完了状態にする"""
         from app.task.service import TaskService
 
-        if current_user and current_user.is_authenticated:
+        current_user = get_current_user()
+        if current_user:
             TaskService.complete_task(self.id, current_user.id)
         else:
             self.status = TaskStatus.DONE
@@ -227,7 +241,8 @@ class Task(db.Model):
         """
         from app.task.service import TaskService
 
-        if current_user and current_user.is_authenticated:
+        current_user = get_current_user()
+        if current_user:
             TaskService.start_work(self.id, current_user.id)
             return True
         else:
@@ -240,7 +255,8 @@ class Task(db.Model):
         """タスクの進捗を更新する"""
         from app.task.service import TaskService
 
-        if current_user and current_user.is_authenticated:
+        current_user = get_current_user()
+        if current_user:
             TaskService.update_progress(self.id, progress, current_user.id)
         else:
             if progress < 0 or progress > 100:

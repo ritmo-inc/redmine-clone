@@ -1,27 +1,88 @@
-{% extends "base.html" %} {% block title %}登録{% endblock %} {% block content
-%}
-<h1 class="mt-5">登録</h1>
-<form method="POST" class="needs-validation" novalidate>
+{% extends "base.html" %}
+{% block title %}登録{% endblock %}
+{% block content %}
+<h1 class="mt-5">ユーザー登録フォーム</h1>
+<form id="registerForm" method="POST" action="{{ url_for('user.register') }}" class="needs-validation" novalidate>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('registerForm');
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+    const formData = new FormData(form);
+    fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    }).then(response => {
+      if (response.redirected) {
+        window.location = response.url;
+      } else {
+        return response.text().then(html => {
+          document.open();
+          document.write(html);
+          document.close();
+        });
+      }
+    }).catch(error => {
+      console.error('Error:', error);
+    });
+  });
+});
+</script>
   {{ form.hidden_tag() }}
   <div class="form-group">
     {{ form.name.label(class="form-control-label") }} {{
     form.name(class="form-control", required=True) }}
-    <div class="invalid-feedback">ユーザー名を入力してください。</div>
+    {% if form.name.errors %}
+      <div class="text-danger">
+        {% for error in form.name.errors %}
+          {{ error }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="invalid-feedback">ユーザー名を入力してください。</div>
+    {% endif %}
   </div>
   <div class="form-group">
     {{ form.email.label(class="form-control-label") }} {{
     form.email(class="form-control", required=True) }}
-    <div class="invalid-feedback">メールアドレスを入力してください。</div>
+    {% if form.email.errors %}
+      <div class="text-danger">
+        {% for error in form.email.errors %}
+          {{ error }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="invalid-feedback">メールアドレスを入力してください。</div>
+    {% endif %}
   </div>
   <div class="form-group">
     {{ form.password.label(class="form-control-label") }} {{
     form.password(class="form-control", required=True) }}
-    <div class="invalid-feedback">パスワードを入力してください。</div>
+    {% if form.password.errors %}
+      <div class="text-danger">
+        {% for error in form.password.errors %}
+          {{ error }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="invalid-feedback">パスワードを入力してください。</div>
+    {% endif %}
   </div>
   <div class="form-group">
     {{ form.password_confirm.label(class="form-control-label") }} {{
     form.password_confirm(class="form-control", required=True) }}
-    <div class="invalid-feedback">パスワードを確認してください。</div>
+    {% if form.password_confirm.errors %}
+      <div class="text-danger">
+        {% for error in form.password_confirm.errors %}
+          {{ error }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="invalid-feedback">パスワードを確認してください。</div>
+    {% endif %}
   </div>
   <button type="submit" class="btn btn-primary">登録</button>
 </form>

@@ -6,7 +6,18 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from flask_login import current_user
+from flask import session
+from app.user.model import User
+
+def get_current_user() -> User | None:
+    """セッションからユーザーを取得する"""
+    if 'user_id' not in session:
+        return None
+    user_id = session.get('user_id')
+    if user_id is None:
+        return None
+    user = User.query.get(user_id)
+    return user  # type: ignore
 
 from app import db
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
@@ -129,7 +140,8 @@ class TaskService(BaseService):
         """
         task = cls.get_by_id(task_id)
 
-        if not (task.created_by == user_id or current_user.is_admin):
+        current_user = get_current_user()
+        if not (task.created_by == user_id or (current_user and current_user.is_admin)):
             raise PermissionDeniedError("このタスクを削除する権限がありません")
 
         db.session.delete(task)
@@ -147,7 +159,8 @@ class TaskService(BaseService):
         Returns:
             編集権限があるかどうか
         """
-        if current_user.is_admin:
+        current_user = get_current_user()
+        if current_user and current_user.is_admin:
             return True
 
         if task.created_by == user_id:

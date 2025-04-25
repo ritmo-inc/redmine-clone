@@ -10,12 +10,13 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
-from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 
 from app import db
+from app.core.auth import login_required
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.security import sanitize_input
 from app.core.types import ResponseType
@@ -27,6 +28,20 @@ from app.task.model import Task, TaskStatus
 from app.task.service import TaskService
 from app.user.model import User
 from app.user.service import UserService
+
+
+def get_current_user() -> User | None:
+    """セッションからユーザーを取得する"""
+    if "user_id" not in session:
+        return None
+    user_id = session.get("user_id")
+    if user_id is None:
+        return None
+    user = User.query.get(user_id)
+    if user is not None:
+        return user  # type: ignore
+    return None
+
 
 task_bp = Blueprint("task", __name__)
 report_bp = Blueprint("report", __name__)
@@ -43,16 +58,19 @@ def list() -> ResponseType:
     )
 
     # 管理者または、テスト環境の場合は全タスクを表示
-    if current_user.is_admin or is_test:
+    current_user = get_current_user()
+    if current_user and current_user.is_admin or is_test:
         tasks = TaskService.get_all_tasks()
     else:
         # 一般ユーザーはアクセス権のあるプロジェクトのタスクのみ表示
-        user_projects = ProjectService.get_projects_for_user(current_user.id)
+        user_id = current_user.id if current_user else None
+        if not user_id:
+            return redirect(url_for("user.login"))
+
+        user_projects = ProjectService.get_projects_for_user(user_id)
         project_ids = [project.id for project in user_projects]
 
-        tasks = TaskService.get_tasks_for_user_with_projects(
-            current_user.id, project_ids
-        )
+        tasks = TaskService.get_tasks_for_user_with_projects(user_id, project_ids)
 
     return render_template("task/list.html", tasks=tasks)
 
@@ -61,6 +79,10 @@ def list() -> ResponseType:
 @login_required
 def new() -> ResponseType:
     """新規タスク作成"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     form = TaskForm()
 
     # プロジェクト選択肢をアクセス可能なものに制限
@@ -109,6 +131,10 @@ def new() -> ResponseType:
 @login_required
 def detail(task_id: int) -> ResponseType:
     """タスク詳細"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         task = TaskService.get_by_id(task_id)
 
@@ -150,6 +176,10 @@ def detail(task_id: int) -> ResponseType:
 @login_required
 def edit(task_id: int) -> ResponseType:
     """タスク編集"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         task = TaskService.get_by_id(task_id)
 
@@ -223,6 +253,10 @@ def edit(task_id: int) -> ResponseType:
 @login_required
 def delete(task_id: int) -> ResponseType:
     """タスクの削除"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         # サービスレイヤーを使用してタスクを削除
         TaskService.delete_task(task_id, current_user.id)
@@ -245,6 +279,10 @@ def delete(task_id: int) -> ResponseType:
 @login_required
 def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     task_ids = request.form.getlist("selected_tasks[]")
     if not task_ids:
         flash("タスクが選択されていません。", "warning")
@@ -296,6 +334,10 @@ def bulk_delete() -> ResponseType:
 @login_required
 def toggle_status(task_id: int) -> ResponseType:
     """タスクのステータスを循環的に切り替え"""
+    current_user = get_current_user()
+    if not current_user:
+        return jsonify({"status": "error", "message": "ログインが必要です。"}), 401
+
     try:
         # サービスレイヤーを使用してタスクを取得
         task = TaskService.get_by_id(task_id)
@@ -364,6 +406,10 @@ def toggle_status(task_id: int) -> ResponseType:
 @login_required
 def start_task(task_id: int) -> ResponseType:
     """タスクの作業開始"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         current_app.logger.debug(f"タスク開始処理: task_id={task_id}")
 
@@ -477,8 +523,13 @@ def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
 
 def _has_task_access_permission(task: Task, task_id: int) -> bool:
     """タスクへのアクセス権をチェック"""
+    current_user = get_current_user()
+    if not current_user:
+        flash("ログインが必要です。", "danger")
+        return False
+
     project = db.session.get(Project, task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not project.is_accessible_by(current_user):
         current_app.logger.warning(
             f"タスク開始権限エラー: task_id={task_id}, user_id={current_user.id}, "
             f"project_id={task.project_id}, アクセス権限なし"
@@ -490,6 +541,11 @@ def _has_task_access_permission(task: Task, task_id: int) -> bool:
 
 def _is_task_assigned_to_user(task: Task, task_id: int) -> bool:
     """タスクがユーザーに割り当てられているかチェック"""
+    current_user = get_current_user()
+    if not current_user:
+        flash("ログインが必要です。", "danger")
+        return False
+
     if task.user_id != current_user.id:
         current_app.logger.warning(
             f"タスク開始権限エラー: task_id={task_id}, user_id={current_user.id}, "
@@ -502,6 +558,10 @@ def _is_task_assigned_to_user(task: Task, task_id: int) -> bool:
 
 def _stop_running_tasks(current_task_id: int) -> None:
     """ユーザーの他の進行中タスクを停止"""
+    current_user = get_current_user()
+    if not current_user:
+        return
+
     running_tasks = Task.query.filter(
         (Task.user_id == current_user.id) & (Task.start_at is not None)
     ).all()
@@ -551,6 +611,10 @@ def _perform_start_work(task: Task, task_id: int) -> bool:
 @login_required
 def stop_task(task_id: int) -> ResponseType:
     """タスクの作業停止"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         current_app.logger.debug(f"タスク停止処理: task_id={task_id}")
 
@@ -620,6 +684,10 @@ def stop_task(task_id: int) -> ResponseType:
 @login_required
 def my_tasks() -> ResponseType:
     """現在のユーザーのタスク一覧を表示"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         tasks = TaskService.get_tasks_for_user(current_user.id)
         return render_template("task/list.html", tasks=tasks, is_my_tasks=True)
@@ -672,6 +740,10 @@ def user_report(user_id: int) -> ResponseType:
 @login_required
 def complete_task(task_id: int) -> ResponseType:
     """タスクを完了としてマーク"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         current_app.logger.debug(f"タスク完了処理: task_id={task_id}")
 
@@ -758,6 +830,10 @@ def complete_task(task_id: int) -> ResponseType:
 @login_required
 def update_progress(task_id: int) -> ResponseType:
     """タスクの進捗率を更新する"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         current_app.logger.debug(f"タスク進捗更新処理: task_id={task_id}")
 
@@ -820,6 +896,10 @@ def update_progress(task_id: int) -> ResponseType:
 @login_required
 def delete_endpoint() -> ResponseType:
     """タスクの一括削除（/bulk-deleteのエイリアス）"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         # テスト用のフラグチェック
         is_test = request.args.get("test") == "true"
@@ -913,6 +993,10 @@ def start(task_id: int) -> ResponseType:
 @login_required
 def update_task(task_id: int) -> ResponseType:
     """タスクを更新"""
+    current_user = get_current_user()
+    if not current_user:
+        return redirect(url_for("user.login"))
+
     try:
         form = TaskForm(request.form)
         if form.validate():

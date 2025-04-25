@@ -40,6 +40,9 @@ class User(UserMixin, db.Model):
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
+    last_login: Mapped[Optional[datetime]] = mapped_column(
+        db.DateTime, nullable=True
+    )
 
     # リレーションシップ
     tasks = relationship(
@@ -50,7 +53,7 @@ class User(UserMixin, db.Model):
     )
     member_projects = relationship(
         "Project",
-        secondary="project_member",
+        secondary="project_members",
         lazy="dynamic",
         backref=db.backref("member_users", lazy="dynamic"),
         overlaps="members",
