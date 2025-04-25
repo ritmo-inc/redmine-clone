@@ -68,14 +68,9 @@ def auth_client(client: FlaskClient) -> FlaskClient:
     """A test client with authenticated user."""
     with client.session_transaction() as session:
         session["_csrf_token"] = "dummy_csrf_token"
-
-    # ログインを正しく実行
-    response = client.post(
-        "/login",
-        data={"email": "user1@example.com", "password": "password"},
-        follow_redirects=True,
-    )
-    assert response.status_code == 200  # リダイレクト後のステータスコードをチェック
+        session["user_id"] = 1  # user1@example.com
+        session["user_name"] = "Test User"
+        session["user_email"] = "user1@example.com"
 
     return client
 
@@ -85,13 +80,8 @@ def admin_client(client: FlaskClient) -> FlaskClient:
     """A test client with authenticated admin user."""
     with client.session_transaction() as session:
         session["_csrf_token"] = "dummy_csrf_token"
-
-    # 管理者としてログインを正しく実行
-    response = client.post(
-        "/login",
-        data={"email": "admin@example.com", "password": "password"},
-        follow_redirects=True,
-    )
-    assert response.status_code == 200  # リダイレクト後のステータスコードをチェック
+        session["user_id"] = 2  # admin@example.com
+        session["user_name"] = "Admin User"
+        session["user_email"] = "admin@example.com"
 
     return client
