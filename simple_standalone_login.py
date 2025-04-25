@@ -2,7 +2,6 @@
 
 from flask import (
     Flask,
-    flash,
     jsonify,
     redirect,
     render_template,
@@ -20,7 +19,8 @@ app.config["DEBUG"] = True
 @app.route("/")
 def index():
     if "user_id" in session:
-        return f"You are logged in as {session.get('user_name', 'Unknown')}. <a href='/home'>Go to Home</a> | <a href='/logout'>Logout</a>"
+        return (f"You are logged in as {session.get('user_name', 'Unknown')}. "
+                f"<a href='/home'>Go to Home</a> | <a href='/logout'>Logout</a>")
     return redirect(url_for("login"))
 
 
@@ -40,7 +40,8 @@ def login():
         remember = bool(request.form.get("remember"))
 
         print(
-            f"Login attempt: email={email}, password={'*' * len(password)}, remember={remember}"
+            f"Login attempt: email={email}, password={'*' * len(password)}, "
+            f"remember={remember}"
         )
 
         if email == "admin@example.com" and password == "admin123":
