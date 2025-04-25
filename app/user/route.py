@@ -123,76 +123,10 @@ def register() -> ResponseType:
 @user.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
 def login() -> ResponseType:
-    form = LoginForm()
-    current_app.logger.info(f"Login form submitted: {request.method == 'POST'}")
-
-    if "user_id" in session:
-        current_app.logger.info(
-            f"User already logged in with session user_id: {session['user_id']}"
-        )
-        return redirect(url_for("main.home"))
-
+    """ログインページを表示する関数 - direct_loginにリダイレクト"""
     if request.method == "POST":
-        email = request.form.get("email", "")
-        password = request.form.get("password", "")
-        remember = bool(request.form.get("remember"))
-
-        current_app.logger.info(
-            f"Form data: email={email}, pwd={bool(password)}, remember={remember}"
-        )
-
-        try:
-            # テスト環境の場合
-            if _is_test_environment():
-                current_app.logger.info("Using test environment login")
-                session["user_id"] = 1
-                session["user_name"] = "Test User"
-                session["user_email"] = "test@example.com"
-                return redirect(url_for("main.home"))
-
-            from app.user.login_bypass import admin_login_bypass
-
-            user = admin_login_bypass(email, password, remember)
-
-            if user:
-                current_app.logger.info(
-                    f"Admin bypass login successful for user: {user.id}"
-                )
-                flash("ログインしました。", "success")
-                return redirect(url_for("main.home"))
-
-            user = UserService.authenticate(email, password)
-            if user:
-                current_app.logger.info(
-                    f"Standard login successful for user: {user.id}"
-                )
-
-                # ログイン成功
-                user.last_login = datetime.utcnow()
-                db.session.commit()
-
-                session["user_id"] = user.id
-                session["user_name"] = user.name
-                session["user_email"] = user.email
-
-                flash("ログインしました。", "success")
-                return redirect(url_for("main.home"))
-
-            current_app.logger.warning(f"Failed login attempt for email: {email}")
-            flash(
-                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
-                "danger",
-            )
-
-        except Exception as e:
-            current_app.logger.error(f"Login error: {str(e)}")
-            current_app.logger.error(f"Error type: {type(e).__name__}")
-            import traceback
-
-            current_app.logger.error(f"Login error traceback: {traceback.format_exc()}")
-            flash("ログイン処理中にエラーが発生しました。", "danger")
-
-    return render_template("user/login.html", title="Login", form=form)
+        return redirect(url_for("user.direct_login"), code=307)  # 307: Temporary Redirect (POSTを維持)
+    return render_template("user/login.html", title="Login")
 
 
 @user.route("/direct-login", methods=["GET", "POST"])
@@ -208,9 +142,6 @@ def direct_login() -> ResponseType:
         return redirect(url_for("main.home"))
 
     if request.method == "POST":
-        if current_app.config.get("TESTING") or current_app.config.get("DEBUG"):
-            current_app.logger.warning("CSRF validation skipped in testing/debug mode")
-
         email = request.form.get("email", "")
         password = request.form.get("password", "")
         remember = bool(request.form.get("remember"))
@@ -232,19 +163,10 @@ def direct_login() -> ResponseType:
 
             user = admin_login_bypass(email, password, remember)
 
-            if user:
-                current_app.logger.info(
-                    f"Admin bypass login successful for user: {user.id}"
-                )
-                flash("ログインしました。", "success")
-                return redirect(url_for("main.home"))
+            if not user:
+                user = UserService.authenticate(email, password)
 
-            user = UserService.authenticate(email, password)
             if user:
-                current_app.logger.info(
-                    f"Standard login successful for user: {user.id}"
-                )
-
                 # ログイン成功
                 user.last_login = datetime.utcnow()
                 db.session.commit()
@@ -265,14 +187,9 @@ def direct_login() -> ResponseType:
         except Exception as e:
             current_app.logger.error(f"Direct login error: {str(e)}")
             current_app.logger.error(f"Error type: {type(e).__name__}")
-            import traceback
-
-            current_app.logger.error(
-                f"Direct login error traceback: {traceback.format_exc()}"
-            )
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
-    return render_template("user/login.html", title="Login", form=LoginForm())
+    return render_template("user/login.html", title="Login")
 
 
 def _is_test_environment() -> bool:
