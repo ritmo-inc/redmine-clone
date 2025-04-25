@@ -19,11 +19,11 @@ from app.core.security import sanitize_input
 from app.core.types import ResponseType
 from app.project.form import ProjectForm, ProjectMemberForm
 from app.project.model import Project, ProjectStatus, project_members
-from app.user.model import User
 from app.project.service import ProjectService
 from app.security import require_permission
 from app.task.model import Task
 from app.task.service import TaskService
+from app.user.model import User
 from app.user.service import UserService
 
 project_bp = Blueprint("project", __name__)
@@ -45,7 +45,7 @@ def list() -> ResponseType:
         user_id = session.get("user_id")
         if not user_id:
             return redirect(url_for("user.login"))
-            
+
         projects = ProjectService.get_projects_for_user(user_id)
 
         # タスクが割り当てられているプロジェクトのID
@@ -95,10 +95,8 @@ def detail(project_id: int) -> ResponseType:
             user_id = session.get("user_id")
             if not user_id:
                 return redirect(url_for("user.login"))
-                
-            project = ProjectService.get_project_with_access_check(
-                project_id, user_id
-            )
+
+            project = ProjectService.get_project_with_access_check(project_id, user_id)
 
         # プロジェクトに関連するタスクを取得
         tasks = TaskService.get_tasks_for_project(project_id)
@@ -178,10 +176,8 @@ def edit(project_id: int) -> ResponseType:
             user_id = session.get("user_id")
             if not user_id:
                 return redirect(url_for("user.login"))
-                
-            project = ProjectService.get_project_with_access_check(
-                project_id, user_id
-            )
+
+            project = ProjectService.get_project_with_access_check(project_id, user_id)
 
             # 編集権限のチェック
             user_id = session.get("user_id")
@@ -239,10 +235,8 @@ def delete(project_id: int) -> ResponseType:
             user_id = session.get("user_id")
             if not user_id:
                 return redirect(url_for("user.login"))
-                
-            project = ProjectService.get_project_with_access_check(
-                project_id, user_id
-            )
+
+            project = ProjectService.get_project_with_access_check(project_id, user_id)
 
             # 削除権限のチェック
             user_id = session.get("user_id")
@@ -315,8 +309,10 @@ def bulk_delete() -> ResponseType:
                 # 削除権限のチェック
                 if not (
                     is_test
-                    or (user_id := session.get("user_id")) and (
-                        (user := User.query.get(user_id)) and user.is_admin
+                    or (user_id := session.get("user_id"))
+                    and (
+                        (user := User.query.get(user_id))
+                        and user.is_admin
                         or project.created_by == user_id
                     )
                 ):
@@ -381,14 +377,13 @@ def members(project_id: int) -> ResponseType:
             user_id = session.get("user_id")
             if not user_id:
                 return redirect(url_for("user.login"))
-                
-            project = ProjectService.get_project_with_access_check(
-                project_id, user_id
-            )
+
+            project = ProjectService.get_project_with_access_check(project_id, user_id)
 
         # メンバー管理はプロジェクト作成者か管理者のみ可能
         user_id = session.get("user_id")
         from app.user.model import User
+
         user = User.query.get(user_id) if user_id else None
         can_manage = user and (user.is_admin or project.created_by == user_id)
 
@@ -429,14 +424,13 @@ def add_member(project_id: int) -> ResponseType:
             user_id = session.get("user_id")
             if not user_id:
                 return redirect(url_for("user.login"))
-                
-            project = ProjectService.get_project_with_access_check(
-                project_id, user_id
-            )
+
+            project = ProjectService.get_project_with_access_check(project_id, user_id)
 
             # 権限チェック：プロジェクト作成者または管理者のみが追加可能
             user_id = session.get("user_id")
             from app.user.model import User
+
             user = User.query.get(user_id) if user_id else None
             if not user or (not user.is_admin and project.created_by != user_id):
                 flash("メンバーを追加する権限がありません。", "danger")
@@ -490,14 +484,13 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
             user_id = session.get("user_id")
             if not user_id:
                 return redirect(url_for("user.login"))
-                
-            project = ProjectService.get_project_with_access_check(
-                project_id, user_id
-            )
+
+            project = ProjectService.get_project_with_access_check(project_id, user_id)
 
             # 権限チェック：プロジェクト作成者または管理者のみが削除可能
             user_id = session.get("user_id")
             from app.user.model import User
+
             user = User.query.get(user_id) if user_id else None
             if not user or (not user.is_admin and project.created_by != user_id):
                 flash("メンバーを削除する権限がありません。", "danger")
