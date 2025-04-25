@@ -92,7 +92,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
                     f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
                 )
                 app.logger.info(
-                    f"DB directory permissions: {oct(os.stat(instance_dir).st_mode)[-3:]}"
+                    f"Dir perms: {oct(os.stat(instance_dir).st_mode)[-3:]}"
                 )
             except Exception as e:
                 app.logger.error(f"Error setting database permissions: {e}")
