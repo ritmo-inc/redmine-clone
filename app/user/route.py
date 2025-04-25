@@ -92,17 +92,12 @@ def register() -> ResponseType:
             # パスワード強度の検証
             if form.password.data:
                 validate_password_strength(form.password.data)
-                hashed_password = generate_password_hash(
-                    form.password.data, method="pbkdf2:sha256:100000"
-                )
-            else:
-                hashed_password = None
 
             # 入力値のサニタイズ
             name = sanitize_input(form.name.data.strip())
             email = sanitize_input(form.email.data.lower().strip())
 
-            user = UserService.create_user(
+            UserService.create_user(
                 name=name,
                 email=email,
                 password=form.password.data,
@@ -489,16 +484,11 @@ def add_user() -> ResponseType:
         try:
             if form.password.data:
                 validate_password_strength(form.password.data)
-                hashed_password = generate_password_hash(
-                    form.password.data, method="pbkdf2:sha256:100000"
-                )
-            else:
-                hashed_password = None
 
             name = sanitize_input(form.name.data.strip())
             email = sanitize_input(form.email.data.lower().strip())
 
-            user = UserService.create_user(
+            UserService.create_user(
                 name=name,
                 email=email,
                 password=form.password.data,
