@@ -94,7 +94,7 @@ def test_index_redirect(client: FlaskClient) -> None:
 
 def test_login_view(client: FlaskClient) -> None:
     """ログインページの表示テスト"""
-    response = client.get("/login")
+    response = client.get("/login", follow_redirects=True)
     assert response.status_code == 200
     assert "ログイン".encode("utf-8") in response.data
     assert "メールアドレス".encode("utf-8") in response.data

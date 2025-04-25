@@ -18,7 +18,7 @@ from flask import (
 )
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from flask_login import current_user, login_user
+from flask_login import login_user
 from sqlalchemy import false, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import text
@@ -125,8 +125,11 @@ def register() -> ResponseType:
 def login() -> ResponseType:
     """ログインページを表示する関数 - standalone_loginにリダイレクト"""
     if request.method == "POST":
-        return redirect(url_for("user.standalone_login"), code=307)  # 307: Temporary Redirect (POSTを維持)
+        return redirect(
+            url_for("user.standalone_login"), code=307
+        )  # 307: Temporary Redirect (POSTを維持)
     return redirect(url_for("user.standalone_login"))
+
 
 @user.route("/standalone-login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
@@ -150,6 +153,7 @@ def standalone_login() -> ResponseType:
 
         try:
             from app.user.login_bypass import admin_login_bypass
+
             user = admin_login_bypass(email, password, remember)
 
             if not user:
@@ -160,18 +164,18 @@ def standalone_login() -> ResponseType:
                 session["user_id"] = user.id
                 session["user_name"] = user.name
                 session["user_email"] = user.email
-                
+
                 user.last_login = datetime.utcnow()
                 db.session.commit()
-                
+
                 flash("ログインしました。", "success")
                 return redirect(url_for("main.home"))
-            
+
             flash(
                 "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
                 "danger",
             )
-        
+
         except Exception as e:
             current_app.logger.error(f"Login error: {str(e)}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
@@ -201,6 +205,7 @@ def direct_login() -> ResponseType:
 
         try:
             from app.user.login_bypass import admin_login_bypass
+
             user = admin_login_bypass(email, password, remember)
 
             if not user:
@@ -211,18 +216,18 @@ def direct_login() -> ResponseType:
                 session["user_id"] = user.id
                 session["user_name"] = user.name
                 session["user_email"] = user.email
-                
+
                 user.last_login = datetime.utcnow()
                 db.session.commit()
-                
+
                 flash("ログインしました。", "success")
                 return redirect(url_for("main.home"))
-            
+
             flash(
                 "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
                 "danger",
             )
-        
+
         except Exception as e:
             current_app.logger.error(f"Login error: {str(e)}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
