@@ -16,7 +16,6 @@ from flask import (
 from flask_wtf import FlaskForm
 
 from app import db
-from app.core.auth import login_required
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.security import sanitize_input
 from app.core.types import ResponseType
@@ -49,7 +48,6 @@ report_bp = Blueprint("report", __name__)
 
 @task_bp.route("/")
 @task_bp.route("")
-@login_required
 def list() -> ResponseType:
     """タスク一覧を表示"""
     # テスト環境かのチェック
@@ -76,7 +74,6 @@ def list() -> ResponseType:
 
 
 @task_bp.route("/new", methods=["GET", "POST"])
-@login_required
 def new() -> ResponseType:
     """新規タスク作成"""
     current_user = get_current_user()
@@ -128,7 +125,6 @@ def new() -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>", methods=["GET"])
-@login_required
 def detail(task_id: int) -> ResponseType:
     """タスク詳細"""
     current_user = get_current_user()
@@ -173,7 +169,6 @@ def detail(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/edit", methods=["GET", "POST"])
-@login_required
 def edit(task_id: int) -> ResponseType:
     """タスク編集"""
     current_user = get_current_user()
@@ -250,7 +245,6 @@ def edit(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/delete", methods=["POST"])
-@login_required
 def delete(task_id: int) -> ResponseType:
     """タスクの削除"""
     current_user = get_current_user()
@@ -276,7 +270,6 @@ def delete(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/bulk-delete", methods=["POST"])
-@login_required
 def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
     current_user = get_current_user()
@@ -331,7 +324,6 @@ def bulk_delete() -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/toggle-status", methods=["POST"])
-@login_required
 def toggle_status(task_id: int) -> ResponseType:
     """タスクのステータスを循環的に切り替え"""
     current_user = get_current_user()
@@ -403,7 +395,6 @@ def toggle_status(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/start", methods=["POST"])
-@login_required
 def start_task(task_id: int) -> ResponseType:
     """タスクの作業開始"""
     current_user = get_current_user()
@@ -608,7 +599,6 @@ def _perform_start_work(task: Task, task_id: int) -> bool:
 
 
 @task_bp.route("/<int:task_id>/stop", methods=["POST"])
-@login_required
 def stop_task(task_id: int) -> ResponseType:
     """タスクの作業停止"""
     current_user = get_current_user()
@@ -681,7 +671,6 @@ def stop_task(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/my-tasks")
-@login_required
 def my_tasks() -> ResponseType:
     """現在のユーザーのタスク一覧を表示"""
     current_user = get_current_user()
@@ -698,7 +687,6 @@ def my_tasks() -> ResponseType:
 
 
 @report_bp.route("/report")
-@login_required
 @require_permission("view_reports")
 def report() -> ResponseType:
     try:
@@ -712,7 +700,6 @@ def report() -> ResponseType:
 
 
 @report_bp.route("/report/<int:user_id>")
-@login_required
 @require_permission("view_reports")
 def user_report(user_id: int) -> ResponseType:
     try:
@@ -737,7 +724,6 @@ def user_report(user_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/complete", methods=["POST"])
-@login_required
 def complete_task(task_id: int) -> ResponseType:
     """タスクを完了としてマーク"""
     current_user = get_current_user()
@@ -827,7 +813,6 @@ def complete_task(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/progress", methods=["POST"])
-@login_required
 def update_progress(task_id: int) -> ResponseType:
     """タスクの進捗率を更新する"""
     current_user = get_current_user()
@@ -893,7 +878,6 @@ def update_progress(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/delete", methods=["POST"])
-@login_required
 def delete_endpoint() -> ResponseType:
     """タスクの一括削除（/bulk-deleteのエイリアス）"""
     current_user = get_current_user()
@@ -967,7 +951,6 @@ def delete_endpoint() -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])
-@login_required
 def close(task_id: int) -> ResponseType:
     """タスククローズ"""
     # 実装は完了処理と同じ
@@ -975,7 +958,6 @@ def close(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/reopen", methods=["GET", "POST"])
-@login_required
 def reopen(task_id: int) -> ResponseType:
     """タスク再オープン"""
     # 実装は完了処理と同じ
@@ -983,14 +965,12 @@ def reopen(task_id: int) -> ResponseType:
 
 
 @task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
-@login_required
 def start(task_id: int) -> ResponseType:
     """タスク開始（時間記録機能に統合）"""
     return redirect(url_for("timelog.start_tracking", task_id=task_id))
 
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])
-@login_required
 def update_task(task_id: int) -> ResponseType:
     """タスクを更新"""
     current_user = get_current_user()
