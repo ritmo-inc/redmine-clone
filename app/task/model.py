@@ -8,7 +8,13 @@ from enum import Enum
 from typing import Optional
 
 from flask import session
+from sqlalchemy import Enum as SQLAlchemyEnum
+from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
+from app import db
+from app.core.exceptions import ValidationError
+from app.timelog.model import TimeLog
 from app.user.model import User
 
 
@@ -23,15 +29,6 @@ def get_current_user() -> User | None:
     if user is not None:
         return user  # type: ignore
     return None
-
-
-from sqlalchemy import Enum as SQLAlchemyEnum
-from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
-from app import db
-from app.core.exceptions import ValidationError
-from app.timelog.model import TimeLog
 
 
 class TaskStatus(str, Enum):

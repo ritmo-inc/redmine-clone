@@ -5,8 +5,6 @@
 
 from typing import Dict, List, Optional, Union, cast
 
-from flask import session
-
 from app import db
 from app.core.exceptions import PermissionDeniedError, ResourceNotFoundError
 from app.core.service import BaseService
@@ -31,7 +29,7 @@ class ProjectService(BaseService):
             プロジェクトのリスト
         """
         from app.user.model import User
-        
+
         user = User.query.get(user_id)
         if user and user.is_admin:
             return cast(List[Project], Project.query.all())
@@ -55,7 +53,7 @@ class ProjectService(BaseService):
             アクセス可能かどうか
         """
         from app.user.model import User
-        
+
         user = User.query.get(user_id)
         if user and user.is_admin:
             return True
@@ -82,7 +80,7 @@ class ProjectService(BaseService):
             書き込み権限があるかどうか
         """
         from app.user.model import User
-        
+
         user = User.query.get(user_id)
         if user and user.is_admin:
             return True
