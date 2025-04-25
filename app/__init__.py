@@ -85,9 +85,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
                 app.logger.info(
                     f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
                 )
-                app.logger.info(
-                    f"Dir perms: {oct(os.stat(instance_dir).st_mode)[-3:]}"
-                )
+                app.logger.info(f"Dir perms: {oct(os.stat(instance_dir).st_mode)[-3:]}")
             except Exception as e:
                 app.logger.error(f"Error setting database permissions: {e}")
 
@@ -165,8 +163,6 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     @app.route("/")
     def index() -> Response:
         """ルートURLへのアクセスを処理"""
-        from flask import redirect, session, url_for
-
         if "user_id" in session:
             return redirect(url_for("main.home"))
 
@@ -180,7 +176,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     @app.route("/user/direct-login", methods=["GET", "POST"])
     def direct_login() -> str | Response:
         """直接ログイン処理（リダイレクトなし）"""
-        from flask import flash, redirect, render_template, request, session, url_for
+        from flask import request
 
         from app.user.login_bypass import admin_login_bypass
         from app.user.service import UserService
