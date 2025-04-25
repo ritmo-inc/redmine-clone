@@ -176,7 +176,6 @@ def edit(project_id: int) -> ResponseType:
             project = ProjectService.get_project_with_access_check(project_id, user_id)
 
             # 編集権限のチェック
-            user_id = session.get("user_id")
             if not user_id or not UserService.can_edit_project(user_id, project_id):
                 flash("このプロジェクトを編集する権限がありません。", "danger")
                 return redirect(url_for("project.detail", project_id=project_id))
@@ -234,7 +233,6 @@ def delete(project_id: int) -> ResponseType:
             project = ProjectService.get_project_with_access_check(project_id, user_id)
 
             # 削除権限のチェック
-            user_id = session.get("user_id")
             if not user_id or not UserService.can_edit_project(user_id, project_id):
                 flash("このプロジェクトを削除する権限がありません。", "danger")
                 return redirect(url_for("project.detail", project_id=project_id))

@@ -68,11 +68,14 @@ class User(db.Model):
         """パスワードが正しいかチェック"""
         return check_password_hash(self.password, password)
 
-    def has_permission(self, permission: str) -> bool:
+    def has_permission(
+        self, permission: str, project: Optional["Project"] = None
+    ) -> bool:
         """ユーザーが指定された権限を持っているかチェック
 
         Args:
             permission (str): チェックする権限名
+            project (Project, optional): プロジェクト固有の権限をチェックする場合のプロジェクト
 
         Returns:
             bool: 権限を持っている場合はTrue、そうでない場合はFalse
@@ -81,12 +84,18 @@ class User(db.Model):
         if self.is_admin:
             return True
 
+        if project is not None:
+            if permission == "edit_project" or permission == "delete_project":
+                if project.created_by == self.id:
+                    return True
+                return False
+
         # 一般ユーザーの権限マッピング
         user_permissions = {
             # プロジェクト関連
             "create_project": True,  # すべてのユーザーがプロジェクトを作成可能
-            "edit_project": False,  # プロジェクト作成者のみが編集可能（is_accessible_byで確認）
-            "delete_project": False,  # プロジェクト作成者のみが削除可能（can_delete_projectで確認）
+            "edit_project": False,  # プロジェクト作成者のみが編集可能（上で確認）
+            "delete_project": False,  # プロジェクト作成者のみが削除可能（上で確認）
             # タスク関連
             "create_task": True,  # すべてのユーザーがタスクを作成可能
             "edit_task": False,  # タスク作成者または割当先ユーザーのみ（ルートで確認）
@@ -99,45 +108,45 @@ class User(db.Model):
 
         return user_permissions.get(permission, False)
 
-    def can_edit_project(self, project: "Project") -> bool:
-        """ユーザーが指定されたプロジェクトを編集できるかチェック
-
-        Args:
-            project: 編集権限をチェックするプロジェクト
-
-        Returns:
-            bool: 編集権限がある場合はTrue
-        """
-        # 管理者は全てのプロジェクトを編集可能
-        if self.is_admin:
-            return True
-
-        # プロジェクト作成者は編集可能
-        if project.created_by == self.id:
-            return True
-
-        # それ以外のユーザーは編集不可
-        return False
-
-    def can_delete_project(self, project: "Project") -> bool:
-        """ユーザーが指定されたプロジェクトを削除できるかチェック
-
-        Args:
-            project: 削除権限をチェックするプロジェクト
-
-        Returns:
-            bool: 削除権限がある場合はTrue
-        """
-        # 管理者は全てのプロジェクトを削除可能
-        if self.is_admin:
-            return True
-
-        # プロジェクト作成者は削除可能
-        if project.created_by == self.id:
-            return True
-
-        # それ以外のユーザーは削除不可
-        return False
+    # def can_edit_project(self, project: "Project") -> bool:
+    #     """ユーザーが指定されたプロジェクトを編集できるかチェック
+    #
+    #     Args:
+    #         project: 編集権限をチェックするプロジェクト
+    #
+    #     Returns:
+    #         bool: 編集権限がある場合はTrue
+    #     """
+    #     # 管理者は全てのプロジェクトを編集可能
+    #     if self.is_admin:
+    #         return True
+    #
+    #     # プロジェクト作成者は編集可能
+    #     if project.created_by == self.id:
+    #         return True
+    #
+    #     # それ以外のユーザーは編集不可
+    #     return False
+    #
+    # def can_delete_project(self, project: "Project") -> bool:
+    #     """ユーザーが指定されたプロジェクトを削除できるかチェック
+    #
+    #     Args:
+    #         project: 削除権限をチェックするプロジェクト
+    #
+    #     Returns:
+    #         bool: 削除権限がある場合はTrue
+    #     """
+    #     # 管理者は全てのプロジェクトを削除可能
+    #     if self.is_admin:
+    #         return True
+    #
+    #     # プロジェクト作成者は削除可能
+    #     if project.created_by == self.id:
+    #         return True
+    #
+    #     # それ以外のユーザーは削除不可
+    #     return False
 
     @property
     def active_tasks(self) -> List[Any]:

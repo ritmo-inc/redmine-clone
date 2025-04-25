@@ -194,27 +194,27 @@ class Task(db.Model):
 
     @status_id.setter
     def status_id(self, id_value: str) -> None:
-        """タスクのステータスをIDで設定"""
-        if not isinstance(id_value, str):
+        """タスクのステータスをIDで設定する"""
+        # 文字列が渡された場合
+        if isinstance(id_value, str):
+            # 直接TaskStatusの値と比較
+            for status in TaskStatus:
+                if status.value == id_value:
+                    self.status = status
+                    return
+            if id_value.lower() == "open":
+                self.status = TaskStatus.TODO
+                return
+            # 一致するステータスがない場合
+            valid_values = [status.value for status in TaskStatus]
+            raise ValueError(
+                f"Invalid status value: {id_value}. "
+                f"Valid values are: {valid_values}"
+            )
+        else:
             raise TypeError(
                 f"status_id must be a string, got {type(id_value).__name__}"
             )
-
-        # 直接TaskStatusの値と比較
-        for status in TaskStatus:
-            if status.value == id_value:
-                self.status = status
-                return
-
-        if id_value.lower() == "open":
-            self.status = TaskStatus.TODO
-            return
-
-        # 値が見つからない場合
-        valid_values = [status.value for status in TaskStatus]
-        raise ValueError(
-            f"Invalid status value: {id_value}. Valid values are: {valid_values}"
-        )
 
     @hybrid_property
     def is_completed(self) -> bool:

@@ -73,35 +73,26 @@ class SecurityMiddleware:
                     "max-age=31536000; includeSubDomains"
                 )
 
-                # より厳格なCSP設定（本番環境用）
                 response.headers["Content-Security-Policy"] = (
                     "default-src 'self'; "
-                    "script-src 'self' 'unsafe-inline' "
-                    "https://cdn.jsdelivr.net; "
+                    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
                     "style-src 'self' 'unsafe-inline' "
-                    "https://cdn.jsdelivr.net "
-                    "https://cdnjs.cloudflare.com; "
+                    "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
                     "img-src 'self' data:; "
                     "font-src 'self' "
-                    "https://cdn.jsdelivr.net "
-                    "https://cdnjs.cloudflare.com; "
-                    "connect-src 'self'; "
-                    "frame-src 'none'; "
-                    "object-src 'none';"
+                    "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
+                    "connect-src 'self';"
                 )
             else:
-                # 開発環境でも基本的なCSP設定を適用
                 response.headers["Content-Security-Policy"] = (
                     "default-src 'self'; "
                     "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
                     "https://cdn.jsdelivr.net; "
                     "style-src 'self' 'unsafe-inline' "
-                    "https://cdn.jsdelivr.net "
-                    "https://cdnjs.cloudflare.com; "
+                    "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
                     "img-src 'self' data:; "
                     "font-src 'self' "
-                    "https://cdn.jsdelivr.net "
-                    "https://cdnjs.cloudflare.com; "
+                    "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
                     "connect-src 'self';"
                 )
 
