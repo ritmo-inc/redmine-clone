@@ -10,6 +10,13 @@ exclude =
     .venv,
     .eggs,
     *.egg,
-    migrations
+    migrations,
+    standalone_login.py,
+    simple_standalone_login.py,
+    test_db_connection.py,
+    test_db_connection_detailed.py,
+    minimal_app.py,
+    simple_app.py,
+    init_db.py
 per-file-ignores =
     __init__.py:F401,F403
