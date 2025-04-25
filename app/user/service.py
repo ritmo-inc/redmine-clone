@@ -111,7 +111,7 @@ class UserService(BaseService):
                     fallback_user.password, password
                 ):
                     current_app.logger.info(
-                        f"Fallback - Password check successful for user: {fallback_user.id}"
+                        f"Fallback - Password check success for user: {fallback_user.id}"
                     )
 
                     from flask import session
