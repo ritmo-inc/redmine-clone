@@ -61,6 +61,7 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 check_untyped_defs = true
 disallow_untyped_imports = false
+disable_error_code = ["import-untyped"]
 plugins = ["sqlalchemy.ext.mypy.plugin"]
 
 # Exclude utility scripts
