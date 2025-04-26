@@ -21,8 +21,6 @@ if TYPE_CHECKING:
 
 db: SQLAlchemy = SQLAlchemy()
 if TYPE_CHECKING:
-    from typing import cast
-
     Model = cast(DeclarativeMeta, db.Model)
 migrate: Migrate = Migrate()
 security: SecurityMiddleware = SecurityMiddleware()
