@@ -3,6 +3,8 @@
 初心者向けに簡略化されたメインルートの実装。
 """
 
+from typing import Union
+
 from flask import (
     Blueprint,
     current_app,
@@ -18,7 +20,7 @@ simple_main = Blueprint("simple_main", __name__)
 
 
 @simple_main.route("/simple-home")
-def simple_home() -> str:
+def simple_home() -> Union[str, Response]:
     """シンプル化されたホームページを表示"""
     if "user_id" not in session:
         current_app.logger.info("No user_id in session, redirecting to login")
@@ -28,8 +30,10 @@ def simple_home() -> str:
         user_id = session.get("user_id")
         user_name = session.get("user_name", "ユーザー")
         current_app.logger.info(f"User {user_name} (ID: {user_id}) loaded successfully")
-        
-        current_app.logger.info("Rendering simple_home.html template without database queries")
+
+        current_app.logger.info(
+            "Rendering simple_home.html template without database queries"
+        )
         return render_template(
             "main/simple_home.html",
             user_name=user_name,

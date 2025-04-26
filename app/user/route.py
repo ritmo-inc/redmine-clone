@@ -214,9 +214,7 @@ def direct_login() -> ResponseType:
                 "セキュリティトークンが不足しています。ページを再読み込みしてください。",
                 "danger",
             )
-            return render_template(
-                "direct_login.html", title="直接ログイン"
-            )
+            return render_template("direct_login.html", title="直接ログイン")
 
         email = request.form.get("email", "")
         password = request.form.get("password", "")
@@ -275,9 +273,7 @@ def direct_login() -> ResponseType:
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
     current_app.logger.info("Rendering direct_login.html template")
-    return render_template(
-        "direct_login.html", title="直接ログイン"
-    )
+    return render_template("direct_login.html", title="直接ログイン")
 
 
 def _is_test_environment() -> bool:

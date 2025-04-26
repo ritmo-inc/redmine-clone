@@ -139,9 +139,9 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     from app.project.route import project_bp
     from app.task.route import report_bp, task_bp
     from app.timelog.route import timelog
+    from app.user.direct_login import direct_login_bp
     from app.user.route import user
     from app.user.simple_login import simple_login
-    from app.user.direct_login import direct_login_bp
 
     app.register_blueprint(user)
     app.register_blueprint(main)

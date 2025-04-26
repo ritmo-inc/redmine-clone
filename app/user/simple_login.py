@@ -1,5 +1,7 @@
 """Simple login module with explicit CSRF handling"""
 
+from typing import Union
+
 from flask import (
     Blueprint,
     current_app,
@@ -12,6 +14,7 @@ from flask import (
 )
 from flask_wtf.csrf import generate_csrf
 from werkzeug.security import check_password_hash
+from werkzeug.wrappers.response import Response
 
 from app.user.login_bypass import admin_login_bypass
 from app.user.model import User
@@ -21,7 +24,7 @@ simple_login = Blueprint("simple_login", __name__)
 
 
 @simple_login.route("/simple-login", methods=["GET", "POST"])
-def login():
+def login() -> Union[str, Response]:
     """Simple login route with explicit CSRF handling"""
     current_app.logger.info(
         f"Simple login route accessed with method: {request.method}"

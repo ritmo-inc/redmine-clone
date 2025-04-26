@@ -26,7 +26,9 @@ direct_login_bp = Blueprint("direct_login", __name__)
 @direct_login_bp.route("/direct-login", methods=["GET", "POST"])
 def direct_login_simple() -> Union[str, Response]:
     """シンプルな直接ログイン処理"""
-    current_app.logger.info(f"Simple direct login route accessed with method: {request.method}")
+    current_app.logger.info(
+        f"Simple direct login route accessed with method: {request.method}"
+    )
     current_app.logger.info(f"Request form data: {request.form}")
 
     if "user_id" in session:
@@ -35,7 +37,7 @@ def direct_login_simple() -> Union[str, Response]:
 
     if request.method == "POST":
         current_app.logger.info("Processing POST request for simple direct login")
-        
+
         token = request.form.get("csrf_token")
         current_app.logger.info(f"Received CSRF token: {token}")
 
@@ -46,7 +48,9 @@ def direct_login_simple() -> Union[str, Response]:
                 "danger",
             )
             csrf_token = generate_csrf()
-            return render_template("direct_login.html", title="直接ログイン", csrf_token=csrf_token)
+            return render_template(
+                "direct_login.html", title="直接ログイン", csrf_token=csrf_token
+            )
 
         email = request.form.get("email", "")
         password = request.form.get("password", "")
@@ -78,10 +82,14 @@ def direct_login_simple() -> Union[str, Response]:
 
     csrf_token = generate_csrf()
     current_app.logger.info(f"Generated CSRF token for GET request: {csrf_token}")
-    
+
     if request.path == "/direct-login-simple":
         current_app.logger.info("Rendering direct_login_simple.html template")
-        return render_template("direct_login_simple.html", title="シンプルログイン", csrf_token=csrf_token)
+        return render_template(
+            "direct_login_simple.html", title="シンプルログイン", csrf_token=csrf_token
+        )
     else:
         current_app.logger.info("Rendering direct_login.html template")
-        return render_template("direct_login.html", title="直接ログイン", csrf_token=csrf_token)
+        return render_template(
+            "direct_login.html", title="直接ログイン", csrf_token=csrf_token
+        )
