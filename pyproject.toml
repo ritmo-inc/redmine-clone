@@ -59,6 +59,27 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 check_untyped_defs = true
 
+# Exclude utility scripts
+[[tool.mypy.overrides]]
+module = [
+    "test_db_connection_detailed",
+    "test_login",
+    "standalone_login",
+    "simple_standalone_login",
+    "simple_login_test",
+    "simple_direct_login",
+    "simple_app",
+    "minimal_login",
+    "minimal_app",
+    "login_test",
+    "direct_login_test",
+    "direct_login_route",
+    "test_db_direct",
+    "minimal_db_app",
+    "direct_login_app"
+]
+ignore_errors = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = [
