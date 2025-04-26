@@ -197,3 +197,4 @@ app/
 ## ライセンス
 
 このプロジェクトはライセンスなし - 詳細は[LICENSE](LICENSE)ファイルを参照してください。
+# Add a small comment to trigger CI
