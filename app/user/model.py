@@ -9,8 +9,8 @@ from app import db
 
 # 型チェック時のみインポートする
 if TYPE_CHECKING:
-    from app.project.model import Project
     from app import Model
+    from app.project.model import Project
 
 # 型変数を定義
 T = TypeVar("T")

@@ -1,6 +1,6 @@
 import os
 from datetime import timedelta
-from typing import Any, Dict, Optional, Tuple, Union, cast, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple, Union, cast
 
 from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_caching import Cache
