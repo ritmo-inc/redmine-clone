@@ -1,6 +1,6 @@
 import os
 from datetime import timedelta
-from typing import Any, Dict, Optional, Tuple, Union, cast
+from typing import Any, Dict, Optional, Tuple, Union, cast, TYPE_CHECKING
 
 from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_caching import Cache
@@ -16,13 +16,13 @@ from werkzeug.wrappers.response import Response
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from sqlalchemy.orm.decl_api import DeclarativeMeta
 
 db: SQLAlchemy = SQLAlchemy()
 if TYPE_CHECKING:
     from typing import cast
+
     Model = cast(DeclarativeMeta, db.Model)
 migrate: Migrate = Migrate()
 security: SecurityMiddleware = SecurityMiddleware()
