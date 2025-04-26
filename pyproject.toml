@@ -86,11 +86,15 @@ ignore_errors = true
 # Ignore missing imports for libraries without stubs
 [[tool.mypy.overrides]]
 module = [
+    "flask_wtf",
     "flask_wtf.*",
+    "flask_login",
     "flask_login.*",
+    "flask_migrate",
     "flask_migrate.*",
+    "wtforms",
     "wtforms.*",
-    "flask_wtf.csrf.*"
+    "wtforms.validators"
 ]
 ignore_missing_imports = true
 
