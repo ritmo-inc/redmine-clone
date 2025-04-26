@@ -320,7 +320,7 @@ def bulk_delete() -> ResponseType:
 
     current_app.logger.info(f"{deleted_count}件のタスクが削除されました")
     flash(f"{deleted_count}件のタスクが削除されました。", "success")
-    return redirect(url_for("task.list"))
+    return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/<int:task_id>/toggle-status", methods=["POST"])
@@ -947,7 +947,7 @@ def delete_endpoint() -> ResponseType:
         current_app.logger.error(f"タスク一括削除エラー: error={str(error)}")
         flash("タスクの削除中にエラーが発生しました。", "danger")
 
-    return redirect(url_for("task.list"))
+    return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])

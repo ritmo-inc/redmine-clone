@@ -213,7 +213,7 @@ def start_tracking(task_id: int) -> ResponseReturnValue:
     project = Project.query.get(task.project_id)
     if not project or not project.is_accessible_by(user):
         flash("このタスクへのアクセス権限がありません。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
     # 既存のアクティブなタイムログをチェック
     # hoursが0のものをアクティブとみなす
@@ -260,7 +260,7 @@ def stop_tracking(task_id: int) -> ResponseReturnValue:
     project = Project.query.get(task.project_id)
     if not project or not project.is_accessible_by(user):
         flash("このタスクへのアクセス権限がありません。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
     # アクティブなタイムログを検索
     time_log = TimeLog.query.filter_by(
@@ -298,7 +298,7 @@ def task_logs(task_id: int) -> ResponseReturnValue:
     project = Project.query.get(task.project_id)
     if not project or not project.is_accessible_by(user):
         flash("このタスクへのアクセス権限がありません。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
     # タイムログを取得
     logs = (
