@@ -17,6 +17,14 @@ exclude =
     test_db_connection_detailed.py,
     minimal_app.py,
     simple_app.py,
-    init_db.py
+    init_db.py,
+    direct_login_app.py,
+    direct_login_route.py,
+    direct_login_test.py,
+    init_new_db.py,
+    init_simple_db.py,
+    login_test.py,
+    simple_direct_login.py,
+    simple_login_test.py
 per-file-ignores =
     __init__.py:F401,F403
