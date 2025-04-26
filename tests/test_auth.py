@@ -11,9 +11,24 @@ def test_login_success(client: FlaskClient, app: Flask) -> None:
     with client.session_transaction() as session:
         session.clear()  # Clear any existing session data
 
+    response = client.get("/direct-login")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    import re
+
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     response = client.post(
-        "/login?test=true",
-        data={"email": "user1@example.com", "password": "password"},
+        "/direct-login?test=true",
+        data={
+            "csrf_token": csrf_token,
+            "email": "user1@example.com",
+            "password": "password",
+        },
         follow_redirects=True,
     )
     assert response.status_code == 200
@@ -24,9 +39,24 @@ def test_login_success(client: FlaskClient, app: Flask) -> None:
 
 def test_login_failure(client: FlaskClient) -> None:
     """ログイン失敗のテスト"""
+    response = client.get("/direct-login")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    import re
+
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     response = client.post(
-        "/login?test=true",
-        data={"email": "user1@example.com", "password": "wrongpassword"},
+        "/direct-login?test=true",
+        data={
+            "csrf_token": csrf_token,
+            "email": "user1@example.com",
+            "password": "wrongpassword",
+        },
         follow_redirects=True,
     )
     assert response.status_code == 200
@@ -116,13 +146,31 @@ def test_register_view(client: FlaskClient) -> None:
 
 def test_successful_login(client: FlaskClient) -> None:
     """正常なログインのテスト"""
+    response = client.get("/direct-login")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    import re
+
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     response = client.post(
-        "/login",
-        data={"email": "user1@example.com", "password": "password"},
+        "/direct-login",
+        data={
+            "csrf_token": csrf_token,
+            "email": "user1@example.com",
+            "password": "password",
+        },
         follow_redirects=True,
     )
     assert response.status_code == 200
-    assert "ダッシュボード".encode("utf-8") in response.data
+    assert (
+        "ダッシュボード".encode("utf-8") in response.data
+        or "ログインしました".encode("utf-8") in response.data
+    )
 
 
 def test_invalid_login(client: FlaskClient) -> None:
@@ -130,10 +178,25 @@ def test_invalid_login(client: FlaskClient) -> None:
     with client.session_transaction() as session:
         session.clear()
 
+    response = client.get("/direct-login")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    import re
+
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     # 無効なメールアドレス
     response = client.post(
-        "/login",
-        data={"email": "invalid@example.com", "password": "password"},
+        "/direct-login",
+        data={
+            "csrf_token": csrf_token,
+            "email": "invalid@example.com",
+            "password": "password",
+        },
         follow_redirects=True,
     )
     assert response.status_code == 200
@@ -156,10 +219,23 @@ def test_invalid_login(client: FlaskClient) -> None:
     with client.session_transaction() as session:
         session.clear()
 
+    response = client.get("/direct-login")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     # 無効なパスワード
     response = client.post(
-        "/login",
-        data={"email": "user1@example.com", "password": "wrong_password"},
+        "/direct-login",
+        data={
+            "csrf_token": csrf_token,
+            "email": "user1@example.com",
+            "password": "wrong_password",
+        },
         follow_redirects=True,
     )
     assert response.status_code == 200
@@ -195,9 +271,21 @@ def test_logout(auth_client: FlaskClient) -> None:
 
 def test_register_user(client: FlaskClient) -> None:
     """新規ユーザー登録のテスト"""
+    response = client.get("/register")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    import re
+
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     response = client.post(
         "/register",
         data={
+            "csrf_token": csrf_token,
             "name": "testuser",
             "email": "test@example.com",
             "password": "password123",
@@ -225,12 +313,24 @@ def test_register_user(client: FlaskClient) -> None:
 
 def test_duplicate_email_register(client: FlaskClient) -> None:
     """既存のメールアドレスでの登録失敗テスト"""
+    response = client.get("/register")
+    assert response.status_code == 200
+
+    csrf_token = None
+    response_text = response.data.decode("utf-8")
+    import re
+
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response_text)
+    if csrf_match:
+        csrf_token = csrf_match.group(1)
+
     # 既存のユーザー情報
     existing_email = "user1@example.com"
 
     response = client.post(
         "/register",
         data={
+            "csrf_token": csrf_token,
             "name": "newuser",
             "email": existing_email,
             "password": "password123",

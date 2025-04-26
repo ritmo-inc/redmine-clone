@@ -54,7 +54,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     else:
         db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "simple.db")
-        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:////{db_path}"
+        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
         app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
         # Ensure the database file exists and has proper permissions
@@ -74,9 +74,8 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.logger.info(
             f"Database file permissions: {oct(os.stat(db_path).st_mode)[-3:]}"
         )
-        app.logger.info(
-            f"Directory permissions: {oct(os.stat(os.path.dirname(db_path)).st_mode)[-3:]}"
-        )
+        dir_permissions = oct(os.stat(os.path.dirname(db_path)).st_mode)[-3:]
+        app.logger.info(f"Directory permissions: {dir_permissions}")
 
         try:
             import sqlite3
@@ -125,7 +124,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     def handle_db_error(error: SQLAlchemyError) -> Response:
         db.session.rollback()
         flash("データベースエラーが発生しました。", "danger")
-        return redirect(url_for("main.home"))
+        return redirect(url_for("simple_main.simple_home"))
 
     # nl2brフィルターの追加
     @app.template_filter("nl2br")
@@ -136,89 +135,37 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
     # Blueprint登録
     from app.main.route import main
+    from app.main.simple_route import simple_main
     from app.project.route import project_bp
     from app.task.route import report_bp, task_bp
     from app.timelog.route import timelog
     from app.user.route import user
+    from app.user.simple_login import simple_login
+    from app.user.direct_login import direct_login_bp
 
     app.register_blueprint(user)
     app.register_blueprint(main)
+    app.register_blueprint(simple_main)
     app.register_blueprint(task_bp, url_prefix="/task")
     app.register_blueprint(report_bp)
     app.register_blueprint(project_bp, url_prefix="/projects")
     app.register_blueprint(timelog)
+    app.register_blueprint(simple_login)
+    app.register_blueprint(direct_login_bp)
 
     # ルートルート
     @app.route("/")
     def index() -> Response:
         """ルートURLへのアクセスを処理"""
         if "user_id" in session:
-            return redirect(url_for("main.home"))
+            return redirect(url_for("simple_main.simple_home"))
 
-        return redirect(url_for("user.login"))
+        return redirect(url_for("direct_login.direct_login_simple"))
 
     @app.route("/test")
     def test_route() -> str:
         """テスト用の単純なルート"""
         return "Test route works!"
-
-    @app.route("/user/direct-login", methods=["GET", "POST"])
-    def direct_login() -> str | Response:
-        """直接ログイン処理（リダイレクトなし）"""
-        from flask import request
-
-        from app.user.login_bypass import admin_login_bypass
-        from app.user.service import UserService
-
-        app.logger.info(f"Session before login: {session}")
-        app.logger.info(f"Request method: {request.method}")
-
-        if "user_id" in session:
-            app.logger.info(f"User already logged in: {session.get('user_name')}")
-            return redirect(url_for("main.home"))
-
-        if request.method == "POST":
-            if app.config.get("TESTING") or app.config.get("DEBUG"):
-                app.logger.warning("CSRF validation skipped in testing/debug mode")
-            else:
-                csrf_token = request.form.get("csrf_token")
-                if not csrf_token:
-                    app.logger.error("CSRF token missing in form submission")
-                    flash(
-                        "セキュリティトークンが不足しています。ページを再読み込みしてください。",
-                        "danger",
-                    )
-                    return render_template("user/login.html", title="Login")
-
-            email = request.form.get("email", "")
-            password = request.form.get("password", "")
-            remember = bool(request.form.get("remember"))
-
-            app.logger.info(f"Login attempt for email: {email}")
-
-            user = admin_login_bypass(email, password, remember)
-
-            if not user:
-                user = UserService.authenticate(email, password)
-
-            if user:
-                session["user_id"] = user.id
-                session["user_name"] = user.name
-                session["user_email"] = user.email
-
-                app.logger.info(f"Login successful for user: {user.id}")
-                app.logger.info(f"Session after login: {session}")
-
-                flash("ログインしました。", "success")
-                return redirect(url_for("main.home"))
-            else:
-                app.logger.warning(f"Login failed for email: {email}")
-                flash(
-                    "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
-                    "danger",
-                )
-
-        return render_template("direct_login.html", title="直接ログイン")
 
     return app
 

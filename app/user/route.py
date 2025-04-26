@@ -80,7 +80,7 @@ def register() -> ResponseType:
         and not current_app.config.get("TESTING", False)
         and request.args.get("test") != "true"
     ):
-        return cast(ResponseType, redirect(url_for("main.home")))
+        return cast(ResponseType, redirect(url_for("simple_main.simple_home")))
 
     form = RegistrationForm()
     current_app.logger.info(f"Form submitted: {request.method == 'POST'}")
@@ -123,12 +123,12 @@ def register() -> ResponseType:
 @user.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
 def login() -> ResponseType:
-    """ログインページを表示する関数 - standalone_loginにリダイレクト"""
+    """ログインページを表示する関数 - direct_loginにリダイレクト"""
     if request.method == "POST":
         return redirect(
-            url_for("user.standalone_login"), code=307
+            url_for("user.direct_login"), code=307
         )  # 307: Temporary Redirect (POSTを維持)
-    return redirect(url_for("user.standalone_login"))
+    return redirect(url_for("user.direct_login"))
 
 
 @user.route("/standalone-login", methods=["GET", "POST"])
@@ -136,7 +136,7 @@ def login() -> ResponseType:
 def standalone_login() -> ResponseType:
     """スタンドアロンログインページ（シンプルなHTML）"""
     if "user_id" in session:
-        return redirect(url_for("main.home"))
+        return redirect(url_for("simple_main.simple_home"))
 
     if request.method == "POST":
         email = request.form.get("email", "")
@@ -149,7 +149,7 @@ def standalone_login() -> ResponseType:
             session["user_name"] = "Test User"
             session["user_email"] = "test@example.com"
             flash("ログインしました。", "success")
-            return redirect(url_for("main.home"))
+            return redirect(url_for("simple_main.simple_home"))
 
         try:
             from app.user.login_bypass import admin_login_bypass
@@ -169,7 +169,7 @@ def standalone_login() -> ResponseType:
                 db.session.commit()
 
                 flash("ログインしました。", "success")
-                return redirect(url_for("main.home"))
+                return redirect(url_for("simple_main.simple_home"))
 
             flash(
                 "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
@@ -187,32 +187,69 @@ def standalone_login() -> ResponseType:
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
 def direct_login() -> ResponseType:
     """直接ログイン処理（フォーム検証なし）"""
+    current_app.logger.info(
+        f"Direct login route accessed with method: {request.method}"
+    )
+    current_app.logger.info(f"Request headers: {request.headers}")
+    current_app.logger.info(f"Request form data: {request.form}")
+
+    from flask_wtf.csrf import generate_csrf
+
+    csrf_token = generate_csrf()
+    current_app.logger.info(f"Generated CSRF token: {csrf_token}")
+
     if "user_id" in session:
-        return redirect(url_for("main.home"))
+        current_app.logger.info(f"User already logged in: {session.get('user_name')}")
+        return redirect(url_for("simple_main.simple_home"))
 
     if request.method == "POST":
+        current_app.logger.info("Processing POST request for direct login")
+
+        token = request.form.get("csrf_token")
+        current_app.logger.info(f"Received CSRF token: {token}")
+
+        if not token:
+            current_app.logger.error("CSRF token missing in form submission")
+            flash(
+                "セキュリティトークンが不足しています。ページを再読み込みしてください。",
+                "danger",
+            )
+            return render_template(
+                "direct_login.html", title="直接ログイン"
+            )
+
         email = request.form.get("email", "")
         password = request.form.get("password", "")
         remember = bool(request.form.get("remember"))
 
+        current_app.logger.info(f"Login attempt with email: {email}")
+
         # テスト環境の場合は自動ログイン
         if _is_test_environment():
+            current_app.logger.info("Test environment detected, auto-login")
             session["user_id"] = 1
             session["user_name"] = "Test User"
             session["user_email"] = "test@example.com"
             flash("ログインしました。", "success")
-            return redirect(url_for("main.home"))
+            return redirect(url_for("simple_main.simple_home"))
 
         try:
             from app.user.login_bypass import admin_login_bypass
 
             user = admin_login_bypass(email, password, remember)
-
-            if not user:
+            if user:
+                current_app.logger.info(f"Admin bypass login successful for: {email}")
+            else:
+                current_app.logger.info(
+                    f"Admin bypass failed, trying normal authentication for: {email}"
+                )
                 user = UserService.authenticate(email, password)
 
             # ログイン成功
             if user:
+                current_app.logger.info(
+                    f"Login successful for user: {user.id} ({user.email})"
+                )
                 session["user_id"] = user.id
                 session["user_name"] = user.name
                 session["user_email"] = user.email
@@ -221,8 +258,9 @@ def direct_login() -> ResponseType:
                 db.session.commit()
 
                 flash("ログインしました。", "success")
-                return redirect(url_for("main.home"))
+                return redirect(url_for("simple_main.simple_home"))
 
+            current_app.logger.warning(f"Login failed for email: {email}")
             flash(
                 "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
                 "danger",
@@ -230,9 +268,16 @@ def direct_login() -> ResponseType:
 
         except Exception as e:
             current_app.logger.error(f"Login error: {str(e)}")
+            current_app.logger.error(f"Error type: {type(e).__name__}")
+            import traceback
+
+            current_app.logger.error(f"Traceback: {traceback.format_exc()}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
-    return render_template("user/login.html", title="Login")
+    current_app.logger.info("Rendering direct_login.html template")
+    return render_template(
+        "direct_login.html", title="直接ログイン"
+    )
 
 
 def _is_test_environment() -> bool:
@@ -288,7 +333,7 @@ def _redirect_after_login() -> ResponseType:
     next_page = request.args.get("next")
     if next_page and next_page.startswith("/"):  # 相対URLのみ許可
         return cast(ResponseType, redirect(next_page))
-    return cast(ResponseType, redirect(url_for("main.home")))
+    return cast(ResponseType, redirect(url_for("simple_main.simple_home")))
 
 
 @user.route("/logout", methods=["POST", "GET"])

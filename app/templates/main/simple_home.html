@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}ホーム - Redmine Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">ようこそ、{{ user_name }}さん</h2>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Redmine Cloneへようこそ。このシンプル版では、基本的な機能のみを提供しています。</p>
+                    <p>このアプリケーションは、初心者向けに簡略化されたRedmine Cloneです。</p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('simple_main.logout') }}" class="btn btn-danger">ログアウト</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

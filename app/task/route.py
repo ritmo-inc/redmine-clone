@@ -683,7 +683,7 @@ def my_tasks() -> ResponseType:
     except Exception as error:
         current_app.logger.error(f"マイタスク取得エラー: error={str(error)}")
         flash("タスク一覧の取得中にエラーが発生しました。", "danger")
-        return redirect(url_for("main.home"))
+        return redirect(url_for("simple_main.simple_home"))
 
 
 @report_bp.route("/report")
@@ -696,7 +696,7 @@ def report() -> ResponseType:
     except Exception as error:
         current_app.logger.error(f"レポート取得エラー: error={str(error)}")
         flash("レポートの取得に失敗しました。", "danger")
-        return redirect(url_for("main.home"))
+        return redirect(url_for("simple_main.simple_home"))
 
 
 @report_bp.route("/report/<int:user_id>")
