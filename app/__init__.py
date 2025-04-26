@@ -16,7 +16,14 @@ from werkzeug.wrappers.response import Response
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
 
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from sqlalchemy.orm.decl_api import DeclarativeMeta
+
 db: SQLAlchemy = SQLAlchemy()
+if TYPE_CHECKING:
+    from typing import cast
+    Model = cast(DeclarativeMeta, db.Model)
 migrate: Migrate = Migrate()
 security: SecurityMiddleware = SecurityMiddleware()
 cache: Cache = Cache()

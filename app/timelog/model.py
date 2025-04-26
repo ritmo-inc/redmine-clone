@@ -32,7 +32,7 @@ class ActivityType(str, Enum):
         }[self]
 
 
-class TimeLog(db.Model):
+class TimeLog(db.Model):  # type: ignore
     """Time log model for tracking work time on tasks"""
 
     __tablename__ = "time_log"

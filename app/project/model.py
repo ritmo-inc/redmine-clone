@@ -56,7 +56,7 @@ project_members = db.Table(
 )
 
 
-class Project(db.Model):
+class Project(db.Model):  # type: ignore
     """プロジェクトモデル"""
 
     __tablename__ = "project"

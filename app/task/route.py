@@ -48,7 +48,7 @@ report_bp = Blueprint("report", __name__)
 
 @task_bp.route("/")
 @task_bp.route("")
-def list() -> ResponseType:
+def task_list() -> ResponseType:
     """タスク一覧を表示"""
     # テスト環境かのチェック
     is_test = (
@@ -112,14 +112,14 @@ def new() -> ResponseType:
 
         except ResourceNotFoundError:
             flash("指定されたプロジェクトが見つかりません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.task_list"))
         except PermissionDeniedError:
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.task_list"))
         except Exception as e:
             current_app.logger.error(f"タスク作成エラー: {str(e)}")
             flash("タスクの作成中にエラーが発生しました。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.task_list"))
 
     return render_template("task/new.html", form=form)
 
@@ -157,15 +157,15 @@ def detail(task_id: int) -> ResponseType:
 
         except (ResourceNotFoundError, PermissionDeniedError):
             flash("このタスクのプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.task_list"))
 
     except ResourceNotFoundError:
         flash("指定されたタスクが見つかりません。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
     except Exception as e:
         current_app.logger.error(f"タスク詳細表示エラー: {str(e)}")
         flash("タスクの詳細表示中にエラーが発生しました。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/<int:task_id>/edit", methods=["GET", "POST"])
@@ -189,7 +189,7 @@ def edit(task_id: int) -> ResponseType:
             )
         except (ResourceNotFoundError, PermissionDeniedError):
             flash("このタスクのプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.task_list"))
 
         form = TaskForm(obj=task)
 
@@ -237,11 +237,11 @@ def edit(task_id: int) -> ResponseType:
 
     except ResourceNotFoundError:
         flash("指定されたタスクが見つかりません。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
     except Exception as e:
         current_app.logger.error(f"タスク編集画面表示エラー: {str(e)}")
         flash("タスクの編集画面の表示中にエラーが発生しました。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
 
 @task_bp.route("/<int:task_id>/delete", methods=["POST"])
@@ -255,11 +255,11 @@ def delete(task_id: int) -> ResponseType:
         # サービスレイヤーを使用してタスクを削除
         TaskService.delete_task(task_id, current_user.id)
         flash("タスクを削除しました。", "success")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
     except ResourceNotFoundError:
         flash("指定されたタスクが見つかりません。", "danger")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
     except PermissionDeniedError:
         flash("このタスクを削除する権限がありません。", "danger")
         return redirect(url_for("task.detail", task_id=task_id))
@@ -279,7 +279,7 @@ def bulk_delete() -> ResponseType:
     task_ids = request.form.getlist("selected_tasks[]")
     if not task_ids:
         flash("タスクが選択されていません。", "warning")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
     # テスト用のフラグチェック
     is_test = request.args.get("test") == "true"
@@ -477,7 +477,7 @@ def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
     """通常環境でのタスク開始処理"""
     # タスクが属するプロジェクトへのアクセス権をチェック
     if not _has_task_access_permission(task, task_id):
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.task_list"))
 
     # 割り当てられていないタスクは開始できないチェック
     if not _is_task_assigned_to_user(task, task_id):
@@ -655,7 +655,7 @@ def stop_task(task_id: int) -> ResponseType:
 
             except ResourceNotFoundError:
                 flash("指定されたタスクが見つかりません。", "danger")
-                return redirect(url_for("task.list"))
+                return redirect(url_for("task.task_list"))
             except PermissionDeniedError as e:
                 flash(str(e), "danger")
                 return redirect(url_for("task.detail", task_id=task_id))
@@ -796,7 +796,7 @@ def complete_task(task_id: int) -> ResponseType:
 
             except ResourceNotFoundError:
                 flash("指定されたタスクが見つかりません。", "danger")
-                return redirect(url_for("task.list"))
+                return redirect(url_for("task.task_list"))
             except PermissionDeniedError as e:
                 flash(str(e), "danger")
                 return redirect(url_for("task.detail", task_id=task_id))
@@ -859,7 +859,7 @@ def update_progress(task_id: int) -> ResponseType:
 
             except ResourceNotFoundError:
                 flash("指定されたタスクが見つかりません。", "danger")
-                return redirect(url_for("task.list"))
+                return redirect(url_for("task.task_list"))
             except PermissionDeniedError as e:
                 flash(str(e), "danger")
                 return redirect(url_for("task.detail", task_id=task_id))
@@ -901,7 +901,7 @@ def delete_endpoint() -> ResponseType:
 
         if not task_ids:
             flash("タスクが選択されていません。", "warning")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.task_list"))
 
         task_ids_int = []
         for task_id in task_ids:
@@ -1019,7 +1019,7 @@ def update_task(task_id: int) -> ResponseType:
 
             except ResourceNotFoundError:
                 flash("指定されたタスクが見つかりません。", "danger")
-                return redirect(url_for("task.list"))
+                return redirect(url_for("task.task_list"))
             except PermissionDeniedError as e:
                 flash(str(e), "danger")
                 return redirect(url_for("task.detail", task_id=task_id))

@@ -10,6 +10,7 @@ from app import db
 # 型チェック時のみインポートする
 if TYPE_CHECKING:
     from app.project.model import Project
+    from app import Model
 
 # 型変数を定義
 T = TypeVar("T")
@@ -20,7 +21,7 @@ def get_user_by_id(user_id: int) -> Optional["User"]:
     return db.session.get(User, user_id)
 
 
-class User(db.Model):
+class User(db.Model):  # type: ignore
     """ユーザーモデル"""
 
     __tablename__ = "user"
@@ -190,7 +191,7 @@ class User(db.Model):
         return f"User('{self.name}', '{self.email}')"
 
 
-class Activity(db.Model):
+class Activity(db.Model):  # type: ignore
     """ユーザーの活動履歴を記録するモデル"""
 
     __tablename__ = "activity"

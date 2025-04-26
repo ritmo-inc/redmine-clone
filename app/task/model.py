@@ -86,7 +86,7 @@ class TaskPriority(int, Enum):
         }[self]
 
 
-class Task(db.Model):
+class Task(db.Model):  # type: ignore
     """タスクモデル"""
 
     __tablename__ = "task"
