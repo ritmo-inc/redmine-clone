@@ -36,7 +36,7 @@
               <select class="form-select" id="project_id" name="project_id">
                 <option value="">すべてのプロジェクト</option>
                 {% for project in projects %}
-                <option value="{{ project.id }}" {% if filters.project_id == project.id|int %}selected{% endif %}>
+                <option value="{{ project.id }}" {% if filters.project_id and filters.project_id == project.id|int %}selected{% endif %}>
                   {{ project.title }}
                 </option>
                 {% endfor %}
@@ -51,7 +51,7 @@
               <select class="form-select" id="status_id" name="status_id">
                 <option value="">すべてのステータス</option>
                 {% for status_id, status in task_statuses.items() %}
-                <option value="{{ status_id }}" {% if filters.status_id == status_id|int %}selected{% endif %}>
+                <option value="{{ status_id }}" {% if filters.status_id and filters.status_id == status_id|int %}selected{% endif %}>
                   {{ status.label }}
                 </option>
                 {% endfor %}
@@ -66,7 +66,7 @@
               <select class="form-select" id="user_id" name="user_id">
                 <option value="">すべての担当者</option>
                 {% for user in users %}
-                <option value="{{ user.id }}" {% if filters.user_id == user.id|int %}selected{% endif %}>
+                <option value="{{ user.id }}" {% if filters.user_id and filters.user_id == user.id|int %}selected{% endif %}>
                   {{ user.name }}
                 </option>
                 {% endfor %}
@@ -81,7 +81,7 @@
               <select class="form-select" id="priority_id" name="priority_id">
                 <option value="">すべての優先度</option>
                 {% for priority_id, priority in task_priorities.items() %}
-                <option value="{{ priority_id }}" {% if filters.priority_id == priority_id|int %}selected{% endif %}>
+                <option value="{{ priority_id }}" {% if filters.priority_id and filters.priority_id == priority_id|int %}selected{% endif %}>
                   {{ priority.label }}
                 </option>
                 {% endfor %}
@@ -418,4 +418,5 @@
     });
   });
 </script>
+{% endblock %}
 {% endblock %}
