@@ -1,5 +1,9 @@
-{% extends "base.html" %} {% block title %}{% if is_my_tasks %}マイタスク{% else
-%}タスク一覧{% endif %}{% endblock %} {% block content %}
+{% extends "base.html" %} 
+{% block title %}{% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}{% endblock %} 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/task.css') }}">
+{% endblock %}
+{% block content %}
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2">
@@ -150,13 +154,14 @@
               <th>優先度</th>
               <th>期限</th>
               <th>進捗</th>
+              <th style="width: 80px">時間</th>
               <th style="width: 50px">タイマー</th>
               <th style="width: 60px"></th>
             </tr>
           </thead>
           <tbody>
             {% for task in tasks %}
-            <tr>
+            <tr class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}">
               <td class="align-middle">
                 <div class="form-check">
                   <input
@@ -171,7 +176,7 @@
                 <a
                   href="{{ url_for('task.detail', task_id=task.id) }}"
                   class="text-decoration-none fw-bold"
-                  >{{ task.title }}</a
+                  ><span class="task-id">#{{ '%04d' % task.id }}</span> {{ task.title }}</a
                 >
               </td>
               <td class="align-middle">
@@ -222,6 +227,9 @@
                   ></div>
                 </div>
                 <small class="text-muted">{{ task.progress }}%</small>
+              </td>
+              <td class="align-middle text-center">
+                <span class="task-time">{{ format_time(task.time_spent_minutes|default(0)) }}</span>
               </td>
               <td class="align-middle text-center">
                 {% if task.user_id == current_user.id %}
@@ -289,7 +297,7 @@
             </tr>
             {% else %}
             <tr>
-              <td colspan="9" class="text-center py-4">
+              <td colspan="10" class="text-center py-4">
                 <p class="text-muted mb-0">
                   {% if is_my_tasks %} 割り当てられたタスクはありません {% else
                   %} タスクはありません {% endif %}

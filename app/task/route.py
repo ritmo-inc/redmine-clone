@@ -30,6 +30,14 @@ from app.task.toggle_timer import toggle_timer_route
 from app.timelog.model import TimeLog
 from app.user.model import User
 
+def format_time_minutes(minutes: int) -> str:
+    """分を時間:分形式に変換する"""
+    if not minutes:
+        return "00:00"
+    hours = minutes // 60
+    mins = minutes % 60
+    return f"{hours:02d}:{mins:02d}"
+
 # 共通のレスポンス型を定義
 ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
@@ -44,6 +52,8 @@ toggle_timer_route(task_bp)
 @login_required
 def list() -> ResponseType:
     """タスク一覧を表示"""
+    now = datetime.now()
+    
     # テスト環境かのチェック
     is_test = (
         current_app.config.get("TESTING", False) or request.args.get("test") == "true"
@@ -150,6 +160,8 @@ def list() -> ResponseType:
                 "sort_order": sort_order,
             },
             is_my_tasks=False,
+            now=now,
+            format_time=format_time_minutes,
         ),
     )
 
@@ -691,6 +703,8 @@ def my_tasks() -> ResponseType:
             task_priorities=task_priorities,
             filters={},
             is_my_tasks=True,
+            now=datetime.now(),
+            format_time=format_time_minutes,
         ),
     )
 
