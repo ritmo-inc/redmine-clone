@@ -150,6 +150,7 @@
               <th>優先度</th>
               <th>期限</th>
               <th>進捗</th>
+              <th style="width: 50px">タイマー</th>
               <th style="width: 60px"></th>
             </tr>
           </thead>
@@ -221,6 +222,21 @@
                   ></div>
                 </div>
                 <small class="text-muted">{{ task.progress }}%</small>
+              </td>
+              <td class="align-middle text-center">
+                {% if task.user_id == current_user.id %}
+                <button 
+                  type="button" 
+                  class="btn btn-sm task-timer-btn {% if task.has_active_timer %}btn-danger{% else %}btn-outline-primary{% endif %}"
+                  data-task-id="{{ task.id }}"
+                  data-task-title="{{ task.title }}"
+                  onclick="toggleTaskTimer(this, {{ task.id }})"
+                  title="{% if task.has_active_timer %}タイマーを停止{% else %}タイマーを開始{% endif %}"
+                >
+                  <i class="fas {% if task.has_active_timer %}fa-stop{% else %}fa-play{% endif %}"></i>
+                  <span class="timer-spinner d-none"><i class="fas fa-spinner fa-spin"></i></span>
+                </button>
+                {% endif %}
               </td>
               <td class="align-middle text-end">
                 <div class="dropdown">
@@ -416,6 +432,83 @@
     tooltipTriggerList.map(function (tooltipTriggerEl) {
       return new bootstrap.Tooltip(tooltipTriggerEl);
     });
+    
+    // タスクタイマーの切り替え
+    window.toggleTaskTimer = function(button, taskId) {
+      // ローディング表示の開始
+      const spinner = button.querySelector(".timer-spinner");
+      const icon = button.querySelector(".fas:not(.fa-spinner)");
+      spinner.classList.remove("d-none");
+      icon.classList.add("d-none");
+      button.disabled = true;
+      
+      fetch(`/task/${taskId}/toggle-timer`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token() }}",
+        },
+        credentials: "same-origin",
+      })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        // 成功時の処理
+        if (data.success) {
+          // タイマーの状態に応じてボタンの見た目を変更
+          if (data.is_running) {
+            button.classList.remove("btn-outline-primary");
+            button.classList.add("btn-danger");
+            icon.classList.remove("fa-play");
+            icon.classList.add("fa-stop");
+            button.title = "タイマーを停止";
+          } else {
+            button.classList.remove("btn-danger");
+            button.classList.add("btn-outline-primary");
+            icon.classList.remove("fa-stop");
+            icon.classList.add("fa-play");
+            button.title = "タイマーを開始";
+          }
+          
+          // 成功メッセージを表示
+          const toast = document.createElement("div");
+          toast.className = "toast align-items-center text-white bg-success border-0 position-fixed bottom-0 end-0 m-3";
+          toast.setAttribute("role", "alert");
+          toast.setAttribute("aria-live", "assertive");
+          toast.setAttribute("aria-atomic", "true");
+          toast.innerHTML = `
+            <div class="d-flex">
+              <div class="toast-body">
+                ${data.message}
+              </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          `;
+          document.body.appendChild(toast);
+          const bsToast = new bootstrap.Toast(toast);
+          bsToast.show();
+          
+          // トースト表示後に要素を削除
+          toast.addEventListener('hidden.bs.toast', function () {
+            document.body.removeChild(toast);
+          });
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("タイマーの操作に失敗しました。");
+      })
+      .finally(() => {
+        // ローディング表示の終了
+        spinner.classList.add("d-none");
+        icon.classList.remove("d-none");
+        button.disabled = false;
+      });
+    };
   });
 </script>
 {% endblock %}

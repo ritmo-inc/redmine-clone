@@ -26,6 +26,8 @@ from app.project.model import Project, project_members
 from app.security import require_permission
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
+from app.task.toggle_timer import toggle_timer_route
+from app.timelog.model import TimeLog, ActivityType
 from app.user.model import User
 
 # 共通のレスポンス型を定義
@@ -33,6 +35,8 @@ ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 task_bp = Blueprint("task", __name__)
 report_bp = Blueprint("report", __name__)
+
+toggle_timer_route(task_bp)
 
 
 @task_bp.route("/")
@@ -106,6 +110,14 @@ def list() -> ResponseType:
         query = query.order_by(getattr(Task, sort_by).desc())
 
     tasks = query.all()
+
+    active_timelog = TimeLog.query.filter_by(
+        user_id=current_user.id, hours=0.0
+    ).first()
+    active_task_id = active_timelog.task_id if active_timelog else None
+
+    for task in tasks:
+        task.has_active_timer = task.id == active_task_id
 
     projects = Project.query.all()
     users = User.query.all()
@@ -651,7 +663,40 @@ def my_tasks() -> ResponseType:
         .order_by(Task.created_at.desc())
         .all()
     )
-    return render_template("task/list.html", tasks=tasks, is_my_tasks=True)
+    
+    active_timelog = TimeLog.query.filter_by(
+        user_id=current_user.id, hours=0.0
+    ).first()
+    active_task_id = active_timelog.task_id if active_timelog else None
+
+    for task in tasks:
+        task.has_active_timer = task.id == active_task_id
+        
+    projects = Project.query.all()
+    users = User.query.all()
+
+    task_statuses = {
+        status.value: {"label": status.label, "css_class": status.badge_color}
+        for status in TaskStatus
+    }
+    task_priorities = {
+        priority.value: {"label": priority.label, "css_class": priority.badge_color}
+        for priority in TaskPriority
+    }
+    
+    return cast(
+        ResponseType,
+        render_template(
+            "task/list.html",
+            tasks=tasks,
+            projects=projects,
+            users=users,
+            task_statuses=task_statuses,
+            task_priorities=task_priorities,
+            filters={},
+            is_my_tasks=True,
+        ),
+    )
 
 
 @report_bp.route("/report")
