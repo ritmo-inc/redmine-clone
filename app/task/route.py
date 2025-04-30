@@ -27,7 +27,7 @@ from app.security import require_permission
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
 from app.task.toggle_timer import toggle_timer_route
-from app.timelog.model import ActivityType, TimeLog
+from app.timelog.model import TimeLog
 from app.user.model import User
 
 # 共通のレスポンス型を定義

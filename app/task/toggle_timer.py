@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Union, cast
+from typing import Union
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 from werkzeug.wrappers.response import Response as WerkzeugResponse
 
