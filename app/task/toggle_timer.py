@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Union
+from typing import Any, Callable, TypeVar, Union, cast
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, Response, jsonify
 from flask_login import current_user, login_required
 from werkzeug.wrappers.response import Response as WerkzeugResponse
 
@@ -9,14 +9,16 @@ from app import db
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
 
-ResponseType = Union[str, WerkzeugResponse]
+F = TypeVar('F', bound=Callable[..., Any])
+
+ResponseType = Union[str, WerkzeugResponse, tuple[Response, int]]
 
 
 def toggle_timer_route(task_bp: Blueprint) -> None:
     """タスクのタイマー機能のルートを定義"""
 
     @task_bp.route("/<int:task_id>/toggle-timer", methods=["POST"])
-    @login_required
+    @login_required  # type: ignore
     def toggle_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを開始/停止する"""
         task = Task.query.get_or_404(task_id)
