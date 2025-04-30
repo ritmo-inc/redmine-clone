@@ -335,7 +335,7 @@ class Task(db.Model):
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
         return self.status == TaskStatus.DONE
-        
+
     @property
     def time_spent_minutes(self) -> int:
         """タスクの作業時間を分単位で取得する"""

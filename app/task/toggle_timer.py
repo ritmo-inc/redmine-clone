@@ -9,7 +9,7 @@ from app import db
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
 
-F = TypeVar('F', bound=Callable[..., Any])
+F = TypeVar("F", bound=Callable[..., Any])
 
 ResponseType = Union[str, WerkzeugResponse, tuple[Response, int]]
 
