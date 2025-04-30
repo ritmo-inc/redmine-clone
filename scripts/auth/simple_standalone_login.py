@@ -12,9 +12,19 @@ from flask import (
     url_for,
 )
 
-app = Flask(__name__, 
-                template_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app", "templates"),
-                static_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app", "static"))
+app = Flask(
+    __name__,
+    template_folder=os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "app",
+        "templates",
+    ),
+    static_folder=os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "app",
+        "static",
+    ),
+)
 app.config["SECRET_KEY"] = "standalone-test-key"
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.config["DEBUG"] = True

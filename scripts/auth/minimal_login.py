@@ -6,7 +6,13 @@ import sqlite3
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-app = Flask(__name__, template_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app/templates"))
+app = Flask(
+    __name__,
+    template_folder=os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "app/templates",
+    ),
+)
 app.secret_key = "test-secret-key"
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
