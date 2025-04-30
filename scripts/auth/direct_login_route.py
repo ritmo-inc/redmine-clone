@@ -7,7 +7,9 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 
-app = Flask(__name__, template_folder="app/templates", static_folder="app/static")
+app = Flask(__name__, 
+                template_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app/templates"),
+                static_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app/static"))
 app.config["SECRET_KEY"] = "dev-key-for-testing"
 csrf = CSRFProtect(app)
 

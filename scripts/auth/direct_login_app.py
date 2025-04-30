@@ -12,7 +12,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-app = Flask(__name__)
+app = Flask(__name__, 
+                template_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app", "templates"))
 app.config["SECRET_KEY"] = "dev-key-for-testing"
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///simple.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

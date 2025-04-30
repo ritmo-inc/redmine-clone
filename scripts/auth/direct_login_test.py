@@ -7,7 +7,7 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 app = Flask(
     __name__,
     template_folder=os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "app/templates"
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app/templates"
     ),
 )
 app.secret_key = "test-secret-key"
