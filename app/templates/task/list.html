@@ -10,6 +10,109 @@
       <i class="fas fa-plus-circle"></i> 新規タスク
     </a>
   </div>
+  
+  <!-- フィルタリングパネル -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-light">
+      <h5 class="card-title mb-0">
+        <i class="fas fa-filter"></i> フィルター
+      </h5>
+    </div>
+    <div class="card-body">
+      <form method="get" action="{{ url_for('task.list') }}" id="filter-form">
+        <div class="row g-3">
+          <!-- キーワード検索 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label for="keyword" class="form-label">キーワード</label>
+              <input type="text" class="form-control" id="keyword" name="keyword" value="{{ filters.keyword or '' }}" placeholder="タイトルまたは説明">
+            </div>
+          </div>
+          
+          <!-- プロジェクト選択 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label for="project_id" class="form-label">プロジェクト</label>
+              <select class="form-select" id="project_id" name="project_id">
+                <option value="">すべてのプロジェクト</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}" {% if filters.project_id == project.id|int %}selected{% endif %}>
+                  {{ project.title }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          
+          <!-- ステータス選択 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label for="status_id" class="form-label">ステータス</label>
+              <select class="form-select" id="status_id" name="status_id">
+                <option value="">すべてのステータス</option>
+                {% for status_id, status in task_statuses.items() %}
+                <option value="{{ status_id }}" {% if filters.status_id == status_id|int %}selected{% endif %}>
+                  {{ status.label }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          
+          <!-- 担当者選択 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label for="user_id" class="form-label">担当者</label>
+              <select class="form-select" id="user_id" name="user_id">
+                <option value="">すべての担当者</option>
+                {% for user in users %}
+                <option value="{{ user.id }}" {% if filters.user_id == user.id|int %}selected{% endif %}>
+                  {{ user.name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          
+          <!-- 優先度選択 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label for="priority_id" class="form-label">優先度</label>
+              <select class="form-select" id="priority_id" name="priority_id">
+                <option value="">すべての優先度</option>
+                {% for priority_id, priority in task_priorities.items() %}
+                <option value="{{ priority_id }}" {% if filters.priority_id == priority_id|int %}selected{% endif %}>
+                  {{ priority.label }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          
+          <!-- 期限日範囲 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label class="form-label">期限日</label>
+              <div class="input-group">
+                <input type="date" class="form-control" name="due_date_start" value="{{ filters.due_date_start or '' }}">
+                <span class="input-group-text">〜</span>
+                <input type="date" class="form-control" name="due_date_end" value="{{ filters.due_date_end or '' }}">
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-3 d-flex justify-content-end">
+          <button type="reset" class="btn btn-outline-secondary me-2" onclick="resetFilters()">
+            <i class="fas fa-undo"></i> リセット
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-search"></i> 検索
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- タスク一覧 -->
   <form
@@ -192,6 +295,21 @@
     const taskCheckboxes = document.querySelectorAll(".task-select");
     const bulkDeleteBtn = document.getElementById("bulk-delete-btn");
     const bulkDeleteForm = document.getElementById("bulk-delete-form");
+    const filterForm = document.getElementById("filter-form");
+
+    // フィルターリセット処理
+    window.resetFilters = function() {
+      // フォーム内のすべての入力要素をリセット
+      const inputs = filterForm.querySelectorAll('input, select');
+      inputs.forEach(input => {
+        if (input.type === 'text' || input.type === 'date' || input.tagName === 'SELECT') {
+          input.value = '';
+        }
+      });
+      
+      // フォームを送信
+      filterForm.submit();
+    };
 
     // 全選択/解除の処理
     selectAll.addEventListener("change", function () {
@@ -300,4 +418,4 @@
     });
   });
 </script>
-{% endblock %} {% endblock %}
+{% endblock %}
