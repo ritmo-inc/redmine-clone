@@ -371,7 +371,7 @@ def bulk_delete() -> ResponseType:
         current_app.logger.debug(f"削除対象タスクID: {task_ids}")
     else:
         task_ids = request.form.getlist("selected_tasks[]")
-    
+
     if not task_ids:
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list"))
