@@ -190,10 +190,6 @@ def new_timelog() -> Union[FlaskResponse, str]:
     return render_template("timelog/new.html", tasks=tasks)
 
 
-
-
-
-
 @timelog.route("/timelog/<int:task_id>")
 @login_required
 def task_logs(task_id: int) -> str:

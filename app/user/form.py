@@ -67,7 +67,6 @@ class RegistrationForm(FlaskForm):
             raise ValidationError("このユーザー名は既に使用されています。")
 
 
-
 class PasswordChangeForm(FlaskForm):
     """パスワード変更フォーム"""
 
