@@ -147,11 +147,7 @@ def test_project_status_change(auth_client: FlaskClient, app: Flask) -> None:
 
         # 現在のステータスを確認
         current_status = project.status
-        new_status = (
-            "completed"
-            if current_status == "active"
-            else "active"
-        )
+        new_status = "completed" if current_status == "active" else "active"
 
         # ステータスを変更
         response = auth_client.post(

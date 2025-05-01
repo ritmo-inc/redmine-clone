@@ -195,7 +195,11 @@ def new() -> ResponseType:
     if form.validate_on_submit():
         # プロジェクトへのアクセス権を確認
         project = Project.query.get(form.project_id.data)
-        if not project or not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
+        if not project or not (
+            current_user.is_admin
+            or project.created_by == current_user.id
+            or project.is_member(current_user)
+        ):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
 
@@ -232,7 +236,11 @@ def detail(task_id: int) -> ResponseType:
         abort(404)
 
     # アクセス権限の確認
-    if not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
+    if not (
+        current_user.is_admin
+        or project.created_by == current_user.id
+        or project.is_member(current_user)
+    ):
         flash("このタスクにアクセスする権限がありません。", "danger")
         return redirect(url_for("task.list"))
 
@@ -241,7 +249,11 @@ def detail(task_id: int) -> ResponseType:
     comment_form = None
 
     # 編集権限の確認
-    can_edit = (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)) and (
+    can_edit = (
+        current_user.is_admin
+        or project.created_by == current_user.id
+        or project.is_member(current_user)
+    ) and (
         current_user.is_admin
         or task.created_by == current_user.id
         or project.created_by == current_user.id
@@ -299,7 +311,9 @@ def edit(task_id: int) -> ResponseType:
     if form.validate_on_submit():
         # プロジェクトへのアクセス権を確認
         new_project = Project.query.get(form.project_id.data)
-        if not new_project or not (current_user.is_admin or new_project.created_by == current_user.id):
+        if not new_project or not (
+            current_user.is_admin or new_project.created_by == current_user.id
+        ):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.detail", task_id=task_id))
 
@@ -333,7 +347,11 @@ def delete(task_id: int) -> ResponseType:
 
     # タスクが属するプロジェクトへのアクセス権をチェック
     project = db.session.get(Project, task.project_id)
-    if not project or not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
+    if not project or not (
+        current_user.is_admin
+        or project.created_by == current_user.id
+        or project.is_member(current_user)
+    ):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return redirect(url_for("task.list"))
 
@@ -383,7 +401,11 @@ def bulk_delete() -> ResponseType:
                 # アクセス権とタスク削除権限をチェック
                 if (
                     project
-                    and (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user))
+                    and (
+                        current_user.is_admin
+                        or project.created_by == current_user.id
+                        or project.is_member(current_user)
+                    )
                     and (
                         task.created_by == current_user.id
                         or project.created_by == current_user.id
@@ -420,7 +442,11 @@ def toggle_status(task_id: int) -> ResponseType:
 
     # タスクが属するプロジェクトへのアクセス権をチェック
     project = db.session.get(Project, task.project_id)
-    if not project or not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
+    if not project or not (
+        current_user.is_admin
+        or project.created_by == current_user.id
+        or project.is_member(current_user)
+    ):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return redirect(url_for("task.list"))
 
@@ -787,8 +813,7 @@ def complete_task(task_id: int) -> ResponseType:
 
         # テスト用にログを追加
         current_app.logger.info(
-            f"タスク完了処理成功: task_id={task_id}, "
-            f"status={task.status_id}"
+            f"タスク完了処理成功: task_id={task_id}, " f"status={task.status_id}"
         )
 
         # メッセージをセットしてリダイレクト
@@ -813,9 +838,6 @@ def complete_task(task_id: int) -> ResponseType:
 
     # タスク詳細ページにリダイレクト
     return redirect(url_for("task.detail", task_id=task_id))
-
-
-
 
 
 # @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])

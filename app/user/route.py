@@ -515,7 +515,6 @@ def admin_delete_user(user_id: int) -> FlaskResponse:
             text("DELETE FROM time_log WHERE user_id = :user_id"), {"user_id": user.id}
         )
 
-
         # ユーザーの削除
         db.session.delete(user)
         db.session.commit()

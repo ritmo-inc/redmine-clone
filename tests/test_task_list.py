@@ -37,9 +37,7 @@ def test_task_creation(auth_client: FlaskClient, app: Flask) -> None:
     """タスク作成機能のテスト"""
     with app.app_context():
         # プロジェクトを作成
-        project = Project(
-            title="Test Project", status="active"
-        )
+        project = Project(title="Test Project", status="active")
         db.session.add(project)
         db.session.commit()
 
@@ -62,9 +60,7 @@ def test_task_bulk_deletion(auth_client: FlaskClient, app: Flask) -> None:
     """タスクの一括削除機能のテスト"""
     with app.app_context():
         # プロジェクトを作成
-        project = Project(
-            title="Test Project", status="active"
-        )
+        project = Project(title="Test Project", status="active")
         db.session.add(project)
         db.session.commit()
 
@@ -94,9 +90,7 @@ def test_task_start_stop_simplified(auth_client: FlaskClient, app: Flask) -> Non
     # タスクが少なくとも1つ存在することを確認
     with app.app_context():
         # プロジェクトを作成
-        project = Project(
-            title="Test Project", status="active"
-        )
+        project = Project(title="Test Project", status="active")
         db.session.add(project)
         db.session.commit()
 
@@ -178,9 +172,7 @@ def test_tasks_search(auth_client: FlaskClient, app: Flask) -> None:
         # テスト用のタスクを作成
         project = Project.query.first()
         if project is None:
-            project = Project(
-                title="Test Project", status="active"
-            )
+            project = Project(title="Test Project", status="active")
             db.session.add(project)
             db.session.commit()
 
@@ -208,9 +200,7 @@ def test_task_detail_view(auth_client: FlaskClient, app: Flask) -> None:
         # テスト用のタスクを作成
         project = Project.query.first()
         if project is None:
-            project = Project(
-                title="Test Project", status="active"
-            )
+            project = Project(title="Test Project", status="active")
             db.session.add(project)
             db.session.commit()
 

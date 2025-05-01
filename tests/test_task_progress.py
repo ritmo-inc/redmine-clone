@@ -12,15 +12,11 @@ from app.task.model import Task, TaskStatus
 from app.timelog.model import TimeLog
 
 
-
-
 def test_task_time_tracking(auth_client: FlaskClient, app: Flask) -> None:
     """タスクの時間計測機能のテスト"""
     with app.app_context():
         # プロジェクトを作成
-        project = Project(
-            title="Test Project", status="active"
-        )
+        project = Project(title="Test Project", status="active")
         db.session.add(project)
         db.session.commit()
 
@@ -68,9 +64,7 @@ def test_timelog_creation(auth_client: FlaskClient, app: Flask) -> None:
     """作業ログ記録機能のテスト"""
     with app.app_context():
         # プロジェクトとタスクを作成
-        project = Project(
-            title="Test Project", status="active"
-        )
+        project = Project(title="Test Project", status="active")
         db.session.add(project)
         db.session.commit()
 
@@ -107,9 +101,7 @@ def test_task_completion(auth_client: FlaskClient, app: Flask) -> None:
     """タスク完了処理のテスト - 進捗なしバージョン"""
     with app.app_context():
         # プロジェクトを作成
-        project = Project(
-            title="Test Project", status="active"
-        )
+        project = Project(title="Test Project", status="active")
         db.session.add(project)
         db.session.commit()
 

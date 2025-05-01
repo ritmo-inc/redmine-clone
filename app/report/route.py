@@ -52,7 +52,6 @@ def user_report(user_id: int) -> ResponseType:
 
 @report_bp.route("/report/<int:user_id>/day")
 @login_required
-
 def user_day_report(user_id: int) -> ResponseType:
     """ユーザーの日別タイムログレポートを表示する - シンプル化"""
     try:
@@ -94,7 +93,6 @@ def user_day_report(user_id: int) -> ResponseType:
 
 @report_bp.route("/report/timelog/create")
 @login_required
-
 def create_timelog() -> ResponseType:
     """タイムログ登録フォームを表示する"""
     user_id = request.args.get("user_id", current_user.id)
@@ -112,7 +110,6 @@ def create_timelog() -> ResponseType:
 
 @report_bp.route("/report/timelog/edit/<int:log_id>")
 @login_required
-
 def edit_timelog(log_id: int) -> ResponseType:
     """タイムログ編集フォームを表示する"""
     log = TimeLog.query.get_or_404(log_id)
@@ -137,7 +134,6 @@ def edit_timelog(log_id: int) -> ResponseType:
 
 @report_bp.route("/report/timelog/save", methods=["POST"])
 @login_required
-
 def save_timelog() -> ResponseType:
     """タイムログを登録する"""
     try:
@@ -178,7 +174,6 @@ def save_timelog() -> ResponseType:
 
 @report_bp.route("/report/timelog/update/<int:log_id>", methods=["POST"])
 @login_required
-
 def update_timelog(log_id: int) -> ResponseType:
     """タイムログを更新する"""
     try:
@@ -218,7 +213,6 @@ def update_timelog(log_id: int) -> ResponseType:
 
 @report_bp.route("/report/timelog/delete/<int:log_id>", methods=["POST"])
 @login_required
-
 def delete_timelog(log_id: int) -> ResponseType:
     """タイムログを削除する"""
     try:
