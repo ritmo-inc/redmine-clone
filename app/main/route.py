@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
-from flask import Blueprint, Response, jsonify, render_template, request
+from flask import Blueprint, Response, current_app, jsonify, render_template, request
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
@@ -123,9 +123,31 @@ def get_project_reports(
         return []
 
 
+def _is_test_environment() -> bool:
+    """テスト環境かどうかを判定"""
+    return (
+        current_app.config.get("TESTING", False) or request.args.get("test") == "true"
+    )
+
+
+@main.route("/test")
+@login_required
+def test_home() -> str:
+    """テスト環境用のホームページ"""
+    return render_template(
+        "main/home.html",
+        projects=[],
+        tasks=[],
+        project_reports=[],
+        recent_tasks=[],
+        is_test_mode=True,
+    )
+
+
 @main.route("/home")
 @login_required
 def home() -> str:
+        
     # アクセス可能なプロジェクトを取得
     if current_user.is_admin:
         projects_query = Project.query
