@@ -19,7 +19,7 @@ from app.core.exceptions import ValidationError
 from app.core.security import sanitize_input, validate_password_strength
 from app.task.model import Task
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
-from app.user.model import Activity, User
+from app.user.model import User
 
 # 共通のレスポンス型を定義
 ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
@@ -515,8 +515,6 @@ def admin_delete_user(user_id: int) -> FlaskResponse:
             text("DELETE FROM time_log WHERE user_id = :user_id"), {"user_id": user.id}
         )
 
-        # アクティビティの削除
-        Activity.query.filter_by(user_id=user.id).delete()
 
         # ユーザーの削除
         db.session.delete(user)
