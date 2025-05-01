@@ -122,27 +122,27 @@ def test_login() -> ResponseType:
             self._last_login = datetime.utcnow()
 
         @property
-        def id(self):
+        def id(self) -> int:
             return self._id
 
         @property
-        def name(self):
+        def name(self) -> str:
             return self._name
 
         @property
-        def email(self):
+        def email(self) -> str:
             return self._email
 
         @property
-        def is_admin(self):
+        def is_admin(self) -> bool:
             return self._is_admin
 
         @property
-        def is_active(self):
+        def is_active(self) -> bool:
             return self._is_active
 
         @property
-        def last_login(self):
+        def last_login(self) -> datetime:
             return self._last_login
 
     temp_user = TempUser()
@@ -203,27 +203,27 @@ def _handle_test_login(form: LoginForm) -> ResponseType:
                 self._last_login = datetime.utcnow()
 
             @property
-            def id(self):
+            def id(self) -> int:
                 return self._id
 
             @property
-            def name(self):
+            def name(self) -> str:
                 return self._name
 
             @property
-            def email(self):
+            def email(self) -> str:
                 return self._email
 
             @property
-            def is_admin(self):
+            def is_admin(self) -> bool:
                 return self._is_admin
 
             @property
-            def is_active(self):
+            def is_active(self) -> bool:
                 return self._is_active
 
             @property
-            def last_login(self):
+            def last_login(self) -> datetime:
                 return self._last_login
 
         temp_user = TempUser()
