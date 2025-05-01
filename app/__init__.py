@@ -56,8 +56,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         app.config["WTF_CSRF_ENABLED"] = False
     else:
-        base_dir = os.path.dirname(os.path.dirname(__file__))
-        db_path = os.path.join(base_dir, "instance", "site.db")
+        db_path = "/home/ubuntu/.local/share/flask-app/site.db"
         app.config["SQLALCHEMY_DATABASE_URI"] = (
             os.environ.get("DATABASE_URL") or f"sqlite:///{db_path}"
         )

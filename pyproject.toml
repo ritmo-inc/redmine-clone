@@ -25,6 +25,7 @@ sqlalchemy = "^2.0.28"
 bleach = "^6.2.0"
 flask-caching = "^2.1.0"
 flask-limiter = "^3.12"
+selenium = "^4.31.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
