@@ -38,7 +38,7 @@ def test_task_creation(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -63,7 +63,7 @@ def test_task_bulk_deletion(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -95,7 +95,7 @@ def test_task_start_stop_simplified(auth_client: FlaskClient, app: Flask) -> Non
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -179,7 +179,7 @@ def test_tasks_search(auth_client: FlaskClient, app: Flask) -> None:
         project = Project.query.first()
         if project is None:
             project = Project(
-                title="Test Project", status="active", start_date=datetime.now()
+                title="Test Project", status="active"
             )
             db.session.add(project)
             db.session.commit()
@@ -209,7 +209,7 @@ def test_task_detail_view(auth_client: FlaskClient, app: Flask) -> None:
         project = Project.query.first()
         if project is None:
             project = Project(
-                title="Test Project", status="active", start_date=datetime.now()
+                title="Test Project", status="active"
             )
             db.session.add(project)
             db.session.commit()
