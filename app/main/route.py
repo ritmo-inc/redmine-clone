@@ -234,13 +234,10 @@ def report_data() -> Response:
 
     project_reports = get_project_reports(project_id, start_date, end_date)
 
-    # チャート用データの整形
+    # チャート用データの整形 - YAGNIの法則に従って簡素化
     chart_data = {
         "labels": [report["project"].title for report in project_reports],
         "completion_rates": [report["completion_rate"] for report in project_reports],
-        "performance_indices": [
-            report["performance_index"] for report in project_reports
-        ],
     }
 
     return jsonify(chart_data)
