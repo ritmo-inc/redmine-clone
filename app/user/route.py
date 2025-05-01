@@ -110,45 +110,15 @@ def register() -> ResponseType:
 @user.route("/test-login")
 def test_login() -> ResponseType:
     """テスト用の直接ログイン（認証をバイパス）"""
-    from flask_login import UserMixin
-
-    class TempUser(UserMixin):
-        def __init__(self) -> None:
-            self._id = 1
-            self._name = "Test User"
-            self._email = "user1@example.com"
-            self._is_admin = False
-            self._is_active = True
-            self._last_login = datetime.utcnow()
-
-        @property
-        def id(self) -> int:
-            return self._id
-
-        @property
-        def name(self) -> str:
-            return self._name
-
-        @property
-        def email(self) -> str:
-            return self._email
-
-        @property
-        def is_admin(self) -> bool:
-            return self._is_admin
-
-        @property
-        def is_active(self) -> bool:
-            return self._is_active
-
-        @property
-        def last_login(self) -> datetime:
-            return self._last_login
-
-    temp_user = TempUser()
-    login_user(temp_user, remember=True)
-    flash("テストモードでログインしました。", "success")
-    return redirect(url_for("main.test_home", test="true"))
+    user = User.query.filter_by(email="user1@example.com").first()
+    if user:
+        login_user(user, remember=True)
+        flash("テストモードでログインしました。", "success")
+        return redirect(url_for("main.test_home", test="true"))
+    
+    # ユーザーが存在しない場合は通常のログインページにリダイレクト
+    flash("テストユーザーが見つかりません。", "warning")
+    return redirect(url_for("user.login"))
 
 
 @user.route("/login", methods=["GET", "POST"])
@@ -182,55 +152,19 @@ def _is_test_environment() -> bool:
 
 
 def _handle_test_login(form: LoginForm) -> ResponseType:
-    """テスト環境でのログイン処理"""
+    """テスト環境でのログイン処理 - YAGNIの法則に従って簡素化"""
     try:
         user = User.query.filter_by(email="user1@example.com").first()
         if user:
             login_user(user, remember=form.remember.data)
             flash("ログインしました。", "success")
             return _redirect_after_login()
+        else:
+            flash("テストユーザーが見つかりません。", "warning")
     except Exception as e:
         current_app.logger.warning(f"Test login database error: {str(e)}")
-        from flask_login import UserMixin
-
-        class TempUser(UserMixin):
-            def __init__(self) -> None:
-                self._id = 1
-                self._name = "Test User"
-                self._email = "user1@example.com"
-                self._is_admin = False
-                self._is_active = True
-                self._last_login = datetime.utcnow()
-
-            @property
-            def id(self) -> int:
-                return self._id
-
-            @property
-            def name(self) -> str:
-                return self._name
-
-            @property
-            def email(self) -> str:
-                return self._email
-
-            @property
-            def is_admin(self) -> bool:
-                return self._is_admin
-
-            @property
-            def is_active(self) -> bool:
-                return self._is_active
-
-            @property
-            def last_login(self) -> datetime:
-                return self._last_login
-
-        temp_user = TempUser()
-        login_user(temp_user, remember=form.remember.data)
-        flash("テストモードでログインしました。", "success")
-        return _redirect_after_login()
-
+        flash("テストログイン中にエラーが発生しました。", "danger")
+    
     return render_template("user/login.html", title="Login", form=form)
 
 
@@ -536,6 +470,8 @@ def user_tasks(user_id: int) -> str:
     return render_template("user/tasks.html", tasks=tasks, user=user)
 
 
+
+
 @user.route("/users")
 @login_required
 def list() -> str:
@@ -552,13 +488,3 @@ def list() -> str:
 def user_detail(user_id: int) -> str:
     user = User.query.get_or_404(user_id)
     return render_template("user/detail.html", user=user)
-
-
-@user.route("/user/<int:user_id>/delete", methods=["POST"])
-@login_required
-def delete_user(user_id: int) -> FlaskResponse:
-    user = User.query.get_or_404(user_id)
-    db.session.delete(user)
-    db.session.commit()
-    flash("ユーザーが削除されました！", "success")
-    return cast(FlaskResponse, redirect(url_for("user.list")))
