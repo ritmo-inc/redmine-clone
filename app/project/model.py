@@ -1,6 +1,5 @@
 from datetime import datetime
-from enum import Enum
-from typing import TYPE_CHECKING, Dict, List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
@@ -43,9 +42,7 @@ class Project(db.Model):
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     title: Mapped[str] = mapped_column(db.String(100), nullable=False, index=True)
     description: Mapped[Optional[str]] = mapped_column(db.Text)
-    status: Mapped[str] = mapped_column(
-        db.String(20), default="active"
-    )
+    status: Mapped[str] = mapped_column(db.String(20), default="active")
     created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
@@ -128,7 +125,7 @@ class Project(db.Model):
             return 0.0
 
         completed_tasks = sum(1 for task in task_list if task.status == TaskStatus.DONE)
-        
+
         return (completed_tasks / len(task_list)) * 100 if task_list else 0.0
 
     def is_member(self, user: "User") -> bool:

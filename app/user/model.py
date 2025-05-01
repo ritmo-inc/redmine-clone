@@ -1,7 +1,6 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, List, Optional, TypeVar, cast
+from typing import TYPE_CHECKING, Any, List, Optional, TypeVar
 
-from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
