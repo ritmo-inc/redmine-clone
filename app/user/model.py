@@ -144,7 +144,7 @@ class User(UserMixin, db.Model):
 
     def __repr__(self) -> str:
         return f"User('{self.name}', '{self.email}')"
-        
+
     def to_dict(self) -> dict:
         """Convert user to dictionary for API responses"""
         return {

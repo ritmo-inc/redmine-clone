@@ -101,8 +101,9 @@ def toggle_timer(task_id):
             active_log.hours = elapsed_time.total_seconds() / 3600
             db.session.commit()
 
-        from app.timelog.model import ActivityType, TimeLog
         from datetime import datetime
+
+        from app.timelog.model import ActivityType
 
         new_log = TimeLog(
             task_id=task_id,
@@ -141,14 +142,18 @@ def bulk_delete():
             task = db.session.get(Task, task_id_int)
             if task:
                 project = db.session.get(Project, task.project_id)
-                if project and (
-                    current_user.is_admin
-                    or project.created_by == current_user.id
-                    or project.is_member(current_user)
-                ) and (
-                    task.created_by == current_user.id
-                    or project.created_by == current_user.id
-                    or current_user.is_admin
+                if (
+                    project
+                    and (
+                        current_user.is_admin
+                        or project.created_by == current_user.id
+                        or project.is_member(current_user)
+                    )
+                    and (
+                        task.created_by == current_user.id
+                        or project.created_by == current_user.id
+                        or current_user.is_admin
+                    )
                 ):
                     tasks_to_delete.append(task)
         except (ValueError, TypeError):

@@ -1,6 +1,6 @@
 """API endpoints for projects."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 
 from app import db
@@ -41,6 +41,9 @@ def get_project(project_id):
         or project.created_by == current_user.id
         or project.is_member(current_user)
     ):
-        return jsonify({"error": "このプロジェクトにアクセスする権限がありません。"}), 403
+        return (
+            jsonify({"error": "このプロジェクトにアクセスする権限がありません。"}),
+            403,
+        )
 
     return jsonify(project.to_dict())

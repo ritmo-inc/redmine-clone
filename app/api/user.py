@@ -1,9 +1,8 @@
 """API endpoints for users."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 
-from app import db
 from app.user.model import User
 
 api_user_bp = Blueprint("api_user", __name__, url_prefix="/api/users")
@@ -25,7 +24,10 @@ def get_users():
 def get_user(user_id):
     """ユーザー詳細を取得するAPIエンドポイント"""
     if not current_user.is_admin and current_user.id != user_id:
-        return jsonify({"error": "このユーザー情報にアクセスする権限がありません。"}), 403
+        return (
+            jsonify({"error": "このユーザー情報にアクセスする権限がありません。"}),
+            403,
+        )
 
     user = User.query.get_or_404(user_id)
     return jsonify(user.to_dict())

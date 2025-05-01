@@ -166,7 +166,7 @@ class Project(db.Model):
         hours = int(total_hours)
         minutes = int((total_hours - hours) * 60)
         return f"{hours:02d}:{minutes:02d}"
-        
+
     def to_dict(self) -> dict:
         """プロジェクトをAPI用の辞書に変換
 
