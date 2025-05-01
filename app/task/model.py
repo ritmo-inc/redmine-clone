@@ -162,7 +162,6 @@ class Task(db.Model):
         """指定されたユーザーが作成者かどうかを判定"""
         return self.created_by == user_id
 
-
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""
         return {
