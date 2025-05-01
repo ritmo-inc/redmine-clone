@@ -25,8 +25,8 @@ from app.core.security import sanitize_input
 from app.project.model import Project, project_members
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
-from app.task.toggle_timer import toggle_timer_route
 from app.task.timer_route import register_timer_routes
+from app.task.toggle_timer import toggle_timer_route
 from app.timelog.model import TimeLog
 from app.user.model import User
 

@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta
-from typing import Dict, List, Union
 from collections import defaultdict
+from datetime import datetime, timedelta
+from typing import Union
 
 from flask import Blueprint
 from flask import Response as FlaskResponse
@@ -63,7 +63,7 @@ def user_month_report(user_id: int) -> ResponseType:
 
         month_str = request.args.get("month", datetime.now().strftime("%Y-%m"))
         month_obj = datetime.strptime(month_str, "%Y-%m")
-        
+
         first_day = datetime(month_obj.year, month_obj.month, 1)
         if month_obj.month == 12:
             next_month = datetime(month_obj.year + 1, 1, 1)
@@ -87,7 +87,7 @@ def user_month_report(user_id: int) -> ResponseType:
 
         total_hours = sum(log.hours for log in timelogs)
         total_minutes = int((total_hours - int(total_hours)) * 60)
-        
+
         users = User.query.all()
 
         return render_template(
@@ -141,7 +141,7 @@ def user_year_report(user_id: int) -> ResponseType:
 
         total_hours = sum(log.hours for log in timelogs)
         total_minutes = int((total_hours - int(total_hours)) * 60)
-        
+
         users = User.query.all()
 
         return render_template(
