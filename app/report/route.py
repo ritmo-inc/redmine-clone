@@ -40,7 +40,9 @@ def user_report(user_id: int) -> ResponseType:
         if not user:
             abort(404)
         tasks = Task.query.filter_by(user_id=user_id).all()
-        total_time = sum(task.time_spent for task in tasks if hasattr(task, 'time_spent'))
+        total_time = sum(
+            task.time_spent for task in tasks if hasattr(task, "time_spent")
+        )
         return render_template(
             "report/user_report.html", user=user, tasks=tasks, total_time=total_time
         )

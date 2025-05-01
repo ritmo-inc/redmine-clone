@@ -362,7 +362,7 @@ def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
     # テスト用のフラグチェック
     is_test = request.args.get("test") == "true"
-    
+
     if is_test:
         task_ids = request.form.getlist("task_ids[]")
         if not task_ids:  # task_ids[]が空の場合はtask_idsも試す
@@ -371,7 +371,7 @@ def bulk_delete() -> ResponseType:
         current_app.logger.debug(f"削除対象タスクID: {task_ids}")
     else:
         task_ids = request.form.getlist("selected_tasks[]")
-    
+
     if not task_ids:
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list"))
