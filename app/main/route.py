@@ -60,8 +60,6 @@ def get_time_statistics(
     return total_time
 
 
-
-
 def get_project_reports(
     project_id: Optional[int] = None,
     start_date: Optional[datetime] = None,

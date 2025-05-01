@@ -66,7 +66,6 @@ class User(UserMixin, db.Model):
         """パスワードが正しいかチェック"""
         return check_password_hash(self.password, password)
 
-
     @property
     def active_tasks(self) -> List[Any]:
         """未完了のタスク一覧"""
