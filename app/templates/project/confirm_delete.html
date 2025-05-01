@@ -16,8 +16,7 @@
         <div class="card-body">
             <p><strong>説明:</strong> {{ project.description|nl2br }}</p>
             <p><strong>ステータス:</strong> {{ project.status }}</p>
-            <p><strong>開始日:</strong> {{ project.start_date|default('未設定') }}</p>
-            <p><strong>終了日:</strong> {{ project.end_date|default('未設定') }}</p>
+            <p><strong>作成日:</strong> {{ project.created_at.strftime('%Y-%m-%d') }}</p>
         </div>
     </div>
 

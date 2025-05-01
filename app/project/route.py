@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import cast
 
 from flask import Blueprint
 from flask import Response as FlaskResponse
@@ -11,8 +10,7 @@ from werkzeug.wrappers.response import Response as WerkzeugResponse
 from app import db
 from app.core.security import sanitize_input
 from app.project.form import ProjectForm, ProjectMemberForm
-from app.project.model import Project, ProjectStatus, project_members
-from app.security import require_permission
+from app.project.model import Project, project_members
 from app.task.model import Task
 from app.user.model import User
 
@@ -91,7 +89,11 @@ def detail(project_id: int) -> ResponseType:
     if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
         pass
     # アクセス権のチェック
-    elif not project.is_accessible_by(cast(User, current_user)):
+    elif not (
+        current_user.is_admin
+        or project.created_by == current_user.id
+        or project.is_member(current_user)
+    ):
         flash("このプロジェクトへのアクセス権限がありません。", "danger")
         return redirect(url_for("project.list"))
 
@@ -110,7 +112,6 @@ def detail(project_id: int) -> ResponseType:
 
 @project_bp.route("/new", methods=["GET", "POST"])
 @login_required
-@require_permission("create_project")
 def new() -> ResponseType:
     """新規プロジェクト作成"""
     form = ProjectForm()
@@ -120,8 +121,6 @@ def new() -> ResponseType:
                 title=sanitize_input(form.title.data.strip()),
                 description=sanitize_input(form.description.data),
                 status=form.status.data,
-                start_date=form.start_date.data,
-                end_date=form.end_date.data,
                 created_by=current_user.id,
             )
             project.members.append(current_user)  # 作成者をメンバーに追加
@@ -140,7 +139,6 @@ def new() -> ResponseType:
 
 @project_bp.route("/<int:project_id>/edit", methods=["GET", "POST"])
 @login_required
-@require_permission("edit_project")
 def edit(project_id: int) -> ResponseType:
     """プロジェクトの編集"""
     try:
@@ -156,11 +154,15 @@ def edit(project_id: int) -> ResponseType:
         ):
             pass
         # アクセス権のチェック
-        elif not project.is_accessible_by(cast(User, current_user)):
+        elif not (
+            current_user.is_admin
+            or project.created_by == current_user.id
+            or project.is_member(current_user)
+        ):
             flash("このプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("project.list"))
         # プロジェクト作成者または管理者だけが編集可能
-        elif not current_user.has_permission("edit_project", project):
+        elif not (current_user.is_admin or project.created_by == current_user.id):
             flash("このプロジェクトを編集する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -169,8 +171,6 @@ def edit(project_id: int) -> ResponseType:
             project.title = sanitize_input(form.title.data.strip())
             project.description = sanitize_input(form.description.data)
             project.status = form.status.data
-            project.start_date = form.start_date.data
-            project.end_date = form.end_date.data
             db.session.commit()
             flash("プロジェクトを更新しました。", "success")
             return redirect(url_for("project.detail", project_id=project.id))
@@ -178,8 +178,6 @@ def edit(project_id: int) -> ResponseType:
             form.title.data = project.title
             form.description.data = project.description
             form.status.data = project.status
-            form.start_date.data = project.start_date
-            form.end_date.data = project.end_date
         return render_template("project/edit.html", form=form, project=project)
     except Exception as e:
         db.session.rollback()
@@ -190,7 +188,6 @@ def edit(project_id: int) -> ResponseType:
 
 @project_bp.route("/<int:project_id>/delete", methods=["POST"])
 @login_required
-@require_permission("delete_project")
 def delete(project_id: int) -> ResponseType:
     """プロジェクトの削除"""
     try:
@@ -206,11 +203,15 @@ def delete(project_id: int) -> ResponseType:
         ):
             pass
         # アクセス権のチェック
-        elif not project.is_accessible_by(cast(User, current_user)):
+        elif not (
+            current_user.is_admin
+            or project.created_by == current_user.id
+            or project.is_member(current_user)
+        ):
             flash("このプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("project.list"))
         # 削除権限のチェック
-        elif not current_user.has_permission("delete_project", project):
+        elif not (current_user.is_admin or project.created_by == current_user.id):
             flash("このプロジェクトを削除する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -245,7 +246,6 @@ def delete(project_id: int) -> ResponseType:
 
 @project_bp.route("/bulk-delete", methods=["POST"])
 @login_required
-@require_permission("delete_project")
 def bulk_delete() -> ResponseType:
     """プロジェクトの一括削除"""
     project_ids = request.form.getlist("selected_projects[]")
@@ -337,7 +337,11 @@ def members(project_id: int) -> ResponseType:
     if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
         pass
     # アクセス権のチェック
-    elif not project.is_accessible_by(cast(User, current_user)):
+    elif not (
+        current_user.is_admin
+        or project.created_by == current_user.id
+        or project.is_member(current_user)
+    ):
         flash("このプロジェクトへのアクセス権限がありません。", "danger")
         return redirect(url_for("project.list"))
 
@@ -489,18 +493,22 @@ def update_status(project_id: int) -> ResponseType:
             return redirect(url_for("project.detail", project_id=project_id))
 
         # アクセス権のチェック
-        if not project.is_accessible_by(cast(User, current_user)):
+        if not (
+            current_user.is_admin
+            or project.created_by == current_user.id
+            or project.is_member(current_user)
+        ):
             flash("このプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("project.list"))
 
         # 編集権限のチェック
-        if not current_user.can_edit_project(project):
+        if not (current_user.is_admin or project.created_by == current_user.id):
             flash("このプロジェクトのステータスを変更する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
         # POSTデータの取得
         status = request.form.get("status", "")
-        if status not in [s.value for s in ProjectStatus]:
+        if status not in ["active", "completed"]:
             flash("無効なステータスです。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 

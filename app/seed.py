@@ -1,7 +1,7 @@
 from werkzeug.security import generate_password_hash
 
 from app import db
-from app.project.model import Project, ProjectStatus
+from app.project.model import Project
 from app.task.model import Task
 from app.user.model import User
 
@@ -48,7 +48,7 @@ def seed_test_data() -> None:
     project1 = Project(
         title="テストプロジェクト1",
         description="これはテスト用のプロジェクト1です",
-        status=ProjectStatus.ACTIVE.value,
+        status="active",
         created_by=admin.id,
     )
     db.session.add(project1)
@@ -56,7 +56,7 @@ def seed_test_data() -> None:
     project2 = Project(
         title="テストプロジェクト2",
         description="これはテスト用のプロジェクト2です",
-        status=ProjectStatus.ACTIVE.value,
+        status="active",
         created_by=user1.id,
     )
     db.session.add(project2)
