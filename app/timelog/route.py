@@ -190,71 +190,8 @@ def new_timelog() -> Union[FlaskResponse, str]:
     return render_template("timelog/new.html", tasks=tasks)
 
 
-@timelog.route("/timelog/<int:task_id>/start", methods=["POST"])
-@login_required
-def start_tracking(task_id: int) -> FlaskResponse:
-    """タスクの時間記録を開始"""
-    task = Task.query.get_or_404(task_id)
-
-    # アクセス権のチェック
-    project = Project.query.get(task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(FlaskResponse, redirect(url_for("task.list")))
-
-    # 既存のアクティブなタイムログをチェック
-    # hoursが0のものをアクティブとみなす
-    active_log = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
-    if active_log:
-        # 既存のタイムログを停止
-        elapsed_time = datetime.utcnow() - active_log.started_at
-        active_log.hours = elapsed_time.total_seconds() / 3600  # 秒から時間に変換
-        db.session.commit()
-        flash(f"{active_log.task.title} の時間記録を停止しました。", "info")
-
-    # 新しいタイムログを作成
-    time_log = TimeLog(
-        **{
-            "task_id": task_id,
-            "user_id": current_user.id,
-            "hours": 0.0,
-            "activity_type": ActivityType.DEVELOPMENT,
-        }
-    )
-    db.session.add(time_log)
-    db.session.commit()
-
-    flash(f"{task.title} の時間記録を開始しました。", "success")
-    return cast(FlaskResponse, redirect(url_for("task.detail", task_id=task_id)))
 
 
-@timelog.route("/timelog/<int:task_id>/stop", methods=["POST"])
-@login_required
-def stop_tracking(task_id: int) -> FlaskResponse:
-    """タスクの時間記録を停止"""
-    task = Task.query.get_or_404(task_id)
-
-    # アクセス権のチェック
-    project = Project.query.get(task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(FlaskResponse, redirect(url_for("task.list")))
-
-    # アクティブなタイムログを検索
-    time_log = TimeLog.query.filter_by(
-        task_id=task_id, user_id=current_user.id, hours=0.0
-    ).first()
-
-    if time_log:
-        # 経過時間を計算して更新
-        elapsed_time = datetime.utcnow() - time_log.started_at
-        time_log.hours = elapsed_time.total_seconds() / 3600  # 秒から時間に変換
-        db.session.commit()
-        flash(f"{task.title} の時間記録を停止しました。", "success")
-    else:
-        flash("このタスクの時間記録は開始されていません。", "warning")
-
-    return cast(FlaskResponse, redirect(url_for("task.detail", task_id=task_id)))
 
 
 @timelog.route("/timelog/<int:task_id>")

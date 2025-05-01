@@ -237,32 +237,3 @@ def report() -> str:
         start_date=start_date.strftime("%Y-%m-%d"),
         end_date=end_date.strftime("%Y-%m-%d"),
     )
-
-
-@main.route("/api/report/data")
-@login_required
-def report_data() -> Response:
-    """レポートデータをJSON形式で提供するAPI"""
-    period = request.args.get("period", "30days")
-    project_id = request.args.get("project_id", type=int)
-    start_date, end_date = get_date_range(period)
-
-    if request.args.get("start_date") and request.args.get("end_date"):
-        start_date_str = request.args.get("start_date")
-        end_date_str = request.args.get("end_date")
-        if start_date_str and end_date_str:  # Noneでないことを確認
-            start_date = datetime.strptime(start_date_str, "%Y-%m-%d")
-            end_date = datetime.strptime(end_date_str, "%Y-%m-%d")
-
-    project_reports = get_project_reports(project_id, start_date, end_date)
-
-    # チャート用データの整形
-    chart_data = {
-        "labels": [report["project"].title for report in project_reports],
-        "completion_rates": [report["completion_rate"] for report in project_reports],
-        "performance_indices": [
-            report["performance_index"] for report in project_reports
-        ],
-    }
-
-    return jsonify(chart_data)

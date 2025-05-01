@@ -52,13 +52,6 @@ class TaskForm(FlaskForm):
         validators=[Optional()],
         coerce=int,
     )
-    progress = IntegerField(
-        "進捗 (%)",
-        validators=[
-            Optional(),
-            NumberRange(min=0, max=100, message="進捗は0～100の間で入力してください"),
-        ],
-    )
     due_at = DateField("期限", validators=[Optional()], format="%Y-%m-%d")
     project_id = HiddenField(
         "プロジェクトID", validators=[DataRequired(message="プロジェクトIDは必須です")]
@@ -87,8 +80,3 @@ class TaskForm(FlaskForm):
         """期限日のバリデーション"""
         if due_at.data and due_at.data < date.today():
             raise ValidationError("期限は現在日付より後に設定してください")
-
-    def validate_progress(self, progress: IntegerField) -> None:
-        """進捗率のバリデーション"""
-        if progress.data is not None and (progress.data < 0 or progress.data > 100):
-            raise ValidationError("進捗率は0から100の間で入力してください。")

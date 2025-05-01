@@ -66,10 +66,6 @@ class RegistrationForm(FlaskForm):
         if user:
             raise ValidationError("このユーザー名は既に使用されています。")
 
-    def validate_password(self, password: PasswordField) -> None:
-        """パスワードのバリデーション"""
-        if password.data and len(password.data) < 8:
-            raise ValidationError("パスワードは最低8文字以上必要です。")
 
 
 class PasswordChangeForm(FlaskForm):
