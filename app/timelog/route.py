@@ -198,7 +198,7 @@ def start_tracking(task_id: int) -> FlaskResponse:
 
     # アクセス権のチェック
     project = Project.query.get(task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not (project.is_member(cast(User, current_user)) or current_user.is_admin or project.created_by == current_user.id):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return cast(FlaskResponse, redirect(url_for("task.list")))
 
@@ -236,7 +236,7 @@ def stop_tracking(task_id: int) -> FlaskResponse:
 
     # アクセス権のチェック
     project = Project.query.get(task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not (project.is_member(cast(User, current_user)) or current_user.is_admin or project.created_by == current_user.id):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return cast(FlaskResponse, redirect(url_for("task.list")))
 
@@ -265,7 +265,7 @@ def task_logs(task_id: int) -> str:
 
     # アクセス権のチェック
     project = Project.query.get(task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not (project.is_member(cast(User, current_user)) or current_user.is_admin or project.created_by == current_user.id):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return cast(str, redirect(url_for("task.list")))
 

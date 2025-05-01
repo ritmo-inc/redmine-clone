@@ -264,7 +264,7 @@ def bulk_delete() -> ResponseType:
         project = Project.query.get(project_id)
         if (
             project
-            and (is_test or project.is_accessible_by(current_user))
+            and (is_test or project.is_member(current_user) or current_user.is_admin or project.created_by == current_user.id)
             and (
                 is_test
                 or current_user.is_admin
