@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Callable, TypeVar, Union
 
 from flask import Blueprint, Response, jsonify, request
@@ -83,7 +83,7 @@ def toggle_timer_route(task_bp: Blueprint) -> None:
             and active_log.paused_at
         ):
             active_log.paused_at = None
-            active_log.started_at = datetime.utcnow() - datetime.timedelta(
+            active_log.started_at = datetime.utcnow() - timedelta(
                 seconds=active_log.paused_seconds
             )
             active_log.paused_seconds = 0
