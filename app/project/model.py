@@ -147,12 +147,12 @@ class Project(db.Model):
         from app.timelog.model import TimeLog
 
         project_logs = TimeLog.query.filter_by(project_id=self.id).all()
-        project_time = sum(log.hours for log in project_logs if log.hours)
+        project_time: float = sum(log.hours for log in project_logs if log.hours) or 0.0
 
-        task_time = 0.0
+        task_time: float = 0.0
         for task in self.tasks:
             task_logs = TimeLog.query.filter_by(task_id=task.id).all()
-            task_time += sum(log.hours for log in task_logs if log.hours)
+            task_time += sum(log.hours for log in task_logs if log.hours) or 0.0
 
         return project_time + task_time
 

@@ -117,10 +117,10 @@ class TimeLog(db.Model):
         """バーのスタイル（位置と幅）を計算"""
         width = 20
 
-        start_time = self.started_at.hour * width
+        start_time: float = self.started_at.hour * width
         start_time += self.started_at.minute * width / 60
 
-        duration = self.hours * width
+        duration: float = self.hours * width
 
         return f'style="left:{start_time}px; width:{duration}px;"'
 

@@ -79,7 +79,7 @@ class ReportService:
         """
         next_day = date + timedelta(days=1)
 
-        return (
+        result: List[TimeLog] = (
             TimeLog.query.filter(
                 TimeLog.user_id == user_id,
                 TimeLog.started_at >= date,
@@ -88,6 +88,7 @@ class ReportService:
             .order_by(TimeLog.started_at)
             .all()
         )
+        return result
 
     @staticmethod
     def get_month_logs(user_id: int, month: datetime) -> Dict[datetime, List[TimeLog]]:

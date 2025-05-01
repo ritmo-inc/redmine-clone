@@ -20,7 +20,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
     """タスクタイマー関連のルートを登録する"""
 
     @task_bp.route("/<int:task_id>/start", methods=["POST"])
-    @login_required
+    @login_required  # type: ignore
     def start_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを開始する"""
         task = Task.query.get_or_404(task_id)
@@ -41,8 +41,9 @@ def register_timer_routes(task_bp: Blueprint) -> None:
             flash("別のタスクの時間記録を停止しました。", "info")
 
         started_at = None
-        if request.form.get("started_at"):
-            started_at = datetime.fromisoformat(request.form.get("started_at"))
+        started_at_value = request.form.get("started_at")
+        if started_at_value:
+            started_at = datetime.fromisoformat(started_at_value)
         else:
             date_str = request.form.get("started_at_date")
             time_str = request.form.get("started_at_time")
@@ -80,7 +81,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         return redirect(request.referrer or url_for("task.list"))
 
     @task_bp.route("/<int:task_id>/stop", methods=["POST"])
-    @login_required
+    @login_required  # type: ignore
     def stop_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを停止する"""
         task = Task.query.get_or_404(task_id)
@@ -92,8 +93,9 @@ def register_timer_routes(task_bp: Blueprint) -> None:
             return redirect(url_for("task.list"))
 
         hours = 0.0
-        if request.form.get("hours"):
-            hours = float(request.form.get("hours"))
+        hours_str = request.form.get("hours")
+        if hours_str:
+            hours = float(hours_str)
         else:
             hours_value = request.form.get("hours_value", "0")
             minutes_value = request.form.get("minutes_value", "0")
