@@ -144,3 +144,18 @@ class User(UserMixin, db.Model):
 
     def __repr__(self) -> str:
         return f"User('{self.name}', '{self.email}')"
+        
+    def to_dict(self) -> dict:
+        """Convert user to dictionary for API responses"""
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "department": self.department,
+            "display_name": self.display_name,
+            "is_admin": self.is_admin,
+            "is_active": self.is_active,
+            "run_task_id": self.run_task_id,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+        }

@@ -166,3 +166,24 @@ class Project(db.Model):
         hours = int(total_hours)
         minutes = int((total_hours - hours) * 60)
         return f"{hours:02d}:{minutes:02d}"
+        
+    def to_dict(self) -> dict:
+        """プロジェクトをAPI用の辞書に変換
+
+        Returns:
+            dict: プロジェクト情報の辞書
+        """
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "status": self.status,
+            "is_active": self.is_active,
+            "is_completed": self.is_completed,
+            "progress": self.get_progress(),
+            "total_time": self.get_total_time(),
+            "time_format": self.get_time_format(),
+            "created_by": self.created_by,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+        }

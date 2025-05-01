@@ -109,6 +109,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     from app.task.route import task_bp
     from app.timelog.route import timelog
     from app.user.route import user
+    from app.api.routes import register_api_routes
 
     app.register_blueprint(user)
     app.register_blueprint(main)
@@ -116,6 +117,8 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app.register_blueprint(report_bp)
     app.register_blueprint(project_bp, url_prefix="/projects")
     app.register_blueprint(timelog)
+    
+    register_api_routes(app)
 
     # ルートルート
     @app.route("/")
