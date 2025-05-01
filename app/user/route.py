@@ -113,7 +113,7 @@ def test_login() -> ResponseType:
     from flask_login import UserMixin
 
     class TempUser(UserMixin):
-        def __init__(self):
+        def __init__(self) -> None:
             self._id = 1
             self._name = "Test User"
             self._email = "user1@example.com"
@@ -194,7 +194,7 @@ def _handle_test_login(form: LoginForm) -> ResponseType:
         from flask_login import UserMixin
 
         class TempUser(UserMixin):
-            def __init__(self):
+            def __init__(self) -> None:
                 self._id = 1
                 self._name = "Test User"
                 self._email = "user1@example.com"
