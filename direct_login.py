@@ -3,16 +3,19 @@ Direct login script to bypass authentication for local testing.
 Run this script with: python direct_login.py
 Then access the application at: http://localhost:5000
 """
+
 import os
 from datetime import datetime
+
 from flask import Flask, session
 from flask_login import LoginManager, UserMixin, login_user
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'test-secret-key'
-app.config['TESTING'] = True
+app.config["SECRET_KEY"] = "test-secret-key"
+app.config["TESTING"] = True
 
 login_manager = LoginManager(app)
+
 
 class TempUser(UserMixin):
     def __init__(self):
@@ -47,20 +50,22 @@ class TempUser(UserMixin):
     def last_login(self):
         return self._last_login
 
+
 @login_manager.user_loader
 def load_user(user_id):
     return TempUser()
 
-@app.route('/')
+
+@app.route("/")
 def index():
     user = TempUser()
     login_user(user, remember=True)
-    
-    session['user_id'] = user.id
-    session['user_name'] = user.name
-    session['user_email'] = user.email
-    session['is_admin'] = user.is_admin
-    
+
+    session["user_id"] = user.id
+    session["user_name"] = user.name
+    session["user_email"] = user.email
+    session["is_admin"] = user.is_admin
+
     return """
     <html>
     <head>
@@ -101,5 +106,6 @@ def index():
     </html>
     """
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     app.run(debug=True, port=8080)
