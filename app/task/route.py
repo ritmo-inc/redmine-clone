@@ -195,7 +195,7 @@ def new() -> ResponseType:
     if form.validate_on_submit():
         # プロジェクトへのアクセス権を確認
         project = Project.query.get(form.project_id.data)
-        if not project or not project.is_accessible_by(cast(User, current_user)):
+        if not project or not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
 
@@ -208,7 +208,6 @@ def new() -> ResponseType:
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
         task.due_date = form.due_at.data
-        task.progress = form.progress.data
         task.created_by = current_user.id
 
         db.session.add(task)
@@ -233,7 +232,7 @@ def detail(task_id: int) -> ResponseType:
         abort(404)
 
     # アクセス権限の確認
-    if not project.is_accessible_by(cast(User, current_user)):
+    if not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
         flash("このタスクにアクセスする権限がありません。", "danger")
         return redirect(url_for("task.list"))
 
@@ -242,7 +241,7 @@ def detail(task_id: int) -> ResponseType:
     comment_form = None
 
     # 編集権限の確認
-    can_edit = project.is_accessible_by(cast(User, current_user)) and (
+    can_edit = (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)) and (
         current_user.is_admin
         or task.created_by == current_user.id
         or project.created_by == current_user.id
@@ -271,7 +270,7 @@ def edit(task_id: int) -> ResponseType:
         abort(404)
 
     # 編集権限の確認
-    if not project.has_write_permission(cast(User, current_user)):
+    if not (current_user.is_admin or project.created_by == current_user.id):
         flash("このタスクを編集する権限がありません。", "danger")
         return redirect(url_for("task.detail", task_id=task_id))
 
@@ -300,9 +299,7 @@ def edit(task_id: int) -> ResponseType:
     if form.validate_on_submit():
         # プロジェクトへのアクセス権を確認
         new_project = Project.query.get(form.project_id.data)
-        if not new_project or not new_project.has_write_permission(
-            cast(User, current_user)
-        ):
+        if not new_project or not (current_user.is_admin or new_project.created_by == current_user.id):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.detail", task_id=task_id))
 
@@ -314,7 +311,6 @@ def edit(task_id: int) -> ResponseType:
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
         task.due_date = form.due_at.data
-        task.progress = form.progress.data
         task.updated_by = current_user.id
 
         try:
@@ -337,7 +333,7 @@ def delete(task_id: int) -> ResponseType:
 
     # タスクが属するプロジェクトへのアクセス権をチェック
     project = db.session.get(Project, task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return redirect(url_for("task.list"))
 
@@ -424,7 +420,7 @@ def toggle_status(task_id: int) -> ResponseType:
 
     # タスクが属するプロジェクトへのアクセス権をチェック
     project = db.session.get(Project, task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
         flash("このタスクへのアクセス権限がありません。", "danger")
         return redirect(url_for("task.list"))
 
@@ -750,13 +746,12 @@ def complete_task(task_id: int) -> ResponseType:
 
             # タスクを完了状態に更新
             task.status_id = TaskStatus.DONE.value
-            task.progress = 100
             db.session.commit()
 
             # テスト用にログを追加
             current_app.logger.info(
                 f"テストモード: タスク完了処理成功: task_id={task_id}, "
-                f"status={task.status_id}, progress={task.progress}"
+                f"status={task.status_id}"
             )
 
             flash_message = "タスクが完了としてマークされました。"
@@ -788,13 +783,12 @@ def complete_task(task_id: int) -> ResponseType:
 
         # タスクを完了状態に更新
         task.status_id = TaskStatus.DONE.value
-        task.progress = 100
         db.session.commit()
 
         # テスト用にログを追加
         current_app.logger.info(
             f"タスク完了処理成功: task_id={task_id}, "
-            f"status={task.status_id}, progress={task.progress}"
+            f"status={task.status_id}"
         )
 
         # メッセージをセットしてリダイレクト
@@ -821,66 +815,7 @@ def complete_task(task_id: int) -> ResponseType:
     return redirect(url_for("task.detail", task_id=task_id))
 
 
-@task_bp.route("/<int:task_id>/progress", methods=["POST"])
-@login_required
-def update_progress(task_id: int) -> ResponseType:
-    """タスクの進捗率を更新する"""
-    task = Task.query.get_or_404(task_id)
 
-    # テスト環境での動作を許可
-    is_test = request.args.get("test") == "true"
-    if is_test:
-        current_app.logger.info(f"テストモードでタスク進捗更新: task_id={task_id}")
-        progress = request.form.get("progress", type=int)
-        if progress is None or progress < 0 or progress > 100:
-            flash("進捗率は0〜100の整数で入力してください。", "danger")
-            return redirect(url_for("task.detail", task_id=task_id))
-
-        # 進捗率の更新
-        task.update_progress(progress)
-
-        db.session.commit()
-        message = f"タスクの進捗率を{progress}%に更新しました。"
-        flash(message, "success")
-        return redirect(
-            url_for(
-                "task.detail",
-                task_id=task_id,
-                flash_message=message,
-                flash_category="success",
-            )
-        )
-
-    # タスクが属するプロジェクトへのアクセス権をチェック
-    project = Project.query.get(task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return redirect(url_for("task.list"))
-
-    # 進捗率の取得と検証
-    progress = request.form.get("progress", type=int)
-    if progress is None or progress < 0 or progress > 100:
-        flash("進捗率は0〜100の整数で入力してください。", "danger")
-        return redirect(url_for("task.detail", task_id=task_id))
-
-    # 進捗率の更新
-    task.update_progress(progress)
-
-    db.session.commit()
-
-    # フラッシュメッセージを設定
-    message = f"タスクの進捗率を{progress}%に更新しました。"
-    flash(message, "success")
-
-    # フラッシュメッセージをURLパラメータとして含めたリダイレクト
-    return redirect(
-        url_for(
-            "task.detail",
-            task_id=task_id,
-            flash_message=message,
-            flash_category="success",
-        )
-    )
 
 
 # @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])
@@ -913,19 +848,7 @@ def update_task(task_id: int) -> ResponseType:
     task = Task.query.get_or_404(task_id)
     form = TaskForm(request.form)
     if form.validate():
-        if (
-            task.status_id == TaskStatus.DONE.value
-            and form.status_id.data != TaskStatus.DONE.value
-        ):
-            # 完了済みのタスクから変更する場合、依存関係チェックを行う
-            dependent_tasks = Task.query.filter_by(depends_on_id=task.id).all()
-            for dependent in dependent_tasks:
-                if dependent.status_id == TaskStatus.DONE.value:
-                    flash(
-                        f"依存タスク '{dependent.title}' が完了しているため、このタスクのステータスを変更できません。",
-                        "danger",
-                    )
-                    return redirect(url_for("task.detail", task_id=task_id))
+        # 依存関係チェックを削除（Yagniの法則に従う）
 
         # ここで更新処理
         task.title = form.title.data
@@ -935,7 +858,6 @@ def update_task(task_id: int) -> ResponseType:
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
         task.due_date = form.due_at.data
-        task.progress = form.progress.data
 
         db.session.commit()
         flash("タスクが更新されました", "success")

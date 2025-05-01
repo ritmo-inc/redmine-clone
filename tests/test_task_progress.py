@@ -17,7 +17,7 @@ def test_task_progress_update(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -47,7 +47,7 @@ def test_task_time_tracking(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -97,7 +97,7 @@ def test_timelog_creation(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトとタスクを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -136,7 +136,7 @@ def test_task_completion(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -169,7 +169,7 @@ def test_task_dependencies(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -219,7 +219,7 @@ def test_task_dependency_start(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
@@ -278,7 +278,7 @@ def test_circular_dependency(auth_client: FlaskClient, app: Flask) -> None:
     with app.app_context():
         # プロジェクトを作成
         project = Project(
-            title="Test Project", status="active", start_date=datetime.now()
+            title="Test Project", status="active"
         )
         db.session.add(project)
         db.session.commit()
