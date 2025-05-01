@@ -114,15 +114,86 @@
     {% endfor %}
   </div>
 
+  <!-- プロジェクト別作業時間集計 -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-12">
+      <div class="card shadow-sm fade-in">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-clock"></i> プロジェクト別作業時間集計</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>プロジェクト</th>
+                  <th>総作業時間</th>
+                  <th>ユーザー別作業時間</th>
+                  <th>タスク完了率</th>
+                  <th>パフォーマンス指標</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for report in project_reports %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('project.detail', project_id=report.project.id) }}" class="text-decoration-none">
+                      {{ report.project.title }}
+                    </a>
+                  </td>
+                  <td>{{ report.total_time }}分</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" 
+                      data-bs-target="#userTimeCollapse{{ report.project.id }}">
+                      詳細を表示
+                    </button>
+                    <div class="collapse mt-2" id="userTimeCollapse{{ report.project.id }}">
+                      <div class="card card-body p-2">
+                        <small>ユーザー別の作業時間データがここに表示されます</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 8px;">
+                      <div class="progress-bar" role="progressbar" style="width: {{ report.completion_rate }}%"
+                        aria-valuenow="{{ report.completion_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <small>{{ report.completion_rate }}%</small>
+                  </td>
+                  <td>
+                    <span class="badge {% if report.performance_index >= 1 %}bg-success{% else %}bg-warning{% endif %}">
+                      {{ report.performance_index }}
+                    </span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- チャート -->
   <div class="row g-4">
-    <div class="col-md-12">
+    <div class="col-md-6">
       <div class="card shadow-sm fade-in">
         <div class="card-header bg-light">
           <h5 class="card-title mb-0"><i class="fas fa-chart-bar"></i> タスク完了率</h5>
         </div>
         <div class="card-body">
           <canvas id="taskCompletionChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm fade-in">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0"><i class="fas fa-chart-pie"></i> 作業時間分布</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="timeDistributionChart"></canvas>
         </div>
       </div>
     </div>
@@ -164,6 +235,37 @@ document.addEventListener('DOMContentLoaded', function() {
               max: 100
             }
           }
+        }
+      });
+      
+      // 作業時間分布チャート
+      new Chart(document.getElementById('timeDistributionChart'), {
+        type: 'pie',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            data: data.completion_rates, // 仮のデータとして完了率を使用
+            backgroundColor: [
+              'rgba(255, 99, 132, 0.5)',
+              'rgba(54, 162, 235, 0.5)',
+              'rgba(255, 206, 86, 0.5)',
+              'rgba(75, 192, 192, 0.5)',
+              'rgba(153, 102, 255, 0.5)',
+              'rgba(255, 159, 64, 0.5)'
+            ],
+            borderColor: [
+              'rgba(255, 99, 132, 1)',
+              'rgba(54, 162, 235, 1)',
+              'rgba(255, 206, 86, 1)',
+              'rgba(75, 192, 192, 1)',
+              'rgba(153, 102, 255, 1)',
+              'rgba(255, 159, 64, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true
         }
       });
     });

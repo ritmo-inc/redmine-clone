@@ -104,6 +104,56 @@
               </div>
             </div>
           </div>
+          
+          <!-- 作業時間範囲 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label class="form-label">作業時間（分）</label>
+              <div class="input-group">
+                <input type="number" min="0" class="form-control" name="time_spent_min" value="{{ filters.time_spent_min or '' }}" placeholder="最小">
+                <span class="input-group-text">〜</span>
+                <input type="number" min="0" class="form-control" name="time_spent_max" value="{{ filters.time_spent_max or '' }}" placeholder="最大">
+              </div>
+            </div>
+          </div>
+          
+          <!-- 進捗率範囲 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label class="form-label">進捗率（%）</label>
+              <div class="input-group">
+                <input type="number" min="0" max="100" class="form-control" name="progress_min" value="{{ filters.progress_min or '' }}" placeholder="最小">
+                <span class="input-group-text">〜</span>
+                <input type="number" min="0" max="100" class="form-control" name="progress_max" value="{{ filters.progress_max or '' }}" placeholder="最大">
+              </div>
+            </div>
+          </div>
+          
+          <!-- ソート順 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label class="form-label">ソート順</label>
+              <select class="form-select" name="sort_by">
+                <option value="created_at" {% if filters.sort_by == 'created_at' %}selected{% endif %}>作成日</option>
+                <option value="updated_at" {% if filters.sort_by == 'updated_at' %}selected{% endif %}>更新日</option>
+                <option value="due_at" {% if filters.sort_by == 'due_at' %}selected{% endif %}>期限日</option>
+                <option value="priority" {% if filters.sort_by == 'priority' %}selected{% endif %}>優先度</option>
+                <option value="progress" {% if filters.sort_by == 'progress' %}selected{% endif %}>進捗率</option>
+                <option value="time_spent" {% if filters.sort_by == 'time_spent' %}selected{% endif %}>作業時間</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- ソート方向 -->
+          <div class="col-md-4">
+            <div class="form-group">
+              <label class="form-label">ソート方向</label>
+              <select class="form-select" name="sort_order">
+                <option value="asc" {% if filters.sort_order == 'asc' %}selected{% endif %}>昇順</option>
+                <option value="desc" {% if filters.sort_order == 'desc' or not filters.sort_order %}selected{% endif %}>降順</option>
+              </select>
+            </div>
+          </div>
         </div>
         
         <div class="mt-3 d-flex justify-content-end">
@@ -161,7 +211,7 @@
           </thead>
           <tbody>
             {% for task in tasks %}
-            <tr class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}">
+            <tr class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}{% if task.priority == 3 %} priority-high{% elif task.priority == 2 %} priority-medium{% elif task.priority == 1 %} priority-low{% endif %}">
               <td class="align-middle">
                 <div class="form-check">
                   <input
@@ -233,17 +283,33 @@
               </td>
               <td class="align-middle text-center">
                 {% if task.user_id == current_user.id %}
-                <button 
-                  type="button" 
-                  class="btn btn-sm task-timer-btn {% if task.has_active_timer %}btn-danger{% else %}btn-outline-primary{% endif %}"
-                  data-task-id="{{ task.id }}"
-                  data-task-title="{{ task.title }}"
-                  onclick="toggleTaskTimer(this, {{ task.id }})"
-                  title="{% if task.has_active_timer %}タイマーを停止{% else %}タイマーを開始{% endif %}"
-                >
-                  <i class="fas {% if task.has_active_timer %}fa-stop{% else %}fa-play{% endif %}"></i>
-                  <span class="timer-spinner d-none"><i class="fas fa-spinner fa-spin"></i></span>
-                </button>
+                <div class="btn-group">
+                  <button 
+                    type="button" 
+                    class="btn btn-sm task-timer-btn {% if task.has_active_timer %}btn-danger{% else %}btn-outline-primary{% endif %}"
+                    data-task-id="{{ task.id }}"
+                    data-task-title="{{ task.title }}"
+                    data-action="{% if task.has_active_timer %}stop{% else %}start{% endif %}"
+                    onclick="toggleTaskTimer(this, {{ task.id }})"
+                    title="{% if task.has_active_timer %}タイマーを停止{% else %}タイマーを開始{% endif %}"
+                  >
+                    <i class="fas {% if task.has_active_timer %}fa-stop{% else %}fa-play{% endif %}"></i>
+                    <span class="timer-spinner d-none"><i class="fas fa-spinner fa-spin"></i></span>
+                  </button>
+                  {% if task.has_active_timer %}
+                  <button 
+                    type="button" 
+                    class="btn btn-sm task-timer-btn btn-warning"
+                    data-task-id="{{ task.id }}"
+                    data-task-title="{{ task.title }}"
+                    data-action="pause"
+                    onclick="toggleTaskTimer(this, {{ task.id }}, 'pause')"
+                    title="タイマーを一時停止"
+                  >
+                    <i class="fas fa-pause"></i>
+                  </button>
+                  {% endif %}
+                </div>
                 {% endif %}
               </td>
               <td class="align-middle text-end">
@@ -455,13 +521,18 @@
     });
     
     // タスクタイマーの切り替え
-    window.toggleTaskTimer = function(button, taskId) {
+    window.toggleTaskTimer = function(button, taskId, action = 'toggle') {
       // ローディング表示の開始
       const spinner = button.querySelector(".timer-spinner");
       const icon = button.querySelector(".fas:not(.fa-spinner)");
-      spinner.classList.remove("d-none");
-      icon.classList.add("d-none");
+      if (spinner) {
+        spinner.classList.remove("d-none");
+        icon.classList.add("d-none");
+      }
       button.disabled = true;
+      
+      // ボタンからアクションを取得（デフォルトはトグル）
+      const timerAction = button.dataset.action || action;
       
       fetch(`/task/${taskId}/toggle-timer`, {
         method: "POST",
@@ -469,6 +540,7 @@
           "Content-Type": "application/json",
           "X-CSRFToken": "{{ csrf_token() }}",
         },
+        body: JSON.stringify({ action: timerAction }),
         credentials: "same-origin",
       })
       .then((response) => {
@@ -480,19 +552,67 @@
       .then((data) => {
         // 成功時の処理
         if (data.success) {
+          // ページをリロードして最新の状態を反映
+          if (timerAction === 'pause' || timerAction === 'resume') {
+            location.reload();
+            return;
+          }
+          
           // タイマーの状態に応じてボタンの見た目を変更
+          const timerButtons = document.querySelectorAll(`[data-task-id="${taskId}"]`);
+          
           if (data.is_running) {
-            button.classList.remove("btn-outline-primary");
-            button.classList.add("btn-danger");
-            icon.classList.remove("fa-play");
-            icon.classList.add("fa-stop");
-            button.title = "タイマーを停止";
+            // タイマー開始時の処理
+            timerButtons.forEach(btn => {
+              if (btn.dataset.action === 'start' || btn.dataset.action === 'stop') {
+                btn.classList.remove("btn-outline-primary");
+                btn.classList.add("btn-danger");
+                const btnIcon = btn.querySelector(".fas:not(.fa-spinner)");
+                if (btnIcon) {
+                  btnIcon.classList.remove("fa-play");
+                  btnIcon.classList.add("fa-stop");
+                }
+                btn.title = "タイマーを停止";
+                btn.dataset.action = "stop";
+              }
+            });
+            
+            // 一時停止ボタンを追加
+            const btnGroup = button.closest('.btn-group');
+            if (btnGroup && btnGroup.querySelectorAll('.btn').length === 1) {
+              const pauseBtn = document.createElement('button');
+              pauseBtn.className = 'btn btn-sm task-timer-btn btn-warning';
+              pauseBtn.dataset.taskId = taskId;
+              pauseBtn.dataset.action = 'pause';
+              pauseBtn.title = 'タイマーを一時停止';
+              pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+              pauseBtn.onclick = function() { toggleTaskTimer(this, taskId, 'pause'); };
+              btnGroup.appendChild(pauseBtn);
+            }
           } else {
-            button.classList.remove("btn-danger");
-            button.classList.add("btn-outline-primary");
-            icon.classList.remove("fa-stop");
-            icon.classList.add("fa-play");
-            button.title = "タイマーを開始";
+            // タイマー停止時の処理
+            timerButtons.forEach(btn => {
+              if (btn.dataset.action === 'stop' || btn.dataset.action === 'start') {
+                btn.classList.remove("btn-danger");
+                btn.classList.add("btn-outline-primary");
+                const btnIcon = btn.querySelector(".fas:not(.fa-spinner)");
+                if (btnIcon) {
+                  btnIcon.classList.remove("fa-stop");
+                  btnIcon.classList.add("fa-play");
+                }
+                btn.title = "タイマーを開始";
+                btn.dataset.action = "start";
+              }
+            });
+            
+            // 一時停止ボタンを削除
+            const btnGroup = button.closest('.btn-group');
+            if (btnGroup) {
+              const pauseBtn = btnGroup.querySelector('[data-action="pause"]');
+              if (pauseBtn) {
+                btnGroup.removeChild(pauseBtn);
+              }
+            }
           }
           
           // 成功メッセージを表示
@@ -525,8 +645,10 @@
       })
       .finally(() => {
         // ローディング表示の終了
-        spinner.classList.add("d-none");
-        icon.classList.remove("d-none");
+        if (spinner) {
+          spinner.classList.add("d-none");
+          icon.classList.remove("d-none");
+        }
         button.disabled = false;
       });
     };
