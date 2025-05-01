@@ -1,8 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import DateField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional
-
-from app.project.model import ProjectStatus
 
 
 class ProjectForm(FlaskForm):
@@ -12,11 +10,9 @@ class ProjectForm(FlaskForm):
     description = TextAreaField("説明", validators=[Optional(), Length(max=1000)])
     status = SelectField(
         "ステータス",
-        choices=[(s.value, s.label) for s in ProjectStatus],
+        choices=[("active", "進行中"), ("completed", "完了")],
         validators=[DataRequired()],
     )
-    start_date = DateField("開始日", format="%Y-%m-%d", validators=[Optional()])
-    end_date = DateField("期限日", format="%Y-%m-%d", validators=[Optional()])
     submit = SubmitField("保存")
 
 
