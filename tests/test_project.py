@@ -4,7 +4,7 @@ from flask import Flask
 from flask.testing import FlaskClient
 
 from app import db
-from app.project.model import Project, ProjectStatus
+from app.project.model import Project
 from app.task.model import Task
 
 
@@ -30,7 +30,7 @@ def test_project_create(auth_client: FlaskClient, app: Flask) -> None:
             data={
                 "title": "Test Project",
                 "description": "This is a test project",
-                "status": ProjectStatus.ACTIVE.value,
+                "status": "active",
             },
             follow_redirects=True,
         )
@@ -45,7 +45,7 @@ def test_project_create(auth_client: FlaskClient, app: Flask) -> None:
         project = Project.query.filter_by(title="Test Project").first()
         assert project is not None
         assert project.description == "This is a test project"
-        assert project.status == ProjectStatus.ACTIVE.value
+        assert project.status == "active"
 
 
 def test_project_details(auth_client: FlaskClient, app: Flask) -> None:
@@ -88,7 +88,7 @@ def test_project_edit(auth_client: FlaskClient, app: Flask) -> None:
             data={
                 "title": new_title,
                 "description": new_description,
-                "status": ProjectStatus.ACTIVE.value,
+                "status": "active",
             },
             follow_redirects=True,
         )
@@ -109,7 +109,7 @@ def test_project_delete(auth_client: FlaskClient, app: Flask) -> None:
         new_project = Project(
             title="Project to Delete",
             description="This project will be deleted",
-            status=ProjectStatus.ACTIVE.value,
+            status="active",
             created_by=1,  # テスト用ユーザーID
         )
         db.session.add(new_project)
@@ -148,9 +148,9 @@ def test_project_status_change(auth_client: FlaskClient, app: Flask) -> None:
         # 現在のステータスを確認
         current_status = project.status
         new_status = (
-            ProjectStatus.COMPLETED.value
-            if current_status == ProjectStatus.ACTIVE.value
-            else ProjectStatus.ACTIVE.value
+            "completed"
+            if current_status == "active"
+            else "active"
         )
 
         # ステータスを変更
