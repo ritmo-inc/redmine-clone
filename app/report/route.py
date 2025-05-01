@@ -9,7 +9,6 @@ from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
 from app.project.model import Project
-from app.security import require_permission
 from app.task.model import Task
 from app.timelog.model import TimeLog
 from app.user.model import User
@@ -53,7 +52,7 @@ def user_report(user_id: int) -> ResponseType:
 
 @report_bp.route("/report/<int:user_id>/day")
 @login_required
-@require_permission("view_reports")
+
 def user_day_report(user_id: int) -> ResponseType:
     """ユーザーの日別タイムログレポートを表示する - シンプル化"""
     try:
@@ -95,7 +94,7 @@ def user_day_report(user_id: int) -> ResponseType:
 
 @report_bp.route("/report/timelog/create")
 @login_required
-@require_permission("create_timelogs")
+
 def create_timelog() -> ResponseType:
     """タイムログ登録フォームを表示する"""
     user_id = request.args.get("user_id", current_user.id)
@@ -113,7 +112,7 @@ def create_timelog() -> ResponseType:
 
 @report_bp.route("/report/timelog/edit/<int:log_id>")
 @login_required
-@require_permission("edit_timelogs")
+
 def edit_timelog(log_id: int) -> ResponseType:
     """タイムログ編集フォームを表示する"""
     log = TimeLog.query.get_or_404(log_id)
@@ -138,7 +137,7 @@ def edit_timelog(log_id: int) -> ResponseType:
 
 @report_bp.route("/report/timelog/save", methods=["POST"])
 @login_required
-@require_permission("create_timelogs")
+
 def save_timelog() -> ResponseType:
     """タイムログを登録する"""
     try:
@@ -179,7 +178,7 @@ def save_timelog() -> ResponseType:
 
 @report_bp.route("/report/timelog/update/<int:log_id>", methods=["POST"])
 @login_required
-@require_permission("edit_timelogs")
+
 def update_timelog(log_id: int) -> ResponseType:
     """タイムログを更新する"""
     try:
@@ -219,7 +218,7 @@ def update_timelog(log_id: int) -> ResponseType:
 
 @report_bp.route("/report/timelog/delete/<int:log_id>", methods=["POST"])
 @login_required
-@require_permission("delete_timelogs")
+
 def delete_timelog(log_id: int) -> ResponseType:
     """タイムログを削除する"""
     try:
