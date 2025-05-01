@@ -201,57 +201,6 @@ class Task(db.Model):
 
         return result
 
-    @property
-    def status_name(self) -> str:
-        """タスクのステータス名を取得する"""
-        return self.status.name.lower()
-
-    @status_name.setter
-    def status_name(self, name: str) -> None:
-        """タスクのステータスを名前で設定する"""
-        try:
-            # nameが大文字小文字を問わずTaskStatusのいずれかの名前と一致する場合、そのステータスをセットする
-            name = name.upper()
-            # 'OPEN'をTODOとして処理する特別な互換性対応
-            if name == "OPEN":
-                self.status = TaskStatus.TODO
-            else:
-                self.status = TaskStatus[name]
-        except KeyError:
-            # 一致するステータスがない場合はValueErrorを発生させる
-            valid_names = [status.name.lower() for status in TaskStatus]
-            valid_names.append(
-                "open"
-            )  # 互換性のために'open'も有効なステータス名として表示
-            raise ValueError(
-                f"Invalid status name: {name.lower()}. Valid names are: {valid_names}"
-            )
-
-    @property
-    def status_id(self) -> str:
-        """タスクのステータスIDを取得する"""
-        return self.status.value
-
-    @status_id.setter
-    def status_id(self, id_value: str) -> None:
-        """タスクのステータスをIDで設定する"""
-        # 文字列が渡された場合
-        if isinstance(id_value, str):
-            # 直接TaskStatusの値と比較
-            for status in TaskStatus:
-                if status.value == id_value:
-                    self.status = status
-                    return
-            # 一致するステータスがない場合
-            valid_values = [status.value for status in TaskStatus]
-            raise ValueError(
-                f"Invalid status value: {id_value}. "
-                f"Valid values are: {valid_values}"
-            )
-        else:
-            raise TypeError(
-                f"status_id must be a string, got {type(id_value).__name__}"
-            )
 
     def start_work(self) -> bool:
         """タスク作業を開始する"""
@@ -289,9 +238,3 @@ class Task(db.Model):
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
         return self.status == TaskStatus.DONE
-
-    @property
-    def time_spent_minutes(self) -> int:
-        """タスクの作業時間を分単位で取得する"""
-        # time_spentは時間単位で保存されているため、分に変換
-        return int(self.time_spent * 60)

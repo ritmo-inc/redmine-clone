@@ -60,10 +60,6 @@ def get_time_statistics(
     return total_time
 
 
-def get_performance_index(project_id: int) -> float:
-    """プロジェクトのパフォーマンス指標を取得する"""
-    # 現時点ではestimated_hoursとactual_hoursフィールドがないため固定値を返す
-    return 1.0
 
 
 def get_project_reports(
@@ -71,56 +67,40 @@ def get_project_reports(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
 ) -> List[Dict[str, Any]]:
-    """プロジェクトレポートを取得"""
-    try:
-        query = Project.query
-        if project_id:
-            query = query.filter_by(id=project_id)
-            if not query.first():
-                return []
+    """プロジェクトレポートを取得 - YAGNIの法則に従って簡素化"""
+    query = Project.query
+    if project_id:
+        query = query.filter_by(id=project_id)
+        if not query.first():
+            return []
 
-        # N+1問題を回避するためのJOIN
-        # `joinedload`の引数をcast対応
-        # この関数内で直接joinedloadを使用していないため、インポートを削除
+    projects = query.all()
+    project_reports = []
 
-        projects = query.all()
-        project_reports = []
+    for project in projects:
+        # 管理者は全てのプロジェクトにアクセス可能
+        if not current_user.is_admin and not project.is_member(current_user):
+            continue
 
-        for project in projects:
-            try:
-                # 管理者は全てのプロジェクトにアクセス可能
-                if not current_user.is_admin and not project.is_accessible_by(
-                    current_user
-                ):
-                    continue
+        # タスク統計を取得
+        total_tasks, completed_tasks, completion_rate = get_task_statistics(
+            project.id, start_date, end_date
+        )
 
-                # タスク統計を取得
-                total_tasks, completed_tasks, completion_rate = get_task_statistics(
-                    project.id, start_date, end_date
-                )
+        # 時間統計を取得
+        total_time = get_time_statistics(project.id, start_date, end_date)
 
-                # 時間統計を取得
-                total_time = get_time_statistics(project.id, start_date, end_date)
+        project_reports.append(
+            {
+                "project": project,
+                "total_tasks": total_tasks,
+                "completed_tasks": completed_tasks,
+                "completion_rate": round(completion_rate, 1),
+                "total_time": round(total_time * 60),  # 時間を分に変換
+            }
+        )
 
-                # パフォーマンス指標を取得
-                performance_index = get_performance_index(project.id)
-
-                project_reports.append(
-                    {
-                        "project": project,
-                        "total_tasks": total_tasks,
-                        "completed_tasks": completed_tasks,
-                        "completion_rate": round(completion_rate, 1),
-                        "total_time": round(total_time * 60),  # 時間を分に変換
-                        "performance_index": round(performance_index, 2),
-                    }
-                )
-            except Exception:
-                continue
-
-        return project_reports
-    except Exception:
-        return []
+    return project_reports
 
 
 def _is_test_environment() -> bool:
