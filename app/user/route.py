@@ -115,7 +115,7 @@ def test_login() -> ResponseType:
         login_user(user, remember=True)
         flash("テストモードでログインしました。", "success")
         return redirect(url_for("main.test_home", test="true"))
-    
+
     # ユーザーが存在しない場合は通常のログインページにリダイレクト
     flash("テストユーザーが見つかりません。", "warning")
     return redirect(url_for("user.login"))
@@ -164,7 +164,7 @@ def _handle_test_login(form: LoginForm) -> ResponseType:
     except Exception as e:
         current_app.logger.warning(f"Test login database error: {str(e)}")
         flash("テストログイン中にエラーが発生しました。", "danger")
-    
+
     return render_template("user/login.html", title="Login", form=form)
 
 
@@ -468,8 +468,6 @@ def user_tasks(user_id: int) -> str:
     user = User.query.get_or_404(user_id)
     tasks = Task.query.filter_by(user_id=user.id).all()
     return render_template("user/tasks.html", tasks=tasks, user=user)
-
-
 
 
 @user.route("/users")

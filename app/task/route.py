@@ -562,7 +562,11 @@ def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
 def _has_task_access_permission(task: Task, task_id: int) -> bool:
     """タスクへのアクセス権をチェック"""
     project = db.session.get(Project, task.project_id)
-    if not project or not (project.is_member(cast(User, current_user)) or current_user.is_admin or project.created_by == current_user.id):
+    if not project or not (
+        project.is_member(cast(User, current_user))
+        or current_user.is_admin
+        or project.created_by == current_user.id
+    ):
         current_app.logger.warning(
             f"タスク開始権限エラー: task_id={task_id}, user_id={current_user.id}, "
             f"project_id={task.project_id}, アクセス権限なし"
@@ -652,7 +656,11 @@ def stop_task(task_id: int) -> ResponseType:
 
         # タスクが属するプロジェクトへのアクセス権をチェック
         project = db.session.get(Project, task.project_id)
-        if not project or not (project.is_member(cast(User, current_user)) or current_user.is_admin or project.created_by == current_user.id):
+        if not project or not (
+            project.is_member(cast(User, current_user))
+            or current_user.is_admin
+            or project.created_by == current_user.id
+        ):
             flash("このタスクへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
 
@@ -775,7 +783,11 @@ def complete_task(task_id: int) -> ResponseType:
 
         # タスクが属するプロジェクトへのアクセス権をチェック
         project = Project.query.get(task.project_id)
-        if not project or not (project.is_member(cast(User, current_user)) or current_user.is_admin or project.created_by == current_user.id):
+        if not project or not (
+            project.is_member(cast(User, current_user))
+            or current_user.is_admin
+            or project.created_by == current_user.id
+        ):
             flash("このタスクへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
 
