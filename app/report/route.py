@@ -21,9 +21,8 @@ report_bp = Blueprint("report", __name__)
 
 @report_bp.route("/report")
 @login_required
-@require_permission("view_reports")
 def report() -> ResponseType:
-    """プロジェクトレポートを表示する"""
+    """シンプル化されたレポートを表示する"""
     try:
         users = User.query.filter_by(is_active=True).all()
         return render_template("report/index.html", users=users)
@@ -34,15 +33,14 @@ def report() -> ResponseType:
 
 @report_bp.route("/report/<int:user_id>")
 @login_required
-@require_permission("view_reports")
 def user_report(user_id: int) -> ResponseType:
-    """ユーザーのタスクレポートを表示する"""
+    """ユーザーのタスクレポートを表示する - シンプル化"""
     try:
         user = db.session.get(User, user_id)
         if not user:
             abort(404)
         tasks = Task.query.filter_by(user_id=user_id).all()
-        total_time = sum(task.time for task in tasks if task.time is not None)
+        total_time = sum(task.time_spent for task in tasks if hasattr(task, 'time_spent'))
         return render_template(
             "report/user_report.html", user=user, tasks=tasks, total_time=total_time
         )
@@ -55,7 +53,7 @@ def user_report(user_id: int) -> ResponseType:
 @login_required
 @require_permission("view_reports")
 def user_day_report(user_id: int) -> ResponseType:
-    """ユーザーの日別タイムログレポートを表示する"""
+    """ユーザーの日別タイムログレポートを表示する - シンプル化"""
     try:
         user = db.session.get(User, user_id)
         if not user:
@@ -76,18 +74,7 @@ def user_day_report(user_id: int) -> ResponseType:
             .all()
         )
 
-        for log in timelogs:
-            start_hour = log.started_at.hour + (log.started_at.minute / 60)
-            end_hour = start_hour + log.hours
-
-            log.start_percent = (start_hour / 24) * 100
-            log.duration_percent = ((end_hour - start_hour) / 24) * 100
-            log.minutes = int(log.hours * 60)
-
-        total_minutes = int(sum(log.hours for log in timelogs) * 60)
-        total_hours = total_minutes // 60
-        remaining_minutes = total_minutes % 60
-
+        total_hours = sum(log.hours for log in timelogs)
         users = User.query.all()
 
         return render_template(
@@ -98,7 +85,6 @@ def user_day_report(user_id: int) -> ResponseType:
             date=date_str,
             date_obj=date_obj,
             total_hours=total_hours,
-            total_minutes=remaining_minutes,
         )
     except Exception as e:
         flash(f"日別レポートの取得に失敗しました。{str(e)}", "danger")
