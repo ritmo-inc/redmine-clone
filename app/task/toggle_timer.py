@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Callable, Dict, TypeVar, Union
+from typing import Any, Callable, TypeVar, Union
 
 from flask import Blueprint, Response, jsonify, request
 from flask_login import current_user, login_required
