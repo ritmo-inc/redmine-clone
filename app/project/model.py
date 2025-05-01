@@ -1,6 +1,5 @@
 from datetime import datetime
-from enum import Enum
-from typing import TYPE_CHECKING, Dict, List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
@@ -32,21 +31,7 @@ project_members = db.Table(
 )
 
 
-class ProjectStatus(Enum):
-    ACTIVE = "active"
-    COMPLETED = "completed"
-
-    @property
-    def label(self) -> str:
-        labels: Dict[ProjectStatus, str] = {
-            ProjectStatus.ACTIVE: "進行中",
-            ProjectStatus.COMPLETED: "完了",
-        }
-        return labels[self]
-
-    @classmethod
-    def choices(cls) -> List[tuple]:
-        return [(status.value, status.label) for status in cls]
+# ProjectStatus enum removed as part of YAGNI simplification
 
 
 class Project(db.Model):
@@ -57,15 +42,7 @@ class Project(db.Model):
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     title: Mapped[str] = mapped_column(db.String(100), nullable=False, index=True)
     description: Mapped[Optional[str]] = mapped_column(db.Text)
-    status: Mapped[str] = mapped_column(
-        db.String(20), default=ProjectStatus.ACTIVE.value
-    )
-    start_date: Mapped[Optional[datetime]] = mapped_column(
-        db.DateTime, nullable=True
-    )  # 開始日
-    end_date: Mapped[Optional[datetime]] = mapped_column(
-        db.DateTime, nullable=True
-    )  # 終了日
+    status: Mapped[str] = mapped_column(db.String(20), default="active")
     created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
@@ -90,9 +67,7 @@ class Project(db.Model):
         self,
         title: str,
         description: Optional[str] = None,
-        status: str = ProjectStatus.ACTIVE.value,
-        start_date: Optional[datetime] = None,
-        end_date: Optional[datetime] = None,
+        status: str = "active",
         created_by: Optional[int] = None,
     ) -> None:
         """プロジェクトの初期化
@@ -101,15 +76,11 @@ class Project(db.Model):
             title: プロジェクトタイトル
             description: プロジェクト説明
             status: プロジェクトステータス
-            start_date: 開始日
-            end_date: 終了日
             created_by: 作成者のユーザーID
         """
         self.title = title
         self.description = description
         self.status = status
-        self.start_date = start_date
-        self.end_date = end_date
         self.created_by = created_by
 
     @validates("title")
@@ -122,7 +93,7 @@ class Project(db.Model):
 
     @validates("status")
     def validate_status(self, key: str, status: str) -> str:
-        if status not in [s.value for s in ProjectStatus]:
+        if status not in ["active", "completed"]:
             raise ValidationError("無効なステータスです")
         return status
 
@@ -131,22 +102,21 @@ class Project(db.Model):
 
     @hybrid_property
     def is_active(self) -> bool:
-        return bool(self.status == ProjectStatus.ACTIVE.value)
+        return bool(self.status == "active")
 
     @hybrid_property
     def is_completed(self) -> bool:
-        return bool(self.status == ProjectStatus.COMPLETED.value)
+        return bool(self.status == "completed")
 
     def get_progress(self) -> float:
-        """プロジェクトの進捗率を計算
-        タスクの優先度に基づいて重み付けされた進捗率を計算します。
-        高優先度のタスクはより大きな重みを持ちます。
+        """プロジェクトの進捗率を計算 - シンプル化
+        完了したタスクの割合を計算します。
 
         Returns:
             float: 進捗率（パーセンテージ）
         """
         # 循環インポートを避けるため、関数内でインポート
-        from app.task.model import Task, TaskPriority
+        from app.task.model import Task, TaskStatus
 
         # プロジェクトに関連するタスクを直接クエリで取得
         task_list = Task.query.filter_by(project_id=self.id).all()
@@ -154,47 +124,9 @@ class Project(db.Model):
         if not task_list:
             return 0.0
 
-        priority_weights = {
-            0: 1,  # デフォルト優先度
-            TaskPriority.LOW.value: 1,
-            TaskPriority.MEDIUM.value: 2,
-            TaskPriority.HIGH.value: 3,
-        }
+        completed_tasks = sum(1 for task in task_list if task.status == TaskStatus.DONE)
 
-        total_weighted_progress = 0
-        total_weight = 0
-
-        for task in task_list:
-            weight = priority_weights.get(task.priority, 1)
-            total_weighted_progress += task.progress * weight
-            total_weight += weight
-
-        if total_weight == 0:
-            return 0.0
-
-        return total_weighted_progress / total_weight
-
-    def is_accessible_by(self, user: "User") -> bool:
-        """ユーザーがプロジェクトにアクセスできるかどうかを判定
-        Args:
-            user: アクセスを確認するユーザー
-        Returns:
-            bool: アクセス可能な場合はTrue
-        """
-        # 管理者は全てのプロジェクトにアクセス可能
-        if user.is_admin:
-            return True
-
-        # プロジェクト作成者はアクセス可能
-        if self.created_by == user.id:
-            return True
-
-        # プロジェクトメンバーはアクセス可能
-        if self.is_member(user):
-            return True
-
-        # それ以外のユーザーはアクセス不可
-        return False
+        return (completed_tasks / len(task_list)) * 100 if task_list else 0.0
 
     def is_member(self, user: "User") -> bool:
         """ユーザーがプロジェクトのメンバーかどうかを判定
@@ -204,25 +136,3 @@ class Project(db.Model):
             bool: メンバーの場合はTrue
         """
         return self.members.filter_by(id=user.id).first() is not None
-
-    def has_write_permission(self, user: "User") -> bool:
-        """ユーザーがプロジェクトに対して書き込み権限を持っているかどうかを判定
-        Args:
-            user: 権限を確認するユーザー
-        Returns:
-            bool: 書き込み権限がある場合はTrue
-        """
-        # 管理者は全てのプロジェクトに書き込み可能
-        if user.is_admin:
-            return True
-
-        # プロジェクト作成者は書き込み可能
-        if self.created_by == user.id:
-            return True
-
-        # プロジェクトメンバーは書き込み可能
-        if self.is_member(user):
-            return True
-
-        # それ以外のユーザーは書き込み不可
-        return False

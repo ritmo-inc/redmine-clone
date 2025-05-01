@@ -96,17 +96,8 @@ class Task(db.Model):
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
-    # タスク進捗管理用のフィールド
-    progress: Mapped[int] = mapped_column(db.Integer, default=0)
     start_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
     time_spent: Mapped[float] = mapped_column(db.Float, default=0)
-    # タスク依存関係のフィールド
-    depends_on_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
-    )
-    parent_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
-    )
 
     # Relationships
     assignee = relationship(
@@ -117,15 +108,6 @@ class Task(db.Model):
         "User", foreign_keys=[created_by], back_populates="created_tasks"
     )
     project = relationship("Project")
-    parent = relationship(
-        "Task", remote_side=[id], foreign_keys=[parent_id], backref="children"
-    )
-    depends_on = relationship(
-        "Task",
-        remote_side=[id],
-        foreign_keys=[depends_on_id],
-        backref="dependent_tasks",
-    )
 
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"
@@ -182,23 +164,10 @@ class Task(db.Model):
 
     @hybrid_property
     def progress_percentage(self) -> int:
-        """タスクの進捗率を計算"""
-        if not self.estimated_hours or self.estimated_hours <= 0:
-            if self.status == TaskStatus.DONE:
-                return 100
-            return 0
-
-        total_hours = self.total_logged_hours
-        if total_hours <= 0:
-            return 0
-
-        percentage = min(int((total_hours / self.estimated_hours) * 100), 100)
-
-        # ステータスが完了の場合は100%を返す
+        """タスクの進捗率を計算 - シンプル化"""
         if self.status == TaskStatus.DONE:
             return 100
-
-        return percentage
+        return 0
 
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""
@@ -284,12 +253,6 @@ class Task(db.Model):
                 f"status_id must be a string, got {type(id_value).__name__}"
             )
 
-    # タスク進捗管理機能
-    def update_progress(self, progress: int) -> None:
-        """進捗率を更新する"""
-        if 0 <= progress <= 100:
-            self.progress = progress
-
     def start_work(self) -> bool:
         """タスク作業を開始する"""
         from datetime import datetime
@@ -320,15 +283,6 @@ class Task(db.Model):
     def complete(self) -> bool:
         """タスクを完了としてマークする"""
         self.status = TaskStatus.DONE
-        self.progress = 100
-        return True
-
-    def can_start(self) -> bool:
-        """タスクが開始可能かどうかを判定する"""
-        # 依存するタスクが存在し、完了していない場合は開始不可
-        if self.depends_on_id is not None and self.depends_on is not None:
-            if self.depends_on.status != TaskStatus.DONE:
-                return False
         return True
 
     @property

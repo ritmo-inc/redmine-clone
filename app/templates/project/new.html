@@ -20,20 +20,7 @@ block content %}
           form.status(class="form-control", required=True) }}
           <div class="invalid-feedback">ステータスを選択してください。</div>
         </div>
-        <div class="row">
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              {{ form.start_date.label(class="form-control-label") }} {{
-              form.start_date(class="form-control", type="date") }}
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="form-group mb-3">
-              {{ form.end_date.label(class="form-control-label") }} {{
-              form.end_date(class="form-control", type="date") }}
-            </div>
-          </div>
-        </div>
+        <!-- 日付フィールドはYagniの法則に従って削除 -->
         <button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button>
       </form>
     </div>
