@@ -5,7 +5,6 @@ from enum import Enum
 from typing import Dict, List, Optional
 
 from sqlalchemy import Enum as SQLAlchemyEnum
-from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app import db
