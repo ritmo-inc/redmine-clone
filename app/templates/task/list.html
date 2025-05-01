@@ -335,27 +335,40 @@
       filterForm.submit();
     };
 
+    // タスクが存在するかチェック
+    const hasTasks = taskCheckboxes.length > 0;
+    
+    // タスクが存在しない場合は全選択チェックボックスを無効化
+    if (!hasTasks) {
+      selectAll.disabled = true;
+      selectAll.title = "タスクがありません";
+    }
+
     // 全選択/解除の処理
     selectAll.addEventListener("change", function () {
-      taskCheckboxes.forEach((checkbox) => {
-        checkbox.checked = this.checked;
-      });
-      updateBulkDeleteButton();
+      if (hasTasks) {
+        taskCheckboxes.forEach((checkbox) => {
+          checkbox.checked = this.checked;
+        });
+        updateBulkDeleteButton();
+      }
     });
 
     // 個別のチェックボックスの処理
-    taskCheckboxes.forEach((checkbox) => {
-      checkbox.addEventListener("change", function () {
-        const allChecked = Array.from(taskCheckboxes).every((cb) => cb.checked);
-        const anyChecked = Array.from(taskCheckboxes).some((cb) => cb.checked);
+    if (hasTasks) {
+      taskCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener("change", function () {
+          const allChecked = Array.from(taskCheckboxes).every((cb) => cb.checked);
+          const anyChecked = Array.from(taskCheckboxes).some((cb) => cb.checked);
 
-        // すべてのチェックボックスが選択されたら、全体のチェックボックスも自動でONにする
-        selectAll.checked = allChecked;
-        selectAll.indeterminate = anyChecked && !allChecked;
+          // すべてのチェックボックスが選択されたら、全体のチェックボックスも自動でONにする
+          selectAll.checked = allChecked;
+          selectAll.indeterminate = anyChecked && !allChecked;
 
-        updateBulkDeleteButton();
+          updateBulkDeleteButton();
+        });
       });
-    });
+    }
 
     // 一括削除ボタンの有効/無効を切り替え
     function updateBulkDeleteButton() {

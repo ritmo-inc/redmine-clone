@@ -434,15 +434,13 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         return redirect(url_for("project.members", project_id=project_id))
 
     try:
-        # RelationshipPropertyをイテレーションする代わりに、実際のメンバーリストを取得
-        project_member_list = [member for member in project.members.all()]
         user = db.session.get(User, user_id)
 
         if not user:
             flash("指定されたユーザーが見つかりません。", "danger")
         elif user.id == project.created_by:
             flash("プロジェクト作成者を削除することはできません。", "warning")
-        elif user not in project_member_list:
+        elif user not in project.members:
             flash("このユーザーはプロジェクトメンバーではありません。", "warning")
         else:
             # メンバー削除前に、このユーザーに割り当てられたタスクを確認
