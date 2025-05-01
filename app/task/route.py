@@ -752,7 +752,6 @@ def complete_task(task_id: int) -> ResponseType:
         if is_test:
             current_app.logger.info(f"テストモードでタスク完了処理: task_id={task_id}")
 
-
             # タスクを完了状態に更新
             task.status_id = TaskStatus.DONE.value
             db.session.commit()
@@ -779,7 +778,6 @@ def complete_task(task_id: int) -> ResponseType:
         if not project or not project.is_accessible_by(cast(User, current_user)):
             flash("このタスクへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
-
 
         # タスクを完了状態に更新
         task.status_id = TaskStatus.DONE.value
@@ -812,8 +810,6 @@ def complete_task(task_id: int) -> ResponseType:
 
     # タスク詳細ページにリダイレクト
     return redirect(url_for("task.detail", task_id=task_id))
-
-
 
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])
