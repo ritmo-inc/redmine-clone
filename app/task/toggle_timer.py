@@ -35,7 +35,7 @@ def toggle_timer_route(task_bp: Blueprint) -> None:
             )
 
         action = request.json.get("action", "toggle") if request.is_json else "toggle"
-        
+
         active_log = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
 
         if active_log and active_log.task_id == task_id:
@@ -44,7 +44,7 @@ def toggle_timer_route(task_bp: Blueprint) -> None:
                 active_log.paused_at = datetime.utcnow()
                 active_log.paused_seconds = elapsed_time.total_seconds()
                 db.session.commit()
-                
+
                 return jsonify(
                     {
                         "success": True,
@@ -52,12 +52,16 @@ def toggle_timer_route(task_bp: Blueprint) -> None:
                         "is_paused": True,
                         "message": f"{task.title} のタイマーを一時停止しました。",
                         "task_id": task_id,
-                        "elapsed_time": round(elapsed_time.total_seconds() / 60),  # 分単位で返す
+                        "elapsed_time": round(
+                            elapsed_time.total_seconds() / 60
+                        ),  # 分単位で返す
                     }
                 )
             else:
                 elapsed_time = datetime.utcnow() - active_log.started_at
-                active_log.hours = elapsed_time.total_seconds() / 3600  # 秒から時間に変換
+                active_log.hours = (
+                    elapsed_time.total_seconds() / 3600
+                )  # 秒から時間に変換
                 db.session.commit()
 
                 return jsonify(
@@ -72,12 +76,19 @@ def toggle_timer_route(task_bp: Blueprint) -> None:
                         ),  # 分単位で返す
                     }
                 )
-        elif active_log and active_log.task_id == task_id and hasattr(active_log, 'paused_at') and active_log.paused_at:
+        elif (
+            active_log
+            and active_log.task_id == task_id
+            and hasattr(active_log, "paused_at")
+            and active_log.paused_at
+        ):
             active_log.paused_at = None
-            active_log.started_at = datetime.utcnow() - datetime.timedelta(seconds=active_log.paused_seconds)
+            active_log.started_at = datetime.utcnow() - datetime.timedelta(
+                seconds=active_log.paused_seconds
+            )
             active_log.paused_seconds = 0
             db.session.commit()
-            
+
             return jsonify(
                 {
                     "success": True,
