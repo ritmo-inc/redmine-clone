@@ -136,3 +136,33 @@ class Project(db.Model):
             bool: メンバーの場合はTrue
         """
         return self.members.filter_by(id=user.id).first() is not None
+        
+    def get_total_time(self) -> float:
+        """プロジェクトの合計作業時間を計算
+        
+        Returns:
+            float: 合計作業時間（時間単位）
+        """
+        # 循環インポートを避けるため、関数内でインポート
+        from app.timelog.model import TimeLog
+        
+        project_logs = TimeLog.query.filter_by(project_id=self.id).all()
+        project_time = sum(log.hours for log in project_logs if log.hours)
+        
+        task_time = 0.0
+        for task in self.tasks:
+            task_logs = TimeLog.query.filter_by(task_id=task.id).all()
+            task_time += sum(log.hours for log in task_logs if log.hours)
+        
+        return project_time + task_time
+        
+    def get_time_format(self) -> str:
+        """作業時間を時間:分形式でフォーマット
+        
+        Returns:
+            str: HH:MM形式の作業時間
+        """
+        total_hours = self.get_total_time()
+        hours = int(total_hours)
+        minutes = int((total_hours - hours) * 60)
+        return f"{hours:02d}:{minutes:02d}"

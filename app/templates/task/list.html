@@ -400,6 +400,77 @@
       // フォームを送信
       filterForm.submit();
     };
+    
+    // タスクタイマー処理
+    window.toggleTaskTimer = function(button, taskId, action) {
+      // ボタンのアクション属性から開始/停止を判断
+      const timerAction = action || button.getAttribute('data-action');
+      const taskTitle = button.getAttribute('data-task-title');
+      
+      // タイマーモーダルを開く
+      const modal = document.getElementById('taskTimerModal');
+      if (modal) {
+        // モーダル内の値を設定
+        document.getElementById('timer_task_id').value = taskId;
+        document.getElementById('task_title').value = taskTitle;
+        document.getElementById('timer_action').value = timerAction;
+        
+        // 停止の場合は作業時間入力を表示
+        const hoursContainer = document.getElementById('hours_container');
+        if (timerAction === 'stop') {
+          hoursContainer.classList.remove('d-none');
+          document.getElementById('taskTimerModalLabel').textContent = '作業時間停止';
+        } else {
+          hoursContainer.classList.add('d-none');
+          document.getElementById('taskTimerModalLabel').textContent = '作業時間開始';
+        }
+        
+        // モーダルを表示
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+      } else {
+        // モーダルがない場合は直接APIを呼び出す
+        const url = `/task/${taskId}/${timerAction === 'stop' ? 'stop' : 'start'}`;
+        const spinner = button.querySelector('.timer-spinner');
+        const icon = button.querySelector('.fas');
+        
+        // スピナー表示
+        if (spinner && icon) {
+          icon.classList.add('d-none');
+          spinner.classList.remove('d-none');
+        }
+        
+        // POSTリクエスト送信
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+          }
+        })
+        .then(response => {
+          if (response.ok) {
+            window.location.reload();
+          } else {
+            alert('エラーが発生しました。もう一度お試しください。');
+            // スピナー非表示
+            if (spinner && icon) {
+              icon.classList.remove('d-none');
+              spinner.classList.add('d-none');
+            }
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('エラーが発生しました。もう一度お試しください。');
+          // スピナー非表示
+          if (spinner && icon) {
+            icon.classList.remove('d-none');
+            spinner.classList.add('d-none');
+          }
+        });
+      }
+    };
 
     // タスクが存在するかチェック
     const hasTasks = taskCheckboxes.length > 0;
@@ -655,4 +726,5 @@
   });
 </script>
 {% endblock %}
-{% endblock %}
+
+{% include "task/timer_modal.html" %}

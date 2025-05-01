@@ -1,6 +1,6 @@
 """Time log model for tracking task work time"""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from typing import Dict, Optional
 
@@ -87,6 +87,42 @@ class TimeLog(db.Model):
     def activity_label(self) -> str:
         """作業種別のラベルを取得"""
         return ActivityType(self.activity_type).label
+        
+    @property
+    def start_percent(self) -> float:
+        """開始時間のパーセンテージを計算（24時間を100%とする）"""
+        if not self.started_at:
+            return 0.0
+        hours = self.started_at.hour
+        minutes = self.started_at.minute
+        return (hours * 60 + minutes) / (24 * 60) * 100
+        
+    @property
+    def duration_percent(self) -> float:
+        """作業時間の長さをパーセンテージで計算（24時間を100%とする）"""
+        if not self.hours:
+            return 0.0
+        return (self.hours * 60) / (24 * 60) * 100
+        
+    @property
+    def end_at(self) -> datetime:
+        """終了時間を計算"""
+        if not self.started_at or not self.hours:
+            return self.started_at
+        hours_whole = int(self.hours)
+        minutes = int((self.hours - hours_whole) * 60)
+        return self.started_at + timedelta(hours=hours_whole, minutes=minutes)
+        
+    def get_bar_style(self) -> str:
+        """バーのスタイル（位置と幅）を計算"""
+        width = 20
+        
+        start_time = self.started_at.hour * width
+        start_time += self.started_at.minute * width / 60
+        
+        duration = self.hours * width
+        
+        return f"style=\"left:{start_time}px; width:{duration}px;\""
 
     def to_dict(self) -> Dict[str, object]:
         """TimeLogオブジェクトを辞書に変換"""
@@ -101,6 +137,8 @@ class TimeLog(db.Model):
             "started_at": self.started_at.isoformat() if self.started_at else None,
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
+            "start_percent": self.start_percent,
+            "duration_percent": self.duration_percent,
         }
 
     @staticmethod

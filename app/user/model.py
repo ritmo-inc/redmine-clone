@@ -37,6 +37,12 @@ class User(UserMixin, db.Model):
     )  # 部署フィールドを追加
     is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
+    run_task_id: Mapped[Optional[int]] = mapped_column(
+        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
+    )  # 現在実行中のタスクID
+    display_name: Mapped[Optional[str]] = mapped_column(
+        db.String(120), nullable=True
+    )  # 表示名
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
     )
@@ -50,6 +56,9 @@ class User(UserMixin, db.Model):
     )
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
+    )
+    running_task = relationship(
+        "Task", foreign_keys=[run_task_id], lazy=True, uselist=False
     )
     # member_projectsはProject.membersのbackrefで定義されているため、ここでは明示しない
     # SQLAlchemyの動的関係として存在する
