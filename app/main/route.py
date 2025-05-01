@@ -147,7 +147,7 @@ def test_home() -> str:
 @main.route("/home")
 @login_required
 def home() -> str:
-        
+
     # アクセス可能なプロジェクトを取得
     if current_user.is_admin:
         projects_query = Project.query

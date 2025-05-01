@@ -111,7 +111,7 @@ def register() -> ResponseType:
 def test_login() -> ResponseType:
     """テスト用の直接ログイン（認証をバイパス）"""
     from flask_login import UserMixin
-    
+
     class TempUser(UserMixin):
         def __init__(self):
             self._id = 1
@@ -120,31 +120,31 @@ def test_login() -> ResponseType:
             self._is_admin = False
             self._is_active = True
             self._last_login = datetime.utcnow()
-        
+
         @property
         def id(self):
             return self._id
-            
+
         @property
         def name(self):
             return self._name
-            
+
         @property
         def email(self):
             return self._email
-            
+
         @property
         def is_admin(self):
             return self._is_admin
-            
+
         @property
         def is_active(self):
             return self._is_active
-            
+
         @property
         def last_login(self):
             return self._last_login
-    
+
     temp_user = TempUser()
     login_user(temp_user, remember=True)
     flash("テストモードでログインしました。", "success")
@@ -192,7 +192,7 @@ def _handle_test_login(form: LoginForm) -> ResponseType:
     except Exception as e:
         current_app.logger.warning(f"Test login database error: {str(e)}")
         from flask_login import UserMixin
-        
+
         class TempUser(UserMixin):
             def __init__(self):
                 self._id = 1
@@ -201,36 +201,36 @@ def _handle_test_login(form: LoginForm) -> ResponseType:
                 self._is_admin = False
                 self._is_active = True
                 self._last_login = datetime.utcnow()
-            
+
             @property
             def id(self):
                 return self._id
-                
+
             @property
             def name(self):
                 return self._name
-                
+
             @property
             def email(self):
                 return self._email
-                
+
             @property
             def is_admin(self):
                 return self._is_admin
-                
+
             @property
             def is_active(self):
                 return self._is_active
-                
+
             @property
             def last_login(self):
                 return self._last_login
-        
+
         temp_user = TempUser()
         login_user(temp_user, remember=form.remember.data)
         flash("テストモードでログインしました。", "success")
         return _redirect_after_login()
-        
+
     return render_template("user/login.html", title="Login", form=form)
 
 
@@ -270,7 +270,7 @@ def _redirect_after_login() -> ResponseType:
     # テスト環境の場合はテスト用ホームページにリダイレクト
     if _is_test_environment():
         return cast(ResponseType, redirect(url_for("main.test_home")))
-        
+
     next_page = request.args.get("next")
     if next_page and next_page.startswith("/"):  # 相対URLのみ許可
         return cast(ResponseType, redirect(next_page))
