@@ -34,7 +34,9 @@ def toggle_timer_route(task_bp: Blueprint) -> None:
                 403,
             )
 
-        action = request.json.get("action", "toggle") if request.is_json else "toggle"
+        action = "toggle"
+        if request.is_json and request.json is not None:
+            action = request.json.get("action", "toggle")
 
         active_log = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
 
