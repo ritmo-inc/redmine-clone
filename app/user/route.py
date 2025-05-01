@@ -148,7 +148,7 @@ def test_login() -> ResponseType:
     temp_user = TempUser()
     login_user(temp_user, remember=True)
     flash("テストモードでログインしました。", "success")
-    return redirect(url_for("main.test_home"))
+    return redirect(url_for("main.test_home", test="true"))
 
 
 @user.route("/login", methods=["GET", "POST"])
