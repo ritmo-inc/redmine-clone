@@ -36,7 +36,6 @@
               <option value="">全てのステータス</option>
               <option value="active" {% if request.args.get('status') == 'active' %}selected{% endif %}>進行中</option>
               <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>完了</option>
-              <option value="on_hold" {% if request.args.get('status') == 'on_hold' %}selected{% endif %}>保留中</option>
             </select>
           </div>
           <div class="col-md-4">
