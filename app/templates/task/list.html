@@ -117,17 +117,7 @@
             </div>
           </div>
           
-          <!-- 進捗率範囲 -->
-          <div class="col-md-4">
-            <div class="form-group">
-              <label class="form-label">進捗率（%）</label>
-              <div class="input-group">
-                <input type="number" min="0" max="100" class="form-control" name="progress_min" value="{{ filters.progress_min or '' }}" placeholder="最小">
-                <span class="input-group-text">〜</span>
-                <input type="number" min="0" max="100" class="form-control" name="progress_max" value="{{ filters.progress_max or '' }}" placeholder="最大">
-              </div>
-            </div>
-          </div>
+          <!-- 進捗率範囲をYAGNIの法則に従って削除 -->
           
           <!-- ソート順 -->
           <div class="col-md-4">
@@ -138,7 +128,7 @@
                 <option value="updated_at" {% if filters.sort_by == 'updated_at' %}selected{% endif %}>更新日</option>
                 <option value="due_at" {% if filters.sort_by == 'due_at' %}selected{% endif %}>期限日</option>
                 <option value="priority" {% if filters.sort_by == 'priority' %}selected{% endif %}>優先度</option>
-                <option value="progress" {% if filters.sort_by == 'progress' %}selected{% endif %}>進捗率</option>
+                <!-- 進捗率オプションをYAGNIの法則に従って削除 -->
                 <option value="time_spent" {% if filters.sort_by == 'time_spent' %}selected{% endif %}>作業時間</option>
               </select>
             </div>
@@ -203,7 +193,7 @@
               <th>ステータス</th>
               <th>優先度</th>
               <th>期限</th>
-              <th>進捗</th>
+              <!-- 進捗列をYAGNIの法則に従って削除 -->
               <th style="width: 80px">時間</th>
               <th style="width: 50px">タイマー</th>
               <th style="width: 60px"></th>
@@ -265,19 +255,7 @@
                 <span class="text-muted">未設定</span>
                 {% endif %}
               </td>
-              <td class="align-middle" style="width: 150px">
-                <div class="progress" style="height: 10px">
-                  <div
-                    class="progress-bar"
-                    role="progressbar"
-                    style="width: {{ task.progress }}%;"
-                    aria-valuenow="{{ task.progress }}"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                  ></div>
-                </div>
-                <small class="text-muted">{{ task.progress }}%</small>
-              </td>
+              <!-- 進捗セルをYAGNIの法則に従って削除 -->
               <td class="align-middle text-center">
                 <span class="task-time">{{ format_time(task.time_spent_minutes|default(0)) }}</span>
               </td>
