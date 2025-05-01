@@ -383,7 +383,7 @@ def bulk_delete() -> ResponseType:
                 # アクセス権とタスク削除権限をチェック
                 if (
                     project
-                    and project.is_accessible_by(cast(User, current_user))
+                    and (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user))
                     and (
                         task.created_by == current_user.id
                         or project.created_by == current_user.id

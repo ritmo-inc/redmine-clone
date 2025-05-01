@@ -483,7 +483,7 @@ def update_status(project_id: int) -> ResponseType:
             return redirect(url_for("project.detail", project_id=project_id))
 
         # アクセス権のチェック
-        if not project.is_accessible_by(cast(User, current_user)):
+        if not (current_user.is_admin or project.created_by == current_user.id or project.is_member(current_user)):
             flash("このプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("project.list"))
 
