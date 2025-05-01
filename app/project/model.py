@@ -139,24 +139,40 @@ class Project(db.Model):
 
     def get_progress(self) -> float:
         """プロジェクトの進捗率を計算
+        タスクの優先度に基づいて重み付けされた進捗率を計算します。
+        高優先度のタスクはより大きな重みを持ちます。
+
         Returns:
             float: 進捗率（パーセンテージ）
         """
         # 循環インポートを避けるため、関数内でインポート
-        from app.task.model import Task
+        from app.task.model import Task, TaskPriority
 
         # プロジェクトに関連するタスクを直接クエリで取得
         task_list = Task.query.filter_by(project_id=self.id).all()
-        task_count = len(task_list)
 
-        if task_count == 0:
+        if not task_list:
             return 0.0
 
-        # タスク進捗の合計を計算
-        total_progress = sum(task.progress for task in task_list)
+        priority_weights = {
+            0: 1,  # デフォルト優先度
+            TaskPriority.LOW.value: 1,
+            TaskPriority.MEDIUM.value: 2,
+            TaskPriority.HIGH.value: 3,
+        }
 
-        # 平均進捗率を計算
-        return float(total_progress) / float(task_count)
+        total_weighted_progress = 0
+        total_weight = 0
+
+        for task in task_list:
+            weight = priority_weights.get(task.priority, 1)
+            total_weighted_progress += task.progress * weight
+            total_weight += weight
+
+        if total_weight == 0:
+            return 0.0
+
+        return total_weighted_progress / total_weight
 
     def is_accessible_by(self, user: "User") -> bool:
         """ユーザーがプロジェクトにアクセスできるかどうかを判定

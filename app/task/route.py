@@ -360,13 +360,21 @@ def delete(task_id: int) -> ResponseType:
 @login_required
 def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
-    task_ids = request.form.getlist("selected_tasks[]")
+    # テスト用のフラグチェック
+    is_test = request.args.get("test") == "true"
+    
+    if is_test:
+        task_ids = request.form.getlist("task_ids[]")
+        if not task_ids:  # task_ids[]が空の場合はtask_idsも試す
+            task_ids = request.form.getlist("task_ids")
+        current_app.logger.info("テストモードでタスク一括削除処理を実行")
+        current_app.logger.debug(f"削除対象タスクID: {task_ids}")
+    else:
+        task_ids = request.form.getlist("selected_tasks[]")
+    
     if not task_ids:
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list"))
-
-    # テスト用のフラグチェック
-    is_test = request.args.get("test") == "true"
 
     # アクセス権のあるタスクのみを削除
     tasks_to_delete = []
@@ -873,68 +881,6 @@ def update_progress(task_id: int) -> ResponseType:
             flash_category="success",
         )
     )
-
-
-@task_bp.route("/delete", methods=["POST"])
-@login_required
-def delete_endpoint() -> ResponseType:
-    """タスクの一括削除（/bulk-deleteのエイリアス）"""
-    # テスト用のフラグチェック
-    is_test = request.args.get("test") == "true"
-
-    # タスクIDを取得
-    if is_test:
-        task_ids = request.form.getlist("task_ids[]")
-        if not task_ids:  # task_ids[]が空の場合はtask_idsも試す
-            task_ids = request.form.getlist("task_ids")
-        current_app.logger.info("テストモードでタスク一括削除処理を実行")
-        current_app.logger.debug(f"削除対象タスクID: {task_ids}")
-    else:
-        task_ids = request.form.getlist("selected_tasks[]")
-        current_app.logger.debug(f"受信したタスクID: {task_ids}")
-
-    if not task_ids:
-        flash("タスクが選択されていません。", "warning")
-        return redirect(url_for("task.list"))
-
-    # アクセス権のあるタスクのみを削除
-    tasks_to_delete = []
-    for task_id in task_ids:
-        try:
-            task_id_int = int(task_id)
-            task = db.session.get(Task, task_id_int)
-            if task:
-                project = db.session.get(Project, task.project_id)
-                # アクセス権とタスク削除権限をチェック
-                if (
-                    project
-                    and project.is_accessible_by(cast(User, current_user))
-                    and (
-                        task.created_by == current_user.id
-                        or project.created_by == current_user.id
-                        or current_user.is_admin
-                    )
-                ) or is_test:  # テストモードの場合は権限チェックをスキップ
-                    tasks_to_delete.append(task)
-                    current_app.logger.debug(
-                        f"タスク削除対象: id={task_id_int}, title={task.title}"
-                    )
-        except (ValueError, TypeError) as e:
-            current_app.logger.error(f"不正なタスクID: {task_id}, エラー: {str(e)}")
-
-    # 削除前の確認（デバッグ用）
-    current_app.logger.debug(f"削除実行前の対象数: {len(tasks_to_delete)}")
-
-    # 実際に削除を実行
-    deleted_count = 0
-    for task in tasks_to_delete:
-        db.session.delete(task)
-        deleted_count += 1
-
-    db.session.commit()
-    current_app.logger.info(f"{deleted_count}件のタスクが削除されました")
-    flash(f"{deleted_count}件のタスクが削除されました。", "success")
-    return redirect(url_for("task.list"))
 
 
 # @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])

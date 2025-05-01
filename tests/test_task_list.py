@@ -76,7 +76,7 @@ def test_task_bulk_deletion(auth_client: FlaskClient, app: Flask) -> None:
 
         # テストモードではtask_idsをパラメータとして渡す
         response = auth_client.post(
-            "/task/delete?test=true",
+            "/task/bulk-delete?test=true",
             data={"task_ids": [str(task1.id), str(task2.id)]},
             follow_redirects=True,
         )
