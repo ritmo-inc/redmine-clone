@@ -335,3 +335,9 @@ class Task(db.Model):
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
         return self.status == TaskStatus.DONE
+
+    @property
+    def time_spent_minutes(self) -> int:
+        """タスクの作業時間を分単位で取得する"""
+        # time_spentは時間単位で保存されているため、分に変換
+        return int(self.time_spent * 60)

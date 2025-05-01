@@ -25,8 +25,20 @@ from app.core.security import sanitize_input
 from app.project.model import Project, project_members
 from app.security import require_permission
 from app.task.form import TaskForm
-from app.task.model import Task, TaskStatus
+from app.task.model import Task, TaskPriority, TaskStatus
+from app.task.toggle_timer import toggle_timer_route
+from app.timelog.model import TimeLog
 from app.user.model import User
+
+
+def format_time_minutes(minutes: int) -> str:
+    """分を時間:分形式に変換する"""
+    if not minutes:
+        return "00:00"
+    hours = minutes // 60
+    mins = minutes % 60
+    return f"{hours:02d}:{mins:02d}"
+
 
 # 共通のレスポンス型を定義
 ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
@@ -34,20 +46,32 @@ ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 task_bp = Blueprint("task", __name__)
 report_bp = Blueprint("report", __name__)
 
+toggle_timer_route(task_bp)
+
 
 @task_bp.route("/")
 @task_bp.route("")
 @login_required
 def list() -> ResponseType:
     """タスク一覧を表示"""
+    now = datetime.now()
+
     # テスト環境かのチェック
     is_test = (
         current_app.config.get("TESTING", False) or request.args.get("test") == "true"
     )
 
+    project_id = request.args.get("project_id", type=int)
+    status_id = request.args.get("status_id", type=int)
+    priority_id = request.args.get("priority_id", type=int)
+    user_id = request.args.get("user_id", type=int)
+    keyword = request.args.get("keyword")
+    due_date_start = request.args.get("due_date_start")
+    due_date_end = request.args.get("due_date_end")
+
     # 管理者または、テスト環境の場合は全タスクを表示
     if current_user.is_admin or is_test:
-        tasks = Task.query.order_by(Task.created_at.desc()).all()
+        query = Task.query
     else:
         # 一般ユーザーはアクセス権のあるプロジェクトのタスクのみ表示
         # プロジェクトメンバーであるプロジェクトID一覧を取得
@@ -58,18 +82,90 @@ def list() -> ResponseType:
         )
 
         # ユーザーが作成したプロジェクトかメンバーであるプロジェクトに属するタスクのみ取得
-        tasks = (
-            Task.query.join(Project)
-            .filter(
-                (Project.created_by == current_user.id)
-                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-                | (Task.user_id == current_user.id)  # 自分に割り当てられたタスクも表示
-            )
-            .order_by(Task.created_at.desc())
-            .all()
+        query = Task.query.join(Project).filter(
+            (Project.created_by == current_user.id)
+            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+            | (Task.user_id == current_user.id)  # 自分に割り当てられたタスクも表示
         )
 
-    return cast(ResponseType, render_template("task/list.html", tasks=tasks))
+    if project_id:
+        query = query.filter(Task.project_id == project_id)
+
+    if status_id:
+        query = query.filter(Task.status_id == status_id)
+
+    if priority_id:
+        query = query.filter(Task.priority_id == priority_id)
+
+    if user_id:
+        query = query.filter(Task.user_id == user_id)
+
+    if keyword:
+        query = query.filter(
+            db.or_(
+                Task.title.ilike(f"%{keyword}%"), Task.description.ilike(f"%{keyword}%")
+            )
+        )
+
+    if due_date_start:
+        query = query.filter(Task.due_at >= due_date_start)
+
+    if due_date_end:
+        query = query.filter(Task.due_at <= due_date_end)
+
+    sort_by = request.args.get("sort_by", "created_at")
+    sort_order = request.args.get("sort_order", "desc")
+
+    if sort_order == "asc":
+        query = query.order_by(getattr(Task, sort_by).asc())
+    else:
+        query = query.order_by(getattr(Task, sort_by).desc())
+
+    tasks = query.all()
+
+    active_timelog = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
+    active_task_id = active_timelog.task_id if active_timelog else None
+
+    for task in tasks:
+        task.has_active_timer = task.id == active_task_id
+
+    projects = Project.query.all()
+    users = User.query.all()
+
+    task_statuses = {
+        status.value: {"label": status.label, "css_class": status.badge_color}
+        for status in TaskStatus
+    }
+    task_priorities = {
+        priority.value: {"label": priority.label, "css_class": priority.badge_color}
+        for priority in TaskPriority
+    }
+
+    return cast(
+        ResponseType,
+        render_template(
+            "task/list.html",
+            tasks=tasks,
+            projects=projects,
+            users=users,
+            task_statuses=task_statuses,
+            task_priorities=task_priorities,
+            filters={
+                "project_id": project_id,
+                "status_id": status_id,
+                "priority_id": priority_id,
+                "user_id": user_id,
+                "keyword": keyword,
+                "due_date_start": due_date_start,
+                "due_date_end": due_date_end,
+                "sort_by": sort_by,
+                "sort_order": sort_order,
+            },
+            is_my_tasks=False,
+            now=now,
+            format_time=format_time_minutes,
+        ),
+    )
 
 
 @task_bp.route("/new", methods=["GET", "POST"])
@@ -579,7 +675,40 @@ def my_tasks() -> ResponseType:
         .order_by(Task.created_at.desc())
         .all()
     )
-    return render_template("task/list.html", tasks=tasks, is_my_tasks=True)
+
+    active_timelog = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
+    active_task_id = active_timelog.task_id if active_timelog else None
+
+    for task in tasks:
+        task.has_active_timer = task.id == active_task_id
+
+    projects = Project.query.all()
+    users = User.query.all()
+
+    task_statuses = {
+        status.value: {"label": status.label, "css_class": status.badge_color}
+        for status in TaskStatus
+    }
+    task_priorities = {
+        priority.value: {"label": priority.label, "css_class": priority.badge_color}
+        for priority in TaskPriority
+    }
+
+    return cast(
+        ResponseType,
+        render_template(
+            "task/list.html",
+            tasks=tasks,
+            projects=projects,
+            users=users,
+            task_statuses=task_statuses,
+            task_priorities=task_priorities,
+            filters={},
+            is_my_tasks=True,
+            now=datetime.now(),
+            format_time=format_time_minutes,
+        ),
+    )
 
 
 @report_bp.route("/report")
