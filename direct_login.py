@@ -17,7 +17,7 @@ login_manager = LoginManager(app)
 
 
 class TempUser(UserMixin):
-    def __init__(self):
+    def __init__(self) -> None:
         self._id = 1
         self._name = "Test User"
         self._email = "user1@example.com"
@@ -26,37 +26,37 @@ class TempUser(UserMixin):
         self._last_login = datetime.utcnow()
 
     @property
-    def id(self):
+    def id(self) -> int:
         return self._id
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     @property
-    def email(self):
+    def email(self) -> str:
         return self._email
 
     @property
-    def is_admin(self):
+    def is_admin(self) -> bool:
         return self._is_admin
 
     @property
-    def is_active(self):
+    def is_active(self) -> bool:
         return self._is_active
 
     @property
-    def last_login(self):
+    def last_login(self) -> datetime:
         return self._last_login
 
 
-@login_manager.user_loader
-def load_user(user_id):
+@login_manager.user_loader  # type: ignore
+def load_user(user_id: str) -> TempUser:
     return TempUser()
 
 
 @app.route("/")
-def index():
+def index() -> str:
     user = TempUser()
     login_user(user, remember=True)
 

@@ -4,6 +4,8 @@ Script to add a test login route to the Flask application.
 
 from flask import flash, redirect, url_for
 from flask_login import login_user
+from typing import Union
+from werkzeug.wrappers.response import Response
 
 from app import create_app
 from app.user.model import User
@@ -19,7 +21,7 @@ app = create_app(config)
 
 
 @app.route("/test-login-direct")
-def test_login_direct():
+def test_login_direct() -> Union[Response, str]:
     """直接ログインするテスト用ルート（認証をバイパス）"""
     with app.app_context():
         user = User.query.filter_by(email="user1@example.com").first()
