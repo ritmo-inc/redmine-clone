@@ -6,7 +6,6 @@ from wtforms import (
     DateField,
     FloatField,
     HiddenField,
-    IntegerField,
     SelectField,
     StringField,
     SubmitField,
