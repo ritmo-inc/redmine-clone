@@ -4,7 +4,6 @@ Run this script with: python direct_login.py
 Then access the application at: http://localhost:5000
 """
 
-import os
 from datetime import datetime
 
 from flask import Flask, session
@@ -74,19 +73,19 @@ def index():
             body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
             .container { max-width: 800px; margin: 0 auto; }
             h1 { color: #333; }
-            .btn { 
-                display: inline-block; 
-                background: #007bff; 
-                color: white; 
-                padding: 10px 15px; 
-                text-decoration: none; 
-                border-radius: 4px; 
+            .btn {
+                display: inline-block;
+                background: #007bff;
+                color: white;
+                padding: 10px 15px;
+                text-decoration: none;
+                border-radius: 4px;
                 margin-top: 20px;
             }
-            .info { 
-                background: #f8f9fa; 
-                border-left: 4px solid #007bff; 
-                padding: 15px; 
+            .info {
+                background: #f8f9fa;
+                border-left: 4px solid #007bff;
+                padding: 15px;
                 margin: 20px 0;
             }
         </style>
@@ -100,7 +99,7 @@ def index():
                 <p><strong>Session:</strong> Active</p>
             </div>
             <p>You are now logged in as a test user. You can access the application using the link below:</p>
-            <a href="http://localhost:5000/task/list" class="btn">Go to Task List</a>
+            <a href="http://localhost:5000/task" class="btn">Go to Task List</a>
         </div>
     </body>
     </html>

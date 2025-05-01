@@ -2,12 +2,10 @@
 Script to add a test login route to the Flask application.
 """
 
-import os
-
 from flask import flash, redirect, url_for
 from flask_login import login_user
 
-from app import create_app, db
+from app import create_app
 from app.user.model import User
 
 config = {
