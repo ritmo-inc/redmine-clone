@@ -98,7 +98,7 @@ def index():
                 <p><strong>Admin:</strong> No</p>
                 <p><strong>Session:</strong> Active</p>
             </div>
-            <p>You are now logged in as a test user. You can access the application using the link below:</p>
+            <p>You are now logged in as a test user. Access the application using the link below:</p>
             <a href="http://localhost:5000/task" class="btn">Go to Task List</a>
         </div>
     </body>
