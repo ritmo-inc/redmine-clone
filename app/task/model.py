@@ -162,12 +162,6 @@ class Task(db.Model):
         """指定されたユーザーが作成者かどうかを判定"""
         return self.created_by == user_id
 
-    @hybrid_property
-    def progress_percentage(self) -> int:
-        """タスクの進捗率を計算 - シンプル化"""
-        if self.status == TaskStatus.DONE:
-            return 100
-        return 0
 
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""
@@ -180,7 +174,6 @@ class Task(db.Model):
             "priority": self.priority,
             "estimated_hours": self.estimated_hours,
             "total_logged_hours": self.total_logged_hours,
-            "progress_percentage": self.progress_percentage,
             "assignee_id": self.assignee_id,
             "assignee": self.assignee.to_dict() if self.assignee else None,
             "project_id": self.project_id,
