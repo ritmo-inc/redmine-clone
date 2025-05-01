@@ -10,7 +10,7 @@ from app.api.user import api_user_bp
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 
-def register_api_routes(app):
+def register_api_routes(app) -> None:
     """Register API routes with the Flask application."""
     app.register_blueprint(api_bp)
     app.register_blueprint(api_task_bp)

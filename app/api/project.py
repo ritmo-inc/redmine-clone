@@ -11,7 +11,7 @@ api_project_bp = Blueprint("api_project", __name__, url_prefix="/api/projects")
 
 @api_project_bp.route("/", methods=["GET"])
 @login_required
-def get_projects():
+def get_projects() -> tuple:
     """プロジェクト一覧を取得するAPIエンドポイント"""
     if current_user.is_admin:
         projects = Project.query.all()
@@ -32,7 +32,7 @@ def get_projects():
 
 @api_project_bp.route("/<int:project_id>", methods=["GET"])
 @login_required
-def get_project(project_id):
+def get_project(project_id: int) -> tuple:
     """プロジェクト詳細を取得するAPIエンドポイント"""
     project = Project.query.get_or_404(project_id)
 

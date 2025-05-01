@@ -13,7 +13,7 @@ api_task_bp = Blueprint("api_task", __name__, url_prefix="/api/tasks")
 
 @api_task_bp.route("/", methods=["GET"])
 @login_required
-def get_tasks():
+def get_tasks() -> tuple:
     """タスク一覧を取得するAPIエンドポイント"""
     if current_user.is_admin:
         query = Task.query
@@ -52,7 +52,7 @@ def get_tasks():
 
 @api_task_bp.route("/<int:task_id>", methods=["GET"])
 @login_required
-def get_task(task_id):
+def get_task(task_id: int) -> tuple:
     """タスク詳細を取得するAPIエンドポイント"""
     task = Task.query.get_or_404(task_id)
 
@@ -69,7 +69,7 @@ def get_task(task_id):
 
 @api_task_bp.route("/<int:task_id>/timer", methods=["PUT"])
 @login_required
-def toggle_timer(task_id):
+def toggle_timer(task_id: int) -> tuple:
     """タスクのタイマーを切り替えるAPIエンドポイント"""
     task = Task.query.get_or_404(task_id)
 
@@ -129,9 +129,9 @@ def toggle_timer(task_id):
 
 @api_task_bp.route("/bulk-delete", methods=["DELETE"])
 @login_required
-def bulk_delete():
+def bulk_delete() -> tuple:
     """タスクの一括削除APIエンドポイント"""
-    task_ids = request.json.get("task_ids", [])
+    task_ids = request.json.get("task_ids", []) if request.json else []
     if not task_ids:
         return jsonify({"error": "タスクが選択されていません。"}), 400
 
