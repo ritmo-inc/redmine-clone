@@ -23,7 +23,6 @@ from werkzeug.wrappers.response import Response as WerkzeugResponse
 from app import db
 from app.core.security import sanitize_input
 from app.project.model import Project, project_members
-from app.security import require_permission
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
 from app.task.toggle_timer import toggle_timer_route
@@ -44,7 +43,6 @@ def format_time_minutes(minutes: int) -> str:
 ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 task_bp = Blueprint("task", __name__)
-report_bp = Blueprint("report", __name__)
 
 toggle_timer_route(task_bp)
 
@@ -709,38 +707,6 @@ def my_tasks() -> ResponseType:
             format_time=format_time_minutes,
         ),
     )
-
-
-@report_bp.route("/report")
-@login_required
-@require_permission("view_reports")
-def report() -> ResponseType:
-    try:
-        # テスト環境の場合はそのまま処理を続行（権限チェックはデコレータでスキップされる）
-        users = User.query.filter_by(is_active=True).all()
-        return render_template("report.html", users=users)
-    except Exception:
-        flash("レポートの取得に失敗しました。", "danger")
-        return redirect(url_for("main.home"))
-
-
-@report_bp.route("/report/<int:user_id>")
-@login_required
-@require_permission("view_reports")
-def user_report(user_id: int) -> ResponseType:
-    try:
-        # テスト環境の場合はそのまま処理を続行（権限チェックはデコレータでスキップされる）
-        user = db.session.get(User, user_id)
-        if not user:
-            abort(404)
-        tasks = Task.query.filter_by(user_id=user_id).all()
-        total_time = sum(task.time for task in tasks if task.time is not None)
-        return render_template(
-            "report/user_report.html", user=user, tasks=tasks, total_time=total_time
-        )
-    except Exception:
-        flash("ユーザーレポートの取得に失敗しました。", "danger")
-        return redirect(url_for("report.report"))
 
 
 @task_bp.route("/<int:task_id>/complete", methods=["POST"])

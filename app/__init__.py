@@ -105,7 +105,8 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     # Blueprint登録
     from app.main.route import main
     from app.project.route import project_bp
-    from app.task.route import report_bp, task_bp
+    from app.report.route import report_bp
+    from app.task.route import task_bp
     from app.timelog.route import timelog
     from app.user.route import user
 
