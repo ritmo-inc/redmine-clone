@@ -201,6 +201,28 @@ class Task(db.Model):
 
         return result
 
+    @property
+    def status_id(self) -> str:
+        """タスクのステータスIDを取得する"""
+        return self.status.value
+
+    @status_id.setter
+    def status_id(self, id_value: str) -> None:
+        """タスクのステータスをIDで設定する"""
+        if isinstance(id_value, str):
+            for status in TaskStatus:
+                if status.value == id_value:
+                    self.status = status
+                    return
+            valid_values = [status.value for status in TaskStatus]
+            raise ValueError(
+                f"Invalid status value: {id_value}. "
+                f"Valid values are: {valid_values}"
+            )
+        else:
+            raise TypeError(
+                f"status_id must be a string, got {type(id_value).__name__}"
+            )
 
     def start_work(self) -> bool:
         """タスク作業を開始する"""
