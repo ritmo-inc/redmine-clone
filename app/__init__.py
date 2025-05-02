@@ -127,7 +127,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
     # ルートルート
     @app.route("/")
-    def root() -> Response:
+    def root() -> Union[Response, str]:
         from flask_login import current_user
 
         if current_user.is_authenticated:

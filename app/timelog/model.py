@@ -106,19 +106,19 @@ class TimeLog(db.Model):
     @staticmethod
     def get_total_hours_by_task(task_id: int) -> float:
         """タスクごとの合計作業時間を取得"""
-        result: Optional[float] = (
+        result = (
             db.session.query(func.sum(TimeLog.hours))
             .filter_by(task_id=task_id)
             .scalar()
         )
-        return result or 0.0
+        return float(result or 0.0)
 
     @staticmethod
     def get_total_hours_by_user(user_id: int) -> float:
         """ユーザーごとの合計作業時間を取得"""
-        result: Optional[float] = (
+        result = (
             db.session.query(func.sum(TimeLog.hours))
             .filter_by(user_id=user_id)
             .scalar()
         )
-        return result or 0.0
+        return float(result or 0.0)
