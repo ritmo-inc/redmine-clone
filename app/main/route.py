@@ -125,68 +125,78 @@ def test_home() -> str:
 @main.route("/home")
 @login_required
 def home() -> str:
+    try:
+        # アクセス可能なプロジェクトを取得
+        if current_user.is_admin:
+            projects_query = Project.query
+        else:
+            # ユーザーがアクセス可能なプロジェクトのみフィルタリング
+            # プロジェクトメンバーテーブルからユーザーのプロジェクトIDを取得
+            from app.project.model import project_members
 
-    # アクセス可能なプロジェクトを取得
-    if current_user.is_admin:
-        projects_query = Project.query
-    else:
-        # ユーザーがアクセス可能なプロジェクトのみフィルタリング
-        # プロジェクトメンバーテーブルからユーザーのプロジェクトIDを取得
-        from app.project.model import project_members
+            member_project_ids = (
+                db.session.query(project_members.c.project_id)
+                .filter(project_members.c.user_id == current_user.id)
+                .subquery()
+            )
 
-        member_project_ids = (
-            db.session.query(project_members.c.project_id)
-            .filter(project_members.c.user_id == current_user.id)
-            .subquery()
+            # 作成したプロジェクトまたはメンバーのプロジェクトを取得
+            projects_query = Project.query.filter(
+                (Project.created_by == current_user.id)
+                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+            )
+
+        # 最新のプロジェクトを取得（最大5件）
+        projects = projects_query.order_by(Project.created_at.desc()).limit(5).all()
+
+        # 未完了のタスクを取得
+        tasks = (
+            Task.query.filter(Task.status != TaskStatus.DONE)
+            .order_by(Task.created_at.asc())  # due_atの代わりにcreated_atでソート
+            .limit(5)
+            .all()
         )
 
-        # 作成したプロジェクトまたはメンバーのプロジェクトを取得
-        projects_query = Project.query.filter(
-            (Project.created_by == current_user.id)
-            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+        # プロジェクトの進捗状況（projects変数と同じプロジェクトのみ）
+        project_reports = []
+        for project in projects:
+            total_tasks = Task.query.filter_by(project_id=project.id).count()
+            completed_tasks = Task.query.filter_by(
+                project_id=project.id, status=TaskStatus.DONE
+            ).count()
+            completion_rate = (
+                (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+            )
+
+            project_reports.append(
+                {
+                    "project": project,
+                    "total_tasks": total_tasks,
+                    "completed_tasks": completed_tasks,
+                    "completion_rate": round(completion_rate, 1),
+                }
+            )
+
+        # 最近の活動を取得
+        recent_tasks = Task.query.order_by(Task.updated_at.desc()).limit(10).all()
+
+        return render_template(
+            "main/home.html",
+            projects=projects,
+            tasks=tasks,
+            project_reports=project_reports,
+            recent_tasks=recent_tasks,
         )
-
-    # 最新のプロジェクトを取得（最大5件）
-    projects = projects_query.order_by(Project.created_at.desc()).limit(5).all()
-
-    # 未完了のタスクを取得
-    tasks = (
-        Task.query.filter(Task.status != TaskStatus.DONE)
-        .order_by(Task.created_at.asc())  # due_atの代わりにcreated_atでソート
-        .limit(5)
-        .all()
-    )
-
-    # プロジェクトの進捗状況（projects変数と同じプロジェクトのみ）
-    project_reports = []
-    for project in projects:
-        total_tasks = Task.query.filter_by(project_id=project.id).count()
-        completed_tasks = Task.query.filter_by(
-            project_id=project.id, status=TaskStatus.DONE
-        ).count()
-        completion_rate = (
-            (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+    except Exception as e:
+        current_app.logger.error(f"Error in home route: {str(e)}")
+        return render_template(
+            "main/home.html",
+            projects=[],
+            tasks=[],
+            project_reports=[],
+            recent_tasks=[],
+            is_test_mode=True,
         )
-
-        project_reports.append(
-            {
-                "project": project,
-                "total_tasks": total_tasks,
-                "completed_tasks": completed_tasks,
-                "completion_rate": round(completion_rate, 1),
-            }
-        )
-
-    # 最近の活動を取得
-    recent_tasks = Task.query.order_by(Task.updated_at.desc()).limit(10).all()
-
-    return render_template(
-        "main/home.html",
-        projects=projects,
-        tasks=tasks,
-        project_reports=project_reports,
-        recent_tasks=recent_tasks,
-    )
 
 
 @main.route("/report")

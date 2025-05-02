@@ -68,7 +68,7 @@ content %}
             >
               <div class="d-flex w-100 justify-content-between">
                 <h6 class="mb-1">{{ task.title }}</h6>
-                <small class="text-muted">期限: {{ task.due_at.strftime('%Y-%m-%d') if task.due_at else '未設定' }}</small>
+                <small class="text-muted">作成日: {{ task.created_at.strftime('%Y-%m-%d') }}</small>
               </div>
               <small class="text-muted"
                 >プロジェクト: {{ task.project.title }}</small
@@ -102,7 +102,7 @@ content %}
                 >
               </div>
               <small class="text-muted"
-                >ステータス: {{ task.status.label }}</small
+                >ステータス: {{ task.status_label }}</small
               >
             </a>
             {% else %}
