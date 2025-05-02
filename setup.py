@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-def setup_database_directory():
+def setup_database_directory() -> bool:
     """データベースディレクトリとファイルの作成・権限設定"""
     root_dir = Path(__file__).parent.absolute()
 
@@ -34,7 +34,7 @@ def setup_database_directory():
     return True
 
 
-def setup_env_file():
+def setup_env_file() -> bool:
     """環境ファイルのセットアップ"""
     root_dir = Path(__file__).parent.absolute()
     env_example = root_dir / ".env.example"

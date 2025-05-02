@@ -5,6 +5,8 @@ Revises:
 Create Date: 2023-04-23 13:27:00.000000
 
 """
+from typing import Optional
+
 import sqlalchemy as sa
 from alembic import op
 
@@ -26,6 +28,7 @@ def upgrade() -> None:
         sa.Column('display_name', sa.String(length=120), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=False, default=sa.func.current_timestamp()),
         sa.Column('updated_at', sa.DateTime(), nullable=False, default=sa.func.current_timestamp(), onupdate=sa.func.current_timestamp()),
+        sa.Column('run_task_id', sa.Integer(), nullable=True),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('email')
     )
@@ -68,6 +71,8 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint('id')
     )
     
+    op.create_foreign_key(None, 'user', 'task', ['run_task_id'], ['id'], ondelete='SET NULL')
+    
     op.create_table('timelog',
         sa.Column('id', sa.Integer(), nullable=False),
         sa.Column('task_id', sa.Integer(), nullable=False),
@@ -82,9 +87,6 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(['user_id'], ['user.id'], ),
         sa.PrimaryKeyConstraint('id')
     )
-    
-    op.add_column('user', sa.Column('run_task_id', sa.Integer(), nullable=True))
-    op.create_foreign_key(None, 'user', 'task', ['run_task_id'], ['id'], ondelete='SET NULL')
 
 
 def downgrade() -> None:
