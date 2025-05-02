@@ -15,7 +15,7 @@ from app.timelog.model import ActivityType, TimeLog
 from app.user.model import User
 
 
-def init_db():
+def init_db() -> bool:
     """Initialize the database directly without migrations"""
     app = create_app()
 
