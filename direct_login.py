@@ -4,8 +4,6 @@ Run this script with: python direct_login.py
 Then access the application at: http://localhost:5000
 """
 
-from datetime import datetime
-
 from flask import Flask, session
 from flask_login import LoginManager, UserMixin, login_user
 

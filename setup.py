@@ -5,7 +5,6 @@ This script automates the database setup process for the application.
 
 import os
 import sys
-from pathlib import Path
 
 instance_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
 if not os.path.exists(instance_dir):
