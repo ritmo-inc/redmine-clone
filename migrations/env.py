@@ -1,6 +1,6 @@
 import logging
 from logging.config import fileConfig
-from typing import Any, List
+from typing import Any, List, Optional
 
 from alembic import context
 from flask import current_app
@@ -27,13 +27,12 @@ def get_engine() -> Any:
 
 
 def get_engine_url() -> str:
+    """エンジンURLを取得"""
     engine = get_engine()
     try:
-        # SQLAlchemy 1.4+
         rendered_url = engine.url.render_as_string(hide_password=False)
         result: str = rendered_url.replace("%", "%%")
     except AttributeError:
-        # SQLAlchemy 1.3
         result = str(engine.url).replace("%", "%%")
     return result
 
@@ -52,6 +51,7 @@ target_db = current_app.extensions["migrate"].db
 
 
 def get_metadata() -> Any:
+    """メタデータを取得"""
     if hasattr(target_db, "metadatas"):
         return target_db.metadatas[None]
     return target_db.metadata
