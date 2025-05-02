@@ -2,7 +2,6 @@
 セットアップスクリプト - データベースディレクトリとファイルの作成・権限設定
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -46,7 +45,7 @@ def setup_env_file():
             with open(env_example, "r") as src:
                 with open(env_file, "w") as dst:
                     dst.write(src.read())
-            print(f"Created .env file from .env.example", file=sys.stderr)
+            print("Created .env file from .env.example", file=sys.stderr)
         except Exception as e:
             print(f"Warning: Could not create .env file: {e}", file=sys.stderr)
             return False

@@ -1,6 +1,5 @@
 import logging
 from logging.config import fileConfig
-from typing import Any, List
 
 from alembic import context
 from flask import current_app
@@ -11,13 +10,11 @@ config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+fileConfig(config.config_file_name)
 logger = logging.getLogger("alembic.env")
 
 
-def get_engine() -> Any:
-    """データベースエンジンを取得"""
+def get_engine():
     try:
         # this works with Flask-SQLAlchemy<3 and Alchemical
         return current_app.extensions["migrate"].db.get_engine()
@@ -26,16 +23,11 @@ def get_engine() -> Any:
         return current_app.extensions["migrate"].db.engine
 
 
-def get_engine_url() -> str:
-    engine = get_engine()
+def get_engine_url():
     try:
-        # SQLAlchemy 1.4+
-        rendered_url = engine.url.render_as_string(hide_password=False)
-        result: str = rendered_url.replace("%", "%%")
+        return get_engine().url.render_as_string(hide_password=False).replace("%", "%%")
     except AttributeError:
-        # SQLAlchemy 1.3
-        result = str(engine.url).replace("%", "%%")
-    return result
+        return str(get_engine().url).replace("%", "%%")
 
 
 # add your model's MetaData object here
@@ -51,13 +43,13 @@ target_db = current_app.extensions["migrate"].db
 # ... etc.
 
 
-def get_metadata() -> Any:
+def get_metadata():
     if hasattr(target_db, "metadatas"):
         return target_db.metadatas[None]
     return target_db.metadata
 
 
-def run_migrations_offline() -> None:
+def run_migrations_offline():
     """Run migrations in 'offline' mode.
 
     This configures the context with just a URL
@@ -76,7 +68,7 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
+def run_migrations_online():
     """Run migrations in 'online' mode.
 
     In this scenario we need to create an Engine
@@ -87,9 +79,7 @@ def run_migrations_online() -> None:
     # this callback is used to prevent an auto-migration from being generated
     # when there are no changes to the schema
     # reference: http://alembic.zzzcomputing.com/en/latest/cookbook.html
-    def process_revision_directives(
-        context: Any, revision: Any, directives: List[Any]
-    ) -> None:
+    def process_revision_directives(context, revision, directives):
         if getattr(config.cmd_opts, "autogenerate", False):
             script = directives[0]
             if script.upgrade_ops.is_empty():

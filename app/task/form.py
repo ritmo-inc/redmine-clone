@@ -5,7 +5,6 @@ from flask_wtf import FlaskForm
 from wtforms import (
     DateField,
     FloatField,
-    HiddenField,
     SelectField,
     StringField,
     SubmitField,
