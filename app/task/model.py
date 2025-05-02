@@ -68,6 +68,7 @@ class Task(db.Model):
     """Task model definition"""
 
     __tablename__ = "task"
+    __allow_unmapped__ = True  # Allow unmapped attributes like _start_at and _estimated_hours
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     title: Mapped[str] = mapped_column(db.String(100), nullable=False)
