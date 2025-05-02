@@ -1,0 +1,87 @@
+version: '3'
+
+env:
+  PYTHON_VERSION: 3.11.11
+
+tasks:
+  setup:
+    desc: "初期セットアップを行います（データベース作成、マイグレーション、シードデータ投入）"
+    cmds:
+      - poetry install
+      - python setup.py
+      - poetry run flask db upgrade
+      - poetry run python -m app.seed
+    silent: false
+
+  run:
+    desc: "アプリケーションを起動します"
+    cmds:
+      - poetry run flask run
+    silent: false
+
+  lint:
+    desc: "コードの品質チェックを行います"
+    cmds:
+      - poetry run black .
+      - poetry run isort .
+      - poetry run flake8
+      - poetry run mypy .
+    silent: false
+
+  format:
+    desc: "コードを自動フォーマットします"
+    cmds:
+      - poetry run black .
+      - poetry run isort .
+    silent: false
+
+  clean:
+    desc: "一時ファイルやキャッシュを削除します"
+    cmds:
+      - rm -rf .pytest_cache
+      - rm -rf .mypy_cache
+      - rm -rf .coverage
+      - rm -rf htmlcov
+      - find . -type d -name "__pycache__" -exec rm -rf {} +
+      - find . -type f -name "*.pyc" -delete
+    silent: false
+
+  reset-db:
+    desc: "データベースをリセットします"
+    cmds:
+      - rm -f instance/site.db
+      - python setup.py
+      - poetry run flask db upgrade
+      - poetry run python -m app.seed
+    silent: false
+
+  install-asdf:
+    desc: "asdfとPythonをインストールします"
+    cmds:
+      - |
+        if [ ! -d "$HOME/.asdf" ]; then
+          git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.13.1
+          echo '. "$HOME/.asdf/asdf.sh"' >> ~/.bashrc
+          echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
+          . "$HOME/.asdf/asdf.sh"
+        fi
+      - |
+        if ! asdf plugin list | grep -q python; then
+          asdf plugin add python
+        fi
+      - asdf install python {{.PYTHON_VERSION}}
+      - asdf local python {{.PYTHON_VERSION}}
+    silent: false
+
+  install-poetry:
+    desc: "Poetryをインストールします"
+    cmds:
+      - curl -sSL https://install.python-poetry.org | python3 -
+    silent: false
+
+  full-setup:
+    desc: "asdf、Python、Poetry、アプリケーションの完全セットアップを行います"
+    deps: [install-asdf, install-poetry]
+    cmds:
+      - task: setup
+    silent: false
