@@ -5,7 +5,7 @@ content %}
   <div class="card">
     <div class="card-body">
       <form method="POST" action="{{ url_for('task.new') }}" class="needs-validation" novalidate>
-        {{ form.hidden_tag() }}
+        {{ form.csrf_token }}
         <div class="form-group">
           {{ form.title.label(class="form-control-label") }}
           {{ form.title(class="form-control", required=True) }}
@@ -64,8 +64,20 @@ content %}
           {% endif %}
         </div>
         <div class="form-group">
-          {{ form.project_id.label(class="form-control-label") }}
-          {{ form.project_id(class="form-control") }}
+          <label class="form-control-label">プロジェクトID</label>
+          <select name="project_id" class="form-control" required>
+            <option value="">プロジェクトを選択してください</option>
+            {% if projects %}
+              {% for project in projects %}
+                <option value="{{ project.id }}">{{ project.title }}</option>
+              {% endfor %}
+            {% else %}
+              <option value="" disabled>利用可能なプロジェクトがありません</option>
+            {% endif %}
+          </select>
+          <div class="text-muted small mt-1">
+            デバッグ: {{ projects|length if projects else 0 }} プロジェクトが利用可能
+          </div>
           {% if form.project_id.errors %}
             <div class="invalid-feedback d-block">
               {% for error in form.project_id.errors %}

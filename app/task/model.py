@@ -73,15 +73,30 @@ class Task(db.Model):
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     title: Mapped[str] = mapped_column(db.String(100), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(db.Text)
-    status_id: Mapped[str] = mapped_column(
-        db.String(20), nullable=False, default=TaskStatus.TODO.value
+    _status_id: Mapped[str] = mapped_column(
+        "status_id", db.String(20), nullable=False, default=TaskStatus.TODO.value
     )
     priority: Mapped[int] = mapped_column(db.Integer, default=0)
     
     @property
+    def status_id(self) -> str:
+        """Get the status_id value"""
+        return self._status_id
+        
+    @status_id.setter
+    def status_id(self, value: str) -> None:
+        """Set the status_id value directly"""
+        self._status_id = value
+        
+    @property
     def status(self) -> TaskStatus:
         """Get the TaskStatus enum from status_id"""
-        return TaskStatus(self.status_id)
+        return TaskStatus(self._status_id)
+        
+    @status.setter
+    def status(self, status: TaskStatus) -> None:
+        """Set the status_id from TaskStatus enum"""
+        self._status_id = status.value
     
     _estimated_hours: float = 0.0
     
@@ -230,28 +245,6 @@ class Task(db.Model):
 
         return result
 
-    @property
-    def status_id(self) -> str:
-        """タスクのステータスIDを取得する"""
-        return self.status.value
-
-    @status_id.setter
-    def status_id(self, id_value: str) -> None:
-        """タスクのステータスをIDで設定する"""
-        if isinstance(id_value, str):
-            for status in TaskStatus:
-                if status.value == id_value:
-                    self.status = status
-                    return
-            valid_values = [status.value for status in TaskStatus]
-            raise ValueError(
-                f"Invalid status value: {id_value}. "
-                f"Valid values are: {valid_values}"
-            )
-        else:
-            raise TypeError(
-                f"status_id must be a string, got {type(id_value).__name__}"
-            )
 
     def start_work(self) -> bool:
         """タスク作業を開始する"""
@@ -263,7 +256,7 @@ class Task(db.Model):
             return False
         self.start_at = datetime.utcnow()
         # ステータスを進行中に変更
-        self.status_id = TaskStatus.IN_PROGRESS.value
+        self._status_id = TaskStatus.IN_PROGRESS.value
         return True
 
     def stop_work(self) -> bool:
@@ -282,10 +275,10 @@ class Task(db.Model):
 
     def complete(self) -> bool:
         """タスクを完了としてマークする"""
-        self.status_id = TaskStatus.DONE.value
+        self._status_id = TaskStatus.DONE.value
         return True
 
     @property
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
-        return self.status_id == TaskStatus.DONE.value
+        return self._status_id == TaskStatus.DONE.value

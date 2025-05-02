@@ -180,15 +180,18 @@ def new() -> ResponseType:
         .subquery()
     )
 
-    # ユーザーが作成したプロジェクトかメンバーであるプロジェクトを取得
-    accessible_projects = (
-        Project.query.filter(
-            (Project.created_by == current_user.id)
-            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+    # 管理者の場合は全プロジェクト、それ以外はユーザーが作成したプロジェクトかメンバーであるプロジェクトを取得
+    if current_user.is_admin:
+        accessible_projects = Project.query.order_by(Project.title).all()
+    else:
+        accessible_projects = (
+            Project.query.filter(
+                (Project.created_by == current_user.id)
+                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+            )
+            .order_by(Project.title)
+            .all()
         )
-        .order_by(Project.title)
-        .all()
-    )
 
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
@@ -219,7 +222,7 @@ def new() -> ResponseType:
         flash("タスクが作成されました。", "success")
         return redirect(url_for("task.detail", task_id=task.id))
 
-    return render_template("task/new.html", form=form)
+    return render_template("task/new.html", form=form, projects=accessible_projects)
 
 
 @task_bp.route("/<int:task_id>", methods=["GET"])
@@ -296,15 +299,18 @@ def edit(task_id: int) -> ResponseType:
         .subquery()
     )
 
-    # ユーザーが作成したプロジェクトかメンバーであるプロジェクトを取得
-    accessible_projects = (
-        Project.query.filter(
-            (Project.created_by == current_user.id)
-            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+    # 管理者の場合は全プロジェクト、それ以外はユーザーが作成したプロジェクトかメンバーであるプロジェクトを取得
+    if current_user.is_admin:
+        accessible_projects = Project.query.order_by(Project.title).all()
+    else:
+        accessible_projects = (
+            Project.query.filter(
+                (Project.created_by == current_user.id)
+                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+            )
+            .order_by(Project.title)
+            .all()
         )
-        .order_by(Project.title)
-        .all()
-    )
 
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
