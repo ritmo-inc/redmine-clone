@@ -192,7 +192,6 @@ def _handle_normal_login(form: LoginForm) -> ResponseType:
 
     # ログイン成功
     login_user(user, remember=form.remember.data)
-    user.last_login = datetime.utcnow()
     db.session.commit()
     flash("ログインしました。", "success")
 
