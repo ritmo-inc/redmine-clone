@@ -1,9 +1,9 @@
 """
 Direct database initialization script for local development.
-This bypasses migrations which have issues with SQLite's lack of ALTER constraint support.
+This bypasses migrations which have issues with SQLite's lack of ALTER constraint 
+support.
 """
 
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
