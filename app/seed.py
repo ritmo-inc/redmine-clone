@@ -2,7 +2,7 @@ from werkzeug.security import generate_password_hash
 
 from app import db
 from app.project.model import Project
-from app.task.model import Task
+from app.task.model import Task, TaskStatus
 from app.user.model import User
 
 
@@ -75,7 +75,7 @@ def seed_test_data() -> None:
         title="タスク1",
         description="テストタスク1の説明",
         project_id=project1.id,
-        status_id="todo",  # open
+        status=TaskStatus.TODO,  # open
         priority=2,  # medium
         user_id=user1.id,
         created_by=admin.id,
@@ -86,7 +86,7 @@ def seed_test_data() -> None:
         title="タスク2",
         description="テストタスク2の説明",
         project_id=project1.id,
-        status_id="in_progress",
+        status=TaskStatus.IN_PROGRESS,
         priority=3,  # high
         user_id=admin.id,
         created_by=admin.id,
@@ -97,7 +97,7 @@ def seed_test_data() -> None:
         title="タスク3",
         description="テストタスク3の説明",
         project_id=project2.id,
-        status_id="todo",  # open
+        status=TaskStatus.TODO,  # open
         priority=1,  # low
         user_id=user2.id,
         created_by=user1.id,

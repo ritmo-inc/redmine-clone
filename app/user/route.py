@@ -17,7 +17,7 @@ from werkzeug.wrappers.response import Response as WerkzeugResponse
 from app import db
 from app.core.exceptions import ValidationError
 from app.core.security import sanitize_input, validate_password_strength
-from app.task.model import Task
+from app.task.model import Task, TaskStatus
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
 from app.user.model import User
 
@@ -124,7 +124,7 @@ def test_login() -> ResponseType:
 @user.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")  # ログイン試行回数の制限
 def login() -> ResponseType:
-    # テスト環境の場合は認証済みかのチェックをスキップ
+    # Prevent redirect loops by checking if user is already authenticated
     if current_user.is_authenticated and not _is_test_environment():
         return cast(ResponseType, redirect(url_for("main.home")))
 
@@ -141,6 +141,10 @@ def login() -> ResponseType:
             current_app.logger.error(f"Login error: {str(e)}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
+    next_param = request.args.get("next", "")
+    if next_param and ('/login' in next_param):
+        return render_template("user/login.html", title="Login", form=form)
+    
     return render_template("user/login.html", title="Login", form=form)
 
 
@@ -176,27 +180,33 @@ def _handle_normal_login(form: LoginForm) -> ResponseType:
         return render_template("user/login.html", title="Login", form=form)
 
     email = sanitize_input(email_data.lower().strip())
-    user = User.query.filter_by(email=email).first()
+    
+    try:
+        user = User.query.filter_by(email=email).first()
 
-    if not user or not check_password_hash(user.password, form.password.data or ""):
-        flash(
-            "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
-            "danger",
-        )
-        current_app.logger.warning(f"Failed login attempt for email: {email}")
+        if not user or not check_password_hash(user.password, form.password.data or ""):
+            flash(
+                "ログインに失敗しました。メールアドレスまたはパスワードが正しくありません。",
+                "danger",
+            )
+            current_app.logger.warning(f"Failed login attempt for email: {email}")
+            return render_template("user/login.html", title="Login", form=form)
+
+        if not user.is_active:
+            flash("このアカウントは無効化されています。", "danger")
+            return render_template("user/login.html", title="Login", form=form)
+
+        # ログイン成功
+        login_user(user, remember=form.remember.data)
+        # user.last_login = datetime.utcnow()  # User modelに存在しないフィールド
+        db.session.commit()
+        flash("ログインしました。", "success")
+
+        return _redirect_after_login()
+    except Exception as e:
+        current_app.logger.error(f"Login error: {e}")
+        flash("ログイン処理中にエラーが発生しました。", "danger")
         return render_template("user/login.html", title="Login", form=form)
-
-    if not user.is_active:
-        flash("このアカウントは無効化されています。", "danger")
-        return render_template("user/login.html", title="Login", form=form)
-
-    # ログイン成功
-    login_user(user, remember=form.remember.data)
-    # user.last_login = datetime.utcnow()  # User modelに存在しないフィールド
-    db.session.commit()
-    flash("ログインしました。", "success")
-
-    return _redirect_after_login()
 
 
 def _redirect_after_login() -> ResponseType:
@@ -206,7 +216,7 @@ def _redirect_after_login() -> ResponseType:
         return cast(ResponseType, redirect(url_for("main.test_home")))
 
     next_page = request.args.get("next")
-    if next_page and next_page.startswith("/"):  # 相対URLのみ許可
+    if next_page and next_page.startswith("/") and not next_page.startswith("/login"):
         return cast(ResponseType, redirect(next_page))
     return cast(ResponseType, redirect(url_for("main.home")))
 
@@ -226,7 +236,7 @@ def account() -> str:
 
     user_tasks = Task.query.filter_by(user_id=current_user.id).count()
     completed_tasks = Task.query.filter_by(
-        user_id=current_user.id, status_id="done"
+        user_id=current_user.id, status=TaskStatus.DONE
     ).count()
 
     # プロジェクト数を取得 (機能実装に依存)
@@ -238,12 +248,16 @@ def account() -> str:
         pass
 
     # 最近のタスク
-    recent_tasks = (
-        Task.query.filter_by(user_id=current_user.id)
-        .order_by(Task.updated_at.desc())
-        .limit(3)
-        .all()
-    )
+    try:
+        recent_tasks = (
+            Task.query.filter_by(user_id=current_user.id)
+            .order_by(Task.updated_at.desc())
+            .limit(3)
+            .all()
+        )
+    except Exception as e:
+        current_app.logger.error(f"Error fetching recent tasks: {e}")
+        recent_tasks = []
 
     return render_template(
         "user/account.html",
