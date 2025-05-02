@@ -100,12 +100,7 @@
                 <span>総作業時間:</span>
                 <span class="badge bg-secondary">{{ report.total_time }}分</span>
               </div>
-              <div class="d-flex justify-content-between mt-2">
-                <span>パフォーマンス指標:</span>
-                <span class="badge {% if report.performance_index >= 1 %}bg-success{% else %}bg-warning{% endif %}">
-                  {{ report.performance_index }}
-                </span>
-              </div>
+              <!-- パフォーマンス指標セクションをYAGNIの法則に従って削除 -->
             </div>
           </div>
         </div>
@@ -130,7 +125,7 @@
                   <th>総作業時間</th>
                   <th>ユーザー別作業時間</th>
                   <th>タスク完了率</th>
-                  <th>パフォーマンス指標</th>
+                  <!-- パフォーマンス指標列をYAGNIの法則に従って削除 -->
                 </tr>
               </thead>
               <tbody>
@@ -160,11 +155,7 @@
                     </div>
                     <small>{{ report.completion_rate }}%</small>
                   </td>
-                  <td>
-                    <span class="badge {% if report.performance_index >= 1 %}bg-success{% else %}bg-warning{% endif %}">
-                      {{ report.performance_index }}
-                    </span>
-                  </td>
+                  <!-- パフォーマンス指標データセルをYAGNIの法則に従って削除 -->
                 </tr>
                 {% endfor %}
               </tbody>
