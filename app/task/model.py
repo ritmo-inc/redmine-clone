@@ -81,7 +81,23 @@ class Task(db.Model):
     def status(self) -> TaskStatus:
         """Get the TaskStatus enum from status_id"""
         return TaskStatus(self.status_id)
-    estimated_hours: Mapped[Optional[float]] = mapped_column(db.Float)
+    
+    _estimated_hours: float = 0.0
+    
+    @property
+    def estimated_hours(self) -> Optional[float]:
+        """Get estimated hours (not stored in database)"""
+        return self._estimated_hours
+        
+    @estimated_hours.setter
+    def estimated_hours(self, value: Optional[float]) -> None:
+        """Set estimated hours (not stored in database)"""
+        if value is not None:
+            self._estimated_hours = value
+        else:
+            self._estimated_hours = 0.0
+            
+    progress: Mapped[int] = mapped_column(db.Integer, default=0)
     user_id: Mapped[Optional[int]] = mapped_column(
         db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
     )
