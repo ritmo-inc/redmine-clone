@@ -142,9 +142,9 @@ def login() -> ResponseType:
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
     next_param = request.args.get("next", "")
-    if next_param and ('/login' in next_param):
+    if next_param and ("/login" in next_param):
         return render_template("user/login.html", title="Login", form=form)
-    
+
     return render_template("user/login.html", title="Login", form=form)
 
 
@@ -180,7 +180,7 @@ def _handle_normal_login(form: LoginForm) -> ResponseType:
         return render_template("user/login.html", title="Login", form=form)
 
     email = sanitize_input(email_data.lower().strip())
-    
+
     try:
         user = User.query.filter_by(email=email).first()
 

@@ -2,6 +2,7 @@
 Setup script for Redmine Clone application.
 This script automates the database setup process for the application.
 """
+
 import os
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ db_path = os.path.join(instance_dir, "site.db")
 
 if not os.path.exists(db_path):
     try:
-        with open(db_path, 'w') as f:
+        with open(db_path, "w") as f:
             pass
         print(f"Created empty database file at {db_path}", file=sys.stderr)
     except Exception as e:
@@ -33,7 +34,7 @@ except Exception as e:
 env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 if not os.path.exists(env_path):
     try:
-        with open(env_path, 'w') as f:
+        with open(env_path, "w") as f:
             f.write(f"DATABASE_URL=sqlite:///{db_path}\n")
             f.write("SECRET_KEY=development-key\n")
         print(f"Created .env file at {env_path}", file=sys.stderr)

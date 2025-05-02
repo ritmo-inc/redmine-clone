@@ -56,7 +56,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         app.config["WTF_CSRF_ENABLED"] = False
     else:
-        db_path = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(__file__)), "instance", "site.db"))
+        db_path = os.path.abspath(
+            os.path.join(
+                os.path.dirname(os.path.dirname(__file__)), "instance", "site.db"
+            )
+        )
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
         if os.path.exists(db_path):
             os.chmod(db_path, 0o666)  # Make database file writable
@@ -125,10 +129,12 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     @app.route("/")
     def root() -> Response:
         from flask_login import current_user
+
         if current_user.is_authenticated:
             return redirect(url_for("main.home"))
         else:
             from app.user.form import LoginForm
+
             form = LoginForm()
             return render_template("user/login.html", title="Login", form=form)
 

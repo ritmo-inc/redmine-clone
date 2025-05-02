@@ -53,7 +53,9 @@ def get_time_statistics(
         .filter(Task.project_id == project_id)
     )
     if start_date and end_date:
-        time_query = time_query.filter(TimeLog.logged_date.between(start_date, end_date))
+        time_query = time_query.filter(
+            TimeLog.logged_date.between(start_date, end_date)
+        )
 
     # Type annotation to resolve the mypy error
     total_time: float = time_query.scalar() or 0
