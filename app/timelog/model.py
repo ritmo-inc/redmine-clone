@@ -1,6 +1,6 @@
 """Time log model for tracking task work time"""
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 from typing import Dict, Optional
 
@@ -49,7 +49,7 @@ class TimeLog(db.Model):
         SQLAlchemyEnum(ActivityType), nullable=False, default=ActivityType.DEVELOPMENT
     )
     comment: Mapped[Optional[str]] = mapped_column(db.Text)
-    logged_date: Mapped[datetime] = mapped_column(
+    logged_date: Mapped[date] = mapped_column(
         db.Date, nullable=False, default=datetime.utcnow
     )
     created_at: Mapped[datetime] = mapped_column(
