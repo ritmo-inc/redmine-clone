@@ -46,7 +46,7 @@ class User(UserMixin, db.Model):
 
     # リレーションシップ
     tasks = relationship(
-        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="assignee"
+        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="user"
     )
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"

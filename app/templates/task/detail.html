@@ -111,8 +111,8 @@ block content %}
               <h6 class="text-muted mb-2">
                 <i class="fas fa-user"></i> 担当者
               </h6>
-              {% if task.assignee %}
-              <span>{{ task.assignee.name }}</span>
+              {% if task.user %}
+              <span>{{ task.user.name }}</span>
               {% else %}
               <span class="text-muted">未割当</span>
               {% endif %}
