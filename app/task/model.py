@@ -5,7 +5,6 @@ from enum import Enum
 from typing import Dict, List, Optional
 
 from sqlalchemy import Enum as SQLAlchemyEnum
-from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app import db
@@ -162,13 +161,6 @@ class Task(db.Model):
         """指定されたユーザーが作成者かどうかを判定"""
         return self.created_by == user_id
 
-    @hybrid_property
-    def progress_percentage(self) -> int:
-        """タスクの進捗率を計算 - シンプル化"""
-        if self.status == TaskStatus.DONE:
-            return 100
-        return 0
-
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""
         return {
@@ -180,7 +172,6 @@ class Task(db.Model):
             "priority": self.priority,
             "estimated_hours": self.estimated_hours,
             "total_logged_hours": self.total_logged_hours,
-            "progress_percentage": self.progress_percentage,
             "assignee_id": self.assignee_id,
             "assignee": self.assignee.to_dict() if self.assignee else None,
             "project_id": self.project_id,
@@ -202,32 +193,6 @@ class Task(db.Model):
         return result
 
     @property
-    def status_name(self) -> str:
-        """タスクのステータス名を取得する"""
-        return self.status.name.lower()
-
-    @status_name.setter
-    def status_name(self, name: str) -> None:
-        """タスクのステータスを名前で設定する"""
-        try:
-            # nameが大文字小文字を問わずTaskStatusのいずれかの名前と一致する場合、そのステータスをセットする
-            name = name.upper()
-            # 'OPEN'をTODOとして処理する特別な互換性対応
-            if name == "OPEN":
-                self.status = TaskStatus.TODO
-            else:
-                self.status = TaskStatus[name]
-        except KeyError:
-            # 一致するステータスがない場合はValueErrorを発生させる
-            valid_names = [status.name.lower() for status in TaskStatus]
-            valid_names.append(
-                "open"
-            )  # 互換性のために'open'も有効なステータス名として表示
-            raise ValueError(
-                f"Invalid status name: {name.lower()}. Valid names are: {valid_names}"
-            )
-
-    @property
     def status_id(self) -> str:
         """タスクのステータスIDを取得する"""
         return self.status.value
@@ -235,14 +200,11 @@ class Task(db.Model):
     @status_id.setter
     def status_id(self, id_value: str) -> None:
         """タスクのステータスをIDで設定する"""
-        # 文字列が渡された場合
         if isinstance(id_value, str):
-            # 直接TaskStatusの値と比較
             for status in TaskStatus:
                 if status.value == id_value:
                     self.status = status
                     return
-            # 一致するステータスがない場合
             valid_values = [status.value for status in TaskStatus]
             raise ValueError(
                 f"Invalid status value: {id_value}. "
@@ -289,9 +251,3 @@ class Task(db.Model):
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
         return self.status == TaskStatus.DONE
-
-    @property
-    def time_spent_minutes(self) -> int:
-        """タスクの作業時間を分単位で取得する"""
-        # time_spentは時間単位で保存されているため、分に変換
-        return int(self.time_spent * 60)

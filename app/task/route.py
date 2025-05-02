@@ -562,7 +562,11 @@ def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
 def _has_task_access_permission(task: Task, task_id: int) -> bool:
     """タスクへのアクセス権をチェック"""
     project = db.session.get(Project, task.project_id)
-    if not project or not project.is_accessible_by(cast(User, current_user)):
+    if not project or not (
+        project.is_member(cast(User, current_user))
+        or current_user.is_admin
+        or project.created_by == current_user.id
+    ):
         current_app.logger.warning(
             f"タスク開始権限エラー: task_id={task_id}, user_id={current_user.id}, "
             f"project_id={task.project_id}, アクセス権限なし"
@@ -652,7 +656,11 @@ def stop_task(task_id: int) -> ResponseType:
 
         # タスクが属するプロジェクトへのアクセス権をチェック
         project = db.session.get(Project, task.project_id)
-        if not project or not project.is_accessible_by(cast(User, current_user)):
+        if not project or not (
+            project.is_member(cast(User, current_user))
+            or current_user.is_admin
+            or project.created_by == current_user.id
+        ):
             flash("このタスクへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
 
@@ -752,24 +760,6 @@ def complete_task(task_id: int) -> ResponseType:
         if is_test:
             current_app.logger.info(f"テストモードでタスク完了処理: task_id={task_id}")
 
-            # 親タスクが存在し、完了していない場合はエラー
-            if task.parent_id and task.parent and not task.parent.is_completed:
-                flash_message = (
-                    "親タスクが完了していないため、このタスクを完了できません。"
-                )
-                current_app.logger.warning(
-                    f"親タスク未完了: task_id={task_id}, parent_id={task.parent_id}"
-                )
-                flash(flash_message, "warning")
-                return redirect(
-                    url_for(
-                        "task.detail",
-                        task_id=task_id,
-                        flash_message=flash_message,
-                        flash_category="warning",
-                    )
-                )
-
             # タスクを完了状態に更新
             task.status_id = TaskStatus.DONE.value
             db.session.commit()
@@ -793,19 +783,13 @@ def complete_task(task_id: int) -> ResponseType:
 
         # タスクが属するプロジェクトへのアクセス権をチェック
         project = Project.query.get(task.project_id)
-        if not project or not project.is_accessible_by(cast(User, current_user)):
+        if not project or not (
+            project.is_member(cast(User, current_user))
+            or current_user.is_admin
+            or project.created_by == current_user.id
+        ):
             flash("このタスクへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list"))
-
-        # 親タスクが存在し、完了していない場合はエラー
-        if task.parent_id and task.parent and not task.parent.is_completed:
-            flash_message = "親タスクが完了していないため、このタスクを完了できません。"
-            current_app.logger.warning(
-                f"親タスク未完了: task_id={task_id}, parent_id={task.parent_id}"
-            )
-            flash(flash_message, "warning")
-            # 詳細ページにフラッシュメッセージつきで戻る
-            return redirect(url_for("task.detail", task_id=task_id))
 
         # タスクを完了状態に更新
         task.status_id = TaskStatus.DONE.value
@@ -838,29 +822,6 @@ def complete_task(task_id: int) -> ResponseType:
 
     # タスク詳細ページにリダイレクト
     return redirect(url_for("task.detail", task_id=task_id))
-
-
-# @task_bp.route("/<int:task_id>/close", methods=["GET", "POST"])
-# @login_required
-# def close(task_id: int) -> ResponseType:
-#     """タスククローズ"""
-#     # 実装は完了処理と同じ
-#     return cast(ResponseType, complete_task(task_id))
-#
-#
-# @task_bp.route("/<int:task_id>/reopen", methods=["GET", "POST"])
-# @login_required
-# def reopen(task_id: int) -> ResponseType:
-#     """タスク再オープン"""
-#     # 実装は完了処理と同じ
-#     return cast(ResponseType, complete_task(task_id))
-#
-#
-# @task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
-# @login_required
-# def start(task_id: int) -> ResponseType:
-#     """タスク開始（時間記録機能に統合）"""
-#     return redirect(url_for("timelog.start_tracking", task_id=task_id))
 
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])

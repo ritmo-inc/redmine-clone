@@ -1,5 +1,4 @@
 # security.py
-import re
 from functools import wraps
 from typing import Any, Callable, Optional, TypeVar, cast
 
@@ -138,6 +137,7 @@ def sanitize_input(text: str) -> str:
 def validate_password_strength(password: str) -> None:
     """
     パスワードの強度を検証する。要件を満たさない場合は例外を発生させる。
+    YAGNIの法則に従って簡素化。
 
     Args:
         password (str): 検証するパスワード
@@ -149,17 +149,3 @@ def validate_password_strength(password: str) -> None:
 
     if len(password) < 8:
         raise ValidationError("パスワードは8文字以上である必要があります。")
-
-    if not re.search(r"[A-Z]", password):
-        raise ValidationError("パスワードには大文字を含める必要があります。")
-
-    if not re.search(r"[a-z]", password):
-        raise ValidationError("パスワードには小文字を含める必要があります。")
-
-    if not re.search(r"\d", password):
-        raise ValidationError("パスワードには数字を含める必要があります。")
-
-    # 特殊文字のパターンを変数に分割して行長を短くする
-    special_chars = r"[!@#$%^&*(),.?\":{}|<>]"
-    if not re.search(special_chars, password):
-        raise ValidationError("パスワードには特殊文字を含める必要があります。")

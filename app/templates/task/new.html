@@ -85,17 +85,7 @@ content %}
             </div>
           {% endif %}
         </div>
-        <div class="form-group">
-          {{ form.progress.label(class="form-control-label") }}
-          {{ form.progress(class="form-control", min="0", max="100") }}
-          {% if form.progress.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.progress.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
+        <!-- 進捗フィールドをYAGNIの法則に従って削除 -->
         <div class="form-group">
           {{ form.time.label(class="form-control-label") }}
           {{ form.time(class="form-control", min="0") }}

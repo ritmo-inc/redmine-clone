@@ -130,24 +130,7 @@ block content %}
               {% endif %}
             </div>
 
-            <!-- 進捗 -->
-            <div class="col-12">
-              <h6 class="text-muted mb-2">
-                <i class="fas fa-chart-line"></i> 進捗
-              </h6>
-              <div class="progress" style="height: 20px">
-                <div
-                  class="progress-bar"
-                  role="progressbar"
-                  style="width: {{ task.progress }}%;"
-                  aria-valuenow="{{ task.progress }}"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                >
-                  {{ task.progress }}%
-                </div>
-              </div>
-            </div>
+            <!-- 進捗セクションをYAGNIの法則に従って削除 -->
           </div>
         </div>
       </div>
