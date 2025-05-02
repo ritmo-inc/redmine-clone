@@ -1,6 +1,6 @@
 """
 Direct database initialization script for local development.
-This bypasses migrations which have issues with SQLite's lack of ALTER constraint 
+This bypasses migrations which have issues with SQLite's lack of ALTER constraint
 support.
 """
 
