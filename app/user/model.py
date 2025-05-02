@@ -85,6 +85,22 @@ class User(UserMixin, db.Model):
             return []
 
     @property
+    def assigned_tasks(self) -> List[Any]:
+        """担当タスク一覧 (active_tasksのエイリアス)"""
+        return self.active_tasks
+
+    @property
+    def avatar_url(self) -> Optional[str]:
+        """アバターURL (現在は未実装)"""
+        return None
+
+    @property
+    def avatar_color(self) -> str:
+        """アバターの背景色"""
+        colors = ["primary", "secondary", "success", "danger", "warning", "info"]
+        return colors[self.id % len(colors)]
+
+    @property
     def completed_tasks(self) -> List[Any]:
         """完了済みのタスク一覧"""
         try:

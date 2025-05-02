@@ -1,4 +1,3 @@
-from datetime import datetime
 from functools import wraps
 from typing import Any, Callable, Union, cast
 
@@ -192,7 +191,6 @@ def _handle_normal_login(form: LoginForm) -> ResponseType:
 
     # ログイン成功
     login_user(user, remember=form.remember.data)
-    user.last_login = datetime.utcnow()
     db.session.commit()
     flash("ログインしました。", "success")
 
