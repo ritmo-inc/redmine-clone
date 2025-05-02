@@ -128,7 +128,9 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         if current_user.is_authenticated:
             return redirect(url_for("main.home"))
         else:
-            return redirect(url_for("user.login", next=None))
+            from app.user.form import LoginForm
+            form = LoginForm()
+            return render_template("user/login.html", title="Login", form=form)
 
     return app
 
