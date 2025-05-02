@@ -126,7 +126,17 @@ class Task(db.Model):
         """Set start time (not stored in database)"""
         self._start_at = value
         
-    time_spent: Mapped[float] = mapped_column(db.Float, default=0)
+    _time_spent: float = 0.0
+    
+    @property
+    def time_spent(self) -> float:
+        """Get time spent (not stored in database)"""
+        return self._time_spent
+        
+    @time_spent.setter
+    def time_spent(self, value: float) -> None:
+        """Set time spent (not stored in database)"""
+        self._time_spent = value
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], back_populates="tasks")
