@@ -50,7 +50,7 @@ class TimeLog(db.Model):
     )
     comment: Mapped[Optional[str]] = mapped_column(db.Text)
     logged_date: Mapped[date] = mapped_column(
-        db.Date, nullable=False, default=datetime.utcnow
+        db.Date, nullable=False, default=lambda: datetime.utcnow().date()
     )
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
@@ -95,7 +95,7 @@ class TimeLog(db.Model):
             "task_id": self.task_id,
             "user_id": self.user_id,
             "hours": self.hours,
-            "activity_type": self.activity_type,
+            "activity_type": str(self.activity_type),
             "activity_label": self.activity_label,
             "comment": self.comment,
             "logged_date": self.logged_date.isoformat() if self.logged_date else None,
