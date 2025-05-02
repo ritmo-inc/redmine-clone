@@ -41,8 +41,9 @@ class TaskForm(FlaskForm):
         ],
         render_kw={"rows": 5},
     )
-    status_id = StringField(
+    status_id = SelectField(
         "ステータス",
+        choices=[("todo", "未着手"), ("in_progress", "進行中"), ("done", "完了")],
         validators=[DataRequired(message="ステータスは必須です")],
     )
     priority_id = SelectField(
@@ -52,8 +53,8 @@ class TaskForm(FlaskForm):
         coerce=int,
     )
     due_at = DateField("期限", validators=[Optional()], format="%Y-%m-%d")
-    project_id = HiddenField(
-        "プロジェクトID", validators=[DataRequired(message="プロジェクトIDは必須です")]
+    project_id = SelectField(
+        "プロジェクトID", validators=[DataRequired(message="プロジェクトIDは必須です")], coerce=int
     )
     user_id = SelectField("担当者", validators=[Optional()], coerce=int)
     time = FloatField(
