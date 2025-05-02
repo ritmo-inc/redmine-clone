@@ -56,25 +56,20 @@ curl -sSL https://install.python-poetry.org | python3 -
    poetry install
    ```
 
-3. 環境ファイルの作成:
+3. データベースのセットアップ:
 
    ```bash
-   cp .env.example .env
-   ```
-
-4. データベースの初期化:
-
-   ```bash
+   # データベースディレクトリとファイルの作成・権限設定
+   poetry run python setup.py
+   
+   # データベースマイグレーションの実行
    poetry run flask db upgrade
-   ```
-
-5. サンプルデータの読み込み（オプション）:
-
-   ```bash
+   
+   # サンプルデータの読み込み（オプション）
    poetry run python -m app.seed
    ```
 
-6. 開発サーバーの実行:
+4. 開発サーバーの実行:
    ```bash
    poetry run flask run
    ```
@@ -193,6 +188,27 @@ app/
 
 - メール: admin@example.com
 - パスワード: password
+
+## トラブルシューティング
+
+データベースエラーが発生する場合:
+
+1. `instance` ディレクトリが存在し、適切な権限があることを確認:
+   ```bash
+   mkdir -p instance
+   chmod 777 instance
+   ```
+
+2. データベースファイルに書き込み権限があることを確認:
+   ```bash
+   touch instance/site.db
+   chmod 666 instance/site.db
+   ```
+
+3. セットアップスクリプトを実行して自動的に環境を設定:
+   ```bash
+   poetry run python setup.py
+   ```
 
 ## ライセンス
 
