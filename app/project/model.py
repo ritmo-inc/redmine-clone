@@ -136,3 +136,54 @@ class Project(db.Model):
             bool: メンバーの場合はTrue
         """
         return self.members.filter_by(id=user.id).first() is not None
+
+    def get_total_time(self) -> float:
+        """プロジェクトの合計作業時間を計算
+
+        Returns:
+            float: 合計作業時間（時間単位）
+        """
+        # 循環インポートを避けるため、関数内でインポート
+        from app.timelog.model import TimeLog
+
+        project_logs = TimeLog.query.filter_by(project_id=self.id).all()
+        project_time: float = sum(log.hours for log in project_logs if log.hours) or 0.0
+
+        task_time: float = 0.0
+        for task in self.tasks:
+            task_logs = TimeLog.query.filter_by(task_id=task.id).all()
+            task_time += sum(log.hours for log in task_logs if log.hours) or 0.0
+
+        return project_time + task_time
+
+    def get_time_format(self) -> str:
+        """作業時間を時間:分形式でフォーマット
+
+        Returns:
+            str: HH:MM形式の作業時間
+        """
+        total_hours = self.get_total_time()
+        hours = int(total_hours)
+        minutes = int((total_hours - hours) * 60)
+        return f"{hours:02d}:{minutes:02d}"
+
+    def to_dict(self) -> dict:
+        """プロジェクトをAPI用の辞書に変換
+
+        Returns:
+            dict: プロジェクト情報の辞書
+        """
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "status": self.status,
+            "is_active": self.is_active,
+            "is_completed": self.is_completed,
+            "progress": self.get_progress(),
+            "total_time": self.get_total_time(),
+            "time_format": self.get_time_format(),
+            "created_by": self.created_by,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+        }

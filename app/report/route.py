@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Union
 
@@ -50,6 +51,113 @@ def user_report(user_id: int) -> ResponseType:
         return redirect(url_for("report.report"))
 
 
+@report_bp.route("/report/<int:user_id>/month")
+@login_required
+def user_month_report(user_id: int) -> ResponseType:
+    """ユーザーの月別タイムログレポートを表示する"""
+    try:
+        user = db.session.get(User, user_id)
+        if not user:
+            flash("ユーザーが見つかりません。", "danger")
+            return redirect(url_for("report.report"))
+
+        month_str = request.args.get("month", datetime.now().strftime("%Y-%m"))
+        month_obj = datetime.strptime(month_str, "%Y-%m")
+
+        first_day = datetime(month_obj.year, month_obj.month, 1)
+        if month_obj.month == 12:
+            next_month = datetime(month_obj.year + 1, 1, 1)
+        else:
+            next_month = datetime(month_obj.year, month_obj.month + 1, 1)
+
+        timelogs = (
+            TimeLog.query.filter(
+                TimeLog.user_id == user_id,
+                TimeLog.started_at >= first_day,
+                TimeLog.started_at < next_month,
+            )
+            .order_by(TimeLog.started_at)
+            .all()
+        )
+
+        daily_logs = defaultdict(list)
+        for log in timelogs:
+            day = log.started_at.date()
+            daily_logs[day].append(log)
+
+        total_hours = sum(log.hours for log in timelogs)
+        total_minutes = int((total_hours - int(total_hours)) * 60)
+
+        users = User.query.all()
+
+        return render_template(
+            "report/show_month.html",
+            user=user,
+            users=users,
+            daily_logs=daily_logs,
+            month=month_str,
+            month_obj=month_obj,
+            total_hours=int(total_hours),
+            total_minutes=total_minutes,
+        )
+    except Exception as e:
+        flash(f"月別レポートの取得に失敗しました。{str(e)}", "danger")
+        return redirect(url_for("report.report"))
+
+
+@report_bp.route("/report/<int:user_id>/year")
+@login_required
+def user_year_report(user_id: int) -> ResponseType:
+    """ユーザーの年別タイムログレポートを表示する"""
+    try:
+        user = db.session.get(User, user_id)
+        if not user:
+            flash("ユーザーが見つかりません。", "danger")
+            return redirect(url_for("report.report"))
+
+        year = request.args.get("year", datetime.now().year)
+        try:
+            year = int(year)
+        except ValueError:
+            year = datetime.now().year
+
+        first_day = datetime(year, 1, 1)
+        next_year = datetime(year + 1, 1, 1)
+
+        timelogs = (
+            TimeLog.query.filter(
+                TimeLog.user_id == user_id,
+                TimeLog.started_at >= first_day,
+                TimeLog.started_at < next_year,
+            )
+            .order_by(TimeLog.started_at)
+            .all()
+        )
+
+        monthly_logs = defaultdict(list)
+        for log in timelogs:
+            month = log.started_at.month
+            monthly_logs[month].append(log)
+
+        total_hours = sum(log.hours for log in timelogs)
+        total_minutes = int((total_hours - int(total_hours)) * 60)
+
+        users = User.query.all()
+
+        return render_template(
+            "report/show_year.html",
+            user=user,
+            users=users,
+            monthly_logs=monthly_logs,
+            year=year,
+            total_hours=int(total_hours),
+            total_minutes=total_minutes,
+        )
+    except Exception as e:
+        flash(f"年別レポートの取得に失敗しました。{str(e)}", "danger")
+        return redirect(url_for("report.report"))
+
+
 @report_bp.route("/report/<int:user_id>/day")
 @login_required
 def user_day_report(user_id: int) -> ResponseType:
@@ -75,6 +183,7 @@ def user_day_report(user_id: int) -> ResponseType:
         )
 
         total_hours = sum(log.hours for log in timelogs)
+        total_minutes = int((total_hours - int(total_hours)) * 60)
         users = User.query.all()
 
         return render_template(
@@ -84,7 +193,8 @@ def user_day_report(user_id: int) -> ResponseType:
             timelogs=timelogs,
             date=date_str,
             date_obj=date_obj,
-            total_hours=total_hours,
+            total_hours=int(total_hours),
+            total_minutes=total_minutes,
         )
     except Exception as e:
         flash(f"日別レポートの取得に失敗しました。{str(e)}", "danger")
