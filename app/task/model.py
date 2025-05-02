@@ -113,7 +113,18 @@ class Task(db.Model):
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
-    start_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
+    _start_at: Optional[datetime] = None
+    
+    @property
+    def start_at(self) -> Optional[datetime]:
+        """Get start time (not stored in database)"""
+        return self._start_at
+        
+    @start_at.setter
+    def start_at(self, value: Optional[datetime]) -> None:
+        """Set start time (not stored in database)"""
+        self._start_at = value
+        
     time_spent: Mapped[float] = mapped_column(db.Float, default=0)
 
     # Relationships
