@@ -72,10 +72,15 @@ class Task(db.Model):
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     title: Mapped[str] = mapped_column(db.String(100), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(db.Text)
-    status: Mapped[TaskStatus] = mapped_column(
-        SQLAlchemyEnum(TaskStatus), nullable=False, default=TaskStatus.TODO
+    status_id: Mapped[str] = mapped_column(
+        db.String(20), nullable=False, default=TaskStatus.TODO.value
     )
     priority: Mapped[int] = mapped_column(db.Integer, default=0)
+    
+    @property
+    def status(self) -> TaskStatus:
+        """Get the TaskStatus enum from status_id"""
+        return TaskStatus(self.status_id)
     estimated_hours: Mapped[Optional[float]] = mapped_column(db.Float)
     user_id: Mapped[Optional[int]] = mapped_column(
         db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
@@ -161,7 +166,8 @@ class Task(db.Model):
             "id": self.id,
             "title": self.title,
             "description": self.description,
-            "status": self.status,
+            "status": str(self.status),
+            "status_id": self.status_id,
             "status_label": self.status_label,
             "priority": self.priority,
             "estimated_hours": self.estimated_hours,
@@ -182,7 +188,7 @@ class Task(db.Model):
         result: Dict[str, List] = {status.value: [] for status in TaskStatus}
 
         for task in tasks:
-            result[task.status].append(task.to_dict())
+            result[task.status_id].append(task.to_dict())
 
         return result
 
@@ -219,7 +225,7 @@ class Task(db.Model):
             return False
         self.start_at = datetime.utcnow()
         # ステータスを進行中に変更
-        self.status = TaskStatus.IN_PROGRESS
+        self.status_id = TaskStatus.IN_PROGRESS.value
         return True
 
     def stop_work(self) -> bool:
@@ -238,10 +244,10 @@ class Task(db.Model):
 
     def complete(self) -> bool:
         """タスクを完了としてマークする"""
-        self.status = TaskStatus.DONE
+        self.status_id = TaskStatus.DONE.value
         return True
 
     @property
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
-        return self.status == TaskStatus.DONE
+        return self.status_id == TaskStatus.DONE.value
