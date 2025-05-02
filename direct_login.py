@@ -23,7 +23,6 @@ class TempUser(UserMixin):
         self._email = "user1@example.com"
         self._is_admin = False
         self._is_active = True
-        self._last_login = datetime.utcnow()
 
     @property
     def id(self) -> int:
@@ -44,10 +43,6 @@ class TempUser(UserMixin):
     @property
     def is_active(self) -> bool:
         return self._is_active
-
-    @property
-    def last_login(self) -> datetime:
-        return self._last_login
 
 
 @login_manager.user_loader  # type: ignore

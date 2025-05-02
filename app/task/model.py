@@ -80,9 +80,6 @@ class Task(db.Model):
     user_id: Mapped[Optional[int]] = mapped_column(
         db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
     )
-    assignee_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
-    )
     project_id: Mapped[int] = mapped_column(
         db.Integer, db.ForeignKey("project.id", ondelete="CASCADE"), nullable=False
     )
@@ -99,9 +96,6 @@ class Task(db.Model):
     time_spent: Mapped[float] = mapped_column(db.Float, default=0)
 
     # Relationships
-    assignee = relationship(
-        "User", foreign_keys=[assignee_id], backref="assigned_tasks"
-    )
     user = relationship("User", foreign_keys=[user_id], back_populates="tasks")
     creator = relationship(
         "User", foreign_keys=[created_by], back_populates="created_tasks"
@@ -155,7 +149,7 @@ class Task(db.Model):
 
     def is_assignee(self, user_id: int) -> bool:
         """指定されたユーザーが担当者かどうかを判定"""
-        return self.assignee_id == user_id
+        return self.user_id == user_id
 
     def is_creator(self, user_id: int) -> bool:
         """指定されたユーザーが作成者かどうかを判定"""
@@ -172,8 +166,8 @@ class Task(db.Model):
             "priority": self.priority,
             "estimated_hours": self.estimated_hours,
             "total_logged_hours": self.total_logged_hours,
-            "assignee_id": self.assignee_id,
-            "assignee": self.assignee.to_dict() if self.assignee else None,
+            "user_id": self.user_id,
+            "user": self.user.to_dict() if self.user else None,
             "project_id": self.project_id,
             "created_by": self.created_by,
             "creator": self.creator.to_dict() if self.creator else None,

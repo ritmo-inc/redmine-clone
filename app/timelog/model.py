@@ -49,8 +49,8 @@ class TimeLog(db.Model):
         SQLAlchemyEnum(ActivityType), nullable=False, default=ActivityType.DEVELOPMENT
     )
     comment: Mapped[Optional[str]] = mapped_column(db.Text)
-    started_at: Mapped[datetime] = mapped_column(
-        db.DateTime, nullable=False, default=datetime.utcnow
+    logged_date: Mapped[datetime] = mapped_column(
+        db.Date, nullable=False, default=datetime.utcnow
     )
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
@@ -98,7 +98,7 @@ class TimeLog(db.Model):
             "activity_type": self.activity_type,
             "activity_label": self.activity_label,
             "comment": self.comment,
-            "started_at": self.started_at.isoformat() if self.started_at else None,
+            "logged_date": self.logged_date.isoformat() if self.logged_date else None,
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
         }

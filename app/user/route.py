@@ -192,7 +192,7 @@ def _handle_normal_login(form: LoginForm) -> ResponseType:
 
     # ログイン成功
     login_user(user, remember=form.remember.data)
-    user.last_login = datetime.utcnow()
+    # user.last_login = datetime.utcnow()  # User modelに存在しないフィールド
     db.session.commit()
     flash("ログインしました。", "success")
 
@@ -226,7 +226,7 @@ def account() -> str:
 
     user_tasks = Task.query.filter_by(user_id=current_user.id).count()
     completed_tasks = Task.query.filter_by(
-        user_id=current_user.id, status_name="done"
+        user_id=current_user.id, status_id="done"
     ).count()
 
     # プロジェクト数を取得 (機能実装に依存)
@@ -239,7 +239,7 @@ def account() -> str:
 
     # 最近のタスク
     recent_tasks = (
-        Task.query.filter_by(assignee_id=current_user.id)
+        Task.query.filter_by(user_id=current_user.id)
         .order_by(Task.updated_at.desc())
         .limit(3)
         .all()
