@@ -1,6 +1,8 @@
 """API endpoints for projects."""
 
-from flask import Blueprint, jsonify
+from typing import Tuple, Union
+
+from flask import Blueprint, Response, jsonify
 from flask_login import current_user, login_required
 
 from app import db
@@ -11,7 +13,7 @@ api_project_bp = Blueprint("api_project", __name__, url_prefix="/api/projects")
 
 @api_project_bp.route("/", methods=["GET"])
 @login_required
-def get_projects() -> tuple:
+def get_projects() -> Union[Response, Tuple[Response, int]]:
     """プロジェクト一覧を取得するAPIエンドポイント"""
     if current_user.is_admin:
         projects = Project.query.all()
@@ -32,7 +34,7 @@ def get_projects() -> tuple:
 
 @api_project_bp.route("/<int:project_id>", methods=["GET"])
 @login_required
-def get_project(project_id: int) -> tuple:
+def get_project(project_id: int) -> Union[Response, Tuple[Response, int]]:
     """プロジェクト詳細を取得するAPIエンドポイント"""
     project = Project.query.get_or_404(project_id)
 

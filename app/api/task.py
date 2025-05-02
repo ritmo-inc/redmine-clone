@@ -1,6 +1,8 @@
 """API endpoints for tasks."""
 
-from flask import Blueprint, jsonify, request
+from typing import Tuple, Union
+
+from flask import Blueprint, Response, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
@@ -13,7 +15,7 @@ api_task_bp = Blueprint("api_task", __name__, url_prefix="/api/tasks")
 
 @api_task_bp.route("/", methods=["GET"])
 @login_required
-def get_tasks() -> tuple:
+def get_tasks() -> Union[Response, Tuple[Response, int]]:
     """タスク一覧を取得するAPIエンドポイント"""
     if current_user.is_admin:
         query = Task.query
@@ -52,7 +54,7 @@ def get_tasks() -> tuple:
 
 @api_task_bp.route("/<int:task_id>", methods=["GET"])
 @login_required
-def get_task(task_id: int) -> tuple:
+def get_task(task_id: int) -> Union[Response, Tuple[Response, int]]:
     """タスク詳細を取得するAPIエンドポイント"""
     task = Task.query.get_or_404(task_id)
 
@@ -69,7 +71,7 @@ def get_task(task_id: int) -> tuple:
 
 @api_task_bp.route("/<int:task_id>/timer", methods=["PUT"])
 @login_required
-def toggle_timer(task_id: int) -> tuple:
+def toggle_timer(task_id: int) -> Union[Response, Tuple[Response, int]]:
     """タスクのタイマーを切り替えるAPIエンドポイント"""
     task = Task.query.get_or_404(task_id)
 
@@ -129,7 +131,7 @@ def toggle_timer(task_id: int) -> tuple:
 
 @api_task_bp.route("/bulk-delete", methods=["DELETE"])
 @login_required
-def bulk_delete() -> tuple:
+def bulk_delete() -> Union[Response, Tuple[Response, int]]:
     """タスクの一括削除APIエンドポイント"""
     task_ids = request.json.get("task_ids", []) if request.json else []
     if not task_ids:
