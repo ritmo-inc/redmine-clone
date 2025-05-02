@@ -85,7 +85,7 @@ def test_timelog_creation(auth_client: FlaskClient, app: Flask) -> None:
             hours=2.5,
             comment="テスト作業",
             activity_type="development",
-            started_at=datetime.utcnow() - timedelta(hours=2, minutes=30),
+            logged_date=datetime.utcnow().date(),
         )
         db.session.add(timelog)
         db.session.commit()
