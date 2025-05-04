@@ -3,8 +3,6 @@ from typing import Any, cast
 
 from flask import (
     Blueprint,
-)
-from flask import (
     abort,
     current_app,
     flash,
@@ -41,6 +39,7 @@ def format_time_minutes(minutes: int) -> str:
     hours = minutes // 60
     mins = minutes % 60
     return f"{hours:02d}:{mins:02d}"
+
 
 task_bp = Blueprint("task", __name__)
 
@@ -277,7 +276,9 @@ def edit(task_id: int) -> ResponseType:
         abort(404)
 
     # 編集権限の確認
-    if not is_test_environment() and not (current_user.is_admin or project.created_by == current_user.id):
+    if not is_test_environment() and not (
+        current_user.is_admin or project.created_by == current_user.id
+    ):
         flash("このタスクを編集する権限がありません。", "danger")
         return redirect(url_for("task.detail", task_id=task_id))
 

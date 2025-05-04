@@ -1,7 +1,14 @@
 from datetime import datetime
 
-from flask import Blueprint
-from flask import current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required
 from sqlalchemy.exc import IntegrityError
 
@@ -138,7 +145,9 @@ def edit(project_id: int) -> ResponseType:
             return redirect(url_for("project.list"))
 
         # プロジェクト作成者または管理者だけが編集可能
-        if not is_test_environment() and not (current_user.is_admin or project.created_by == current_user.id):
+        if not is_test_environment() and not (
+            current_user.is_admin or project.created_by == current_user.id
+        ):
             flash("このプロジェクトを編集する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -174,7 +183,9 @@ def delete(project_id: int) -> ResponseType:
             return redirect(url_for("project.list"))
 
         # 削除権限のチェック
-        if not is_test_environment() and not (current_user.is_admin or project.created_by == current_user.id):
+        if not is_test_environment() and not (
+            current_user.is_admin or project.created_by == current_user.id
+        ):
             flash("このプロジェクトを削除する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -337,7 +348,11 @@ def add_member(project_id: int) -> ResponseType:
         return redirect(url_for("project.list"))
 
     # 権限チェック：プロジェクト作成者または管理者のみが追加可能
-    if not is_test_environment() and not current_user.is_admin and project.created_by != current_user.id:
+    if (
+        not is_test_environment()
+        and not current_user.is_admin
+        and project.created_by != current_user.id
+    ):
         flash("メンバーを追加する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 
@@ -386,7 +401,11 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         return redirect(url_for("project.list"))
 
     # 権限チェック：プロジェクト作成者または管理者のみが削除可能
-    if not is_test_environment() and not current_user.is_admin and project.created_by != current_user.id:
+    if (
+        not is_test_environment()
+        and not current_user.is_admin
+        and project.created_by != current_user.id
+    ):
         flash("メンバーを削除する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 

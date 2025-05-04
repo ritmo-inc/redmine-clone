@@ -1,8 +1,16 @@
 from functools import wraps
 from typing import Any, Callable, cast
 
-from flask import Blueprint
-from flask import abort, current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import current_user, login_required, login_user, logout_user
@@ -13,7 +21,11 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.core.exceptions import ValidationError
-from app.core.security import is_test_environment, sanitize_input, validate_password_strength
+from app.core.security import (
+    is_test_environment,
+    sanitize_input,
+    validate_password_strength,
+)
 from app.core.types import ResponseType
 from app.task.model import Task
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
