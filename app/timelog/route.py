@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta
-from typing import Union, cast
+from typing import cast
 
 from flask import Blueprint
-from flask import Response as FlaskResponse
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
+from app.core.types import ResponseType
 from app.project.model import Project
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
@@ -17,7 +17,7 @@ timelog = Blueprint("timelog", __name__, url_prefix="/timelog")
 
 @timelog.route("/task/<int:task_id>/start", methods=["POST"])
 @login_required
-def start_task(task_id: int) -> Union[FlaskResponse, str]:
+def start_task(task_id: int) -> ResponseType:
     """タスクの作業時間計測を開始する"""
     task = Task.query.get_or_404(task_id)
     if task.user_id != current_user.id:
@@ -40,7 +40,7 @@ def start_task(task_id: int) -> Union[FlaskResponse, str]:
     flash(message, "success")
 
     return cast(
-        Union[FlaskResponse, str],
+        ResponseType,
         redirect(
             url_for(
                 "task.detail",
@@ -54,7 +54,7 @@ def start_task(task_id: int) -> Union[FlaskResponse, str]:
 
 @timelog.route("/task/<int:task_id>/stop", methods=["POST"])
 @login_required
-def stop_task(task_id: int) -> Union[FlaskResponse, str]:
+def stop_task(task_id: int) -> ResponseType:
     """タスクの作業時間計測を停止する"""
     task = Task.query.get_or_404(task_id)
     if task.user_id != current_user.id:
@@ -80,7 +80,7 @@ def stop_task(task_id: int) -> Union[FlaskResponse, str]:
         flash(message, "success")
 
         return cast(
-            Union[FlaskResponse, str],
+            ResponseType,
             redirect(
                 url_for(
                     "task.detail",
@@ -92,13 +92,13 @@ def stop_task(task_id: int) -> Union[FlaskResponse, str]:
         )
 
     return cast(
-        Union[FlaskResponse, str], redirect(url_for("task.detail", task_id=task.id))
+        ResponseType, redirect(url_for("task.detail", task_id=task.id))
     )
 
 
 @timelog.route("/new", methods=["GET", "POST"])
 @login_required
-def new_timelog() -> Union[FlaskResponse, str]:
+def new_timelog() -> ResponseType:
     """作業ログを新規作成"""
     # 現在のユーザーが担当しているか、アクセス権のあるタスク一覧を取得
     tasks = Task.query.filter_by(user_id=current_user.id).all()
@@ -134,7 +134,7 @@ def new_timelog() -> Union[FlaskResponse, str]:
                 flash(flash_message, "success")
                 # タスク詳細ページへリダイレクト
                 return cast(
-                    Union[FlaskResponse, str],
+                    ResponseType,
                     redirect(
                         url_for(
                             "task.detail",
@@ -173,7 +173,7 @@ def new_timelog() -> Union[FlaskResponse, str]:
             flash(flash_message, "success")
             # タスク詳細ページへリダイレクト
             return cast(
-                Union[FlaskResponse, str],
+                ResponseType,
                 redirect(
                     url_for(
                         "task.detail",
@@ -192,7 +192,7 @@ def new_timelog() -> Union[FlaskResponse, str]:
 
 @timelog.route("/timelog/<int:task_id>/start", methods=["POST"])
 @login_required
-def start_tracking(task_id: int) -> FlaskResponse:
+def start_tracking(task_id: int) -> ResponseType:
     """タスクの時間記録を開始"""
     task = Task.query.get_or_404(task_id)
 
@@ -204,7 +204,7 @@ def start_tracking(task_id: int) -> FlaskResponse:
         or project.created_by == current_user.id
     ):
         flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(FlaskResponse, redirect(url_for("task.list")))
+        return cast(ResponseType, redirect(url_for("task.list")))
 
     # 既存のアクティブなタイムログをチェック
     # hoursが0のものをアクティブとみなす
@@ -229,12 +229,12 @@ def start_tracking(task_id: int) -> FlaskResponse:
     db.session.commit()
 
     flash(f"{task.title} の時間記録を開始しました。", "success")
-    return cast(FlaskResponse, redirect(url_for("task.detail", task_id=task_id)))
+    return cast(ResponseType, redirect(url_for("task.detail", task_id=task_id)))
 
 
 @timelog.route("/timelog/<int:task_id>/stop", methods=["POST"])
 @login_required
-def stop_tracking(task_id: int) -> FlaskResponse:
+def stop_tracking(task_id: int) -> ResponseType:
     """タスクの時間記録を停止"""
     task = Task.query.get_or_404(task_id)
 
@@ -246,7 +246,7 @@ def stop_tracking(task_id: int) -> FlaskResponse:
         or project.created_by == current_user.id
     ):
         flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(FlaskResponse, redirect(url_for("task.list")))
+        return cast(ResponseType, redirect(url_for("task.list")))
 
     # アクティブなタイムログを検索
     time_log = TimeLog.query.filter_by(
@@ -262,7 +262,7 @@ def stop_tracking(task_id: int) -> FlaskResponse:
     else:
         flash("このタスクの時間記録は開始されていません。", "warning")
 
-    return cast(FlaskResponse, redirect(url_for("task.detail", task_id=task_id)))
+    return cast(ResponseType, redirect(url_for("task.detail", task_id=task_id)))
 
 
 @timelog.route("/timelog/<int:task_id>")

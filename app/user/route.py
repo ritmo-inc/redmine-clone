@@ -1,8 +1,7 @@
 from functools import wraps
-from typing import Any, Callable, Union, cast
+from typing import Any, Callable, cast
 
 from flask import Blueprint
-from flask import Response as FlaskResponse
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -11,17 +10,14 @@ from sqlalchemy import false, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import text
 from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
 from app.core.exceptions import ValidationError
 from app.core.security import sanitize_input, validate_password_strength
+from app.core.types import ResponseType
 from app.task.model import Task
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
 from app.user.model import User
-
-# 共通のレスポンス型を定義
-ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 user = Blueprint("user", __name__)
 
@@ -211,10 +207,10 @@ def _redirect_after_login() -> ResponseType:
 
 @user.route("/logout", methods=["POST"])
 @login_required
-def logout() -> FlaskResponse:
+def logout() -> ResponseType:
     logout_user()
     flash("ログアウトしました。", "success")
-    return cast(FlaskResponse, redirect(url_for("main.home")))
+    return cast(ResponseType, redirect(url_for("main.home")))
 
 
 @user.route("/account")
@@ -424,7 +420,7 @@ def admin_edit_user(user_id: int) -> ResponseType:
 
 @user.route("/admin/user/delete/<int:user_id>", methods=["POST"])
 @login_required
-def admin_delete_user(user_id: int) -> FlaskResponse:
+def admin_delete_user(user_id: int) -> ResponseType:
     # テスト環境の場合は権限チェックをスキップ
     if (
         not current_user.is_admin
@@ -452,12 +448,12 @@ def admin_delete_user(user_id: int) -> FlaskResponse:
         db.session.commit()
 
         flash("ユーザーが削除されました！", "success")
-        return cast(FlaskResponse, redirect(url_for("user.user_list")))
+        return cast(ResponseType, redirect(url_for("user.user_list")))
     except Exception as e:
         db.session.rollback()
         current_app.logger.error(f"Error deleting user {user_id}: {str(e)}")
         flash("データベースエラーが発生しました。", "danger")
-        return cast(FlaskResponse, redirect(url_for("user.user_list")))
+        return cast(ResponseType, redirect(url_for("user.user_list")))
 
 
 @user.route("/user/<int:user_id>/tasks")

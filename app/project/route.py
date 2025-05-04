@@ -1,21 +1,17 @@
 from datetime import datetime
 
 from flask import Blueprint
-from flask import Response as FlaskResponse
 from flask import current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.exc import IntegrityError
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
 from app.core.security import sanitize_input
+from app.core.types import ResponseType
 from app.project.form import ProjectForm, ProjectMemberForm
 from app.project.model import Project, project_members
 from app.task.model import Task
 from app.user.model import User
-
-# 共通のレスポンス型を定義
-ResponseType = FlaskResponse | WerkzeugResponse | str
 
 project_bp = Blueprint("project", __name__)
 

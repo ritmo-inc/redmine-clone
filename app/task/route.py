@@ -1,10 +1,9 @@
 from datetime import datetime
-from typing import Any, Union, cast
+from typing import Any, cast
 
 from flask import (
     Blueprint,
 )
-from flask import Response as FlaskResponse
 from flask import (
     abort,
     current_app,
@@ -18,10 +17,10 @@ from flask import (
 from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 from sqlalchemy.exc import SQLAlchemyError
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
 from app.core.security import sanitize_input
+from app.core.types import ResponseType
 from app.project.model import Project, project_members
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
@@ -38,10 +37,6 @@ def format_time_minutes(minutes: int) -> str:
     hours = minutes // 60
     mins = minutes % 60
     return f"{hours:02d}:{mins:02d}"
-
-
-# 共通のレスポンス型を定義
-ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 task_bp = Blueprint("task", __name__)
 
