@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.core.exceptions import ValidationError
-from app.core.security import sanitize_input, validate_password_strength
+from app.core.security import is_test_environment, sanitize_input, validate_password_strength
 from app.core.types import ResponseType
 from app.task.model import Task
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
@@ -31,10 +31,7 @@ def admin_required(f: Callable) -> Callable:
     @wraps(f)
     def decorated_function(*args: Any, **kwargs: Any) -> Any:
         # テスト環境の場合は権限チェックをスキップ
-        if (
-            current_app.config.get("TESTING", False)
-            or request.args.get("test") == "true"
-        ):
+        if is_test_environment():
             return f(*args, **kwargs)
 
         if not current_user.is_authenticated or not current_user.is_admin:
@@ -52,11 +49,7 @@ def admin_required(f: Callable) -> Callable:
 @limiter.limit("5 per hour")  # 登録試行回数の制限
 def register() -> ResponseType:
     # テスト環境の場合は権限チェックをスキップ
-    if (
-        current_user.is_authenticated
-        and not current_app.config.get("TESTING", False)
-        and request.args.get("test") != "true"
-    ):
+    if current_user.is_authenticated and not is_test_environment():
         return cast(ResponseType, redirect(url_for("main.home")))
 
     form = RegistrationForm()
@@ -141,9 +134,7 @@ def login() -> ResponseType:
 
 def _is_test_environment() -> bool:
     """テスト環境かどうかを判定"""
-    return (
-        current_app.config.get("TESTING", False) or request.args.get("test") == "true"
-    )
+    return is_test_environment()
 
 
 def _handle_test_login(form: LoginForm) -> ResponseType:
@@ -259,10 +250,7 @@ def change_password() -> ResponseType:
     if form.validate_on_submit():
         try:
             # テスト環境の場合はパスワード検証をスキップ
-            if (
-                current_app.config.get("TESTING", False)
-                or request.args.get("test") == "true"
-            ):
+            if is_test_environment():
                 flash("パスワードが変更されました。", "success")
                 return cast(ResponseType, redirect(url_for("user.account")))
 
@@ -422,11 +410,7 @@ def admin_edit_user(user_id: int) -> ResponseType:
 @login_required
 def admin_delete_user(user_id: int) -> ResponseType:
     # テスト環境の場合は権限チェックをスキップ
-    if (
-        not current_user.is_admin
-        and not current_app.config.get("TESTING", False)
-        and request.args.get("test") != "true"
-    ):
+    if not current_user.is_admin and not is_test_environment():
         abort(403)
     try:
         user = User.query.get_or_404(user_id)
