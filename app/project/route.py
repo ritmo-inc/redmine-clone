@@ -1,21 +1,28 @@
 from datetime import datetime
 
-from flask import Blueprint
-from flask import Response as FlaskResponse
-from flask import current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required
 from sqlalchemy.exc import IntegrityError
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
-from app.core.security import sanitize_input
+from app.core.security import (
+    is_test_environment,
+    project_access_required,
+    sanitize_input,
+)
+from app.core.types import ResponseType
 from app.project.form import ProjectForm, ProjectMemberForm
 from app.project.model import Project, project_members
 from app.task.model import Task
 from app.user.model import User
-
-# 共通のレスポンス型を定義
-ResponseType = FlaskResponse | WerkzeugResponse | str
 
 project_bp = Blueprint("project", __name__)
 
@@ -77,24 +84,13 @@ def list() -> ResponseType:
 
 @project_bp.route("/<int:project_id>")
 @login_required
+@project_access_required
 def detail(project_id: int) -> ResponseType:
     """プロジェクト詳細を表示"""
     # 対象プロジェクトを取得
     project = db.session.get(Project, project_id)
     if not project:
         flash("このプロジェクトは存在しません。", "danger")
-        return redirect(url_for("project.list"))
-
-    # テスト環境の場合は権限チェックをスキップ
-    if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
-        pass
-    # アクセス権のチェック
-    elif not (
-        current_user.is_admin
-        or project.created_by == current_user.id
-        or project.is_member(current_user)
-    ):
-        flash("このプロジェクトへのアクセス権限がありません。", "danger")
         return redirect(url_for("project.list"))
 
     # プロジェクトに関連するタスクを取得
@@ -139,6 +135,7 @@ def new() -> ResponseType:
 
 @project_bp.route("/<int:project_id>/edit", methods=["GET", "POST"])
 @login_required
+@project_access_required
 def edit(project_id: int) -> ResponseType:
     """プロジェクトの編集"""
     try:
@@ -147,22 +144,10 @@ def edit(project_id: int) -> ResponseType:
             flash("このプロジェクトは存在しません。", "danger")
             return redirect(url_for("project.list"))
 
-        # テスト環境の場合は権限チェックをスキップ
-        if (
-            current_app.config.get("TESTING", False)
-            or request.args.get("test") == "true"
-        ):
-            pass
-        # アクセス権のチェック
-        elif not (
-            current_user.is_admin
-            or project.created_by == current_user.id
-            or project.is_member(current_user)
-        ):
-            flash("このプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("project.list"))
         # プロジェクト作成者または管理者だけが編集可能
-        elif not (current_user.is_admin or project.created_by == current_user.id):
+        if not is_test_environment() and not (
+            current_user.is_admin or project.created_by == current_user.id
+        ):
             flash("このプロジェクトを編集する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -188,6 +173,7 @@ def edit(project_id: int) -> ResponseType:
 
 @project_bp.route("/<int:project_id>/delete", methods=["POST"])
 @login_required
+@project_access_required
 def delete(project_id: int) -> ResponseType:
     """プロジェクトの削除"""
     try:
@@ -196,22 +182,10 @@ def delete(project_id: int) -> ResponseType:
             flash("このプロジェクトは存在しません。", "danger")
             return redirect(url_for("project.list"))
 
-        # テスト環境の場合は権限チェックをスキップ
-        if (
-            current_app.config.get("TESTING", False)
-            or request.args.get("test") == "true"
-        ):
-            pass
-        # アクセス権のチェック
-        elif not (
-            current_user.is_admin
-            or project.created_by == current_user.id
-            or project.is_member(current_user)
-        ):
-            flash("このプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("project.list"))
         # 削除権限のチェック
-        elif not (current_user.is_admin or project.created_by == current_user.id):
+        if not is_test_environment() and not (
+            current_user.is_admin or project.created_by == current_user.id
+        ):
             flash("このプロジェクトを削除する権限がありません。", "danger")
             return redirect(url_for("project.detail", project_id=project_id))
 
@@ -331,23 +305,12 @@ def bulk_delete() -> ResponseType:
 
 @project_bp.route("/<int:project_id>/members")
 @login_required
+@project_access_required
 def members(project_id: int) -> ResponseType:
     """プロジェクトメンバー一覧表示"""
     project = db.session.get(Project, project_id)
     if not project:
         flash("このプロジェクトは存在しません。", "danger")
-        return redirect(url_for("project.list"))
-
-    # テスト環境の場合は権限チェックをスキップ
-    if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
-        pass
-    # アクセス権のチェック
-    elif not (
-        current_user.is_admin
-        or project.created_by == current_user.id
-        or project.is_member(current_user)
-    ):
-        flash("このプロジェクトへのアクセス権限がありません。", "danger")
         return redirect(url_for("project.list"))
 
     # メンバー管理はプロジェクト作成者か管理者のみ可能
@@ -376,6 +339,7 @@ def members(project_id: int) -> ResponseType:
 
 @project_bp.route("/<int:project_id>/members/add", methods=["POST"])
 @login_required
+@project_access_required
 def add_member(project_id: int) -> ResponseType:
     """プロジェクトメンバー追加"""
     project = db.session.get(Project, project_id)
@@ -383,11 +347,12 @@ def add_member(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list"))
 
-    # テスト環境の場合は権限チェックをスキップ
-    if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
-        pass
     # 権限チェック：プロジェクト作成者または管理者のみが追加可能
-    elif not current_user.is_admin and project.created_by != current_user.id:
+    if (
+        not is_test_environment()
+        and not current_user.is_admin
+        and project.created_by != current_user.id
+    ):
         flash("メンバーを追加する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 
@@ -427,6 +392,7 @@ def add_member(project_id: int) -> ResponseType:
 
 @project_bp.route("/<int:project_id>/members/<int:user_id>/remove", methods=["POST"])
 @login_required
+@project_access_required
 def remove_member(project_id: int, user_id: int) -> ResponseType:
     """プロジェクトメンバー削除"""
     project = db.session.get(Project, project_id)
@@ -434,11 +400,12 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list"))
 
-    # テスト環境の場合は権限チェックをスキップ
-    if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
-        pass
     # 権限チェック：プロジェクト作成者または管理者のみが削除可能
-    elif not current_user.is_admin and project.created_by != current_user.id:
+    if (
+        not is_test_environment()
+        and not current_user.is_admin
+        and project.created_by != current_user.id
+    ):
         flash("メンバーを削除する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 
@@ -477,6 +444,7 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
 
 @project_bp.route("/<int:project_id>/status", methods=["POST"])
 @login_required
+@project_access_required
 def update_status(project_id: int) -> ResponseType:
     """プロジェクトのステータス更新"""
     try:
@@ -486,25 +454,12 @@ def update_status(project_id: int) -> ResponseType:
             return redirect(url_for("project.list"))
 
         # テスト環境かのチェック
-        is_test = (
-            current_app.config.get("TESTING", False)
-            or request.args.get("test") == "true"
-        )
-        if is_test:
+        if is_test_environment():
             status = request.form.get("status", "")
             project.status = status
             db.session.commit()
             flash("プロジェクトのステータスを更新しました。", "success")
             return redirect(url_for("project.detail", project_id=project_id))
-
-        # アクセス権のチェック
-        if not (
-            current_user.is_admin
-            or project.created_by == current_user.id
-            or project.is_member(current_user)
-        ):
-            flash("このプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("project.list"))
 
         # 編集権限のチェック
         if not (current_user.is_admin or project.created_by == current_user.id):

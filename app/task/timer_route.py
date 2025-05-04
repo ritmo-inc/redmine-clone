@@ -1,19 +1,14 @@
 """Task timer routes for the application."""
 
 from datetime import datetime
-from typing import Union
 
-from flask import Blueprint
-from flask import Response as FlaskResponse
-from flask import flash, jsonify, redirect, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, request, url_for
 from flask_login import current_user, login_required
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
+from app.core.types import ResponseType
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
-
-ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 
 def register_timer_routes(task_bp: Blueprint) -> None:

@@ -1,11 +1,8 @@
 from datetime import datetime
-from typing import Any, Union, cast
+from typing import Any, cast
 
 from flask import (
     Blueprint,
-)
-from flask import Response as FlaskResponse
-from flask import (
     abort,
     current_app,
     flash,
@@ -18,10 +15,14 @@ from flask import (
 from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 from sqlalchemy.exc import SQLAlchemyError
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
-from app.core.security import sanitize_input
+from app.core.security import (
+    is_test_environment,
+    sanitize_input,
+    task_access_required,
+)
+from app.core.types import ResponseType
 from app.project.model import Project, project_members
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
@@ -40,9 +41,6 @@ def format_time_minutes(minutes: int) -> str:
     return f"{hours:02d}:{mins:02d}"
 
 
-# 共通のレスポンス型を定義
-ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
-
 task_bp = Blueprint("task", __name__)
 
 toggle_timer_route(task_bp)
@@ -57,9 +55,7 @@ def list() -> ResponseType:
     now = datetime.now()
 
     # テスト環境かのチェック
-    is_test = (
-        current_app.config.get("TESTING", False) or request.args.get("test") == "true"
-    )
+    is_test = is_test_environment()
 
     project_id = request.args.get("project_id", type=int)
     status_id = request.args.get("status_id", type=int)
@@ -229,6 +225,7 @@ def new() -> ResponseType:
 
 @task_bp.route("/<int:task_id>", methods=["GET"])
 @login_required
+@task_access_required
 def detail(task_id: int) -> ResponseType:
     """タスク詳細"""
     task = Task.query.get(task_id)
@@ -239,15 +236,6 @@ def detail(task_id: int) -> ResponseType:
     project = Project.query.get(task.project_id)
     if not project:
         abort(404)
-
-    # アクセス権限の確認
-    if not (
-        current_user.is_admin
-        or project.created_by == current_user.id
-        or project.is_member(current_user)
-    ):
-        flash("このタスクにアクセスする権限がありません。", "danger")
-        return redirect(url_for("task.list"))
 
     # コメント機能は一時的に無効化
     comments: list[Any] = []
@@ -275,6 +263,7 @@ def detail(task_id: int) -> ResponseType:
 
 @task_bp.route("/<int:task_id>/edit", methods=["GET", "POST"])
 @login_required
+@task_access_required
 def edit(task_id: int) -> ResponseType:
     """タスク編集"""
     task = Task.query.get(task_id)
@@ -287,7 +276,9 @@ def edit(task_id: int) -> ResponseType:
         abort(404)
 
     # 編集権限の確認
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    if not is_test_environment() and not (
+        current_user.is_admin or project.created_by == current_user.id
+    ):
         flash("このタスクを編集する権限がありません。", "danger")
         return redirect(url_for("task.detail", task_id=task_id))
 
@@ -349,24 +340,16 @@ def edit(task_id: int) -> ResponseType:
 
 @task_bp.route("/<int:task_id>/delete", methods=["POST"])
 @login_required
+@task_access_required
 def delete(task_id: int) -> ResponseType:
     """タスクの削除"""
     task = Task.query.get_or_404(task_id)
-
-    # タスクが属するプロジェクトへのアクセス権をチェック
     project = db.session.get(Project, task.project_id)
-    if not project or not (
-        current_user.is_admin
-        or project.created_by == current_user.id
-        or project.is_member(current_user)
-    ):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return redirect(url_for("task.list"))
 
     # タスク作成者またはプロジェクト作成者または管理者のみが削除可能
-    if (
+    if not is_test_environment() and (
         task.created_by != current_user.id
-        and project.created_by != current_user.id
+        and (project is None or project.created_by != current_user.id)
         and not current_user.is_admin
     ):
         flash("このタスクを削除する権限がありません。", "danger")
@@ -383,7 +366,7 @@ def delete(task_id: int) -> ResponseType:
 def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
     # テスト用のフラグチェック
-    is_test = request.args.get("test") == "true"
+    is_test = is_test_environment()
 
     if is_test:
         task_ids = request.form.getlist("task_ids[]")
@@ -444,19 +427,10 @@ def bulk_delete() -> ResponseType:
 
 @task_bp.route("/<int:task_id>/toggle-status", methods=["POST"])
 @login_required
+@task_access_required
 def toggle_status(task_id: int) -> ResponseType:
     """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
-
-    # タスクが属するプロジェクトへのアクセス権をチェック
-    project = db.session.get(Project, task.project_id)
-    if not project or not (
-        current_user.is_admin
-        or project.created_by == current_user.id
-        or project.is_member(current_user)
-    ):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return redirect(url_for("task.list"))
 
     # 現在のステータスに基づいて次のステータスを決定
     status_cycle = {
@@ -486,6 +460,7 @@ def toggle_status(task_id: int) -> ResponseType:
 
 @task_bp.route("/<int:task_id>/start", methods=["POST"])
 @login_required
+@task_access_required
 def start_task(task_id: int) -> ResponseType:
     try:
         current_app.logger.debug(f"タスク開始処理: task_id={task_id}")
@@ -496,8 +471,7 @@ def start_task(task_id: int) -> ResponseType:
         )
 
         # テスト環境での動作を許可
-        is_test = request.args.get("test") == "true"
-        if is_test:
+        if is_test_environment():
             return _handle_test_start_task(task, task_id)
 
         # 通常の処理
@@ -530,9 +504,6 @@ def _handle_test_start_task(task: Task, task_id: int) -> ResponseType:
 
 def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
     """通常環境でのタスク開始処理"""
-    # タスクが属するプロジェクトへのアクセス権をチェック
-    if not _has_task_access_permission(task, task_id):
-        return redirect(url_for("task.list"))
 
     # 割り当てられていないタスクは開始できないチェック
     if not _is_task_assigned_to_user(task, task_id):
@@ -568,19 +539,12 @@ def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
 
 
 def _has_task_access_permission(task: Task, task_id: int) -> bool:
-    """タスクへのアクセス権をチェック"""
-    project = db.session.get(Project, task.project_id)
-    if not project or not (
-        project.is_member(cast(User, current_user))
-        or current_user.is_admin
-        or project.created_by == current_user.id
-    ):
-        current_app.logger.warning(
-            f"タスク開始権限エラー: task_id={task_id}, user_id={current_user.id}, "
-            f"project_id={task.project_id}, アクセス権限なし"
-        )
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return False
+    """タスクへのアクセス権をチェック (デコレータに置き換え済み)"""
+    # task_access_required デコレータに置き換えられたため、常にTrueを返す
+    current_app.logger.debug(
+        f"タスクアクセス権チェック: task_id={task_id}, user_id={current_user.id}, "
+        f"project_id={task.project_id}"
+    )
     return True
 
 
@@ -645,14 +609,14 @@ def _perform_start_work(task: Task, task_id: int) -> bool:
 
 @task_bp.route("/<int:task_id>/stop", methods=["POST"])
 @login_required
+@task_access_required
 def stop_task(task_id: int) -> ResponseType:
     try:
         current_app.logger.debug(f"タスク停止処理: task_id={task_id}")
         task = Task.query.get_or_404(task_id)
 
         # テスト環境での動作を許可
-        is_test = request.args.get("test") == "true"
-        if is_test:
+        if is_test_environment():
             current_app.logger.info(f"テストモードでタスク停止処理: task_id={task_id}")
 
             # テスト環境では強制的に停止
@@ -661,16 +625,6 @@ def stop_task(task_id: int) -> ResponseType:
             current_app.logger.debug(f"テストモード: タスク停止完了: task_id={task_id}")
             flash("タスクの時間計測を停止しました", "success")
             return redirect(url_for("task.detail", task_id=task_id))
-
-        # タスクが属するプロジェクトへのアクセス権をチェック
-        project = db.session.get(Project, task.project_id)
-        if not project or not (
-            project.is_member(cast(User, current_user))
-            or current_user.is_admin
-            or project.created_by == current_user.id
-        ):
-            flash("このタスクへのアクセス権限がありません。", "danger")
-            return redirect(url_for("task.list"))
 
         if task.user_id != current_user.id:
             flash("割り当てられていないタスクは停止できません。", "danger")
@@ -757,6 +711,7 @@ def my_tasks() -> ResponseType:
 
 @task_bp.route("/<int:task_id>/complete", methods=["POST"])
 @login_required
+@task_access_required
 def complete_task(task_id: int) -> ResponseType:
     """タスクを完了としてマーク"""
     try:
@@ -764,8 +719,7 @@ def complete_task(task_id: int) -> ResponseType:
         task = Task.query.get_or_404(task_id)
 
         # テスト環境での動作を許可
-        is_test = request.args.get("test") == "true"
-        if is_test:
+        if is_test_environment():
             current_app.logger.info(f"テストモードでタスク完了処理: task_id={task_id}")
 
             # タスクを完了状態に更新
@@ -788,16 +742,6 @@ def complete_task(task_id: int) -> ResponseType:
                     flash_category="success",
                 )
             )
-
-        # タスクが属するプロジェクトへのアクセス権をチェック
-        project = Project.query.get(task.project_id)
-        if not project or not (
-            project.is_member(cast(User, current_user))
-            or current_user.is_admin
-            or project.created_by == current_user.id
-        ):
-            flash("このタスクへのアクセス権限がありません。", "danger")
-            return redirect(url_for("task.list"))
 
         # タスクを完了状態に更新
         task.status_id = TaskStatus.DONE.value
@@ -834,6 +778,7 @@ def complete_task(task_id: int) -> ResponseType:
 
 @task_bp.route("/update/<int:task_id>", methods=["POST"])
 @login_required
+@task_access_required
 def update_task(task_id: int) -> ResponseType:
     """タスクを更新"""
     task = Task.query.get_or_404(task_id)

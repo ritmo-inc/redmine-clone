@@ -1,9 +1,16 @@
 from functools import wraps
-from typing import Any, Callable, Union, cast
+from typing import Any, Callable, cast
 
-from flask import Blueprint
-from flask import Response as FlaskResponse
-from flask import abort, current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import current_user, login_required, login_user, logout_user
@@ -11,17 +18,18 @@ from sqlalchemy import false, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import text
 from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
 from app.core.exceptions import ValidationError
-from app.core.security import sanitize_input, validate_password_strength
+from app.core.security import (
+    is_test_environment,
+    sanitize_input,
+    validate_password_strength,
+)
+from app.core.types import ResponseType
 from app.task.model import Task
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
 from app.user.model import User
-
-# 共通のレスポンス型を定義
-ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 user = Blueprint("user", __name__)
 
@@ -35,10 +43,7 @@ def admin_required(f: Callable) -> Callable:
     @wraps(f)
     def decorated_function(*args: Any, **kwargs: Any) -> Any:
         # テスト環境の場合は権限チェックをスキップ
-        if (
-            current_app.config.get("TESTING", False)
-            or request.args.get("test") == "true"
-        ):
+        if is_test_environment():
             return f(*args, **kwargs)
 
         if not current_user.is_authenticated or not current_user.is_admin:
@@ -56,11 +61,7 @@ def admin_required(f: Callable) -> Callable:
 @limiter.limit("5 per hour")  # 登録試行回数の制限
 def register() -> ResponseType:
     # テスト環境の場合は権限チェックをスキップ
-    if (
-        current_user.is_authenticated
-        and not current_app.config.get("TESTING", False)
-        and request.args.get("test") != "true"
-    ):
+    if current_user.is_authenticated and not is_test_environment():
         return cast(ResponseType, redirect(url_for("main.home")))
 
     form = RegistrationForm()
@@ -145,9 +146,7 @@ def login() -> ResponseType:
 
 def _is_test_environment() -> bool:
     """テスト環境かどうかを判定"""
-    return (
-        current_app.config.get("TESTING", False) or request.args.get("test") == "true"
-    )
+    return is_test_environment()
 
 
 def _handle_test_login(form: LoginForm) -> ResponseType:
@@ -211,10 +210,10 @@ def _redirect_after_login() -> ResponseType:
 
 @user.route("/logout", methods=["POST"])
 @login_required
-def logout() -> FlaskResponse:
+def logout() -> ResponseType:
     logout_user()
     flash("ログアウトしました。", "success")
-    return cast(FlaskResponse, redirect(url_for("main.home")))
+    return cast(ResponseType, redirect(url_for("main.home")))
 
 
 @user.route("/account")
@@ -263,10 +262,7 @@ def change_password() -> ResponseType:
     if form.validate_on_submit():
         try:
             # テスト環境の場合はパスワード検証をスキップ
-            if (
-                current_app.config.get("TESTING", False)
-                or request.args.get("test") == "true"
-            ):
+            if is_test_environment():
                 flash("パスワードが変更されました。", "success")
                 return cast(ResponseType, redirect(url_for("user.account")))
 
@@ -424,13 +420,9 @@ def admin_edit_user(user_id: int) -> ResponseType:
 
 @user.route("/admin/user/delete/<int:user_id>", methods=["POST"])
 @login_required
-def admin_delete_user(user_id: int) -> FlaskResponse:
+def admin_delete_user(user_id: int) -> ResponseType:
     # テスト環境の場合は権限チェックをスキップ
-    if (
-        not current_user.is_admin
-        and not current_app.config.get("TESTING", False)
-        and request.args.get("test") != "true"
-    ):
+    if not current_user.is_admin and not is_test_environment():
         abort(403)
     try:
         user = User.query.get_or_404(user_id)
@@ -452,12 +444,12 @@ def admin_delete_user(user_id: int) -> FlaskResponse:
         db.session.commit()
 
         flash("ユーザーが削除されました！", "success")
-        return cast(FlaskResponse, redirect(url_for("user.user_list")))
+        return cast(ResponseType, redirect(url_for("user.user_list")))
     except Exception as e:
         db.session.rollback()
         current_app.logger.error(f"Error deleting user {user_id}: {str(e)}")
         flash("データベースエラーが発生しました。", "danger")
-        return cast(FlaskResponse, redirect(url_for("user.user_list")))
+        return cast(ResponseType, redirect(url_for("user.user_list")))
 
 
 @user.route("/user/<int:user_id>/tasks")
