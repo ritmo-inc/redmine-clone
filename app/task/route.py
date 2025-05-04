@@ -349,7 +349,7 @@ def delete(task_id: int) -> ResponseType:
     # タスク作成者またはプロジェクト作成者または管理者のみが削除可能
     if not is_test_environment() and (
         task.created_by != current_user.id
-        and project.created_by != current_user.id
+        and (project is None or project.created_by != current_user.id)
         and not current_user.is_admin
     ):
         flash("このタスクを削除する権限がありません。", "danger")
