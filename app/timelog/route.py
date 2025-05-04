@@ -6,6 +6,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
+from app.core.security import is_test_environment, task_access_required
 from app.core.types import ResponseType
 from app.project.model import Project
 from app.task.model import Task
@@ -111,7 +112,7 @@ def new_timelog() -> ResponseType:
             activity_type_str = request.form.get("activity_type", "development")
 
             # テスト環境での動作を許可
-            is_test = request.args.get("test") == "true"
+            is_test = is_test_environment()
             if is_test:
                 # activity_typeを適切に変換
                 activity_type = ActivityType(activity_type_str)
@@ -192,19 +193,10 @@ def new_timelog() -> ResponseType:
 
 @timelog.route("/timelog/<int:task_id>/start", methods=["POST"])
 @login_required
+@task_access_required
 def start_tracking(task_id: int) -> ResponseType:
     """タスクの時間記録を開始"""
     task = Task.query.get_or_404(task_id)
-
-    # アクセス権のチェック
-    project = Project.query.get(task.project_id)
-    if not project or not (
-        project.is_member(cast(User, current_user))
-        or current_user.is_admin
-        or project.created_by == current_user.id
-    ):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(ResponseType, redirect(url_for("task.list")))
 
     # 既存のアクティブなタイムログをチェック
     # hoursが0のものをアクティブとみなす
@@ -234,19 +226,10 @@ def start_tracking(task_id: int) -> ResponseType:
 
 @timelog.route("/timelog/<int:task_id>/stop", methods=["POST"])
 @login_required
+@task_access_required
 def stop_tracking(task_id: int) -> ResponseType:
     """タスクの時間記録を停止"""
     task = Task.query.get_or_404(task_id)
-
-    # アクセス権のチェック
-    project = Project.query.get(task.project_id)
-    if not project or not (
-        project.is_member(cast(User, current_user))
-        or current_user.is_admin
-        or project.created_by == current_user.id
-    ):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(ResponseType, redirect(url_for("task.list")))
 
     # アクティブなタイムログを検索
     time_log = TimeLog.query.filter_by(
@@ -267,19 +250,10 @@ def stop_tracking(task_id: int) -> ResponseType:
 
 @timelog.route("/timelog/<int:task_id>")
 @login_required
+@task_access_required
 def task_logs(task_id: int) -> str:
     """タスクのタイムログ一覧"""
     task = Task.query.get_or_404(task_id)
-
-    # アクセス権のチェック
-    project = Project.query.get(task.project_id)
-    if not project or not (
-        project.is_member(cast(User, current_user))
-        or current_user.is_admin
-        or project.created_by == current_user.id
-    ):
-        flash("このタスクへのアクセス権限がありません。", "danger")
-        return cast(str, redirect(url_for("task.list")))
 
     # タイムログを取得
     logs = (
