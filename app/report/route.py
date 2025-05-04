@@ -1,20 +1,15 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Union
 
-from flask import Blueprint
-from flask import Response as FlaskResponse
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from app import db
+from app.core.types import ResponseType
 from app.project.model import Project
 from app.task.model import Task
 from app.timelog.model import TimeLog
 from app.user.model import User
-
-ResponseType = Union[str, FlaskResponse, WerkzeugResponse]
 
 report_bp = Blueprint("report", __name__)
 
