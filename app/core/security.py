@@ -2,13 +2,11 @@
 
 import re
 from functools import wraps
-from typing import Any, Callable, cast
+from typing import Any, Callable
 
 import bleach
 from flask import abort, current_app, request
 from flask_login import current_user
-
-from app.core.types import ResponseType
 
 
 def sanitize_input(text: str) -> str:
@@ -106,6 +104,7 @@ def project_access_required(f: Callable) -> Callable:
     Returns:
         Callable: デコレートされた関数
     """
+
     @wraps(f)
     def decorated_function(*args: Any, **kwargs: Any) -> Any:
         if is_test_environment():
@@ -142,6 +141,7 @@ def task_access_required(f: Callable) -> Callable:
     Returns:
         Callable: デコレートされた関数
     """
+
     @wraps(f)
     def decorated_function(*args: Any, **kwargs: Any) -> Any:
         if is_test_environment():

@@ -6,7 +6,6 @@ from flask_login import current_user, login_required
 from sqlalchemy import func
 
 from app import db
-from app.core.types import ResponseType
 from app.project.model import Project
 from app.task.model import Task, TaskStatus
 from app.timelog.model import TimeLog

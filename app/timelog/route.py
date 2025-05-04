@@ -1,17 +1,14 @@
 from datetime import datetime, timedelta
 from typing import cast
 
-from flask import Blueprint
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
 from app.core.security import is_test_environment, task_access_required
 from app.core.types import ResponseType
-from app.project.model import Project
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
-from app.user.model import User
 
 timelog = Blueprint("timelog", __name__, url_prefix="/timelog")
 
@@ -92,9 +89,7 @@ def stop_task(task_id: int) -> ResponseType:
             ),
         )
 
-    return cast(
-        ResponseType, redirect(url_for("task.detail", task_id=task.id))
-    )
+    return cast(ResponseType, redirect(url_for("task.detail", task_id=task.id)))
 
 
 @timelog.route("/new", methods=["GET", "POST"])
