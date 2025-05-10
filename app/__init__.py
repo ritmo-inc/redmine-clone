@@ -18,7 +18,7 @@ from app.security import SecurityMiddleware
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user.login"  # type: ignore[assignment]
+login_manager.login_view = "user_bp.login"  # Blueprint名の変更を反映
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
@@ -30,13 +30,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app = Flask(__name__)
 
     # 基本設定
-    app.config["SECRET_KEY"] = os.environ.get(
-        "SECRET_KEY", "render-deployment-fixed-key-for-production"
-    )
-    if app.config["SECRET_KEY"].startswith("render-deployment-fixed-key"):
-        app.logger.warning(
-            "デフォルトの SECRET_KEY が使用されています。セキュリティのために環境変数で設定することを推奨します。"
-        )
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "default-development-key")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
     app.config["SESSION_COOKIE_SECURE"] = not app.debug
@@ -94,14 +88,14 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     from app.main.route import main
     from app.project.route import project_bp
     from app.task.route import task_bp
-    from app.timelog.route import timelog_bp  # Fix: timelog -> timelog_bp
-    from app.user.route import user_bp  # Fix: user -> user_bp
+    from app.timelog.route import timelog_bp
+    from app.user.route import user_bp
 
-    app.register_blueprint(user_bp)  # Fix: user -> user_bp
+    app.register_blueprint(user_bp)
     app.register_blueprint(main)
     app.register_blueprint(task_bp, url_prefix="/task")
     app.register_blueprint(project_bp, url_prefix="/projects")
-    app.register_blueprint(timelog_bp)  # Fix: timelog -> timelog_bp
+    app.register_blueprint(timelog_bp)
 
     # ルートルート
     @app.route("/")
@@ -113,7 +107,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
 # ユーザーローダーの設定
 @login_manager.user_loader
-def load_user(user_id: str) -> Optional["User"]:  # Add type hint for User
+def load_user(user_id: str) -> Optional[Any]:  # 型アノテーションを修正
     # ここでUserモデルを直接インポートして使用
     from app.user.model import User
 

@@ -9,15 +9,13 @@ from app.core.types import ResponseType
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
 
-timelog_bp = Blueprint(
-    "timelog", __name__, url_prefix="/timelog"
-)
+timelog_bp = Blueprint("timelog", __name__, url_prefix="/timelog")
 
 
 @timelog_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def new_timelog() -> ResponseType:
-    """作業ログを新規作成 (簡素化)"""
+    """作業ログを新規作成 (YAGNI法則に基づいて簡素化)"""
     tasks = Task.query.filter_by(user_id=current_user.id).all()
 
     if request.method == "POST":
@@ -41,15 +39,14 @@ def new_timelog() -> ResponseType:
                 flash("このタスクへのアクセス権がありません", "danger")
                 return render_template("timelog/new.html", tasks=tasks)
 
-            # TimeLog モデルのコンストラクタを直接使用
-            new_log = TimeLog(
-                task_id=task_id,
-                user_id=current_user.id,
-                hours=hours,
-                comment=comment,
-                activity_type=activity_type,
-                started_at=datetime.utcnow() - timedelta(hours=hours),
-            )
+            # 新しいタイムログを作成
+            new_log = TimeLog()
+            new_log.task_id = task_id
+            new_log.user_id = current_user.id
+            new_log.hours = hours
+            new_log.comment = comment
+            new_log.activity_type = activity_type
+            new_log.started_at = datetime.utcnow() - timedelta(hours=hours)
 
             db.session.add(new_log)
             db.session.commit()
