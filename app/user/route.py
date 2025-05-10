@@ -168,7 +168,9 @@ def change_password() -> ResponseType:
                 or not current_password_data
                 or not new_password_data
             ):
-                flash("現在のパスワードと新しいパスワードを入力してください。", "danger")
+                flash(
+                    "現在のパスワードと新しいパスワードを入力してください。", "danger"
+                )
                 return render_template("user/password_change.html", form=form)
 
             if not check_password_hash(current_user.password, current_password_data):

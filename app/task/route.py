@@ -130,8 +130,7 @@ def new() -> ResponseType:
     if form.validate_on_submit():
         project = Project.query.get(form.project_id.data)
         if not project or not (
-            current_user.is_admin
-            or project.created_by == current_user.id
+            current_user.is_admin or project.created_by == current_user.id
         ):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list_tasks"))
@@ -170,10 +169,7 @@ def detail(task_id: int) -> ResponseType:
     comments: list = []
     comment_form = None
 
-    can_edit = (
-        current_user.is_admin
-        or project.created_by == current_user.id
-    ) and (
+    can_edit = (current_user.is_admin or project.created_by == current_user.id) and (
         current_user.is_admin
         or task.created_by == current_user.id
         or project.created_by == current_user.id
@@ -282,9 +278,9 @@ def delete(task_id: int) -> ResponseType:
 def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
     is_test = is_test_environment()
-    task_ids_str = request.form.getlist(
-        "task_ids[]"
-    ) or request.form.getlist("task_ids")
+    task_ids_str = request.form.getlist("task_ids[]") or request.form.getlist(
+        "task_ids"
+    )
     if not task_ids_str:
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list_tasks"))
@@ -295,14 +291,16 @@ def bulk_delete() -> ResponseType:
         task = db.session.get(Task, task_id)
         if task:
             project = db.session.get(Project, task.project_id)
-            if project and (
-                current_user.is_admin
-                or project.created_by == current_user.id
-            ) and (
-                task.created_by == current_user.id
-                or project.created_by == current_user.id
-                or current_user.is_admin
-            ) or is_test:
+            if (
+                project
+                and (current_user.is_admin or project.created_by == current_user.id)
+                and (
+                    task.created_by == current_user.id
+                    or project.created_by == current_user.id
+                    or current_user.is_admin
+                )
+                or is_test
+            ):
                 tasks_to_delete.append(task)
 
     deleted_count = 0
