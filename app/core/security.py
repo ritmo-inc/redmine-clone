@@ -5,7 +5,7 @@ from functools import wraps
 from typing import Any, Callable
 
 import bleach
-from flask import abort, current_app, request
+from flask import abort
 from flask_login import current_user
 
 
@@ -71,12 +71,12 @@ def validate_password_strength(password: str) -> None:
 def is_test_environment() -> bool:
     """テスト環境かどうかを判定する共通関数
 
+    YAGNIの法則により、常にFalse（本番環境）として扱うように簡略化します。
+
     Returns:
-        bool: テスト環境の場合はTrue、それ以外はFalse
+        bool: 常にFalse
     """
-    return (
-        current_app.config.get("TESTING", False) or request.args.get("test") == "true"
-    )
+    return False
 
 
 def project_access_required(f: Callable) -> Callable:

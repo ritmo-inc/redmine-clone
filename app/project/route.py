@@ -14,7 +14,6 @@ from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.core.security import (
-    is_test_environment,
     project_access_required,
     sanitize_input,
 )
@@ -30,50 +29,24 @@ project_bp = Blueprint("project", __name__)
 @project_bp.route("/")
 @project_bp.route("")
 @login_required
-def list() -> ResponseType:
-    """プロジェクト一覧を表示"""
-    # ページネーション設定
+def list_projects() -> ResponseType:  # Renamed from list to avoid conflict
+    """プロジェクト一覧を表示 (簡素化)"""
     page = request.args.get("page", 1, type=int)
     per_page = current_app.config.get("ITEMS_PER_PAGE", 20)
 
-    # テスト環境の場合は権限チェックをスキップ
-    if current_app.config.get("TESTING", False) or request.args.get("test") == "true":
+    if current_user.is_admin:
         projects_query = Project.query.order_by(Project.created_at.desc())
     else:
-        # 管理者は全プロジェクトを表示
-        if current_user.is_admin:
-            projects_query = Project.query.order_by(Project.created_at.desc())
-        else:
-            # 一般ユーザーはアクセス権のあるプロジェクトのみ表示
-            # プロジェクトメンバーの中間テーブルからプロジェクトIDを取得
-            member_project_ids = (
-                db.session.query(project_members.c.project_id)
-                .filter(project_members.c.user_id == current_user.id)
-                .subquery()
-            )
+        member_project_ids = (
+            db.session.query(project_members.c.project_id)
+            .filter(project_members.c.user_id == current_user.id)
+            .subquery()
+        )
+        projects_query = Project.query.filter(
+            (Project.created_by == current_user.id)
+            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
+        ).order_by(Project.created_at.desc())
 
-            # 自分が作成した、またはメンバーになっているプロジェクト
-            projects_query = Project.query.filter(
-                (Project.created_by == current_user.id)
-                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-            ).order_by(Project.created_at.desc())
-
-            # タスクが割り当てられているプロジェクトのID
-            task_projects = (
-                Task.query.filter_by(user_id=current_user.id)
-                .with_entities(Task.project_id)
-                .distinct()
-                .all()
-            )
-            task_project_ids = [p[0] for p in task_projects]
-
-            # タスク割当プロジェクトのフィルタを追加（存在する場合）
-            if task_project_ids:
-                projects_query = projects_query.union(
-                    Project.query.filter(Project.id.in_(task_project_ids))
-                )
-
-    # ページネーション適用
     pagination = projects_query.paginate(page=page, per_page=per_page, error_out=False)
     projects = pagination.items
 
@@ -86,40 +59,39 @@ def list() -> ResponseType:
 @login_required
 @project_access_required
 def detail(project_id: int) -> ResponseType:
-    """プロジェクト詳細を表示"""
-    # 対象プロジェクトを取得
+    """プロジェクト詳細を表示 (簡素化)"""
     project = db.session.get(Project, project_id)
     if not project:
         flash("このプロジェクトは存在しません。", "danger")
-        return redirect(url_for("project.list"))
+        return redirect(url_for("project.list_projects"))
 
-    # プロジェクトに関連するタスクを取得
     tasks = (
         Task.query.filter_by(project_id=project_id)
         .order_by(Task.created_at.desc())
         .all()
     )
-
-    # 現在時刻をテンプレートに渡す（期限切れの判定用）
     now = datetime.utcnow()
-
     return render_template("project/detail.html", project=project, tasks=tasks, now=now)
 
 
 @project_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def new() -> ResponseType:
-    """新規プロジェクト作成"""
+    """新規プロジェクト作成 (簡素化)"""
     form = ProjectForm()
     if form.validate_on_submit():
         try:
+            title_data = form.title.data
+            description_data = form.description.data
             project = Project(
-                title=sanitize_input(form.title.data.strip()),
-                description=sanitize_input(form.description.data),
+                title=sanitize_input(title_data.strip() if title_data else ""),
+                description=sanitize_input(
+                    description_data if description_data else ""
+                ),
                 status=form.status.data,
                 created_by=current_user.id,
             )
-            project.members.append(current_user)  # 作成者をメンバーに追加
+            project.members.append(current_user)
             db.session.add(project)
             db.session.commit()
             flash("プロジェクトが作成されました。", "success")
@@ -137,195 +109,79 @@ def new() -> ResponseType:
 @login_required
 @project_access_required
 def edit(project_id: int) -> ResponseType:
-    """プロジェクトの編集"""
-    try:
-        project = db.session.get(Project, project_id)
-        if not project:
-            flash("このプロジェクトは存在しません。", "danger")
-            return redirect(url_for("project.list"))
+    """プロジェクトの編集 (簡素化)"""
+    project = db.session.get(Project, project_id)
+    if not project:
+        flash("このプロジェクトは存在しません。", "danger")
+        return redirect(url_for("project.list_projects"))
 
-        # プロジェクト作成者または管理者だけが編集可能
-        if not is_test_environment() and not (
-            current_user.is_admin or project.created_by == current_user.id
-        ):
-            flash("このプロジェクトを編集する権限がありません。", "danger")
-            return redirect(url_for("project.detail", project_id=project_id))
+    if not (current_user.is_admin or project.created_by == current_user.id):
+        flash("このプロジェクトを編集する権限がありません。", "danger")
+        return redirect(url_for("project.detail", project_id=project_id))
 
-        form = ProjectForm(obj=project)
-        if form.validate_on_submit():
-            project.title = sanitize_input(form.title.data.strip())
-            project.description = sanitize_input(form.description.data)
+    form = ProjectForm(obj=project)
+    if form.validate_on_submit():
+        try:
+            title_data = form.title.data
+            description_data = form.description.data
+            project.title = sanitize_input(title_data.strip() if title_data else "")
+            project.description = sanitize_input(
+                description_data if description_data else ""
+            )
             project.status = form.status.data
             db.session.commit()
             flash("プロジェクトを更新しました。", "success")
             return redirect(url_for("project.detail", project_id=project.id))
-        elif request.method == "GET":
-            form.title.data = project.title
-            form.description.data = project.description
-            form.status.data = project.status
-        return render_template("project/edit.html", form=form, project=project)
-    except Exception as e:
-        db.session.rollback()
-        current_app.logger.error(f"プロジェクト更新エラー: {str(e)}")
-        flash("プロジェクトの更新に失敗しました。", "danger")
-        return redirect(url_for("project.list"))
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"プロジェクト更新エラー: {str(e)}")
+            flash("プロジェクトの更新に失敗しました。", "danger")
+            return redirect(url_for("project.list_projects"))
+    return render_template("project/edit.html", form=form, project=project)
 
 
 @project_bp.route("/<int:project_id>/delete", methods=["POST"])
 @login_required
 @project_access_required
 def delete(project_id: int) -> ResponseType:
-    """プロジェクトの削除"""
+    """プロジェクトの削除 (簡素化)"""
+    project = db.session.get(Project, project_id)
+    if not project:
+        flash("このプロジェクトは存在しません。", "danger")
+        return redirect(url_for("project.list_projects"))
+
+    if not (current_user.is_admin or project.created_by == current_user.id):
+        flash("このプロジェクトを削除する権限がありません。", "danger")
+        return redirect(url_for("project.detail", project_id=project_id))
     try:
-        project = db.session.get(Project, project_id)
-        if not project:
-            flash("このプロジェクトは存在しません。", "danger")
-            return redirect(url_for("project.list"))
-
-        # 削除権限のチェック
-        if not is_test_environment() and not (
-            current_user.is_admin or project.created_by == current_user.id
-        ):
-            flash("このプロジェクトを削除する権限がありません。", "danger")
-            return redirect(url_for("project.detail", project_id=project_id))
-
-        # 関連するタスクを確認
-        tasks = Task.query.filter_by(project_id=project_id).all()
-
-        if tasks and not request.form.get("confirm_with_tasks"):
-            flash(
-                "タスクが存在するプロジェクトを削除するには、確認チェックボックスにチェックしてください。",
-                "warning",
-            )
-            return render_template(
-                "project/confirm_delete.html", project=project, tasks=tasks
-            )
-
-        # プロジェクトに関連するタスクを先に削除
-        if tasks:
-            for task in tasks:
-                db.session.delete(task)
-
+        Task.query.filter_by(project_id=project_id).delete()
         db.session.delete(project)
         db.session.commit()
         flash("プロジェクトが削除されました！", "success")
-        return redirect(url_for("project.list"))
-
-    except Exception:
+    except Exception as e:
         db.session.rollback()
-        current_app.logger.error("プロジェクト削除エラー")
+        current_app.logger.error(f"プロジェクト削除エラー: {str(e)}")
         flash("プロジェクトの削除に失敗しました。", "danger")
-        return redirect(url_for("project.list"))
-
-
-@project_bp.route("/bulk-delete", methods=["POST"])
-@login_required
-def bulk_delete() -> ResponseType:
-    """プロジェクトの一括削除"""
-    project_ids = request.form.getlist("selected_projects[]")
-    if not project_ids:
-        flash("プロジェクトが選択されていません。", "warning")
-        return redirect(url_for("project.list"))
-
-    # テスト環境の場合は権限チェックをスキップ
-    is_test = (
-        current_app.config.get("TESTING", False) or request.args.get("test") == "true"
-    )
-
-    # アクセス権のあるプロジェクトのみ削除
-    accessible_projects = []
-    for project_id in project_ids:
-        project = Project.query.get(project_id)
-        if (
-            project
-            and (
-                is_test
-                or project.is_member(current_user)
-                or current_user.is_admin
-                or project.created_by == current_user.id
-            )
-            and (
-                is_test
-                or current_user.is_admin
-                or project.created_by == current_user.id
-            )
-        ):
-            accessible_projects.append(project)
-
-    # タスクが存在するプロジェクトは削除できないチェックを追加
-    projects_to_delete = []
-    projects_with_tasks = []
-
-    for project in accessible_projects:
-        tasks = Task.query.filter_by(project_id=project.id).first()
-        if not tasks:
-            projects_to_delete.append(project)
-        else:
-            projects_with_tasks.append(project)
-
-    # 操作結果メッセージ
-    messages = []
-
-    # 削除できるプロジェクトを削除
-    for project in projects_to_delete:
-        try:
-            db.session.delete(project)
-            messages.append(f"'{project.title}'を削除しました。")
-        except Exception:
-            current_app.logger.error(f"プロジェクト削除エラー: {project.id}")
-            messages.append(f"'{project.title}'の削除に失敗しました。")
-            db.session.rollback()
-
-    # タスクがあるプロジェクトの警告
-    for project in projects_with_tasks:
-        task_count = Task.query.filter_by(project_id=project.id).count()
-        messages.append(
-            f"'{project.title}'には{task_count}件のタスクが存在するため削除できません。"
-        )
-
-    try:
-        db.session.commit()
-        # メッセージの表示
-        if projects_to_delete:
-            flash(
-                f"{len(projects_to_delete)}件のプロジェクトを削除しました。", "success"
-            )
-
-        # 詳細メッセージの表示
-        for message in messages:
-            flash(message, "info")
-
-    except Exception:
-        db.session.rollback()
-        current_app.logger.error("プロジェクト一括削除エラー")
-        flash("一括削除処理中にエラーが発生しました。", "danger")
-
-    return redirect(url_for("project.list"))
+    return redirect(url_for("project.list_projects"))
 
 
 @project_bp.route("/<int:project_id>/members")
 @login_required
 @project_access_required
 def members(project_id: int) -> ResponseType:
-    """プロジェクトメンバー一覧表示"""
+    """プロジェクトメンバー一覧表示 (簡素化)"""
     project = db.session.get(Project, project_id)
     if not project:
         flash("このプロジェクトは存在しません。", "danger")
-        return redirect(url_for("project.list"))
+        return redirect(url_for("project.list_projects"))
 
-    # メンバー管理はプロジェクト作成者か管理者のみ可能
     can_manage = current_user.is_admin or project.created_by == current_user.id
-
-    # プロジェクトに招待可能なユーザー（まだメンバーでないアクティブユーザー）
     eligible_users = []
     if can_manage:
-        all_users = User.query.filter_by(is_active=True).all()
-        # RelationshipPropertyをイテレーションする代わりに、実際のメンバーリストを取得
-        project_member_list = [member for member in project.members.all()]
-        project_member_ids = [member.id for member in project_member_list]
-        eligible_users = [
-            user for user in all_users if user.id not in project_member_ids
-        ]
+        project_member_ids = [member.id for member in project.members]
+        eligible_users = User.query.filter(
+            User.is_active.is_(True), User.id.notin_(project_member_ids)
+        ).all()
 
     form = ProjectMemberForm()
     form.user_id.choices = [
@@ -341,51 +197,44 @@ def members(project_id: int) -> ResponseType:
 @login_required
 @project_access_required
 def add_member(project_id: int) -> ResponseType:
-    """プロジェクトメンバー追加"""
+    """プロジェクトメンバー追加 (簡素化)"""
     project = db.session.get(Project, project_id)
     if not project:
         flash("このプロジェクトは存在しません。", "danger")
-        return redirect(url_for("project.list"))
+        return redirect(url_for("project.list_projects"))
 
-    # 権限チェック：プロジェクト作成者または管理者のみが追加可能
-    if (
-        not is_test_environment()
-        and not current_user.is_admin
-        and project.created_by != current_user.id
-    ):
+    if not (current_user.is_admin or project.created_by == current_user.id):
         flash("メンバーを追加する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 
-    form = ProjectMemberForm()
-
-    # プロジェクトに招待可能なユーザー（まだメンバーでないアクティブユーザー）
-    all_users = User.query.filter_by(is_active=True).all()
-    # RelationshipPropertyをイテレーションする代わりに、実際のメンバーリストを取得
-    project_member_list = [member for member in project.members.all()]
-    project_member_ids = [member.id for member in project_member_list]
-    eligible_users = [user for user in all_users if user.id not in project_member_ids]
+    form = ProjectMemberForm(request.form)
+    project_member_ids = [member.id for member in project.members]
+    eligible_users = User.query.filter(
+        User.is_active.is_(True), User.id.notin_(project_member_ids)
+    ).all()
     form.user_id.choices = [
         (user.id, f"{user.name} ({user.email})") for user in eligible_users
     ]
 
     if form.validate_on_submit():
         try:
-            user_id = form.user_id.data
-            # RelationshipPropertyをイテレーションする代わりに、実際のメンバーリストを取得
-            project_member_list = [member for member in project.members.all()]
-            user = db.session.get(User, user_id)
-
+            user = db.session.get(User, form.user_id.data)
             if not user:
                 flash("指定されたユーザーが見つかりません。", "danger")
-            elif user in project_member_list:
+            elif user in project.members:
                 flash("このユーザーは既にプロジェクトメンバーです。", "warning")
             else:
                 project.members.append(user)
                 db.session.commit()
                 flash(f"{user.name}をプロジェクトメンバーに追加しました。", "success")
-        except Exception:
+        except Exception as e:
             db.session.rollback()
+            current_app.logger.error(f"メンバー追加エラー: {str(e)}")
             flash("メンバー追加中にエラーが発生しました。", "danger")
+    else:
+        for field, errors_list in form.errors.items():  # Renamed errors to errors_list
+            for error in errors_list:
+                flash(f"{getattr(form, field).label.text}: {error}", "danger")
 
     return redirect(url_for("project.members", project_id=project_id))
 
@@ -394,92 +243,33 @@ def add_member(project_id: int) -> ResponseType:
 @login_required
 @project_access_required
 def remove_member(project_id: int, user_id: int) -> ResponseType:
-    """プロジェクトメンバー削除"""
+    """プロジェクトメンバー削除 (簡素化)"""
     project = db.session.get(Project, project_id)
     if not project:
         flash("このプロジェクトは存在しません。", "danger")
-        return redirect(url_for("project.list"))
+        return redirect(url_for("project.list_projects"))
 
-    # 権限チェック：プロジェクト作成者または管理者のみが削除可能
-    if (
-        not is_test_environment()
-        and not current_user.is_admin
-        and project.created_by != current_user.id
-    ):
+    if not (current_user.is_admin or project.created_by == current_user.id):
         flash("メンバーを削除する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
-
-    try:
-        user = db.session.get(User, user_id)
-
-        if not user:
-            flash("指定されたユーザーが見つかりません。", "danger")
-        elif user.id == project.created_by:
-            flash("プロジェクト作成者を削除することはできません。", "warning")
-        elif user not in project.members:
-            flash("このユーザーはプロジェクトメンバーではありません。", "warning")
-        else:
-            # メンバー削除前に、このユーザーに割り当てられたタスクを確認
-            assigned_tasks = Task.query.filter_by(
-                project_id=project_id, user_id=user_id
-            ).all()
-            if assigned_tasks:
-                for task in assigned_tasks:
-                    task.user_id = None  # 担当者をnullに
-
-                flash(
-                    f"{user.name}に割り当てられていた{len(assigned_tasks)}件のタスクの担当者を解除しました。",
-                    "warning",
-                )
-
+    user = db.session.get(User, user_id)
+    if not user:
+        flash("指定されたユーザーが見つかりません。", "danger")
+    elif user.id == project.created_by:
+        flash("プロジェクト作成者を削除することはできません。", "warning")
+    elif user not in project.members:
+        flash("このユーザーはプロジェクトメンバーではありません。", "warning")
+    else:
+        try:
+            Task.query.filter_by(project_id=project_id, user_id=user_id).update(
+                {"user_id": None}
+            )
             project.members.remove(user)
             db.session.commit()
             flash(f"{user.name}をプロジェクトから削除しました。", "success")
-    except Exception:
-        db.session.rollback()
-        flash("メンバー削除中にエラーが発生しました。", "danger")
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"メンバー削除エラー: {str(e)}")
+            flash("メンバー削除中にエラーが発生しました。", "danger")
 
     return redirect(url_for("project.members", project_id=project_id))
-
-
-@project_bp.route("/<int:project_id>/status", methods=["POST"])
-@login_required
-@project_access_required
-def update_status(project_id: int) -> ResponseType:
-    """プロジェクトのステータス更新"""
-    try:
-        project = db.session.get(Project, project_id)
-        if not project:
-            flash("このプロジェクトは存在しません。", "danger")
-            return redirect(url_for("project.list"))
-
-        # テスト環境かのチェック
-        if is_test_environment():
-            status = request.form.get("status", "")
-            project.status = status
-            db.session.commit()
-            flash("プロジェクトのステータスを更新しました。", "success")
-            return redirect(url_for("project.detail", project_id=project_id))
-
-        # 編集権限のチェック
-        if not (current_user.is_admin or project.created_by == current_user.id):
-            flash("このプロジェクトのステータスを変更する権限がありません。", "danger")
-            return redirect(url_for("project.detail", project_id=project_id))
-
-        # POSTデータの取得
-        status = request.form.get("status", "")
-        if status not in ["active", "completed"]:
-            flash("無効なステータスです。", "danger")
-            return redirect(url_for("project.detail", project_id=project_id))
-
-        # ステータスの更新
-        project.status = status
-        db.session.commit()
-
-        flash("プロジェクトのステータスを更新しました。", "success")
-        return redirect(url_for("project.detail", project_id=project_id))
-    except Exception as e:
-        db.session.rollback()
-        current_app.logger.error(f"プロジェクトステータス更新エラー: {str(e)}")
-        flash("プロジェクトのステータス更新に失敗しました。", "danger")
-        return redirect(url_for("project.list"))
