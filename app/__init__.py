@@ -3,7 +3,6 @@ from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
 from flask import Flask, flash, redirect, render_template, url_for
-from flask_caching import Cache
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
@@ -19,12 +18,11 @@ from app.security import SecurityMiddleware
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user.login"
+login_manager.login_view = "user.login"  # type: ignore[assignment]
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
 security: SecurityMiddleware = SecurityMiddleware()
-cache: Cache = Cache()
 csrf: CSRFProtect = CSRFProtect()
 
 
@@ -46,10 +44,6 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB
     app.config["ITEMS_PER_PAGE"] = 20
-
-    # キャッシュ設定
-    app.config["CACHE_TYPE"] = "simple"
-    app.config["CACHE_DEFAULT_TIMEOUT"] = 300
 
     # データベース設定
     if app.testing:
@@ -73,13 +67,10 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     login_manager.init_app(app)
     migrate.init_app(app, db)
     security.init_app(app)
-    cache.init_app(app)
     csrf.init_app(app)
 
     # ロギング設定
     if not app.debug and not app.testing:
-        if not os.path.exists("logs"):
-            os.mkdir("logs")
         setup_logging(app)
 
     # エラーハンドリング
@@ -92,12 +83,6 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
-    @app.errorhandler(SQLAlchemyError)
-    def handle_db_error(error: SQLAlchemyError) -> Response:
-        db.session.rollback()
-        flash("データベースエラーが発生しました。", "danger")
-        return redirect(url_for("main.home"))
-
     # nl2brフィルターの追加
     @app.template_filter("nl2br")
     def nl2br_filter(text: Optional[str]) -> Union[str, Markup]:
@@ -106,22 +91,17 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         return Markup(text.replace("\n", "<br>"))
 
     # Blueprint登録
-    from app.api.routes import register_api_routes
     from app.main.route import main
     from app.project.route import project_bp
-    from app.report.route import report_bp
     from app.task.route import task_bp
-    from app.timelog.route import timelog
-    from app.user.route import user
+    from app.timelog.route import timelog_bp  # Fix: timelog -> timelog_bp
+    from app.user.route import user_bp  # Fix: user -> user_bp
 
-    app.register_blueprint(user)
+    app.register_blueprint(user_bp)  # Fix: user -> user_bp
     app.register_blueprint(main)
     app.register_blueprint(task_bp, url_prefix="/task")
-    app.register_blueprint(report_bp)
     app.register_blueprint(project_bp, url_prefix="/projects")
-    app.register_blueprint(timelog)
-
-    register_api_routes(app)
+    app.register_blueprint(timelog_bp)  # Fix: timelog -> timelog_bp
 
     # ルートルート
     @app.route("/")
@@ -132,8 +112,8 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
 
 # ユーザーローダーの設定
-@login_manager.user_loader  # type: ignore
-def load_user(user_id: str) -> Optional[Any]:
+@login_manager.user_loader
+def load_user(user_id: str) -> Optional["User"]:  # Add type hint for User
     # ここでUserモデルを直接インポートして使用
     from app.user.model import User
 

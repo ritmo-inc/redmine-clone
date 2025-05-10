@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, cast
+from typing import cast
 
 from flask import (
     Blueprint,
@@ -13,7 +13,6 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
-from flask_wtf import FlaskForm
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
@@ -26,8 +25,6 @@ from app.core.types import ResponseType
 from app.project.model import Project, project_members
 from app.task.form import TaskForm
 from app.task.model import Task, TaskPriority, TaskStatus
-from app.task.timer_route import register_timer_routes
-from app.task.toggle_timer import toggle_timer_route
 from app.timelog.model import TimeLog
 from app.user.model import User
 
@@ -43,87 +40,40 @@ def format_time_minutes(minutes: int) -> str:
 
 task_bp = Blueprint("task", __name__)
 
-toggle_timer_route(task_bp)
-register_timer_routes(task_bp)
-
 
 @task_bp.route("/")
 @task_bp.route("")
 @login_required
-def list() -> ResponseType:
-    """タスク一覧を表示"""
+def list_tasks() -> ResponseType:
+    """タスク一覧を表示（簡素化版）"""
     now = datetime.now()
 
-    # テスト環境かのチェック
-    is_test = is_test_environment()
-
     project_id = request.args.get("project_id", type=int)
-    status_id = request.args.get("status_id", type=int)
-    priority_id = request.args.get("priority_id", type=int)
-    user_id = request.args.get("user_id", type=int)
-    keyword = request.args.get("keyword")
-    due_date_start = request.args.get("due_date_start")
-    due_date_end = request.args.get("due_date_end")
 
-    # 管理者または、テスト環境の場合は全タスクを表示
-    if current_user.is_admin or is_test:
+    if current_user.is_admin:
         query = Task.query
     else:
-        # 一般ユーザーはアクセス権のあるプロジェクトのタスクのみ表示
-        # プロジェクトメンバーであるプロジェクトID一覧を取得
         member_project_ids = (
             db.session.query(project_members.c.project_id)
             .filter(project_members.c.user_id == current_user.id)
             .subquery()
         )
-
-        # ユーザーが作成したプロジェクトかメンバーであるプロジェクトに属するタスクのみ取得
         query = Task.query.join(Project).filter(
             (Project.created_by == current_user.id)
             | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-            | (Task.user_id == current_user.id)  # 自分に割り当てられたタスクも表示
+            | (Task.user_id == current_user.id)
         )
 
     if project_id:
         query = query.filter(Task.project_id == project_id)
 
-    if status_id:
-        query = query.filter(Task.status_id == status_id)
-
-    if priority_id:
-        query = query.filter(Task.priority_id == priority_id)
-
-    if user_id:
-        query = query.filter(Task.user_id == user_id)
-
-    if keyword:
-        query = query.filter(
-            db.or_(
-                Task.title.ilike(f"%{keyword}%"), Task.description.ilike(f"%{keyword}%")
-            )
-        )
-
-    if due_date_start:
-        query = query.filter(Task.due_at >= due_date_start)
-
-    if due_date_end:
-        query = query.filter(Task.due_at <= due_date_end)
-
-    sort_by = request.args.get("sort_by", "created_at")
-    sort_order = request.args.get("sort_order", "desc")
-
-    if sort_order == "asc":
-        query = query.order_by(getattr(Task, sort_by).asc())
-    else:
-        query = query.order_by(getattr(Task, sort_by).desc())
-
-    tasks = query.all()
+    tasks = query.order_by(Task.created_at.desc()).all()
 
     active_timelog = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
     active_task_id = active_timelog.task_id if active_timelog else None
 
-    for task in tasks:
-        task.has_active_timer = task.id == active_task_id
+    for task_item in tasks:
+        task_item.has_active_timer = task_item.id == active_task_id
 
     projects = Project.query.all()
     users = User.query.all()
@@ -146,17 +96,7 @@ def list() -> ResponseType:
             users=users,
             task_statuses=task_statuses,
             task_priorities=task_priorities,
-            filters={
-                "project_id": project_id,
-                "status_id": status_id,
-                "priority_id": priority_id,
-                "user_id": user_id,
-                "keyword": keyword,
-                "due_date_start": due_date_start,
-                "due_date_end": due_date_end,
-                "sort_by": sort_by,
-                "sort_order": sort_order,
-            },
+            filters={"project_id": project_id},
             is_my_tasks=False,
             now=now,
             format_time=format_time_minutes,
@@ -169,16 +109,11 @@ def list() -> ResponseType:
 def new() -> ResponseType:
     """新規タスク作成"""
     form = TaskForm()
-
-    # プロジェクト選択肢をアクセス可能なものに制限
-    # プロジェクトメンバーであるプロジェクトID一覧を取得
     member_project_ids = (
         db.session.query(project_members.c.project_id)
         .filter(project_members.c.user_id == current_user.id)
         .subquery()
     )
-
-    # 管理者の場合は全プロジェクト、それ以外はユーザーが作成したプロジェクトかメンバーであるプロジェクトを取得
     if current_user.is_admin:
         accessible_projects = Project.query.order_by(Project.title).all()
     else:
@@ -190,29 +125,25 @@ def new() -> ResponseType:
             .order_by(Project.title)
             .all()
         )
-
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
     if form.validate_on_submit():
-        # プロジェクトへのアクセス権を確認
         project = Project.query.get(form.project_id.data)
         if not project or not (
             current_user.is_admin
             or project.created_by == current_user.id
-            or project.is_member(current_user)
         ):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.list_tasks"))
 
-        # Task コンストラクタではなく、属性を個別に設定する形式に変更
         task = Task()
-        task.title = sanitize_input(form.title.data.strip())
-        task.description = sanitize_input(form.description.data)
+        task.title = sanitize_input(form.title.data.strip() if form.title.data else "")
+        task.description = sanitize_input(
+            form.description.data if form.description.data else ""
+        )
         task.status_id = form.status_id.data
-        task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
-        task.due_date = form.due_at.data
         task.created_by = current_user.id
 
         db.session.add(task)
@@ -232,20 +163,16 @@ def detail(task_id: int) -> ResponseType:
     if not task:
         abort(404)
 
-    # プロジェクトの存在確認
     project = Project.query.get(task.project_id)
     if not project:
         abort(404)
 
-    # コメント機能は一時的に無効化
-    comments: list[Any] = []
+    comments: list = []
     comment_form = None
 
-    # 編集権限の確認
     can_edit = (
         current_user.is_admin
         or project.created_by == current_user.id
-        or project.is_member(current_user)
     ) and (
         current_user.is_admin
         or task.created_by == current_user.id
@@ -270,12 +197,10 @@ def edit(task_id: int) -> ResponseType:
     if not task:
         abort(404)
 
-    # プロジェクトの存在確認
     project = Project.query.get(task.project_id)
     if not project:
         abort(404)
 
-    # 編集権限の確認
     if not is_test_environment() and not (
         current_user.is_admin or project.created_by == current_user.id
     ):
@@ -283,16 +208,11 @@ def edit(task_id: int) -> ResponseType:
         return redirect(url_for("task.detail", task_id=task_id))
 
     form = TaskForm(obj=task)
-
-    # プロジェクト選択肢をアクセス可能なものに制限
-    # プロジェクトメンバーであるプロジェクトID一覧を取得
     member_project_ids = (
         db.session.query(project_members.c.project_id)
         .filter(project_members.c.user_id == current_user.id)
         .subquery()
     )
-
-    # 管理者の場合は全プロジェクト、それ以外はユーザーが作成したプロジェクトかメンバーであるプロジェクトを取得
     if current_user.is_admin:
         accessible_projects = Project.query.order_by(Project.title).all()
     else:
@@ -304,11 +224,9 @@ def edit(task_id: int) -> ResponseType:
             .order_by(Project.title)
             .all()
         )
-
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
     if form.validate_on_submit():
-        # プロジェクトへのアクセス権を確認
         new_project = Project.query.get(form.project_id.data)
         if not new_project or not (
             current_user.is_admin or new_project.created_by == current_user.id
@@ -316,14 +234,13 @@ def edit(task_id: int) -> ResponseType:
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.detail", task_id=task_id))
 
-        # データの更新
-        task.title = sanitize_input(form.title.data.strip())
-        task.description = sanitize_input(form.description.data)
+        task.title = sanitize_input(form.title.data.strip() if form.title.data else "")
+        task.description = sanitize_input(
+            form.description.data if form.description.data else ""
+        )
         task.status_id = form.status_id.data
-        task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
-        task.due_date = form.due_at.data
         task.updated_by = current_user.id
 
         try:
@@ -346,7 +263,6 @@ def delete(task_id: int) -> ResponseType:
     task = Task.query.get_or_404(task_id)
     project = db.session.get(Project, task.project_id)
 
-    # タスク作成者またはプロジェクト作成者または管理者のみが削除可能
     if not is_test_environment() and (
         task.created_by != current_user.id
         and (project is None or project.created_by != current_user.id)
@@ -358,71 +274,48 @@ def delete(task_id: int) -> ResponseType:
     db.session.delete(task)
     db.session.commit()
     flash("タスクを削除しました。", "success")
-    return redirect(url_for("task.list"))
+    return redirect(url_for("task.list_tasks"))
 
 
 @task_bp.route("/bulk-delete", methods=["POST"])
 @login_required
 def bulk_delete() -> ResponseType:
     """タスクの一括削除"""
-    # テスト用のフラグチェック
     is_test = is_test_environment()
-
-    if is_test:
-        task_ids = request.form.getlist("task_ids[]")
-        if not task_ids:  # task_ids[]が空の場合はtask_idsも試す
-            task_ids = request.form.getlist("task_ids")
-        current_app.logger.info("テストモードでタスク一括削除処理を実行")
-        current_app.logger.debug(f"削除対象タスクID: {task_ids}")
-    else:
-        task_ids = request.form.getlist("selected_tasks[]")
-
-    if not task_ids:
+    task_ids_str = request.form.getlist(
+        "task_ids[]"
+    ) or request.form.getlist("task_ids")
+    if not task_ids_str:
         flash("タスクが選択されていません。", "warning")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.list_tasks"))
 
-    # アクセス権のあるタスクのみを削除
+    task_ids = [int(tid) for tid in task_ids_str if tid.isdigit()]
     tasks_to_delete = []
     for task_id in task_ids:
-        try:
-            task_id_int = int(task_id)
-            task = db.session.get(Task, task_id_int)
-            if task:
-                project = db.session.get(Project, task.project_id)
-                # アクセス権とタスク削除権限をチェック
-                if (
-                    project
-                    and (
-                        current_user.is_admin
-                        or project.created_by == current_user.id
-                        or project.is_member(current_user)
-                    )
-                    and (
-                        task.created_by == current_user.id
-                        or project.created_by == current_user.id
-                        or current_user.is_admin
-                    )
-                ) or is_test:  # テストモードの場合は権限チェックをスキップ
-                    tasks_to_delete.append(task)
-                    current_app.logger.debug(
-                        f"タスク削除対象: id={task_id_int}, title={task.title}"
-                    )
-        except (ValueError, TypeError) as e:
-            current_app.logger.error(f"不正なタスクID: {task_id}, エラー: {str(e)}")
+        task = db.session.get(Task, task_id)
+        if task:
+            project = db.session.get(Project, task.project_id)
+            if project and (
+                current_user.is_admin
+                or project.created_by == current_user.id
+            ) and (
+                task.created_by == current_user.id
+                or project.created_by == current_user.id
+                or current_user.is_admin
+            ) or is_test:
+                tasks_to_delete.append(task)
 
-    # 削除前の確認（デバッグ用）
-    current_app.logger.debug(f"削除実行前の対象数: {len(tasks_to_delete)}")
-
-    # 実際に削除を実行
     deleted_count = 0
-    for task in tasks_to_delete:
-        db.session.delete(task)
+    for task_to_delete in tasks_to_delete:
+        db.session.delete(task_to_delete)
         deleted_count += 1
 
-    db.session.commit()
-    current_app.logger.info(f"{deleted_count}件のタスクが削除されました")
-    flash(f"{deleted_count}件のタスクが削除されました。", "success")
-    return redirect(url_for("task.list"))
+    if deleted_count > 0:
+        db.session.commit()
+        flash(f"{deleted_count}件のタスクが削除されました。", "success")
+    else:
+        flash("削除できるタスクがありませんでした。", "warning")
+    return redirect(url_for("task.list_tasks"))
 
 
 @task_bp.route("/<int:task_id>/toggle-status", methods=["POST"])
@@ -431,28 +324,22 @@ def bulk_delete() -> ResponseType:
 def toggle_status(task_id: int) -> ResponseType:
     """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
-
-    # 現在のステータスに基づいて次のステータスを決定
     status_cycle = {
         TaskStatus.TODO.value: TaskStatus.IN_PROGRESS.value,
         TaskStatus.IN_PROGRESS.value: TaskStatus.DONE.value,
         TaskStatus.DONE.value: TaskStatus.TODO.value,
     }
-
     task.status_id = status_cycle.get(task.status_id, TaskStatus.TODO.value)
     db.session.commit()
-
-    # ステータスのラベルを取得
     status_labels = {
         TaskStatus.TODO.value: "未着手",
         TaskStatus.IN_PROGRESS.value: "進行中",
         TaskStatus.DONE.value: "完了",
     }
-
     return jsonify(
         {
             "status": task.status_id,
-            "label": status_labels[task.status_id],
+            "label": status_labels.get(task.status_id, "不明"),
             "message": "ステータスを更新しました",
         }
     )
@@ -461,207 +348,17 @@ def toggle_status(task_id: int) -> ResponseType:
 @task_bp.route("/<int:task_id>/start", methods=["POST"])
 @login_required
 @task_access_required
-def start_task(task_id: int) -> ResponseType:
-    try:
-        current_app.logger.debug(f"タスク開始処理: task_id={task_id}")
-        task = Task.query.get_or_404(task_id)
-        current_app.logger.debug(
-            f"タスク情報: id={task_id}, title={task.title}, status={task.status_id}, "
-            f"depends_on_id={task.depends_on_id}"
-        )
-
-        # テスト環境での動作を許可
-        if is_test_environment():
-            return _handle_test_start_task(task, task_id)
-
-        # 通常の処理
-        return _handle_normal_start_task(task, task_id)
-
-    except Exception as error:
-        db.session.rollback()
-        current_app.logger.error(
-            f"タスク開始エラー: task_id={task_id}, error={str(error)}",
-            exc_info=True,  # スタックトレースをログに含める
-        )
-        flash("タスクの開始中にエラーが発生しました。", "danger")
-
-    return redirect(url_for("task.detail", task_id=task_id))
-
-
-def _handle_test_start_task(task: Task, task_id: int) -> ResponseType:
-    """テスト環境でのタスク開始処理"""
-    current_app.logger.info(f"テストモードでタスク開始処理: task_id={task_id}")
-
-    # テスト環境では依存関係チェックをスキップして強制的に開始
-    task.start_work()
-    db.session.commit()
-
-    current_app.logger.debug(f"テストモード: タスク開始完了: task_id={task_id}")
-    flash("タスクの時間計測を開始しました", "success")
-
-    return redirect(url_for("task.detail", task_id=task_id))
-
-
-def _handle_normal_start_task(task: Task, task_id: int) -> ResponseType:
-    """通常環境でのタスク開始処理"""
-
-    # 割り当てられていないタスクは開始できないチェック
-    if not _is_task_assigned_to_user(task, task_id):
-        return redirect(url_for("task.detail", task_id=task_id))
-
-    # 既に進行中のタスクがある場合は停止
-    _stop_running_tasks(task_id)
-
-    # 依存関係チェック
-    if not _can_start_task(task, task_id):
-        flash("依存関係のあるタスクが完了していないため、開始できません。", "warning")
-        return redirect(url_for("task.detail", task_id=task_id))
-
-    # 作業開始処理
-    if not _perform_start_work(task, task_id):
-        flash("タスクはすでに開始されています。", "warning")
-        return redirect(url_for("task.detail", task_id=task_id))
-
-    db.session.commit()
-    current_app.logger.debug(f"タスク開始完了: task_id={task_id}")
-
-    flash_message = "タスクの時間計測を開始しました"
-    flash(flash_message, "success")
-
-    return redirect(
-        url_for(
-            "task.detail",
-            task_id=task_id,
-            flash_message=flash_message,
-            flash_category="success",
-        )
-    )
-
-
-def _has_task_access_permission(task: Task, task_id: int) -> bool:
-    """タスクへのアクセス権をチェック (デコレータに置き換え済み)"""
-    # task_access_required デコレータに置き換えられたため、常にTrueを返す
-    current_app.logger.debug(
-        f"タスクアクセス権チェック: task_id={task_id}, user_id={current_user.id}, "
-        f"project_id={task.project_id}"
-    )
-    return True
-
-
-def _is_task_assigned_to_user(task: Task, task_id: int) -> bool:
-    """タスクがユーザーに割り当てられているかチェック"""
-    if task.user_id != current_user.id:
-        current_app.logger.warning(
-            f"タスク開始権限エラー: task_id={task_id}, user_id={current_user.id}, "
-            f"assigned_user_id={task.user_id}, 割り当てられていないタスク"
-        )
-        flash("割り当てられていないタスクは開始できません。", "danger")
-        return False
-    return True
-
-
-def _stop_running_tasks(current_task_id: int) -> None:
-    """ユーザーの他の進行中タスクを停止"""
-    running_tasks = Task.query.filter(
-        (Task.user_id == current_user.id) & (Task.start_at is not None)
-    ).all()
-
-    current_app.logger.debug(
-        f"進行中タスク: user_id={current_user.id}, count={len(running_tasks)}"
-    )
-
-    # 進行中のタスクを停止
-    stopped_tasks = []
-    for running_task in running_tasks:
-        if running_task.id != current_task_id:  # 現在のタスクは除外
-            running_task.stop_work()
-            stopped_tasks.append(running_task)
-            current_app.logger.debug(
-                f"タスク停止: task_id={running_task.id}, title={running_task.title}"
-            )
-
-    # 停止したタスクがあれば通知
-    if stopped_tasks:
-        task_names = ", ".join([t.title for t in stopped_tasks])
-        current_app.logger.debug(
-            f"停止したタスク: count={len(stopped_tasks)}, titles=[{task_names}]"
-        )
-        flash(f"以下のタスクを停止しました: {task_names}", "info")
-
-
-def _can_start_task(task: Task, task_id: int) -> bool:
-    """タスクが開始可能かチェック"""
-    can_start: bool = bool(task.can_start())
-    current_app.logger.debug(
-        f"タスク開始可否チェック結果: task_id={task_id}, can_start={can_start}"
-    )
-    return can_start
-
-
-def _perform_start_work(task: Task, task_id: int) -> bool:
-    """タスクの作業開始処理を実行"""
-    success: bool = bool(task.start_work())
-    current_app.logger.debug(
-        f"タスク開始処理結果: task_id={task_id}, success={success}"
-    )
-    return success
+def start_task_timer() -> ResponseType:
+    flash("タイマー機能は現在利用できません。", "info")
+    return redirect(request.referrer or url_for("task.list_tasks"))
 
 
 @task_bp.route("/<int:task_id>/stop", methods=["POST"])
 @login_required
 @task_access_required
-def stop_task(task_id: int) -> ResponseType:
-    try:
-        current_app.logger.debug(f"タスク停止処理: task_id={task_id}")
-        task = Task.query.get_or_404(task_id)
-
-        # テスト環境での動作を許可
-        if is_test_environment():
-            current_app.logger.info(f"テストモードでタスク停止処理: task_id={task_id}")
-
-            # テスト環境では強制的に停止
-            task.stop_work()
-            db.session.commit()
-            current_app.logger.debug(f"テストモード: タスク停止完了: task_id={task_id}")
-            flash("タスクの時間計測を停止しました", "success")
-            return redirect(url_for("task.detail", task_id=task_id))
-
-        if task.user_id != current_user.id:
-            flash("割り当てられていないタスクは停止できません。", "danger")
-            return redirect(url_for("task.detail", task_id=task_id))
-
-        if task.start_at:
-
-            time_spent = (datetime.utcnow() - task.start_at).total_seconds() / 3600
-            time_spent_minutes = int(time_spent * 60)
-
-            task.stop_work()
-            db.session.commit()
-            current_app.logger.debug(f"タスク停止完了: task_id={task_id}")
-
-            flash_message = (
-                f"タスクの時間計測を停止しました！作業時間: 約{time_spent_minutes}分"
-            )
-            flash(flash_message, "success")
-
-            return redirect(
-                url_for(
-                    "task.detail",
-                    task_id=task_id,
-                    flash_message=flash_message,
-                    flash_category="success",
-                )
-            )
-        else:
-            flash("このタスクは現在実行中ではありません。", "warning")
-    except Exception as error:
-        db.session.rollback()
-        current_app.logger.error(
-            f"タスク停止エラー: task_id={task_id}, error={str(error)}"
-        )
-        flash("タスクの停止中にエラーが発生しました。", "danger")
-
-    return redirect(url_for("task.detail", task_id=task_id))
+def stop_task_timer() -> ResponseType:
+    flash("タイマー機能は現在利用できません。", "info")
+    return redirect(request.referrer or url_for("task.list_tasks"))
 
 
 @task_bp.route("/my-tasks")
@@ -673,16 +370,13 @@ def my_tasks() -> ResponseType:
         .order_by(Task.created_at.desc())
         .all()
     )
-
     active_timelog = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
     active_task_id = active_timelog.task_id if active_timelog else None
-
-    for task in tasks:
-        task.has_active_timer = task.id == active_task_id
+    for task_item in tasks:
+        task_item.has_active_timer = task_item.id == active_task_id
 
     projects = Project.query.all()
     users = User.query.all()
-
     task_statuses = {
         status.value: {"label": status.label, "css_class": status.badge_color}
         for status in TaskStatus
@@ -691,7 +385,6 @@ def my_tasks() -> ResponseType:
         priority.value: {"label": priority.label, "css_class": priority.badge_color}
         for priority in TaskPriority
     }
-
     return cast(
         ResponseType,
         render_template(
@@ -714,65 +407,10 @@ def my_tasks() -> ResponseType:
 @task_access_required
 def complete_task(task_id: int) -> ResponseType:
     """タスクを完了としてマーク"""
-    try:
-        current_app.logger.debug(f"タスク完了処理: task_id={task_id}")
-        task = Task.query.get_or_404(task_id)
-
-        # テスト環境での動作を許可
-        if is_test_environment():
-            current_app.logger.info(f"テストモードでタスク完了処理: task_id={task_id}")
-
-            # タスクを完了状態に更新
-            task.status_id = TaskStatus.DONE.value
-            db.session.commit()
-
-            # テスト用にログを追加
-            current_app.logger.info(
-                f"テストモード: タスク完了処理成功: task_id={task_id}, "
-                f"status={task.status_id}"
-            )
-
-            flash_message = "タスクが完了としてマークされました。"
-            flash(flash_message, "success")
-            return redirect(
-                url_for(
-                    "task.detail",
-                    task_id=task_id,
-                    flash_message=flash_message,
-                    flash_category="success",
-                )
-            )
-
-        # タスクを完了状態に更新
-        task.status_id = TaskStatus.DONE.value
-        db.session.commit()
-
-        # テスト用にログを追加
-        current_app.logger.info(
-            f"タスク完了処理成功: task_id={task_id}, " f"status={task.status_id}"
-        )
-
-        # メッセージをセットしてリダイレクト
-        flash_message = "タスクが完了としてマークされました。"
-        flash(flash_message, "success")
-
-        # 詳細ページにフラッシュメッセージつきで戻る
-        return redirect(
-            url_for(
-                "task.detail",
-                task_id=task_id,
-                flash_message=flash_message,
-                flash_category="success",
-            )
-        )
-    except Exception as error:
-        db.session.rollback()
-        current_app.logger.error(
-            f"タスク完了処理エラー: task_id={task_id}, error={str(error)}"
-        )
-        flash("タスク完了処理中にエラーが発生しました。", "danger")
-
-    # タスク詳細ページにリダイレクト
+    task = Task.query.get_or_404(task_id)
+    task.status_id = TaskStatus.DONE.value
+    db.session.commit()
+    flash("タスクが完了としてマークされました。", "success")
     return redirect(url_for("task.detail", task_id=task_id))
 
 
@@ -784,27 +422,18 @@ def update_task(task_id: int) -> ResponseType:
     task = Task.query.get_or_404(task_id)
     form = TaskForm(request.form)
     if form.validate():
-        # 依存関係チェックを削除（Yagniの法則に従う）
-
-        # ここで更新処理
-        task.title = sanitize_input(form.title.data)
-        task.description = sanitize_input(form.content.data)
+        task.title = sanitize_input(form.title.data if form.title.data else "")
+        task.description = sanitize_input(
+            form.description.data if form.description.data else ""
+        )
         task.status_id = form.status_id.data
-        task.priority_id = form.priority_id.data
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
-        task.due_date = form.due_at.data
-
         db.session.commit()
         flash("タスクが更新されました", "success")
         return redirect(url_for("task.detail", task_id=task_id))
     else:
-        flash_form_errors(form)
+        for field, errors_list in form.errors.items():
+            for error in errors_list:
+                flash(f"{getattr(form, field).label.text}: {error}", "danger")
         return redirect(url_for("task.edit", task_id=task_id))
-
-
-def flash_form_errors(form: FlaskForm) -> None:
-    """フォームのエラーをフラッシュメッセージとして表示"""
-    for field, errors in form.errors.items():
-        for error in errors:
-            flash(f"{getattr(form, field).label.text}: {error}", "danger")
