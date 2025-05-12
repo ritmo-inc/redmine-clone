@@ -22,9 +22,9 @@ from app.core.security import (
     task_access_required,
 )
 from app.core.types import ResponseType
-from app.project.model import Project, project_members
+from app.project.model import Project
 from app.task.form import TaskForm
-from app.task.model import Task, TaskPriority, TaskStatus
+from app.task.model import Task
 from app.timelog.model import TimeLog
 from app.user.model import User
 
@@ -50,18 +50,10 @@ def list_tasks() -> ResponseType:
 
     project_id = request.args.get("project_id", type=int)
 
-    if current_user.is_admin:
-        query = Task.query
-    else:
-        member_project_ids = (
-            db.session.query(project_members.c.project_id)
-            .filter(project_members.c.user_id == current_user.id)
-            .subquery()
-        )
+    query = Task.query
+    if not current_user.is_admin:
         query = Task.query.join(Project).filter(
-            (Project.created_by == current_user.id)
-            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-            | (Task.user_id == current_user.id)
+            (Task.user_id == current_user.id)
         )
 
     if project_id:
@@ -79,12 +71,14 @@ def list_tasks() -> ResponseType:
     users = User.query.all()
 
     task_statuses = {
-        status.value: {"label": status.label, "css_class": status.badge_color}
-        for status in TaskStatus
+        1: {"label": "未着手", "css_class": "secondary"},
+        2: {"label": "進行中", "css_class": "primary"},
+        3: {"label": "完了", "css_class": "success"}
     }
     task_priorities = {
-        priority.value: {"label": priority.label, "css_class": priority.badge_color}
-        for priority in TaskPriority
+        1: {"label": "低", "css_class": "secondary"},
+        2: {"label": "中", "css_class": "primary"},
+        3: {"label": "高", "css_class": "danger"}
     }
 
     return cast(
@@ -109,22 +103,10 @@ def list_tasks() -> ResponseType:
 def new() -> ResponseType:
     """新規タスク作成"""
     form = TaskForm()
-    member_project_ids = (
-        db.session.query(project_members.c.project_id)
-        .filter(project_members.c.user_id == current_user.id)
-        .subquery()
-    )
     if current_user.is_admin:
         accessible_projects = Project.query.order_by(Project.title).all()
     else:
-        accessible_projects = (
-            Project.query.filter(
-                (Project.created_by == current_user.id)
-                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-            )
-            .order_by(Project.title)
-            .all()
-        )
+        accessible_projects = Project.query.order_by(Project.title).all()
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
     if form.validate_on_submit():
@@ -204,22 +186,10 @@ def edit(task_id: int) -> ResponseType:
         return redirect(url_for("task.detail", task_id=task_id))
 
     form = TaskForm(obj=task)
-    member_project_ids = (
-        db.session.query(project_members.c.project_id)
-        .filter(project_members.c.user_id == current_user.id)
-        .subquery()
-    )
     if current_user.is_admin:
         accessible_projects = Project.query.order_by(Project.title).all()
     else:
-        accessible_projects = (
-            Project.query.filter(
-                (Project.created_by == current_user.id)
-                | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-            )
-            .order_by(Project.title)
-            .all()
-        )
+        accessible_projects = Project.query.order_by(Project.title).all()
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
 
     if form.validate_on_submit():
@@ -323,16 +293,16 @@ def toggle_status(task_id: int) -> ResponseType:
     """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
     status_cycle = {
-        TaskStatus.TODO.value: TaskStatus.IN_PROGRESS.value,
-        TaskStatus.IN_PROGRESS.value: TaskStatus.DONE.value,
-        TaskStatus.DONE.value: TaskStatus.TODO.value,
+        1: 2,  # 未着手 → 進行中
+        2: 3,  # 進行中 → 完了
+        3: 1,  # 完了 → 未着手
     }
-    task.status_id = status_cycle.get(task.status_id, TaskStatus.TODO.value)
+    task.status_id = status_cycle.get(task.status_id, 1)
     db.session.commit()
     status_labels = {
-        TaskStatus.TODO.value: "未着手",
-        TaskStatus.IN_PROGRESS.value: "進行中",
-        TaskStatus.DONE.value: "完了",
+        1: "未着手",
+        2: "進行中",
+        3: "完了",
     }
     return jsonify(
         {
@@ -376,12 +346,14 @@ def my_tasks() -> ResponseType:
     projects = Project.query.all()
     users = User.query.all()
     task_statuses = {
-        status.value: {"label": status.label, "css_class": status.badge_color}
-        for status in TaskStatus
+        1: {"label": "未着手", "css_class": "secondary"},
+        2: {"label": "進行中", "css_class": "primary"},
+        3: {"label": "完了", "css_class": "success"}
     }
     task_priorities = {
-        priority.value: {"label": priority.label, "css_class": priority.badge_color}
-        for priority in TaskPriority
+        1: {"label": "低", "css_class": "secondary"},
+        2: {"label": "中", "css_class": "primary"},
+        3: {"label": "高", "css_class": "danger"}
     }
     return cast(
         ResponseType,
@@ -406,7 +378,7 @@ def my_tasks() -> ResponseType:
 def complete_task(task_id: int) -> ResponseType:
     """タスクを完了としてマーク"""
     task = Task.query.get_or_404(task_id)
-    task.status_id = TaskStatus.DONE.value
+    task.status_id = 3  # 完了ステータス
     db.session.commit()
     flash("タスクが完了としてマークされました。", "success")
     return redirect(url_for("task.detail", task_id=task_id))
