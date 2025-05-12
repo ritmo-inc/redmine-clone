@@ -60,7 +60,6 @@ def seed_test_data() -> None:
     # 一度コミットしてIDを取得
     db.session.commit()
 
-
     # タスクの作成
     task1 = Task(
         title="タスク1",
