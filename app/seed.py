@@ -17,8 +17,7 @@ def seed_test_data() -> None:
         name="admin",
         email="admin@example.com",
         password=generate_password_hash("password"),
-        is_admin=True,
-        is_active=True,
+        role_id=1,  # 管理者ロール
     )
     db.session.add(admin)
 
@@ -27,8 +26,7 @@ def seed_test_data() -> None:
         name="user1",
         email="user1@example.com",
         password=generate_password_hash("password"),
-        is_admin=False,
-        is_active=True,
+        role_id=0,  # 一般ユーザーロール
     )
     db.session.add(user1)
 
@@ -36,8 +34,7 @@ def seed_test_data() -> None:
         name="user2",
         email="user2@example.com",
         password=generate_password_hash("password"),
-        is_admin=False,
-        is_active=True,
+        role_id=0,  # 一般ユーザーロール
     )
     db.session.add(user2)
 
