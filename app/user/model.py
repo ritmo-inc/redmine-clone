@@ -35,6 +35,16 @@ class User(UserMixin, db.Model):
 
     # リレーションシップ
     tasks = relationship("Task", foreign_keys="Task.user_id", back_populates="user")
+    
+    @property
+    def is_admin(self) -> bool:
+        """管理者かどうかを判定するプロパティ"""
+        return self.role_id == 1
+        
+    @property
+    def is_active(self) -> bool:
+        """アクティブなユーザーかどうかを判定するプロパティ"""
+        return True
 
     def set_password(self, password: str) -> None:
         """パスワードをハッシュ化して設定"""
