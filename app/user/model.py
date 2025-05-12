@@ -45,19 +45,19 @@ class User(UserMixin, db.Model):
     def is_active(self) -> bool:
         """アクティブなユーザーかどうかを判定するプロパティ"""
         return True
-        
+
     def has_permission(self, permission: str) -> bool:
         """ユーザーが指定された権限を持っているかどうかを判定する
-        
+
         Args:
             permission (str): 確認する権限
-            
+
         Returns:
             bool: 権限を持っている場合はTrue、そうでない場合はFalse
         """
         if self.is_admin:
             return True
-            
+
         if permission == "user:view":
             return True
         elif permission == "project:view":
@@ -66,7 +66,7 @@ class User(UserMixin, db.Model):
             return True
         elif permission == "task:create":
             return True
-        
+
         return False
 
     def set_password(self, password: str) -> None:
