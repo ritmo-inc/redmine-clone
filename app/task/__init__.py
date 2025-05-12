@@ -8,10 +8,12 @@ def create_task_blueprint() -> Blueprint:
     task_bp = Blueprint("task", __name__, url_prefix="/tasks")
 
     # 各ルートを登録
-    from app.task.route import register_routes
+    from app.task.route import task_bp as route_bp
     from app.task.timer_route import register_timer_routes
 
-    register_routes(task_bp)
+    for route in route_bp.deferred_functions:
+        task_bp.deferred_functions.append(route)
+
     register_timer_routes(task_bp)
 
     return task_bp

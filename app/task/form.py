@@ -18,7 +18,6 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from app.task.model import TaskPriority
 from app.user.model import User
 
 
@@ -47,7 +46,7 @@ class TaskForm(FlaskForm):
     )
     priority_id = SelectField(
         "優先度",
-        choices=[(str(i.value), i.label) for i in TaskPriority],
+        choices=[(str(1), "低"), (str(2), "中"), (str(3), "高")],
         validators=[Optional()],
         coerce=int,
     )

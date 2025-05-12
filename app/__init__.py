@@ -106,7 +106,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
 
 # ユーザーローダーの設定
-@login_manager.user_loader
+@login_manager.user_loader  # type: ignore
 def load_user(user_id: str) -> Optional[Any]:  # 型アノテーションを修正
     # ここでUserモデルを直接インポートして使用
     from app.user.model import User
