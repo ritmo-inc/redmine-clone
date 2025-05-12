@@ -1,7 +1,7 @@
 """Task model for the application."""
 
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

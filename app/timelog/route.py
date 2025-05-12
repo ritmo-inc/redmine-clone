@@ -23,7 +23,6 @@ def new_timelog() -> ResponseType:
             task_id_str = request.form.get("task_id")
             hours_str = request.form.get("hours")
             comment = request.form.get("comment", "")
-            activity_type_str = request.form.get("activity_type", "development")
 
             if not task_id_str or not hours_str:
                 flash("タスクと作業時間を入力してください。", "danger")

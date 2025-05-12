@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
-from app import db
 from app.project.model import Project
 from app.task.model import Task
 
