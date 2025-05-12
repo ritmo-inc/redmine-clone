@@ -7,8 +7,8 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.core.types import ResponseType
-from app.task.model import Task, TaskStatus
-from app.timelog.model import ActivityType, TimeLog
+from app.task.model import Task
+from app.timelog.model import TimeLog
 
 
 def register_timer_routes(task_bp: Blueprint) -> None:
@@ -41,13 +41,12 @@ def register_timer_routes(task_bp: Blueprint) -> None:
             task_id=task_id,
             user_id=current_user.id,
             hours=0.0,
-            activity_type=ActivityType.DEVELOPMENT,
             started_at=datetime.utcnow(),
         )
         db.session.add(new_log)
 
         # タスクのステータスを進行中に設定
-        task.status = TaskStatus.IN_PROGRESS
+        task.status_id = 2  # 進行中
 
         db.session.commit()
 

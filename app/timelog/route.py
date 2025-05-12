@@ -7,7 +7,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.core.types import ResponseType
 from app.task.model import Task
-from app.timelog.model import ActivityType, TimeLog
+from app.timelog.model import TimeLog
 
 timelog_bp = Blueprint("timelog", __name__, url_prefix="/timelog")
 
@@ -23,7 +23,6 @@ def new_timelog() -> ResponseType:
             task_id_str = request.form.get("task_id")
             hours_str = request.form.get("hours")
             comment = request.form.get("comment", "")
-            activity_type_str = request.form.get("activity_type", "development")
 
             if not task_id_str or not hours_str:
                 flash("タスクと作業時間を入力してください。", "danger")
@@ -32,7 +31,6 @@ def new_timelog() -> ResponseType:
             task_id = int(task_id_str)
             hours = float(hours_str)
 
-            activity_type = ActivityType(activity_type_str)
             task = Task.query.get_or_404(task_id)
 
             if task.user_id != current_user.id:
@@ -45,7 +43,6 @@ def new_timelog() -> ResponseType:
             new_log.user_id = current_user.id
             new_log.hours = hours
             new_log.comment = comment
-            new_log.activity_type = activity_type
             new_log.started_at = datetime.utcnow() - timedelta(hours=hours)
 
             db.session.add(new_log)
