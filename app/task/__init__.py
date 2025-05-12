@@ -13,7 +13,7 @@ def create_task_blueprint() -> Blueprint:
 
     for route in route_bp.deferred_functions:
         task_bp.deferred_functions.append(route)
-    
+
     register_timer_routes(task_bp)
 
     return task_bp
