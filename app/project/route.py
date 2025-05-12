@@ -19,7 +19,7 @@ from app.core.security import (
 )
 from app.core.types import ResponseType
 from app.project.form import ProjectForm, ProjectMemberForm
-from app.project.model import Project, project_members
+from app.project.model import Project
 from app.task.model import Task
 from app.user.model import User
 
@@ -34,18 +34,7 @@ def list_projects() -> ResponseType:  # Renamed from list to avoid conflict
     page = request.args.get("page", 1, type=int)
     per_page = current_app.config.get("ITEMS_PER_PAGE", 20)
 
-    if current_user.is_admin:
-        projects_query = Project.query.order_by(Project.created_at.desc())
-    else:
-        member_project_ids = (
-            db.session.query(project_members.c.project_id)
-            .filter(project_members.c.user_id == current_user.id)
-            .subquery()
-        )
-        projects_query = Project.query.filter(
-            (Project.created_by == current_user.id)
-            | (Project.id.in_(db.session.query(member_project_ids.c.project_id)))
-        ).order_by(Project.created_at.desc())
+    projects_query = Project.query.order_by(Project.created_at.desc())
 
     pagination = projects_query.paginate(page=page, per_page=per_page, error_out=False)
     projects = pagination.items
@@ -91,7 +80,6 @@ def new() -> ResponseType:
                 status=form.status.data,
                 created_by=current_user.id,
             )
-            project.members.append(current_user)
             db.session.add(project)
             db.session.commit()
             flash("プロジェクトが作成されました。", "success")
@@ -115,7 +103,7 @@ def edit(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.created_by == current_user.id):
         flash("このプロジェクトを編集する権限がありません。", "danger")
         return redirect(url_for("project.detail", project_id=project_id))
 
@@ -150,7 +138,7 @@ def delete(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.created_by == current_user.id):
         flash("このプロジェクトを削除する権限がありません。", "danger")
         return redirect(url_for("project.detail", project_id=project_id))
     try:
@@ -175,13 +163,10 @@ def members(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    can_manage = current_user.is_admin or project.created_by == current_user.id
+    can_manage = current_user.role_id == 1 or project.created_by == current_user.id
     eligible_users = []
     if can_manage:
-        project_member_ids = [member.id for member in project.members]
-        eligible_users = User.query.filter(
-            User.is_active.is_(True), User.id.notin_(project_member_ids)
-        ).all()
+        eligible_users = User.query.all()
 
     form = ProjectMemberForm()
     form.user_id.choices = [
@@ -203,15 +188,12 @@ def add_member(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.created_by == current_user.id):
         flash("メンバーを追加する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 
     form = ProjectMemberForm(request.form)
-    project_member_ids = [member.id for member in project.members]
-    eligible_users = User.query.filter(
-        User.is_active.is_(True), User.id.notin_(project_member_ids)
-    ).all()
+    eligible_users = User.query.all()
     form.user_id.choices = [
         (user.id, f"{user.name} ({user.email})") for user in eligible_users
     ]
@@ -221,12 +203,9 @@ def add_member(project_id: int) -> ResponseType:
             user = db.session.get(User, form.user_id.data)
             if not user:
                 flash("指定されたユーザーが見つかりません。", "danger")
-            elif user in project.members:
-                flash("このユーザーは既にプロジェクトメンバーです。", "warning")
             else:
-                project.members.append(user)
                 db.session.commit()
-                flash(f"{user.name}をプロジェクトメンバーに追加しました。", "success")
+                flash(f"{user.name}をプロジェクトに追加しました。", "success")
         except Exception as e:
             db.session.rollback()
             current_app.logger.error(f"メンバー追加エラー: {str(e)}")
@@ -249,7 +228,7 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.created_by == current_user.id):
         flash("メンバーを削除する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
     user = db.session.get(User, user_id)
@@ -257,14 +236,11 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         flash("指定されたユーザーが見つかりません。", "danger")
     elif user.id == project.created_by:
         flash("プロジェクト作成者を削除することはできません。", "warning")
-    elif user not in project.members:
-        flash("このユーザーはプロジェクトメンバーではありません。", "warning")
     else:
         try:
             Task.query.filter_by(project_id=project_id, user_id=user_id).update(
                 {"user_id": None}
             )
-            project.members.remove(user)
             db.session.commit()
             flash(f"{user.name}をプロジェクトから削除しました。", "success")
         except Exception as e:
