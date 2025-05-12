@@ -52,9 +52,7 @@ def list_tasks() -> ResponseType:
 
     query = Task.query
     if not current_user.is_admin:
-        query = Task.query.join(Project).filter(
-            (Task.user_id == current_user.id)
-        )
+        query = Task.query.join(Project).filter((Task.user_id == current_user.id))
 
     if project_id:
         query = query.filter(Task.project_id == project_id)
@@ -73,12 +71,12 @@ def list_tasks() -> ResponseType:
     task_statuses = {
         1: {"label": "未着手", "css_class": "secondary"},
         2: {"label": "進行中", "css_class": "primary"},
-        3: {"label": "完了", "css_class": "success"}
+        3: {"label": "完了", "css_class": "success"},
     }
     task_priorities = {
         1: {"label": "低", "css_class": "secondary"},
         2: {"label": "中", "css_class": "primary"},
-        3: {"label": "高", "css_class": "danger"}
+        3: {"label": "高", "css_class": "danger"},
     }
 
     return cast(
@@ -348,12 +346,12 @@ def my_tasks() -> ResponseType:
     task_statuses = {
         1: {"label": "未着手", "css_class": "secondary"},
         2: {"label": "進行中", "css_class": "primary"},
-        3: {"label": "完了", "css_class": "success"}
+        3: {"label": "完了", "css_class": "success"},
     }
     task_priorities = {
         1: {"label": "低", "css_class": "secondary"},
         2: {"label": "中", "css_class": "primary"},
-        3: {"label": "高", "css_class": "danger"}
+        3: {"label": "高", "css_class": "danger"},
     }
     return cast(
         ResponseType,
