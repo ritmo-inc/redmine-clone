@@ -274,7 +274,9 @@ def admin_edit_user(user_id: int) -> ResponseType:
                     password_data, method="pbkdf2:sha256:100000"
                 )
 
-            user_to_edit.role_id = 1 if form.is_admin.data else 0  # 管理者または一般ユーザー
+            user_to_edit.role_id = (
+                1 if form.is_admin.data else 0
+            )  # 管理者または一般ユーザー
             db.session.commit()
 
             flash("ユーザー情報が更新されました！", "success")
@@ -291,7 +293,9 @@ def admin_edit_user(user_id: int) -> ResponseType:
     elif request.method == "GET":
         form.name.data = user_to_edit.name
         form.email.data = user_to_edit.email
-        form.is_admin.data = user_to_edit.is_admin  # is_admin プロパティは role_id に基づいて動作
+        form.is_admin.data = (
+            user_to_edit.is_admin
+        )  # is_admin プロパティは role_id に基づいて動作
 
     return render_template(
         "user/edit.html", title="ユーザーを編集", form=form, user=user_to_edit
