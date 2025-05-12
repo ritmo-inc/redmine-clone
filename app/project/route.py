@@ -77,8 +77,6 @@ def new() -> ResponseType:
                 description=sanitize_input(
                     description_data if description_data else ""
                 ),
-                status=form.status.data,
-                created_by=current_user.id,
             )
             db.session.add(project)
             db.session.commit()
@@ -116,7 +114,6 @@ def edit(project_id: int) -> ResponseType:
             project.description = sanitize_input(
                 description_data if description_data else ""
             )
-            project.status = form.status.data
             db.session.commit()
             flash("プロジェクトを更新しました。", "success")
             return redirect(url_for("project.detail", project_id=project.id))

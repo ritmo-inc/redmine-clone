@@ -44,41 +44,31 @@ def seed_test_data() -> None:
     # 一度コミットしてIDを取得
     db.session.commit()
 
-    # プロジェクトの作成
+    # プロジェクトの作成 (YAGNIの法則に従い簡素化)
     project1 = Project(
         title="テストプロジェクト1",
         description="これはテスト用のプロジェクト1です",
-        status="active",
-        created_by=admin.id,
     )
     db.session.add(project1)
 
     project2 = Project(
         title="テストプロジェクト2",
         description="これはテスト用のプロジェクト2です",
-        status="active",
-        created_by=user1.id,
     )
     db.session.add(project2)
 
     # 一度コミットしてIDを取得
     db.session.commit()
 
-    # プロジェクトメンバーの追加
-    project1.members.append(admin)
-    project1.members.append(user1)
-    project2.members.append(user1)
-    project2.members.append(user2)
 
     # タスクの作成
     task1 = Task(
         title="タスク1",
         description="テストタスク1の説明",
         project_id=project1.id,
-        status_id="todo",  # open
-        priority=2,  # medium
+        status_id=1,  # 未着手
+        priority_id=2,  # 中
         user_id=user1.id,
-        created_by=admin.id,
     )
     db.session.add(task1)
 
@@ -86,10 +76,9 @@ def seed_test_data() -> None:
         title="タスク2",
         description="テストタスク2の説明",
         project_id=project1.id,
-        status_id="in_progress",
-        priority=3,  # high
+        status_id=2,  # 進行中
+        priority_id=3,  # 高
         user_id=admin.id,
-        created_by=admin.id,
     )
     db.session.add(task2)
 
@@ -97,10 +86,9 @@ def seed_test_data() -> None:
         title="タスク3",
         description="テストタスク3の説明",
         project_id=project2.id,
-        status_id="todo",  # open
-        priority=1,  # low
+        status_id=1,  # 未着手
+        priority_id=1,  # 低
         user_id=user2.id,
-        created_by=user1.id,
     )
     db.session.add(task3)
 
