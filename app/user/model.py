@@ -1,20 +1,11 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, List, Optional, TypeVar
+from typing import Optional
 
 from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db, login_manager
-
-# 型チェック時のみインポートする
-if TYPE_CHECKING:
-    from sqlalchemy.orm.dynamic import AppenderQuery
-
-    from app.project.model import Project
-
-# 型変数を定義
-T = TypeVar("T")
 
 
 @login_manager.user_loader
@@ -29,20 +20,12 @@ class User(UserMixin, db.Model):
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
-    password: Mapped[str] = mapped_column(
-        db.String(255), nullable=False
-    )  # 長さを255に変更
-    department: Mapped[Optional[str]] = mapped_column(
-        db.String(120), nullable=True
-    )  # 部署フィールドを追加
-    is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
-    is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
+    password: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
+    role_id: Mapped[int] = mapped_column(db.Integer, default=0)
     run_task_id: Mapped[Optional[int]] = mapped_column(
         db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
-    )  # 現在実行中のタスクID
-    display_name: Mapped[Optional[str]] = mapped_column(
-        db.String(120), nullable=True
-    )  # 表示名
+    )
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
     )
@@ -51,21 +34,7 @@ class User(UserMixin, db.Model):
     )
 
     # リレーションシップ
-    tasks = relationship(
-        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="assignee"
-    )
-    created_tasks = relationship(
-        "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
-    )
-    running_task = relationship(
-        "Task", foreign_keys=[run_task_id], lazy=True, uselist=False
-    )
-    # member_projectsはProject.membersのbackrefで定義されているため、ここでは明示しない
-    # SQLAlchemyの動的関係として存在する
-    if TYPE_CHECKING:
-        member_projects: (
-            "AppenderQuery[Project]"  # SQLAlchemyのdynamicリレーションシップ
-        )
+    tasks = relationship("Task", foreign_keys="Task.user_id", back_populates="user")
 
     def set_password(self, password: str) -> None:
         """パスワードをハッシュ化して設定"""
@@ -74,49 +43,6 @@ class User(UserMixin, db.Model):
     def check_password(self, password: str) -> bool:
         """パスワードが正しいかチェック"""
         return check_password_hash(self.password, password)
-
-    @property
-    def active_tasks(self) -> List[Any]:
-        """未完了のタスク一覧"""
-        try:
-            tasks = list(self.tasks)
-            return [task for task in tasks if not task.is_completed]
-        except (TypeError, AttributeError):
-            return []
-
-    @property
-    def assigned_tasks(self) -> List[Any]:
-        """担当タスク一覧 (active_tasksのエイリアス)"""
-        return self.active_tasks
-
-    @property
-    def avatar_url(self) -> Optional[str]:
-        """アバターURL (現在は未実装)"""
-        return None
-
-    @property
-    def avatar_color(self) -> str:
-        """アバターの背景色"""
-        colors = ["primary", "secondary", "success", "danger", "warning", "info"]
-        return colors[self.id % len(colors)]
-
-    @property
-    def completed_tasks(self) -> List[Any]:
-        """完了済みのタスク一覧"""
-        try:
-            tasks = list(self.tasks)
-            return [task for task in tasks if task.is_completed]
-        except (TypeError, AttributeError):
-            return []
-
-    @property
-    def projects_list(self) -> List[Any]:
-        """参加プロジェクト一覧"""
-        try:
-            # dynamicローダーを使用しているため、all()で実体化
-            return list(self.member_projects.all())
-        except (TypeError, AttributeError):
-            return []
 
     def __repr__(self) -> str:
         return f"User('{self.name}', '{self.email}')"
@@ -127,10 +53,8 @@ class User(UserMixin, db.Model):
             "id": self.id,
             "name": self.name,
             "email": self.email,
-            "department": self.department,
             "display_name": self.display_name,
-            "is_admin": self.is_admin,
-            "is_active": self.is_active,
+            "role_id": self.role_id,
             "run_task_id": self.run_task_id,
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
