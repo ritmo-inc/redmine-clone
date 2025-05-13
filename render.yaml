@@ -2,13 +2,22 @@ services:
   - type: web
     name: redmine-clone
     runtime: python
-    buildCommand: pip install poetry && poetry install --without dev && mkdir -p instance && chmod 777 instance && touch instance/site.db && chmod 666 instance/site.db && poetry run flask db upgrade && echo "from app import create_app; from app.seed import seed_test_data; app = create_app(); app.app_context().push(); seed_test_data()" > seed_data.py && poetry run python seed_data.py
-    startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
+    buildCommand: >
+      pip install poetry &&
+      poetry install --without dev
+    startCommand: >
+      bash -c "
+      mkdir -p /opt/render/project/src/instance &&
+      touch /opt/render/project/src/instance/site.db &&
+      chmod 666 /opt/render/project/src/instance/site.db &&
+      poetry run python db_init.py &&
+      poetry run gunicorn -c gunicorn.conf.py 'app:create_app()'
+      "
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
       - key: DATABASE_URL
-        value: sqlite:///instance/site.db
+        value: sqlite:////opt/render/project/src/instance/site.db
       - key: SECRET_KEY
         value: "render-deployment-fixed-key-for-testing-only"
       - key: FLASK_APP
@@ -17,6 +26,10 @@ services:
         value: production
       - key: PORT
         value: 8000
+      - key: FLASK_DEBUG
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"
     healthCheckPath: /
     autoDeploy: true
     branch: main
