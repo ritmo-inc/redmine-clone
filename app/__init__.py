@@ -18,7 +18,7 @@ from app.security import SecurityMiddleware
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user_bp.login"  # Blueprint名の変更を反映
+login_manager.login_view = "user.login"  # Blueprint名を正しく設定
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
@@ -44,13 +44,30 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         app.config["WTF_CSRF_ENABLED"] = False
     else:
-        db_path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "instance", "site.db"
-        )
+        # 絶対パスを使用してデータベースファイルを指定
+        base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+        instance_dir = os.path.join(base_dir, "instance")
+        db_path = os.path.join(instance_dir, "site.db")
+
+        # インスタンスディレクトリが存在することを確認
+        os.makedirs(instance_dir, exist_ok=True)
+
+        # データベースファイルが存在することを確認
+        if not os.path.exists(db_path):
+            try:
+                open(db_path, "w").close()
+                os.chmod(db_path, 0o666)
+                print(f"Created database file at {db_path}")
+            except Exception as e:
+                print(f"Warning: Could not create database file: {e}")
+
+        # データベースURLを設定
         app.config["SQLALCHEMY_DATABASE_URI"] = (
             os.environ.get("DATABASE_URL") or f"sqlite:///{db_path}"
         )
-        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+
+        print(f"Database path: {db_path}")
+        print(f"Database URL: {app.config['SQLALCHEMY_DATABASE_URI']}")
 
     # config_objectが指定されている場合は設定を上書き
     if config_object:
@@ -64,8 +81,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     csrf.init_app(app)
 
     # ロギング設定
-    if not app.debug and not app.testing:
-        setup_logging(app)
+    setup_logging(app)
 
     # エラーハンドリング
     @app.errorhandler(404)
@@ -75,6 +91,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     @app.errorhandler(500)
     def internal_error(error: HTTPException) -> Tuple[str, int]:
         db.session.rollback()
+        app.logger.error(f"500 Error: {error}", exc_info=True)
         return render_template("errors/500.html"), 500
 
     # nl2brフィルターの追加
