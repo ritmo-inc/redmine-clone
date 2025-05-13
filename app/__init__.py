@@ -79,6 +79,10 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     migrate.init_app(app, db)
     security.init_app(app)
     csrf.init_app(app)
+    
+    with app.app_context():
+        db.create_all()
+        app.logger.info("Database tables created")
 
     # ロギング設定
     setup_logging(app)
