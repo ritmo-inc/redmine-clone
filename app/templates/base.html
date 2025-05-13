@@ -139,7 +139,7 @@
             <li class="nav-item">
               <a
                 class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('task.') %} active{% endif %}"
-                href="{{ url_for('task.list') }}"
+                href="{{ url_for('task.list_tasks') }}"
               >
                 <i class="fas fa-list-check me-1" aria-hidden="true"></i>
                 <span>タスク</span>
@@ -151,7 +151,7 @@
             <li class="nav-item">
               <a
                 class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('project.') %} active{% endif %}"
-                href="{{ url_for('project.list') }}"
+                href="{{ url_for('project.list_projects') }}"
               >
                 <i class="fas fa-project-diagram me-1" aria-hidden="true"></i>
                 <span>プロジェクト</span>
@@ -170,8 +170,8 @@
             {% endif %}
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.report' %} active{% endif %}"
-                href="{{ url_for('main.report') }}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.home' %} active{% endif %}"
+                href="{{ url_for('main.home') }}"
               >
                 <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
                 <span>レポート</span>
