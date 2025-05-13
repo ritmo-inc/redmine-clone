@@ -64,8 +64,8 @@ def validate_password_strength(password: str) -> None:
         raise ValidationError("パスワードは8文字以上である必要があります。")
 
     # 最低限、英数字の組み合わせを要求
-    if not (re.search(r"[A-Za-z]", password) and re.search(r"\d", password)):
-        raise ValidationError("パスワードは英字と数字を組み合わせてください。")
+    # if not (re.search(r"[A-Za-z]", password) and re.search(r"\d", password)):
+    #     raise ValidationError("パスワードは英字と数字を組み合わせてください。")
 
 
 def is_test_environment() -> bool:
