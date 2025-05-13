@@ -32,7 +32,7 @@ block content %}
             <span
               class="badge {% if task.status_id == 1 %}bg-secondary{% elif task.status_id == 2 %}bg-primary{% elif task.status_id == 3 %}bg-success{% endif %} ms-2"
             >
-              {{ task.status.label if task.status else '未設定' }}
+              {% if task.status_id == 1 %}未着手{% elif task.status_id == 2 %}進行中{% elif task.status_id == 3 %}完了{% else %}未設定{% endif %}
             </span>
           </h1>
           <div class="btn-group">
@@ -102,7 +102,7 @@ block content %}
               <span
                 class="badge {% if task.priority_id == 1 %}bg-info{% elif task.priority_id == 2 %}bg-warning{% elif task.priority_id == 3 %}bg-danger{% endif %}"
               >
-                {{ task.priority.label if task.priority else '未設定' }}
+                {% if task.priority_id == 1 %}低{% elif task.priority_id == 2 %}中{% elif task.priority_id == 3 %}高{% else %}未設定{% endif %}
               </span>
             </div>
 
