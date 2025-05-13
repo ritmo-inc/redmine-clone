@@ -59,7 +59,9 @@ migrations/*
 !migrations/alembic.ini
 !migrations/env.py
 !migrations/script.py.mako
-!migrations/versions/.gitkeep
+!migrations/versions/
+!migrations/versions/*.py
+!migrations/versions/__pycache__/
 
 migrations_backup/
 
