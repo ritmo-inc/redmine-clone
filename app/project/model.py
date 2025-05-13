@@ -56,6 +56,18 @@ class Project(db.Model):
         minutes = self.time % 60
         return f"{hour:02d}:{minutes:02d}"
 
+    @property
+    def is_completed(self) -> bool:
+        """プロジェクトが完了しているかどうかを判定
+
+        Returns:
+            bool: 完了している場合はTrue、そうでない場合はFalse
+        """
+        if not self.tasks:
+            return False
+        
+        return all(task.status_id == 3 for task in self.tasks)
+
     def to_dict(self) -> dict:
         """プロジェクトをAPI用の辞書に変換
 
