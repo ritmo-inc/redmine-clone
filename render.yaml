@@ -2,7 +2,27 @@ services:
   - type: web
     name: redmine-clone
     runtime: python
-    buildCommand: pip install poetry && poetry install --without dev && mkdir -p instance && poetry run flask db upgrade && poetry run flask shell -c "from app.seed import seed_test_data; seed_test_data()"
+    buildCommand: >
+      pip install poetry &&
+      poetry install --without dev &&
+      mkdir -p instance &&
+      poetry run python -c "
+      from app import create_app, db;
+      from app.user.model import User;
+      from werkzeug.security import generate_password_hash;
+      app = create_app();
+      with app.app_context():
+          db.create_all();
+          if not User.query.filter_by(email='admin@example.com').first():
+              admin = User(name='admin', email='admin@example.com', password=generate_password_hash('password'), role_id=1);
+              db.session.add(admin);
+              user1 = User(name='user1', email='user1@example.com', password=generate_password_hash('password'), role_id=0);
+              db.session.add(user1);
+              user2 = User(name='user2', email='user2@example.com', password=generate_password_hash('password'), role_id=0);
+              db.session.add(user2);
+              db.session.commit();
+              print('Database initialized with test users');
+      "
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
