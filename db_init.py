@@ -234,7 +234,7 @@ if __name__ == "__main__":
                     time.sleep(5)
         except Exception as e:
             logger.error(
-                f"Error during initialization (attempt {attempt}/{max_attempts}): {str(e)}"
+                f"Error in initialization (attempt {attempt}/{max_attempts}): {str(e)}"
             )
             if attempt < max_attempts:
                 logger.info("Retrying in 5 seconds...")
