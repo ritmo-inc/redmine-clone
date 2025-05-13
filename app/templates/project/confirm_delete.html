@@ -15,7 +15,7 @@
         </div>
         <div class="card-body">
             <p><strong>説明:</strong> {{ project.description|nl2br }}</p>
-            <p><strong>ステータス:</strong> {{ project.status }}</p>
+            <p><strong>ステータス:</strong> {% if project.is_completed %}完了{% else %}進行中{% endif %}</p>
             <p><strong>作成日:</strong> {{ project.created_at.strftime('%Y-%m-%d') }}</p>
         </div>
     </div>
@@ -44,7 +44,7 @@
                         {% for task in tasks %}
                         <tr>
                             <td>{{ task.title }}</td>
-                            <td><span class="badge bg-{{ task.status.css_class }}">{{ task.status.label }}</span></td>
+                            <td><span class="badge bg-{% if task.status_id == 1 %}secondary{% elif task.status_id == 2 %}primary{% elif task.status_id == 3 %}success{% else %}secondary{% endif %}">{% if task.status_id == 1 %}未着手{% elif task.status_id == 2 %}進行中{% elif task.status_id == 3 %}完了{% else %}不明{% endif %}</span></td>
                             <td>{{ task.assignee.name if task.assignee else '未割当' }}</td>
                         </tr>
                         {% endfor %}
