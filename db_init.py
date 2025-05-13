@@ -206,7 +206,7 @@ def init_database():
         conn.commit()
         conn.close()
         logger.info(
-            "Database initialization completed successfully using direct SQLite commands"
+            "Database initialization completed successfully with SQLite commands"
         )
         return True
     except Exception as e:
@@ -230,14 +230,14 @@ if __name__ == "__main__":
                     f"Database initialization failed (attempt {attempt}/{max_attempts})"
                 )
                 if attempt < max_attempts:
-                    logger.info(f"Retrying in 5 seconds...")
+                    logger.info("Retrying in 5 seconds...")
                     time.sleep(5)
         except Exception as e:
             logger.error(
-                f"Error during database initialization (attempt {attempt}/{max_attempts}): {str(e)}"
+                f"Error during initialization (attempt {attempt}/{max_attempts}): {str(e)}"
             )
             if attempt < max_attempts:
-                logger.info(f"Retrying in 5 seconds...")
+                logger.info("Retrying in 5 seconds...")
                 time.sleep(5)
             else:
                 logger.error(
