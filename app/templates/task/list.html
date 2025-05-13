@@ -231,7 +231,7 @@
               </td>
               <td class="align-middle">
                 <span
-                  class="badge status-badge bg-{{ task.status.css_class }}"
+                  class="badge status-badge bg-{{ task_statuses[task.status_id]['css_class'] }}"
                   role="button"
                   data-task-id="{{ task.id }}"
                   onclick="toggleTaskStatus(this, {{ task.id }})"
@@ -241,12 +241,12 @@
                   title="クリックでステータスを変更"
                 >
                   <i class="fas fa-spinner fa-spin d-none"></i>
-                  <span class="status-text">{{ task.status.label }}</span>
+                  <span class="status-text">{{ task_statuses[task.status_id]['label'] }}</span>
                 </span>
               </td>
               <td class="align-middle">
-                <span class="badge bg-{{ task.priority.css_class }}">
-                  {{ task.priority.label }}
+                <span class="badge bg-{{ task_priorities[task.priority_id]['css_class'] }}">
+                  {{ task_priorities[task.priority_id]['label'] }}
                 </span>
               </td>
               <td class="align-middle">
