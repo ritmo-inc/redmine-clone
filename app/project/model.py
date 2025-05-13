@@ -65,7 +65,7 @@ class Project(db.Model):
         """
         if not self.tasks:
             return False
-        
+
         return all(task.status_id == 3 for task in self.tasks)
 
     def to_dict(self) -> dict:
