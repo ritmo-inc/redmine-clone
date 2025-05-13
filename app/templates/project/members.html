@@ -10,7 +10,7 @@ endblock %} {% block content %}
         </a>
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('project.list') }}" class="text-decoration-none">
+        <a href="{{ url_for('project.list_projects') }}" class="text-decoration-none">
           <i class="bi bi-kanban"></i> プロジェクト一覧
         </a>
       </li>
@@ -152,9 +152,9 @@ endblock %} {% block content %}
           <p>
             <strong>ステータス:</strong>
             <span
-              class="badge bg-{{ 'success' if project.status == 'completed' else 'primary' }}"
+              class="badge bg-{{ 'success' if project.is_completed else 'primary' }}"
             >
-              {{ project.status }}
+              {% if project.is_completed %}完了{% else %}進行中{% endif %}
             </span>
           </p>
           <p>
