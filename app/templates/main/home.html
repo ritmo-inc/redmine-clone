@@ -102,7 +102,7 @@ content %}
                 >
               </div>
               <small class="text-muted"
-                >ステータス: {{ task.status.label }}</small
+                >ステータス: {% if task.status_id == 1 %}未着手{% elif task.status_id == 2 %}進行中{% elif task.status_id == 3 %}完了{% else %}不明{% endif %}</small
               >
             </a>
             {% else %}
