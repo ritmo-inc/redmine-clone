@@ -39,7 +39,7 @@ services:
         value: 8000
     healthCheckPath: /
     autoDeploy: true
-    branch: main
+    branch: devin/1747099657-login-view-fix
     disk:
       name: sqlite-data
       mountPath: /opt/render/project/src/instance
