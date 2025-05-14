@@ -31,6 +31,7 @@ class Task(db.Model):
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
     start_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
+    due_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
     time_spent: Mapped[float] = mapped_column(db.Float, default=0)
 
     # Relationships
@@ -69,5 +70,6 @@ class Task(db.Model):
             "project_id": self.project_id,
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
+            "due_at": self.due_at.isoformat() if self.due_at else None,
             "has_active_timer": self.has_active_timer,
         }

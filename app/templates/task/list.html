@@ -110,9 +110,9 @@
             <div class="form-group">
               <label class="form-label">作業時間（分）</label>
               <div class="input-group">
-                <input type="number" min="0" class="form-control" name="time_spent_min" value="{{ filters.time_spent_min or '' }}" placeholder="最小">
+                <input type="number" min="0" class="form-control" name="work_time_min" value="{{ filters.work_time_min or '' }}" placeholder="最小">
                 <span class="input-group-text">〜</span>
-                <input type="number" min="0" class="form-control" name="time_spent_max" value="{{ filters.time_spent_max or '' }}" placeholder="最大">
+                <input type="number" min="0" class="form-control" name="work_time_max" value="{{ filters.work_time_max or '' }}" placeholder="最大">
               </div>
             </div>
           </div>
@@ -124,12 +124,9 @@
             <div class="form-group">
               <label class="form-label">ソート順</label>
               <select class="form-select" name="sort_by">
-                <option value="created_at" {% if filters.sort_by == 'created_at' %}selected{% endif %}>作成日</option>
-                <option value="updated_at" {% if filters.sort_by == 'updated_at' %}selected{% endif %}>更新日</option>
-                <option value="due_at" {% if filters.sort_by == 'due_at' %}selected{% endif %}>期限日</option>
-                <option value="priority" {% if filters.sort_by == 'priority' %}selected{% endif %}>優先度</option>
-                <!-- 進捗率オプションをYAGNIの法則に従って削除 -->
-                <option value="time_spent" {% if filters.sort_by == 'time_spent' %}selected{% endif %}>作業時間</option>
+                {% for sort_key, sort_label in sort_options.items() %}
+                <option value="{{ sort_key }}" {% if filters.sort_by == sort_key %}selected{% endif %}>{{ sort_label }}</option>
+                {% endfor %}
               </select>
             </div>
           </div>

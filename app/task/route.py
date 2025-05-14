@@ -45,29 +45,87 @@ task_bp = Blueprint("task", __name__)
 @task_bp.route("")
 @login_required
 def list_tasks() -> ResponseType:
-    """タスク一覧を表示（簡素化版）"""
+    """タスク一覧を表示（高度なフィルタリング機能付き）"""
     now = datetime.now()
 
+    keyword = request.args.get("keyword", "")
     project_id = request.args.get("project_id", type=int)
-
+    status_id = request.args.get("status_id", type=int)
+    user_id = request.args.get("user_id", type=int)
+    priority_id = request.args.get("priority_id", type=int)
+    
+    due_date_start = request.args.get("due_date_start", "")
+    due_date_end = request.args.get("due_date_end", "")
+    
+    work_time_min = request.args.get("work_time_min", type=int)
+    work_time_max = request.args.get("work_time_max", type=int)
+    
+    sort_by = request.args.get("sort_by", "created_at")
+    sort_order = request.args.get("sort_order", "desc")
+    
     query = Task.query
+    
     if not current_user.is_admin:
-        query = Task.query.join(Project).filter((Task.user_id == current_user.id))
-
+        query = query.join(Project).filter(
+            (Task.user_id == current_user.id) | 
+            (Project.user_id == current_user.id)
+        )
+    
+    if keyword:
+        query = query.filter(
+            (Task.title.ilike(f"%{keyword}%")) | 
+            (Task.description.ilike(f"%{keyword}%"))
+        )
+    
     if project_id:
         query = query.filter(Task.project_id == project_id)
-
-    tasks = query.order_by(Task.created_at.desc()).all()
-
-    active_timelog = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
+    
+    if status_id:
+        query = query.filter(Task.status_id == status_id)
+    
+    if user_id:
+        query = query.filter(Task.user_id == user_id)
+    
+    if priority_id:
+        query = query.filter(Task.priority_id == priority_id)
+    
+    if due_date_start:
+        try:
+            start_date = datetime.strptime(due_date_start, "%Y-%m-%d")
+            query = query.filter(Task.due_at >= start_date)
+        except ValueError:
+            pass
+    
+    if due_date_end:
+        try:
+            end_date = datetime.strptime(due_date_end, "%Y-%m-%d")
+            query = query.filter(Task.due_at <= end_date)
+        except ValueError:
+            pass
+    
+    if work_time_min is not None:
+        query = query.filter(Task.time >= work_time_min)
+    
+    if work_time_max is not None:
+        query = query.filter(Task.time <= work_time_max)
+    
+    sort_column = getattr(Task, sort_by, Task.created_at)
+    if sort_order == "asc":
+        query = query.order_by(sort_column.asc())
+    else:
+        query = query.order_by(sort_column.desc())
+    
+    tasks = query.all()
+    
+    active_timelog = TimeLog.query.filter_by(user_id=current_user.id, is_running=True).first()
     active_task_id = active_timelog.task_id if active_timelog else None
-
+    
     for task_item in tasks:
         task_item.has_active_timer = task_item.id == active_task_id
-
+    
     projects = Project.query.all()
     users = User.query.all()
-
+    
     task_statuses = {
         1: {"label": "未着手", "css_class": "secondary"},
         2: {"label": "進行中", "css_class": "primary"},
@@ -78,7 +136,31 @@ def list_tasks() -> ResponseType:
         2: {"label": "中", "css_class": "primary"},
         3: {"label": "高", "css_class": "danger"},
     }
-
+    
+    sort_options = {
+        "created_at": "作成日",
+        "updated_at": "更新日",
+        "due_at": "期限日",
+        "priority_id": "優先度",
+        "status_id": "ステータス",
+        "title": "タイトル",
+        "time": "作業時間",
+    }
+    
+    filters = {
+        "keyword": keyword,
+        "project_id": project_id,
+        "status_id": status_id,
+        "user_id": user_id,
+        "priority_id": priority_id,
+        "due_date_start": due_date_start,
+        "due_date_end": due_date_end,
+        "work_time_min": work_time_min,
+        "work_time_max": work_time_max,
+        "sort_by": sort_by,
+        "sort_order": sort_order,
+    }
+    
     return cast(
         ResponseType,
         render_template(
@@ -88,7 +170,8 @@ def list_tasks() -> ResponseType:
             users=users,
             task_statuses=task_statuses,
             task_priorities=task_priorities,
-            filters={"project_id": project_id},
+            sort_options=sort_options,
+            filters=filters,
             is_my_tasks=False,
             now=now,
             format_time=format_time_minutes,
