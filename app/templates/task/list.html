@@ -98,9 +98,9 @@
             <div class="form-group">
               <label class="form-label">期限日</label>
               <div class="input-group">
-                <input type="date" class="form-control" name="due_date_start" value="{{ filters.due_date_start or '' }}">
+                <input type="text" class="form-control datepicker" name="due_date_start" placeholder="YYYY-MM-DD" value="{{ filters.due_date_start or '' }}">
                 <span class="input-group-text">〜</span>
-                <input type="date" class="form-control" name="due_date_end" value="{{ filters.due_date_end or '' }}">
+                <input type="text" class="form-control datepicker" name="due_date_end" placeholder="YYYY-MM-DD" value="{{ filters.due_date_end or '' }}">
               </div>
             </div>
           </div>
