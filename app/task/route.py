@@ -193,7 +193,7 @@ def new() -> ResponseType:
     if form.validate_on_submit():
         project = Project.query.get(form.project_id.data)
         if not project or not (
-            current_user.is_admin or project.created_by == current_user.id
+            current_user.is_admin or project.user_id == current_user.id
         ):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.list_tasks"))
@@ -233,10 +233,10 @@ def detail(task_id: int) -> ResponseType:
     comments: list = []
     comment_form = None
 
-    can_edit = (current_user.is_admin or project.created_by == current_user.id) and (
+    can_edit = (current_user.is_admin or project.user_id == current_user.id) and (
         current_user.is_admin
         or task.created_by == current_user.id
-        or project.created_by == current_user.id
+        or project.user_id == current_user.id
     )
 
     return render_template(
@@ -262,7 +262,7 @@ def edit(task_id: int) -> ResponseType:
         abort(404)
 
     if not is_test_environment() and not (
-        current_user.is_admin or project.created_by == current_user.id
+        current_user.is_admin or project.user_id == current_user.id
     ):
         flash("このタスクを編集する権限がありません。", "danger")
         return redirect(url_for("task.detail", task_id=task_id))
@@ -277,7 +277,7 @@ def edit(task_id: int) -> ResponseType:
     if form.validate_on_submit():
         new_project = Project.query.get(form.project_id.data)
         if not new_project or not (
-            current_user.is_admin or new_project.created_by == current_user.id
+            current_user.is_admin or new_project.user_id == current_user.id
         ):
             flash("指定されたプロジェクトへのアクセス権限がありません。", "danger")
             return redirect(url_for("task.detail", task_id=task_id))
