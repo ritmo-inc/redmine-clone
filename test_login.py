@@ -22,6 +22,7 @@ def test_admin_login():
     with app.app_context():
         print("Checking database tables...")
         from sqlalchemy import inspect
+
         inspector = inspect(db.engine)
         tables = inspector.get_table_names()
         print(f"Tables in database: {tables}")
