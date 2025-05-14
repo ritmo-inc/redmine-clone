@@ -82,7 +82,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
 
     @task_bp.route("/api/<int:task_id>/timer-status", methods=["GET"])
     @login_required  # type: ignore
-    def get_timer_status(task_id: int):
+    def get_timer_status(task_id: int) -> ResponseType:
         """タスクのタイマー状態をJSON形式で返す"""
         Task.query.get_or_404(task_id)
 
