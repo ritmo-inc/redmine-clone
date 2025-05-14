@@ -312,8 +312,17 @@
                 </a>
               </div>
               <div class="task-meta-item">
-                <i class="fas fa-user"></i>
-                {{ task.assignee.name if task.assignee else '未割当' }}
+                {% if task.assignee %}
+                <span class="user-badge {% if task.user_id == current_user.id %}current-user{% endif %}" title="{{ task.assignee.name }}">
+                  <i class="fas fa-user"></i>
+                  {{ task.assignee.name }}
+                </span>
+                {% else %}
+                <span class="user-badge unassigned" title="未割当">
+                  <i class="fas fa-user-slash"></i>
+                  未割当
+                </span>
+                {% endif %}
               </div>
               {% if task.due_at %}
               <div class="task-meta-item due-date">
