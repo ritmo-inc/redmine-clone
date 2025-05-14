@@ -151,7 +151,7 @@ def task_access_required(f: Callable) -> Callable:
         if project.is_member(current_user):
             return f(*args, **kwargs)
 
-        if task.created_by == current_user.id:
+        if task.user_id == current_user.id:
             return f(*args, **kwargs)
 
         if task.assigned_to_id == current_user.id:

@@ -55,14 +55,14 @@ endblock %} {% block content %}
                   <td>{{ member.name }}</td>
                   <td>{{ member.email }}</td>
                   <td>
-                    {% if project.created_by == member.id %}
+                    {% if project.user_id == member.id %}
                     <span class="badge bg-primary">作成者</span>
                     {% else %}
                     <span class="badge bg-secondary">メンバー</span>
                     {% endif %}
                   </td>
                   <td class="text-end">
-                    {% if can_manage and project.created_by != member.id %}
+                    {% if can_manage and project.user_id != member.id %}
                     <form
                       action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}"
                       method="POST"
@@ -160,7 +160,7 @@ endblock %} {% block content %}
           <p>
             <strong>作成者:</strong>
             {% set creator =
-            project.members.filter_by(id=project.created_by).first() %} {% if
+            project.members.filter_by(id=project.user_id).first() %} {% if
             creator %}{{ creator.name }}{% else %}不明{% endif %}
           </p>
           <p><strong>メンバー数:</strong> {{ project.members.count() }}</p>

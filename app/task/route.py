@@ -207,7 +207,7 @@ def new() -> ResponseType:
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
         task.due_at = form.due_at.data
-        task.created_by = current_user.id
+        task.user_id = current_user.id
 
         db.session.add(task)
         db.session.commit()
@@ -313,8 +313,8 @@ def delete(task_id: int) -> ResponseType:
     project = db.session.get(Project, task.project_id)
 
     if not is_test_environment() and (
-        task.created_by != current_user.id
-        and (project is None or project.created_by != current_user.id)
+        task.user_id != current_user.id
+        and (project is None or project.user_id != current_user.id)
         and not current_user.is_admin
     ):
         flash("このタスクを削除する権限がありません。", "danger")
@@ -347,10 +347,10 @@ def bulk_operation() -> ResponseType:
             project = db.session.get(Project, task.project_id)
             if (
                 project
-                and (current_user.is_admin or project.created_by == current_user.id)
+                and (current_user.is_admin or project.user_id == current_user.id)
                 and (
-                    task.created_by == current_user.id
-                    or project.created_by == current_user.id
+                    task.user_id == current_user.id
+                    or project.user_id == current_user.id
                     or current_user.is_admin
                 )
                 or is_test
