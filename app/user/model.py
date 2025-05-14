@@ -23,9 +23,7 @@ class User(UserMixin, db.Model):
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
     display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     role_id: Mapped[int] = mapped_column(db.Integer, default=0)
-    run_task_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, nullable=True
-    )
+    run_task_id: Mapped[Optional[int]] = mapped_column(db.Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
     )
