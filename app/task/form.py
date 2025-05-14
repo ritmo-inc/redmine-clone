@@ -50,7 +50,7 @@ class TaskForm(FlaskForm):
         validators=[Optional()],
         coerce=int,
     )
-    due_at = DateField("期限", validators=[Optional()], format="%Y-%m-%d")
+    due_at = DateField("期限", validators=[Optional()], format="%Y-%m-%d", render_kw={"placeholder": "YYYY-MM-DD"})
     project_id = SelectField(
         "プロジェクトID",
         validators=[DataRequired(message="プロジェクトIDは必須です")],
