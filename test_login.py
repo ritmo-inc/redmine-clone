@@ -5,11 +5,11 @@ Test script to verify login functionality with admin credentials.
 import os
 import sys
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 from flask_login import login_user
 from sqlalchemy import inspect
 from werkzeug.security import check_password_hash, generate_password_hash
-
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from app import create_app, db
 from app.user.model import User
