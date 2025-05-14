@@ -1,0 +1,244 @@
+{% extends "base.html" %} {% block title %}日次レポート{% endblock %} {% block
+head %}
+<!-- Chart.jsを読み込む -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('report.index') }}">レポート</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">
+            日次レポート
+          </li>
+        </ol>
+      </nav>
+      <h1 class="h3 mb-2">
+        <i class="fas fa-calendar-day me-2"></i>日次レポート
+        <small class="text-muted"
+          >{{ form.target_date.data.strftime('%Y年%m月%d日') }}</small
+        >
+      </h1>
+      <p class="text-muted">
+        {% if filtered_user %} ユーザー: {{ filtered_user.name }} {% else %}
+        すべてのユーザー {% endif %}
+      </p>
+    </div>
+    <div class="col-auto">
+      <a href="{{ url_for('report.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-filter me-1"></i>フィルター変更
+      </a>
+    </div>
+  </div>
+
+  {% if not report_data %}
+  <div class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i
+    >指定された日付のデータが見つかりませんでした。
+  </div>
+  {% else %}
+  <div class="row mb-4">
+    <!-- 作業時間サマリー -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">作業時間サマリー</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-4">
+            <h6 class="text-muted mb-2">総作業時間</h6>
+            <h3>
+              {{ "%.2f"|format(report_data|sum(attribute='hours')) }} 時間
+            </h3>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="text-muted mb-2">作業種別内訳</h6>
+            <canvas id="activityChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ユーザー別作業時間 (ユーザーフィルターがない場合のみ表示) -->
+    {% if user_summary %}
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">ユーザー別作業時間</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="userChart" height="250"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 作業ログ一覧 -->
+  <div class="card shadow-sm mb-4">
+    <div
+      class="card-header bg-light d-flex justify-content-between align-items-center"
+    >
+      <h5 class="card-title mb-0">作業ログ詳細</h5>
+
+      <!-- CSV出力フォーム -->
+      <form
+        action="{{ url_for('report.export_report') }}"
+        method="POST"
+        class="d-inline"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="period" value="{{ period.value }}" />
+        <input
+          type="hidden"
+          name="target_date"
+          value="{{ form.target_date.data.strftime('%Y-%m-%d') }}"
+        />
+        <input
+          type="hidden"
+          name="user_id"
+          value="{{ request.args.get('user_id', '0') }}"
+        />
+        {{ export_form.format(class="d-none") }}
+        <button type="submit" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-download me-1"></i>CSVエクスポート
+        </button>
+      </form>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+          <thead>
+            <tr>
+              <th>ユーザー</th>
+              <th>作業種別</th>
+              <th class="text-end">作業時間(時間)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in report_data %}
+            <tr>
+              <td>{{ item.user_name }}</td>
+              <td>
+                <span class="badge bg-secondary"
+                  >{{ item.activity_label }}</span
+                >
+              </td>
+              <td class="text-end">{{ "%.2f"|format(item.hours) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-group-divider">
+            <tr class="fw-bold">
+              <td colspan="2">合計</td>
+              <td class="text-end">
+                {{ "%.2f"|format(report_data|sum(attribute='hours')) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %} {% block scripts %} {% if report_data %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // 活動種別ごとの集計用データを準備
+    const activityLabels = [];
+    const activityHours = [];
+    const activityColors = [
+      '#3498db', // 開発
+      '#f39c12', // ミーティング
+      '#95a5a6', // その他
+    ];
+
+    {% for activity_type, hours in activity_summary.items() %}
+      {% if hours > 0 %}
+        activityLabels.push('{{ activity_type }}');
+        activityHours.push({{ hours }});
+      {% endif %}
+    {% endfor %}
+
+    // 作業種別グラフ
+    const activityCtx = document.getElementById('activityChart').getContext('2d');
+    const activityChart = new Chart(activityCtx, {
+      type: 'pie',
+      data: {
+        labels: activityLabels,
+        datasets: [{
+          data: activityHours,
+          backgroundColor: activityColors.slice(0, activityLabels.length),
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.raw || 0;
+                const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                const percentage = Math.round((value / total) * 100);
+                return `${label}: ${value.toFixed(2)}時間 (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    {% if user_summary %}
+    // ユーザー別グラフ
+    const userLabels = [];
+    const userHours = [];
+
+    {% for user in user_summary %}
+      userLabels.push('{{ user.user_name }}');
+      userHours.push({{ user.total_hours }});
+    {% endfor %}
+
+    const userCtx = document.getElementById('userChart').getContext('2d');
+    const userChart = new Chart(userCtx, {
+      type: 'bar',
+      data: {
+        labels: userLabels,
+        datasets: [{
+          label: '作業時間(時間)',
+          data: userHours,
+          backgroundColor: '#3498db',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: '時間'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        }
+      }
+    });
+    {% endif %}
+  });
+</script>
+{% endif %} {% endblock %}
