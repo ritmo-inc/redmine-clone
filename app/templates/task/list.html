@@ -312,10 +312,10 @@
                 </a>
               </div>
               <div class="task-meta-item">
-                {% if task.assignee %}
-                <span class="user-badge {% if task.user_id == current_user.id %}current-user{% endif %}" title="{{ task.assignee.name }}">
+                {% if task.user %}
+                <span class="user-badge {% if task.user_id == current_user.id %}current-user{% endif %}" title="{{ task.user.name }}">
                   <i class="fas fa-user"></i>
-                  {{ task.assignee.name }}
+                  {{ task.user.name }}
                 </span>
                 {% else %}
                 <span class="user-badge unassigned" title="未割当">
