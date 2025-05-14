@@ -74,7 +74,8 @@ class Task(db.Model):
         """タスクのアクティブなタイマーを取得"""
         from app.timelog.model import TimeLog
 
-        return TimeLog.query.filter_by(task_id=self.id, is_running=True).first()
+        timer = TimeLog.query.filter_by(task_id=self.id, is_running=True).first()
+        return timer
 
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""

@@ -105,7 +105,7 @@ class Project(db.Model):
 
         task_count = Task.query.filter_by(project_id=self.id, user_id=user.id).count()
 
-        return task_count > 0
+        return bool(task_count > 0)
 
     def to_dict(self) -> dict:
         """プロジェクトをAPI用の辞書に変換
