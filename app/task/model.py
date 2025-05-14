@@ -5,10 +5,10 @@ from typing import Dict, Optional, TYPE_CHECKING
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app import db
+
 if TYPE_CHECKING:
     from app.timelog.model import TimeLog
-
-from app import db
 
 
 class Task(db.Model):
