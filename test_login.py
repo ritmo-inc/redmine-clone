@@ -28,7 +28,9 @@ def test_admin_login():
         print("\nChecking admin user...")
         admin = User.query.filter_by(email="admin@example.com").first()
         if admin:
-            print(f"Admin user found: {admin.name}, {admin.email}, role_id={admin.role_id}")
+            print(
+                f"Admin user found: {admin.name}, {admin.email}, role_id={admin.role_id}"
+            )
             print(f"Admin user is_admin: {admin.is_admin}")
             print(f"Admin user is_active: {admin.is_active}")
 
