@@ -79,7 +79,7 @@ class Project(db.Model):
 
         total_tasks = len(self.tasks)
         completed_tasks = sum(1 for task in self.tasks if task.status_id == 3)
-        
+
         return (completed_tasks / total_tasks) * 100
 
     def to_dict(self) -> dict:

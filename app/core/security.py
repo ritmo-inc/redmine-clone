@@ -1,6 +1,5 @@
 """Security related utilities"""
 
-import re
 from functools import wraps
 from typing import Any, Callable
 
