@@ -1,0 +1,128 @@
+{% extends "base.html" %} {% block title %}レポート{% endblock %} {% block
+content %}
+<div class="container py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="h3 mb-0"><i class="fas fa-chart-line me-2"></i>レポート</h1>
+      <p class="text-muted">作業時間集計レポートを表示できます</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">レポート選択</h5>
+        </div>
+        <div class="card-body">
+          <form
+            action="{{ url_for('report.show_report') }}"
+            method="GET"
+            id="reportForm"
+          >
+            <div class="mb-3">
+              <label for="period" class="form-label">レポート種別</label>
+              {{ form.period(class="form-select", id="period") }}
+            </div>
+
+            <div id="dayFields" class="report-period-fields">
+              <div class="mb-3">
+                <label for="target_date" class="form-label">日付</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="target_date"
+                  name="target_date"
+                  value="{{ form.target_date.data.strftime('%Y-%m-%d') if form.target_date.data else '' }}"
+                />
+              </div>
+            </div>
+
+            <div id="monthFields" class="report-period-fields d-none">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="target_year" class="form-label">年</label>
+                  {{ form.target_year(class="form-control", id="target_year") }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="target_month" class="form-label">月</label>
+                  {{ form.target_month(class="form-control", id="target_month",
+                  min=1, max=12) }}
+                </div>
+              </div>
+            </div>
+
+            <div id="yearFields" class="report-period-fields d-none">
+              <div class="mb-3">
+                <label for="target_year_yearly" class="form-label">年</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="target_year_yearly"
+                  name="target_year"
+                  value="{{ form.target_year.data }}"
+                />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="user_id" class="form-label">ユーザー</label>
+              {{ form.user_id(class="form-select", id="user_id") }}
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search me-2"></i>レポートを表示
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const periodSelect = document.getElementById("period");
+    const dayFields = document.getElementById("dayFields");
+    const monthFields = document.getElementById("monthFields");
+    const yearFields = document.getElementById("yearFields");
+    const targetYearMonthly = document.getElementById("target_year");
+    const targetYearYearly = document.getElementById("target_year_yearly");
+
+    // 初期表示設定
+    updatePeriodFields(periodSelect.value);
+
+    // 期間切り替え時の表示制御
+    periodSelect.addEventListener("change", function () {
+      updatePeriodFields(this.value);
+    });
+
+    // 年の値の同期（月次と年次で共有）
+    targetYearMonthly.addEventListener("change", function () {
+      targetYearYearly.value = this.value;
+    });
+
+    targetYearYearly.addEventListener("change", function () {
+      targetYearMonthly.value = this.value;
+    });
+
+    function updatePeriodFields(period) {
+      // すべて非表示
+      dayFields.classList.add("d-none");
+      monthFields.classList.add("d-none");
+      yearFields.classList.add("d-none");
+
+      // 選択された期間のフィールドを表示
+      if (period === "day") {
+        dayFields.classList.remove("d-none");
+      } else if (period === "month") {
+        monthFields.classList.remove("d-none");
+      } else if (period === "year") {
+        yearFields.classList.remove("d-none");
+      }
+    }
+  });
+</script>
+{% endblock %}

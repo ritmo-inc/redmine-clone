@@ -15,8 +15,16 @@ from werkzeug.wrappers.response import Response
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
 
+# SQLAlchemy 2.0の新しい基本クラス
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    pass
+
+
 # データベースとログインマネージャーの初期化
-db: SQLAlchemy = SQLAlchemy()
+db: SQLAlchemy = SQLAlchemy(model_class=Base)
 login_manager: LoginManager = LoginManager()
 login_manager.login_view = "user_bp.login"  # Blueprint名の変更を反映
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
@@ -87,15 +95,21 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     # Blueprint登録
     from app.main.route import main
     from app.project.route import project_bp
+    from app.report.route import bp as report_bp
     from app.task.route import task_bp
+    from app.task.timer_route import register_timer_routes
     from app.timelog.route import timelog_bp
     from app.user.route import user_bp
 
+    # タイマールートの登録（Blueprintを登録する前に行う必要がある）
+    register_timer_routes(task_bp)
+    
     app.register_blueprint(user_bp)
     app.register_blueprint(main)
     app.register_blueprint(task_bp, url_prefix="/task")
     app.register_blueprint(project_bp, url_prefix="/projects")
     app.register_blueprint(timelog_bp)
+    app.register_blueprint(report_bp)
 
     # ルートルート
     @app.route("/")

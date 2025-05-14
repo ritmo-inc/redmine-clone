@@ -170,10 +170,10 @@
             {% endif %}
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.report' %} active{% endif %}"
-                href="{{ url_for('main.report') }}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.') %} active{% endif %}"
+                href="{{ url_for('report.index') }}"
               >
-                <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
+                <i class="fas fa-chart-line me-1" aria-hidden="true"></i>
                 <span>レポート</span>
               </a>
             </li>
@@ -242,7 +242,9 @@
                   </form>
                   <!-- テスト用のリンク（通常は表示されない） -->
                   {% if config.TESTING %}
-                  <a href="{{ url_for('user.logout') }}" class="d-none">テスト用ログアウト</a>
+                  <a href="{{ url_for('user.logout') }}" class="d-none"
+                    >テスト用ログアウト</a
+                  >
                   {% endif %}
                 </li>
               </ul>
@@ -255,8 +257,7 @@
             class="btn btn-outline-light me-2"
             href="{{ url_for('user.login') }}"
           >
-            <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i
-            >ログイン
+            <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i>ログイン
           </a>
           <a
             class="btn btn-light text-primary"
