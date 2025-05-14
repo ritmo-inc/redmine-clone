@@ -135,9 +135,9 @@ def login() -> ResponseType:
             return cast(ResponseType, redirect(url_for("main.home")))
 
         except Exception as e:
-            import traceback
+            from traceback import format_exc
 
-            error_details = traceback.format_exc()
+            error_details = format_exc()
             current_app.logger.error(f"Login error: {str(e)}\n{error_details}")
             flash("ログイン処理中にエラーが発生しました。", "danger")
 
