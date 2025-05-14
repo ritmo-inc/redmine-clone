@@ -144,7 +144,7 @@ def list_tasks() -> ResponseType:
         "priority_id": "優先度",
         "status_id": "ステータス",
         "title": "タイトル",
-        "time": "作業時間",
+        "time_spent": "作業時間",
     }
     
     filters = {
