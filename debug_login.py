@@ -10,7 +10,6 @@ This script will:
 import logging
 import os
 import sys
-from pathlib import Path
 
 logging.basicConfig(
     level=logging.DEBUG, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -53,7 +52,8 @@ def debug_login():
             user = User.query.filter_by(email="admin@example.com").first()
             if user:
                 logger.info(
-                    f"User found: {user.name}, {user.email}, role_id={user.role_id}, is_admin={user.is_admin}"
+                    f"User found: {user.name}, {user.email}, "
+                    f"role_id={user.role_id}, is_admin={user.is_admin}"
                 )
 
                 logger.info("Testing password verification...")
