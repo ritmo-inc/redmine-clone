@@ -328,30 +328,34 @@ def admin_delete_user(user_id: int) -> ResponseType:
 def profile_charts() -> ResponseType:
     """ユーザーの作業時間分析チャートを表示"""
     user = current_user
-    
+
     from datetime import datetime, timedelta
+
     end_date = datetime.utcnow()
     start_date = end_date - timedelta(days=30)
-    
-    total_hours = db.session.query(db.func.sum(TimeLog.hours)).filter(
-        TimeLog.user_id == user.id
-    ).scalar() or 0
-    
+
+    total_hours = (
+        db.session.query(db.func.sum(TimeLog.hours))
+        .filter(TimeLog.user_id == user.id)
+        .scalar()
+        or 0
+    )
+
     total_tasks = Task.query.filter_by(user_id=user.id).count()
-    
+
     completed_tasks = Task.query.filter_by(
-        user_id=user.id,
-        status_id=3  # 完了ステータス
+        user_id=user.id, status_id=3  # 完了ステータス
     ).count()
-    
+
     avg_hours_per_task = total_hours / total_tasks if total_tasks > 0 else 0
-    
-    recent_logs = TimeLog.query.filter_by(
-        user_id=user.id
-    ).order_by(
-        TimeLog.started_at.desc()
-    ).limit(10).all()
-    
+
+    recent_logs = (
+        TimeLog.query.filter_by(user_id=user.id)
+        .order_by(TimeLog.started_at.desc())
+        .limit(10)
+        .all()
+    )
+
     return render_template(
         "user/profile_charts.html",
         user=user,
@@ -359,5 +363,5 @@ def profile_charts() -> ResponseType:
         total_tasks=total_tasks,
         completed_tasks=completed_tasks,
         avg_hours_per_task=avg_hours_per_task,
-        recent_logs=recent_logs
+        recent_logs=recent_logs,
     )

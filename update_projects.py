@@ -9,8 +9,10 @@ with app.app_context():
         projects = Project.query.filter_by(user_id=None).all()
         for project in projects:
             project.user_id = user.id
-            print(f'Updating project {project.id}: {project.title} with user_id={user.id}')
+            print(
+                f"Updating project {project.id}: {project.title} with user_id={user.id}"
+            )
         db.session.commit()
-        print(f'Updated {len(projects)} projects')
+        print(f"Updated {len(projects)} projects")
     else:
-        print('No users found')
+        print("No users found")

@@ -80,12 +80,14 @@ class TaskForm(FlaskForm):
         """期限日のバリデーション"""
         if not due_at.data:
             return
-            
+
         try:
-            date_obj = datetime.strptime(due_at.data, '%Y-%m-%d').date()
+            date_obj = datetime.strptime(due_at.data, "%Y-%m-%d").date()
             if date_obj < date.today():
                 raise ValidationError("期限は現在日付より後に設定してください")
-                
+
             due_at.data = date_obj
         except ValueError:
-            raise ValidationError("日付の形式が正しくありません。YYYY-MM-DD形式で入力してください。")
+            raise ValidationError(
+                "日付の形式が正しくありません。YYYY-MM-DD形式で入力してください。"
+            )

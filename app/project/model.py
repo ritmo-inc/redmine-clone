@@ -19,7 +19,9 @@ class Project(db.Model):
     title: Mapped[str] = mapped_column(db.String(100), nullable=False, index=True)
     description: Mapped[Optional[str]] = mapped_column(db.Text)
     time: Mapped[int] = mapped_column(db.Integer, default=0)
-    user_id: Mapped[Optional[int]] = mapped_column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    user_id: Mapped[Optional[int]] = mapped_column(
+        db.Integer, db.ForeignKey("user.id"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
@@ -97,15 +99,13 @@ class Project(db.Model):
         """
         if user.is_admin or user.id == self.user_id:
             return True
-            
+
         from app.task.model import Task
-        task_count = Task.query.filter_by(
-            project_id=self.id, 
-            user_id=user.id
-        ).count()
-        
+
+        task_count = Task.query.filter_by(project_id=self.id, user_id=user.id).count()
+
         return task_count > 0
-        
+
     def to_dict(self) -> dict:
         """プロジェクトをAPI用の辞書に変換
 

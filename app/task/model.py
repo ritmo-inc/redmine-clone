@@ -47,27 +47,32 @@ class Task(db.Model):
         return self.status_id == 3  # DONE
 
     _has_active_timer = False
-    
+
     @property
     def has_active_timer(self) -> bool:
         """タスクがアクティブなタイマーを持っているかどうか"""
         from app.timelog.model import TimeLog
-        if hasattr(self, '_has_active_timer_cached'):
+
+        if hasattr(self, "_has_active_timer_cached"):
             return self._has_active_timer
-        return TimeLog.query.filter_by(task_id=self.id, is_running=True).first() is not None
-        
+        return (
+            TimeLog.query.filter_by(task_id=self.id, is_running=True).first()
+            is not None
+        )
+
     @has_active_timer.setter
     def has_active_timer(self, value: bool):
         """タスクのアクティブなタイマー状態を設定"""
         self._has_active_timer = value
         self._has_active_timer_cached = True
-    
+
     @property
     def active_timer(self):
         """タスクのアクティブなタイマーを取得"""
         from app.timelog.model import TimeLog
+
         return TimeLog.query.filter_by(task_id=self.id, is_running=True).first()
-    
+
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""
         return {

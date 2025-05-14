@@ -53,79 +53,80 @@ def list_tasks() -> ResponseType:
     status_id = request.args.get("status_id", type=int)
     user_id = request.args.get("user_id", type=int)
     priority_id = request.args.get("priority_id", type=int)
-    
+
     due_date_start = request.args.get("due_date_start", "")
     due_date_end = request.args.get("due_date_end", "")
-    
+
     work_time_min = request.args.get("work_time_min", type=int)
     work_time_max = request.args.get("work_time_max", type=int)
-    
+
     sort_by = request.args.get("sort_by", "created_at")
     sort_order = request.args.get("sort_order", "desc")
-    
+
     query = Task.query
-    
+
     if not current_user.is_admin:
         query = query.join(Project).filter(
-            (Task.user_id == current_user.id) | 
-            (Project.user_id == current_user.id)
+            (Task.user_id == current_user.id) | (Project.user_id == current_user.id)
         )
-    
+
     if keyword:
         query = query.filter(
-            (Task.title.ilike(f"%{keyword}%")) | 
-            (Task.description.ilike(f"%{keyword}%"))
+            (Task.title.ilike(f"%{keyword}%"))
+            | (Task.description.ilike(f"%{keyword}%"))
         )
-    
+
     if project_id:
         query = query.filter(Task.project_id == project_id)
-    
+
     if status_id:
         query = query.filter(Task.status_id == status_id)
-    
+
     if user_id:
         query = query.filter(Task.user_id == user_id)
-    
+
     if priority_id:
         query = query.filter(Task.priority_id == priority_id)
-    
+
     if due_date_start:
         try:
             start_date = datetime.strptime(due_date_start, "%Y-%m-%d")
             query = query.filter(Task.due_at >= start_date)
         except ValueError:
             pass
-    
+
     if due_date_end:
         try:
             end_date = datetime.strptime(due_date_end, "%Y-%m-%d")
             query = query.filter(Task.due_at <= end_date)
         except ValueError:
             pass
-    
+
     if work_time_min is not None:
         query = query.filter(Task.time_spent >= work_time_min)
-    
+
     if work_time_max is not None:
         query = query.filter(Task.time_spent <= work_time_max)
-    
+
     sort_column = getattr(Task, sort_by, Task.created_at)
     if sort_order == "asc":
         query = query.order_by(sort_column.asc())
     else:
         query = query.order_by(sort_column.desc())
-    
+
     tasks = query.all()
-    
-    active_timelog = TimeLog.query.filter_by(user_id=current_user.id, is_running=True).first()
+
+    active_timelog = TimeLog.query.filter_by(
+        user_id=current_user.id, is_running=True
+    ).first()
     active_task_id = active_timelog.task_id if active_timelog else None
-    
+
     for task_item in tasks:
         task_item.has_active_timer = task_item.id == active_task_id
-    
+
     projects = Project.query.all()
     users = User.query.all()
-    
+
     task_statuses = {
         1: {"label": "未着手", "css_class": "secondary"},
         2: {"label": "進行中", "css_class": "primary"},
@@ -136,7 +137,7 @@ def list_tasks() -> ResponseType:
         2: {"label": "中", "css_class": "primary"},
         3: {"label": "高", "css_class": "danger"},
     }
-    
+
     sort_options = {
         "created_at": "作成日",
         "updated_at": "更新日",
@@ -146,7 +147,7 @@ def list_tasks() -> ResponseType:
         "title": "タイトル",
         "time_spent": "作業時間",
     }
-    
+
     filters = {
         "keyword": keyword,
         "project_id": project_id,
@@ -160,7 +161,7 @@ def list_tasks() -> ResponseType:
         "sort_by": sort_by,
         "sort_order": sort_order,
     }
-    
+
     return cast(
         ResponseType,
         render_template(
@@ -331,16 +332,18 @@ def delete(task_id: int) -> ResponseType:
 def bulk_operation() -> ResponseType:
     """タスクの一括操作（削除、ステータス変更、担当者変更、優先度変更、プロジェクト移動）"""
     is_test = is_test_environment()
-    selected_tasks = request.form.getlist("selected_tasks[]") or request.form.getlist("selected_tasks")
+    selected_tasks = request.form.getlist("selected_tasks[]") or request.form.getlist(
+        "selected_tasks"
+    )
     operation_type = request.form.get("operation_type", "")
-    
+
     if not selected_tasks:
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list_tasks"))
-    
+
     task_ids = [int(tid) for tid in selected_tasks if tid.isdigit()]
     authorized_tasks = []
-    
+
     for task_id in task_ids:
         task = db.session.get(Task, task_id)
         if task:
@@ -356,19 +359,19 @@ def bulk_operation() -> ResponseType:
                 or is_test
             ):
                 authorized_tasks.append(task)
-    
+
     if not authorized_tasks:
         flash("操作できるタスクがありませんでした。", "warning")
         return redirect(url_for("task.list_tasks"))
-    
+
     updated_count = 0
-    
+
     if operation_type == "delete":
         for task in authorized_tasks:
             db.session.delete(task)
             updated_count += 1
         success_message = f"{updated_count}件のタスクが削除されました。"
-    
+
     elif operation_type == "status":
         new_status_id = request.form.get("status_id")
         if new_status_id and new_status_id.isdigit():
@@ -380,7 +383,7 @@ def bulk_operation() -> ResponseType:
         else:
             flash("ステータスが指定されていません。", "warning")
             return redirect(url_for("task.list_tasks"))
-    
+
     elif operation_type == "assignee":
         new_user_id = request.form.get("user_id")
         if new_user_id and new_user_id.isdigit():
@@ -392,7 +395,7 @@ def bulk_operation() -> ResponseType:
         else:
             flash("担当者が指定されていません。", "warning")
             return redirect(url_for("task.list_tasks"))
-    
+
     elif operation_type == "priority":
         new_priority_id = request.form.get("priority_id")
         if new_priority_id and new_priority_id.isdigit():
@@ -404,7 +407,7 @@ def bulk_operation() -> ResponseType:
         else:
             flash("優先度が指定されていません。", "warning")
             return redirect(url_for("task.list_tasks"))
-    
+
     elif operation_type == "project":
         new_project_id = request.form.get("project_id")
         if new_project_id and new_project_id.isdigit():
@@ -413,7 +416,7 @@ def bulk_operation() -> ResponseType:
             if not project:
                 flash("指定されたプロジェクトが存在しません。", "warning")
                 return redirect(url_for("task.list_tasks"))
-            
+
             for task in authorized_tasks:
                 task.project_id = project_id
                 updated_count += 1
@@ -421,17 +424,17 @@ def bulk_operation() -> ResponseType:
         else:
             flash("プロジェクトが指定されていません。", "warning")
             return redirect(url_for("task.list_tasks"))
-    
+
     else:
         flash("無効な操作タイプです。", "warning")
         return redirect(url_for("task.list_tasks"))
-    
+
     if updated_count > 0:
         db.session.commit()
         flash(success_message, "success")
     else:
         flash("操作できるタスクがありませんでした。", "warning")
-    
+
     return redirect(url_for("task.list_tasks"))
 
 
@@ -439,12 +442,18 @@ def bulk_operation() -> ResponseType:
 @login_required
 def bulk_delete() -> ResponseType:
     """タスクの一括削除（後方互換性のため維持）"""
-    selected_tasks = request.form.getlist("selected_tasks[]") or request.form.getlist("selected_tasks")
-    
-    return redirect(url_for("task.bulk_operation", 
-                           _method="POST", 
-                           selected_tasks=selected_tasks, 
-                           operation_type="delete"))
+    selected_tasks = request.form.getlist("selected_tasks[]") or request.form.getlist(
+        "selected_tasks"
+    )
+
+    return redirect(
+        url_for(
+            "task.bulk_operation",
+            _method="POST",
+            selected_tasks=selected_tasks,
+            operation_type="delete",
+        )
+    )
 
 
 @task_bp.route("/<int:task_id>/toggle-status", methods=["POST"])
