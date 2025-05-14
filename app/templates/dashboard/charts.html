@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}ダッシュボード{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js -->
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" as="script">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="h2 mb-4">
+        <i class="fas fa-tachometer-alt me-2"></i>ダッシュボード
+      </h1>
+    </div>
+  </div>
+
+  <!-- サマリーカード -->
+  <div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-primary mb-2">{{ total_projects }}</div>
+          <h2 class="h5 text-muted">プロジェクト</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-warning mb-2">{{ active_tasks }}</div>
+          <h2 class="h5 text-muted">進行中タスク</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-success mb-2">{{ completed_tasks }}</div>
+          <h2 class="h5 text-muted">完了タスク</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-info mb-2">{{ total_hours|round(1) }}</div>
+          <h2 class="h5 text-muted">作業時間（時間）</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- プロジェクト進捗 -->
+  <div class="row mb-5">
+    <div class="col-lg-8 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">プロジェクト進捗状況</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 300px;">
+            <canvas id="projectProgressChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">タスクステータス分布</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 300px;">
+            <canvas id="taskStatusChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 作業時間分析 -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h5 mb-0">作業時間分析</h2>
+          <div class="form-group mb-0">
+            <select class="form-select form-select-sm" id="periodSelector">
+              <option value="daily">日別</option>
+              <option value="weekly">週別</option>
+              <option value="monthly">月別</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 400px;">
+            <canvas id="timeBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最近のアクティビティ -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">最近のアクティビティ</h2>
+        </div>
+        <div class="card-body">
+          <div class="list-group">
+            {% for activity in recent_activities %}
+            <div class="list-group-item list-group-item-action">
+              <div class="d-flex w-100 justify-content-between">
+                <h3 class="h6 mb-1">{{ activity.title }}</h3>
+                <small class="text-muted">{{ activity.time.strftime('%Y-%m-%d %H:%M') }}</small>
+              </div>
+              <p class="mb-1">{{ activity.description }}</p>
+              <small>
+                <a href="{{ activity.link }}">詳細を見る</a>
+              </small>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- プロジェクト進捗のグラフ表示 -->
+<script src="{{ url_for('static', filename='js/charts/project_progress.js') }}"></script>
+<!-- 作業時間のグラフ表示 -->
+<script src="{{ url_for('static', filename='js/charts/time_chart.js') }}"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // タスクステータス分布の円グラフ
+    const taskStatusCtx = document.getElementById('taskStatusChart').getContext('2d');
+    const taskStatusChart = new Chart(taskStatusCtx, {
+      type: 'pie',
+      data: {
+        labels: ['未着手', '進行中', '完了'],
+        datasets: [{
+          data: [{{ pending_tasks }}, {{ active_tasks }}, {{ completed_tasks }}],
+          backgroundColor: [
+            'rgba(54, 162, 235, 0.5)',
+            'rgba(255, 206, 86, 0.5)',
+            'rgba(75, 192, 192, 0.5)'
+          ],
+          borderColor: [
+            'rgba(54, 162, 235, 1)',
+            'rgba(255, 206, 86, 1)',
+            'rgba(75, 192, 192, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right'
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

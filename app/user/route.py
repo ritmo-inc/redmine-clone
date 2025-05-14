@@ -22,6 +22,8 @@ from app.core.security import (
     validate_password_strength,
 )
 from app.core.types import ResponseType
+from app.task.model import Task
+from app.timelog.model import TimeLog
 from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
 from app.user.model import User
 
@@ -319,3 +321,43 @@ def admin_delete_user(user_id: int) -> ResponseType:
         current_app.logger.error(f"Error deleting user {user_id}: {str(e)}")
         flash("ユーザー削除中にエラーが発生しました。", "danger")
     return cast(ResponseType, redirect(url_for("user.user_list")))
+
+
+@user_bp.route("/profile/charts")
+@login_required
+def profile_charts() -> ResponseType:
+    """ユーザーの作業時間分析チャートを表示"""
+    user = current_user
+    
+    from datetime import datetime, timedelta
+    end_date = datetime.utcnow()
+    start_date = end_date - timedelta(days=30)
+    
+    total_hours = db.session.query(db.func.sum(TimeLog.hours)).filter(
+        TimeLog.user_id == user.id
+    ).scalar() or 0
+    
+    total_tasks = Task.query.filter_by(user_id=user.id).count()
+    
+    completed_tasks = Task.query.filter_by(
+        user_id=user.id,
+        status_id=3  # 完了ステータス
+    ).count()
+    
+    avg_hours_per_task = total_hours / total_tasks if total_tasks > 0 else 0
+    
+    recent_logs = TimeLog.query.filter_by(
+        user_id=user.id
+    ).order_by(
+        TimeLog.started_at.desc()
+    ).limit(10).all()
+    
+    return render_template(
+        "user/profile_charts.html",
+        user=user,
+        total_hours=total_hours,
+        total_tasks=total_tasks,
+        completed_tasks=completed_tasks,
+        avg_hours_per_task=avg_hours_per_task,
+        recent_logs=recent_logs
+    )

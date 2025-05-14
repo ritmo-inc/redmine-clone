@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}作業時間分析 - {{ user.name }}{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js -->
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" as="script">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">ホーム</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('user.account') }}">アカウント</a></li>
+          <li class="breadcrumb-item active" aria-current="page">作業時間分析</li>
+        </ol>
+      </nav>
+      <h1 class="h2 mb-4">
+        <i class="fas fa-chart-line me-2"></i>作業時間分析: {{ user.name }}
+      </h1>
+    </div>
+  </div>
+
+  <div class="row mb-5">
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">プロジェクト別作業時間分布</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 300px;">
+            <canvas id="timeDistributionChart" data-user-id="{{ user.id }}"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">作業時間サマリー</h2>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <h3 class="h2 mb-0 text-primary">{{ total_hours|round(1) }}</h3>
+                  <p class="text-muted mb-0">合計作業時間（時間）</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <h3 class="h2 mb-0 text-primary">{{ total_tasks }}</h3>
+                  <p class="text-muted mb-0">担当タスク数</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <h3 class="h2 mb-0 text-primary">{{ avg_hours_per_task|round(1) }}</h3>
+                  <p class="text-muted mb-0">平均時間/タスク</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <h3 class="h2 mb-0 text-primary">{{ completed_tasks }}</h3>
+                  <p class="text-muted mb-0">完了タスク数</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h5 mb-0">期間別作業時間</h2>
+          <div class="form-group mb-0">
+            <select class="form-select form-select-sm" id="periodSelector" data-user-id="{{ user.id }}">
+              <option value="daily">日別</option>
+              <option value="weekly">週別</option>
+              <option value="monthly">月別</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 400px;">
+            <canvas id="timeBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">最近の作業ログ</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>日時</th>
+                  <th>プロジェクト</th>
+                  <th>タスク</th>
+                  <th>作業時間</th>
+                  <th>コメント</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                  <td>{{ log.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td>
+                    <a href="{{ url_for('project.view_project', project_id=log.task.project_id) }}">
+                      {{ log.task.project.title }}
+                    </a>
+                  </td>
+                  <td>
+                    <a href="{{ url_for('task.view_task', task_id=log.task_id) }}">
+                      {{ log.task.title }}
+                    </a>
+                  </td>
+                  <td>{{ log.hours|round(1) }} 時間</td>
+                  <td>{{ log.comment|truncate(30) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- 作業時間のグラフ表示 -->
+<script src="{{ url_for('static', filename='js/charts/time_chart.js') }}"></script>
+{% endblock %}

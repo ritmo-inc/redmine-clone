@@ -21,6 +21,7 @@ from app.core.types import ResponseType
 from app.project.form import ProjectForm, ProjectMemberForm
 from app.project.model import Project
 from app.task.model import Task
+from app.timelog.model import TimeLog
 from app.user.model import User
 
 project_bp = Blueprint("project", __name__)
@@ -246,3 +247,50 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
             flash("メンバー削除中にエラーが発生しました。", "danger")
 
     return redirect(url_for("project.members", project_id=project_id))
+
+
+@project_bp.route("/<int:project_id>/charts")
+@login_required
+@project_access_required
+def charts(project_id: int) -> ResponseType:
+    """プロジェクトの分析チャートを表示"""
+    project = db.session.get(Project, project_id)
+    if not project:
+        flash("このプロジェクトは存在しません。", "danger")
+        return redirect(url_for("project.list_projects"))
+    
+    project_members = []
+    
+    task_ids = [task.id for task in Task.query.filter_by(project_id=project_id).all()]
+    
+    if task_ids:
+        user_ids = db.session.query(TimeLog.user_id).filter(
+            TimeLog.task_id.in_(task_ids)
+        ).distinct().all()
+        user_ids = [user_id[0] for user_id in user_ids]
+        
+        for user_id in user_ids:
+            user = db.session.get(User, user_id)
+            if user:
+                total_hours = db.session.query(db.func.sum(TimeLog.hours)).filter(
+                    TimeLog.user_id == user_id,
+                    TimeLog.task_id.in_(task_ids)
+                ).scalar() or 0
+                
+                task_count = Task.query.filter_by(
+                    project_id=project_id,
+                    user_id=user_id
+                ).count()
+                
+                project_members.append({
+                    "id": user.id,
+                    "name": user.name,
+                    "total_hours": total_hours,
+                    "task_count": task_count
+                })
+    
+    return render_template(
+        "project/charts.html", 
+        project=project, 
+        project_members=project_members
+    )

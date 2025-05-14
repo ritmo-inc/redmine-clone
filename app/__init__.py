@@ -94,6 +94,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         return Markup(text.replace("\n", "<br>"))
 
     # Blueprint登録
+    from app.api.time_tracking import api_bp
     from app.main.route import main
     from app.project.route import project_bp
     from app.task.route import task_bp
@@ -105,6 +106,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app.register_blueprint(task_bp, url_prefix="/task")
     app.register_blueprint(project_bp, url_prefix="/projects")
     app.register_blueprint(timelog_bp)
+    app.register_blueprint(api_bp)
 
     # ルートルート
     @app.route("/")

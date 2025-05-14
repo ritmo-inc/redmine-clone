@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}プロジェクト分析 - {{ project.title }}{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js -->
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" as="script">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">ホーム</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('project.list_projects') }}">プロジェクト</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('project.view_project', project_id=project.id) }}">{{ project.title }}</a></li>
+          <li class="breadcrumb-item active" aria-current="page">分析</li>
+        </ol>
+      </nav>
+      <h1 class="h2 mb-4">
+        <i class="fas fa-chart-bar me-2"></i>プロジェクト分析: {{ project.title }}
+      </h1>
+    </div>
+  </div>
+
+  <div class="row mb-5">
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">タスクステータス分布</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 300px;">
+            <canvas id="projectStatusChart" data-project-id="{{ project.id }}"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">プロジェクト進捗状況</h2>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 300px;">
+            <canvas id="projectProgressChart" data-project-id="{{ project.id }}"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h5 mb-0">作業時間分析</h2>
+          <div class="form-group mb-0">
+            <select class="form-select form-select-sm" id="periodSelector" data-project-id="{{ project.id }}">
+              <option value="daily">日別</option>
+              <option value="weekly">週別</option>
+              <option value="monthly">月別</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 400px;">
+            <canvas id="timeBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">メンバー別作業時間</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>メンバー</th>
+                  <th>作業時間</th>
+                  <th>タスク数</th>
+                  <th>平均時間/タスク</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for member in project_members %}
+                <tr>
+                  <td>{{ member.name }}</td>
+                  <td>{{ member.total_hours|default(0)|round(1) }} 時間</td>
+                  <td>{{ member.task_count|default(0) }}</td>
+                  <td>
+                    {% if member.task_count and member.task_count > 0 %}
+                      {{ (member.total_hours / member.task_count)|round(1) }} 時間
+                    {% else %}
+                      0 時間
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- プロジェクト進捗のグラフ表示 -->
+<script src="{{ url_for('static', filename='js/charts/project_progress.js') }}"></script>
+<!-- 作業時間のグラフ表示 -->
+<script src="{{ url_for('static', filename='js/charts/time_chart.js') }}"></script>
+{% endblock %}
