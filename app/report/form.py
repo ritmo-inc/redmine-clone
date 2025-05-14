@@ -2,10 +2,9 @@
 レポート機能のフォーム定義
 """
 from datetime import date, datetime
-from typing import List, Optional, Tuple, cast
 
 from flask_wtf import FlaskForm
-from wtforms import DateField, IntegerField, SelectField, StringField
+from wtforms import DateField, IntegerField, SelectField
 from wtforms.validators import DataRequired, Optional as OptionalValidator
 
 from app.report.model import ReportPeriod

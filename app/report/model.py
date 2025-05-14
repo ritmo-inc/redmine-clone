@@ -3,7 +3,7 @@
 """
 from datetime import date, datetime, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple, TypedDict, Union, cast
+from typing import Dict, List, Optional, TypedDict, Union, cast
 
 from sqlalchemy import extract, func
 
@@ -64,7 +64,9 @@ class ReportData:
     """レポートデータを取得するクラス"""
 
     @staticmethod
-    def get_daily_report(target_date: date, user_id: Optional[int] = None) -> List[DailyReportItem]:
+    def get_daily_report(
+        target_date: date, user_id: Optional[int] = None
+    ) -> List[DailyReportItem]:
         """
         指定された日の日次レポートを取得する
 
@@ -176,7 +178,9 @@ class ReportData:
         return report_data
 
     @staticmethod
-    def get_yearly_report(year: int, user_id: Optional[int] = None) -> List[YearlyReportItem]:
+    def get_yearly_report(
+        year: int, user_id: Optional[int] = None
+    ) -> List[YearlyReportItem]:
         """
         指定された年の年次レポートを取得する
 
@@ -271,7 +275,9 @@ class ReportData:
         return activity_summary
 
     @staticmethod
-    def get_user_summary(start_date: datetime, end_date: datetime) -> List[Dict[str, Union[int, str, float]]]:
+    def get_user_summary(
+        start_date: datetime, end_date: datetime
+    ) -> List[Dict[str, Union[int, str, float]]]:
         """
         ユーザー別の作業時間集計を取得する
 

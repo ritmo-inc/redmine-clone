@@ -4,19 +4,16 @@
 import csv
 from datetime import date, datetime
 from io import StringIO
-from typing import Dict, List, Optional, Tuple, Union, cast
-
 from flask import (
     Blueprint,
     Response,
     flash,
-    jsonify,
     redirect,
     render_template,
     request,
     url_for,
 )
-from flask_login import current_user, login_required
+from flask_login import login_required
 
 from app.core.types import ResponseType
 from app.report.form import ExportForm, ReportFilterForm
@@ -32,8 +29,6 @@ def index() -> ResponseType:
     """レポート選択画面"""
     form = ReportFilterForm()
 
-    # 初期値は今日の日次レポート
-    today = date.today()
     period = ReportPeriod.DAY
     user_id = None
 
@@ -82,7 +77,11 @@ def show_report() -> ResponseType:
     export_form = ExportForm()
 
     period_str = request.args.get("period", ReportPeriod.DAY.value)
-    period = ReportPeriod(period_str) if period_str in [p.value for p in ReportPeriod] else ReportPeriod.DAY
+    period = (
+        ReportPeriod(period_str)
+        if period_str in [p.value for p in ReportPeriod]
+        else ReportPeriod.DAY
+    )
 
     user_id_str = request.args.get("user_id", "0")
     user_id = int(user_id_str) if user_id_str.isdigit() else 0
@@ -115,7 +114,9 @@ def show_report() -> ResponseType:
             start_date = datetime.combine(target_date, datetime.min.time())
             end_date = datetime.combine(target_date, datetime.max.time())
             activity_summary = ReportData.get_activity_summary(
-                start_date, end_date, filter_user_id
+                start_date,
+                end_date,
+                filter_user_id
             )
 
             # ユーザー別集計（全ユーザーの場合のみ）
@@ -132,8 +133,20 @@ def show_report() -> ResponseType:
         month_str = request.args.get("target_month")
 
         try:
-            year = int(year_str) if year_str and year_str.isdigit() else datetime.now().year
-            month = int(month_str) if month_str and month_str.isdigit() else datetime.now().month
+            year = (
+                (
+                    int(year_str)
+                    if year_str and year_str.isdigit()
+                    else datetime.now().year
+                )
+            )
+            month = (
+                (
+                    int(month_str)
+                    if month_str and month_str.isdigit()
+                    else datetime.now().month
+                )
+            )
 
             if month < 1 or month > 12:
                 raise ValueError("月は1から12の間で指定してください")
@@ -148,10 +161,14 @@ def show_report() -> ResponseType:
             if month == 12:
                 end_date = datetime(year + 1, 1, 1, 0, 0, 0, 0) - datetime.resolution
             else:
-                end_date = datetime(year, month + 1, 1, 0, 0, 0, 0) - datetime.resolution
+                end_date = (
+                    datetime(year, month + 1, 1, 0, 0, 0, 0) - datetime.resolution
+                )
 
             activity_summary = ReportData.get_activity_summary(
-                start_date, end_date, filter_user_id
+                start_date,
+                end_date,
+                filter_user_id
             )
 
             # ユーザー別集計（全ユーザーの場合のみ）
@@ -167,7 +184,13 @@ def show_report() -> ResponseType:
         year_str = request.args.get("target_year")
 
         try:
-            year = int(year_str) if year_str and year_str.isdigit() else datetime.now().year
+            year = (
+                (
+                    int(year_str)
+                    if year_str and year_str.isdigit()
+                    else datetime.now().year
+                )
+            )
             form.target_year.data = year
 
             report_data = ReportData.get_yearly_report(year, filter_user_id)
@@ -177,7 +200,9 @@ def show_report() -> ResponseType:
             end_date = datetime(year, 12, 31, 23, 59, 59)
 
             activity_summary = ReportData.get_activity_summary(
-                start_date, end_date, filter_user_id
+                start_date,
+                end_date,
+                filter_user_id
             )
 
             # ユーザー別集計（全ユーザーの場合のみ）
@@ -219,7 +244,11 @@ def export_report() -> ResponseType:
 
     # リクエストパラメータの取得
     period_str = request.form.get("period", ReportPeriod.DAY.value)
-    period = ReportPeriod(period_str) if period_str in [p.value for p in ReportPeriod] else ReportPeriod.DAY
+    period = (
+        ReportPeriod(period_str)
+        if period_str in [p.value for p in ReportPeriod]
+        else ReportPeriod.DAY
+    )
 
     user_id_str = request.form.get("user_id", "0")
     user_id = int(user_id_str) if user_id_str.isdigit() else 0
@@ -232,7 +261,13 @@ def export_report() -> ResponseType:
     if period == ReportPeriod.DAY:
         date_str = request.form.get("target_date")
         try:
-            target_date = datetime.strptime(date_str, "%Y-%m-%d").date() if date_str else date.today()
+            target_date = (
+                (
+                    datetime.strptime(date_str, "%Y-%m-%d").date()
+                    if date_str
+                    else date.today()
+                )
+            )
             report_data = ReportData.get_daily_report(target_date, filter_user_id)
             file_name = f"daily-report-{target_date.isoformat()}"
         except ValueError:
@@ -243,8 +278,20 @@ def export_report() -> ResponseType:
         year_str = request.form.get("target_year")
         month_str = request.form.get("target_month")
         try:
-            year = int(year_str) if year_str and year_str.isdigit() else datetime.now().year
-            month = int(month_str) if month_str and month_str.isdigit() else datetime.now().month
+            year = (
+                (
+                    int(year_str)
+                    if year_str and year_str.isdigit()
+                    else datetime.now().year
+                )
+            )
+            month = (
+                (
+                    int(month_str)
+                    if month_str and month_str.isdigit()
+                    else datetime.now().month
+                )
+            )
             report_data = ReportData.get_monthly_report(year, month, filter_user_id)
             file_name = f"monthly-report-{year}-{month:02d}"
         except ValueError:
@@ -254,7 +301,13 @@ def export_report() -> ResponseType:
     elif period == ReportPeriod.YEAR:
         year_str = request.form.get("target_year")
         try:
-            year = int(year_str) if year_str and year_str.isdigit() else datetime.now().year
+            year = (
+                (
+                    int(year_str)
+                    if year_str and year_str.isdigit()
+                    else datetime.now().year
+                )
+            )
             report_data = ReportData.get_yearly_report(year, filter_user_id)
             file_name = f"yearly-report-{year}"
         except ValueError:
@@ -279,7 +332,7 @@ def export_report() -> ResponseType:
                     item["user_name"],
                     item["hours"],
                     item["activity_label"],
-                    ""  # コメントは含まれていないため空欄
+                    "",  # コメントは含まれていないため空欄
                 ])
         elif period == ReportPeriod.MONTH:
             writer.writerow(["日付", "ユーザー", "作業時間"])
