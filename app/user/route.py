@@ -329,8 +329,6 @@ def profile_charts() -> ResponseType:
     """ユーザーの作業時間分析チャートを表示"""
     user = current_user
 
-
-
     total_hours = (
         db.session.query(db.func.sum(TimeLog.hours))
         .filter(TimeLog.user_id == user.id)
