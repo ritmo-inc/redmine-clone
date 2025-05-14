@@ -331,8 +331,6 @@ def profile_charts() -> ResponseType:
 
     from datetime import datetime
 
-    end_date = datetime.utcnow()
-
     total_hours = (
         db.session.query(db.func.sum(TimeLog.hours))
         .filter(TimeLog.user_id == user.id)
