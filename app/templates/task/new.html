@@ -54,7 +54,7 @@ content %}
         </div>
         <div class="form-group">
           {{ form.due_at.label(class="form-control-label") }}
-          {{ form.due_at(class="form-control", type="date") }}
+          {{ form.due_at(class="form-control datepicker") }}
           {% if form.due_at.errors %}
             <div class="invalid-feedback d-block">
               {% for error in form.due_at.errors %}
@@ -62,6 +62,7 @@ content %}
               {% endfor %}
             </div>
           {% endif %}
+          <small class="form-text text-muted">形式: YYYY-MM-DD (例: 2025-05-14)</small>
         </div>
         <div class="form-group">
           {{ form.project_id.label(class="form-control-label") }}
