@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 
-def init_database():
+def init_database() -> bool:
     """Initialize the database with tables and seed data."""
     logger.info("Starting database initialization...")
 
