@@ -24,7 +24,7 @@ class User(UserMixin, db.Model):
     display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     role_id: Mapped[int] = mapped_column(db.Integer, default=0)
     run_task_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
+        db.Integer, nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
