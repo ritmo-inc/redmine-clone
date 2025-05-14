@@ -213,7 +213,7 @@
       </div>
       <div class="task-grid">
         {% for task in tasks %}
-        <div class="card shadow-sm task-card {% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}{% if task.priority_id == 3 %} priority-high{% elif task.priority_id == 2 %} priority-medium{% elif task.priority_id == 1 %} priority-low{% endif %}">
+        <div class="card shadow-sm task-card {% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}{% if task.priority_id == 3 %} priority-high{% elif task.priority_id == 2 %} priority-medium{% elif task.priority_id == 1 %} priority-low{% endif %}" data-task-id="{{ task.id }}">
           <div class="card-header d-flex justify-content-between align-items-center">
             <div class="form-check">
               <input
@@ -463,6 +463,72 @@
         }
       }
     };
+    
+    // アクティブなタイマーを保持する変数
+    let activeTimers = {};
+    let timerIntervals = {};
+    
+    // タイマー表示を更新する関数
+    function updateTimerDisplay(taskId, startTime) {
+      const now = new Date();
+      const start = new Date(startTime);
+      const elapsedMs = now - start;
+      
+      // 時間、分、秒を計算
+      const hours = Math.floor(elapsedMs / (1000 * 60 * 60));
+      const minutes = Math.floor((elapsedMs % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((elapsedMs % (1000 * 60)) / 1000);
+      
+      // 表示形式を整える
+      const timeDisplay = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // タスクの時間表示要素を更新
+      const timeElement = document.querySelector(`.task-card[data-task-id="${taskId}"] .task-time`);
+      if (timeElement) {
+        timeElement.innerHTML = `<span class="text-danger">${timeDisplay}</span>`;
+      }
+    }
+    
+    // タイマーの状態を取得する関数
+    function fetchTimerStatus(taskId) {
+      fetch(`/task/api/${taskId}/timer-status`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.is_running) {
+            // タイマーが実行中の場合、表示を更新
+            activeTimers[taskId] = data.started_at;
+            
+            // 既存のインターバルがあれば削除
+            if (timerIntervals[taskId]) {
+              clearInterval(timerIntervals[taskId]);
+            }
+            
+            // 1秒ごとにタイマー表示を更新
+            updateTimerDisplay(taskId, data.started_at);
+            timerIntervals[taskId] = setInterval(() => {
+              updateTimerDisplay(taskId, data.started_at);
+            }, 1000);
+          } else {
+            // タイマーが停止している場合、インターバルを削除
+            if (timerIntervals[taskId]) {
+              clearInterval(timerIntervals[taskId]);
+              delete timerIntervals[taskId];
+            }
+            delete activeTimers[taskId];
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching timer status:', error);
+        });
+    }
+    
+    // ページ読み込み時に実行中のタイマーを取得
+    document.querySelectorAll('.task-card').forEach(card => {
+      const taskId = card.getAttribute('data-task-id');
+      if (taskId) {
+        fetchTimerStatus(taskId);
+      }
+    });
     
     // タスクタイマー処理
     window.toggleTaskTimer = function(button, taskId, action) {

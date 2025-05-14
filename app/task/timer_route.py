@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from flask import Blueprint, flash, redirect, url_for
+from flask import Blueprint, flash, jsonify, redirect, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -24,7 +24,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
             flash("他の担当者のタスクは実行できません。", "danger")
             return redirect(url_for("task.list"))
 
-        active_log = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
+        active_log = TimeLog.query.filter_by(user_id=current_user.id, is_running=True).first()
         if active_log:
             if active_log.task_id == task_id:
                 flash("このタスクは既に実行中です。", "warning")
@@ -42,6 +42,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
             user_id=current_user.id,
             hours=0.0,
             started_at=datetime.utcnow(),
+            is_running=True,
         )
         db.session.add(new_log)
 
@@ -59,7 +60,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         """タスクのタイマーを停止する"""
         task = Task.query.get_or_404(task_id)
 
-        active_log = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
+        active_log = TimeLog.query.filter_by(user_id=current_user.id, is_running=True).first()
 
         if not active_log or active_log.task_id != task_id:
             flash("このタスクは実行中ではありません。", "warning")
@@ -68,8 +69,34 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         # 経過時間を計算
         elapsed_time = datetime.utcnow() - active_log.started_at
         active_log.hours = elapsed_time.total_seconds() / 3600
+        active_log.is_running = False
 
         db.session.commit()
 
         flash(f"{task.title} の作業を停止しました。", "success")
         return redirect(url_for("task.list"))
+        
+    @task_bp.route("/api/<int:task_id>/timer-status", methods=["GET"])
+    @login_required  # type: ignore
+    def get_timer_status(task_id: int):
+        """タスクのタイマー状態をJSON形式で返す"""
+        task = Task.query.get_or_404(task_id)
+        
+        active_log = TimeLog.query.filter_by(
+            task_id=task_id, 
+            user_id=current_user.id, 
+            is_running=True
+        ).first()
+        
+        if active_log:
+            return jsonify({
+                "task_id": task_id,
+                "is_running": True,
+                "started_at": active_log.started_at.isoformat(),
+                "elapsed_seconds": (datetime.utcnow() - active_log.started_at).total_seconds()
+            })
+        else:
+            return jsonify({
+                "task_id": task_id,
+                "is_running": False
+            })

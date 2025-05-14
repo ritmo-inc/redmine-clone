@@ -45,6 +45,18 @@ class Task(db.Model):
         """タスクが完了しているかどうか"""
         return self.status_id == 3  # DONE
 
+    @property
+    def has_active_timer(self) -> bool:
+        """タスクがアクティブなタイマーを持っているかどうか"""
+        from app.timelog.model import TimeLog
+        return TimeLog.query.filter_by(task_id=self.id, is_running=True).first() is not None
+    
+    @property
+    def active_timer(self):
+        """タスクのアクティブなタイマーを取得"""
+        from app.timelog.model import TimeLog
+        return TimeLog.query.filter_by(task_id=self.id, is_running=True).first()
+    
     def to_dict(self) -> Dict:
         """Convert task to dictionary"""
         return {
@@ -57,4 +69,5 @@ class Task(db.Model):
             "project_id": self.project_id,
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
+            "has_active_timer": self.has_active_timer,
         }
