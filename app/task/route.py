@@ -104,10 +104,10 @@ def list_tasks() -> ResponseType:
             pass
     
     if work_time_min is not None:
-        query = query.filter(Task.time >= work_time_min)
+        query = query.filter(Task.time_spent >= work_time_min)
     
     if work_time_max is not None:
-        query = query.filter(Task.time <= work_time_max)
+        query = query.filter(Task.time_spent <= work_time_max)
     
     sort_column = getattr(Task, sort_by, Task.created_at)
     if sort_order == "asc":
