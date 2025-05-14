@@ -160,7 +160,7 @@ block content %}
             <div>
               {% if task.start_at %}
               <form
-                action="{{ url_for('task.stop_task', task_id=task.id) }}"
+                action="{{ url_for('task.stop_task_timer', task_id=task.id) }}"
                 method="post"
                 class="d-inline"
               >
@@ -175,7 +175,7 @@ block content %}
               </form>
               {% else %}
               <form
-                action="{{ url_for('task.start_task', task_id=task.id) }}"
+                action="{{ url_for('task.start_task_timer', task_id=task.id) }}"
                 method="post"
                 class="d-inline"
               >
