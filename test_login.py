@@ -7,10 +7,11 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from app import create_app, db
-from app.user.model import User
 from flask_login import login_user
 from werkzeug.security import check_password_hash, generate_password_hash
+
+from app import create_app, db
+from app.user.model import User
 
 
 def test_admin_login():
