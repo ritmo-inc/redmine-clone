@@ -328,7 +328,7 @@
             </div>
             <div class="d-flex gap-2 mt-3">
               <span
-                class="badge status-badge bg-{{ task_statuses[task.status_id]['css_class'] }}"
+                class="badge status-badge bg-{{ task_statuses.get(task.status_id, {'css_class': 'secondary'})['css_class'] }}"
                 role="button"
                 data-task-id="{{ task.id }}"
                 onclick="toggleTaskStatus(this, {{ task.id }})"
