@@ -1,9 +1,12 @@
 """Task model for the application."""
 
 from datetime import datetime
-from typing import Dict, Optional
+from typing import Dict, Optional, TYPE_CHECKING
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+if TYPE_CHECKING:
+    from app.timelog.model import TimeLog
 
 from app import db
 
@@ -61,13 +64,13 @@ class Task(db.Model):
         )
 
     @has_active_timer.setter
-    def has_active_timer(self, value: bool):
+    def has_active_timer(self, value: bool) -> None:
         """タスクのアクティブなタイマー状態を設定"""
         self._has_active_timer = value
         self._has_active_timer_cached = True
 
     @property
-    def active_timer(self):
+    def active_timer(self) -> Optional["TimeLog"]:
         """タスクのアクティブなタイマーを取得"""
         from app.timelog.model import TimeLog
 
