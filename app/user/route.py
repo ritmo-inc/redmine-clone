@@ -329,10 +329,9 @@ def profile_charts() -> ResponseType:
     """ユーザーの作業時間分析チャートを表示"""
     user = current_user
 
-    from datetime import datetime, timedelta
+    from datetime import datetime
 
     end_date = datetime.utcnow()
-    start_date = end_date - timedelta(days=30)
 
     total_hours = (
         db.session.query(db.func.sum(TimeLog.hours))

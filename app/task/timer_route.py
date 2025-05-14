@@ -84,7 +84,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
     @login_required  # type: ignore
     def get_timer_status(task_id: int):
         """タスクのタイマー状態をJSON形式で返す"""
-        task = Task.query.get_or_404(task_id)
+        Task.query.get_or_404(task_id)
 
         active_log = TimeLog.query.filter_by(
             task_id=task_id, user_id=current_user.id, is_running=True

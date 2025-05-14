@@ -1,7 +1,6 @@
 """Time tracking API endpoints for chart data"""
 
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple, Union
 
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required

@@ -3,7 +3,6 @@ from typing import Any
 
 from flask_wtf import FlaskForm
 from wtforms import (
-    DateField,
     FloatField,
     SelectField,
     StringField,
