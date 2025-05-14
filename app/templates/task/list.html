@@ -338,10 +338,10 @@
                 title="クリックでステータスを変更"
               >
                 <i class="fas fa-spinner fa-spin d-none"></i>
-                <span class="status-text">{{ task_statuses[task.status_id]['label'] }}</span>
+                <span class="status-text">{{ task_statuses.get(task.status_id, {'label': '不明'})['label'] }}</span>
               </span>
-              <span class="badge bg-{{ task_priorities[task.priority_id]['css_class'] }}">
-                {{ task_priorities[task.priority_id]['label'] }}
+              <span class="badge bg-{{ task_priorities.get(task.priority_id, {'css_class': 'secondary'})['css_class'] }}">
+                {{ task_priorities.get(task.priority_id, {'label': '不明'})['label'] }}
               </span>
             </div>
           </div>
