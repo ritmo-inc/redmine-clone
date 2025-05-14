@@ -206,6 +206,7 @@ def new() -> ResponseType:
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
+        task.due_at = form.due_at.data
         task.created_by = current_user.id
 
         db.session.add(task)
@@ -288,6 +289,7 @@ def edit(task_id: int) -> ResponseType:
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
+        task.due_at = form.due_at.data
         task.updated_by = current_user.id
 
         try:
@@ -558,6 +560,7 @@ def update_task(task_id: int) -> ResponseType:
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
         task.user_id = form.user_id.data
+        task.due_at = form.due_at.data
         db.session.commit()
         flash("タスクが更新されました", "success")
         return redirect(url_for("task.detail", task_id=task_id))
