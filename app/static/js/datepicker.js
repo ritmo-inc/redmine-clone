@@ -5,7 +5,13 @@ document.addEventListener('DOMContentLoaded', function() {
   const dateInputs = document.querySelectorAll('.datepicker');
   
   dateInputs.forEach(function(input) {
+    input.setAttribute('type', 'text');
+    
     input.setAttribute('placeholder', 'YYYY-MM-DD');
+    
+    if (input.value && input.value.includes('50601')) {
+      input.value = '';
+    }
     
     input.addEventListener('input', function(e) {
       let value = e.target.value;
@@ -26,7 +32,10 @@ document.addEventListener('DOMContentLoaded', function() {
     input.addEventListener('blur', function(e) {
       const value = e.target.value;
       
-      if (!value) return;
+      if (!value) {
+        input.setCustomValidity('');
+        return;
+      }
       
       const datePattern = /^\d{4}-\d{2}-\d{2}$/;
       if (!datePattern.test(value)) {
@@ -37,6 +46,12 @@ document.addEventListener('DOMContentLoaded', function() {
       const date = new Date(value);
       if (isNaN(date.getTime())) {
         input.setCustomValidity('無効な日付です。');
+        return;
+      }
+      
+      const year = parseInt(value.split('-')[0]);
+      if (year < 2000 || year > 2100) {
+        input.setCustomValidity('年は2000年から2100年の間で入力してください。');
         return;
       }
       
