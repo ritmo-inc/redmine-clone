@@ -103,7 +103,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
     # タイマールートの登録（Blueprintを登録する前に行う必要がある）
     register_timer_routes(task_bp)
-    
+
     app.register_blueprint(user_bp)
     app.register_blueprint(main)
     app.register_blueprint(task_bp, url_prefix="/task")
