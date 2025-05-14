@@ -8,6 +8,7 @@ from app import db
 # 型チェック時のみインポート
 if TYPE_CHECKING:
     from app.task.model import Task
+    from app.user.model import User
 
 
 class Project(db.Model):
@@ -88,7 +89,7 @@ class Project(db.Model):
 
         return (completed_tasks / total_tasks) * 100
 
-    def is_member(self, user) -> bool:
+    def is_member(self, user: "User") -> bool:
         """ユーザーがプロジェクトのメンバーかどうかを判定
 
         Args:
