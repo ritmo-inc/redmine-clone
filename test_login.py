@@ -5,14 +5,12 @@ Test script to verify login functionality with admin credentials.
 import os
 import sys
 
-from flask import Flask
-from flask_login import login_user
-from werkzeug.security import check_password_hash, generate_password_hash
-
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from app import create_app, db
 from app.user.model import User
+from flask_login import login_user
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 def test_admin_login():
@@ -30,9 +28,7 @@ def test_admin_login():
         print("\nChecking admin user...")
         admin = User.query.filter_by(email="admin@example.com").first()
         if admin:
-            print(
-                f"Admin user found: {admin.name}, {admin.email}, role_id={admin.role_id}"
-            )
+            print(f"Admin user found: {admin.name}, {admin.email}, role_id={admin.role_id}")
             print(f"Admin user is_admin: {admin.is_admin}")
             print(f"Admin user is_active: {admin.is_active}")
 
