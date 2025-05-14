@@ -62,7 +62,12 @@
     const dateInput = document.getElementById('started_at_date');
     const timeInput = document.getElementById('started_at_time');
     
-    dateInput.value = now.toISOString().split('T')[0];
+    // YYYY-MM-DD形式で日付を設定
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    dateInput.value = `${year}-${month}-${day}`;
+    
     timeInput.value = now.toTimeString().slice(0, 5);
     
     // タイマーモーダルを開く処理
