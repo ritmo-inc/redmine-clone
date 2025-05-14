@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from flask_wtf import FlaskForm
@@ -50,7 +50,7 @@ class TaskForm(FlaskForm):
         validators=[Optional()],
         coerce=int,
     )
-    due_at = DateField("期限", validators=[Optional()], format="%Y-%m-%d", render_kw={"placeholder": "YYYY-MM-DD"})
+    due_at = StringField("期限", validators=[Optional()])
     project_id = SelectField(
         "プロジェクトID",
         validators=[DataRequired(message="プロジェクトIDは必須です")],
@@ -76,7 +76,16 @@ class TaskForm(FlaskForm):
             for u in User.query.filter_by(is_active=True).order_by(User.name).all()
         ]
 
-    def validate_due_at(self, due_at: DateField) -> None:
+    def validate_due_at(self, due_at) -> None:
         """期限日のバリデーション"""
-        if due_at.data and due_at.data < date.today():
-            raise ValidationError("期限は現在日付より後に設定してください")
+        if not due_at.data:
+            return
+            
+        try:
+            date_obj = datetime.strptime(due_at.data, '%Y-%m-%d').date()
+            if date_obj < date.today():
+                raise ValidationError("期限は現在日付より後に設定してください")
+                
+            due_at.data = date_obj
+        except ValueError:
+            raise ValidationError("日付の形式が正しくありません。YYYY-MM-DD形式で入力してください。")
