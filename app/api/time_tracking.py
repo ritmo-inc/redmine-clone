@@ -7,6 +7,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import func
 
 from app import db
+from app.core.types import ResponseType
 from app.project.model import Project
 from app.task.model import Task
 from app.timelog.model import TimeLog
@@ -17,7 +18,7 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 @api_bp.route("/time-logs", methods=["GET"])
 @login_required
-def get_time_logs():
+def get_time_logs() -> ResponseType:
     """日別/週別/月別の作業時間データを取得するAPI"""
     project_id = request.args.get("project_id", type=int)
     user_id = request.args.get("user_id", type=int)
@@ -102,7 +103,7 @@ def get_time_logs():
 
 @api_bp.route("/user/<int:user_id>/time-distribution", methods=["GET"])
 @login_required
-def get_user_time_distribution(user_id: int):
+def get_user_time_distribution(user_id: int) -> ResponseType:
     """ユーザーのプロジェクト別作業時間分布を取得するAPI"""
     user = db.session.get(User, user_id)
     if not user:
@@ -161,7 +162,7 @@ def get_user_time_distribution(user_id: int):
 
 @api_bp.route("/project/<int:project_id>/status-distribution", methods=["GET"])
 @login_required
-def get_project_status_distribution(project_id: int):
+def get_project_status_distribution(project_id: int) -> ResponseType:
     """プロジェクトのタスクステータス分布を取得するAPI"""
     project = db.session.get(Project, project_id)
     if not project:
@@ -188,7 +189,7 @@ def get_project_status_distribution(project_id: int):
 
 @api_bp.route("/project/<int:project_id>/progress", methods=["GET"])
 @login_required
-def get_project_progress(project_id: int):
+def get_project_progress(project_id: int) -> ResponseType:
     """プロジェクトの進捗状況を取得するAPI"""
     project = db.session.get(Project, project_id)
     if not project:
