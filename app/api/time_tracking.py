@@ -32,7 +32,9 @@ def get_time_logs() -> ResponseType:
     ).filter(TimeLog.started_at.between(start_date, end_date))
 
     if project_id:
-        task_ids = [task.id for task in Task.query.filter_by(project_id=project_id).all()]
+        task_ids = [
+            task.id for task in Task.query.filter_by(project_id=project_id).all()
+        ]
         if task_ids:
             query = query.filter(TimeLog.task_id.in_(task_ids))
 
