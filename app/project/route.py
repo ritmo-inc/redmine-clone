@@ -78,6 +78,7 @@ def new() -> ResponseType:
                 description=sanitize_input(
                     description_data if description_data else ""
                 ),
+                user_id=current_user.id,
             )
             db.session.add(project)
             db.session.commit()
@@ -102,7 +103,7 @@ def edit(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.role_id == 1 or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.user_id == current_user.id):
         flash("このプロジェクトを編集する権限がありません。", "danger")
         return redirect(url_for("project.detail", project_id=project_id))
 
@@ -136,7 +137,7 @@ def delete(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.role_id == 1 or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.user_id == current_user.id):
         flash("このプロジェクトを削除する権限がありません。", "danger")
         return redirect(url_for("project.detail", project_id=project_id))
     try:
@@ -161,7 +162,7 @@ def members(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    can_manage = current_user.role_id == 1 or project.created_by == current_user.id
+    can_manage = current_user.role_id == 1 or project.user_id == current_user.id
     eligible_users = []
     if can_manage:
         eligible_users = User.query.all()
@@ -186,7 +187,7 @@ def add_member(project_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.role_id == 1 or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.user_id == current_user.id):
         flash("メンバーを追加する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
 
@@ -226,13 +227,13 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         flash("このプロジェクトは存在しません。", "danger")
         return redirect(url_for("project.list_projects"))
 
-    if not (current_user.role_id == 1 or project.created_by == current_user.id):
+    if not (current_user.role_id == 1 or project.user_id == current_user.id):
         flash("メンバーを削除する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
     user = db.session.get(User, user_id)
     if not user:
         flash("指定されたユーザーが見つかりません。", "danger")
-    elif user.id == project.created_by:
+    elif user.id == project.user_id:
         flash("プロジェクト作成者を削除することはできません。", "warning")
     else:
         try:

@@ -104,7 +104,7 @@ def project_access_required(f: Callable) -> Callable:
         if current_user.is_admin:
             return f(*args, **kwargs)
 
-        if project.created_by == current_user.id:
+        if project.user_id == current_user.id:
             return f(*args, **kwargs)
 
         if project.is_member(current_user):
@@ -145,7 +145,7 @@ def task_access_required(f: Callable) -> Callable:
 
         project = Project.query.get_or_404(task.project_id)
 
-        if project.created_by == current_user.id:
+        if project.user_id == current_user.id:
             return f(*args, **kwargs)
 
         if project.is_member(current_user):
