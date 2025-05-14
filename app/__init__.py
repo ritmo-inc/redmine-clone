@@ -44,10 +44,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         app.config["WTF_CSRF_ENABLED"] = False
     else:
-        instance_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "instance")
-        os.makedirs(instance_dir, exist_ok=True)
-        
-        db_path = os.path.join(instance_dir, "site.db")
+        db_path = "/tmp/redmine_clone_site.db"
         
         if not os.path.exists(db_path):
             try:
@@ -57,11 +54,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
             except Exception as e:
                 print(f"Warning: Could not create database file: {e}")
         
-        app.config["SQLALCHEMY_DATABASE_URI"] = (
-            os.environ.get("DATABASE_URL") or f"sqlite:///{db_path}"
-        )
-        
-        print(f"Database path: {db_path}")
+        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
         print(f"Database URL: {app.config['SQLALCHEMY_DATABASE_URI']}")
 
     # config_objectが指定されている場合は設定を上書き
