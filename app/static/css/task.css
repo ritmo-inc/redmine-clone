@@ -1,26 +1,26 @@
 /* タスク一覧のスタイル */
 /* カード型レイアウト */
-.task-card {
+.card {
   transition: all 0.3s ease;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   height: 100%;
 }
 
-.task-card:hover {
+.card:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
 }
 
-.task-card .card-header {
+.card .card-header {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
-.task-card .card-body {
+.card .card-body {
   padding: 1.25rem;
 }
 
-.task-card .card-footer {
+.card .card-footer {
   padding: 0.75rem 1rem;
   background-color: rgba(0, 0, 0, 0.02);
 }

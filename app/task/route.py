@@ -164,7 +164,7 @@ def list_tasks() -> ResponseType:
     return cast(
         ResponseType,
         render_template(
-            "task/list.html",
+            "task/list_simple.html",
             tasks=tasks,
             projects=projects,
             users=users,
@@ -519,7 +519,7 @@ def my_tasks() -> ResponseType:
     return cast(
         ResponseType,
         render_template(
-            "task/list.html",
+            "task/list_simple.html",
             tasks=tasks,
             projects=projects,
             users=users,
