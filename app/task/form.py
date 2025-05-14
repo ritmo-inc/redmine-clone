@@ -75,7 +75,7 @@ class TaskForm(FlaskForm):
             for u in User.query.filter_by(is_active=True).order_by(User.name).all()
         ]
 
-    def validate_due_at(self, due_at) -> None:
+    def validate_due_at(self, due_at: StringField) -> None:
         """期限日のバリデーション"""
         if not due_at.data:
             return
