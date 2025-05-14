@@ -235,7 +235,7 @@ def detail(task_id: int) -> ResponseType:
 
     can_edit = (current_user.is_admin or project.user_id == current_user.id) and (
         current_user.is_admin
-        or task.created_by == current_user.id
+        or task.user_id == current_user.id
         or project.user_id == current_user.id
     )
 
