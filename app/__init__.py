@@ -44,15 +44,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         app.config["WTF_CSRF_ENABLED"] = False
     else:
-        # 絶対パスを使用してデータベースファイルを指定
-        base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-        instance_dir = os.path.join(base_dir, "instance")
-        db_path = os.path.join(instance_dir, "site.db")
-
-        # インスタンスディレクトリが存在することを確認
+        instance_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "instance")
         os.makedirs(instance_dir, exist_ok=True)
-
-        # データベースファイルが存在することを確認
+        
+        db_path = os.path.join(instance_dir, "site.db")
+        
         if not os.path.exists(db_path):
             try:
                 open(db_path, "w").close()
@@ -60,12 +56,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
                 print(f"Created database file at {db_path}")
             except Exception as e:
                 print(f"Warning: Could not create database file: {e}")
-
-        # データベースURLを設定
+        
         app.config["SQLALCHEMY_DATABASE_URI"] = (
             os.environ.get("DATABASE_URL") or f"sqlite:///{db_path}"
         )
-
+        
         print(f"Database path: {db_path}")
         print(f"Database URL: {app.config['SQLALCHEMY_DATABASE_URI']}")
 
