@@ -15,7 +15,7 @@ from app import create_app, db  # noqa: E402
 from app.user.model import User  # noqa: E402
 
 
-def test_admin_login():
+def test_admin_login() -> None:
     """Test login with admin credentials."""
     app = create_app()
 
