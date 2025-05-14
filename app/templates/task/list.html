@@ -211,176 +211,152 @@
           </div>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover table-striped mb-0">
-          <thead class="table-light">
-            <tr>
-              <th style="width: 40px"></th>
-              <th>タイトル</th>
-              <th>プロジェクト</th>
-              <th>担当者</th>
-              <th>ステータス</th>
-              <th>優先度</th>
-              <th>期限</th>
-              <!-- 進捗列をYAGNIの法則に従って削除 -->
-              <th style="width: 80px">時間</th>
-              <th style="width: 50px">タイマー</th>
-              <th style="width: 60px"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for task in tasks %}
-            <tr class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}{% if task.priority == 3 %} priority-high{% elif task.priority == 2 %} priority-medium{% elif task.priority == 1 %} priority-low{% endif %}">
-              <td class="align-middle">
-                <div class="form-check">
-                  <input
-                    type="checkbox"
-                    class="form-check-input task-select"
-                    name="selected_tasks[]"
-                    value="{{ task.id }}"
-                    onchange="updateSelectedCount()"
-                  />
-                </div>
-              </td>
-              <td class="align-middle">
-                <a
-                  href="{{ url_for('task.detail', task_id=task.id) }}"
-                  class="text-decoration-none fw-bold"
-                  ><span class="task-id">#{{ '%04d' % task.id }}</span> {{ task.title }}</a
+      <div class="task-grid">
+        {% for task in tasks %}
+        <div class="card shadow-sm task-card {% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.has_active_timer %} is-doing{% endif %}{% if task.priority_id == 3 %} priority-high{% elif task.priority_id == 2 %} priority-medium{% elif task.priority_id == 1 %} priority-low{% endif %}">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="form-check">
+              <input
+                type="checkbox"
+                class="form-check-input task-select"
+                name="selected_tasks[]"
+                value="{{ task.id }}"
+                onchange="updateSelectedCount()"
+              />
+              <label class="form-check-label">
+                <span class="task-id">#{{ '%04d' % task.id }}</span>
+              </label>
+            </div>
+            <div class="d-flex gap-2">
+              {% if task.user_id == current_user.id %}
+              <button 
+                type="button" 
+                class="btn btn-sm task-timer-btn {% if task.has_active_timer %}btn-danger{% else %}btn-outline-primary{% endif %}"
+                data-task-id="{{ task.id }}"
+                data-task-title="{{ task.title }}"
+                data-action="{% if task.has_active_timer %}stop{% else %}start{% endif %}"
+                onclick="toggleTaskTimer(this, {{ task.id }})"
+                title="{% if task.has_active_timer %}タイマーを停止{% else %}タイマーを開始{% endif %}"
+              >
+                <i class="fas {% if task.has_active_timer %}fa-stop{% else %}fa-play{% endif %}"></i>
+                <span class="timer-spinner d-none"><i class="fas fa-spinner fa-spin"></i></span>
+              </button>
+              {% if task.has_active_timer %}
+              <button 
+                type="button" 
+                class="btn btn-sm task-timer-btn btn-warning"
+                data-task-id="{{ task.id }}"
+                data-task-title="{{ task.title }}"
+                data-action="pause"
+                onclick="toggleTaskTimer(this, {{ task.id }}, 'pause')"
+                title="タイマーを一時停止"
+              >
+                <i class="fas fa-pause"></i>
+              </button>
+              {% endif %}
+              {% endif %}
+              <div class="dropdown">
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
                 >
-              </td>
-              <td class="align-middle">
-                <a
-                  href="{{ url_for('project.detail', project_id=task.project_id) }}"
-                  class="text-decoration-none"
-                  >{{ task.project.title }}</a
-                >
-              </td>
-              <td class="align-middle">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('task.detail', task_id=task.id) }}"
+                    >
+                      <i class="fas fa-eye"></i> 詳細
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('task.edit', task_id=task.id) }}"
+                    >
+                      <i class="fas fa-edit"></i> 編集
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <form
+                      action="{{ url_for('task.delete', task_id=task.id) }}"
+                      method="post"
+                      class="d-inline"
+                      onsubmit="return confirm('このタスクを削除してもよろしいですか？');"
+                    >
+                      <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                      />
+                      <button type="submit" class="dropdown-item text-danger">
+                        <i class="fas fa-trash"></i> 削除
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <a href="{{ url_for('task.detail', task_id=task.id) }}" class="task-title">
+              {{ task.title }}
+            </a>
+            <div class="task-meta">
+              <div class="task-meta-item">
+                <i class="fas fa-folder"></i>
+                <a href="{{ url_for('project.detail', project_id=task.project_id) }}" class="text-decoration-none">
+                  {{ task.project.title }}
+                </a>
+              </div>
+              <div class="task-meta-item">
+                <i class="fas fa-user"></i>
                 {{ task.assignee.name if task.assignee else '未割当' }}
-              </td>
-              <td class="align-middle">
-                <span
-                  class="badge status-badge bg-{{ task_statuses[task.status_id]['css_class'] }}"
-                  role="button"
-                  data-task-id="{{ task.id }}"
-                  onclick="toggleTaskStatus(this, {{ task.id }})"
-                  style="cursor: pointer; transition: all 0.3s ease"
-                  onmouseover="this.style.opacity='0.8'"
-                  onmouseout="this.style.opacity='1'"
-                  title="クリックでステータスを変更"
-                >
-                  <i class="fas fa-spinner fa-spin d-none"></i>
-                  <span class="status-text">{{ task_statuses[task.status_id]['label'] }}</span>
-                </span>
-              </td>
-              <td class="align-middle">
-                <span class="badge bg-{{ task_priorities[task.priority_id]['css_class'] }}">
-                  {{ task_priorities[task.priority_id]['label'] }}
-                </span>
-              </td>
-              <td class="align-middle">
-                {% if task.due_at %} {{ task.due_at.strftime('%Y-%m-%d') }} {%
-                else %}
-                <span class="text-muted">未設定</span>
-                {% endif %}
-              </td>
-              <!-- 進捗セルをYAGNIの法則に従って削除 -->
-              <td class="align-middle text-center">
+              </div>
+              {% if task.due_at %}
+              <div class="task-meta-item due-date">
+                <i class="fas fa-calendar-alt"></i>
+                {{ task.due_at.strftime('%Y-%m-%d') }}
+              </div>
+              {% endif %}
+              <div class="task-meta-item">
+                <i class="fas fa-clock"></i>
                 <span class="task-time">{{ format_time(task.time_spent_minutes|default(0)) }}</span>
-              </td>
-              <td class="align-middle text-center">
-                {% if task.user_id == current_user.id %}
-                <div class="btn-group">
-                  <button 
-                    type="button" 
-                    class="btn btn-sm task-timer-btn {% if task.has_active_timer %}btn-danger{% else %}btn-outline-primary{% endif %}"
-                    data-task-id="{{ task.id }}"
-                    data-task-title="{{ task.title }}"
-                    data-action="{% if task.has_active_timer %}stop{% else %}start{% endif %}"
-                    onclick="toggleTaskTimer(this, {{ task.id }})"
-                    title="{% if task.has_active_timer %}タイマーを停止{% else %}タイマーを開始{% endif %}"
-                  >
-                    <i class="fas {% if task.has_active_timer %}fa-stop{% else %}fa-play{% endif %}"></i>
-                    <span class="timer-spinner d-none"><i class="fas fa-spinner fa-spin"></i></span>
-                  </button>
-                  {% if task.has_active_timer %}
-                  <button 
-                    type="button" 
-                    class="btn btn-sm task-timer-btn btn-warning"
-                    data-task-id="{{ task.id }}"
-                    data-task-title="{{ task.title }}"
-                    data-action="pause"
-                    onclick="toggleTaskTimer(this, {{ task.id }}, 'pause')"
-                    title="タイマーを一時停止"
-                  >
-                    <i class="fas fa-pause"></i>
-                  </button>
-                  {% endif %}
-                </div>
-                {% endif %}
-              </td>
-              <td class="align-middle text-end">
-                <div class="dropdown">
-                  <button
-                    class="btn btn-sm btn-outline-secondary"
-                    type="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                    <i class="fas fa-ellipsis-v"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                      <a
-                        class="dropdown-item"
-                        href="{{ url_for('task.detail', task_id=task.id) }}"
-                      >
-                        <i class="fas fa-eye"></i> 詳細
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        class="dropdown-item"
-                        href="{{ url_for('task.edit', task_id=task.id) }}"
-                      >
-                        <i class="fas fa-edit"></i> 編集
-                      </a>
-                    </li>
-                    <li><hr class="dropdown-divider" /></li>
-                    <li>
-                      <form
-                        action="{{ url_for('task.delete', task_id=task.id) }}"
-                        method="post"
-                        class="d-inline"
-                        onsubmit="return confirm('このタスクを削除してもよろしいですか？');"
-                      >
-                        <input
-                          type="hidden"
-                          name="csrf_token"
-                          value="{{ csrf_token() }}"
-                        />
-                        <button type="submit" class="dropdown-item text-danger">
-                          <i class="fas fa-trash"></i> 削除
-                        </button>
-                      </form>
-                    </li>
-                  </ul>
-                </div>
-              </td>
-            </tr>
-            {% else %}
-            <tr>
-              <td colspan="10" class="text-center py-4">
-                <p class="text-muted mb-0">
-                  {% if is_my_tasks %} 割り当てられたタスクはありません {% else
-                  %} タスクはありません {% endif %}
-                </p>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <span
+                class="badge status-badge bg-{{ task_statuses[task.status_id]['css_class'] }}"
+                role="button"
+                data-task-id="{{ task.id }}"
+                onclick="toggleTaskStatus(this, {{ task.id }})"
+                style="cursor: pointer; transition: all 0.3s ease"
+                onmouseover="this.style.opacity='0.8'"
+                onmouseout="this.style.opacity='1'"
+                title="クリックでステータスを変更"
+              >
+                <i class="fas fa-spinner fa-spin d-none"></i>
+                <span class="status-text">{{ task_statuses[task.status_id]['label'] }}</span>
+              </span>
+              <span class="badge bg-{{ task_priorities[task.priority_id]['css_class'] }}">
+                {{ task_priorities[task.priority_id]['label'] }}
+              </span>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-4">
+          <p class="text-muted mb-0">
+            {% if is_my_tasks %} 割り当てられたタスクはありません {% else
+            %} タスクはありません {% endif %}
+          </p>
+        </div>
+        {% endfor %}
       </div>
     </div>
   </form>

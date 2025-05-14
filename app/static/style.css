@@ -1,6 +1,19 @@
 /* 必要最小限のカスタムスタイル */
+:root {
+  --primary-color: #3498db;      /* メインの青色 */
+  --secondary-color: #2980b9;    /* 濃い青色（ホバー時など） */
+  --accent-color: #e74c3c;       /* アクセント赤色（警告など） */
+  --success-color: #2ecc71;      /* 成功緑色 */
+  --warning-color: #f39c12;      /* 警告オレンジ色 */
+  --light-bg: #f5f8fa;           /* 背景色（明るい） */
+  --dark-bg: #34495e;            /* 背景色（暗い） */
+  --text-primary: #2c3e50;       /* 主要テキスト色 */
+  --text-secondary: #7f8c8d;     /* 二次テキスト色 */
+}
+
 body {
-  background-color: #f8f9fa;
+  background-color: var(--light-bg);
+  color: var(--text-primary);
 }
 
 /* カード共通スタイル */
