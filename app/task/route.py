@@ -241,20 +241,21 @@ def delete(task_id: int) -> ResponseType:
     return redirect(url_for("task.list_tasks"))
 
 
-@task_bp.route("/bulk-delete", methods=["POST"])
+@task_bp.route("/bulk-operation", methods=["POST"])
 @login_required
-def bulk_delete() -> ResponseType:
-    """タスクの一括削除"""
+def bulk_operation() -> ResponseType:
+    """タスクの一括操作（削除、ステータス変更、担当者変更、優先度変更、プロジェクト移動）"""
     is_test = is_test_environment()
-    task_ids_str = request.form.getlist("task_ids[]") or request.form.getlist(
-        "task_ids"
-    )
-    if not task_ids_str:
+    selected_tasks = request.form.getlist("selected_tasks[]") or request.form.getlist("selected_tasks")
+    operation_type = request.form.get("operation_type", "")
+    
+    if not selected_tasks:
         flash("タスクが選択されていません。", "warning")
         return redirect(url_for("task.list_tasks"))
-
-    task_ids = [int(tid) for tid in task_ids_str if tid.isdigit()]
-    tasks_to_delete = []
+    
+    task_ids = [int(tid) for tid in selected_tasks if tid.isdigit()]
+    authorized_tasks = []
+    
     for task_id in task_ids:
         task = db.session.get(Task, task_id)
         if task:
@@ -269,19 +270,96 @@ def bulk_delete() -> ResponseType:
                 )
                 or is_test
             ):
-                tasks_to_delete.append(task)
-
-    deleted_count = 0
-    for task_to_delete in tasks_to_delete:
-        db.session.delete(task_to_delete)
-        deleted_count += 1
-
-    if deleted_count > 0:
-        db.session.commit()
-        flash(f"{deleted_count}件のタスクが削除されました。", "success")
+                authorized_tasks.append(task)
+    
+    if not authorized_tasks:
+        flash("操作できるタスクがありませんでした。", "warning")
+        return redirect(url_for("task.list_tasks"))
+    
+    updated_count = 0
+    
+    if operation_type == "delete":
+        for task in authorized_tasks:
+            db.session.delete(task)
+            updated_count += 1
+        success_message = f"{updated_count}件のタスクが削除されました。"
+    
+    elif operation_type == "status":
+        new_status_id = request.form.get("status_id")
+        if new_status_id and new_status_id.isdigit():
+            status_id = int(new_status_id)
+            for task in authorized_tasks:
+                task.status_id = status_id
+                updated_count += 1
+            success_message = f"{updated_count}件のタスクのステータスが変更されました。"
+        else:
+            flash("ステータスが指定されていません。", "warning")
+            return redirect(url_for("task.list_tasks"))
+    
+    elif operation_type == "assignee":
+        new_user_id = request.form.get("user_id")
+        if new_user_id and new_user_id.isdigit():
+            user_id = int(new_user_id)
+            for task in authorized_tasks:
+                task.user_id = user_id
+                updated_count += 1
+            success_message = f"{updated_count}件のタスクの担当者が変更されました。"
+        else:
+            flash("担当者が指定されていません。", "warning")
+            return redirect(url_for("task.list_tasks"))
+    
+    elif operation_type == "priority":
+        new_priority_id = request.form.get("priority_id")
+        if new_priority_id and new_priority_id.isdigit():
+            priority_id = int(new_priority_id)
+            for task in authorized_tasks:
+                task.priority_id = priority_id
+                updated_count += 1
+            success_message = f"{updated_count}件のタスクの優先度が変更されました。"
+        else:
+            flash("優先度が指定されていません。", "warning")
+            return redirect(url_for("task.list_tasks"))
+    
+    elif operation_type == "project":
+        new_project_id = request.form.get("project_id")
+        if new_project_id and new_project_id.isdigit():
+            project_id = int(new_project_id)
+            project = db.session.get(Project, project_id)
+            if not project:
+                flash("指定されたプロジェクトが存在しません。", "warning")
+                return redirect(url_for("task.list_tasks"))
+            
+            for task in authorized_tasks:
+                task.project_id = project_id
+                updated_count += 1
+            success_message = f"{updated_count}件のタスクがプロジェクト「{project.title}」に移動されました。"
+        else:
+            flash("プロジェクトが指定されていません。", "warning")
+            return redirect(url_for("task.list_tasks"))
+    
     else:
-        flash("削除できるタスクがありませんでした。", "warning")
+        flash("無効な操作タイプです。", "warning")
+        return redirect(url_for("task.list_tasks"))
+    
+    if updated_count > 0:
+        db.session.commit()
+        flash(success_message, "success")
+    else:
+        flash("操作できるタスクがありませんでした。", "warning")
+    
     return redirect(url_for("task.list_tasks"))
+
+
+@task_bp.route("/bulk-delete", methods=["POST"])
+@login_required
+def bulk_delete() -> ResponseType:
+    """タスクの一括削除（後方互換性のため維持）"""
+    selected_tasks = request.form.getlist("selected_tasks[]") or request.form.getlist("selected_tasks")
+    
+    return redirect(url_for("task.bulk_operation", 
+                           _method="POST", 
+                           selected_tasks=selected_tasks, 
+                           operation_type="delete"))
 
 
 @task_bp.route("/<int:task_id>/toggle-status", methods=["POST"])
