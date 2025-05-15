@@ -126,6 +126,10 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     @app.route("/")
     def root() -> Response:
         return redirect(url_for("main.home"))
+        
+    @app.route("/health")
+    def health() -> Dict[str, str]:
+        return {"status": "ok"}
 
     return app
 
