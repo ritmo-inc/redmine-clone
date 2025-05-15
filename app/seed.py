@@ -4,7 +4,7 @@ from random import choice, randint
 from werkzeug.security import generate_password_hash
 
 from app import db
-from app.project.model import Project, ProjectMember
+from app.project.model import Project
 from app.task.model import Task
 from app.timelog.model import ActivityType, TimeLog
 from app.user.model import User
@@ -15,7 +15,6 @@ def seed_test_data():
     # 既存のデータを削除
     TimeLog.query.delete()
     Task.query.delete()
-    ProjectMember.query.delete()
     Project.query.delete()
     User.query.delete()
 
@@ -62,32 +61,7 @@ def seed_test_data():
     )
     db.session.add(project2)
 
-    # プロジェクトメンバーを作成
-    member1 = ProjectMember(
-        project_id=project1.id,
-        user_id=admin.id,
-    )
-    db.session.add(member1)
-
-    member2 = ProjectMember(
-        project_id=project1.id,
-        user_id=user1.id,
-    )
-    db.session.add(member2)
-
-    member3 = ProjectMember(
-        project_id=project2.id,
-        user_id=user1.id,
-    )
-    db.session.add(member3)
-
-    member4 = ProjectMember(
-        project_id=project2.id,
-        user_id=user2.id,
-    )
-    db.session.add(member4)
-
-    # タスクを作成
+    # タスクを作成（タスク割り当てによってプロジェクトメンバーシップを確立）
     task1 = Task(
         title="タスク1",
         description="プロジェクト1のタスク1",
