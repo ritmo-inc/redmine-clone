@@ -17,6 +17,7 @@ def seed_test_data():
     Task.query.delete()
     Project.query.delete()
     User.query.delete()
+    db.session.commit()
 
     # 管理者ユーザーを作成
     admin = User(
@@ -26,6 +27,7 @@ def seed_test_data():
         role_id=1,
     )
     db.session.add(admin)
+    db.session.commit()  # Commit to get admin.id
 
     # 一般ユーザーを作成
     user1 = User(
@@ -43,6 +45,7 @@ def seed_test_data():
         role_id=2,
     )
     db.session.add(user2)
+    db.session.commit()  # Commit to get user IDs
 
     # プロジェクトを作成
     project1 = Project(
@@ -58,6 +61,7 @@ def seed_test_data():
         user_id=user1.id,
     )
     db.session.add(project2)
+    db.session.commit()  # Commit to get project IDs
 
     # タスクを作成（タスク割り当てによってプロジェクトメンバーシップを確立）
     task1 = Task(
@@ -119,11 +123,12 @@ def seed_test_data():
         user_id=user2.id,
     )
     db.session.add(task6)
+    db.session.commit()  # Commit to get task IDs
 
     # 現在の日時を取得
     now = datetime.now()
     
-    # 今日の作業ログを作成
+    # 作業ログを作成
     for i in range(10):
         task_id = choice([task1.id, task2.id, task3.id, task4.id, task5.id, task6.id])
         user_id = choice([admin.id, user1.id, user2.id])
@@ -164,3 +169,4 @@ def seed_test_data():
         db.session.add(time_log_last_week)
 
     db.session.commit()
+    print("テストデータの作成が完了しました。")
