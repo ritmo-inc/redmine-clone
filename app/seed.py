@@ -98,9 +98,8 @@ def seed_test_data() -> None:
         description="プロジェクト1のドキュメントを作成する",
         project_id=project1.id,
         status_id="in_progress",
-        priority=2,
+        priority_id=2,
         user_id=user1.id,
-        created_by=admin.id,
     )
     db.session.add(task4)
 
@@ -109,9 +108,8 @@ def seed_test_data() -> None:
         description="重大なバグの修正",
         project_id=project1.id,
         status_id="todo",
-        priority=3,
+        priority_id=3,
         user_id=admin.id,
-        created_by=admin.id,
     )
     db.session.add(task5)
 
@@ -120,9 +118,8 @@ def seed_test_data() -> None:
         description="新機能の実装",
         project_id=project2.id,
         status_id="in_progress",
-        priority=2,
+        priority_id=2,
         user_id=user2.id,
-        created_by=user1.id,
     )
     db.session.add(task6)
 
