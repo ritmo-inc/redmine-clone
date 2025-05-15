@@ -100,6 +100,15 @@ class ReportData:
 
         report_data = []
         for row in results:
+            # 文字列として扱う
+            activity_type_str = str(row.activity_type)
+            # 可能であればEnumに変換してラベルを取得
+            try:
+                activity_label = ActivityType(activity_type_str).label
+            except (ValueError, AttributeError):
+                # 変換できない場合はそのまま表示
+                activity_label = activity_type_str.capitalize()
+
             report_data.append(
                 cast(
                     DailyReportItem,
@@ -108,8 +117,8 @@ class ReportData:
                         "user_id": row.user_id,
                         "user_name": row.user_name,
                         "hours": float(row.hours),
-                        "activity_type": row.activity_type.value,
-                        "activity_label": ActivityType(row.activity_type).label,
+                        "activity_type": activity_type_str,
+                        "activity_label": activity_label,
                     },
                 )
             )
@@ -279,9 +288,12 @@ class ReportData:
 
         results = query.all()
 
+        # 文字列キーの辞書を初期化
         activity_summary = {activity.value: 0.0 for activity in ActivityType}
         for row in results:
-            activity_summary[row.activity_type.value] = float(row.total_hours)
+            # 文字列として扱う
+            activity_type_str = str(row.activity_type)
+            activity_summary[activity_type_str] = float(row.total_hours)
 
         return activity_summary
 
