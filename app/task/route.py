@@ -206,9 +206,8 @@ def new() -> ResponseType:
         )
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
-        task.user_id = form.user_id.data
+        task.user_id = form.user_id.data if form.user_id.data else current_user.id
         task.due_at = form.due_at.data
-        task.user_id = current_user.id
 
         db.session.add(task)
         db.session.commit()
@@ -274,6 +273,9 @@ def edit(task_id: int) -> ResponseType:
     else:
         accessible_projects = Project.query.order_by(Project.title).all()
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
+    
+    if not task.user_id:
+        form.user_id.data = current_user.id
 
     if form.validate_on_submit():
         new_project = Project.query.get(form.project_id.data)
@@ -289,7 +291,7 @@ def edit(task_id: int) -> ResponseType:
         )
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
-        task.user_id = form.user_id.data
+        task.user_id = form.user_id.data if form.user_id.data else current_user.id
         task.due_at = form.due_at.data
         task.updated_by = current_user.id
 
