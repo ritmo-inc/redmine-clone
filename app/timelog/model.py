@@ -76,6 +76,7 @@ class TimeLog(db.Model):
             "user_id": self.user_id,
             "hours": self.hours,
             "comment": self.comment,
+            "activity_type": self.activity_type.value if self.activity_type else ActivityType.OTHER.value,
             "started_at": self.started_at.isoformat() if self.started_at else None,
             "is_running": self.is_running,
             "created_at": self.created_at.isoformat(),
