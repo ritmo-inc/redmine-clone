@@ -74,7 +74,15 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         elapsed_time = datetime.utcnow() - active_log.started_at
         active_log.hours = elapsed_time.total_seconds() / 3600
         active_log.is_running = False
-
+        
+        # タスクのステータスを未着手に戻す
+        other_active_logs = TimeLog.query.filter_by(
+            task_id=task_id, is_running=True
+        ).count()
+        
+        if other_active_logs == 0:
+            task.status_id = 1  # 未着手
+        
         db.session.commit()
 
         flash(f"{task.title} の作業を停止しました。", "success")
