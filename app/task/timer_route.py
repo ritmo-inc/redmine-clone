@@ -14,7 +14,7 @@ from app.timelog.model import TimeLog
 def register_timer_routes(task_bp: Blueprint) -> None:
     """タスクタイマー関連のルートを登録する"""
 
-    @task_bp.route("/<int:task_id>/start", methods=["POST"])
+    @task_bp.route("/<int:task_id>/start", methods=["GET", "POST"])
     @login_required  # type: ignore
     def start_task_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを開始する"""
@@ -56,7 +56,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         flash(f"{task.title} の作業を開始しました。", "success")
         return redirect(url_for("task.list_tasks"))
 
-    @task_bp.route("/<int:task_id>/stop", methods=["POST"])
+    @task_bp.route("/<int:task_id>/stop", methods=["GET", "POST"])
     @login_required  # type: ignore
     def stop_task_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを停止する"""
