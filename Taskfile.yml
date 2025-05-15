@@ -72,3 +72,47 @@ tasks:
       - task: db:seed
       - task: run
     silent: false
+    
+  init:
+    desc: "冪等性を保証した環境構築（既に構築済みの場合はスキップ）"
+    cmds:
+      - |
+        if [ ! -d ".venv" ]; then
+          echo "仮想環境をセットアップします..."
+          task: install
+        else
+          echo "仮想環境は既に存在します。スキップします。"
+        fi
+      - |
+        if [ ! -f "instance/app.db" ]; then
+          echo "データベースをセットアップします..."
+          task: db:setup
+        else
+          echo "データベースは既に存在します。スキップします。"
+        fi
+      - |
+        if [ ! -f ".env" ] && [ -f ".env.example" ]; then
+          echo ".envファイルをコピーします..."
+          cp .env.example .env
+        elif [ ! -f ".env" ] && [ ! -f ".env.example" ]; then
+          echo ".envファイルを作成します..."
+          echo "FLASK_APP=app" > .env
+          echo "FLASK_ENV=development" >> .env
+          echo "SECRET_KEY=dev-secret-key" >> .env
+        else
+          echo ".envファイルは既に存在します。スキップします。"
+        fi
+    silent: false
+
+  up:
+    desc: "冪等性を保証したアプリケーション起動（既に起動している場合は再起動）"
+    cmds:
+      - |
+        PID=$(lsof -t -i:5000 2>/dev/null)
+        if [ -n "$PID" ]; then
+          echo "ポート5000で実行中のプロセスを停止します..."
+          kill -9 $PID
+        fi
+      - |
+        echo "アプリケーションを起動します..."
+        {{.FLASK}} run

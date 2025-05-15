@@ -486,7 +486,7 @@ def toggle_status(task_id: int) -> ResponseType:
 @task_bp.route("/<int:task_id>/start", methods=["POST"])
 @login_required
 @task_access_required
-def start_task_timer() -> ResponseType:
+def start_task_timer(task_id: int) -> ResponseType:
     flash("タイマー機能は現在利用できません。", "info")
     return redirect(request.referrer or url_for("task.list_tasks"))
 
@@ -494,7 +494,7 @@ def start_task_timer() -> ResponseType:
 @task_bp.route("/<int:task_id>/stop", methods=["POST"])
 @login_required
 @task_access_required
-def stop_task_timer() -> ResponseType:
+def stop_task_timer(task_id: int) -> ResponseType:
     flash("タイマー機能は現在利用できません。", "info")
     return redirect(request.referrer or url_for("task.list_tasks"))
 
