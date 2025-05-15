@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 
-def debug_login():
+def debug_login() -> None:
     """Debug login functionality."""
     logger.info("Starting login debugging...")
 

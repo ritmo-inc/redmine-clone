@@ -1,12 +1,36 @@
 """Time log model for tracking task work time"""
 
 from datetime import datetime
+from enum import Enum
 from typing import Dict, Optional
 
 from sqlalchemy import func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
+
+
+class ActivityType(str, Enum):
+    """作業種別の列挙型"""
+
+    DEVELOPMENT = "development"
+    DESIGN = "design"
+    TESTING = "testing"
+    MEETING = "meeting"
+    DOCUMENTATION = "documentation"
+    OTHER = "other"
+
+    @property
+    def label(self) -> str:
+        """作業種別のラベル"""
+        return {
+            self.DEVELOPMENT: "開発",
+            self.DESIGN: "設計",
+            self.TESTING: "テスト",
+            self.MEETING: "会議",
+            self.DOCUMENTATION: "ドキュメント",
+            self.OTHER: "その他",
+        }[self]
 
 
 class TimeLog(db.Model):

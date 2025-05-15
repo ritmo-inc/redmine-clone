@@ -17,9 +17,17 @@ from flask import (
 )
 from flask_login import login_required
 
+from typing import List, Optional, Union
+
 from app.core.types import ResponseType
 from app.report.form import ExportForm, ReportFilterForm
-from app.report.model import ReportData, ReportPeriod
+from app.report.model import (
+    DailyReportItem,
+    MonthlyReportItem,
+    ReportData,
+    ReportPeriod,
+    YearlyReportItem,
+)
 from app.user.model import User
 
 bp = Blueprint("report", __name__, url_prefix="/report")
@@ -95,7 +103,7 @@ def show_report() -> ResponseType:
     filter_user_id = user_id if user_id > 0 else None
     filtered_user = User.query.get(user_id) if user_id > 0 else None
 
-    report_data = None
+    report_data: Optional[Union[List[DailyReportItem], List[MonthlyReportItem], List[YearlyReportItem]]] = None
     activity_summary = None
     user_summary = None
     template_name = "report/show-day.html"
@@ -247,10 +255,13 @@ def export_report() -> ResponseType:
     user_id = int(user_id_str) if user_id_str.isdigit() else 0
     filter_user_id = user_id if user_id > 0 else None
 
-    report_data = None
+    daily_report_data: List[DailyReportItem] = []
+    monthly_report_data: List[MonthlyReportItem] = []
+    yearly_report_data: List[YearlyReportItem] = []
     file_name = "report"
 
     # レポート種別ごとの処理
+    
     if period == ReportPeriod.DAY:
         date_str = request.form.get("target_date")
         try:
@@ -259,7 +270,7 @@ def export_report() -> ResponseType:
                 if date_str
                 else date.today()
             )
-            report_data = ReportData.get_daily_report(target_date, filter_user_id)
+            daily_report_data = ReportData.get_daily_report(target_date, filter_user_id)
             file_name = f"daily-report-{target_date.isoformat()}"
         except ValueError:
             flash("日付の形式が正しくありません。", "danger")
@@ -279,7 +290,7 @@ def export_report() -> ResponseType:
                 if month_str and month_str.isdigit()
                 else datetime.now().month
             )
-            report_data = ReportData.get_monthly_report(year, month, filter_user_id)
+            monthly_report_data = ReportData.get_monthly_report(year, month, filter_user_id)
             file_name = f"monthly-report-{year}-{month:02d}"
         except ValueError:
             flash("年月の形式が正しくありません。", "danger")
@@ -293,14 +304,14 @@ def export_report() -> ResponseType:
                 if year_str and year_str.isdigit()
                 else datetime.now().year
             )
-            report_data = ReportData.get_yearly_report(year, filter_user_id)
+            yearly_report_data = ReportData.get_yearly_report(year, filter_user_id)
             file_name = f"yearly-report-{year}"
         except ValueError:
             flash("年の形式が正しくありません。", "danger")
             return redirect(url_for("report.index"))
 
     # レポートデータのエクスポート
-    if not report_data:
+    if not (daily_report_data or monthly_report_data or yearly_report_data):
         flash("エクスポートするデータがありません", "warning")
         return redirect(url_for("report.index"))
 
@@ -309,26 +320,39 @@ def export_report() -> ResponseType:
         writer = csv.writer(output)
 
         # ヘッダー行の作成
-        if period == ReportPeriod.DAY:
+        if period == ReportPeriod.DAY and daily_report_data:
             writer.writerow(["日付", "ユーザー", "作業時間", "作業種別", "作業内容"])
-            for item in report_data:
+            for daily_item in daily_report_data:  # type: DailyReportItem
+                # DailyReportItem型のアクセス
+                item_date = daily_item["date"] if "date" in daily_item else ""
+                user_name = daily_item["user_name"] if "user_name" in daily_item else ""
+                hours = daily_item["hours"] if "hours" in daily_item else 0.0
+                activity_label = daily_item["activity_label"] if "activity_label" in daily_item else ""
                 writer.writerow(
                     [
-                        item["date"],
-                        item["user_name"],
-                        item["hours"],
-                        item["activity_label"],
+                        item_date,
+                        user_name,
+                        hours,
+                        activity_label,
                         "",  # コメントは含まれていないため空欄
                     ]
                 )
-        elif period == ReportPeriod.MONTH:
+        elif period == ReportPeriod.MONTH and monthly_report_data:
             writer.writerow(["日付", "ユーザー", "作業時間"])
-            for item in report_data:
-                writer.writerow([item["date"], item["user_name"], item["hours"]])
-        elif period == ReportPeriod.YEAR:
+            for monthly_item in monthly_report_data:  # type: MonthlyReportItem
+                # MonthlyReportItem型のアクセス
+                date_str = monthly_item["date"] if "date" in monthly_item else ""
+                user_name = monthly_item["user_name"] if "user_name" in monthly_item else ""
+                hours = monthly_item["hours"] if "hours" in monthly_item else 0.0
+                writer.writerow([date_str, user_name, hours])
+        elif period == ReportPeriod.YEAR and yearly_report_data:
             writer.writerow(["月", "ユーザー", "作業時間"])
-            for item in report_data:
-                writer.writerow([item["month_name"], item["user_name"], item["hours"]])
+            for yearly_item in yearly_report_data:  # type: YearlyReportItem
+                # YearlyReportItem型のアクセス
+                month_name = yearly_item["month_name"] if "month_name" in yearly_item else ""
+                user_name = yearly_item["user_name"] if "user_name" in yearly_item else ""
+                hours = yearly_item["hours"] if "hours" in yearly_item else 0.0
+                writer.writerow([month_name, user_name, hours])
 
         output.seek(0)
 

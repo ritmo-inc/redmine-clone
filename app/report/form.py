@@ -41,7 +41,7 @@ class ReportFilterForm(FlaskForm):
 
     user_id = SelectField("ユーザー", coerce=int, validators=[OptionalValidator()])
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: object, **kwargs: object) -> None:
         """
         フォームの初期化
 
