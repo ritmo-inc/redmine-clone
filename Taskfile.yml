@@ -1,67 +1,77 @@
 version: '3'
 
 vars:
-  PYTHON: poetry run python
   FLASK: poetry run flask
 
 tasks:
-  setup:
-    desc: "環境のセットアップ（データベースディレクトリの作成、.envファイルのコピー）"
-    cmds:
-      - "{{.PYTHON}} setup.py"
-    silent: false
-
   install:
     desc: "依存関係のインストール"
     cmds:
-      - poetry install
+      - |
+        if [ ! -d ".venv" ]; then
+          echo "仮想環境を作成します..."
+          python -m venv .venv
+        fi
+      - |
+        echo "依存関係をインストールします..."
+        poetry install
+    silent: false
+
+  setup:
+    desc: "データベースディレクトリとファイルのセットアップ"
+    cmds:
+      - poetry run python setup.py
     silent: false
 
   db:setup:
-    desc: "データベースのセットアップ（マイグレーション実行）"
-    deps: [setup]
+    desc: "データベースのセットアップ"
     cmds:
-      - "{{.FLASK}} db upgrade"
+      - task: setup
+      - poetry run flask db upgrade
     silent: false
 
   db:seed:
-    desc: "サンプルデータの読み込み"
-    deps: [db:setup]
+    desc: "テストデータの作成"
     cmds:
-      - "{{.PYTHON}} -m app.seed"
+      - poetry run python run_seed.py
+    silent: false
+
+  db:reset:
+    desc: "データベースのリセット"
+    cmds:
+      - |
+        if [ -f "instance/app.db" ]; then
+          echo "データベースをリセットします..."
+          rm instance/app.db
+        fi
+      - |
+        if [ -f "/tmp/redmine_clone_site.db" ]; then
+          echo "一時データベースをリセットします..."
+          rm /tmp/redmine_clone_site.db
+        fi
+      - task: db:setup
+      - task: db:seed
     silent: false
 
   run:
-    desc: "開発サーバーの実行"
-    deps: [setup]
+    desc: "開発サーバーの起動"
     cmds:
-      - "{{.FLASK}} run"
+      - poetry run flask run
     silent: false
 
   lint:
-    desc: "コードのリント実行"
-    cmds:
-      - poetry run black . --check
-      - poetry run isort . --check
-      - poetry run flake8 .
-      - poetry run mypy .
-    silent: false
-
-  format:
-    desc: "コードのフォーマット実行"
+    desc: "コードの静的解析"
     cmds:
       - poetry run black .
       - poetry run isort .
+      - poetry run flake8
+      - poetry run mypy .
     silent: false
 
-  clean:
-    desc: "生成されたファイルの削除"
+  test:
+    desc: "テストの実行"
     cmds:
-      - rm -rf .pytest_cache
-      - rm -rf .coverage
-      - rm -rf htmlcov
-      - rm -rf .mypy_cache
-      - find . -type d -name "__pycache__" -exec rm -rf {} +
+      - poetry run pytest
     silent: false
 
   all:
@@ -79,14 +89,14 @@ tasks:
       - |
         if [ ! -d ".venv" ]; then
           echo "仮想環境をセットアップします..."
-          task install
+          /home/linuxbrew/.linuxbrew/bin/task install
         else
           echo "仮想環境は既に存在します。スキップします。"
         fi
       - |
         if [ ! -f "/tmp/redmine_clone_site.db" ]; then
           echo "データベースをセットアップします..."
-          task db:setup
+          /home/linuxbrew/.linuxbrew/bin/task db:setup
         else
           echo "データベースは既に存在します。スキップします。"
         fi
