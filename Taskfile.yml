@@ -67,10 +67,10 @@ tasks:
   all:
     desc: "環境のセットアップからサーバー起動まで一括実行"
     cmds:
-      - task: install
-      - task: db:setup
-      - task: db:seed
-      - task: run
+      - task install
+      - task db:setup
+      - task db:seed
+      - task run
     silent: false
     
   init:
@@ -79,14 +79,14 @@ tasks:
       - |
         if [ ! -d ".venv" ]; then
           echo "仮想環境をセットアップします..."
-          task: install
+          task install
         else
           echo "仮想環境は既に存在します。スキップします。"
         fi
       - |
         if [ ! -f "instance/app.db" ]; then
           echo "データベースをセットアップします..."
-          task: db:setup
+          task db:setup
         else
           echo "データベースは既に存在します。スキップします。"
         fi
