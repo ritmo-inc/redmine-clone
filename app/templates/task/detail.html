@@ -159,15 +159,17 @@ block content %}
             </div>
             <div>
               {% if task.has_active_timer %}
-              <a href="{{ url_for('task.stop_task_timer', task_id=task.id) }}" 
-                 class="btn btn-warning btn-sm">
-                <i class="fas fa-stop"></i> 停止
-              </a>
+              <form action="{{ url_for('task.stop_task_timer', task_id=task.id) }}" method="get" class="d-inline">
+                <button type="submit" class="btn btn-warning btn-sm">
+                  <i class="fas fa-stop"></i> 停止
+                </button>
+              </form>
               {% else %}
-              <a href="{{ url_for('task.start_task_timer', task_id=task.id) }}" 
-                 class="btn btn-success btn-sm">
-                <i class="fas fa-play"></i> 開始
-              </a>
+              <form action="{{ url_for('task.start_task_timer', task_id=task.id) }}" method="get" class="d-inline">
+                <button type="submit" class="btn btn-success btn-sm">
+                  <i class="fas fa-play"></i> 開始
+                </button>
+              </form>
               {% endif %}
             </div>
           </div>
