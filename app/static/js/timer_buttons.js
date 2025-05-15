@@ -1,28 +1,19 @@
 /**
  * タイマーボタンのイベントハンドラ
+ * 
+ * 直接リンクを使用する単純なアプローチ
  */
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('Timer buttons script loaded');
+  console.log('Timer buttons script loaded (simplified version)');
   
-  document.querySelectorAll('.btn-warning').forEach(function(button) {
-    if (button.textContent.includes('停止')) {
-      console.log('Stop button found:', button.href);
-      button.addEventListener('click', function(e) {
-        e.preventDefault(); // デフォルトのリンク動作を防止
-        console.log('Stop button clicked, navigating to:', this.href);
-        window.location.href = this.href; // 直接URLに移動
-      });
+  
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.btn-success') && e.target.closest('.btn-success').textContent.includes('開始')) {
+      console.log('Start button clicked via event delegation');
     }
-  });
-  
-  document.querySelectorAll('.btn-success').forEach(function(button) {
-    if (button.textContent.includes('開始')) {
-      console.log('Start button found:', button.href);
-      button.addEventListener('click', function(e) {
-        e.preventDefault(); // デフォルトのリンク動作を防止
-        console.log('Start button clicked, navigating to:', this.href);
-        window.location.href = this.href; // 直接URLに移動
-      });
+    
+    if (e.target.closest('.btn-warning') && e.target.closest('.btn-warning').textContent.includes('停止')) {
+      console.log('Stop button clicked via event delegation');
     }
   });
 });
