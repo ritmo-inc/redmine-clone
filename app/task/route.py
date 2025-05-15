@@ -490,7 +490,7 @@ def start_task_timer(*, task_id: int) -> ResponseType:
     """タスクのタイマーを開始する"""
     task = Task.query.get_or_404(task_id)
 
-    if task.assignee_id != current_user.id:
+    if task.user_id != current_user.id:
         flash("他の担当者のタスクは実行できません。", "danger")
         return redirect(url_for("task.list_tasks"))
 
