@@ -1,6 +1,7 @@
 """
 レポート機能のフォーム定義
 """
+
 from datetime import date, datetime
 
 from flask_wtf import FlaskForm

@@ -28,9 +28,8 @@ def require_permission(permission: str) -> Callable[[F], F]:
             if current_user.is_authenticated and current_user.is_admin:
                 return f(*args, **kwargs)
 
-            if (
-                current_user.is_authenticated
-                and hasattr(current_user, "has_permission")
+            if current_user.is_authenticated and hasattr(
+                current_user, "has_permission"
             ):
                 if not current_user.has_permission(permission):
                     abort(403)

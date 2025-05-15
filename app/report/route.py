@@ -1,6 +1,7 @@
 """
 レポート機能のルーティング設定
 """
+
 import csv
 from datetime import date, datetime
 from io import StringIO
@@ -53,7 +54,10 @@ def index() -> ResponseType:
                     target_date = datetime.strptime(date_str, "%Y-%m-%d").date()
                     form.target_date.data = target_date
                 except ValueError:
-                    flash("日付の形式が正しくありません。YYYY-MM-DD形式で入力してください。", "danger")
+                    flash(
+                        "日付の形式が正しくありません。YYYY-MM-DD形式で入力してください。",
+                        "danger",
+                    )
         elif period == ReportPeriod.MONTH:
             year_str = request.args.get("year")
             month_str = request.args.get("month")
@@ -114,9 +118,7 @@ def show_report() -> ResponseType:
             start_date = datetime.combine(target_date, datetime.min.time())
             end_date = datetime.combine(target_date, datetime.max.time())
             activity_summary = ReportData.get_activity_summary(
-                start_date,
-                end_date,
-                filter_user_id
+                start_date, end_date, filter_user_id
             )
 
             # ユーザー別集計（全ユーザーの場合のみ）
@@ -134,18 +136,14 @@ def show_report() -> ResponseType:
 
         try:
             year = (
-                (
-                    int(year_str)
-                    if year_str and year_str.isdigit()
-                    else datetime.now().year
-                )
+                int(year_str)
+                if year_str and year_str.isdigit()
+                else datetime.now().year
             )
             month = (
-                (
-                    int(month_str)
-                    if month_str and month_str.isdigit()
-                    else datetime.now().month
-                )
+                int(month_str)
+                if month_str and month_str.isdigit()
+                else datetime.now().month
             )
 
             if month < 1 or month > 12:
@@ -166,9 +164,7 @@ def show_report() -> ResponseType:
                 )
 
             activity_summary = ReportData.get_activity_summary(
-                start_date,
-                end_date,
-                filter_user_id
+                start_date, end_date, filter_user_id
             )
 
             # ユーザー別集計（全ユーザーの場合のみ）
@@ -185,11 +181,9 @@ def show_report() -> ResponseType:
 
         try:
             year = (
-                (
-                    int(year_str)
-                    if year_str and year_str.isdigit()
-                    else datetime.now().year
-                )
+                int(year_str)
+                if year_str and year_str.isdigit()
+                else datetime.now().year
             )
             form.target_year.data = year
 
@@ -200,9 +194,7 @@ def show_report() -> ResponseType:
             end_date = datetime(year, 12, 31, 23, 59, 59)
 
             activity_summary = ReportData.get_activity_summary(
-                start_date,
-                end_date,
-                filter_user_id
+                start_date, end_date, filter_user_id
             )
 
             # ユーザー別集計（全ユーザーの場合のみ）
@@ -262,11 +254,9 @@ def export_report() -> ResponseType:
         date_str = request.form.get("target_date")
         try:
             target_date = (
-                (
-                    datetime.strptime(date_str, "%Y-%m-%d").date()
-                    if date_str
-                    else date.today()
-                )
+                datetime.strptime(date_str, "%Y-%m-%d").date()
+                if date_str
+                else date.today()
             )
             report_data = ReportData.get_daily_report(target_date, filter_user_id)
             file_name = f"daily-report-{target_date.isoformat()}"
@@ -279,18 +269,14 @@ def export_report() -> ResponseType:
         month_str = request.form.get("target_month")
         try:
             year = (
-                (
-                    int(year_str)
-                    if year_str and year_str.isdigit()
-                    else datetime.now().year
-                )
+                int(year_str)
+                if year_str and year_str.isdigit()
+                else datetime.now().year
             )
             month = (
-                (
-                    int(month_str)
-                    if month_str and month_str.isdigit()
-                    else datetime.now().month
-                )
+                int(month_str)
+                if month_str and month_str.isdigit()
+                else datetime.now().month
             )
             report_data = ReportData.get_monthly_report(year, month, filter_user_id)
             file_name = f"monthly-report-{year}-{month:02d}"
@@ -302,11 +288,9 @@ def export_report() -> ResponseType:
         year_str = request.form.get("target_year")
         try:
             year = (
-                (
-                    int(year_str)
-                    if year_str and year_str.isdigit()
-                    else datetime.now().year
-                )
+                int(year_str)
+                if year_str and year_str.isdigit()
+                else datetime.now().year
             )
             report_data = ReportData.get_yearly_report(year, filter_user_id)
             file_name = f"yearly-report-{year}"
@@ -327,29 +311,23 @@ def export_report() -> ResponseType:
         if period == ReportPeriod.DAY:
             writer.writerow(["日付", "ユーザー", "作業時間", "作業種別", "作業内容"])
             for item in report_data:
-                writer.writerow([
-                    item["date"],
-                    item["user_name"],
-                    item["hours"],
-                    item["activity_label"],
-                    "",  # コメントは含まれていないため空欄
-                ])
+                writer.writerow(
+                    [
+                        item["date"],
+                        item["user_name"],
+                        item["hours"],
+                        item["activity_label"],
+                        "",  # コメントは含まれていないため空欄
+                    ]
+                )
         elif period == ReportPeriod.MONTH:
             writer.writerow(["日付", "ユーザー", "作業時間"])
             for item in report_data:
-                writer.writerow([
-                    item["date"],
-                    item["user_name"],
-                    item["hours"]
-                ])
+                writer.writerow([item["date"], item["user_name"], item["hours"]])
         elif period == ReportPeriod.YEAR:
             writer.writerow(["月", "ユーザー", "作業時間"])
             for item in report_data:
-                writer.writerow([
-                    item["month_name"],
-                    item["user_name"],
-                    item["hours"]
-                ])
+                writer.writerow([item["month_name"], item["user_name"], item["hours"]])
 
         output.seek(0)
 

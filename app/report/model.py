@@ -1,6 +1,7 @@
 """
 レポート機能のモデル定義
 """
+
 from datetime import date, datetime, timedelta
 from enum import Enum
 from typing import Dict, List, Optional, TypedDict, Union, cast
@@ -217,8 +218,18 @@ class ReportData:
         results = query.all()
 
         month_names = [
-            "1月", "2月", "3月", "4月", "5月", "6月",
-            "7月", "8月", "9月", "10月", "11月", "12月"
+            "1月",
+            "2月",
+            "3月",
+            "4月",
+            "5月",
+            "6月",
+            "7月",
+            "8月",
+            "9月",
+            "10月",
+            "11月",
+            "12月",
         ]
 
         report_data = []
