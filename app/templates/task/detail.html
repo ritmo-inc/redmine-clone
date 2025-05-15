@@ -159,34 +159,28 @@ block content %}
             </div>
             <div>
               {% if task.has_active_timer %}
-              <form
-                action="{{ url_for('task.stop_task_timer', task_id=task.id) }}"
-                method="post"
-                class="d-inline"
-              >
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="{{ csrf_token() }}"
-                />
-                <button type="submit" class="btn btn-warning btn-sm" devinid="stop_timer">
-                  <i class="fas fa-stop"></i> 停止
-                </button>
+              <a href="{{ url_for('task.stop_task_timer', task_id=task.id) }}" 
+                 class="btn btn-warning btn-sm" 
+                 onclick="event.preventDefault(); document.getElementById('stop-timer-form-{{ task.id }}').submit();">
+                <i class="fas fa-stop"></i> 停止
+              </a>
+              <form id="stop-timer-form-{{ task.id }}" 
+                    action="{{ url_for('task.stop_task_timer', task_id=task.id) }}" 
+                    method="post" 
+                    style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               </form>
               {% else %}
-              <form
-                action="{{ url_for('task.start_task_timer', task_id=task.id) }}"
-                method="post"
-                class="d-inline"
-              >
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="{{ csrf_token() }}"
-                />
-                <button type="submit" class="btn btn-success btn-sm" devinid="start_timer">
-                  <i class="fas fa-play"></i> 開始
-                </button>
+              <a href="{{ url_for('task.start_task_timer', task_id=task.id) }}" 
+                 class="btn btn-success btn-sm" 
+                 onclick="event.preventDefault(); document.getElementById('start-timer-form-{{ task.id }}').submit();">
+                <i class="fas fa-play"></i> 開始
+              </a>
+              <form id="start-timer-form-{{ task.id }}" 
+                    action="{{ url_for('task.start_task_timer', task_id=task.id) }}" 
+                    method="post" 
+                    style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               </form>
               {% endif %}
             </div>
