@@ -115,4 +115,4 @@ tasks:
         fi
       - |
         echo "アプリケーションを起動します..."
-        {{.FLASK}} run
+        poetry run flask run
