@@ -16,13 +16,13 @@ def register_timer_routes(task_bp: Blueprint) -> None:
 
     @task_bp.route("/<int:task_id>/start", methods=["POST"])
     @login_required  # type: ignore
-    def start_timer(task_id: int) -> ResponseType:
+    def start_task_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを開始する"""
         task = Task.query.get_or_404(task_id)
 
-        if task.assignee_id != current_user.id:
+        if task.user_id != current_user.id:
             flash("他の担当者のタスクは実行できません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.list_tasks"))
 
         active_log = TimeLog.query.filter_by(
             user_id=current_user.id, is_running=True
@@ -30,7 +30,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         if active_log:
             if active_log.task_id == task_id:
                 flash("このタスクは既に実行中です。", "warning")
-                return redirect(url_for("task.list"))
+                return redirect(url_for("task.list_tasks"))
 
             # 現在実行中のタスクのタイマーを停止
             elapsed_time = datetime.utcnow() - active_log.started_at
@@ -54,11 +54,11 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         db.session.commit()
 
         flash(f"{task.title} の作業を開始しました。", "success")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.list_tasks"))
 
     @task_bp.route("/<int:task_id>/stop", methods=["POST"])
     @login_required  # type: ignore
-    def stop_timer(task_id: int) -> ResponseType:
+    def stop_task_timer(task_id: int) -> ResponseType:
         """タスクのタイマーを停止する"""
         task = Task.query.get_or_404(task_id)
 
@@ -68,7 +68,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
 
         if not active_log or active_log.task_id != task_id:
             flash("このタスクは実行中ではありません。", "warning")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.list_tasks"))
 
         # 経過時間を計算
         elapsed_time = datetime.utcnow() - active_log.started_at
@@ -78,7 +78,7 @@ def register_timer_routes(task_bp: Blueprint) -> None:
         db.session.commit()
 
         flash(f"{task.title} の作業を停止しました。", "success")
-        return redirect(url_for("task.list"))
+        return redirect(url_for("task.list_tasks"))
 
     @task_bp.route("/api/<int:task_id>/timer-status", methods=["GET"])
     @login_required  # type: ignore

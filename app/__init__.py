@@ -106,17 +106,13 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     from app.main.route import main
     from app.project.route import project_bp
     from app.report.route import bp as report_bp
-    from app.task.route import task_bp
-    from app.task.timer_route import register_timer_routes
+    from app.task import create_task_blueprint
     from app.timelog.route import timelog_bp
     from app.user.route import user_bp
 
-    # タイマールートの登録（Blueprintを登録する前に行う必要がある）
-    register_timer_routes(task_bp)
-
     app.register_blueprint(user_bp)
     app.register_blueprint(main)
-    app.register_blueprint(task_bp, url_prefix="/task")
+    app.register_blueprint(create_task_blueprint())
     app.register_blueprint(project_bp, url_prefix="/projects")
     app.register_blueprint(timelog_bp)
     app.register_blueprint(api_bp)
