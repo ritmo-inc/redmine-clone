@@ -290,7 +290,7 @@ def charts(project_id: int) -> ResponseType:
                 avg_hours = 0
                 if task_count > 0:
                     avg_hours = total_hours / task_count
-                
+
                 project_members.append(
                     {
                         "id": user.id,
