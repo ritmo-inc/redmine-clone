@@ -47,6 +47,9 @@ class TimeLog(db.Model):
     )
     hours: Mapped[float] = mapped_column(db.Float, nullable=False)
     comment: Mapped[Optional[str]] = mapped_column(db.Text)
+    activity_type: Mapped[ActivityType] = mapped_column(
+        db.String(20), nullable=False, default=ActivityType.OTHER
+    )
     started_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
     )
