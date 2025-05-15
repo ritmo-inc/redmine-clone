@@ -84,7 +84,7 @@ tasks:
           echo "仮想環境は既に存在します。スキップします。"
         fi
       - |
-        if [ ! -f "instance/app.db" ]; then
+        if [ ! -f "/tmp/redmine_clone_site.db" ]; then
           echo "データベースをセットアップします..."
           task db:setup
         else
