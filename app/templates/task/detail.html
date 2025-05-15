@@ -144,12 +144,12 @@ block content %}
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              {% if task.start_at %}
+              {% if task.has_active_timer %}
               <span class="text-success">
                 <i class="fas fa-play-circle"></i> 作業中
               </span>
               <small class="text-muted ms-2">
-                {{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から
+                {{ task.active_timer.started_at.strftime('%Y-%m-%d %H:%M') if task.active_timer else '' }} から
               </small>
               {% else %}
               <span class="text-muted">
@@ -158,7 +158,7 @@ block content %}
               {% endif %}
             </div>
             <div>
-              {% if task.start_at %}
+              {% if task.has_active_timer %}
               <form
                 action="{{ url_for('task.stop_task_timer', task_id=task.id) }}"
                 method="post"
@@ -169,7 +169,7 @@ block content %}
                   name="csrf_token"
                   value="{{ csrf_token() }}"
                 />
-                <button type="submit" class="btn btn-warning btn-sm">
+                <button type="submit" class="btn btn-warning btn-sm" devinid="stop_timer">
                   <i class="fas fa-stop"></i> 停止
                 </button>
               </form>
@@ -184,7 +184,7 @@ block content %}
                   name="csrf_token"
                   value="{{ csrf_token() }}"
                 />
-                <button type="submit" class="btn btn-success btn-sm">
+                <button type="submit" class="btn btn-success btn-sm" devinid="start_timer">
                   <i class="fas fa-play"></i> 開始
                 </button>
               </form>
@@ -227,4 +227,8 @@ block content %}
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/timer_buttons.js') }}"></script>
 {% endblock %}
