@@ -3,8 +3,6 @@
 {% block title %}プロジェクト分析 - {{ project.title }}{% endblock %}
 
 {% block extra_head %}
-<!-- Chart.js -->
-<link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" as="script">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 {% endblock %}
 
@@ -16,13 +14,11 @@
         <ol class="breadcrumb">
           <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">ホーム</a></li>
           <li class="breadcrumb-item"><a href="{{ url_for('project.list_projects') }}">プロジェクト</a></li>
-          <li class="breadcrumb-item"><a href="{{ url_for('project.view_project', project_id=project.id) }}">{{ project.title }}</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.title }}</a></li>
           <li class="breadcrumb-item active" aria-current="page">分析</li>
         </ol>
       </nav>
-      <h1 class="h2 mb-4">
-        <i class="fas fa-chart-bar me-2"></i>プロジェクト分析: {{ project.title }}
-      </h1>
+      <h1 class="h2 mb-4">プロジェクト分析: {{ project.title }}</h1>
     </div>
   </div>
 
@@ -98,13 +94,7 @@
                   <td>{{ member.name }}</td>
                   <td>{{ member.total_hours|default(0)|round(1) }} 時間</td>
                   <td>{{ member.task_count|default(0) }}</td>
-                  <td>
-                    {% if member.task_count and member.task_count > 0 %}
-                      {{ (member.total_hours / member.task_count)|round(1) }} 時間
-                    {% else %}
-                      0 時間
-                    {% endif %}
-                  </td>
+                  <td>{{ member.avg_hours|default(0)|round(1) }} 時間</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -118,8 +108,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- プロジェクト進捗のグラフ表示 -->
 <script src="{{ url_for('static', filename='js/charts/project_progress.js') }}"></script>
-<!-- 作業時間のグラフ表示 -->
 <script src="{{ url_for('static', filename='js/charts/time_chart.js') }}"></script>
 {% endblock %}

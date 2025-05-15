@@ -10,7 +10,7 @@ from app.timelog.model import ActivityType, TimeLog
 from app.user.model import User
 
 
-def seed_test_data():
+def seed_test_data() -> None:
     """テスト用のデータを作成する"""
     # 既存のデータを削除
     TimeLog.query.delete()
@@ -127,14 +127,14 @@ def seed_test_data():
 
     # 現在の日時を取得
     now = datetime.now()
-    
+
     # 作業ログを作成
     for i in range(10):
         task_id = choice([task1.id, task2.id, task3.id, task4.id, task5.id, task6.id])
         user_id = choice([admin.id, user1.id, user2.id])
         hours = round(randint(1, 8) / 2, 1)  # 0.5〜4.0時間
         activity = choice(list(ActivityType))
-        
+
         # 今日の作業ログ
         time_log = TimeLog(
             task_id=task_id,
@@ -145,7 +145,7 @@ def seed_test_data():
             started_at=now - timedelta(hours=randint(0, 8)),
         )
         db.session.add(time_log)
-        
+
         # 昨日の作業ログ
         time_log_yesterday = TimeLog(
             task_id=task_id,
@@ -156,7 +156,7 @@ def seed_test_data():
             started_at=now - timedelta(days=1, hours=randint(0, 8)),
         )
         db.session.add(time_log_yesterday)
-        
+
         # 先週の作業ログ
         time_log_last_week = TimeLog(
             task_id=task_id,
