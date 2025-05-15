@@ -118,11 +118,17 @@ tasks:
     desc: "冪等性を保証したアプリケーション起動（既に起動している場合は再起動）"
     cmds:
       - |
-        PID=$(lsof -t -i:5000 2>/dev/null)
+        # 既存のFlaskプロセスを確認して停止
+        PID=$(ps aux | grep "flask run" | grep -v grep | awk '{print $2}')
         if [ -n "$PID" ]; then
-          echo "ポート5000で実行中のプロセスを停止します..."
-          kill -9 $PID
+          echo "Flaskプロセスを停止します..."
+          kill -9 $PID 2>/dev/null || true
         fi
       - |
+        # 環境変数を設定
+        export FLASK_APP=app
+        export FLASK_ENV=development
+        
+        # アプリケーションを起動
         echo "アプリケーションを起動します..."
         poetry run flask run
