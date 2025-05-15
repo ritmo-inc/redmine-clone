@@ -9,14 +9,14 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
 from sqlalchemy.exc import SQLAlchemyError
+
+# SQLAlchemy 2.0の新しい基本クラス
+from sqlalchemy.orm import DeclarativeBase
 from werkzeug.exceptions import HTTPException
 from werkzeug.wrappers.response import Response
 
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
-
-# SQLAlchemy 2.0の新しい基本クラス
-from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):

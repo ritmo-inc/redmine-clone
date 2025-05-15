@@ -6,7 +6,8 @@ from datetime import date, datetime
 
 from flask_wtf import FlaskForm
 from wtforms import DateField, IntegerField, SelectField
-from wtforms.validators import DataRequired, Optional as OptionalValidator
+from wtforms.validators import DataRequired
+from wtforms.validators import Optional as OptionalValidator
 
 from app.report.model import ReportPeriod
 from app.user.model import User
