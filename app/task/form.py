@@ -72,7 +72,7 @@ class TaskForm(FlaskForm):
         # ユーザー選択肢の設定
         self.user_id.choices = [
             (u.id, u.name)
-            for u in User.query.filter_by(is_active=True).order_by(User.name).all()
+            for u in User.query.order_by(User.name).all()
         ]
 
     def validate_due_at(self, due_at: StringField) -> None:
