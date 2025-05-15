@@ -48,7 +48,6 @@ def seed_test_data():
     project1 = Project(
         title="プロジェクト1",
         description="これはプロジェクト1の説明です。",
-        time=0,
         user_id=admin.id,
     )
     db.session.add(project1)
@@ -56,7 +55,6 @@ def seed_test_data():
     project2 = Project(
         title="プロジェクト2",
         description="これはプロジェクト2の説明です。",
-        time=0,
         user_id=user1.id,
     )
     db.session.add(project2)
