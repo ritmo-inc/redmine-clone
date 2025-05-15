@@ -273,7 +273,7 @@ def edit(task_id: int) -> ResponseType:
     else:
         accessible_projects = Project.query.order_by(Project.title).all()
     form.project_id.choices = [(p.id, p.title) for p in accessible_projects]
-    
+
     if not task.user_id:
         form.user_id.data = current_user.id
 
@@ -483,8 +483,6 @@ def toggle_status(task_id: int) -> ResponseType:
             "message": "ステータスを更新しました",
         }
     )
-
-
 
 
 @task_bp.route("/my-tasks")
