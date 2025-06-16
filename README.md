@@ -68,10 +68,10 @@ curl -sSL https://install.python-poetry.org | python3 -
    poetry run flask db upgrade
    ```
 
-5. サンプルデータの読み込み（オプション）:
+5. デフォルトユーザーとサンプルデータの作成（オプション）:
 
    ```bash
-   poetry run python -m app.seed
+   poetry run flask seed
    ```
 
 6. 開発サーバーの実行:
@@ -189,10 +189,15 @@ app/
 
 ## デフォルトログイン
 
-シードスクリプト実行後:
+`poetry run flask seed` 実行後、以下のアカウントでログインできます:
 
-- メール: admin@example.com
-- パスワード: password
+| 役割 | メールアドレス | パスワード | 権限 |
+|------|---------------|-----------|------|
+| 管理者 | admin@example.com | password | 管理者権限 |
+| ユーザー1 | user1@example.com | password | 一般ユーザー |
+| ユーザー2 | user2@example.com | password | 一般ユーザー |
+
+**注意**: 本番環境では必ずパスワードを変更してください。
 
 ## ライセンス
 
