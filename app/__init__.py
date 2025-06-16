@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
+from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -27,6 +28,9 @@ csrf: CSRFProtect = CSRFProtect()
 
 
 def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
+    # .envファイルを読み込み
+    load_dotenv()
+    
     app = Flask(__name__)
 
     # 基本設定

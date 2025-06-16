@@ -1,5 +1,9 @@
 import os
 import sys
+from dotenv import load_dotenv
+
+# .envファイルを読み込み
+load_dotenv()
 
 os.environ["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-fixed-key")
 
