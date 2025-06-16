@@ -22,13 +22,14 @@ def register_timer_routes(task_bp: Blueprint) -> None:
 
         if task.assignee_id != current_user.id:
             flash("他の担当者のタスクは実行できません。", "danger")
-            return redirect(url_for("task.list"))
+            return redirect(url_for("task.list_tasks"))
 
         active_log = TimeLog.query.filter_by(user_id=current_user.id, hours=0.0).first()
         if active_log:
             if active_log.task_id == task_id:
+                
                 flash("このタスクは既に実行中です。", "warning")
-                return redirect(url_for("task.list"))
+                return redirect(url_for("task.list_tasks"))
 
             # 現在実行中のタスクのタイマーを停止
             elapsed_time = datetime.utcnow() - active_log.started_at

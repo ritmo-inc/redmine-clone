@@ -135,7 +135,7 @@
       <!-- 前のページ -->
       {% if pagination.has_prev %}
       <li class="page-item">
-        <a class="page-link" href="{{ url_for('project.list', page=pagination.prev_num) }}" aria-label="Previous">
+        <a class="page-link" href="{{ url_for('project.list_projects', page=pagination.prev_num) }}" aria-label="Previous">
           <span aria-hidden="true">&laquo;</span>
         </a>
       </li>
