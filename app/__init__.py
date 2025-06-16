@@ -30,7 +30,7 @@ csrf: CSRFProtect = CSRFProtect()
 def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     # .envファイルを読み込み
     load_dotenv()
-    
+
     app = Flask(__name__)
 
     # 基本設定
@@ -105,6 +105,23 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     @app.route("/")
     def root() -> Response:
         return redirect(url_for("main.home"))
+
+    # CLIコマンドの追加
+    @app.cli.command()
+    def seed() -> None:
+        """デフォルトユーザーやテストデータを作成する"""
+        from app.seed import seed_test_data
+        
+
+        try:
+            seed_test_data()
+            print("シードデータが正常に作成されました。")
+            print("デフォルトログイン情報:")
+            print("  管理者: admin@example.com / password")
+            print("  ユーザー1: user1@example.com / password")
+            print("  ユーザー2: user2@example.com / password")
+        except Exception as e:
+            print(f"シードデータの作成に失敗しました: {e}")
 
     return app
 
