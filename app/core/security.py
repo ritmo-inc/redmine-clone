@@ -98,7 +98,7 @@ def project_access_required(f: Callable) -> Callable:
         if not project_id:
             abort(404)
 
-        from app.project.model import Project
+        from app.models.project import Project
 
         project = Project.query.get_or_404(project_id)
 
@@ -135,14 +135,14 @@ def task_access_required(f: Callable) -> Callable:
         if not task_id:
             abort(404)
 
-        from app.task.model import Task
+        from app.models.task import Task
 
         task = Task.query.get_or_404(task_id)
 
         if current_user.is_admin:
             return f(*args, **kwargs)
 
-        from app.project.model import Project
+        from app.models.project import Project
 
         project = Project.query.get_or_404(task.project_id)
 

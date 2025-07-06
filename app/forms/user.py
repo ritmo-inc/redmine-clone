@@ -1,8 +1,10 @@
+"""User forms."""
+
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
 
-from app.user.model import User
+from app.models.user import User
 
 
 class UserForm(FlaskForm):

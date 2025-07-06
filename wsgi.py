@@ -1,5 +1,9 @@
 import os
 import sys
+from dotenv import load_dotenv
+
+# .env ファイルを読み込む
+load_dotenv()
 
 os.environ["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-fixed-key")
 
@@ -11,6 +15,7 @@ if not os.path.exists(instance_dir):
     except Exception as e:
         print(f"Warning: Could not create instance directory: {e}", file=sys.stderr)
 
+# Import the create_app function from the app package
 from app import create_app  # noqa: E402
 
 app = create_app()

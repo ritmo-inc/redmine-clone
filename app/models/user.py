@@ -1,3 +1,5 @@
+"""User model."""
+
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, List, Optional, TypeVar
 
@@ -5,25 +7,19 @@ from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app import db, login_manager
+from app import db
 
 # 型チェック時のみインポートする
 if TYPE_CHECKING:
     from sqlalchemy.orm.dynamic import AppenderQuery
 
-    from app.project.model import Project
+    from app.models.project import Project
 
 # 型変数を定義
 T = TypeVar("T")
 
 
-@login_manager.user_loader
-def load_user(user_id: str) -> Optional["User"]:
-    """ユーザーをロードする関数"""
-    return db.session.get(User, int(user_id))
-
-
-class User(UserMixin, db.Model):
+class User(UserMixin, db.Model):  # type: ignore
     __tablename__ = "user"
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)

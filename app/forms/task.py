@@ -1,3 +1,5 @@
+"""Task forms."""
+
 from datetime import date
 from typing import Any
 
@@ -18,8 +20,8 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from app.task.model import TaskPriority
-from app.user.model import User
+from app.models.task import TaskPriority
+from app.models.user import User
 
 
 class TaskForm(FlaskForm):

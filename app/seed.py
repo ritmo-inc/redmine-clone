@@ -1,9 +1,9 @@
 from werkzeug.security import generate_password_hash
 
 from app import db
-from app.project.model import Project
-from app.task.model import Task
-from app.user.model import User
+from app.models.project import Project
+from app.models.task import Task
+from app.models.user import User
 
 
 def seed_test_data() -> None:

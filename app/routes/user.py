@@ -22,8 +22,8 @@ from app.core.security import (
     validate_password_strength,
 )
 from app.core.types import ResponseType
-from app.user.form import LoginForm, PasswordChangeForm, RegistrationForm
-from app.user.model import User
+from app.forms.user import LoginForm, PasswordChangeForm, RegistrationForm
+from app.models.user import User
 
 user_bp = Blueprint("user", __name__)  # Renamed to user_bp
 

@@ -6,8 +6,8 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.core.types import ResponseType
-from app.task.model import Task
-from app.timelog.model import ActivityType, TimeLog
+from app.models.task import Task
+from app.models.timelog import ActivityType, TimeLog
 
 timelog_bp = Blueprint("timelog", __name__, url_prefix="/timelog")
 

@@ -1,3 +1,5 @@
+"""Project model."""
+
 from datetime import datetime
 from typing import TYPE_CHECKING, List, Optional
 
@@ -9,8 +11,8 @@ from app.core.exceptions import ValidationError
 
 # 型チェック時のみインポート
 if TYPE_CHECKING:
-    from app.task.model import Task
-    from app.user.model import User
+    from app.models.task import Task
+    from app.models.user import User
 
 # プロジェクトメンバーシップの中間テーブル
 project_members = db.Table(
@@ -31,10 +33,7 @@ project_members = db.Table(
 )
 
 
-# ProjectStatus enum removed as part of YAGNI simplification
-
-
-class Project(db.Model):
+class Project(db.Model):  # type: ignore
     """プロジェクトモデル"""
 
     __tablename__ = "project"
@@ -116,7 +115,7 @@ class Project(db.Model):
             float: 進捗率（パーセンテージ）
         """
         # 循環インポートを避けるため、関数内でインポート
-        from app.task.model import Task, TaskStatus
+        from app.models.task import Task, TaskStatus
 
         # プロジェクトに関連するタスクを直接クエリで取得
         task_list = Task.query.filter_by(project_id=self.id).all()
@@ -144,7 +143,7 @@ class Project(db.Model):
             float: 合計作業時間（時間単位）
         """
         # 循環インポートを避けるため、関数内でインポート
-        from app.timelog.model import TimeLog
+        from app.models.timelog import TimeLog
 
         project_logs = TimeLog.query.filter_by(project_id=self.id).all()
         project_time: float = sum(log.hours for log in project_logs if log.hours) or 0.0

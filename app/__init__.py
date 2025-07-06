@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple, Union, cast
 
+from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -18,7 +19,7 @@ from app.security import SecurityMiddleware
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user_bp.login"  # Blueprint名の変更を反映
+login_manager.login_view = "user.login"  # Blueprint名の変更を反映
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
@@ -27,6 +28,9 @@ csrf: CSRFProtect = CSRFProtect()
 
 
 def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
+    # .envファイルを読み込む
+    load_dotenv()
+
     app = Flask(__name__)
 
     # 基本設定
@@ -85,11 +89,11 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         return Markup(text.replace("\n", "<br>"))
 
     # Blueprint登録
-    from app.main.route import main
-    from app.project.route import project_bp
-    from app.task.route import task_bp
-    from app.timelog.route import timelog_bp
-    from app.user.route import user_bp
+    from app.routes.main import main
+    from app.routes.project import project_bp
+    from app.routes.task import task_bp
+    from app.routes.timelog import timelog_bp
+    from app.routes.user import user_bp
 
     app.register_blueprint(user_bp)
     app.register_blueprint(main)
@@ -102,14 +106,23 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     def root() -> Response:
         return redirect(url_for("main.home"))
 
+    # CLIコマンドの登録
+    @app.cli.command()
+    def seed() -> None:
+        """シードデータを作成する"""
+        from app.seed import seed_test_data
+
+        seed_test_data()
+        print("シードデータを作成しました")
+
     return app
 
 
 # ユーザーローダーの設定
-@login_manager.user_loader
+@login_manager.user_loader  # type: ignore
 def load_user(user_id: str) -> Optional[Any]:  # 型アノテーションを修正
     # ここでUserモデルを直接インポートして使用
-    from app.user.model import User
+    from app.models.user import User
 
     try:
         return User.query.get(int(user_id))

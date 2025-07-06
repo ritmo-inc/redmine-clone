@@ -18,10 +18,10 @@ from app.core.security import (
     sanitize_input,
 )
 from app.core.types import ResponseType
-from app.project.form import ProjectForm, ProjectMemberForm
-from app.project.model import Project, project_members
-from app.task.model import Task
-from app.user.model import User
+from app.forms.project import ProjectForm, ProjectMemberForm
+from app.models.project import Project, project_members
+from app.models.task import Task
+from app.models.user import User
 
 project_bp = Blueprint("project", __name__)
 

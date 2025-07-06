@@ -22,11 +22,11 @@ from app.core.security import (
     task_access_required,
 )
 from app.core.types import ResponseType
-from app.project.model import Project, project_members
-from app.task.form import TaskForm
-from app.task.model import Task, TaskPriority, TaskStatus
-from app.timelog.model import TimeLog
-from app.user.model import User
+from app.forms.task import TaskForm
+from app.models.project import Project, project_members
+from app.models.task import Task, TaskPriority, TaskStatus
+from app.models.timelog import TimeLog
+from app.models.user import User
 
 
 def format_time_minutes(minutes: int) -> str:

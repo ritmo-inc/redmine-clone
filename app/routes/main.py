@@ -1,9 +1,11 @@
+"""Main routes."""
+
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
 from app import db
-from app.project.model import Project, project_members
-from app.task.model import Task, TaskStatus
+from app.models.project import Project, project_members
+from app.models.task import Task, TaskStatus
 
 main = Blueprint("main", __name__)
 

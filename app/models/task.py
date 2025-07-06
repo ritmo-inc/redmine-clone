@@ -9,7 +9,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app import db
 from app.core.exceptions import ValidationError
-from app.timelog.model import TimeLog
 
 
 class TaskStatus(str, Enum):
@@ -64,7 +63,7 @@ class TaskPriority(int, Enum):
         }[self]
 
 
-class Task(db.Model):
+class Task(db.Model):  # type: ignore
     """Task model definition"""
 
     __tablename__ = "task"
@@ -151,6 +150,8 @@ class Task(db.Model):
     @property
     def total_logged_hours(self) -> float:
         """タスクの合計作業時間を取得"""
+        from app.models.timelog import TimeLog
+
         return TimeLog.get_total_hours_by_task(self.id)
 
     def is_assignee(self, user_id: int) -> bool:

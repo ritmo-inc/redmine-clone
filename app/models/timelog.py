@@ -16,9 +16,6 @@ class ActivityType(str, Enum):
     DEVELOPMENT = "development"
     MEETING = "meeting"
     OTHER = "other"  # その他の活動はこのカテゴリにまとめる
-    # DESIGN = "design"  # 削除
-    # TESTING = "testing"  # 削除
-    # DOCUMENTATION = "documentation"  # 削除
 
     @property
     def label(self) -> str:
@@ -26,13 +23,10 @@ class ActivityType(str, Enum):
             self.DEVELOPMENT: "開発",
             self.MEETING: "ミーティング",
             self.OTHER: "その他",
-            # self.DESIGN: "設計",  # 削除
-            # self.TESTING: "テスト",  # 削除
-            # self.DOCUMENTATION: "ドキュメント作成",  # 削除
         }[self]
 
 
-class TimeLog(db.Model):
+class TimeLog(db.Model):  # type: ignore
     """Time log model for tracking work time on tasks"""
 
     __tablename__ = "time_log"
