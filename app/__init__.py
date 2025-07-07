@@ -48,13 +48,26 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
         app.config["WTF_CSRF_ENABLED"] = False
     else:
-        db_path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "instance", "site.db"
-        )
-        app.config["SQLALCHEMY_DATABASE_URI"] = (
-            os.environ.get("DATABASE_URL") or f"sqlite:///{db_path}"
-        )
-        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        # 絶対パスでインスタンスディレクトリを作成
+        project_root = os.path.dirname(os.path.dirname(__file__))
+        instance_path = os.path.join(project_root, "instance")
+        os.makedirs(instance_path, exist_ok=True)
+        
+        # データベースファイルの絶対パス
+        db_path = os.path.join(instance_path, "site.db")
+        
+        # 環境変数のDATABASE_URLがあればそれを使用、なければ絶対パスで設定
+        database_url = os.environ.get("DATABASE_URL")
+        if database_url and database_url.startswith("sqlite:///"):
+            # 相対パスの場合は絶対パスに変換
+            if not database_url.startswith("sqlite:////"):
+                relative_path = database_url[10:]  # "sqlite:///"を除去
+                if not os.path.isabs(relative_path):
+                    db_path = os.path.join(project_root, relative_path)
+                    database_url = f"sqlite:///{db_path}"
+            app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+        else:
+            app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
 
     # config_objectが指定されている場合は設定を上書き
     if config_object:
