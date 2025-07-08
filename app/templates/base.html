@@ -170,8 +170,8 @@
             {% endif %}
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.report' %} active{% endif %}"
-                href="{{ url_for('main.report') }}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.') %} active{% endif %}"
+                href="{{ url_for('report.index') }}"
               >
                 <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
                 <span>レポート</span>

@@ -27,7 +27,6 @@ project_bp = Blueprint("project", __name__)
 
 
 @project_bp.route("/")
-@project_bp.route("")
 @login_required
 def list_projects() -> ResponseType:  # Renamed from list to avoid conflict
     """プロジェクト一覧を表示 (簡素化)"""

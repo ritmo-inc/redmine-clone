@@ -42,7 +42,6 @@ task_bp = Blueprint("task", __name__)
 
 
 @task_bp.route("/")
-@task_bp.route("")
 @login_required
 def list_tasks() -> ResponseType:
     """タスク一覧を表示（簡素化版）"""
