@@ -16,6 +16,49 @@
   border-left: 3px solid #0d6efd;
 }
 
+/* バルク削除機能のスタイル */
+.bulk-actions {
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  padding: 12px 20px;
+}
+
+.bulk-delete-btn {
+  transition: all 0.2s ease;
+}
+
+.bulk-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* チェックボックス */
+.form-check-input {
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+/* 全選択チェックボックス */
+.form-check-input:indeterminate {
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
+/* テーブル行のホバー効果 */
+.table-hover tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* 選択された行の強調 */
+.table tbody tr:has(.task-select:checked) {
+  background-color: #e7f3ff;
+  border-left: 3px solid #007bff;
+}
+
 /* 優先度に基づくスタイル */
 .priority-high {
   background-color: rgba(220, 53, 69, 0.05);

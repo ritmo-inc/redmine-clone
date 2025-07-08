@@ -275,43 +275,54 @@ def delete(task_id: int) -> ResponseType:
 @task_bp.route("/bulk-delete", methods=["POST"])
 @login_required
 def bulk_delete() -> ResponseType:
-    """タスクの一括削除"""
-    is_test = is_test_environment()
-    task_ids_str = request.form.getlist("task_ids[]") or request.form.getlist(
-        "task_ids"
-    )
-    if not task_ids_str:
-        flash("タスクが選択されていません。", "warning")
+    """複数のタスクを一括削除"""
+    selected_tasks = request.form.getlist("selected_tasks[]")
+
+    if not selected_tasks:
+        flash("削除するタスクが選択されていません。", "warning")
         return redirect(url_for("task.list_tasks"))
 
-    task_ids = [int(tid) for tid in task_ids_str if tid.isdigit()]
-    tasks_to_delete = []
-    for task_id in task_ids:
-        task = db.session.get(Task, task_id)
-        if task:
-            project = db.session.get(Project, task.project_id)
-            if (
-                project
-                and (current_user.is_admin or project.created_by == current_user.id)
-                and (
-                    task.created_by == current_user.id
-                    or project.created_by == current_user.id
-                    or current_user.is_admin
-                )
-                or is_test
-            ):
-                tasks_to_delete.append(task)
+    try:
+        # 削除権限をチェック
+        task_ids = [int(task_id) for task_id in selected_tasks]
+        tasks_to_delete = Task.query.filter(Task.id.in_(task_ids)).all()
 
-    deleted_count = 0
-    for task_to_delete in tasks_to_delete:
-        db.session.delete(task_to_delete)
-        deleted_count += 1
+        # 権限チェック
+        accessible_tasks = []
+        for task in tasks_to_delete:
+            if current_user.is_admin:
+                accessible_tasks.append(task)
+            else:
+                # プロジェクトメンバーまたは担当者のみ削除可能
+                if (
+                    task.project.created_by == current_user.id
+                    or current_user in task.project.members
+                    or task.user_id == current_user.id
+                ):
+                    accessible_tasks.append(task)
 
-    if deleted_count > 0:
+        # 削除実行
+        deleted_count = 0
+        for task in accessible_tasks:
+            # 関連するタイムログも削除
+            TimeLog.query.filter_by(task_id=task.id).delete()
+            db.session.delete(task)
+            deleted_count += 1
+
         db.session.commit()
-        flash(f"{deleted_count}件のタスクが削除されました。", "success")
-    else:
-        flash("削除できるタスクがありませんでした。", "warning")
+
+        if deleted_count > 0:
+            flash(f"{deleted_count}件のタスクを削除しました。", "success")
+        else:
+            flash("削除権限のあるタスクがありませんでした。", "warning")
+
+    except ValueError:
+        flash("無効なタスクIDが含まれています。", "error")
+    except SQLAlchemyError as e:
+        db.session.rollback()
+        current_app.logger.error(f"バルク削除エラー: {e}")
+        flash("削除に失敗しました。", "error")
+
     return redirect(url_for("task.list_tasks"))
 
 
