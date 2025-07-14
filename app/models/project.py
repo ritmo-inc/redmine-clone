@@ -61,6 +61,10 @@ class Project(db.Model):  # type: ignore
         backref=db.backref("member_projects", lazy="dynamic"),
         lazy="dynamic",
     )
+    # ワークフロールール
+    workflow_rules = relationship(
+        "WorkflowRule", back_populates="project", cascade="all, delete-orphan"
+    )
 
     def __init__(
         self,

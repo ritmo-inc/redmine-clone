@@ -5,7 +5,7 @@
 {% block content %}
 <div class="container mt-4">
     <h1 class="mb-4">年次レポート（{{ year }}年）</h1>
-    
+
     <!-- 年選択 -->
     <div class="row mb-4">
         <div class="col-md-6">
@@ -38,7 +38,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- 月別グラフ -->
     <div class="row mb-4">
         <div class="col-12">
@@ -50,7 +50,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- プロジェクト別統計 -->
     <div class="row mb-4">
         <div class="col-md-6">
@@ -80,7 +80,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- ユーザー別統計 -->
         <div class="col-md-6">
             <div class="card">
@@ -110,7 +110,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- 月別詳細データ -->
     <div class="row mb-4">
         <div class="col-12">
@@ -149,14 +149,14 @@
             </div>
         </div>
     </div>
-    
+
     <!-- エクスポート -->
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">データエクスポート</h5>
-                    <a href="{{ url_for('report.export_csv', start_date=start_date, end_date=end_date) }}" 
+                    <a href="{{ url_for('report.export_csv', start_date=start_date, end_date=end_date) }}"
                        class="btn btn-success">
                         <i class="fas fa-download"></i> CSVエクスポート
                     </a>
@@ -171,18 +171,18 @@
 // 月別グラフの描画
 document.addEventListener('DOMContentLoaded', function() {
     const ctx = document.getElementById('monthlyChart').getContext('2d');
-    
+
     const monthlyData = [
         {% for month_data in monthly_stats %}
         {{ month_data.total_hours }}{% if not loop.last %},{% endif %}
         {% endfor %}
     ];
-    
+
     const monthLabels = [
         '1月', '2月', '3月', '4月', '5月', '6月',
         '7月', '8月', '9月', '10月', '11月', '12月'
     ];
-    
+
     new Chart(ctx, {
         type: 'bar',
         data: {

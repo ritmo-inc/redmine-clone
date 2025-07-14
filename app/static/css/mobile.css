@@ -1,0 +1,130 @@
+/* モバイル専用CSS */
+
+/* レスポンシブナビゲーション */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+    
+    .navbar-nav .nav-link {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .dropdown-menu {
+        border: none;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+}
+
+/* モバイル対応テーブル */
+@media (max-width: 768px) {
+    .table-responsive {
+        border: none;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+    
+    .table td, .table th {
+        padding: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 120px;
+    }
+    
+    .table .d-none.d-md-table-cell {
+        display: none !important;
+    }
+}
+
+/* モバイル対応フォーム */
+@media (max-width: 768px) {
+    .form-control, .form-select {
+        font-size: 16px; /* iOS ズーム防止 */
+        padding: 0.75rem;
+    }
+    
+    .btn {
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+    }
+    
+    .btn-group-vertical .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* モバイル対応カード */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 1rem;
+        border-radius: 0.75rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .card-title {
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+    }
+}
+
+/* タッチフレンドリーなインタラクション */
+@media (max-width: 768px) {
+    .btn, .badge, .list-group-item {
+        min-height: 44px; /* Apple推奨タッチターゲットサイズ */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .list-group-item {
+        justify-content: flex-start;
+        padding: 1rem;
+    }
+}
+
+/* モバイル専用ユーティリティ */
+.mobile-only {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-only {
+        display: block;
+    }
+    
+    .desktop-only {
+        display: none;
+    }
+}
+
+/* スワイプアクション準備 */
+.swipe-item {
+    position: relative;
+    overflow: hidden;
+}
+
+.swipe-actions {
+    position: absolute;
+    top: 0;
+    right: -120px;
+    width: 120px;
+    height: 100%;
+    background: #dc3545;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: right 0.3s ease;
+}
+
+.swipe-item.active .swipe-actions {
+    right: 0;
+}

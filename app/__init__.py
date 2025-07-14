@@ -13,6 +13,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 from werkzeug.wrappers.response import Response
 
+from app.core.error_handler import ErrorHandler, LogManager
+from app.core.performance import performance_monitor_middleware
 from app.logging_config import setup_logging
 from app.security import SecurityMiddleware
 
@@ -52,10 +54,10 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         project_root = os.path.dirname(os.path.dirname(__file__))
         instance_path = os.path.join(project_root, "instance")
         os.makedirs(instance_path, exist_ok=True)
-        
+
         # データベースファイルの絶対パス
         db_path = os.path.join(instance_path, "site.db")
-        
+
         # 環境変数のDATABASE_URLがあればそれを使用、なければ絶対パスで設定
         database_url = os.environ.get("DATABASE_URL")
         if database_url and database_url.startswith("sqlite:///"):
@@ -80,6 +82,17 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     security.init_app(app)
     csrf.init_app(app)
 
+    # エラーハンドリングとログの設定
+    error_handler = ErrorHandler()
+    error_handler.init_app(app)
+    LogManager.setup_logging(app)
+
+    # パフォーマンス監視の有効化
+    performance_monitor_middleware(app)
+
+    # モデルのインポート（マイグレーション実行のため）
+    from app.models import notification, project, task, task_comment, timelog, user
+
     # ロギング設定
     if not app.debug and not app.testing:
         setup_logging(app)
@@ -102,17 +115,21 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
         return Markup(text.replace("\n", "<br>"))
 
     # Blueprint登録
-    from app.routes.user import user_bp
+    from app.main.route import main_bp
+    from app.routes.notification import notification_bp
     from app.routes.project import project_bp
+    from app.routes.report import report_bp
     from app.routes.task import task_bp
     from app.routes.timelog import timelog_bp
-    from app.routes.report import report_bp
-    
+    from app.routes.user import user_bp
+
     app.register_blueprint(user_bp)
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
     app.register_blueprint(timelog_bp)
     app.register_blueprint(report_bp)
+    app.register_blueprint(notification_bp)
+    app.register_blueprint(main_bp)
 
     # ルートルート
     @app.route("/")
@@ -141,3 +158,15 @@ def load_user(user_id: str) -> Optional[Any]:  # 型アノテーションを修�
         return User.query.get(int(user_id))
     except Exception:
         return None
+
+    # ログイン情報を更新（ユーザーがログインしたとき）
+    @login_manager.user_loader
+    def load_user(user_id):
+        from app.models.user import User
+
+        user = User.query.get(int(user_id))
+        if user:
+            # ログイン時に情報を更新
+            user.update_login_info()
+            db.session.commit()
+        return user

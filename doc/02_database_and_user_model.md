@@ -2,13 +2,13 @@
 
 ## 今日のゴール
 
-タスク管理アプリケーションの基盤となるデータベースの基本概念を理解し、ユーザー認証機能の土台となるUserモデルを詳しく学習する。
+タスク管理アプリケーションの基盤となるデータベースの基本概念を理解し、ユーザー認証機能の土台となる User モデルを詳しく学習する。
 
 ## なぜこれを学ぶのか？
 
 アプリケーションは、データなしには存在できません。ユーザーの情報、タスクの内容、プロジェクトの詳細など、すべてがデータベースに保存されます。これは、図書館の本の管理システムのようなものです。本（データ）を整理し、誰がいつ借りたか（ユーザー情報）を記録し、効率的に検索できる仕組みが必要です。
 
-今日学ぶUserモデルは、アプリケーションの「人」の部分を担当する重要な基盤です。
+今日学ぶ User モデルは、アプリケーションの「人」の部分を担当する重要な基盤です。
 
 ## 実装内容
 
@@ -24,9 +24,9 @@
 └── リレーション (Relationship) = テーブル間の関係
 ```
 
-### 2. Userモデルの構造理解
+### 2. User モデルの構造理解
 
-現在のUserモデルを確認してみましょう：
+現在の User モデルを確認してみましょう：
 
 ```python
 # app/models/user.py の主要な部分
@@ -38,13 +38,13 @@ class User(UserMixin, db.Model):
     name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
-    
+
     # 追加情報
     department: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
-    
+
     # タイムスタンプ
     created_at: Mapped[datetime] = mapped_column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -64,7 +64,7 @@ class User(UserMixin, db.Model):
 - **department**: 部署名。任意項目（nullable=True）
 - **display_name**: 表示名。システム内での表示に使用
 - **is_admin**: 管理者権限フラグ。True/False
-- **is_active**: アクティブ状態。無効化されたユーザーはFalse
+- **is_active**: アクティブ状態。無効化されたユーザーは False
 
 #### タイムスタンプフィールド
 
@@ -73,7 +73,7 @@ class User(UserMixin, db.Model):
 
 ### 4. セキュリティ機能の理解
 
-Userモデルには、重要なセキュリティ機能が実装されています：
+User モデルには、重要なセキュリティ機能が実装されています：
 
 ```python
 def set_password(self, password: str) -> None:
@@ -114,14 +114,14 @@ poetry run python -c "from app import create_app, db; app = create_app(); app.ap
 ## 今日の成果
 
 1. データベースの基本概念を理解しました
-2. Userモデルの構造と各フィールドの役割を把握しました
+2. User モデルの構造と各フィールドの役割を把握しました
 3. セキュリティ機能（パスワードハッシュ化）の重要性を学びました
 4. データベース設計の基本原則を習得しました
 
 ## まとめ
 
 - データベースは、アプリケーションの「記憶装置」として機能
-- Userモデルは、認証機能の土台となる重要なコンポーネント
+- User モデルは、認証機能の土台となる重要なコンポーネント
 - セキュリティを考慮した設計が、安全なアプリケーション開発の基本
 - 適切なデータ型とフィールド設計が、後の開発効率に大きく影響
 

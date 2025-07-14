@@ -55,7 +55,7 @@ def seed_test_data() -> None:
         title="テストプロジェクト1",
         description="これはテスト用のプロジェクト1です",
         status="active",
-        created_by=admin.id
+        created_by=admin.id,
     )
     db.session.add(project1)
 
@@ -63,7 +63,7 @@ def seed_test_data() -> None:
         title="テストプロジェクト2",
         description="これはテスト用のプロジェクト2です",
         status="active",
-        created_by=user1.id
+        created_by=user1.id,
     )
     db.session.add(project2)
 

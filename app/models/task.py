@@ -95,6 +95,7 @@ class Task(db.Model):  # type: ignore
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
     start_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
+    due_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
     time_spent: Mapped[float] = mapped_column(db.Float, default=0)
 
     # Relationships
@@ -106,6 +107,14 @@ class Task(db.Model):  # type: ignore
         "User", foreign_keys=[created_by], back_populates="created_tasks"
     )
     project = relationship("Project")
+
+    # コメントと添付ファイルのリレーション
+    comments = relationship(
+        "TaskComment", back_populates="task", cascade="all, delete-orphan"
+    )
+    attachments = relationship(
+        "TaskAttachment", back_populates="task", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"
@@ -252,3 +261,15 @@ class Task(db.Model):  # type: ignore
     def is_completed(self) -> bool:
         """タスクが完了しているかどうか"""
         return self.status == TaskStatus.DONE
+
+    @property
+    def status_display(self) -> str:
+        """ステータスの表示用ラベルを取得（ダッシュボード用）"""
+        return self.status_label
+
+    @property
+    def is_overdue(self) -> bool:
+        """期限切れかどうかを判定"""
+        if not self.due_at:
+            return False
+        return self.due_at < datetime.now() and self.status != TaskStatus.DONE

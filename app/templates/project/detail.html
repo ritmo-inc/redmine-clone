@@ -10,7 +10,9 @@ block content %}
         >
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('project.list_projects') }}" class="text-decoration-none"
+        <a
+          href="{{ url_for('project.list_projects') }}"
+          class="text-decoration-none"
           ><i class="bi bi-kanban"></i> プロジェクト一覧</a
         >
       </li>
@@ -34,6 +36,12 @@ block content %}
         </span>
       </h1>
       <div class="btn-group">
+        <a
+          href="{{ url_for('project.analytics', project_id=project.id) }}"
+          class="btn btn-outline-info btn-sm"
+        >
+          <i class="bi bi-graph-up"></i> 分析
+        </a>
         <a
           href="{{ url_for('project.members', project_id=project.id) }}"
           class="btn btn-outline-primary btn-sm"
@@ -66,11 +74,50 @@ block content %}
         </div>
       </div>
 
+      <!-- プロジェクト統計 -->
+      <div class="mb-4">
+        <h6 class="text-muted mb-3"><i class="bi bi-bar-chart"></i> プロジェクト統計</h6>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="card border-primary">
+              <div class="card-body text-center">
+                <h5 class="card-title text-primary">{{ statistics.total_tasks }}</h5>
+                <p class="card-text small text-muted">総タスク数</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-success">
+              <div class="card-body text-center">
+                <h5 class="card-title text-success">{{ statistics.completed_tasks }}</h5>
+                <p class="card-text small text-muted">完了タスク</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-warning">
+              <div class="card-body text-center">
+                <h5 class="card-title text-warning">{{ statistics.in_progress_tasks }}</h5>
+                <p class="card-text small text-muted">進行中タスク</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-info">
+              <div class="card-body text-center">
+                <h5 class="card-title text-info">{{ statistics.total_hours }}h</h5>
+                <p class="card-text small text-muted">総作業時間</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 進捗状況 -->
       <div class="mb-4">
         <h6 class="text-muted mb-3"><i class="bi bi-graph-up"></i> 進捗状況</h6>
         <div class="progress" style="height: 25px">
-          {% set progress = project.get_progress() %}
+          {% set progress = statistics.completion_rate %}
           <div
             class="progress-bar bg-success"
             role="progressbar"
@@ -110,7 +157,9 @@ block content %}
             </thead>
             <tbody>
               {% for task in tasks %}
-              <tr class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.start_at %} is-doing{% endif %}">
+              <tr
+                class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.start_at %} is-doing{% endif %}"
+              >
                 <td>
                   <a
                     href="{{ url_for('task.detail', task_id=task.id) }}"
@@ -125,12 +174,14 @@ block content %}
                 </td>
                 <td class="text-center">
                   <span class="badge bg-{{ task.status_class }} rounded-pill">
-                    <i class="bi bi-circle-fill me-1"></i>{{ task.status_label }}
+                    <i class="bi bi-circle-fill me-1"></i>{{ task.status_label
+                    }}
                   </span>
                 </td>
                 <td class="text-center">
                   <span class="badge bg-{{ task.priority_class }} rounded-pill">
-                    <i class="bi bi-flag-fill me-1"></i>{{ task.priority_label }}
+                    <i class="bi bi-flag-fill me-1"></i>{{ task.priority_label
+                    }}
                   </span>
                 </td>
                 <td class="text-center">
@@ -188,8 +239,9 @@ block content %}
         </small>
         {% if tasks %}
         <div class="alert alert-warning mt-3 mb-0">
-          <i class="bi bi-exclamation-triangle-fill"></i> このプロジェクトには{{ tasks|length }}件のタスクが存在します。
-          <br>タスクが存在するプロジェクトは削除できません。先にタスクを削除してください。
+          <i class="bi bi-exclamation-triangle-fill"></i> このプロジェクトには{{
+          tasks|length }}件のタスクが存在します。
+          <br />タスクが存在するプロジェクトは削除できません。先にタスクを削除してください。
         </div>
         {% endif %}
       </div>

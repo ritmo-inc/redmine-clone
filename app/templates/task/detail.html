@@ -194,6 +194,123 @@ block content %}
         </div>
       </div>
       {% endif %}
+
+      <!-- コメント・添付ファイルセクション -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light py-3">
+          <h5 class="mb-0">
+            <i class="fas fa-comments"></i> コメント・添付ファイル
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- 既存のコメント一覧 -->
+          {% if task.comments %}
+          <div class="comment-list mb-4">
+            {% for comment in task.comments %}
+            <div class="comment-item border-bottom pb-3 mb-3">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-user-circle me-2 text-muted"></i>
+                  <strong>{{ comment.user.name }}</strong>
+                  <small class="text-muted ms-2">
+                    {{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}
+                  </small>
+                </div>
+              </div>
+              <div class="comment-content">
+                {{ comment.content|nl2br|safe }}
+              </div>
+              {% if comment.attachments %}
+              <div class="comment-attachments mt-2">
+                <small class="text-muted">添付ファイル:</small>
+                {% for attachment in comment.attachments %}
+                <div class="d-inline-block me-3">
+                  <a href="{{ url_for('task.download_attachment', attachment_id=attachment.id) }}" 
+                     class="text-decoration-none">
+                    <i class="fas fa-paperclip"></i> {{ attachment.original_filename }}
+                    <small class="text-muted">({{ attachment.file_size_human }})</small>
+                  </a>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted mb-4">まだコメントはありません。</p>
+          {% endif %}
+
+          <!-- タスク添付ファイル -->
+          {% if task.attachments %}
+          <div class="task-attachments mb-4">
+            <h6 class="mb-3">
+              <i class="fas fa-paperclip"></i> タスクに添付されたファイル
+            </h6>
+            <div class="row">
+              {% for attachment in task.attachments %}
+              <div class="col-md-6 mb-2">
+                <div class="card card-body p-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <a href="{{ url_for('task.download_attachment', attachment_id=attachment.id) }}" 
+                         class="text-decoration-none">
+                        <i class="fas fa-file"></i> {{ attachment.original_filename }}
+                      </a>
+                      <br>
+                      <small class="text-muted">
+                        {{ attachment.file_size_human }} - 
+                        {{ attachment.user.name }} - 
+                        {{ attachment.created_at.strftime('%Y-%m-%d') }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- コメント投稿フォーム -->
+          <form action="{{ url_for('task.add_comment', task_id=task.id) }}" 
+                method="post" 
+                enctype="multipart/form-data"
+                class="comment-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            
+            <div class="mb-3">
+              <label for="content" class="form-label">コメント</label>
+              <textarea name="content" 
+                        id="content" 
+                        class="form-control" 
+                        rows="4"
+                        placeholder="コメントを入力..."
+                        required></textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label for="attachment" class="form-label">
+                <i class="fas fa-paperclip"></i> ファイルを添付（任意）
+              </label>
+              <input type="file" 
+                     name="attachment" 
+                     id="attachment" 
+                     class="form-control"
+                     accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.xlsx,.xls">
+              <div class="form-text">
+                対応形式: PDF, Word, テキスト, 画像, ZIP, Excel (最大10MB)
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-comment"></i> コメント投稿
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
 
     <div class="col-md-4">

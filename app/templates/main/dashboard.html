@@ -1,0 +1,303 @@
+{% extends "base.html" %} {% block title %}ダッシュボード{% endblock %} {% block
+content %}
+<div class="container-fluid py-4">
+  <h1 class="h3 mb-4"><i class="fas fa-tachometer-alt"></i> ダッシュボード</h1>
+
+  <!-- 統計サマリーカード -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ total_tasks }}</h4>
+              <p class="mb-0">総タスク数</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-tasks fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ pending_tasks }}</h4>
+              <p class="mb-0">進行中タスク</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-clock fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ completed_tasks }}</h4>
+              <p class="mb-0">完了タスク</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-check fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ total_projects }}</h4>
+              <p class="mb-0">プロジェクト数</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-project-diagram fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- 最近のタスク -->
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="card-title mb-0">
+            <i class="fas fa-tasks"></i> 最近のタスク
+          </h5>
+          <a
+            href="{{ url_for('task.list_tasks') }}"
+            class="btn btn-sm btn-outline-primary"
+          >
+            すべて見る
+          </a>
+        </div>
+        <div class="card-body">
+          {% if recent_tasks %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>タイトル</th>
+                  <th>プロジェクト</th>
+                  <th>ステータス</th>
+                  <th>期限</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for task in recent_tasks %}
+                <tr>
+                  <td>
+                    <a
+                      href="{{ url_for('task.detail', task_id=task.id) }}"
+                      class="text-decoration-none"
+                    >
+                      {{ task.title[:50] }}{% if task.title|length > 50 %}...{%
+                      endif %}
+                    </a>
+                  </td>
+                  <td>
+                    {% if task.project %}
+                    <span class="badge bg-secondary"
+                      >{{ task.project.name }}</span
+                    >
+                    {% else %}
+                    <span class="text-muted">未設定</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span
+                      class="badge {% if task.status == 'completed' %}bg-success {% elif task.status == 'in_progress' %}bg-warning {% else %}bg-secondary{% endif %}"
+                    >
+                      {{ task.status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if task.due_date %}
+                    <small
+                      class="{% if task.is_overdue %}text-danger{% else %}text-muted{% endif %}"
+                    >
+                      {{ task.due_date.strftime('%Y/%m/%d') }}
+                    </small>
+                    {% else %}
+                    <span class="text-muted">未設定</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a
+                      href="{{ url_for('task.detail', task_id=task.id) }}"
+                      class="btn btn-sm btn-outline-primary"
+                    >
+                      <i class="fas fa-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+            <p class="text-muted">まだタスクがありません</p>
+            <a href="{{ url_for('task.create') }}" class="btn btn-primary">
+              <i class="fas fa-plus"></i> 最初のタスクを作成
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- サイドバー -->
+    <div class="col-lg-4">
+      <!-- 最新の通知 -->
+      <div class="card mb-4">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="card-title mb-0">
+            <i class="fas fa-bell"></i> 最新の通知
+          </h5>
+          <a
+            href="{{ url_for('notification.index') }}"
+            class="btn btn-sm btn-outline-primary"
+          >
+            すべて見る
+          </a>
+        </div>
+        <div class="card-body">
+          {% if recent_notifications %} {% for notification in
+          recent_notifications %}
+          <div
+            class="d-flex align-items-start mb-3 {% if not notification.is_read %}bg-light rounded p-2{% endif %}"
+          >
+            <div class="me-2">
+              <i
+                class="fas {% if notification.type == 'task_assigned' %}fa-user-plus text-primary {% elif notification.type == 'task_completed' %}fa-check-circle text-success {% elif notification.type == 'task_deadline' %}fa-clock text-warning {% else %}fa-info-circle text-info{% endif %}"
+              >
+              </i>
+            </div>
+            <div class="flex-grow-1">
+              <p class="mb-1 small">{{ notification.message }}</p>
+              <small class="text-muted"
+                >{{ notification.created_at.strftime('%m/%d %H:%M') }}</small
+              >
+            </div>
+          </div>
+          {% endfor %} {% else %}
+          <div class="text-center py-3">
+            <i class="fas fa-bell-slash fa-2x text-muted mb-2"></i>
+            <p class="text-muted mb-0">新しい通知はありません</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- クイックアクション -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-bolt"></i> クイックアクション
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('task.create') }}" class="btn btn-primary">
+              <i class="fas fa-plus"></i> 新しいタスク
+            </a>
+            <a
+              href="{{ url_for('project.create') }}"
+              class="btn btn-outline-primary"
+            >
+              <i class="fas fa-folder-plus"></i> 新しいプロジェクト
+            </a>
+            <a
+              href="{{ url_for('task.list_tasks') }}"
+              class="btn btn-outline-secondary"
+            >
+              <i class="fas fa-list"></i> タスク一覧
+            </a>
+            <a
+              href="{{ url_for('project.list_projects') }}"
+              class="btn btn-outline-secondary"
+            >
+              <i class="fas fa-folder"></i> プロジェクト一覧
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進捗サマリー -->
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-chart-pie"></i> 進捗サマリー
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if total_tasks > 0 %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <small>完了率</small>
+              <small
+                >{{ "%.1f"|format((completed_tasks / total_tasks * 100))
+                }}%</small
+              >
+            </div>
+            <div class="progress">
+              <div
+                class="progress-bar bg-success"
+                role="progressbar"
+                style="width: {{ (completed_tasks / total_tasks * 100) }}%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- プロジェクト別サマリー -->
+          {% if project_stats %}
+          <h6 class="text-muted mb-2">プロジェクト別</h6>
+          {% for project in project_stats %}
+          <div class="mb-2">
+            <div class="d-flex justify-content-between">
+              <small class="text-truncate">{{ project.name }}</small>
+              <small
+                >{{ project.completed_tasks }}/{{ project.total_tasks }}</small
+              >
+            </div>
+            <div class="progress" style="height: 4px">
+              <div
+                class="progress-bar bg-info"
+                role="progressbar"
+                style="width: {% if project.total_tasks > 0 %}{{ (project.completed_tasks / project.total_tasks * 100) }}{% else %}0{% endif %}%"
+              ></div>
+            </div>
+          </div>
+          {% endfor %} {% endif %} {% else %}
+          <div class="text-center py-3">
+            <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+            <p class="text-muted mb-0">データがありません</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

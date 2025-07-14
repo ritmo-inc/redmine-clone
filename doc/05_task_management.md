@@ -9,7 +9,7 @@
 タスク管理機能は、このアプリケーションの最も重要な機能です。この機能を実装することで、以下の高度な技術要素を習得できます：
 
 - **列挙型（Enum）の活用**: ステータスや優先度を安全に管理
-- **複雑なリレーション**: プロジェクト・ユーザー・タスクの3つの関係を正しく設計
+- **複雑なリレーション**: プロジェクト・ユーザー・タスクの 3 つの関係を正しく設計
 - **フィルタリング機能**: データの絞り込み表示
 - **動的フォーム**: 状況に応じてフォームの内容を変更
 
@@ -17,17 +17,17 @@
 
 ### 1. タスクステータスの列挙型設計
 
-タスクの状態を安全に管理するためのEnum型を実装します。
+タスクの状態を安全に管理するための Enum 型を実装します。
 
 ```python
 # app/models/task.py
 class TaskStatus(str, Enum):
     """Task status enum class"""
-    
+
     TODO = "todo"
     IN_PROGRESS = "in_progress"
     DONE = "done"
-    
+
     @property
     def label(self) -> str:
         return {
@@ -35,7 +35,7 @@ class TaskStatus(str, Enum):
             self.IN_PROGRESS: "進行中",
             self.DONE: "完了",
         }[self]
-    
+
     @property
     def badge_color(self) -> str:
         return {
@@ -46,23 +46,24 @@ class TaskStatus(str, Enum):
 ```
 
 **設計のポイント:**
+
 - `str`を継承することでデータベースに文字列として保存
 - `label`プロパティで日本語表示名を提供
-- `badge_color`プロパティでUI表示色を管理
+- `badge_color`プロパティで UI 表示色を管理
 
 ### 2. タスク優先度の設計
 
-タスクの重要度を管理するためのEnum型を実装します。
+タスクの重要度を管理するための Enum 型を実装します。
 
 ```python
 # app/models/task.py
 class TaskPriority(int, Enum):
     """タスク優先度の列挙型クラス"""
-    
+
     LOW = 1
     MEDIUM = 2
     HIGH = 3
-    
+
     @property
     def label(self) -> str:
         return {
@@ -70,7 +71,7 @@ class TaskPriority(int, Enum):
             self.MEDIUM: "中",
             self.HIGH: "高",
         }[self]
-    
+
     @property
     def badge_color(self) -> str:
         return {
@@ -81,8 +82,9 @@ class TaskPriority(int, Enum):
 ```
 
 **優先度設計の理由:**
+
 - 数値として保存することで並び替えが容易
-- 3段階に限定することで選択の迷いを排除
+- 3 段階に限定することで選択の迷いを排除
 - 色分けによる視覚的な判別を可能にする
 
 ### 3. タスクモデルの実装
@@ -93,7 +95,7 @@ class TaskPriority(int, Enum):
 # app/models/task.py
 class Task(db.Model):
     __tablename__ = "task"
-    
+
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     title: Mapped[str] = mapped_column(db.String(100), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(db.Text)
@@ -119,6 +121,7 @@ class Task(db.Model):
 ```
 
 **重要なリレーション:**
+
 - `user_id`: タスクの作成者
 - `assignee_id`: タスクの担当者（作成者と担当者は異なる場合がある）
 - `project_id`: 所属するプロジェクト（必須）
@@ -150,6 +153,7 @@ def validate_estimated_hours(self, key: str, value: Optional[float]) -> Optional
 ```
 
 **バリデーションの重要性:**
+
 - データベースレベルでの整合性チェック
 - ユーザー入力ミスの防止
 - アプリケーションの信頼性向上
@@ -173,13 +177,13 @@ class TaskForm(FlaskForm):
         validators=[Length(max=1000, message="説明は1000文字以内で入力してください")],
     )
     project_id = SelectField(
-        "プロジェクト", 
-        coerce=int, 
+        "プロジェクト",
+        coerce=int,
         validators=[DataRequired(message="プロジェクトを選択してください")]
     )
     assignee_id = SelectField(
-        "担当者", 
-        coerce=int, 
+        "担当者",
+        coerce=int,
         validators=[Optional()]
     )
     priority = SelectField(
@@ -200,14 +204,15 @@ class TaskForm(FlaskForm):
 ```
 
 **フォーム設計のポイント:**
+
 - `coerce=int`でデータ型を明示
 - `Optional()`で必須でないフィールドを指定
 - `NumberRange`で数値の範囲を制限
-- Enumの値をchoicesで使用
+- Enum の値を choices で使用
 
 ### 6. タスクルートの実装
 
-タスクのCRUD操作を処理するルートを実装します。
+タスクの CRUD 操作を処理するルートを実装します。
 
 ```python
 # app/routes/task.py
@@ -216,20 +221,20 @@ def index():
     # フィルタリングパラメータの取得
     status_filter = request.args.get("status", "")
     project_filter = request.args.get("project", "", type=int)
-    
+
     # ベースクエリの作成
     query = Task.query
-    
+
     # フィルタリングの適用
     if status_filter and status_filter != "all":
         query = query.filter(Task.status == status_filter)
-    
+
     if project_filter:
         query = query.filter(Task.project_id == project_filter)
-    
+
     # 結果の取得
     tasks = query.order_by(Task.created_at.desc()).all()
-    
+
     # フォームとプロジェクト一覧の準備
     form = TaskForm()
     form.project_id.choices = [
@@ -238,19 +243,20 @@ def index():
     form.assignee_id.choices = [
         (u.id, u.display_name) for u in User.query.filter_by(is_active=True).all()
     ]
-    
+
     projects = Project.query.filter_by(status="active").all()
-    
-    return render_template("task/index.html", 
-                         tasks=tasks, 
-                         form=form, 
+
+    return render_template("task/index.html",
+                         tasks=tasks,
+                         form=form,
                          projects=projects,
                          status_filter=status_filter,
                          project_filter=project_filter)
 ```
 
 **高度な機能:**
-- **動的フィルタリング**: URLパラメータによるタスク絞り込み
+
+- **動的フィルタリング**: URL パラメータによるタスク絞り込み
 - **動的フォーム**: アクティブなプロジェクトのみ選択肢に表示
 - **複数条件検索**: ステータスとプロジェクトの組み合わせ検索
 
@@ -263,24 +269,24 @@ def index():
 @task_bp.route("/<int:task_id>")
 def detail(task_id: int):
     task = Task.query.get_or_404(task_id)
-    
+
     # タスクに関連するタイムログの取得
     time_logs = TimeLog.query.filter_by(task_id=task.id).order_by(TimeLog.created_at.desc()).all()
-    
+
     # 合計作業時間の計算
     total_time = sum(log.duration for log in time_logs)
-    
-    return render_template("task/detail.html", 
-                         task=task, 
-                         time_logs=time_logs, 
+
+    return render_template("task/detail.html",
+                         task=task,
+                         time_logs=time_logs,
                          total_time=total_time)
 ```
 
 ## ポイント解説
 
-### 1. Enumの活用メリット
+### 1. Enum の活用メリット
 
-Enumを使用することで以下のメリットが得られます：
+Enum を使用することで以下のメリットが得られます：
 
 ```python
 # 悪い例：文字列の直接使用
@@ -309,7 +315,7 @@ Task ──┬── User (作成者)
 
 ### 3. フィルタリング機能の実装
 
-URLパラメータを使用したフィルタリングにより、ユーザーは必要な情報を素早く見つけることができます：
+URL パラメータを使用したフィルタリングにより、ユーザーは必要な情報を素早く見つけることができます：
 
 ```
 /tasks?status=todo&project=1  # プロジェクト1の未完了タスク
@@ -321,11 +327,13 @@ URLパラメータを使用したフィルタリングにより、ユーザー�
 完成した機能の動作確認を行います：
 
 1. **タスク一覧の表示**
+
    - http://127.0.0.1:5000/tasks にアクセス
    - タスクが優先度別に色分けされて表示される
    - ステータスフィルタが機能する
 
 2. **タスクの作成**
+
    - 新規タスクフォームで入力
    - プロジェクトと担当者の選択
    - 優先度と見積もり時間の設定
@@ -337,8 +345,8 @@ URLパラメータを使用したフィルタリングにより、ユーザー�
 
 ## まとめ
 
-- タスク管理の完全なCRUD機能を実装しました
-- Enumを使用した安全なステータス管理を学びました
+- タスク管理の完全な CRUD 機能を実装しました
+- Enum を使用した安全なステータス管理を学びました
 - 複雑なリレーションの設計と実装を体験しました
 - フィルタリング機能によるユーザビリティの向上を実現しました
 - バリデーション機能によるデータ整合性の確保を学びました

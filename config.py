@@ -25,6 +25,10 @@ class Config:
         or f"sqlite:///{os.path.join(os.path.dirname(__file__), 'instance', 'site.db')}"
     )
 
+    # ファイルアップロード設定
+    UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB
+
 
 class TestConfig(Config):
     """テスト用の設定クラス"""

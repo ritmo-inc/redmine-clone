@@ -6,15 +6,15 @@
 
 ## なぜこれを学ぶのか？
 
-ユーザー認証は、Webアプリケーションの「門番」のような役割を果たします。これは、あなたの家の玄関にある鍵と同じで、正しい鍵（ユーザー名とパスワード）を持つ人だけが中に入れるようにします。
+ユーザー認証は、Web アプリケーションの「門番」のような役割を果たします。これは、あなたの家の玄関にある鍵と同じで、正しい鍵（ユーザー名とパスワード）を持つ人だけが中に入れるようにします。
 
 また、一度ログインした後は「セッション」という仕組みで、その人が正当なユーザーであることを覚えておきます。これは、友人があなたの家を訪れた時に、一度確認すれば、その日の間は何度でも自由に出入りできるのと似ています。
 
 ## 実装内容
 
-### 1. Flask-Loginの基本概念
+### 1. Flask-Login の基本概念
 
-Flask-Loginは、ユーザー認証を簡単に実装できるFlaskの拡張機能です。
+Flask-Login は、ユーザー認証を簡単に実装できる Flask の拡張機能です。
 
 #### 主要なコンポーネント
 
@@ -28,9 +28,9 @@ login_manager.login_message = "このページにアクセスするにはログ�
 login_manager.login_message_category = "warning"
 ```
 
-### 2. Userモデルの認証機能
+### 2. User モデルの認証機能
 
-現在のUserモデルには、Flask-Loginに必要な機能が実装されています：
+現在の User モデルには、Flask-Login に必要な機能が実装されています：
 
 ```python
 # app/models/user.py
@@ -38,7 +38,7 @@ from flask_login import UserMixin
 
 class User(UserMixin, db.Model):
     # ...既存のフィールド...
-    
+
     def set_password(self, password: str) -> None:
         """パスワードをハッシュ化して保存"""
         self.password_hash = generate_password_hash(password)
@@ -48,16 +48,16 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 ```
 
-#### UserMixinが提供する機能
+#### UserMixin が提供する機能
 
 - `is_authenticated`: ユーザーが認証済みかどうか
 - `is_active`: ユーザーがアクティブかどうか
 - `is_anonymous`: 匿名ユーザーかどうか
-- `get_id()`: ユーザーIDを取得
+- `get_id()`: ユーザー ID を取得
 
 ### 3. ユーザーローダー関数
 
-Flask-Loginが、セッションからユーザーを復元するために使用する関数：
+Flask-Login が、セッションからユーザーを復元するために使用する関数：
 
 ```python
 # app/__init__.py
@@ -65,7 +65,7 @@ Flask-Loginが、セッションからユーザーを復元するために使用
 def load_user(user_id: str) -> Optional[Any]:
     """セッションからユーザーIDを受け取り、Userオブジェクトを返す"""
     from app.models.user import User
-    
+
     try:
         return User.query.get(int(user_id))
     except Exception:
@@ -104,13 +104,13 @@ def login():
     if form.validate_on_submit():
         # ユーザーをメールアドレスで検索
         user = User.query.filter_by(email=form.email.data).first()
-        
+
         # パスワードをチェック
         if user and user.check_password(form.password.data):
             # ログイン処理
             login_user(user, remember=form.remember_me.data)
             flash('ログインしました。', 'success')
-            
+
             # 元々アクセスしようとしていたページがあれば、そこにリダイレクト
             next_page = request.args.get('next')
             if not next_page or url_parse(next_page).netloc != '':
@@ -118,7 +118,7 @@ def login():
             return redirect(next_page)
         else:
             flash('メールアドレスまたはパスワードが間違っています。', 'error')
-    
+
     return render_template('user/login.html', form=form)
 
 @user_bp.route('/logout')
@@ -132,10 +132,10 @@ def logout():
 
 ### 6. セッション管理
 
-Flask-Loginは、以下の方法でセッションを管理します：
+Flask-Login は、以下の方法でセッションを管理します：
 
-1. **ログイン時**: ユーザーIDをセッションに保存
-2. **リクエスト時**: セッションからユーザーIDを取得し、`load_user`関数でUserオブジェクトを復元
+1. **ログイン時**: ユーザー ID をセッションに保存
+2. **リクエスト時**: セッションからユーザー ID を取得し、`load_user`関数で User オブジェクトを復元
 3. **ログアウト時**: セッションからユーザー情報を削除
 
 ### 7. テンプレートでの認証状態確認
@@ -145,11 +145,11 @@ Flask-Loginは、以下の方法でセッションを管理します：
 ```html
 <!-- app/templates/base.html の一部 -->
 {% if current_user.is_authenticated %}
-    <p>こんにちは、{{ current_user.first_name }}さん！</p>
-    <a href="{{ url_for('user.logout') }}">ログアウト</a>
+<p>こんにちは、{{ current_user.first_name }}さん！</p>
+<a href="{{ url_for('user.logout') }}">ログアウト</a>
 {% else %}
-    <a href="{{ url_for('user.login') }}">ログイン</a>
-    <a href="{{ url_for('user.register') }}">新規登録</a>
+<a href="{{ url_for('user.login') }}">ログイン</a>
+<a href="{{ url_for('user.register') }}">新規登録</a>
 {% endif %}
 ```
 
@@ -169,10 +169,10 @@ user.set_password("plain_password")  # ✅ ハッシュ化される
 
 ### 2. セッションの仕組み
 
-1. **ユーザーがログイン** → サーバーがセッションIDを生成
-2. **セッションIDをCookieとして送信** → ブラウザが保存
-3. **次回のリクエスト時** → ブラウザがCookieを自動送信
-4. **サーバーがセッションIDを確認** → ユーザーを特定
+1. **ユーザーがログイン** → サーバーがセッション ID を生成
+2. **セッション ID を Cookie として送信** → ブラウザが保存
+3. **次回のリクエスト時** → ブラウザが Cookie を自動送信
+4. **サーバーがセッション ID を確認** → ユーザーを特定
 
 ### 3. `@login_required`デコレータ
 
@@ -185,21 +185,22 @@ def protected_page():
     return "ログインユーザーのみアクセス可能"
 ```
 
-### 4. CSRFプロテクション
+### 4. CSRF プロテクション
 
-フォームには自動的にCSRFトークンが追加され、セキュリティが強化されます：
+フォームには自動的に CSRF トークンが追加され、セキュリティが強化されます：
 
 ```html
 <form method="POST">
-    {{ form.hidden_tag() }}  <!-- CSRFトークンが含まれる -->
-    <!-- その他のフィールド -->
+  {{ form.hidden_tag() }}
+  <!-- CSRFトークンが含まれる -->
+  <!-- その他のフィールド -->
 </form>
 ```
 
 ## 今日の成果
 
 1. ユーザー認証の基本概念を理解しました
-2. Flask-Loginの設定と使用方法を学習しました
+2. Flask-Login の設定と使用方法を学習しました
 3. セッション管理の仕組みを理解しました
 4. セキュアなパスワード処理の重要性を学びました
 
@@ -213,9 +214,9 @@ def protected_page():
 ## まとめ
 
 - ユーザー認証は、正当なユーザーのみにアクセスを許可する重要な機能
-- Flask-Loginを使用することで、セッション管理が自動化される
+- Flask-Login を使用することで、セッション管理が自動化される
 - パスワードは必ずハッシュ化して保存する
-- CSRFプロテクションにより、セキュリティが強化される
+- CSRF プロテクションにより、セキュリティが強化される
 
 ## 更新履歴
 

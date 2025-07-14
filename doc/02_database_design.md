@@ -2,11 +2,11 @@
 
 ## 今日のゴール
 
-データベースの基本概念を理解し、ユーザー認証機能の土台となるUserモデルを学習する。
+データベースの基本概念を理解し、ユーザー認証機能の土台となる User モデルを学習する。
 
 ## なぜこれを学ぶのか？
 
-Webアプリケーションにおいて、データベースは「情報の宝庫」です。これは、図書館の本棚のようなもので、情報を整理して保管し、必要な時に素早く取り出せるようにします。
+Web アプリケーションにおいて、データベースは「情報の宝庫」です。これは、図書館の本棚のようなもので、情報を整理して保管し、必要な時に素早く取り出せるようにします。
 
 ユーザー認証機能は、あなたの家の鍵のようなものです。正しい鍵を持つ人だけが中に入れるように、正しいユーザーだけがアプリケーションにアクセスできるようにします。
 
@@ -16,20 +16,20 @@ Webアプリケーションにおいて、データベースは「情報の宝�
 
 #### データベースとは？
 
-データベースは、情報を体系的に整理して保存するシステムです。今回はSQLiteという軽量なデータベースを使用します。
+データベースは、情報を体系的に整理して保存するシステムです。今回は SQLite という軽量なデータベースを使用します。
 
 #### テーブルとは？
 
-テーブルは、データベース内の情報を整理する「表」のようなものです。Excelの表をイメージしてください。
+テーブルは、データベース内の情報を整理する「表」のようなものです。Excel の表をイメージしてください。
 
 #### レコードとカラム
 
 - **レコード（行）**: 一つの情報のまとまり（例：一人のユーザー情報）
 - **カラム（列）**: 情報の種類（例：名前、メールアドレス、パスワード）
 
-### 2. Userモデルの設計
+### 2. User モデルの設計
 
-現在のUserモデルを確認してみましょう：
+現在の User モデルを確認してみましょう：
 
 ```python
 # app/models/user.py
@@ -41,7 +41,7 @@ from app.models import db
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -56,28 +56,35 @@ class User(UserMixin, db.Model):
 ### 3. 各フィールドの説明
 
 #### 主キー（Primary Key）
+
 ```python
 id = db.Column(db.Integer, primary_key=True)
 ```
-- 各ユーザーを一意に識別するID
+
+- 各ユーザーを一意に識別する ID
 - 自動的に連番が割り当てられる
 
 #### 基本情報
+
 ```python
 username = db.Column(db.String(80), unique=True, nullable=False)
 email = db.Column(db.String(120), unique=True, nullable=False)
 ```
+
 - `unique=True`: 重複を許可しない
 - `nullable=False`: 空値を許可しない
 
 #### セキュリティ
+
 ```python
 password_hash = db.Column(db.String(255), nullable=False)
 ```
+
 - パスワードは暗号化して保存
 - 元のパスワードは保存しない（セキュリティ上の理由）
 
 #### 管理情報
+
 ```python
 is_active = db.Column(db.Boolean, default=True, nullable=False)
 created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
@@ -106,7 +113,7 @@ from app.models import db
 def init_database() -> None:
     """データベースを初期化する"""
     app = create_app()
-    
+
     with app.app_context():
         # データベーステーブルを作成
         db.create_all()
@@ -144,32 +151,32 @@ def check_password(self, password: str) -> bool:
     return check_password_hash(self.password_hash, password)
 ```
 
-### 2. Flask-Loginとの連携
+### 2. Flask-Login との連携
 
-`UserMixin`を継承することで、Flask-Loginが提供する認証機能を使用できます：
+`UserMixin`を継承することで、Flask-Login が提供する認証機能を使用できます：
 
 - `is_authenticated`: ユーザーが認証済みかどうか
 - `is_active`: ユーザーがアクティブかどうか
 - `is_anonymous`: 匿名ユーザーかどうか
-- `get_id()`: ユーザーIDを取得
+- `get_id()`: ユーザー ID を取得
 
 ### 3. データベースの制約
 
-- **NOT NULL制約**: 必須フィールドの設定
-- **UNIQUE制約**: 重複を防ぐ設定
-- **DEFAULT値**: デフォルト値の設定
+- **NOT NULL 制約**: 必須フィールドの設定
+- **UNIQUE 制約**: 重複を防ぐ設定
+- **DEFAULT 値**: デフォルト値の設定
 
 ## 今日の成果
 
 1. データベースの基本概念を理解しました
-2. Userモデルの設計を学習しました
+2. User モデルの設計を学習しました
 3. セキュリティを考慮したパスワード処理を理解しました
 4. データベース初期化スクリプトを作成しました
 
 ## まとめ
 
 - データベースは情報を整理して保存するシステム
-- Userモデルは認証機能の土台となる重要な設計
+- User モデルは認証機能の土台となる重要な設計
 - パスワードは必ずハッシュ化して保存する
 - 適切な制約を設定することでデータの整合性を保つ
 

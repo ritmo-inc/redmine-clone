@@ -6,13 +6,13 @@
 
 ## なぜこれを学ぶのか？
 
-実際の業務では、大量のタスクを効率的に管理する必要があります。一つずつ削除するのは非効率的で、ユーザビリティの観点からも問題です。バルク操作機能は、多くのWebアプリケーションで標準的な機能として実装されており、ユーザーの作業効率を大幅に向上させます。
+実際の業務では、大量のタスクを効率的に管理する必要があります。一つずつ削除するのは非効率的で、ユーザビリティの観点からも問題です。バルク操作機能は、多くの Web アプリケーションで標準的な機能として実装されており、ユーザーの作業効率を大幅に向上させます。
 
 ## 実装内容
 
 ### 1. バルク削除ルートの実装
 
-まず、複数のタスクを一括で削除するAPIエンドポイントを作成します。
+まず、複数のタスクを一括で削除する API エンドポイントを作成します。
 
 **app/routes/task.py** にバルク削除ルートを追加：
 
@@ -22,16 +22,16 @@
 def bulk_delete() -> ResponseType:
     """複数のタスクを一括削除"""
     selected_tasks = request.form.getlist("selected_tasks[]")
-    
+
     if not selected_tasks:
         flash("削除するタスクが選択されていません。", "warning")
         return redirect(url_for("task.list_tasks"))
-    
+
     try:
         # 削除権限をチェック
         task_ids = [int(task_id) for task_id in selected_tasks]
         tasks_to_delete = Task.query.filter(Task.id.in_(task_ids)).all()
-        
+
         # 権限チェック
         accessible_tasks = []
         for task in tasks_to_delete:
@@ -39,11 +39,11 @@ def bulk_delete() -> ResponseType:
                 accessible_tasks.append(task)
             else:
                 # プロジェクトメンバーまたは担当者のみ削除可能
-                if (task.project.created_by == current_user.id or 
+                if (task.project.created_by == current_user.id or
                     current_user in task.project.members or
                     task.user_id == current_user.id):
                     accessible_tasks.append(task)
-        
+
         # 削除実行
         deleted_count = 0
         for task in accessible_tasks:
@@ -51,21 +51,21 @@ def bulk_delete() -> ResponseType:
             TimeLog.query.filter_by(task_id=task.id).delete()
             db.session.delete(task)
             deleted_count += 1
-        
+
         db.session.commit()
-        
+
         if deleted_count > 0:
             flash(f"{deleted_count}件のタスクを削除しました。", "success")
         else:
             flash("削除権限のあるタスクがありませんでした。", "warning")
-            
+
     except ValueError:
         flash("無効なタスクIDが含まれています。", "error")
     except SQLAlchemyError as e:
         db.session.rollback()
         current_app.logger.error(f"バルク削除エラー: {e}")
         flash("削除に失敗しました。", "error")
-    
+
     return redirect(url_for("task.list_tasks"))
 ```
 
@@ -103,60 +103,71 @@ def bulk_delete() -> ResponseType:
 </form>
 ```
 
-### 3. JavaScript実装
+### 3. JavaScript 実装
 
 バルク削除機能のインタラクション制御：
 
 ```javascript
 // バルク削除機能のJavaScript
-document.addEventListener('DOMContentLoaded', function() {
-  const selectAllCheckbox = document.getElementById('select-all');
-  const taskCheckboxes = document.querySelectorAll('.task-select');
-  const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
-  const bulkDeleteForm = document.getElementById('bulk-delete-form');
-  
+document.addEventListener("DOMContentLoaded", function () {
+  const selectAllCheckbox = document.getElementById("select-all");
+  const taskCheckboxes = document.querySelectorAll(".task-select");
+  const bulkDeleteBtn = document.getElementById("bulk-delete-btn");
+  const bulkDeleteForm = document.getElementById("bulk-delete-form");
+
   // 全選択チェックボックスの制御
-  selectAllCheckbox.addEventListener('change', function() {
-    taskCheckboxes.forEach(checkbox => {
+  selectAllCheckbox.addEventListener("change", function () {
+    taskCheckboxes.forEach((checkbox) => {
       checkbox.checked = this.checked;
     });
     updateBulkDeleteButton();
   });
-  
+
   // 各タスクチェックボックスの制御
-  taskCheckboxes.forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
+  taskCheckboxes.forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
       // 全選択チェックボックスの状態を更新
-      const checkedCount = document.querySelectorAll('.task-select:checked').length;
+      const checkedCount = document.querySelectorAll(
+        ".task-select:checked"
+      ).length;
       selectAllCheckbox.checked = checkedCount === taskCheckboxes.length;
-      selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < taskCheckboxes.length;
-      
+      selectAllCheckbox.indeterminate =
+        checkedCount > 0 && checkedCount < taskCheckboxes.length;
+
       updateBulkDeleteButton();
     });
   });
-  
+
   // 一括削除ボタンの状態を更新
   function updateBulkDeleteButton() {
-    const checkedCount = document.querySelectorAll('.task-select:checked').length;
+    const checkedCount = document.querySelectorAll(
+      ".task-select:checked"
+    ).length;
     bulkDeleteBtn.disabled = checkedCount === 0;
-    
+
     if (checkedCount > 0) {
       bulkDeleteBtn.textContent = `選択した${checkedCount}件のタスクを削除`;
     } else {
-      bulkDeleteBtn.textContent = '選択したタスクを削除';
+      bulkDeleteBtn.textContent = "選択したタスクを削除";
     }
   }
-  
+
   // 一括削除フォーム送信時の確認
-  bulkDeleteForm.addEventListener('submit', function(e) {
-    const checkedCount = document.querySelectorAll('.task-select:checked').length;
+  bulkDeleteForm.addEventListener("submit", function (e) {
+    const checkedCount = document.querySelectorAll(
+      ".task-select:checked"
+    ).length;
     if (checkedCount === 0) {
       e.preventDefault();
-      alert('削除するタスクを選択してください。');
+      alert("削除するタスクを選択してください。");
       return false;
     }
-    
-    if (!confirm(`選択した${checkedCount}件のタスクを削除しますか？\\n\\n※この操作は元に戻すことができません。`)) {
+
+    if (
+      !confirm(
+        `選択した${checkedCount}件のタスクを削除しますか？\\n\\n※この操作は元に戻すことができません。`
+      )
+    ) {
       e.preventDefault();
       return false;
     }
@@ -164,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 ```
 
-### 4. CSSスタイル
+### 4. CSS スタイル
 
 **app/static/css/task.css** にバルク削除機能のスタイルを追加：
 
@@ -214,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 **権限チェック**：ユーザーが削除権限を持つタスクのみを削除対象とし、不正なアクセスを防ぎます。馬術で言えば、馬を扱う資格のない人が馬を操作しようとするのを防ぐ安全装置のようなものです。
 
-**CSRFトークン**：フォームにCSRFトークンを含めることで、クロスサイトリクエストフォージェリ攻撃を防ぎます。
+**CSRF トークン**：フォームに CSRF トークンを含めることで、クロスサイトリクエストフォージェリ攻撃を防ぎます。
 
 ### 2. ユーザビリティの向上
 
@@ -246,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 - バルク操作機能により、複数のタスクを効率的に削除できるようになった
 - セキュリティ面の配慮により、権限チェックを適切に実装
-- ユーザビリティを重視したインタラクティブなUI実装
+- ユーザビリティを重視したインタラクティブな UI 実装
 - フロントエンドとバックエンドの連携により、スムーズな操作を実現
 
 ## 更新履歴

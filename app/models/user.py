@@ -63,6 +63,40 @@ class User(UserMixin, db.Model):  # type: ignore
             "AppenderQuery[Project]"  # SQLAlchemyのdynamicリレーションシップ
         )
 
+    # コメントと添付ファイルのリレーション
+    task_comments = relationship(
+        "TaskComment", back_populates="user", cascade="all, delete-orphan"
+    )
+    task_attachments = relationship(
+        "TaskAttachment", back_populates="user", cascade="all, delete-orphan"
+    )
+
+    # ユーザープロファイル関連
+    profile_bio: Mapped[Optional[str]] = mapped_column(
+        db.Text, nullable=True
+    )  # 自己紹介
+    profile_skills: Mapped[Optional[str]] = mapped_column(
+        db.Text, nullable=True
+    )  # スキル（JSON形式で保存）
+    profile_avatar_filename: Mapped[Optional[str]] = mapped_column(
+        db.String(255), nullable=True
+    )  # アバター画像ファイル名
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(
+        db.DateTime, nullable=True
+    )  # 最終ログイン日時
+    login_count: Mapped[int] = mapped_column(db.Integer, default=0)  # ログイン回数
+
+    # 通知設定
+    email_notifications: Mapped[bool] = mapped_column(
+        db.Boolean, default=True
+    )  # メール通知の有効/無効
+    task_notifications: Mapped[bool] = mapped_column(
+        db.Boolean, default=True
+    )  # タスク通知の有効/無効
+    comment_notifications: Mapped[bool] = mapped_column(
+        db.Boolean, default=True
+    )  # コメント通知の有効/無効
+
     def set_password(self, password: str) -> None:
         """パスワードをハッシュ化して設定"""
         self.password = generate_password_hash(password)
@@ -130,4 +164,47 @@ class User(UserMixin, db.Model):  # type: ignore
             "run_task_id": self.run_task_id,
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
+        }
+
+    def update_login_info(self) -> None:
+        """ログイン情報を更新"""
+        self.last_login_at = datetime.utcnow()
+        self.login_count += 1
+
+    def get_skills_list(self) -> List[str]:
+        """スキルリストを取得（JSON文字列から変換）"""
+        if self.profile_skills:
+            try:
+                import json
+
+                return json.loads(self.profile_skills)
+            except (json.JSONDecodeError, TypeError):
+                return []
+        return []
+
+    def set_skills_list(self, skills: List[str]) -> None:
+        """スキルリストを設定（JSON文字列に変換）"""
+        import json
+
+        self.profile_skills = json.dumps(skills, ensure_ascii=False)
+
+    @property
+    def full_name(self) -> str:
+        """表示名または名前を返す"""
+        return self.display_name or self.name
+
+    @property
+    def activity_summary(self) -> dict:
+        """ユーザーのアクティビティサマリー"""
+        from app.models.task import Task
+        from app.models.task_comment import TaskComment
+
+        return {
+            "total_tasks": len(self.tasks),
+            "completed_tasks": len(self.completed_tasks),
+            "active_tasks": len(self.active_tasks),
+            "total_comments": TaskComment.query.filter_by(user_id=self.id).count(),
+            "projects_count": len(self.projects_list),
+            "login_count": self.login_count,
+            "last_login": self.last_login_at,
         }

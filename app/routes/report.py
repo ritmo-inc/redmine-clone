@@ -3,11 +3,13 @@
 import csv
 import io
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
 from flask import (
     Blueprint,
     Response,
+    current_app,
+    jsonify,
     render_template,
     request,
 )
@@ -15,6 +17,7 @@ from flask_login import login_required
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
+from app.core.analytics_service import AnalyticsService
 from app.models.timelog import TimeLog
 
 # Blueprintを作成
@@ -241,6 +244,210 @@ def export_csv() -> Response:
         mimetype="text/csv",
         headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
+
+
+@report_bp.route("/project/<int:project_id>/export")
+@login_required
+def export_project_report(project_id: int) -> Response:
+    """プロジェクトレポートをCSVでエクスポート"""
+    from app.models.project import Project
+    from app.models.task import Task
+
+    project = Project.query.get_or_404(project_id)
+
+    # プロジェクトのタスク一覧を取得
+    tasks = (
+        Task.query.filter_by(project_id=project_id)
+        .options(joinedload(Task.assignee))
+        .order_by(Task.created_at.desc())
+        .all()
+    )
+
+    # CSVデータを生成
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # ヘッダー行
+    writer.writerow(
+        [
+            "タスクID",
+            "タイトル",
+            "ステータス",
+            "優先度",
+            "担当者",
+            "期限",
+            "作成日",
+            "更新日",
+        ]
+    )
+
+    # データ行
+    for task in tasks:
+        status_label = task.status.label if task.status else "未設定"
+        priority_label = task.priority.label if task.priority else "未設定"
+        assignee_name = task.assignee.name if task.assignee else "未割当"
+        due_date = task.due_at.strftime("%Y-%m-%d") if task.due_at else ""
+
+        writer.writerow(
+            [
+                task.id,
+                task.title,
+                status_label,
+                priority_label,
+                assignee_name,
+                due_date,
+                task.created_at.strftime("%Y-%m-%d %H:%M"),
+                task.updated_at.strftime("%Y-%m-%d %H:%M"),
+            ]
+        )
+
+    output.seek(0)
+
+    # レスポンスを作成
+    response = Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": f"attachment; filename=project_{project.title}_"
+            f'{datetime.now().strftime("%Y%m%d")}.csv'
+        },
+    )
+
+    return response
+
+
+@report_bp.route("/timelog/export")
+@login_required
+def export_timelog_report() -> Response:
+    """作業時間ログをCSVでエクスポート"""
+
+    # 期間パラメータを取得
+    start_date_str = request.args.get(
+        "start_date", (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+    )
+    end_date_str = request.args.get("end_date", datetime.now().strftime("%Y-%m-%d"))
+    user_id = request.args.get("user_id", type=int)
+
+    try:
+        start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+    except ValueError:
+        start_date = (datetime.now() - timedelta(days=30)).date()
+        end_date = datetime.now().date()
+
+    # 作業ログクエリを構築
+    query = TimeLog.query.filter(
+        func.date(TimeLog.started_at) >= start_date,
+        func.date(TimeLog.started_at) <= end_date,
+    )
+
+    if user_id:
+        query = query.filter_by(user_id=user_id)
+
+    timelogs = (
+        query.options(
+            joinedload(TimeLog.task).joinedload("project"),
+            joinedload(TimeLog.user),
+        )
+        .order_by(TimeLog.started_at.desc())
+        .all()
+    )
+
+    # CSVデータを生成
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # ヘッダー行
+    writer.writerow(
+        [
+            "日付",
+            "ユーザー",
+            "プロジェクト",
+            "タスク",
+            "活動タイプ",
+            "作業時間",
+            "コメント",
+        ]
+    )
+
+    # データ行
+    for log in timelogs:
+        project_name = (
+            log.task.project.title if log.task and log.task.project else "不明"
+        )
+        task_title = log.task.title if log.task else "不明"
+
+        writer.writerow(
+            [
+                log.started_at.strftime("%Y-%m-%d"),
+                log.user.name,
+                project_name,
+                task_title,
+                log.activity_type.value if log.activity_type else "開発",
+                f"{log.hours:.1f}",
+                log.comment or "",
+            ]
+        )
+
+    output.seek(0)
+
+    # レスポンスを作成
+    response = Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": f"attachment; filename=timelog_{start_date}_{end_date}.csv"
+        },
+    )
+
+    return response
+
+
+@report_bp.route("/analytics")
+@login_required
+def analytics():
+    """分析・可視化ページ"""
+    from app.models.project import Project
+
+    projects = Project.query.all()
+    return render_template("report/analytics.html", projects=projects)
+
+
+@report_bp.route("/analytics/data")
+@login_required
+def analytics_data() -> Any:
+    """分析データのAPI"""
+    chart_type = request.args.get("type", "status_distribution")
+    project_id = request.args.get("project_id", type=int)
+    user_id = request.args.get("user_id", type=int)
+    days = request.args.get("days", 30, type=int)
+
+    try:
+        if chart_type == "status_distribution":
+            data = AnalyticsService.get_task_status_distribution(
+                project_id, user_id, days
+            )
+        elif chart_type == "priority_distribution":
+            data = AnalyticsService.get_priority_distribution(project_id, user_id)
+        elif chart_type == "completion_trend":
+            data = AnalyticsService.get_project_completion_trend(project_id, days)
+        elif chart_type == "workload_distribution":
+            data = AnalyticsService.get_workload_distribution(project_id, days)
+        elif chart_type == "velocity":
+            weeks = request.args.get("weeks", 8, type=int)
+            data = AnalyticsService.get_velocity_metrics(project_id, weeks)
+        elif chart_type == "burndown":
+            data = AnalyticsService.get_burndown_data(project_id, days)
+        elif chart_type == "task_age":
+            data = AnalyticsService.get_task_age_analysis(project_id)
+        else:
+            return jsonify({"error": "Invalid chart type"}), 400
+
+        return jsonify({"success": True, "data": data})
+
+    except Exception as e:
+        current_app.logger.error(f"Analytics data error: {str(e)}")
+        return jsonify({"error": "データの取得に失敗しました"}), 500
 
 
 def _calculate_project_stats(time_logs: List[TimeLog]) -> Dict[str, Any]:

@@ -105,6 +105,8 @@ redmine-tutorial/
 - **`Workdock`にない機能の追加**
 - **未完成・中途半端な機能の実装**
 - **バグを含むコード（Zero Bug Policy）**
+- workdock に存在していたとしても、API エンドポイントなどの flask 単体で実装することを想定したときに
+  不要な機能の実装
 
 ---
 

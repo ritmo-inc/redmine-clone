@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+from typing import Any, Dict
 
 from flask import (
     Blueprint,
@@ -10,6 +11,7 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from app import db
@@ -21,9 +23,53 @@ from app.core.types import ResponseType
 from app.forms.project import ProjectForm, ProjectMemberForm
 from app.models.project import Project, project_members
 from app.models.task import Task
+from app.models.timelog import TimeLog
 from app.models.user import User
 
 project_bp = Blueprint("project", __name__)
+
+
+def get_project_statistics(project_id: int) -> Dict[str, Any]:
+    """プロジェクトの統計情報を取得"""
+    # タスク統計
+    total_tasks = Task.query.filter_by(project_id=project_id).count()
+    completed_tasks = Task.query.filter_by(
+        project_id=project_id, status_id=3  # DONE
+    ).count()
+    in_progress_tasks = Task.query.filter_by(
+        project_id=project_id, status_id=2  # IN_PROGRESS
+    ).count()
+
+    # 完成率計算
+    completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+
+    # 作業時間統計
+    total_hours = (
+        db.session.query(func.sum(TimeLog.hours))
+        .join(Task)
+        .filter(Task.project_id == project_id)
+        .scalar()
+        or 0
+    )
+
+    # 最近7日間のアクティビティ
+    week_ago = datetime.utcnow() - timedelta(days=7)
+    recent_tasks = (
+        Task.query.filter(Task.project_id == project_id, Task.updated_at >= week_ago)
+        .order_by(Task.updated_at.desc())
+        .limit(5)
+        .all()
+    )
+
+    return {
+        "total_tasks": total_tasks,
+        "completed_tasks": completed_tasks,
+        "in_progress_tasks": in_progress_tasks,
+        "completion_rate": round(completion_rate, 1),
+        "total_hours": round(total_hours, 1),
+        "recent_tasks": recent_tasks,
+        "pending_tasks": total_tasks - completed_tasks - in_progress_tasks,
+    }
 
 
 @project_bp.route("/")
@@ -70,7 +116,14 @@ def detail(project_id: int) -> ResponseType:
         .all()
     )
     now = datetime.utcnow()
-    return render_template("project/detail.html", project=project, tasks=tasks, now=now)
+    statistics = get_project_statistics(project_id)  # プロジェクト統計情報の取得
+    return render_template(
+        "project/detail.html",
+        project=project,
+        tasks=tasks,
+        now=now,
+        statistics=statistics,
+    )
 
 
 @project_bp.route("/new", methods=["GET", "POST"])
@@ -272,3 +325,73 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
             flash("メンバー削除中にエラーが発生しました。", "danger")
 
     return redirect(url_for("project.members", project_id=project_id))
+
+
+@project_bp.route("/<int:project_id>/analytics")
+@login_required
+@project_access_required
+def analytics(project_id: int) -> ResponseType:
+    """プロジェクト分析画面"""
+    project = Project.query.get_or_404(project_id)
+
+    # 詳細統計の取得
+    statistics = get_project_statistics(project_id)
+
+    # メンバー別統計
+    member_stats = []
+    for member in project.members:
+        member_tasks = Task.query.filter_by(
+            project_id=project_id, user_id=member.id
+        ).count()
+        member_completed = Task.query.filter_by(
+            project_id=project_id, user_id=member.id, status_id=3
+        ).count()
+        member_hours = (
+            db.session.query(func.sum(TimeLog.hours))
+            .join(Task)
+            .filter(Task.project_id == project_id, Task.user_id == member.id)
+            .scalar()
+            or 0
+        )
+
+        completion_rate = (
+            (member_completed / member_tasks * 100) if member_tasks > 0 else 0
+        )
+
+        member_stats.append(
+            {
+                "user": member,
+                "total_tasks": member_tasks,
+                "completed_tasks": member_completed,
+                "completion_rate": completion_rate,
+                "total_hours": round(member_hours, 1),
+            }
+        )
+
+    # 週間進捗データ（過去4週間）
+    weekly_progress = []
+    for week in range(4):
+        week_start = datetime.utcnow() - timedelta(weeks=week + 1)
+        week_end = datetime.utcnow() - timedelta(weeks=week)
+
+        week_completed = Task.query.filter(
+            Task.project_id == project_id,
+            Task.status_id == 3,  # DONE
+            Task.updated_at >= week_start,
+            Task.updated_at < week_end,
+        ).count()
+
+        weekly_progress.append(
+            {
+                "week": f"{week_start.strftime('%m/%d')} - {week_end.strftime('%m/%d')}",
+                "completed_tasks": week_completed,
+            }
+        )
+
+    return render_template(
+        "project/analytics.html",
+        project=project,
+        statistics=statistics,
+        member_stats=member_stats,
+        weekly_progress=weekly_progress,
+    )

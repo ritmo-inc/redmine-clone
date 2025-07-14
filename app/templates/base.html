@@ -2,7 +2,11 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="theme-color" content="#007bff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
       content="効率的なプロジェクト管理とタスク管理のためのツール"
@@ -47,6 +51,14 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
     />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/mobile.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/accessibility.css') }}"
+    />
 
     <!-- Chart.jsは必要なページでのみ読み込む -->
     {% block extra_head %}{% endblock %}
@@ -55,9 +67,15 @@
     <!-- スキップナビゲーション -->
     <a
       href="#main-content"
-      class="visually-hidden-focusable d-block text-center p-2"
+      class="skip-link"
     >
       メインコンテンツにスキップ
+    </a>
+    <a
+      href="#navigation"
+      class="skip-link"
+    >
+      ナビゲーションにスキップ
     </a>
 
     <!-- ローディングオーバーレイ -->
@@ -102,6 +120,7 @@
 
     <!-- ナビゲーション -->
     <nav
+      id="navigation"
       class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top"
     >
       <div class="container-fluid">
@@ -177,8 +196,83 @@
                 <span>レポート</span>
               </a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.analytics') %} active{% endif %}"
+                href="{{ url_for('report.analytics') }}"
+              >
+                <i class="fas fa-chart-pie me-1" aria-hidden="true"></i>
+                <span>データ分析</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('profile.index') }}">
+                <i class="fas fa-user"></i> プロファイル
+              </a>
+            </li>
           </ul>
           <ul class="navbar-nav">
+            <!-- 通知ドロップダウン -->
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle rounded-pill px-3 position-relative"
+                href="#"
+                id="notificationDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="fas fa-bell me-1" aria-hidden="true"></i>
+                <span class="d-none d-sm-inline">通知</span>
+                <span
+                  id="notification-badge"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="display: none"
+                >
+                  <span id="notification-count">0</span>
+                  <span class="visually-hidden">未読通知</span>
+                </span>
+              </a>
+              <ul
+                class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2"
+                aria-labelledby="notificationDropdown"
+                style="width: 350px; max-height: 400px; overflow-y: auto"
+              >
+                <li>
+                  <div
+                    class="dropdown-header d-flex justify-content-between align-items-center"
+                  >
+                    <span>通知</span>
+                    <a
+                      href="{{ url_for('notification.index') }}"
+                      class="text-decoration-none small"
+                      >すべて表示</a
+                    >
+                  </div>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <div id="notification-list" class="px-3">
+                    <div class="text-center text-muted py-3">
+                      <i class="fas fa-spinner fa-spin"></i>
+                      読み込み中...
+                    </div>
+                  </div>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <div class="d-grid gap-2 p-2">
+                    <a
+                      href="{{ url_for('notification.index') }}"
+                      class="btn btn-outline-primary btn-sm"
+                    >
+                      通知一覧を見る
+                    </a>
+                  </div>
+                </li>
+              </ul>
+            </li>
+
             <li class="nav-item dropdown">
               <a
                 class="nav-link dropdown-toggle rounded-pill px-3"
@@ -242,7 +336,9 @@
                   </form>
                   <!-- テスト用のリンク（通常は表示されない） -->
                   {% if config.TESTING %}
-                  <a href="{{ url_for('user.logout') }}" class="d-none">テスト用ログアウト</a>
+                  <a href="{{ url_for('user.logout') }}" class="d-none"
+                    >テスト用ログアウト</a
+                  >
                   {% endif %}
                 </li>
               </ul>
@@ -255,8 +351,7 @@
             class="btn btn-outline-light me-2"
             href="{{ url_for('user.login') }}"
           >
-            <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i
-            >ログイン
+            <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i>ログイン
           </a>
           <a
             class="btn btn-light text-primary"
@@ -400,7 +495,103 @@
           hideLoading();
         }
       });
+
+      // 通知機能
+      let notificationUpdateInterval;
+
+      function updateNotificationCount() {
+        {% if current_user.is_authenticated %}
+        fetch('{{ url_for("notification.api_unread_count") }}')
+          .then(response => response.json())
+          .then(data => {
+            const badge = document.getElementById('notification-badge');
+            const count = document.getElementById('notification-count');
+
+            if (data.unread_count > 0) {
+              count.textContent = data.unread_count;
+              badge.style.display = 'block';
+            } else {
+              badge.style.display = 'none';
+            }
+          })
+          .catch(error => console.error('通知数の取得エラー:', error));
+        {% endif %}
+      }
+
+      function loadRecentNotifications() {
+        {% if current_user.is_authenticated %}
+        const notificationList = document.getElementById('notification-list');
+
+        fetch('{{ url_for("notification.api_recent") }}')
+          .then(response => response.json())
+          .then(data => {
+            if (data.notifications.length === 0) {
+              notificationList.innerHTML = `
+                <div class="text-center text-muted py-3">
+                  <i class="fas fa-bell-slash"></i>
+                  <div>通知はありません</div>
+                </div>
+              `;
+              return;
+            }
+
+            const notificationsHtml = data.notifications.map(notification => {
+              const timeAgo = new Date(notification.created_at).toLocaleString();
+              const isUnread = !notification.is_read;
+
+              return `
+                <div class="notification-item border-bottom py-2 ${isUnread ? 'bg-light' : ''}">
+                  <div class="d-flex align-items-start">
+                    <div class="flex-grow-1">
+                      <div class="fw-bold small">${notification.title}</div>
+                      ${notification.message ? `<div class="text-muted small">${notification.message}</div>` : ''}
+                      <div class="text-muted small mt-1">
+                        <i class="fas fa-clock"></i> ${timeAgo}
+                      </div>
+                    </div>
+                    ${isUnread ? '<div class="badge bg-primary ms-2">新着</div>' : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            notificationList.innerHTML = notificationsHtml;
+          })
+          .catch(error => {
+            console.error('通知の取得エラー:', error);
+            notificationList.innerHTML = `
+              <div class="text-center text-danger py-3">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>通知の読み込みに失敗しました</div>
+              </div>
+            `;
+          });
+        {% endif %}
+      }
+
+      // 通知ドロップダウンが開かれた時に最新の通知を読み込む
+      document.getElementById('notificationDropdown')?.addEventListener('shown.bs.dropdown', function() {
+        loadRecentNotifications();
+      });
+
+      // 初期化と定期更新
+      document.addEventListener('DOMContentLoaded', function() {
+        updateNotificationCount();
+        loadRecentNotifications();
+
+        // 30秒ごとに通知数を更新
+        notificationUpdateInterval = setInterval(updateNotificationCount, 30000);
+      });
+
+      // ページ離脱時にintervalをクリア
+      window.addEventListener('beforeunload', function() {
+        if (notificationUpdateInterval) {
+          clearInterval(notificationUpdateInterval);
+        }
+      });
     </script>
+    <!-- モバイル対応JavaScript -->
+    <script src="{{ url_for('static', filename='js/mobile.js') }}"></script>
     {% block extra_scripts %}{% endblock %}
   </body>
 </html>
