@@ -384,8 +384,7 @@ def analytics(project_id: int) -> ResponseType:
         weekly_progress.append(
             {
                 "week": (
-                    f"{week_start.strftime('%m/%d')} - "
-                    f"{week_end.strftime('%m/%d')}"
+                    f"{week_start.strftime('%m/%d')} - " f"{week_end.strftime('%m/%d')}"
                 ),
                 "completed_tasks": week_completed,
             }
