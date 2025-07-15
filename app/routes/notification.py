@@ -13,7 +13,6 @@ notification_bp = Blueprint("notification", __name__, url_prefix="/notifications
 @login_required
 def index():
     """通知一覧ページ"""
-    page = request.args.get("page", 1, type=int)
     unread_only = request.args.get("unread_only", False, type=bool)
 
     # 通知を取得

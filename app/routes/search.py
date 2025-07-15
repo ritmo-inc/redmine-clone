@@ -6,7 +6,7 @@ from typing import cast
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from sqlalchemy import and_, func, or_
+from sqlalchemy import func, or_
 
 from app import db
 from app.core.types import ResponseType
@@ -221,7 +221,7 @@ def advanced() -> ResponseType:
     # 保存済み検索一覧
     saved_searches = (
         SavedSearch.query.filter(
-            or_(SavedSearch.user_id == current_user.id, SavedSearch.is_public == True)
+            or_(SavedSearch.user_id == current_user.id, SavedSearch.is_public.is_(True))
         )
         .order_by(SavedSearch.created_at.desc())
         .limit(10)

@@ -67,7 +67,8 @@ def edit():
                     filename = secure_filename(avatar_file.filename)
                     # タイムスタンプを追加してユニークにする
                     name, ext = os.path.splitext(filename)
-                    unique_filename = f"{current_user.id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{ext}"
+                    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                    unique_filename = f"{current_user.id}_{timestamp}{ext}"
 
                     # uploadsディレクトリのavatar内に保存
                     avatar_dir = os.path.join(

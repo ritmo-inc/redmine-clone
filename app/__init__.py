@@ -1,16 +1,14 @@
 import os
 from datetime import timedelta
-from typing import Any, Dict, Optional, Tuple, Union, cast
+from typing import Any
 
 from dotenv import load_dotenv
-from flask import Flask, flash, redirect, render_template, url_for
+from flask import Flask, redirect, render_template, url_for
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
-from sqlalchemy.exc import SQLAlchemyError
-from werkzeug.exceptions import HTTPException
 from werkzeug.wrappers.response import Response
 
 from app.core.error_handler import ErrorHandler, LogManager

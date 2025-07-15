@@ -1,9 +1,7 @@
-from functools import wraps
-from typing import Any, Callable, cast
+from typing import cast
 
 from flask import (
     Blueprint,
-    abort,
     current_app,
     flash,
     redirect,
@@ -18,6 +16,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app import db
 from app.core.exceptions import ValidationError
 from app.core.security import (
+    admin_required,
     sanitize_input,
     validate_password_strength,
 )
@@ -25,21 +24,7 @@ from app.core.types import ResponseType
 from app.forms.user import LoginForm, PasswordChangeForm, RegistrationForm
 from app.models.user import User
 
-user_bp = Blueprint("user", __name__)  # Renamed to user_bp
-
-
-def admin_required(f: Callable) -> Callable:
-    @wraps(f)
-    def decorated_function(*args: Any, **kwargs: Any) -> Any:
-        if not current_user.is_authenticated or not current_user.is_admin:
-            current_app.logger.warning(
-                f"Unauthorized admin access attempt by user "
-                f"{current_user.id if current_user.is_authenticated else 'anonymous'}"
-            )
-            abort(403)
-        return f(*args, **kwargs)
-
-    return decorated_function
+user_bp = Blueprint("user", __name__)
 
 
 @user_bp.route("/register", methods=["GET", "POST"])

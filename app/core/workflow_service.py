@@ -11,7 +11,6 @@ from app import db
 from app.core.notification_service import NotificationService
 from app.models.task import Task
 from app.models.task_template import TemplateWorkflow, WorkflowRule
-from app.models.user import User
 
 
 class WorkflowService:

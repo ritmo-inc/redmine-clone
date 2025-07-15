@@ -5,10 +5,10 @@
 """
 
 from datetime import datetime, timedelta
+from typing import Dict, List, Any
 
 from sqlalchemy import and_, func
 
-from app.models.project import Project
 from app.models.task import Task
 from app.models.timelog import TimeLog
 from app.models.user import User
@@ -166,7 +166,6 @@ class AnalyticsService:
         if not project_id:
             return []
 
-        project = Project.query.get_or_404(project_id)
         end_date = datetime.utcnow()
         start_date = end_date - timedelta(days=days)
 
@@ -174,7 +173,7 @@ class AnalyticsService:
         total_tasks = Task.query.filter(Task.project_id == project_id).count()
 
         # 日ごとの残りタスク数を計算
-        daily_data = []
+        daily_data: List[Dict[str, Any]] = []
         current_date = start_date
 
         while current_date <= end_date:

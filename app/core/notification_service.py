@@ -7,7 +7,6 @@ from flask import current_app
 from app import db
 from app.models.notification import Notification
 from app.models.task import Task
-from app.models.user import User
 
 
 class NotificationService:

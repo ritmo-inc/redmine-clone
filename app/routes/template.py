@@ -8,7 +8,6 @@ from app.core.workflow_service import TaskTemplateService, WorkflowService
 from app.forms.task_template import TaskTemplateForm, TemplateWorkflowForm
 from app.models.project import Project
 from app.models.task_template import TaskTemplate, TemplateWorkflow
-from app.models.user import User
 
 template_bp = Blueprint("template", __name__, url_prefix="/template")
 

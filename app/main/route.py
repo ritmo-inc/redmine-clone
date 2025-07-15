@@ -1,7 +1,5 @@
 """メインルート - ダッシュボード等のルート"""
 
-from typing import Union
-
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 

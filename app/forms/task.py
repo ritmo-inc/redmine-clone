@@ -22,7 +22,7 @@ from wtforms.validators import (
 )
 
 from app.models.project import Project
-from app.models.task import TaskPriority, TaskStatus
+from app.models.task import TaskStatus
 from app.models.user import User
 
 

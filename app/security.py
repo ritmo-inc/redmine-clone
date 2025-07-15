@@ -3,7 +3,7 @@ from functools import wraps
 from typing import Any, Callable, Optional, TypeVar, cast
 
 import bleach
-from flask import Flask, abort, current_app, request
+from flask import Flask, abort, current_app
 from flask_login import current_user
 from flask_wtf.csrf import CSRFProtect
 
@@ -15,18 +15,20 @@ def require_permission(permission: str) -> Callable[[F], F]:
     """権限チェックのデコレータ"""
 
     def decorator(f: F) -> F:
+
         @wraps(f)
         def decorated_function(*args: Any, **kwargs: Any) -> Any:
-            # テスト環境では権限チェックをスキップ
-            if current_app.config.get("TESTING", False):
+            if not current_user.is_authenticated:
+                abort(401)
+
+            # 管理者は全ての権限を持つ
+            if hasattr(current_user, "is_admin") and current_user.is_admin:
                 return f(*args, **kwargs)
 
-            # テスト用パラメータが付いている場合も権限チェックをスキップ
-            if request.args.get("test") == "true":
-                return f(*args, **kwargs)
-
-            if not current_user.has_permission(permission):
+            # 権限チェックロジック（シンプル版）
+            if permission == "admin" and not getattr(current_user, "is_admin", False):
                 abort(403)
+
             return f(*args, **kwargs)
 
         return cast(F, decorated_function)
@@ -108,3 +110,20 @@ def validate_password_strength(password: str) -> None:
 
     if len(password) < 8:
         raise ValidationError("パスワードは8文字以上である必要があります。")
+
+    # 基本的な文字種チェック
+    has_letter = any(c.isalpha() for c in password)
+    has_digit = any(c.isdigit() for c in password)
+
+    if not has_letter or not has_digit:
+        raise ValidationError("パスワードは英字と数字を含む必要があります。")
+
+    # 弱いパスワードのチェック
+    weak_passwords = ["password", "12345678", "password123", "admin", "user"]
+    if password.lower() in weak_passwords:
+        raise ValidationError("一般的すぎるパスワードは使用できません。")
+
+
+def is_test_environment() -> bool:
+    """テスト環境かどうかを判定する"""
+    return current_app.config.get("TESTING", False)

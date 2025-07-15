@@ -396,7 +396,9 @@ def export_timelog_report() -> Response:
         output.getvalue(),
         mimetype="text/csv",
         headers={
-            "Content-Disposition": f"attachment; filename=timelog_{start_date}_{end_date}.csv"
+            "Content-Disposition": (
+                f"attachment; filename=timelog_{start_date}_{end_date}.csv"
+            )
         },
     )
 
