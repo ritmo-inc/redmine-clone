@@ -50,6 +50,16 @@ def sanitize_input(text: str) -> str:
     return clean_text
 
 
+def is_test_environment() -> bool:
+    """テスト環境かどうかを判定"""
+    import os
+
+    return (
+        os.environ.get("FLASK_ENV") == "testing"
+        or os.environ.get("TESTING", "").lower() == "true"
+    )
+
+
 def validate_password_strength(password: str) -> bool:
     """
     パスワード強度を検証する（初心者向けシンプル版）

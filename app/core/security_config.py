@@ -5,7 +5,7 @@
 """
 
 import os
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 
 class SecurityConfig:
@@ -16,7 +16,9 @@ class SecurityConfig:
     CSRF_SESSION_KEY = "_csrf_token"
 
     # セッション設定
-    SESSION_COOKIE_SECURE = True  # HTTPS必須
+    SESSION_COOKIE_SECURE = (
+        os.environ.get("FLASK_ENV") == "production"
+    )  # 開発環境では無効
     SESSION_COOKIE_HTTPONLY = True  # XSS対策
     SESSION_COOKIE_SAMESITE = "Lax"  # CSRF対策
 
@@ -150,7 +152,9 @@ class InputSanitizer:
         return query.strip()[:100]  # 長さ制限
 
     @staticmethod
-    def validate_redirect_url(url: str, allowed_domains: List[str] = None) -> bool:
+    def validate_redirect_url(
+        url: str, allowed_domains: Optional[List[str]] = None
+    ) -> bool:
         """リダイレクトURLの検証（オープンリダイレクト対策）"""
         if not url:
             return False

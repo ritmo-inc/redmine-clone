@@ -25,9 +25,9 @@ class User(UserMixin, db.Model):  # type: ignore
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
-    password: Mapped[str] = mapped_column(
+    password_hash: Mapped[str] = mapped_column(
         db.String(255), nullable=False
-    )  # 長さを255に変更
+    )  # パスワードハッシュ
     department: Mapped[Optional[str]] = mapped_column(
         db.String(120), nullable=True
     )  # 部署フィールドを追加
@@ -48,7 +48,7 @@ class User(UserMixin, db.Model):  # type: ignore
 
     # リレーションシップ
     tasks = relationship(
-        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="assignee"
+        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="user"
     )
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
@@ -99,11 +99,11 @@ class User(UserMixin, db.Model):  # type: ignore
 
     def set_password(self, password: str) -> None:
         """パスワードをハッシュ化して設定"""
-        self.password = generate_password_hash(password)
+        self.password_hash = generate_password_hash(password)
 
     def check_password(self, password: str) -> bool:
         """パスワードが正しいかチェック"""
-        return check_password_hash(self.password, password)
+        return check_password_hash(self.password_hash, password)
 
     @property
     def active_tasks(self) -> List[Any]:
@@ -196,7 +196,6 @@ class User(UserMixin, db.Model):  # type: ignore
     @property
     def activity_summary(self) -> dict:
         """ユーザーのアクティビティサマリー"""
-        from app.models.task import Task
         from app.models.task_comment import TaskComment
 
         return {

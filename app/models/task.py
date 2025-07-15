@@ -106,7 +106,7 @@ class Task(db.Model):  # type: ignore
     creator = relationship(
         "User", foreign_keys=[created_by], back_populates="created_tasks"
     )
-    project = relationship("Project")
+    project = relationship("Project", back_populates="tasks")
 
     # コメントと添付ファイルのリレーション
     comments = relationship(

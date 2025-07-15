@@ -33,16 +33,23 @@ class PerformanceMonitor:
         if self.request_start_time:
             duration = time.time() - self.request_start_time
 
-            # 遅いリクエストを警告
-            if duration > 2.0:  # 2秒以上
+            # 遅いリクエストを警告（閾値を1.5秒に下げて早期発見）
+            if duration > 1.5:
                 current_app.logger.warning(
                     f"Slow request: {request.path} took {duration:.2f}s"
                 )
 
-            # クエリ数が多い場合を警告
-            if self.query_count > 10:
+            # クエリ数が多い場合を警告（閾値を8に下げて改善）
+            if self.query_count > 8:
                 current_app.logger.warning(
                     f"Many queries: {request.path} executed {self.query_count} queries"
+                )
+
+            # 非常に遅いリクエストは ERROR レベル
+            if duration > 5.0:
+                current_app.logger.error(
+                    f"Very slow request: {request.path} took {duration:.2f}s "
+                    f"with {self.query_count} queries"
                 )
 
     def log_query(self, query, duration):
@@ -155,7 +162,7 @@ def cache_result(expire_seconds=300):
     """結果をキャッシュするデコレータ"""
 
     def decorator(func):
-        cache = {}
+        cache: dict = {}
 
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
