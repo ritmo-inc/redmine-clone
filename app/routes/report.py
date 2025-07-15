@@ -8,8 +8,6 @@ from typing import Any, Dict, List, Optional, Union
 from flask import (
     Blueprint,
     Response,
-    current_app,
-    jsonify,
     render_template,
     request,
 )
@@ -17,7 +15,6 @@ from flask_login import login_required
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
-from app.core.analytics_service import AnalyticsService
 from app.models.timelog import TimeLog
 
 # Blueprintを作成
@@ -415,43 +412,6 @@ def analytics():
 
     projects = Project.query.all()
     return render_template("report/analytics.html", projects=projects)
-
-
-@report_bp.route("/analytics/data")
-@login_required
-def analytics_data() -> Any:
-    """分析データのAPI"""
-    chart_type = request.args.get("type", "status_distribution")
-    project_id = request.args.get("project_id", type=int)
-    user_id = request.args.get("user_id", type=int)
-    days = request.args.get("days", 30, type=int)
-
-    try:
-        if chart_type == "status_distribution":
-            data = AnalyticsService.get_task_status_distribution(
-                project_id, user_id, days
-            )
-        elif chart_type == "priority_distribution":
-            data = AnalyticsService.get_priority_distribution(project_id, user_id)
-        elif chart_type == "completion_trend":
-            data = AnalyticsService.get_project_completion_trend(project_id, days)
-        elif chart_type == "workload_distribution":
-            data = AnalyticsService.get_workload_distribution(project_id, days)
-        elif chart_type == "velocity":
-            weeks = request.args.get("weeks", 8, type=int)
-            data = AnalyticsService.get_velocity_metrics(project_id, weeks)
-        elif chart_type == "burndown":
-            data = AnalyticsService.get_burndown_data(project_id, days)
-        elif chart_type == "task_age":
-            data = AnalyticsService.get_task_age_analysis(project_id)
-        else:
-            return jsonify({"error": "Invalid chart type"}), 400
-
-        return jsonify({"success": True, "data": data})
-
-    except Exception as e:
-        current_app.logger.error(f"Analytics data error: {str(e)}")
-        return jsonify({"error": "データの取得に失敗しました"}), 500
 
 
 def _calculate_project_stats(time_logs: List[TimeLog]) -> Dict[str, Any]:

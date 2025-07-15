@@ -257,17 +257,3 @@ def delete(template_id):
 
     flash(f"テンプレート「{template_name}」を削除しました", "success")
     return redirect(url_for("template.index"))
-
-
-@template_bp.route("/api/user-projects")
-@login_required
-def api_user_projects():
-    """ユーザーが参加可能なプロジェクト一覧API"""
-    projects = Project.query.filter(
-        db.or_(
-            Project.created_by == current_user.id,
-            Project.members.any(id=current_user.id),
-        )
-    ).all()
-
-    return jsonify([{"id": p.id, "title": p.title} for p in projects])

@@ -1,9 +1,12 @@
-from datetime import datetime, timedelta
-from typing import Any, Dict
+"""
+プロジェクト管理機能 - 初心者向けシンプル実装
+プロジェクトの作成、表示、編集、削除機能
+"""
+
+from datetime import datetime
 
 from flask import (
     Blueprint,
-    current_app,
     flash,
     redirect,
     render_template,
@@ -11,22 +14,38 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
-from sqlalchemy import func
-from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app.core.security import (
-    project_access_required,
-    sanitize_input,
-)
-from app.core.types import ResponseType
 from app.forms.project import ProjectForm, ProjectMemberForm
 from app.models.project import Project, project_members
 from app.models.task import Task
-from app.models.timelog import TimeLog
 from app.models.user import User
 
 project_bp = Blueprint("project", __name__)
+
+
+def sanitize_input(text):
+    """入力データの安全な処理"""
+    if text:
+        return text.strip()
+    return ""
+
+
+def check_project_access(project):
+    """プロジェクトアクセス権限をチェック"""
+    if not current_user.is_authenticated:
+        return False
+
+    # 管理者またはプロジェクト作成者はアクセス可能
+    if current_user.is_admin or project.created_by == current_user.id:
+        return True
+
+    # プロジェクトメンバーもアクセス可能
+    for member in project.members:
+        if member.id == current_user.id:
+            return True
+
+    return False
 
 
 def get_project_statistics(project_id: int) -> Dict[str, Any]:

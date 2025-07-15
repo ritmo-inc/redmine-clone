@@ -13,8 +13,8 @@ from werkzeug.wrappers.response import Response
 
 from app.core.error_handler import ErrorHandler, LogManager
 from app.core.performance import performance_monitor_middleware
+from app.core.security import SecurityMiddleware
 from app.logging_config import setup_logging
-from app.security import SecurityMiddleware
 
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
@@ -115,6 +115,7 @@ def create_app(config_object=None):
     # Blueprint登録
     from app.main.route import main_bp
     from app.routes.notification import notification_bp
+    from app.routes.profile import profile_bp
     from app.routes.project import project_bp
     from app.routes.report import report_bp
     from app.routes.task import task_bp

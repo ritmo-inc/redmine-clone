@@ -1,56 +1,68 @@
-# Day 2: データベース設計とユーザーモデルの理解
+# Day 2: データベース設計とユーザーモデル
 
 ## 今日のゴール
 
-データベースの基本概念を理解し、ユーザー認証機能の土台となる User モデルを学習する。
+データベースの基本概念を理解し、ユーザー認証機能の土台となる User モデルを実装します。
 
 ## なぜこれを学ぶのか？
 
-Web アプリケーションにおいて、データベースは「情報の宝庫」です。これは、図書館の本棚のようなもので、情報を整理して保管し、必要な時に素早く取り出せるようにします。
+Web アプリケーションにおいて、データベースは**「図書館の書庫」**です。図書館で本を適切に整理して保管するように、データベースでは情報を整理して保管し、必要な時に素早く取り出せるようにします。
 
-ユーザー認証機能は、あなたの家の鍵のようなものです。正しい鍵を持つ人だけが中に入れるように、正しいユーザーだけがアプリケーションにアクセスできるようにします。
+ユーザー認証機能は、**オフィスビルの入館証**のようなものです。正しい入館証を持つ人だけがビルにアクセスできるように、正しいユーザーだけがアプリケーションにアクセスできるようにします。
 
 ## 実装内容
 
 ### 1. データベースの基本概念
 
-#### データベースとは？
+#### SQLAlchemy 2.0 の新しい型注釈
 
-データベースは、情報を体系的に整理して保存するシステムです。今回は SQLite という軽量なデータベースを使用します。
+このプロジェクトでは、SQLAlchemy 2.0 の最新機能を使用しています：
 
-#### テーブルとは？
+```python
+from sqlalchemy.orm import Mapped, mapped_column
 
-テーブルは、データベース内の情報を整理する「表」のようなものです。Excel の表をイメージしてください。
+class User(UserMixin, db.Model):
+    __tablename__ = "user"
 
-#### レコードとカラム
+    # 新しい型注釈の書き方
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
+```
 
-- **レコード（行）**: 一つの情報のまとまり（例：一人のユーザー情報）
-- **カラム（列）**: 情報の種類（例：名前、メールアドレス、パスワード）
+**新しい書き方のメリット:**
 
-### 2. User モデルの設計
+- 型安全性の向上（IDE がエラーを検出）
+- コードの可読性向上
+- 現代的な Python の書き方
 
-現在の User モデルを確認してみましょう：
+### 2. 完全な User モデルの設計
+
+現在の User モデルは以下の構造になっています：
 
 ```python
 # app/models/user.py
-from datetime import datetime
-from typing import Optional
-from flask_login import UserMixin
-from werkzeug.security import check_password_hash, generate_password_hash
-from app.models import db
-
 class User(UserMixin, db.Model):
-    __tablename__ = 'users'
+    __tablename__ = "user"
 
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)
-    first_name = db.Column(db.String(50), nullable=False)
-    last_name = db.Column(db.String(50), nullable=False)
-    is_active = db.Column(db.Boolean, default=True, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    # 基本フィールド
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
+    email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(db.String(255), nullable=False)
+
+    # プロファイル情報
+    display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
+    department: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
+
+    # 権限・状態
+    is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
+    is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
+
+    # タイムスタンプ
+    created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
 ```
 
 ### 3. 各フィールドの説明

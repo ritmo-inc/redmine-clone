@@ -7,8 +7,9 @@ from functools import wraps
 from typing import Any, Callable, Optional
 
 import bleach
-from flask import abort
+from flask import Flask, abort
 from flask_login import current_user
+from flask_wtf.csrf import CSRFProtect
 
 
 def sanitize_input(text: str) -> str:
@@ -48,6 +49,20 @@ def sanitize_input(text: str) -> str:
         text, tags=allowed_tags, attributes=allowed_attrs, strip=True
     )
     return clean_text
+
+
+class SecurityMiddleware:
+    """セキュリティ設定を管理するミドルウェア"""
+
+    def __init__(self, app: Optional[Flask] = None) -> None:
+        self.csrf = CSRFProtect()
+        if app is not None:
+            self.init_app(app)
+
+    def init_app(self, app: Flask) -> None:
+        """アプリケーションに基本的なセキュリティ設定を適用します"""
+        # CSRF保護を有効化
+        self.csrf.init_app(app)
 
 
 def is_test_environment() -> bool:

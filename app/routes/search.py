@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from typing import cast
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import func, or_
 
@@ -277,43 +277,3 @@ def delete_saved_search(search_id: int) -> ResponseType:
 
     flash(f"保存済み検索「{search_name}」を削除しました。", "success")
     return redirect(url_for("search.advanced"))
-
-
-@search_bp.route("/api/suggestions")
-@login_required
-def search_suggestions():
-    """検索候補のAPI"""
-    query = request.args.get("q", "").strip()
-
-    if len(query) < 2:
-        return jsonify([])
-
-    suggestions = []
-
-    # タスクタイトルから候補を取得
-    tasks = Task.query.filter(Task.title.ilike(f"%{query}%")).limit(5).all()
-
-    for task in tasks:
-        suggestions.append(
-            {
-                "type": "task",
-                "label": task.title,
-                "value": task.title,
-                "url": url_for("task.detail", task_id=task.id),
-            }
-        )
-
-    # プロジェクト名から候補を取得
-    projects = Project.query.filter(Project.title.ilike(f"%{query}%")).limit(3).all()
-
-    for project in projects:
-        suggestions.append(
-            {
-                "type": "project",
-                "label": project.title,
-                "value": project.title,
-                "url": url_for("project.detail", project_id=project.id),
-            }
-        )
-
-    return jsonify(suggestions[:8])  # 最大8件
