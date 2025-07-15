@@ -5,12 +5,12 @@
     .navbar-brand {
         font-size: 1.1rem;
     }
-    
+
     .navbar-nav .nav-link {
         padding: 0.75rem 1rem;
         border-bottom: 1px solid rgba(0,0,0,0.1);
     }
-    
+
     .dropdown-menu {
         border: none;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
@@ -22,11 +22,11 @@
     .table-responsive {
         border: none;
     }
-    
+
     .table {
         font-size: 0.9rem;
     }
-    
+
     .table td, .table th {
         padding: 0.5rem;
         white-space: nowrap;
@@ -34,7 +34,7 @@
         text-overflow: ellipsis;
         max-width: 120px;
     }
-    
+
     .table .d-none.d-md-table-cell {
         display: none !important;
     }
@@ -46,12 +46,12 @@
         font-size: 16px; /* iOS ズーム防止 */
         padding: 0.75rem;
     }
-    
+
     .btn {
         padding: 0.75rem 1.25rem;
         font-size: 1rem;
     }
-    
+
     .btn-group-vertical .btn {
         width: 100%;
         margin-bottom: 0.5rem;
@@ -64,11 +64,11 @@
         margin-bottom: 1rem;
         border-radius: 0.75rem;
     }
-    
+
     .card-body {
         padding: 1rem;
     }
-    
+
     .card-title {
         font-size: 1.1rem;
         margin-bottom: 0.75rem;
@@ -83,7 +83,7 @@
         align-items: center;
         justify-content: center;
     }
-    
+
     .list-group-item {
         justify-content: flex-start;
         padding: 1rem;
@@ -99,7 +99,7 @@
     .mobile-only {
         display: block;
     }
-    
+
     .desktop-only {
         display: none;
     }

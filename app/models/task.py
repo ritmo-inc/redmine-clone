@@ -74,7 +74,7 @@ class Task(db.Model):  # type: ignore
     status: Mapped[TaskStatus] = mapped_column(
         SQLAlchemyEnum(TaskStatus), nullable=False, default=TaskStatus.TODO
     )
-    priority: Mapped[int] = mapped_column(db.Integer, default=0)
+    priority: Mapped[int] = mapped_column(db.Integer, default=TaskPriority.MEDIUM.value)
     estimated_hours: Mapped[Optional[float]] = mapped_column(db.Float)
     user_id: Mapped[Optional[int]] = mapped_column(
         db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
@@ -267,9 +267,46 @@ class Task(db.Model):  # type: ignore
         """ステータスの表示用ラベルを取得（ダッシュボード用）"""
         return self.status_label
 
+    def start_timer(self, user_id: int) -> None:
+        """タイムトラッキング開始（Workdock風）"""
+        if self.start_at is None:
+            self.start_at = datetime.utcnow()
+            self.status = TaskStatus.IN_PROGRESS
+            # 他の実行中タスクを停止
+            db.session.query(Task).filter(
+                Task.start_at.isnot(None), Task.id != self.id
+            ).update({Task.start_at: None})
+
+    def stop_timer(self) -> int:
+        """タイムトラッキング停止・時間記録"""
+        if self.start_at is not None:
+            elapsed = datetime.utcnow() - self.start_at
+            minutes = int(elapsed.total_seconds() / 60)
+            self.time_spent += minutes
+            self.start_at = None
+            return minutes
+        return 0
+
+    @property
+    def is_doing(self) -> bool:
+        """現在実行中かどうか"""
+        return self.start_at is not None
+
     @property
     def is_overdue(self) -> bool:
-        """期限切れかどうかを判定"""
-        if not self.due_at:
+        """期日を過ぎているかどうか"""
+        if self.due_at is None:
             return False
-        return self.due_at < datetime.now() and self.status != TaskStatus.DONE
+        return datetime.utcnow() > self.due_at and self.status != TaskStatus.DONE
+
+    def get_priority_display(self) -> str:
+        """優先度の表示名を取得"""
+        priority_map = {1: "低", 2: "中", 3: "高"}
+        return priority_map.get(self.priority, "中")
+
+    @property
+    def time_spent_format(self) -> str:
+        """作業時間をフォーマット（HH:MM形式）"""
+        hours = int(self.time_spent // 60)
+        minutes = int(self.time_spent % 60)
+        return f"{hours:02d}:{minutes:02d}"

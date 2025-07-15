@@ -18,17 +18,17 @@
 # app/core/analytics_service.py
 class AnalyticsService:
     """データ分析機能を提供するサービスクラス"""
-    
+
     @staticmethod
     def get_task_status_distribution(project_id=None, user_id=None, days=30):
         """タスクステータスの分布を取得"""
         # ステータス別のタスク数を集計
-    
+
     @staticmethod
     def get_priority_distribution(project_id=None, user_id=None):
         """優先度別タスク分布を取得"""
         # 優先度別のタスク数を集計
-    
+
     @staticmethod
     def get_project_completion_trend(project_id=None, days=30):
         """プロジェクト完了率の推移を取得"""
@@ -45,9 +45,9 @@ class AnalyticsService:
 - **バーンダウンチャート**: プロジェクトの進捗と理想線の比較
 - **タスク年齢分析**: 作成からの経過日数による分析
 
-### 2. 分析データ提供のAPIエンドポイント
+### 2. 分析データ提供の API エンドポイント
 
-レポート機能に分析データを提供するAPIエンドポイントを追加します。
+レポート機能に分析データを提供する API エンドポイントを追加します。
 
 ```python
 # app/routes/report.py
@@ -64,7 +64,7 @@ def analytics_data():
     """分析データのAPI"""
     chart_type = request.args.get('type', 'status_distribution')
     project_id = request.args.get('project_id', type=int)
-    
+
     # チャートタイプに応じてデータを取得
     if chart_type == 'status_distribution':
         data = AnalyticsService.get_task_status_distribution(project_id, user_id, days)
@@ -73,7 +73,7 @@ def analytics_data():
 
 ### 3. 可視化テンプレートの作成
 
-Chart.jsを使用したインタラクティブな分析画面を作成します。
+Chart.js を使用したインタラクティブな分析画面を作成します。
 
 ```html
 <!-- app/templates/report/analytics.html -->
@@ -110,35 +110,35 @@ Chart.jsを使用したインタラクティブな分析画面を作成します
 
 ### 4. JavaScript による動的チャート生成
 
-Chart.jsを使用して、各種チャートを動的に生成する機能を実装します。
+Chart.js を使用して、各種チャートを動的に生成する機能を実装します。
 
 ```javascript
 // チャート設定マップ
 const chartConfigs = {
-  'status_distribution': {
-    title: 'ステータス分布',
-    type: 'doughnut',
-    colors: ['#28a745', '#ffc107', '#007bff', '#6c757d']
+  status_distribution: {
+    title: "ステータス分布",
+    type: "doughnut",
+    colors: ["#28a745", "#ffc107", "#007bff", "#6c757d"],
   },
-  'priority_distribution': {
-    title: '優先度分布',
-    type: 'pie',
-    colors: ['#dc3545', '#fd7e14', '#ffc107', '#28a745']
-  }
+  priority_distribution: {
+    title: "優先度分布",
+    type: "pie",
+    colors: ["#dc3545", "#fd7e14", "#ffc107", "#28a745"],
+  },
   // ... 他のチャート設定
 };
 
 function updateChart() {
   // フィルター条件を取得
-  const formData = new FormData(document.getElementById('filterForm'));
+  const formData = new FormData(document.getElementById("filterForm"));
   const params = new URLSearchParams(formData);
-  
+
   // APIからデータを取得
   fetch(`/report/analytics/data?${params}`)
-    .then(response => response.json())
-    .then(result => {
+    .then((response) => response.json())
+    .then((result) => {
       if (result.success) {
-        renderChart(result.data, params.get('chart_type'));
+        renderChart(result.data, params.get("chart_type"));
       }
     });
 }
@@ -150,11 +150,11 @@ function updateChart() {
 
 現代のプロジェクト管理では、**データドリブンな意思決定**が重要です。これは、勘や経験だけでなく、実際のデータに基づいて判断を行うことを意味します。
 
-例えば、レストランの店長が「今日は忙しそうだ」と感じるのと、「今日は昨日より30%多くの注文が入っている」という数値で把握するのでは、対策の精度が大きく異なります。
+例えば、レストランの店長が「今日は忙しそうだ」と感じるのと、「今日は昨日より 30%多くの注文が入っている」という数値で把握するのでは、対策の精度が大きく異なります。
 
-### 2. Chart.jsの活用
+### 2. Chart.js の活用
 
-**Chart.js**は、Web上でインタラクティブなチャートを簡単に作成できるJavaScriptライブラリです。特徴は以下の通りです：
+**Chart.js**は、Web 上でインタラクティブなチャートを簡単に作成できる JavaScript ライブラリです。特徴は以下の通りです：
 
 - **レスポンシブ対応**: 画面サイズに応じて自動調整
 - **豊富なチャートタイプ**: 円グラフ、棒グラフ、線グラフなど
@@ -186,7 +186,7 @@ function updateChart() {
 ## まとめ
 
 - データ分析サービスを通じて、様々な統計情報を効率的に取得できるようになりました
-- Chart.jsを活用して、直感的で美しいデータ可視化を実現しました
+- Chart.js を活用して、直感的で美しいデータ可視化を実現しました
 - プロジェクト管理において重要な各種指標（ベロシティ、バーンダウン等）を実装しました
 
 ## 更新履歴

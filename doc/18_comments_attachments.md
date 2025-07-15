@@ -24,12 +24,12 @@ def add_comment(task_id: int) -> ResponseType:
     if not task:
         flash("タスクが見つかりません。", "danger")
         return redirect(url_for("task.list_tasks"))
-    
+
     content = request.form.get("content", "").strip()
     if not content:
         flash("コメントを入力してください。", "danger")
         return redirect(url_for("task.detail", task_id=task_id))
-    
+
     # コメント作成と添付ファイル処理
     # 通知の送信も含む
 ```
@@ -44,7 +44,7 @@ def download_attachment(attachment_id: int) -> ResponseType:
     attachment = db.session.get(TaskAttachment, attachment_id)
     if not attachment:
         abort(404)
-    
+
     # アクセス権限チェック後、ファイル送信
     return send_file(
         attachment.file_path,
@@ -53,7 +53,7 @@ def download_attachment(attachment_id: int) -> ResponseType:
     )
 ```
 
-### 3. タスク詳細画面へのUI追加
+### 3. タスク詳細画面への UI 追加
 
 タスク詳細画面にコメント投稿フォームと添付ファイル一覧を追加しました。
 
@@ -65,7 +65,7 @@ def download_attachment(attachment_id: int) -> ResponseType:
 
 **アクセス権限管理**: 添付ファイルダウンロード時に、ユーザーがそのタスクにアクセス権限を持っているかを確認しています。
 
-**ファイル名の安全化**: `secure_filename()`を使用してファイル名を安全にし、一意性を保つためにUUIDを使用しています。
+**ファイル名の安全化**: `secure_filename()`を使用してファイル名を安全にし、一意性を保つために UUID を使用しています。
 
 ### 通知システムとの連携
 

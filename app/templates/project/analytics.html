@@ -1,8 +1,5 @@
-{% extends "base.html" %}
-
-{% block title %}{{ project.title }} - 分析{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}{{ project.title }} - 分析{% endblock
+%} {% block content %}
 <div class="container mt-4">
   <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
@@ -13,12 +10,18 @@
         </a>
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('project.list_projects') }}" class="text-decoration-none">
+        <a
+          href="{{ url_for('project.list_projects') }}"
+          class="text-decoration-none"
+        >
           <i class="fas fa-project-diagram"></i> プロジェクト
         </a>
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('project.detail', project_id=project.id) }}" class="text-decoration-none">
+        <a
+          href="{{ url_for('project.detail', project_id=project.id) }}"
+          class="text-decoration-none"
+        >
           {{ project.title }}
         </a>
       </li>
@@ -31,7 +34,10 @@
       <i class="fas fa-chart-line"></i>
       {{ project.title }} - プロジェクト分析
     </h1>
-    <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-outline-secondary">
+    <a
+      href="{{ url_for('project.detail', project_id=project.id) }}"
+      class="btn btn-outline-secondary"
+    >
       <i class="fas fa-arrow-left"></i> プロジェクトに戻る
     </a>
   </div>
@@ -45,19 +51,25 @@
       <div class="row g-4">
         <div class="col-md-3">
           <div class="text-center">
-            <div class="display-6 text-primary">{{ statistics.total_tasks }}</div>
+            <div class="display-6 text-primary">
+              {{ statistics.total_tasks }}
+            </div>
             <small class="text-muted">総タスク数</small>
           </div>
         </div>
         <div class="col-md-3">
           <div class="text-center">
-            <div class="display-6 text-success">{{ statistics.completed_tasks }}</div>
+            <div class="display-6 text-success">
+              {{ statistics.completed_tasks }}
+            </div>
             <small class="text-muted">完了タスク</small>
           </div>
         </div>
         <div class="col-md-3">
           <div class="text-center">
-            <div class="display-6 text-warning">{{ statistics.in_progress_tasks }}</div>
+            <div class="display-6 text-warning">
+              {{ statistics.in_progress_tasks }}
+            </div>
             <small class="text-muted">進行中タスク</small>
           </div>
         </div>
@@ -68,15 +80,19 @@
           </div>
         </div>
       </div>
-      
+
       <!-- 進捗率バー -->
       <div class="mt-4">
         <h6 class="mb-2">プロジェクト進捗率</h6>
-        <div class="progress" style="height: 30px;">
-          <div class="progress-bar bg-success" role="progressbar" 
-               style="width: {{ statistics.completion_rate }}%"
-               aria-valuenow="{{ statistics.completion_rate }}" 
-               aria-valuemin="0" aria-valuemax="100">
+        <div class="progress" style="height: 30px">
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            style="width: {{ statistics.completion_rate }}%"
+            aria-valuenow="{{ statistics.completion_rate }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
             {{ statistics.completion_rate }}%
           </div>
         </div>
@@ -119,18 +135,21 @@
               <td class="text-center">{{ stat.total_tasks }}</td>
               <td class="text-center">{{ stat.completed_tasks }}</td>
               <td class="text-center">
-                <span class="badge {% if stat.completion_rate >= 80 %}bg-success{% elif stat.completion_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}">
+                <span
+                  class="badge {% if stat.completion_rate >= 80 %}bg-success{% elif stat.completion_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                >
                   {{ "%.1f"|format(stat.completion_rate) }}%
                 </span>
               </td>
               <td class="text-center">{{ stat.total_hours }}h</td>
               <td class="text-center">
-                <div class="progress" style="width: 100px; height: 15px;">
-                  <div class="progress-bar {% if stat.completion_rate >= 80 %}bg-success{% elif stat.completion_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
-                       role="progressbar" 
-                       style="width: {{ stat.completion_rate }}%"
-                       title="{{ stat.completion_rate }}%">
-                  </div>
+                <div class="progress" style="width: 100px; height: 15px">
+                  <div
+                    class="progress-bar {% if stat.completion_rate >= 80 %}bg-success{% elif stat.completion_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                    role="progressbar"
+                    style="width: {{ stat.completion_rate }}%"
+                    title="{{ stat.completion_rate }}%"
+                  ></div>
                 </div>
               </td>
             </tr>
@@ -150,7 +169,9 @@
   <!-- 週間進捗チャート -->
   <div class="card shadow-sm mb-4">
     <div class="card-header bg-warning text-dark">
-      <h5 class="mb-0"><i class="fas fa-calendar-week"></i> 週間進捗 (過去4週間)</h5>
+      <h5 class="mb-0">
+        <i class="fas fa-calendar-week"></i> 週間進捗 (過去4週間)
+      </h5>
     </div>
     <div class="card-body">
       <div class="row">
@@ -159,7 +180,9 @@
           <div class="card border-secondary">
             <div class="card-body text-center">
               <h6 class="card-title">{{ week_data.week }}</h6>
-              <div class="display-6 text-success">{{ week_data.completed_tasks }}</div>
+              <div class="display-6 text-success">
+                {{ week_data.completed_tasks }}
+              </div>
               <small class="text-muted">完了タスク</small>
             </div>
           </div>
@@ -171,14 +194,14 @@
 </div>
 
 <style>
-.avatar-circle {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-}
+  .avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+  }
 </style>
 {% endblock %}

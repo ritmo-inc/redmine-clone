@@ -169,7 +169,7 @@
   <!-- 一括操作フォーム -->
   <form id="bulk-operation-form" action="{{ url_for('task.bulk_action') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-    
+
     <!-- 一括操作パネル -->
     <div class="card shadow-sm mb-4" id="bulk-actions-panel" style="display: none;">
       <div class="card-header bg-warning">
@@ -190,7 +190,7 @@
               <option value="delete">削除</option>
             </select>
           </div>
-          
+
           <div class="col-md-3" id="status-options" style="display: none;">
             <label class="form-label">新しいステータス</label>
             <select class="form-select" name="status">
@@ -202,7 +202,7 @@
               <option value="保留">保留</option>
             </select>
           </div>
-          
+
           <div class="col-md-3" id="assignee-options" style="display: none;">
             <label class="form-label">新しい担当者</label>
             <select class="form-select" name="assignee_id">
@@ -212,7 +212,7 @@
               {% endfor %}
             </select>
           </div>
-          
+
           <div class="col-md-3" id="priority-options" style="display: none;">
             <label class="form-label">新しい優先度</label>
             <select class="form-select" name="priority">
@@ -223,12 +223,12 @@
               <option value="緊急">緊急</option>
             </select>
           </div>
-          
+
           <div class="col-12" id="delete-reason-options" style="display: none;">
             <label class="form-label">削除理由（任意）</label>
             <textarea class="form-control" name="delete_reason" rows="2" placeholder="削除理由を入力してください（任意）"></textarea>
           </div>
-          
+
           <div class="col-12">
             <button type="submit" class="btn btn-primary me-2" id="execute-bulk-action" disabled>
               <i class="fas fa-play"></i> 実行
@@ -895,7 +895,7 @@
     function updateSelectAllState() {
       const checkedCount = document.querySelectorAll('.task-select:checked').length;
       const totalCount = taskCheckboxes.length;
-      
+
       if (checkedCount === 0) {
         selectAllCheckbox.checked = false;
         selectAllCheckbox.indeterminate = false;
@@ -911,7 +911,7 @@
     // 一括操作パネルの表示/非表示制御
     function updateBulkActions() {
       const checkedCount = document.querySelectorAll('.task-select:checked').length;
-      
+
       if (checkedCount > 0) {
         bulkActionsPanel.style.display = 'block';
         selectedCountBadge.textContent = checkedCount;
@@ -924,13 +924,13 @@
     // 操作選択時の動的フォーム表示
     bulkActionSelect.addEventListener('change', function() {
       const action = this.value;
-      
+
       // 全てのオプションを非表示
       document.getElementById('status-options').style.display = 'none';
       document.getElementById('assignee-options').style.display = 'none';
       document.getElementById('priority-options').style.display = 'none';
       document.getElementById('delete-reason-options').style.display = 'none';
-      
+
       // 選択された操作に応じてフォームを表示
       if (action === 'status') {
         document.getElementById('status-options').style.display = 'block';
@@ -941,7 +941,7 @@
       } else if (action === 'delete') {
         document.getElementById('delete-reason-options').style.display = 'block';
       }
-      
+
       updateExecuteButtonState();
     });
 
@@ -949,7 +949,7 @@
     function updateExecuteButtonState() {
       const action = bulkActionSelect.value;
       const checkedCount = document.querySelectorAll('.task-select:checked').length;
-      
+
       executeBulkActionBtn.disabled = !action || checkedCount === 0;
     }
 
@@ -979,7 +979,7 @@
     bulkOperationForm.addEventListener('submit', function(e) {
       const action = bulkActionSelect.value;
       const checkedCount = document.querySelectorAll('.task-select:checked').length;
-      
+
       if (checkedCount === 0) {
         e.preventDefault();
         alert('操作するタスクを選択してください。');

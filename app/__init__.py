@@ -21,7 +21,7 @@ from app.security import SecurityMiddleware
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user.login"  # Blueprint名の変更を反映
+login_manager.login_view = "user.login"  # type: ignore
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
@@ -29,7 +29,7 @@ security: SecurityMiddleware = SecurityMiddleware()
 csrf: CSRFProtect = CSRFProtect()
 
 
-def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
+def create_app(config_object=None):
     # .envファイルを読み込む
     load_dotenv()
 
@@ -99,23 +99,24 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
     # エラーハンドリング
     @app.errorhandler(404)
-    def not_found_error(error: HTTPException) -> Tuple[str, int]:
+    def not_found_error(error):
         return render_template("errors/404.html"), 404
 
     @app.errorhandler(500)
-    def internal_error(error: HTTPException) -> Tuple[str, int]:
+    def internal_error(error):
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
     # nl2brフィルターの追加
     @app.template_filter("nl2br")
-    def nl2br_filter(text: Optional[str]) -> Union[str, Markup]:
+    def nl2br_filter(text):
         if not text:
             return ""
         return Markup(text.replace("\n", "<br>"))
 
     # Blueprint登録
     from app.main.route import main_bp
+    from app.routes.dashboard import dashboard_bp
     from app.routes.notification import notification_bp
     from app.routes.project import project_bp
     from app.routes.report import report_bp
@@ -130,6 +131,7 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
     app.register_blueprint(report_bp)
     app.register_blueprint(notification_bp)
     app.register_blueprint(main_bp)
+    app.register_blueprint(dashboard_bp, url_prefix="/dashboard")
 
     # ルートルート
     @app.route("/")
@@ -150,23 +152,16 @@ def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
 
 # ユーザーローダーの設定
 @login_manager.user_loader  # type: ignore
-def load_user(user_id: str) -> Optional[Any]:  # 型アノテーションを修正
-    # ここでUserモデルを直接インポートして使用
+def load_user(user_id):
+    """ユーザーローダー - ログイン情報を更新"""
     from app.models.user import User
 
     try:
-        return User.query.get(int(user_id))
-    except Exception:
-        return None
-
-    # ログイン情報を更新（ユーザーがログインしたとき）
-    @login_manager.user_loader
-    def load_user(user_id):
-        from app.models.user import User
-
         user = User.query.get(int(user_id))
         if user:
             # ログイン時に情報を更新
             user.update_login_info()
             db.session.commit()
         return user
+    except Exception:
+        return None

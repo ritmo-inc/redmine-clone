@@ -24,7 +24,7 @@ class BulkTaskForm(FlaskForm):
         ('priority', '優先度変更'),
         ('delete', '削除')
     ])
-    
+
     status = SelectField('新しいステータス', choices=[...])
     assignee_id = SelectField('新しい担当者', choices=[])
     priority = SelectField('新しい優先度', choices=[...])
@@ -40,18 +40,18 @@ class BulkTaskForm(FlaskForm):
 @login_required
 def bulk_action():
     form = BulkTaskForm()
-    
+
     if form.validate_on_submit():
         task_ids = request.form.getlist('task_ids')
         action = form.action.data
-        
+
         # タスクの権限チェック
         for task_id in task_ids:
             task = Task.query.get_or_404(task_id)
             if not has_task_access(task, current_user):
                 flash('操作権限がありません', 'danger')
                 return redirect(url_for('task.list_tasks'))
-        
+
         # 選択された操作を実行
         if action == 'status':
             # ステータス一括変更
@@ -60,7 +60,7 @@ def bulk_action():
         # その他の操作...
 ```
 
-### 3. UI改善：動的一括操作パネル
+### 3. UI 改善：動的一括操作パネル
 
 タスクを選択すると表示される一括操作パネル：
 
@@ -76,7 +76,12 @@ def bulk_action():
   <div class="card-body">
     <div class="row g-3">
       <div class="col-md-3">
-        <select class="form-select" name="action" id="bulk-action-select" required>
+        <select
+          class="form-select"
+          name="action"
+          id="bulk-action-select"
+          required
+        >
           <option value="">操作を選択</option>
           <option value="status">ステータス変更</option>
           <option value="assignee">担当者変更</option>
@@ -90,25 +95,25 @@ def bulk_action():
 </div>
 ```
 
-### 4. JavaScript による動的UI制御
+### 4. JavaScript による動的 UI 制御
 
 選択操作に応じてフォームが動的に変化：
 
 ```javascript
 // 操作選択時の動的フォーム表示
-bulkActionSelect.addEventListener('change', function() {
+bulkActionSelect.addEventListener("change", function () {
   const action = this.value;
-  
+
   // 全てのオプションを非表示
-  document.getElementById('status-options').style.display = 'none';
-  document.getElementById('assignee-options').style.display = 'none';
-  document.getElementById('priority-options').style.display = 'none';
-  
+  document.getElementById("status-options").style.display = "none";
+  document.getElementById("assignee-options").style.display = "none";
+  document.getElementById("priority-options").style.display = "none";
+
   // 選択された操作に応じてフォームを表示
-  if (action === 'status') {
-    document.getElementById('status-options').style.display = 'block';
-  } else if (action === 'assignee') {
-    document.getElementById('assignee-options').style.display = 'block';
+  if (action === "status") {
+    document.getElementById("status-options").style.display = "block";
+  } else if (action === "assignee") {
+    document.getElementById("assignee-options").style.display = "block";
   }
   // その他の操作...
 });
@@ -118,7 +123,7 @@ bulkActionSelect.addEventListener('change', function() {
 
 ### 1. 段階的な機能公開（Progressive Disclosure）
 
-一括操作パネルは、タスクが選択されたときのみ表示されます。これは馬術で言えば、馬が準備できてから鞍を装着するように、必要な時に必要な機能だけを提示するUX設計です。
+一括操作パネルは、タスクが選択されたときのみ表示されます。これは馬術で言えば、馬が準備できてから鞍を装着するように、必要な時に必要な機能だけを提示する UX 設計です。
 
 ### 2. 権限チェックの重要性
 
@@ -143,9 +148,9 @@ bulkActionSelect.addEventListener('change', function() {
 ## まとめ
 
 - 一括操作フォームとルートを実装してタスク管理を効率化
-- 動的UIで必要な時に必要な機能だけを表示
+- 動的 UI で必要な時に必要な機能だけを表示
 - 権限チェックとエラーハンドリングでセキュリティを確保
-- JavaScriptによるリアルタイムフィードバックでUX向上
+- JavaScript によるリアルタイムフィードバックで UX 向上
 
 ## 更新履歴
 

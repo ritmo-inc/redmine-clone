@@ -20,7 +20,7 @@ class MobileEnhancements {
         // タッチフィードバックの追加
         document.addEventListener('touchstart', this.addTouchFeedback.bind(this));
         document.addEventListener('touchend', this.removeTouchFeedback.bind(this));
-        
+
         // ダブルタップズーム防止（必要な場合のみ）
         let lastTouchEnd = 0;
         document.addEventListener('touchend', function(event) {
@@ -137,7 +137,7 @@ class MobileEnhancements {
         if (navbarToggler && navbarCollapse) {
             // ナビゲーション外をタップした時に閉じる
             document.addEventListener('click', (e) => {
-                if (!navbarCollapse.contains(e.target) && 
+                if (!navbarCollapse.contains(e.target) &&
                     !navbarToggler.contains(e.target) &&
                     navbarCollapse.classList.contains('show')) {
                     navbarToggler.click();
@@ -151,7 +151,7 @@ class MobileEnhancements {
         const forms = document.querySelectorAll('form');
         forms.forEach(form => {
             form.addEventListener('submit', this.validateForm.bind(this));
-            
+
             // リアルタイムバリデーション
             const inputs = form.querySelectorAll('input, textarea, select');
             inputs.forEach(input => {
@@ -221,11 +221,11 @@ class MobileEnhancements {
 
         if (!isValid) {
             field.classList.add('is-invalid');
-            
+
             const feedback = document.createElement('div');
             feedback.className = 'invalid-feedback';
             feedback.textContent = errorMessage;
-            
+
             field.parentNode.appendChild(feedback);
         } else {
             field.classList.add('is-valid');

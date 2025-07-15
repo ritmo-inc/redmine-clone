@@ -76,12 +76,16 @@ block content %}
 
       <!-- プロジェクト統計 -->
       <div class="mb-4">
-        <h6 class="text-muted mb-3"><i class="bi bi-bar-chart"></i> プロジェクト統計</h6>
+        <h6 class="text-muted mb-3">
+          <i class="bi bi-bar-chart"></i> プロジェクト統計
+        </h6>
         <div class="row g-3">
           <div class="col-md-3">
             <div class="card border-primary">
               <div class="card-body text-center">
-                <h5 class="card-title text-primary">{{ statistics.total_tasks }}</h5>
+                <h5 class="card-title text-primary">
+                  {{ statistics.total_tasks }}
+                </h5>
                 <p class="card-text small text-muted">総タスク数</p>
               </div>
             </div>
@@ -89,7 +93,9 @@ block content %}
           <div class="col-md-3">
             <div class="card border-success">
               <div class="card-body text-center">
-                <h5 class="card-title text-success">{{ statistics.completed_tasks }}</h5>
+                <h5 class="card-title text-success">
+                  {{ statistics.completed_tasks }}
+                </h5>
                 <p class="card-text small text-muted">完了タスク</p>
               </div>
             </div>
@@ -97,7 +103,9 @@ block content %}
           <div class="col-md-3">
             <div class="card border-warning">
               <div class="card-body text-center">
-                <h5 class="card-title text-warning">{{ statistics.in_progress_tasks }}</h5>
+                <h5 class="card-title text-warning">
+                  {{ statistics.in_progress_tasks }}
+                </h5>
                 <p class="card-text small text-muted">進行中タスク</p>
               </div>
             </div>
@@ -105,7 +113,9 @@ block content %}
           <div class="col-md-3">
             <div class="card border-info">
               <div class="card-body text-center">
-                <h5 class="card-title text-info">{{ statistics.total_hours }}h</h5>
+                <h5 class="card-title text-info">
+                  {{ statistics.total_hours }}h
+                </h5>
                 <p class="card-text small text-muted">総作業時間</p>
               </div>
             </div>

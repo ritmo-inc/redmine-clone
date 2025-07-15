@@ -31,7 +31,7 @@ from app.core.security import (
     task_access_required,
 )
 from app.core.types import ResponseType
-from app.forms.bulk import BulkTaskForm, TaskFilterForm
+from app.forms.bulk import BulkTaskForm
 from app.forms.task import TaskForm
 from app.models.project import Project, project_members
 from app.models.task import Task, TaskPriority, TaskStatus
@@ -49,7 +49,7 @@ def format_time_minutes(minutes: int) -> str:
     return f"{hours:02d}:{mins:02d}"
 
 
-def apply_task_filters(query: Any, filters: dict[str, Any]) -> Any:  # type: ignore
+def apply_task_filters(query: Any, filters: dict[str, Any]) -> Any:
     """タスククエリにフィルタリング条件を適用"""
     # キーワード検索（タイトルまたは説明に含まれる）
     if filters["keyword"]:
@@ -107,15 +107,15 @@ def apply_task_filters(query: Any, filters: dict[str, Any]) -> Any:  # type: ign
     return query
 
 
-def apply_task_sorting(query: Any, sort_by: str, sort_order: str) -> Any:  # type: ignore
+def apply_task_sorting(query: Any, sort_by: str, sort_order: str) -> Any:
     """タスククエリにソート条件を適用"""
     # ソート対象のカラムを決定
-    sort_column = Task.created_at  # デフォルト
+    sort_column: Any = Task.created_at  # デフォルト
 
     if sort_by == "title":
         sort_column = Task.title
     elif sort_by == "status_id":
-        sort_column = Task.status_id  # type: ignore
+        sort_column = Task.status_id
     elif sort_by == "priority":
         sort_column = Task.priority
     elif sort_by == "due_at":
@@ -127,13 +127,13 @@ def apply_task_sorting(query: Any, sort_by: str, sort_order: str) -> Any:  # typ
 
     # ソート方向を適用
     if sort_order == "asc":
-        query = query.order_by(asc(sort_column))  # type: ignore
+        query = query.order_by(asc(sort_column))
     else:
-        query = query.order_by(desc(sort_column))  # type: ignore
+        query = query.order_by(desc(sort_column))
 
     # 副次ソート（作成日の降順）
     if sort_by != "created_at":
-        query = query.order_by(desc(Task.created_at))  # type: ignore
+        query = query.order_by(desc(Task.created_at))
 
     return query
 
@@ -267,7 +267,7 @@ def new() -> ResponseType:
         )
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
-        task.user_id = form.user_id.data
+        task.user_id = form.assignee_id.data if form.assignee_id.data != 0 else None
         task.created_by = current_user.id
 
         db.session.add(task)
@@ -368,7 +368,7 @@ def edit(task_id: int) -> ResponseType:
         )
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
-        task.user_id = form.user_id.data
+        task.user_id = form.assignee_id.data if form.assignee_id.data != 0 else None
         task.updated_by = current_user.id
 
         try:
@@ -473,21 +473,17 @@ def toggle_status(task_id: int) -> ResponseType:
     """タスクのステータスを循環的に切り替え"""
     task = Task.query.get_or_404(task_id)
     status_cycle = {
-        TaskStatus.TODO.value: TaskStatus.IN_PROGRESS.value,
-        TaskStatus.IN_PROGRESS.value: TaskStatus.DONE.value,
-        TaskStatus.DONE.value: TaskStatus.TODO.value,
+        TaskStatus.TODO: TaskStatus.IN_PROGRESS,
+        TaskStatus.IN_PROGRESS: TaskStatus.DONE,
+        TaskStatus.DONE: TaskStatus.TODO,
     }
-    task.status_id = status_cycle.get(task.status_id, TaskStatus.TODO.value)
+    task.status = status_cycle.get(task.status, TaskStatus.TODO)
     db.session.commit()
-    status_labels = {
-        TaskStatus.TODO.value: "未着手",
-        TaskStatus.IN_PROGRESS.value: "進行中",
-        TaskStatus.DONE.value: "完了",
-    }
+
     return jsonify(
         {
-            "status": task.status_id,
-            "label": status_labels.get(task.status_id, "不明"),
+            "status": task.status.value,
+            "label": task.status.label,
             "message": "ステータスを更新しました",
         }
     )
@@ -584,7 +580,7 @@ def update_task(task_id: int) -> ResponseType:
         )
         task.status_id = form.status_id.data
         task.project_id = form.project_id.data
-        task.user_id = form.user_id.data
+        task.user_id = form.assignee_id.data if form.assignee_id.data != 0 else None
         db.session.commit()
         flash("タスクが更新されました", "success")
         return redirect(url_for("task.detail", task_id=task_id))
@@ -921,7 +917,7 @@ def bulk_action() -> ResponseType:
             tasks = []
             for task_id in task_ids:
                 task = Task.query.get_or_404(task_id)
-                if not has_task_access(task, current_user):
+                if not has_task_access(task, current_user):  # type: ignore
                     flash(f"タスク「{task.title}」の操作権限がありません", "danger")
                     return redirect(url_for("task.list_tasks"))
                 tasks.append(task)

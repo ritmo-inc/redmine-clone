@@ -6,7 +6,7 @@
 
 ## なぜこれを学ぶのか？
 
-現代のWebアプリケーションでは、基本機能だけでなく、ユーザビリティや管理機能の充実が重要です。ユーザーが自分のプロファイルを管理し、通知設定をカスタマイズできることで、より使いやすいシステムになります。また、システムのパフォーマンス最適化により、ユーザー体験が大幅に改善されます。
+現代の Web アプリケーションでは、基本機能だけでなく、ユーザビリティや管理機能の充実が重要です。ユーザーが自分のプロファイルを管理し、通知設定をカスタマイズできることで、より使いやすいシステムになります。また、システムのパフォーマンス最適化により、ユーザー体験が大幅に改善されます。
 
 ## 実装内容
 
@@ -18,14 +18,14 @@
 # app/models/user.py
 class User(UserMixin, db.Model):
     # 既存フィールド...
-    
+
     # プロファイル関連
     profile_bio: Mapped[Optional[str]] = mapped_column(db.Text, nullable=True)
     profile_skills: Mapped[Optional[str]] = mapped_column(db.Text, nullable=True)
     profile_avatar_filename: Mapped[Optional[str]] = mapped_column(db.String(255), nullable=True)
     last_login_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
     login_count: Mapped[int] = mapped_column(db.Integer, default=0)
-    
+
     # 通知設定
     email_notifications: Mapped[bool] = mapped_column(db.Boolean, default=True)
     task_notifications: Mapped[bool] = mapped_column(db.Boolean, default=True)
@@ -76,7 +76,7 @@ def index():
 def edit():
     """プロファイル編集"""
     form = UserProfileForm()
-    
+
     if form.validate_on_submit():
         # プロファイル情報更新
         current_user.display_name = form.display_name.data
@@ -102,11 +102,18 @@ def edit():
           <!-- アバター表示 -->
           <div class="mb-3">
             {% if user.profile_avatar_filename %}
-            <img src="{{ url_for('static', filename='uploads/avatars/' + user.profile_avatar_filename) }}" 
-                 alt="Avatar" class="rounded-circle" width="120" height="120">
+            <img
+              src="{{ url_for('static', filename='uploads/avatars/' + user.profile_avatar_filename) }}"
+              alt="Avatar"
+              class="rounded-circle"
+              width="120"
+              height="120"
+            />
             {% else %}
-            <div class="rounded-circle bg-{{ user.avatar_color }} text-white" 
-                 style="width: 120px; height: 120px;">
+            <div
+              class="rounded-circle bg-{{ user.avatar_color }} text-white"
+              style="width: 120px; height: 120px;"
+            >
               {{ user.name[0].upper() }}
             </div>
             {% endif %}
@@ -139,7 +146,7 @@ def load_user(user_id):
 
 ### 1. プロファイル機能の重要性
 
-**プロファイル機能**は、ユーザーがシステムに愛着を持つための重要な要素です。これは、SNSで自分のプロフィール写真を設定するのと同じ心理効果があります。
+**プロファイル機能**は、ユーザーがシステムに愛着を持つための重要な要素です。これは、SNS で自分のプロフィール写真を設定するのと同じ心理効果があります。
 
 - **個人化**: システムを「自分のもの」として感じられる
 - **識別性**: 他のユーザーからの認識が向上
@@ -159,11 +166,11 @@ def load_user(user_id):
 
 **アバター画像機能**では、以下の技術的ポイントを学習できます：
 
-- **ファイルアップロード**: Flask-WTFを使った安全なファイル処理
+- **ファイルアップロード**: Flask-WTF を使った安全なファイル処理
 - **ファイル保存**: セキュアなファイル名生成と保存場所の管理
 - **画像表示**: 静的ファイルとしての画像配信
 
-これは、ECサイトで商品画像をアップロードする機能と本質的に同じ仕組みです。
+これは、EC サイトで商品画像をアップロードする機能と本質的に同じ仕組みです。
 
 ### 4. ログイン履歴の追跡
 
@@ -188,7 +195,7 @@ def load_user(user_id):
 ## まとめ
 
 - ユーザーモデルを拡張して、プロファイル情報と通知設定を追加しました
-- プロファイル編集機能により、ユーザーが自分の情報を管理できるようになりました  
+- プロファイル編集機能により、ユーザーが自分の情報を管理できるようになりました
 - アバター画像機能により、システムの個人化が可能になりました
 - ログイン履歴の追跡により、セキュリティとユーザー行動分析が強化されました
 

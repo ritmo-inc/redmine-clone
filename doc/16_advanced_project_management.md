@@ -27,22 +27,22 @@ def get_project_statistics(project_id: int) -> Dict[str, Any]:
     in_progress_tasks = Task.query.filter_by(
         project_id=project_id, status_id=2  # IN_PROGRESS
     ).count()
-    
+
     # 完成率計算
     completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
-    
+
     # 作業時間統計
     total_hours = db.session.query(func.sum(TimeLog.hours)).join(Task).filter(
         Task.project_id == project_id
     ).scalar() or 0
-    
+
     # 最近7日間のアクティビティ
     week_ago = datetime.utcnow() - timedelta(days=7)
     recent_tasks = Task.query.filter(
         Task.project_id == project_id,
         Task.updated_at >= week_ago
     ).order_by(Task.updated_at.desc()).limit(5).all()
-    
+
     return {
         'total_tasks': total_tasks,
         'completed_tasks': completed_tasks,
@@ -69,10 +69,10 @@ def get_project_statistics(project_id: int) -> Dict[str, Any]:
 def analytics(project_id: int) -> ResponseType:
     """プロジェクト分析画面"""
     project = Project.query.get_or_404(project_id)
-    
+
     # 詳細統計の取得
     statistics = get_project_statistics(project_id)
-    
+
     # メンバー別統計
     member_stats = []
     for member in project.members:
@@ -86,11 +86,11 @@ def analytics(project_id: int) -> ResponseType:
             Task.project_id == project_id,
             Task.user_id == member.id
         ).scalar() or 0
-        
+
         completion_rate = (
             (member_completed / member_tasks * 100) if member_tasks > 0 else 0
         )
-        
+
         member_stats.append({
             'user': member,
             'total_tasks': member_tasks,
@@ -98,25 +98,25 @@ def analytics(project_id: int) -> ResponseType:
             'completion_rate': completion_rate,
             'total_hours': round(member_hours, 1)
         })
-    
+
     # 週間進捗データ（過去4週間）
     weekly_progress = []
     for week in range(4):
         week_start = datetime.utcnow() - timedelta(weeks=week+1)
         week_end = datetime.utcnow() - timedelta(weeks=week)
-        
+
         week_completed = Task.query.filter(
             Task.project_id == project_id,
             Task.status_id == 3,  # DONE
             Task.updated_at >= week_start,
             Task.updated_at < week_end
         ).count()
-        
+
         weekly_progress.append({
             'week': f"{week_start.strftime('%m/%d')} - {week_end.strftime('%m/%d')}",
             'completed_tasks': week_completed
         })
-    
+
     return render_template(
         "project/analytics.html",
         project=project,
@@ -141,24 +141,24 @@ def analytics(project_id: int) -> ResponseType:
 def remove_member(project_id: int, user_id: int) -> ResponseType:
     """プロジェクトメンバーを削除"""
     project = Project.query.get_or_404(project_id)
-    
+
     if not (current_user.is_admin or project.created_by == current_user.id):
         flash("メンバーを削除する権限がありません。", "danger")
         return redirect(url_for("project.members", project_id=project_id))
-    
+
     user = User.query.get_or_404(user_id)
-    
+
     if user in project.members:
         project.members.remove(user)
         db.session.commit()
         flash(f"{user.name}をプロジェクトから削除しました。", "success")
     else:
         flash("指定されたユーザーはプロジェクトメンバーではありません。", "warning")
-    
+
     return redirect(url_for("project.members", project_id=project_id))
 ```
 
-### 4. 視覚的に優れたUI/UXの実装
+### 4. 視覚的に優れた UI/UX の実装
 
 プロジェクト統計を視覚的に分かりやすく表示するためのテンプレートを作成しました。
 
@@ -180,13 +180,17 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
       </div>
       <div class="col-md-3">
         <div class="text-center">
-          <div class="display-6 text-success">{{ statistics.completed_tasks }}</div>
+          <div class="display-6 text-success">
+            {{ statistics.completed_tasks }}
+          </div>
           <small class="text-muted">完了タスク</small>
         </div>
       </div>
       <div class="col-md-3">
         <div class="text-center">
-          <div class="display-6 text-warning">{{ statistics.in_progress_tasks }}</div>
+          <div class="display-6 text-warning">
+            {{ statistics.in_progress_tasks }}
+          </div>
           <small class="text-muted">進行中タスク</small>
         </div>
       </div>
@@ -197,15 +201,19 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
         </div>
       </div>
     </div>
-    
+
     <!-- 進捗率バー -->
     <div class="mt-4">
       <h6 class="mb-2">プロジェクト進捗率</h6>
       <div class="progress" style="height: 30px;">
-        <div class="progress-bar bg-success" role="progressbar" 
-             style="width: {{ statistics.completion_rate }}%"
-             aria-valuenow="{{ statistics.completion_rate }}" 
-             aria-valuemin="0" aria-valuemax="100">
+        <div
+          class="progress-bar bg-success"
+          role="progressbar"
+          style="width: {{ statistics.completion_rate }}%"
+          aria-valuenow="{{ statistics.completion_rate }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
           {{ statistics.completion_rate }}%
         </div>
       </div>
@@ -214,13 +222,13 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
 </div>
 ```
 
-この実装では、Bootstrap 5の機能を最大限活用し、情報を直感的に理解できるカード形式で表示しています。
+この実装では、Bootstrap 5 の機能を最大限活用し、情報を直感的に理解できるカード形式で表示しています。
 
 ## ポイント解説
 
 ### 1. **統計データの効率的な計算**
 
-データベースクエリを効率化し、必要な統計情報を一度のリクエストで取得することで、アプリケーションのレスポンス性能を向上させています。SQLAlchemyの集約関数（`func.sum`）を活用しているのがポイントです。
+データベースクエリを効率化し、必要な統計情報を一度のリクエストで取得することで、アプリケーションのレスポンス性能を向上させています。SQLAlchemy の集約関数（`func.sum`）を活用しているのがポイントです。
 
 ### 2. **多次元でのデータ分析**
 
@@ -244,7 +252,7 @@ def remove_member(project_id: int, user_id: int) -> ResponseType:
 - プロジェクト統計機能による包括的なデータ分析
 - メンバー別生産性の可視化機能
 - 権限ベースのメンバー管理機能
-- 視覚的に優れたダッシュボードUI
+- 視覚的に優れたダッシュボード UI
 
 ## 更新履歴
 

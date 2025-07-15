@@ -1,0 +1,250 @@
+"""
+ユーザー認証機能のテスト
+"""
+
+from app.models.user import User
+from tests.conftest import (
+    AuthTestMixin,
+    TestDataFactory,
+    TestUtils,
+    assert_contains_text,
+    assert_redirect_to,
+)
+
+
+class TestUserAuthentication(AuthTestMixin):
+    """ユーザー認証のテスト"""
+
+    def test_user_registration(self, client):
+        """ユーザー登録のテスト"""
+        response = client.post(
+            "/register",
+            data={
+                "name": "newuser",
+                "email": "newuser@example.com",
+                "password": "Password123!",
+                "password2": "Password123!",
+            },
+            follow_redirects=True,
+        )
+
+        assert response.status_code == 200
+        user = User.query.filter_by(email="newuser@example.com").first()
+        assert user is not None
+        assert user.name == "newuser"
+
+    def test_user_login_success(self, client, test_user):
+        """ログイン成功のテスト"""
+        response = client.post(
+            "/login",
+            data={"email": test_user.email, "password": "password123"},
+            follow_redirects=True,
+        )
+
+        assert response.status_code == 200
+        assert_contains_text(response, "ダッシュボード")
+
+    def test_user_login_failure(self, client, test_user):
+        """ログイン失敗のテスト"""
+        response = client.post(
+            "/login", data={"email": test_user.email, "password": "wrongpassword"}
+        )
+
+        assert response.status_code == 200
+        assert_contains_text(response, "Invalid")
+
+    def test_user_logout(self, client, test_user):
+        """ログアウトのテスト"""
+        # ログイン
+        self.login_as_user(client, test_user)
+
+        # ログアウト
+        response = client.post("/logout", follow_redirects=True)
+        assert response.status_code == 200
+        assert_contains_text(response, "ログイン")
+
+    def test_protected_route_requires_login(self, client):
+        """保護されたルートは認証が必要"""
+        response = client.get("/dashboard")
+        assert_redirect_to(response, "/login")
+
+    def test_admin_route_requires_admin(self, client, test_user):
+        """管理者ルートは管理者権限が必要"""
+        self.login_as_user(client, test_user)
+        response = client.get("/admin/users")
+        assert response.status_code == 403
+
+    def test_admin_access_allowed(self, client, admin_user):
+        """管理者はアクセス可能"""
+        self.login_as_user(client, admin_user)
+        response = client.get("/admin/users")
+        assert response.status_code == 200
+
+
+class TestUserProfile:
+    """ユーザープロフィールのテスト"""
+
+    def test_profile_view(self, client, test_user):
+        """プロフィール表示のテスト"""
+        TestUtils.login_user(client, test_user.email, "password123")
+        response = client.get(f"/user/{test_user.id}")
+
+        assert response.status_code == 200
+        assert_contains_text(response, test_user.name)
+        assert_contains_text(response, test_user.email)
+
+    def test_profile_edit(self, client, test_user):
+        """プロフィール編集のテスト"""
+        TestUtils.login_user(client, test_user.email, "password123")
+
+        response = client.post(
+            f"/user/{test_user.id}/edit",
+            data={"name": "Updated Name", "email": test_user.email},
+            follow_redirects=True,
+        )
+
+        assert response.status_code == 200
+        updated_user = User.query.get(test_user.id)
+        assert updated_user.name == "Updated Name"
+
+    def test_password_change(self, client, test_user):
+        """パスワード変更のテスト"""
+        TestUtils.login_user(client, test_user.email, "password123")
+
+        response = client.post(
+            "/user/change_password",
+            data={
+                "current_password": "password123",
+                "new_password": "NewPassword123!",
+                "confirm_password": "NewPassword123!",
+            },
+            follow_redirects=True,
+        )
+
+        assert response.status_code == 200
+
+        # 新しいパスワードでログインできるか確認
+        TestUtils.logout_user(client)
+        success = TestUtils.login_user(client, test_user.email, "NewPassword123!")
+        assert success
+
+
+class TestUserValidation:
+    """ユーザーバリデーションのテスト"""
+
+    def test_duplicate_email_registration(self, client, test_user):
+        """重複メールアドレスでの登録拒否"""
+        response = client.post(
+            "/register",
+            data={
+                "name": "anotheruser",
+                "email": test_user.email,  # 既存のメールアドレス
+                "password": "Password123!",
+                "password2": "Password123!",
+            },
+        )
+
+        assert response.status_code == 200
+        assert_contains_text(response, "already")
+
+    def test_weak_password_rejected(self, client):
+        """弱いパスワードの拒否"""
+        response = client.post(
+            "/register",
+            data={
+                "name": "testuser",
+                "email": "test@example.com",
+                "password": "123",  # 弱いパスワード
+                "password2": "123",
+            },
+        )
+
+        assert response.status_code == 200
+        assert_contains_text(response, "password")
+
+    def test_password_mismatch(self, client):
+        """パスワード不一致の処理"""
+        response = client.post(
+            "/register",
+            data={
+                "name": "testuser",
+                "email": "test@example.com",
+                "password": "Password123!",
+                "password2": "DifferentPassword123!",
+            },
+        )
+
+        assert response.status_code == 200
+        assert_contains_text(response, "match")
+
+    def test_invalid_email_format(self, client):
+        """不正なメールアドレス形式の拒否"""
+        response = client.post(
+            "/register",
+            data={
+                "name": "testuser",
+                "email": "invalid-email",
+                "password": "Password123!",
+                "password2": "Password123!",
+            },
+        )
+
+        assert response.status_code == 200
+        assert_contains_text(response, "Invalid")
+
+
+class TestUserSecurity:
+    """ユーザーセキュリティのテスト"""
+
+    def test_password_hashing(self, test_user):
+        """パスワードがハッシュ化されていることを確認"""
+        assert test_user.password_hash != "password123"
+        assert test_user.password_hash is not None
+        assert len(test_user.password_hash) > 50  # ハッシュ化された長さ
+
+    def test_password_verification(self, test_user):
+        """パスワード検証のテスト"""
+        assert test_user.check_password("password123")
+        assert not test_user.check_password("wrongpassword")
+
+    def test_user_cannot_edit_other_profile(self, client, app):
+        """他のユーザーのプロフィールを編集できないことを確認"""
+        with app.app_context():
+            user1 = TestDataFactory.create_user(name="user1", email="user1@example.com")
+            user2 = TestDataFactory.create_user(name="user2", email="user2@example.com")
+
+            # user1でログイン
+            TestUtils.login_user(client, user1.email, "password123")
+
+            # user2のプロフィールを編集しようとする
+            response = client.post(
+                f"/user/{user2.id}/edit",
+                data={"name": "Hacked Name", "email": user2.email},
+            )
+
+            assert response.status_code == 403
+
+
+class TestAccountActivation:
+    """アカウント有効化のテスト"""
+
+    def test_inactive_user_cannot_login(self, app):
+        """非アクティブユーザーはログインできない"""
+        with app.app_context():
+            client = app.test_client()
+
+            # 非アクティブユーザーを作成
+            inactive_user = TestDataFactory.create_user(
+                name="inactive", email="inactive@example.com"
+            )
+            inactive_user.is_active = False
+            from app import db
+
+            db.session.commit()
+
+            response = client.post(
+                "/login", data={"email": inactive_user.email, "password": "password123"}
+            )
+
+            assert response.status_code == 200
+            assert_contains_text(response, "account")

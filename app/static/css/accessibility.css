@@ -31,15 +31,15 @@
     .card {
         border: 2px solid #000;
     }
-    
+
     .btn-outline-primary {
         border-width: 2px;
     }
-    
+
     .table {
         border: 2px solid #000;
     }
-    
+
     .table th, .table td {
         border: 1px solid #000;
     }
@@ -106,16 +106,16 @@
     .no-print {
         display: none !important;
     }
-    
+
     .card {
         border: 1px solid #000;
         break-inside: avoid;
     }
-    
+
     .table {
         border-collapse: collapse;
     }
-    
+
     .table th, .table td {
         border: 1px solid #000;
     }

@@ -1,8 +1,5 @@
-{% extends "base.html" %}
-
-{% block title %}データ分析・可視化{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}データ分析・可視化{% endblock %} {%
+block content %}
 <div class="container mt-4">
   <!-- ページヘッダー -->
   <div class="d-flex justify-content-between align-items-center mb-4">
@@ -63,12 +60,16 @@
           <h5 class="mb-0" id="chartTitle">ステータス分布</h5>
         </div>
         <div class="card-body">
-          <div id="loadingSpinner" class="text-center py-5" style="display: none;">
+          <div
+            id="loadingSpinner"
+            class="text-center py-5"
+            style="display: none"
+          >
             <div class="spinner-border text-primary" role="status">
               <span class="visually-hidden">読み込み中...</span>
             </div>
           </div>
-          <canvas id="mainChart" style="max-height: 400px;"></canvas>
+          <canvas id="mainChart" style="max-height: 400px"></canvas>
         </div>
       </div>
     </div>
@@ -113,244 +114,270 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-let mainChart = null;
+  let mainChart = null;
 
-// チャート設定マップ
-const chartConfigs = {
-  'status_distribution': {
-    title: 'ステータス分布',
-    type: 'doughnut',
-    colors: ['#28a745', '#ffc107', '#007bff', '#6c757d']
-  },
-  'priority_distribution': {
-    title: '優先度分布',
-    type: 'pie',
-    colors: ['#dc3545', '#fd7e14', '#ffc107', '#28a745']
-  },
-  'completion_trend': {
-    title: '完了率推移',
-    type: 'line',
-    colors: ['#007bff']
-  },
-  'workload_distribution': {
-    title: '作業負荷分布',
-    type: 'bar',
-    colors: ['#20c997']
-  },
-  'velocity': {
-    title: 'ベロシティ（週別完了タスク数）',
-    type: 'line',
-    colors: ['#6f42c1']
-  },
-  'burndown': {
-    title: 'バーンダウンチャート',
-    type: 'line',
-    colors: ['#dc3545', '#6c757d']
-  },
-  'task_age': {
-    title: 'タスク年齢分析',
-    type: 'bar',
-    colors: ['#17a2b8']
+  // チャート設定マップ
+  const chartConfigs = {
+    status_distribution: {
+      title: "ステータス分布",
+      type: "doughnut",
+      colors: ["#28a745", "#ffc107", "#007bff", "#6c757d"],
+    },
+    priority_distribution: {
+      title: "優先度分布",
+      type: "pie",
+      colors: ["#dc3545", "#fd7e14", "#ffc107", "#28a745"],
+    },
+    completion_trend: {
+      title: "完了率推移",
+      type: "line",
+      colors: ["#007bff"],
+    },
+    workload_distribution: {
+      title: "作業負荷分布",
+      type: "bar",
+      colors: ["#20c997"],
+    },
+    velocity: {
+      title: "ベロシティ（週別完了タスク数）",
+      type: "line",
+      colors: ["#6f42c1"],
+    },
+    burndown: {
+      title: "バーンダウンチャート",
+      type: "line",
+      colors: ["#dc3545", "#6c757d"],
+    },
+    task_age: {
+      title: "タスク年齢分析",
+      type: "bar",
+      colors: ["#17a2b8"],
+    },
+  };
+
+  // チャート更新関数
+  function updateChart() {
+    const formData = new FormData(document.getElementById("filterForm"));
+    const params = new URLSearchParams(formData);
+
+    // ローディング表示
+    document.getElementById("loadingSpinner").style.display = "block";
+
+    fetch(`/report/analytics/data?${params}`)
+      .then((response) => response.json())
+      .then((result) => {
+        if (result.success) {
+          renderChart(
+            result.data,
+            params.get("chart_type") || "status_distribution"
+          );
+          updateStatsSummary(
+            result.data,
+            params.get("chart_type") || "status_distribution"
+          );
+          updateDataTable(
+            result.data,
+            params.get("chart_type") || "status_distribution"
+          );
+        } else {
+          console.error("データ取得エラー:", result.error);
+          alert("データの取得に失敗しました");
+        }
+      })
+      .catch((error) => {
+        console.error("エラー:", error);
+        alert("データの取得に失敗しました");
+      })
+      .finally(() => {
+        document.getElementById("loadingSpinner").style.display = "none";
+      });
   }
-};
 
-// チャート更新関数
-function updateChart() {
-  const formData = new FormData(document.getElementById('filterForm'));
-  const params = new URLSearchParams(formData);
-  
-  // ローディング表示
-  document.getElementById('loadingSpinner').style.display = 'block';
-  
-  fetch(`/report/analytics/data?${params}`)
-    .then(response => response.json())
-    .then(result => {
-      if (result.success) {
-        renderChart(result.data, params.get('chart_type') || 'status_distribution');
-        updateStatsSummary(result.data, params.get('chart_type') || 'status_distribution');
-        updateDataTable(result.data, params.get('chart_type') || 'status_distribution');
-      } else {
-        console.error('データ取得エラー:', result.error);
-        alert('データの取得に失敗しました');
-      }
-    })
-    .catch(error => {
-      console.error('エラー:', error);
-      alert('データの取得に失敗しました');
-    })
-    .finally(() => {
-      document.getElementById('loadingSpinner').style.display = 'none';
-    });
-}
+  // チャート描画関数
+  function renderChart(data, chartType) {
+    const ctx = document.getElementById("mainChart").getContext("2d");
+    const config = chartConfigs[chartType];
 
-// チャート描画関数
-function renderChart(data, chartType) {
-  const ctx = document.getElementById('mainChart').getContext('2d');
-  const config = chartConfigs[chartType];
-  
-  // 既存チャートを破棄
-  if (mainChart) {
-    mainChart.destroy();
-  }
-  
-  // タイトル更新
-  document.getElementById('chartTitle').textContent = config.title;
-  
-  let chartData, options;
-  
-  switch (chartType) {
-    case 'status_distribution':
-    case 'priority_distribution':
-      chartData = {
-        labels: data.map(item => item.status || item.priority),
-        datasets: [{
-          data: data.map(item => item.count),
-          backgroundColor: config.colors
-        }]
-      };
-      options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'right'
-          }
-        }
-      };
-      break;
-      
-    case 'completion_trend':
-      chartData = {
-        labels: data.map(item => item.date),
-        datasets: [{
-          label: '完了タスク数',
-          data: data.map(item => item.count),
-          borderColor: config.colors[0],
-          backgroundColor: config.colors[0] + '20',
-          fill: true
-        }]
-      };
-      options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
-      };
-      break;
-      
-    case 'workload_distribution':
-    case 'task_age':
-      chartData = {
-        labels: data.map(item => item.user || item.age_group),
-        datasets: [{
-          label: chartType === 'workload_distribution' ? '作業時間（時間）' : 'タスク数',
-          data: data.map(item => item.hours || item.count),
-          backgroundColor: config.colors[0],
-          borderColor: config.colors[0],
-          borderWidth: 1
-        }]
-      };
-      options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
-      };
-      break;
-      
-    case 'velocity':
-      chartData = {
-        labels: data.map(item => item.week),
-        datasets: [{
-          label: '完了タスク数',
-          data: data.map(item => item.completed_tasks),
-          borderColor: config.colors[0],
-          backgroundColor: config.colors[0] + '20',
-          fill: true
-        }]
-      };
-      options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
-      };
-      break;
-      
-    case 'burndown':
-      chartData = {
-        labels: data.map(item => item.date),
-        datasets: [
-          {
-            label: '実際の残タスク数',
-            data: data.map(item => item.remaining_tasks),
-            borderColor: config.colors[0],
-            backgroundColor: config.colors[0] + '20',
-            fill: false
+    // 既存チャートを破棄
+    if (mainChart) {
+      mainChart.destroy();
+    }
+
+    // タイトル更新
+    document.getElementById("chartTitle").textContent = config.title;
+
+    let chartData, options;
+
+    switch (chartType) {
+      case "status_distribution":
+      case "priority_distribution":
+        chartData = {
+          labels: data.map((item) => item.status || item.priority),
+          datasets: [
+            {
+              data: data.map((item) => item.count),
+              backgroundColor: config.colors,
+            },
+          ],
+        };
+        options = {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "right",
+            },
           },
-          {
-            label: '理想の残タスク数',
-            data: data.map(item => item.ideal_remaining),
-            borderColor: config.colors[1],
-            backgroundColor: config.colors[1] + '20',
-            borderDash: [5, 5],
-            fill: false
-          }
-        ]
-      };
-      options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
-      };
-      break;
-  }
-  
-  mainChart = new Chart(ctx, {
-    type: config.type,
-    data: chartData,
-    options: options
-  });
-}
+        };
+        break;
 
-// 統計サマリー更新
-function updateStatsSummary(data, chartType) {
-  const summaryDiv = document.getElementById('statsSummary');
-  let summaryHTML = '';
-  
-  switch (chartType) {
-    case 'status_distribution':
-    case 'priority_distribution':
-      const total = data.reduce((sum, item) => sum + item.count, 0);
-      summaryHTML = `
+      case "completion_trend":
+        chartData = {
+          labels: data.map((item) => item.date),
+          datasets: [
+            {
+              label: "完了タスク数",
+              data: data.map((item) => item.count),
+              borderColor: config.colors[0],
+              backgroundColor: config.colors[0] + "20",
+              fill: true,
+            },
+          ],
+        };
+        options = {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        };
+        break;
+
+      case "workload_distribution":
+      case "task_age":
+        chartData = {
+          labels: data.map((item) => item.user || item.age_group),
+          datasets: [
+            {
+              label:
+                chartType === "workload_distribution"
+                  ? "作業時間（時間）"
+                  : "タスク数",
+              data: data.map((item) => item.hours || item.count),
+              backgroundColor: config.colors[0],
+              borderColor: config.colors[0],
+              borderWidth: 1,
+            },
+          ],
+        };
+        options = {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        };
+        break;
+
+      case "velocity":
+        chartData = {
+          labels: data.map((item) => item.week),
+          datasets: [
+            {
+              label: "完了タスク数",
+              data: data.map((item) => item.completed_tasks),
+              borderColor: config.colors[0],
+              backgroundColor: config.colors[0] + "20",
+              fill: true,
+            },
+          ],
+        };
+        options = {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        };
+        break;
+
+      case "burndown":
+        chartData = {
+          labels: data.map((item) => item.date),
+          datasets: [
+            {
+              label: "実際の残タスク数",
+              data: data.map((item) => item.remaining_tasks),
+              borderColor: config.colors[0],
+              backgroundColor: config.colors[0] + "20",
+              fill: false,
+            },
+            {
+              label: "理想の残タスク数",
+              data: data.map((item) => item.ideal_remaining),
+              borderColor: config.colors[1],
+              backgroundColor: config.colors[1] + "20",
+              borderDash: [5, 5],
+              fill: false,
+            },
+          ],
+        };
+        options = {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        };
+        break;
+    }
+
+    mainChart = new Chart(ctx, {
+      type: config.type,
+      data: chartData,
+      options: options,
+    });
+  }
+
+  // 統計サマリー更新
+  function updateStatsSummary(data, chartType) {
+    const summaryDiv = document.getElementById("statsSummary");
+    let summaryHTML = "";
+
+    switch (chartType) {
+      case "status_distribution":
+      case "priority_distribution":
+        const total = data.reduce((sum, item) => sum + item.count, 0);
+        summaryHTML = `
         <div class="mb-2">
           <strong>総計: ${total}</strong>
         </div>
-        ${data.map(item => `
+        ${data
+          .map(
+            (item) => `
           <div class="d-flex justify-content-between">
             <span>${item.status || item.priority}:</span>
-            <span>${item.count} (${((item.count / total) * 100).toFixed(1)}%)</span>
+            <span>${item.count} (${((item.count / total) * 100).toFixed(
+              1
+            )}%)</span>
           </div>
-        `).join('')}
+        `
+          )
+          .join("")}
       `;
-      break;
-      
-    case 'workload_distribution':
-      const totalHours = data.reduce((sum, item) => sum + item.hours, 0);
-      summaryHTML = `
+        break;
+
+      case "workload_distribution":
+        const totalHours = data.reduce((sum, item) => sum + item.hours, 0);
+        summaryHTML = `
         <div class="mb-2">
           <strong>総作業時間: ${totalHours.toFixed(1)}時間</strong>
         </div>
@@ -358,102 +385,112 @@ function updateStatsSummary(data, chartType) {
           <strong>作業者数: ${data.length}人</strong>
         </div>
         <div>
-          <strong>平均作業時間: ${(totalHours / data.length || 0).toFixed(1)}時間</strong>
+          <strong>平均作業時間: ${(totalHours / data.length || 0).toFixed(
+            1
+          )}時間</strong>
         </div>
       `;
-      break;
-      
-    default:
-      summaryHTML = `
+        break;
+
+      default:
+        summaryHTML = `
         <div class="mb-2">
           <strong>データ件数: ${data.length}</strong>
         </div>
       `;
-  }
-  
-  summaryDiv.innerHTML = summaryHTML;
-}
+    }
 
-// データテーブル更新
-function updateDataTable(data, chartType) {
-  const headersRow = document.getElementById('tableHeaders');
-  const tbody = document.getElementById('tableBody');
-  
-  let headers, rows;
-  
-  switch (chartType) {
-    case 'status_distribution':
-      headers = ['ステータス', 'タスク数'];
-      rows = data.map(item => [item.status, item.count]);
-      break;
-      
-    case 'priority_distribution':
-      headers = ['優先度', 'タスク数'];
-      rows = data.map(item => [item.priority, item.count]);
-      break;
-      
-    case 'completion_trend':
-      headers = ['日付', '完了タスク数'];
-      rows = data.map(item => [item.date, item.count]);
-      break;
-      
-    case 'workload_distribution':
-      headers = ['ユーザー', '作業時間（時間）'];
-      rows = data.map(item => [item.user, item.hours.toFixed(1)]);
-      break;
-      
-    case 'velocity':
-      headers = ['週', '完了タスク数'];
-      rows = data.map(item => [item.week, item.completed_tasks]);
-      break;
-      
-    case 'burndown':
-      headers = ['日付', '残タスク数', '理想残タスク数'];
-      rows = data.map(item => [item.date, item.remaining_tasks, Math.round(item.ideal_remaining)]);
-      break;
-      
-    case 'task_age':
-      headers = ['年齢グループ', 'タスク数'];
-      rows = data.map(item => [item.age_group, item.count]);
-      break;
-      
-    default:
-      headers = ['項目', '値'];
-      rows = [];
+    summaryDiv.innerHTML = summaryHTML;
   }
-  
-  // ヘッダー更新
-  headersRow.innerHTML = headers.map(header => `<th>${header}</th>`).join('');
-  
-  // ボディ更新
-  tbody.innerHTML = rows.map(row => 
-    `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`
-  ).join('');
-}
 
-// 初期化
-document.addEventListener('DOMContentLoaded', function() {
-  updateChart();
-});
+  // データテーブル更新
+  function updateDataTable(data, chartType) {
+    const headersRow = document.getElementById("tableHeaders");
+    const tbody = document.getElementById("tableBody");
+
+    let headers, rows;
+
+    switch (chartType) {
+      case "status_distribution":
+        headers = ["ステータス", "タスク数"];
+        rows = data.map((item) => [item.status, item.count]);
+        break;
+
+      case "priority_distribution":
+        headers = ["優先度", "タスク数"];
+        rows = data.map((item) => [item.priority, item.count]);
+        break;
+
+      case "completion_trend":
+        headers = ["日付", "完了タスク数"];
+        rows = data.map((item) => [item.date, item.count]);
+        break;
+
+      case "workload_distribution":
+        headers = ["ユーザー", "作業時間（時間）"];
+        rows = data.map((item) => [item.user, item.hours.toFixed(1)]);
+        break;
+
+      case "velocity":
+        headers = ["週", "完了タスク数"];
+        rows = data.map((item) => [item.week, item.completed_tasks]);
+        break;
+
+      case "burndown":
+        headers = ["日付", "残タスク数", "理想残タスク数"];
+        rows = data.map((item) => [
+          item.date,
+          item.remaining_tasks,
+          Math.round(item.ideal_remaining),
+        ]);
+        break;
+
+      case "task_age":
+        headers = ["年齢グループ", "タスク数"];
+        rows = data.map((item) => [item.age_group, item.count]);
+        break;
+
+      default:
+        headers = ["項目", "値"];
+        rows = [];
+    }
+
+    // ヘッダー更新
+    headersRow.innerHTML = headers
+      .map((header) => `<th>${header}</th>`)
+      .join("");
+
+    // ボディ更新
+    tbody.innerHTML = rows
+      .map(
+        (row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`
+      )
+      .join("");
+  }
+
+  // 初期化
+  document.addEventListener("DOMContentLoaded", function () {
+    updateChart();
+  });
 </script>
 
 <style>
-.card {
-  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-  border: 1px solid rgba(0, 0, 0, 0.125);
-}
+  .card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+  }
 
-.table-responsive {
-  max-height: 400px;
-  overflow-y: auto;
-}
+  .table-responsive {
+    max-height: 400px;
+    overflow-y: auto;
+  }
 
-#mainChart {
-  min-height: 300px;
-}
+  #mainChart {
+    min-height: 300px;
+  }
 
-.spinner-border {
-  margin: 2rem 0;
-}
+  .spinner-border {
+    margin: 2rem 0;
+  }
 </style>
 {% endblock %}

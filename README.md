@@ -1,56 +1,141 @@
-# Redmine クローン - 30日間完成教材
+# Redmine クローン - 30 日間完成教材
 
-Redmine にインスパイアされた、Flask ベースの本格的なタスク管理システム教材です。  
-30日間の段階的な学習プログラムで、プロダクションレベルのWebアプリケーション開発を習得できます。
+Redmine にインスパイアされた、Flask ベースの本格的なプロジェクト管理・タスク管理システムです。
+**30 日間の段階的な学習プログラム**で、プロダクションレベルの Web アプリケーション開発を習得できる完全教材です。
 
 ## 🎯 教材の特徴
 
-- **段階的な学習**: Day 1〜30の体系的なカリキュラム
+- **完全 30 日プログラム**: Day 1〜30 の体系的なカリキュラム
 - **実践的な実装**: 実際のプロダクトと同等の機能
-- **モダンな技術**: Flask, SQLAlchemy, Bootstrap 5
+- **モダンな技術**: Flask, SQLAlchemy, Bootstrap 5, Chart.js
 - **品質重視**: セキュリティ、パフォーマンス、UI/UX
-- **完全な教材**: 詳細なドキュメントとコメント
+- **完全なドキュメント**: 各 Day の詳細解説付き
 
-## 📚 学習進度 (Day 27 完了 - 教材実装完了)
+## 📚 30 日間学習カリキュラム
 
-### Phase 1: 基礎機能 (Day 1-15) ✅
-- [x] 環境構築とプロジェクト初期化
-- [x] ユーザー認証システム
-- [x] プロジェクト管理機能
-- [x] タスク管理システム
-- [x] 時間記録機能
+### Phase 1: 基礎構築 (Day 1-10) ✅
 
-### Phase 2: 高度な機能 (Day 16-24) ✅
-- [x] プロジェクト管理拡張
-- [x] 検索・フィルタリング
-- [x] コメント・添付ファイル
-- [x] 通知システム
-- [x] ダッシュボード
-- [x] レポート・CSV出力
-- [x] UI/UX・モバイル対応
-- [x] 一括操作機能
-- [x] テンプレート・ワークフロー
+- **Day 1**: [環境構築とプロジェクト初期化](doc/01_setup_environment.md)
+- **Day 2**: [データベース設計とユーザーモデル](doc/02_database_design.md)
+- **Day 3**: [ユーザー認証システム](doc/03_user_authentication.md)
+- **Day 4**: [プロジェクト管理機能](doc/04_project_management.md)
+- **Day 5**: [タスク管理システム](doc/05_task_management.md)
+- **Day 6**: [時間管理機能](doc/06_time_management.md)
+- **Day 7**: [レポート機能](doc/07_report_features.md)
+- **Day 8**: [一括操作機能](doc/08_bulk_operations.md)
+- **Day 9**: [高度な検索・フィルタリング](doc/09_advanced_search.md)
+- **Day 10**: [ページネーション](doc/10_pagination.md)
 
-### Phase 3: 分析・最適化・完成 (Day 25-27) ✅
-- [x] **Day 25**: データ可視化・分析機能
-- [x] **Day 26**: ユーザー管理・パフォーマンス
-- [x] **Day 27**: セキュリティ強化・最終調整
+### Phase 2: 機能拡張 (Day 11-20) ✅
 
-**🎉 30日間教材の中核機能は Day 27 で完成済み！**  
-残りのDay 28-30は追加のUI/UX改善や最終品質保証として位置づけ
+- **Day 11**: [UI/UX 改善](doc/11_ui_ux_improvements.md)
+- **Day 12**: [CSV 出力・データ可視化](doc/12_csv_export_data_visualization.md)
+- **Day 13**: [コメント・添付ファイル](doc/13_comments_file_attachments.md)
+- **Day 14**: [通知システム](doc/14_notification_system.md)
+- **Day 15**: [ダッシュボード実装](doc/15_dashboard_implementation.md)
+- **Day 16**: [高度なプロジェクト管理](doc/16_advanced_project_management.md)
+- **Day 17**: [ワークフロー自動化](doc/17_workflow_automation.md)
+- **Day 18**: [コメント・添付ファイル強化](doc/18_comments_attachments.md)
+- **Day 19**: [通知システム拡張](doc/19_notification_system.md)
+- **Day 20**: [ダッシュボード機能強化](doc/20_dashboard_implementation.md)
 
-## 🚀 主な実装機能
+### Phase 3: 品質向上・完成 (Day 21-30) ✅
 
-### ✅ 完成済み機能
-- **認証システム**: ログイン、ログアウト、パスワードリセット
-- **プロジェクト管理**: CRUD操作、メンバー管理、権限制御
+- **Day 21**: [高度レポート・CSV 出力](doc/21_advanced_reporting_csv_export.md)
+- **Day 22**: [UI/UX・モバイル対応](doc/22_ui_ux_mobile_improvements.md)
+- **Day 23**: [一括操作機能強化](doc/23_bulk_operations.md)
+- **Day 24**: [ユーザビリティ・アクセシビリティ](doc/24_usability_accessibility.md)
+- **Day 25**: [データ可視化・分析機能](doc/25_data_visualization_analytics.md)
+- **Day 26**: [ユーザー管理・パフォーマンス](doc/26_user_management_performance.md)
+- **Day 27**: [セキュリティ強化・最終調整](doc/27_security_performance_final.md)
+- **Day 28**: [本番環境デプロイ・モニタリング](doc/28_production_deployment.md)
+- **Day 29**: [品質保証・テスト戦略](doc/29_quality_assurance_testing.md)
+- **Day 30**: [プロジェクト完成・今後の展開](doc/30_project_completion.md)
+
+## 🚀 完成システムの機能
+
+### 🔐 認証・ユーザー管理
+
+- [x] ユーザー登録・ログイン・ログアウト
+- [x] パスワードリセット機能
+- [x] プロフィール管理
+- [x] 管理者権限システム
+
+### 📋 プロジェクト管理
+
+- [x] プロジェクト作成・編集・削除
+- [x] プロジェクトメンバー管理
+- [x] プロジェクト権限制御
+- [x] プロジェクト進捗追跡
+
+### ✅ タスク管理
+
+- [x] タスク作成・編集・削除
+- [x] タスクステータス管理（新規・進行中・完了）
+- [x] 優先度設定
+- [x] 期限管理
+- [x] 担当者アサイン
+- [x] タスクコメント機能
+- [x] ファイル添付機能
+
+### 🔍 検索・フィルタリング
+
+- [x] 高度な検索機能
+- [x] 複数条件フィルタリング
+- [x] ソート機能
+- [x] 保存済み検索
+
+### ⏰ 時間管理
+
+- [x] 作業時間記録
+- [x] タイマー機能
+- [x] 時間ログ表示・編集
+- [x] 作業時間レポート
+
+### 📊 レポート・分析
+
+- [x] ダッシュボード機能
+- [x] プロジェクト進捗レポート
+- [x] タスク完了率分析
+- [x] 優先度分布チャート（棒グラフ）
+- [x] 作業時間分析
+- [x] CSV 出力機能
+
+### 🔔 通知システム
+
+- [x] タスク更新通知
+- [x] 期限近接アラート
+- [x] コメント通知
+- [x] 通知管理画面
+
+### 🛠 運用・管理機能
+
+- [x] 一括操作（ステータス変更・削除等）
+- [x] タスクテンプレート
+- [x] CSV エクスポート
+- [x] エラーハンドリング
+- [x] ログ管理
+
+### 🎨 UI/UX
+
+- [x] レスポンシブデザイン
+- [x] モバイル対応
+- [x] 直感的なインターフェース
+- [x] アクセシビリティ対応
+
+### 🚀 デプロイ・運用
+
+- [x] Render.com デプロイ設定
+- [x] Gunicorn 設定
+- [x] 環境変数管理
+- [x] SQLite/PostgreSQL 対応
 - **タスク管理**: 作成、編集、ステータス管理、優先度設定
 - **時間記録**: 作業時間の記録、レポート生成
 - **検索機能**: 高度な検索、フィルタリング、保存された検索
 - **コメント・添付**: タスクへのコメント、ファイル添付
 - **通知システム**: リアルタイム通知、メール通知
 - **ダッシュボード**: 個人・プロジェクト別ダッシュボード
-- **レポート機能**: CSV出力、データ可視化
+- **レポート機能**: CSV 出力、データ可視化
 - **一括操作**: 複数タスクの一括更新・削除
 - **テンプレート**: タスクテンプレート、ワークフロー自動化
 - **データ分析**: Chart.js による可視化、統計情報
@@ -59,7 +144,8 @@ Redmine にインスパイアされた、Flask ベースの本格的なタスク
 - **パフォーマンス**: 監視機能、最適化、キャッシュ
 
 ### 🛡️ セキュリティ機能
-- CSRF保護
+
+- CSRF 保護
 - ファイルアップロード制限
 - パスワード強度チェック
 - レート制限
@@ -85,7 +171,7 @@ Redmine にインスパイアされた、Flask ベースの本格的なタスク
 - `doc/25_data_visualization_analytics.md` - データ可視化
 - `doc/26_user_management_performance.md` - ユーザー管理
 - `doc/27_security_performance_final.md` - セキュリティ強化
-- その他、全30日分の教材を提供
+- その他、全 30 日分の教材を提供
 
 ## クイックスタート
 
@@ -158,10 +244,12 @@ curl -sSL https://install.python-poetry.org | python3 -
 サンプルデータ読み込み後は以下でログインできます：
 
 **管理者アカウント:**
+
 - メール: `admin@example.com`
 - パスワード: `password123`
 
 **一般ユーザーアカウント:**
+
 - メール: `user1@example.com` / `user2@example.com`
 - パスワード: `password123`
 
@@ -201,7 +289,7 @@ poetry run mypy app/ --ignore-missing-imports
 
 ### 📊 開発用コマンド
 
-便利なタスクコマンド（Taskfile.yml定義）:
+便利なタスクコマンド（Taskfile.yml 定義）:
 
 ```bash
 task run      # サーバー起動
@@ -283,7 +371,7 @@ tests/                     # テストファイル
 4. 環境変数の設定:
    - `PYTHON_VERSION`: 3.11.11
    - `SECRET_KEY`: あなたのシークレットキー
-   - `DATABASE_URL`: PostgreSQL接続URL
+   - `DATABASE_URL`: PostgreSQL 接続 URL
    - `FLASK_ENV`: production
 
 ### Docker デプロイ

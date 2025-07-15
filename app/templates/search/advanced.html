@@ -1,51 +1,46 @@
-{% extends "base.html" %}
-
-{% block title %}高度な検索{% endblock %}
-
-{% block styles %}
+{% extends "base.html" %} {% block title %}高度な検索{% endblock %} {% block
+styles %}
 <style>
-.search-form-section {
-  border: 1px solid #dee2e6;
-  border-radius: 0.375rem;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-  background-color: #f8f9fa;
-}
+  .search-form-section {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    background-color: #f8f9fa;
+  }
 
-.search-form-section h6 {
-  color: #495057;
-  font-weight: 600;
-  margin-bottom: 1rem;
-}
+  .search-form-section h6 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
 
-.saved-search-item {
-  transition: all 0.2s ease;
-}
+  .saved-search-item {
+    transition: all 0.2s ease;
+  }
 
-.saved-search-item:hover {
-  background-color: #f8f9fa;
-  border-color: #0d6efd;
-}
+  .saved-search-item:hover {
+    background-color: #f8f9fa;
+    border-color: #0d6efd;
+  }
 
-.search-suggestion {
-  cursor: pointer;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid #dee2e6;
-}
+  .search-suggestion {
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+  }
 
-.search-suggestion:hover {
-  background-color: #f8f9fa;
-}
+  .search-suggestion:hover {
+    background-color: #f8f9fa;
+  }
 
-.suggestion-type {
-  font-size: 0.75rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-}
+  .suggestion-type {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+  }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <div class="container mt-4">
   <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
@@ -74,7 +69,7 @@
       <!-- 検索フォーム -->
       <form method="POST" id="advancedSearchForm">
         {{ form.csrf_token }}
-        
+
         <!-- 基本検索 -->
         <div class="search-form-section">
           <h6><i class="fas fa-search"></i> 基本検索</h6>
@@ -83,16 +78,20 @@
               {{ form.keyword.label(class="form-label") }}
               <div class="position-relative">
                 {{ form.keyword(class="form-control", id="keywordInput") }}
-                <div id="suggestions" class="position-absolute w-100 bg-white border rounded shadow-sm d-none" style="z-index: 1000; top: 100%;"></div>
+                <div
+                  id="suggestions"
+                  class="position-absolute w-100 bg-white border rounded shadow-sm d-none"
+                  style="z-index: 1000; top: 100%"
+                ></div>
               </div>
             </div>
             <div class="col-md-3">
-              {{ form.project_id.label(class="form-label") }}
-              {{ form.project_id(class="form-select") }}
+              {{ form.project_id.label(class="form-label") }} {{
+              form.project_id(class="form-select") }}
             </div>
             <div class="col-md-3">
-              {{ form.status_id.label(class="form-label") }}
-              {{ form.status_id(class="form-select") }}
+              {{ form.status_id.label(class="form-label") }} {{
+              form.status_id(class="form-select") }}
             </div>
           </div>
         </div>
@@ -102,20 +101,20 @@
           <h6><i class="fas fa-filter"></i> 詳細条件</h6>
           <div class="row g-3">
             <div class="col-md-3">
-              {{ form.priority_id.label(class="form-label") }}
-              {{ form.priority_id(class="form-select") }}
+              {{ form.priority_id.label(class="form-label") }} {{
+              form.priority_id(class="form-select") }}
             </div>
             <div class="col-md-3">
-              {{ form.assignee_id.label(class="form-label") }}
-              {{ form.assignee_id(class="form-select") }}
+              {{ form.assignee_id.label(class="form-label") }} {{
+              form.assignee_id(class="form-select") }}
             </div>
             <div class="col-md-3">
-              {{ form.created_by.label(class="form-label") }}
-              {{ form.created_by(class="form-select") }}
+              {{ form.created_by.label(class="form-label") }} {{
+              form.created_by(class="form-select") }}
             </div>
             <div class="col-md-3">
-              {{ form.sort_by.label(class="form-label") }}
-              {{ form.sort_by(class="form-select") }}
+              {{ form.sort_by.label(class="form-label") }} {{
+              form.sort_by(class="form-select") }}
             </div>
           </div>
         </div>
@@ -125,20 +124,20 @@
           <h6><i class="fas fa-calendar-alt"></i> 日付範囲</h6>
           <div class="row g-3">
             <div class="col-md-3">
-              {{ form.due_date_from.label(class="form-label") }}
-              {{ form.due_date_from(class="form-control") }}
+              {{ form.due_date_from.label(class="form-label") }} {{
+              form.due_date_from(class="form-control") }}
             </div>
             <div class="col-md-3">
-              {{ form.due_date_to.label(class="form-label") }}
-              {{ form.due_date_to(class="form-control") }}
+              {{ form.due_date_to.label(class="form-label") }} {{
+              form.due_date_to(class="form-control") }}
             </div>
             <div class="col-md-3">
-              {{ form.created_from.label(class="form-label") }}
-              {{ form.created_from(class="form-control") }}
+              {{ form.created_from.label(class="form-label") }} {{
+              form.created_from(class="form-control") }}
             </div>
             <div class="col-md-3">
-              {{ form.created_to.label(class="form-label") }}
-              {{ form.created_to(class="form-control") }}
+              {{ form.created_to.label(class="form-label") }} {{
+              form.created_to(class="form-control") }}
             </div>
           </div>
         </div>
@@ -148,16 +147,16 @@
           <h6><i class="fas fa-clock"></i> 作業時間・ソート</h6>
           <div class="row g-3">
             <div class="col-md-3">
-              {{ form.time_spent_min.label(class="form-label") }}
-              {{ form.time_spent_min(class="form-control") }}
+              {{ form.time_spent_min.label(class="form-label") }} {{
+              form.time_spent_min(class="form-control") }}
             </div>
             <div class="col-md-3">
-              {{ form.time_spent_max.label(class="form-label") }}
-              {{ form.time_spent_max(class="form-control") }}
+              {{ form.time_spent_max.label(class="form-label") }} {{
+              form.time_spent_max(class="form-control") }}
             </div>
             <div class="col-md-3">
-              {{ form.sort_order.label(class="form-label") }}
-              {{ form.sort_order(class="form-select") }}
+              {{ form.sort_order.label(class="form-label") }} {{
+              form.sort_order(class="form-select") }}
             </div>
             <div class="col-md-3 d-flex align-items-end">
               <button type="submit" name="submit" class="btn btn-primary me-2">
@@ -173,10 +172,20 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label for="searchName" class="form-label">検索名</label>
-              <input type="text" class="form-control" id="searchName" name="name" placeholder="例: 緊急タスク一覧">
+              <input
+                type="text"
+                class="form-control"
+                id="searchName"
+                name="name"
+                placeholder="例: 緊急タスク一覧"
+              />
             </div>
             <div class="col-md-6 d-flex align-items-end">
-              <button type="submit" name="save_search" class="btn btn-outline-success">
+              <button
+                type="submit"
+                name="save_search"
+                class="btn btn-outline-success"
+              >
                 <i class="fas fa-save"></i> 検索を保存
               </button>
             </div>
@@ -189,7 +198,7 @@
       <div class="card shadow-sm mt-4">
         <div class="card-header bg-success text-white">
           <h5 class="mb-0">
-            <i class="fas fa-list-ul"></i> 
+            <i class="fas fa-list-ul"></i>
             検索結果 ({{ total_count }}件中{{ tasks|length }}件表示)
           </h5>
         </div>
@@ -211,19 +220,31 @@
                 {% for task in tasks %}
                 <tr>
                   <td>
-                    <a href="{{ url_for('task.detail', task_id=task.id) }}" class="text-decoration-none fw-bold">
-                      <span class="task-id">#{{ '%04d' % task.id }}</span> {{ task.title }}
+                    <a
+                      href="{{ url_for('task.detail', task_id=task.id) }}"
+                      class="text-decoration-none fw-bold"
+                    >
+                      <span class="task-id">#{{ '%04d' % task.id }}</span> {{
+                      task.title }}
                     </a>
                     {% if task.description %}
-                    <br><small class="text-muted">{{ task.description[:100] }}{% if task.description|length > 100 %}...{% endif %}</small>
+                    <br /><small class="text-muted"
+                      >{{ task.description[:100] }}{% if task.description|length
+                      > 100 %}...{% endif %}</small
+                    >
                     {% endif %}
                   </td>
                   <td>
-                    <a href="{{ url_for('project.detail', project_id=task.project_id) }}" class="text-decoration-none">
+                    <a
+                      href="{{ url_for('project.detail', project_id=task.project_id) }}"
+                      class="text-decoration-none"
+                    >
                       {{ task.project.title }}
                     </a>
                   </td>
-                  <td>{{ task.assignee.name if task.assignee else '未割当' }}</td>
+                  <td>
+                    {{ task.assignee.name if task.assignee else '未割当' }}
+                  </td>
                   <td>
                     <span class="badge bg-{{ task.status.css_class }}">
                       {{ task.status.label }}
@@ -235,10 +256,9 @@
                     </span>
                   </td>
                   <td>
-                    {% if task.due_at %}
-                      {{ task.due_at.strftime('%Y-%m-%d') }}
+                    {% if task.due_at %} {{ task.due_at.strftime('%Y-%m-%d') }}
                     {% else %}
-                      <span class="text-muted">未設定</span>
+                    <span class="text-muted">未設定</span>
                     {% endif %}
                   </td>
                   <td>{{ task.created_at.strftime('%Y-%m-%d') }}</td>
@@ -261,9 +281,7 @@
     <div class="col-md-3">
       <div class="card shadow-sm">
         <div class="card-header bg-info text-white">
-          <h6 class="mb-0">
-            <i class="fas fa-bookmark"></i> 保存済み検索
-          </h6>
+          <h6 class="mb-0"><i class="fas fa-bookmark"></i> 保存済み検索</h6>
         </div>
         <div class="card-body p-0">
           {% if saved_searches %}
@@ -272,23 +290,32 @@
             <div class="list-group-item saved-search-item">
               <div class="d-flex justify-content-between align-items-start">
                 <div class="flex-grow-1">
-                  <a href="{{ url_for('search.load_saved_search', search_id=saved_search.id) }}" 
-                     class="text-decoration-none fw-bold">
+                  <a
+                    href="{{ url_for('search.load_saved_search', search_id=saved_search.id) }}"
+                    class="text-decoration-none fw-bold"
+                  >
                     {{ saved_search.name }}
                   </a>
-                  <br>
+                  <br />
                   <small class="text-muted">
                     作成: {{ saved_search.user.name }}
-                    <br>
+                    <br />
                     使用回数: {{ saved_search.use_count }}回
                   </small>
                 </div>
-                {% if saved_search.user_id == current_user.id or current_user.is_admin %}
-                <form action="{{ url_for('search.delete_saved_search', search_id=saved_search.id) }}" 
-                      method="POST" 
-                      class="d-inline"
-                      onsubmit="return confirm('この保存済み検索を削除してもよろしいですか？');">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if saved_search.user_id == current_user.id or
+                current_user.is_admin %}
+                <form
+                  action="{{ url_for('search.delete_saved_search', search_id=saved_search.id) }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('この保存済み検索を削除してもよろしいですか？');"
+                >
+                  <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                  />
                   <button type="submit" class="btn btn-sm btn-outline-danger">
                     <i class="fas fa-trash"></i>
                   </button>
@@ -300,7 +327,7 @@
           </div>
           {% else %}
           <div class="p-3 text-center text-muted">
-            <i class="fas fa-bookmark"></i><br>
+            <i class="fas fa-bookmark"></i><br />
             保存済み検索がありません
           </div>
           {% endif %}
@@ -316,9 +343,17 @@
         </div>
         <div class="card-body">
           <ul class="list-unstyled small">
-            <li><i class="fas fa-check text-success"></i> キーワードはタイトルと説明から検索</li>
-            <li><i class="fas fa-check text-success"></i> 複数条件を組み合わせて絞り込み</li>
-            <li><i class="fas fa-check text-success"></i> よく使う検索は保存可能</li>
+            <li>
+              <i class="fas fa-check text-success"></i>
+              キーワードはタイトルと説明から検索
+            </li>
+            <li>
+              <i class="fas fa-check text-success"></i>
+              複数条件を組み合わせて絞り込み
+            </li>
+            <li>
+              <i class="fas fa-check text-success"></i> よく使う検索は保存可能
+            </li>
             <li><i class="fas fa-check text-success"></i> 最大100件まで表示</li>
           </ul>
         </div>
@@ -328,53 +363,63 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const keywordInput = document.getElementById('keywordInput');
-  const suggestionsDiv = document.getElementById('suggestions');
-  let debounceTimer;
+  document.addEventListener("DOMContentLoaded", function () {
+    const keywordInput = document.getElementById("keywordInput");
+    const suggestionsDiv = document.getElementById("suggestions");
+    let debounceTimer;
 
-  keywordInput.addEventListener('input', function() {
-    clearTimeout(debounceTimer);
-    const query = this.value.trim();
-    
-    if (query.length < 2) {
-      suggestionsDiv.classList.add('d-none');
-      return;
-    }
-    
-    debounceTimer = setTimeout(() => {
-      fetch(`/search/api/suggestions?q=${encodeURIComponent(query)}`)
-        .then(response => response.json())
-        .then(suggestions => {
-          if (suggestions.length > 0) {
-            suggestionsDiv.innerHTML = suggestions.map(suggestion => 
-              `<div class="search-suggestion" onclick="selectSuggestion('${suggestion.value}')">
-                 <span class="suggestion-type bg-${suggestion.type === 'task' ? 'primary' : 'info'} text-white">${suggestion.type}</span>
+    keywordInput.addEventListener("input", function () {
+      clearTimeout(debounceTimer);
+      const query = this.value.trim();
+
+      if (query.length < 2) {
+        suggestionsDiv.classList.add("d-none");
+        return;
+      }
+
+      debounceTimer = setTimeout(() => {
+        fetch(`/search/api/suggestions?q=${encodeURIComponent(query)}`)
+          .then((response) => response.json())
+          .then((suggestions) => {
+            if (suggestions.length > 0) {
+              suggestionsDiv.innerHTML = suggestions
+                .map(
+                  (suggestion) =>
+                    `<div class="search-suggestion" onclick="selectSuggestion('${
+                      suggestion.value
+                    }')">
+                 <span class="suggestion-type bg-${
+                   suggestion.type === "task" ? "primary" : "info"
+                 } text-white">${suggestion.type}</span>
                  ${suggestion.label}
                </div>`
-            ).join('');
-            suggestionsDiv.classList.remove('d-none');
-          } else {
-            suggestionsDiv.classList.add('d-none');
-          }
-        })
-        .catch(() => {
-          suggestionsDiv.classList.add('d-none');
-        });
-    }, 300);
-  });
+                )
+                .join("");
+              suggestionsDiv.classList.remove("d-none");
+            } else {
+              suggestionsDiv.classList.add("d-none");
+            }
+          })
+          .catch(() => {
+            suggestionsDiv.classList.add("d-none");
+          });
+      }, 300);
+    });
 
-  // クリック時に候補を隠す
-  document.addEventListener('click', function(e) {
-    if (!keywordInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
-      suggestionsDiv.classList.add('d-none');
-    }
-  });
+    // クリック時に候補を隠す
+    document.addEventListener("click", function (e) {
+      if (
+        !keywordInput.contains(e.target) &&
+        !suggestionsDiv.contains(e.target)
+      ) {
+        suggestionsDiv.classList.add("d-none");
+      }
+    });
 
-  window.selectSuggestion = function(value) {
-    keywordInput.value = value;
-    suggestionsDiv.classList.add('d-none');
-  };
-});
+    window.selectSuggestion = function (value) {
+      keywordInput.value = value;
+      suggestionsDiv.classList.add("d-none");
+    };
+  });
 </script>
 {% endblock %}

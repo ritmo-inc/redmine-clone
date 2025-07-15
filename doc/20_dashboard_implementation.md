@@ -20,7 +20,7 @@
 def get_dashboard_stats(accessible_projects: List[Project]) -> Dict[str, Any]:
     """ダッシュボード統計情報を取得"""
     project_ids = [p.id for p in accessible_projects]
-    
+
     # 各種統計の計算
     total_tasks = Task.query.filter(Task.project_id.in_(project_ids)).count()
     completed_tasks = Task.query.filter(
@@ -39,7 +39,7 @@ def get_dashboard_stats(accessible_projects: List[Project]) -> Dict[str, Any]:
 
 ### 4. 今日のタスクと期限が近いタスク
 
-効率的な作業計画を立てられるよう、今日期限のタスクと1週間以内に期限が来るタスクを分けて表示しています。
+効率的な作業計画を立てられるよう、今日期限のタスクと 1 週間以内に期限が来るタスクを分けて表示しています。
 
 ### 5. 最近のアクティビティ
 

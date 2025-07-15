@@ -1,8 +1,5 @@
-{% extends "base.html" %}
-
-{% block title %}マイプロファイル{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}マイプロファイル{% endblock %} {%
+block content %}
 <div class="container mt-4">
   <!-- ページヘッダー -->
   <div class="d-flex justify-content-between align-items-center mb-4">
@@ -26,30 +23,36 @@
           <!-- アバター -->
           <div class="mb-3">
             {% if user.profile_avatar_filename %}
-            <img src="{{ url_for('static', filename='uploads/avatars/' + user.profile_avatar_filename) }}" 
-                 alt="Avatar" class="rounded-circle" width="120" height="120" style="object-fit: cover;">
+            <img
+              src="{{ url_for('static', filename='uploads/avatars/' + user.profile_avatar_filename) }}"
+              alt="Avatar"
+              class="rounded-circle"
+              width="120"
+              height="120"
+              style="object-fit: cover"
+            />
             {% else %}
-            <div class="rounded-circle bg-{{ user.avatar_color }} d-inline-flex align-items-center justify-content-center text-white" 
-                 style="width: 120px; height: 120px; font-size: 48px;">
+            <div
+              class="rounded-circle bg-{{ user.avatar_color }} d-inline-flex align-items-center justify-content-center text-white"
+              style="width: 120px; height: 120px; font-size: 48px"
+            >
               {{ user.name[0].upper() }}
             </div>
             {% endif %}
           </div>
-          
+
           <h4 class="mb-1">{{ user.full_name }}</h4>
           <p class="text-muted mb-2">{{ user.email }}</p>
           {% if user.department %}
           <p class="text-muted mb-3">
             <i class="fas fa-building"></i> {{ user.department }}
           </p>
-          {% endif %}
-          
-          {% if user.profile_bio %}
+          {% endif %} {% if user.profile_bio %}
           <div class="mb-3">
             <small class="text-muted">{{ user.profile_bio }}</small>
           </div>
           {% endif %}
-          
+
           <!-- スキル -->
           {% if user.get_skills_list() %}
           <div class="mb-3">
@@ -61,17 +64,15 @@
             </div>
           </div>
           {% endif %}
-          
+
           <!-- 基本情報 -->
           <div class="row text-center">
             <div class="col-6">
               <small class="text-muted d-block">最終ログイン</small>
               <strong>
-                {% if user.last_login_at %}
-                {{ user.last_login_at.strftime('%Y-%m-%d') }}
-                {% else %}
-                未記録
-                {% endif %}
+                {% if user.last_login_at %} {{
+                user.last_login_at.strftime('%Y-%m-%d') }} {% else %} 未記録 {%
+                endif %}
               </strong>
             </div>
             <div class="col-6">
@@ -81,29 +82,41 @@
           </div>
         </div>
       </div>
-      
+
       <!-- 設定メニュー -->
       <div class="card shadow-sm">
         <div class="card-header">
           <h5 class="mb-0">設定</h5>
         </div>
         <div class="list-group list-group-flush">
-          <a href="{{ url_for('profile.edit') }}" class="list-group-item list-group-item-action">
+          <a
+            href="{{ url_for('profile.edit') }}"
+            class="list-group-item list-group-item-action"
+          >
             <i class="fas fa-edit"></i> プロファイル編集
           </a>
-          <a href="{{ url_for('profile.change_password') }}" class="list-group-item list-group-item-action">
+          <a
+            href="{{ url_for('profile.change_password') }}"
+            class="list-group-item list-group-item-action"
+          >
             <i class="fas fa-lock"></i> パスワード変更
           </a>
-          <a href="{{ url_for('profile.settings') }}" class="list-group-item list-group-item-action">
+          <a
+            href="{{ url_for('profile.settings') }}"
+            class="list-group-item list-group-item-action"
+          >
             <i class="fas fa-cog"></i> 通知設定
           </a>
-          <a href="{{ url_for('profile.activity') }}" class="list-group-item list-group-item-action">
+          <a
+            href="{{ url_for('profile.activity') }}"
+            class="list-group-item list-group-item-action"
+          >
             <i class="fas fa-history"></i> アクティビティ履歴
           </a>
         </div>
       </div>
     </div>
-    
+
     <!-- 右カラム -->
     <div class="col-lg-8">
       <!-- 統計情報 -->
@@ -123,7 +136,9 @@
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-success text-white rounded p-3">
                 <i class="fas fa-check-circle fa-2x mb-2"></i>
-                <h4 class="mb-0">{{ user.activity_summary.completed_tasks }}</h4>
+                <h4 class="mb-0">
+                  {{ user.activity_summary.completed_tasks }}
+                </h4>
                 <small>完了タスク</small>
               </div>
             </div>
@@ -144,12 +159,17 @@
           </div>
         </div>
       </div>
-      
+
       <!-- 最近のタスク -->
       <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
           <h5 class="mb-0">最近のタスク</h5>
-          <a href="{{ url_for('task.list') }}" class="btn btn-outline-primary btn-sm">
+          <a
+            href="{{ url_for('task.list') }}"
+            class="btn btn-outline-primary btn-sm"
+          >
             すべて表示
           </a>
         </div>
@@ -160,17 +180,21 @@
             <div class="list-group-item border-0 px-0">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <a href="{{ url_for('task.detail', task_id=task.id) }}" 
-                     class="text-decoration-none">
+                  <a
+                    href="{{ url_for('task.detail', task_id=task.id) }}"
+                    class="text-decoration-none"
+                  >
                     {{ task.title }}
                   </a>
-                  <br>
+                  <br />
                   <small class="text-muted">
-                    {{ task.project.title if task.project else '不明' }} - 
-                    {{ task.created_at.strftime('%Y-%m-%d') }}
+                    {{ task.project.title if task.project else '不明' }} - {{
+                    task.created_at.strftime('%Y-%m-%d') }}
                   </small>
                 </div>
-                <span class="badge bg-{{ 'success' if task.is_completed else 'primary' }}">
+                <span
+                  class="badge bg-{{ 'success' if task.is_completed else 'primary' }}"
+                >
                   {{ task.status }}
                 </span>
               </div>
@@ -182,12 +206,17 @@
           {% endif %}
         </div>
       </div>
-      
+
       <!-- 参加プロジェクト -->
       <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
           <h5 class="mb-0">参加プロジェクト</h5>
-          <a href="{{ url_for('project.list') }}" class="btn btn-outline-primary btn-sm">
+          <a
+            href="{{ url_for('project.list') }}"
+            class="btn btn-outline-primary btn-sm"
+          >
             すべて表示
           </a>
         </div>
@@ -199,13 +228,16 @@
               <div class="card border">
                 <div class="card-body p-3">
                   <h6 class="card-title mb-1">
-                    <a href="{{ url_for('project.detail', project_id=project.id) }}" 
-                       class="text-decoration-none">
+                    <a
+                      href="{{ url_for('project.detail', project_id=project.id) }}"
+                      class="text-decoration-none"
+                    >
                       {{ project.title }}
                     </a>
                   </h6>
                   <p class="card-text small text-muted mb-0">
-                    {{ project.description[:50] }}{% if project.description|length > 50 %}...{% endif %}
+                    {{ project.description[:50] }}{% if
+                    project.description|length > 50 %}...{% endif %}
                   </p>
                 </div>
               </div>
@@ -213,7 +245,9 @@
             {% endfor %}
           </div>
           {% else %}
-          <p class="text-muted text-center py-3">参加プロジェクトがありません</p>
+          <p class="text-muted text-center py-3">
+            参加プロジェクトがありません
+          </p>
           {% endif %}
         </div>
       </div>
@@ -222,20 +256,26 @@
 </div>
 
 <style>
-.card {
-  transition: transform 0.2s;
-}
+  .card {
+    transition: transform 0.2s;
+  }
 
-.card:hover {
-  transform: translateY(-2px);
-}
+  .card:hover {
+    transform: translateY(-2px);
+  }
 
-.bg-primary, .bg-success, .bg-warning, .bg-info {
-  transition: all 0.3s;
-}
+  .bg-primary,
+  .bg-success,
+  .bg-warning,
+  .bg-info {
+    transition: all 0.3s;
+  }
 
-.bg-primary:hover, .bg-success:hover, .bg-warning:hover, .bg-info:hover {
-  transform: scale(1.05);
-}
+  .bg-primary:hover,
+  .bg-success:hover,
+  .bg-warning:hover,
+  .bg-info:hover {
+    transform: scale(1.05);
+  }
 </style>
 {% endblock %}
