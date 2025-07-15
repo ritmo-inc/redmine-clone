@@ -114,7 +114,6 @@ def create_app(config_object=None):
 
     # Blueprint登録
     from app.main.route import main_bp
-    from app.routes.dashboard import dashboard_bp
     from app.routes.notification import notification_bp
     from app.routes.project import project_bp
     from app.routes.report import report_bp
@@ -129,7 +128,6 @@ def create_app(config_object=None):
     app.register_blueprint(report_bp)
     app.register_blueprint(notification_bp)
     app.register_blueprint(main_bp)
-    app.register_blueprint(dashboard_bp, url_prefix="/dashboard")
 
     # ルートルート
     @app.route("/")

@@ -3,7 +3,7 @@
 import csv
 import io
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from flask import (
     Blueprint,
@@ -72,7 +72,9 @@ def daily_report() -> str:
 @report_bp.route("/monthly")
 @report_bp.route("/monthly/<int:year>/<int:month>")
 @login_required
-def monthly_report(year: Optional[int] = None, month: Optional[int] = None) -> str:
+def monthly_report(
+    year: Optional[int] = None, month: Optional[int] = None
+) -> Union[str, tuple[str, int]]:
     """月次レポート表示"""
 
     # 年月パラメータを取得（デフォルトは今月）
@@ -125,7 +127,7 @@ def monthly_report(year: Optional[int] = None, month: Optional[int] = None) -> s
 @report_bp.route("/yearly")
 @report_bp.route("/yearly/<int:year>")
 @login_required
-def yearly_report(year: Optional[int] = None) -> str:
+def yearly_report(year: Optional[int] = None) -> Union[str, tuple[str, int]]:
     """年次レポート表示"""
 
     # 年パラメータを取得（デフォルトは今年）

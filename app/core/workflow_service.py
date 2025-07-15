@@ -83,10 +83,10 @@ class WorkflowService:
 
                 for recipient_id in recipient_ids:
                     NotificationService.create_notification(
-                        user_id=recipient_id,
+                        recipient_id=recipient_id,
+                        notification_type="workflow",
                         title="ワークフロー通知",
                         message=message,
-                        notification_type="workflow",
                         task_id=task.id,
                     )
 
