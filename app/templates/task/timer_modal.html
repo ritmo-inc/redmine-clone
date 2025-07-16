@@ -9,12 +9,12 @@
         <form id="timerForm" method="POST">
           <input type="hidden" id="timer_task_id" name="task_id" value="">
           <input type="hidden" id="timer_action" name="action" value="start">
-          
+
           <div class="mb-3">
             <label for="task_title" class="form-label">タスク</label>
             <input type="text" class="form-control" id="task_title" readonly>
           </div>
-          
+
           <div class="mb-3">
             <label for="started_at_date" class="form-label">開始日時</label>
             <div class="row">
@@ -26,7 +26,7 @@
               </div>
             </div>
           </div>
-          
+
           <div id="hours_container" class="mb-3 d-none">
             <label for="hours" class="form-label">作業時間（時間）</label>
             <div class="row">
@@ -39,7 +39,7 @@
               </div>
             </div>
           </div>
-          
+
           <div class="mb-3">
             <label for="comment" class="form-label">コメント</label>
             <textarea class="form-control" id="comment" name="comment" rows="3"></textarea>
@@ -60,16 +60,16 @@
     const now = new Date();
     const dateInput = document.getElementById('started_at_date');
     const timeInput = document.getElementById('started_at_time');
-    
+
     dateInput.value = now.toISOString().split('T')[0];
     timeInput.value = now.toTimeString().slice(0, 5);
-    
+
     // タイマーモーダルを開く処理
     const openTimerModal = function(taskId, taskTitle, action) {
       document.getElementById('timer_task_id').value = taskId;
       document.getElementById('task_title').value = taskTitle;
       document.getElementById('timer_action').value = action;
-      
+
       // 停止の場合は作業時間入力を表示
       const hoursContainer = document.getElementById('hours_container');
       if (action === 'stop') {
@@ -79,11 +79,11 @@
         hoursContainer.classList.add('d-none');
         document.getElementById('taskTimerModalLabel').textContent = '作業時間開始';
       }
-      
+
       const modal = new bootstrap.Modal(document.getElementById('taskTimerModal'));
       modal.show();
     };
-    
+
     // タイマー開始ボタンのイベントリスナー
     document.querySelectorAll('.start-timer-btn').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
@@ -93,7 +93,7 @@
         openTimerModal(taskId, taskTitle, 'start');
       });
     });
-    
+
     // タイマー停止ボタンのイベントリスナー
     document.querySelectorAll('.stop-timer-btn').forEach(function(btn) {
       btn.addEventListener('click', function(e) {
@@ -103,16 +103,16 @@
         openTimerModal(taskId, taskTitle, 'stop');
       });
     });
-    
+
     // 保存ボタンのイベントリスナー
     document.getElementById('saveTimerButton').addEventListener('click', function() {
       const form = document.getElementById('timerForm');
       const taskId = document.getElementById('timer_task_id').value;
       const action = document.getElementById('timer_action').value;
-      
+
       // フォームデータの作成
       const formData = new FormData(form);
-      
+
       // 作業時間の計算（停止の場合）
       if (action === 'stop') {
         const hours = parseInt(document.getElementById('hours_value').value) || 0;
@@ -120,12 +120,12 @@
         const totalHours = hours + (minutes / 60);
         formData.append('hours', totalHours.toFixed(2));
       }
-      
+
       // 日時の結合
       const date = document.getElementById('started_at_date').value;
       const time = document.getElementById('started_at_time').value;
       formData.append('started_at', `${date}T${time}`);
-      
+
       // リクエスト送信
       fetch(`/task/${taskId}/${action === 'start' ? 'start' : 'stop'}`, {
         method: 'POST',

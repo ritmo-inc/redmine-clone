@@ -27,8 +27,18 @@ def my_tasks():
     """
     自分のタスク一覧表示
     """
-    tasks = Task.query.filter_by(assignee_id=current_user.id).order_by(Task.created_at.desc()).all()
-    return render_template("task/list.html", tasks=tasks, projects=Project.query.all(), users=User.query.all())
+    tasks = (
+        Task.query
+        .filter_by(assignee_id=current_user.id)
+        .order_by(Task.created_at.desc())
+        .all()
+    )
+    return render_template(
+        "task/list.html",
+        tasks=tasks,
+        projects=Project.query.all(),
+        users=User.query.all()
+    )
 
 
 @task_bp.route("/")
@@ -380,38 +390,6 @@ def add_comment(task_id):
         flash("コメントの追加に失敗しました。", "error")
 
     return redirect(url_for("task.detail", task_id=task_id))
-
-
-# ヘルパー関数
-
-
-def _can_access_project(project):
-    """
-    ユーザーがプロジェクトにアクセス可能かチェック
-
-    Args:
-        project: プロジェクトオブジェクト
-
-    Returns:
-        bool: アクセス可能な場合True
-    """
-    if current_user.is_admin:
-        return True
-
-    return project in current_user.projects
-
-
-def _can_access_task(task):
-    """
-    ユーザーがタスクにアクセス可能かチェック
-
-    Args:
-        task: タスクオブジェクト
-
-    Returns:
-        bool: アクセス可能な場合True
-    """
-    return _can_access_project(task.project)
 
 
 def _can_edit_task(task):

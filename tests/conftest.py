@@ -48,10 +48,30 @@ def authenticated_user(app: Flask, client: FlaskClient) -> User:
 
     # ログイン処理
     client.post(
-        "/login", data={"email": "authenticated@test.com", "password": "testpass"}
+        "/login", data={"email": user.email, "password": "password123"}
     )
-
     return user
+
+
+@pytest.fixture(scope="function")
+def test_user(app: Flask) -> User:
+    """テスト用のユーザーを作成"""
+    with app.app_context():
+        return TestDataFactory.create_user()
+
+
+@pytest.fixture(scope="function")
+def admin_user(app: Flask) -> User:
+    """管理者ユーザーを作成"""
+    with app.app_context():
+        return TestDataFactory.create_admin_user()
+
+
+@pytest.fixture(scope="function")
+def test_data(app: Flask):
+    """テストデータファクトリを提供"""
+    with app.app_context():
+        return TestDataFactory
 
 
 class TestDataFactory:
@@ -158,3 +178,14 @@ class TestUtils:
     def logout_user(client: FlaskClient):
         """ユーザーをログアウトさせる"""
         return client.get("/logout")
+
+
+def assert_contains_text(response, text: str):
+    """レスポンスに指定されたテキストが含まれているかチェック"""
+    assert text.encode() in response.data
+
+
+def assert_redirect_to(response, url: str):
+    """指定されたURLへのリダイレクトかチェック"""
+    assert response.status_code in [302, 301]
+    assert url in response.headers.get('Location', '')

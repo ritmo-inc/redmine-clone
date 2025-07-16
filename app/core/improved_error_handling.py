@@ -20,7 +20,7 @@ class ErrorHandler:
     def handle_database_error(error: Exception, context: str = "") -> None:
         """
         データベース関連のエラーを適切に処理する
-        
+
         Args:
             error: 発生したエラー
             context: エラーが発生したコンテキスト
@@ -38,13 +38,15 @@ class ErrorHandler:
             flash("データベースアクセスエラーが発生しました。", "error")
         else:
             logger.error(f"予期しないエラー in {context}: {error}")
-            flash("システムエラーが発生しました。管理者にお問い合わせください。", "error")
+            flash(
+                "システムエラーが発生しました。管理者にお問い合わせください。", "error"
+            )
 
     @staticmethod
     def handle_validation_error(error: Exception, context: str = "") -> None:
         """
         バリデーションエラーを処理する
-        
+
         Args:
             error: 発生したエラー
             context: エラーが発生したコンテキスト
@@ -53,10 +55,12 @@ class ErrorHandler:
         flash(f"入力内容に問題があります: {str(error)}", "error")
 
     @staticmethod
-    def handle_permission_error(message: str = "この操作を実行する権限がありません。") -> None:
+    def handle_permission_error(
+        message: str = "この操作を実行する権限がありません。",
+    ) -> None:
         """
         権限エラーを処理する
-        
+
         Args:
             message: 表示するエラーメッセージ
         """
@@ -67,7 +71,7 @@ class ErrorHandler:
     def handle_not_found_error(resource_name: str = "リソース") -> None:
         """
         リソースが見つからないエラーを処理する
-        
+
         Args:
             resource_name: 見つからなかったリソースの名前
         """
@@ -80,17 +84,17 @@ def safe_database_operation(
 ):
     """
     データベース操作を安全に実行するデコレータ
-    
+
     Args:
         operation_func: 実行する関数
         context: エラー発生時のコンテキスト
         rollback_on_error: エラー時にロールバックするかどうか
-    
+
     Returns:
         操作の成功/失敗とエラー情報
     """
     from app import db
-    
+
     try:
         result = operation_func()
         db.session.commit()
@@ -107,21 +111,21 @@ def validate_required_fields(
 ) -> tuple[bool, list[str]]:
     """
     必須フィールドのバリデーションを行う
-    
+
     Args:
         form_data: フォームデータ
         required_fields: 必須フィールドのリスト
-    
+
     Returns:
         (バリデーション成功, エラーメッセージリスト)
     """
     errors = []
-    
+
     for field in required_fields:
         value = form_data.get(field, "").strip()
         if not value:
             errors.append(f"{field}は必須です")
-    
+
     return len(errors) == 0, errors
 
 
@@ -130,25 +134,25 @@ def validate_string_length(
 ) -> Optional[str]:
     """
     文字列の長さをバリデーションする
-    
+
     Args:
         text: チェックする文字列
         field_name: フィールド名
         max_length: 最大文字数
         min_length: 最小文字数
-    
+
     Returns:
         エラーメッセージ（問題なければNone）
     """
     if text is None:
         text = ""
-    
+
     length = len(text.strip())
-    
+
     if length < min_length:
         return f"{field_name}は{min_length}文字以上で入力してください"
-    
+
     if length > max_length:
         return f"{field_name}は{max_length}文字以内で入力してください"
-    
+
     return None

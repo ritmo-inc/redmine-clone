@@ -3,7 +3,6 @@ import sys
 
 from dotenv import load_dotenv
 
-# .env ファイルを読み込む
 load_dotenv()
 
 os.environ["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-fixed-key")
