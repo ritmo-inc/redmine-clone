@@ -2,17 +2,12 @@
 ユーザー認証機能のテスト
 """
 
+import pytest
 from app.models.user import User
-from tests.conftest import (
-    AuthTestMixin,
-    TestDataFactory,
-    TestUtils,
-    assert_contains_text,
-    assert_redirect_to,
-)
+from tests.conftest import TestDataFactory, TestUtils
 
 
-class TestUserAuthentication(AuthTestMixin):
+class TestUserAuthentication:
     """ユーザー認証のテスト"""
 
     def test_user_registration(self, client):

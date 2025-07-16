@@ -48,7 +48,7 @@ class TaskForm(FlaskForm):
     status_id = SelectField(
         "ステータス",
         choices=[
-            (TaskStatus.TODO.value, "未着手"),
+            (TaskStatus.TODO.value, "未対応"),
             (TaskStatus.IN_PROGRESS.value, "進行中"),
             (TaskStatus.DONE.value, "完了"),
         ],
@@ -95,7 +95,7 @@ class TaskForm(FlaskForm):
 
         # ユーザーの選択肢を設定
         self.assignee_id.choices = [(0, "選択してください")] + [  # type: ignore
-            (u.id, u.display_name) for u in User.query.order_by(User.display_name).all()
+            (u.id, u.name) for u in User.query.order_by(User.name).all()
         ]
 
     def validate_due_at(self, due_at: DateTimeLocalField) -> None:

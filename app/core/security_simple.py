@@ -5,8 +5,41 @@ import secrets
 from functools import wraps
 
 import bleach
-from flask import abort, flash, redirect, url_for
+from flask import Flask, abort, flash, redirect, url_for
 from flask_login import current_user
+
+
+class SecurityMiddleware:
+    """セキュリティミドルウェア（初心者向けシンプル版）"""
+
+    def __init__(self):
+        self.app = None
+
+    def init_app(self, app: Flask):
+        """Flaskアプリケーションにセキュリティ設定を適用"""
+        self.app = app
+
+        # セキュリティヘッダーの設定
+        @app.after_request
+        def add_security_headers(response):
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["X-XSS-Protection"] = "1; mode=block"
+            return response
+
+
+def performance_monitor_middleware(app: Flask):
+    """パフォーマンス監視ミドルウェア（簡略版）"""
+
+    @app.before_request
+    def before_request():
+        # 簡単なリクエスト監視（必要に応じて拡張）
+        pass
+
+    @app.after_request
+    def after_request(response):
+        # 簡単なレスポンス監視（必要に応じて拡張）
+        return response
 
 
 def login_required_simple(f):

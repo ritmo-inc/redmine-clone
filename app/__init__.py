@@ -12,8 +12,8 @@ from markupsafe import Markup
 from werkzeug.wrappers.response import Response
 
 from app.core.error_handler import ErrorHandler, LogManager
-from app.core.performance import performance_monitor_middleware
-from app.core.security import SecurityMiddleware
+from app.security import SecurityMiddleware
+from app.core.security_simple import performance_monitor_middleware
 from app.logging_config import setup_logging
 
 # データベースとログインマネージャーの初期化
@@ -28,6 +28,21 @@ csrf: CSRFProtect = CSRFProtect()
 
 
 def create_app(config_object=None):
+    """
+    Flaskアプリケーションを作成・設定する関数（アプリケーションファクトリパターン）
+    
+    【初心者向け解説】
+    - この関数は「アプリケーションファクトリパターン」を使用
+    - テスト時と本番時で異なる設定を適用可能
+    - データベース、認証、セキュリティ機能を初期化
+    - Blueprint（機能ごとのモジュール）を登録
+    
+    Args:
+        config_object: テスト用設定オブジェクト（任意）
+    
+    Returns:
+        Flask: 設定済みのFlaskアプリケーション
+    """
     # .envファイルを読み込む
     load_dotenv()
 
@@ -71,7 +86,17 @@ def create_app(config_object=None):
 
     # config_objectが指定されている場合は設定を上書き
     if config_object:
-        app.config.update(config_object)
+        if isinstance(config_object, str):
+            # 文字列の場合は設定クラス名として処理
+            if config_object == 'testing':
+                from config import TestConfig
+                app.config.from_object(TestConfig)
+            else:
+                app.config.from_object(config_object)
+        elif isinstance(config_object, dict):
+            app.config.update(config_object)
+        else:
+            app.config.from_object(config_object)
 
     # 基本設定の初期化
     db.init_app(app)
@@ -116,7 +141,7 @@ def create_app(config_object=None):
     from app.routes.main import main_bp as main
     from app.routes.profile import profile_bp
     from app.routes.project import project_bp
-    from app.routes.report import report_bp
+    # from app.routes.report import report_bp  # 一時的にコメントアウト
     from app.routes.task import task_bp
     from app.routes.timelog import timelog_bp
     from app.routes.user import user_bp
@@ -127,7 +152,7 @@ def create_app(config_object=None):
     app.register_blueprint(project_bp, url_prefix="/projects")
     app.register_blueprint(task_bp, url_prefix="/tasks")
     app.register_blueprint(timelog_bp)
-    app.register_blueprint(report_bp)
+    # app.register_blueprint(report_bp)  # 一時的にコメントアウト
     app.register_blueprint(profile_bp)
 
     # ルートルート
