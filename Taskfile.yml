@@ -38,6 +38,12 @@ tasks:
       - "{{.FLASK}} run"
     silent: false
 
+  test:
+    desc: "テストの実行"
+    cmds:
+      - poetry run pytest
+    silent: false
+
   lint:
     desc: "コードのリント実行"
     cmds:

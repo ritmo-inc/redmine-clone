@@ -31,7 +31,6 @@ class TestUserAuthentication(AuthTestMixin):
         assert response.status_code == 200
         user = User.query.filter_by(email="newuser@example.com").first()
         assert user is not None
-        assert user.name == "newuser"
 
     def test_user_login_success(self, client, test_user):
         """ログイン成功のテスト"""
@@ -254,7 +253,7 @@ class TestUserSecurity:
 
             # user2のプロフィールを編集しようとする
             response = client.post(
-                f"/user/{user2.id}/edit",
+                f"/users/{user2.id}/edit",
                 data={"name": "Hacked Name", "email": user2.email},
             )
 

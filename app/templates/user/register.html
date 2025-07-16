@@ -2,25 +2,25 @@
 %}
 <h1 class="mt-5">登録</h1>
 <form method="POST" class="needs-validation" novalidate>
-  {{ form.hidden_tag() }}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
   <div class="form-group">
-    {{ form.name.label(class="form-control-label") }} {{
-    form.name(class="form-control", required=True) }}
+    <label for="name" class="form-control-label">ユーザー名</label>
+    <input type="text" id="name" name="name" class="form-control" required>
     <div class="invalid-feedback">ユーザー名を入力してください。</div>
   </div>
   <div class="form-group">
-    {{ form.email.label(class="form-control-label") }} {{
-    form.email(class="form-control", required=True) }}
+    <label for="email" class="form-control-label">メールアドレス</label>
+    <input type="email" id="email" name="email" class="form-control" required>
     <div class="invalid-feedback">メールアドレスを入力してください。</div>
   </div>
   <div class="form-group">
-    {{ form.password.label(class="form-control-label") }} {{
-    form.password(class="form-control", required=True) }}
+    <label for="password" class="form-control-label">パスワード</label>
+    <input type="password" id="password" name="password" class="form-control" required>
     <div class="invalid-feedback">パスワードを入力してください。</div>
   </div>
   <div class="form-group">
-    {{ form.password_confirm.label(class="form-control-label") }} {{
-    form.password_confirm(class="form-control", required=True) }}
+    <label for="password_confirm" class="form-control-label">パスワード（確認）</label>
+    <input type="password" id="password_confirm" name="password_confirm" class="form-control" required>
     <div class="invalid-feedback">パスワードを確認してください。</div>
   </div>
   <button type="submit" class="btn btn-primary">登録</button>

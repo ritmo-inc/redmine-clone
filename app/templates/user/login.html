@@ -3,24 +3,24 @@
 {% block content %}
 <h1 class="mt-5">ログイン</h1>
 <form method="POST" action="{{ url_for('user.login') }}" class="needs-validation" novalidate>
-    {{ form.hidden_tag() }}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
     <div class="form-group">
-        {{ form.email.label(class="form-control-label") }}
-        {{ form.email(class="form-control", required=True) }}
+        <label for="email" class="form-control-label">メールアドレス</label>
+        <input type="email" id="email" name="email" class="form-control" required>
         <div class="invalid-feedback">
             メールアドレスを入力してください。
         </div>
     </div>
     <div class="form-group">
-        {{ form.password.label(class="form-control-label") }}
-        {{ form.password(class="form-control", required=True) }}
+        <label for="password" class="form-control-label">パスワード</label>
+        <input type="password" id="password" name="password" class="form-control" required>
         <div class="invalid-feedback">
             パスワードを入力してください。
         </div>
     </div>
     <div class="form-group form-check">
-        {{ form.remember(class="form-check-input") }}
-        {{ form.remember.label(class="form-check-label") }}
+        <input type="checkbox" id="remember" name="remember" class="form-check-input">
+        <label for="remember" class="form-check-label">ログイン状態を保持する</label>
     </div>
     <button type="submit" class="btn btn-primary">ログイン</button>
 </form>

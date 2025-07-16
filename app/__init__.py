@@ -112,9 +112,8 @@ def create_app(config_object=None):
             return ""
         return Markup(text.replace("\n", "<br>"))
 
-    # Blueprint登録
-    from app.main.route import main_bp
-    from app.routes.notification import notification_bp
+    # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
+    from app.routes.main import main_bp as main
     from app.routes.profile import profile_bp
     from app.routes.project import project_bp
     from app.routes.report import report_bp
@@ -122,13 +121,14 @@ def create_app(config_object=None):
     from app.routes.timelog import timelog_bp
     from app.routes.user import user_bp
 
+    # すべてのBlueprint登録（初心者向け統一）
+    app.register_blueprint(main)
     app.register_blueprint(user_bp)
-    app.register_blueprint(project_bp)
-    app.register_blueprint(task_bp)
+    app.register_blueprint(project_bp, url_prefix="/projects")
+    app.register_blueprint(task_bp, url_prefix="/tasks")
     app.register_blueprint(timelog_bp)
     app.register_blueprint(report_bp)
-    app.register_blueprint(notification_bp)
-    app.register_blueprint(main_bp)
+    app.register_blueprint(profile_bp)
 
     # ルートルート
     @app.route("/")

@@ -3,7 +3,7 @@
 # Routes are registered in app/__init__.py
 
 # Import all Blueprint objects for easy access
-from .main import main
+from .main import main_bp as main
 from .project import project_bp
 from .task import task_bp
 from .timelog import timelog_bp

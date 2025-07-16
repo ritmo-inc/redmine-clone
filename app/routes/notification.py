@@ -1,27 +1,53 @@
-"""通知機能のルート定義"""
+"""
+通知機能 - Bootstrap完結版
+ユーザーへの通知を表示・管理する機能（初心者向け）
+すべてBootstrapの標準機能で実装
+"""
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from datetime import datetime
+
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from app.core.notification_service import NotificationService
+from app import db
+from app.models.notification import Notification
 
-# Blueprintの作成
+# 通知機能用のBlueprint（Bootstrap標準パターン）
 notification_bp = Blueprint("notification", __name__, url_prefix="/notifications")
 
 
 @notification_bp.route("/")
 @login_required
 def index():
-    """通知一覧ページ"""
+    """
+    通知一覧ページ
+    ユーザーに関連する通知を表示します
+    """
+    # URLパラメータから未読のみ表示するかどうかを取得
     unread_only = request.args.get("unread_only", False, type=bool)
 
-    # 通知を取得
-    notifications = NotificationService.get_user_notifications(
-        user_id=current_user.id, unread_only=unread_only, limit=20
-    )
+    # データベースから通知を取得（シンプルなクエリ）
+    if unread_only:
+        # 未読通知のみを取得
+        notifications = (
+            Notification.query.filter_by(recipient_id=current_user.id, is_read=False)
+            .order_by(Notification.created_at.desc())
+            .limit(20)
+            .all()
+        )
+    else:
+        # 全ての通知を取得
+        notifications = (
+            Notification.query.filter_by(recipient_id=current_user.id)
+            .order_by(Notification.created_at.desc())
+            .limit(20)
+            .all()
+        )
 
-    # 未読数を取得
-    unread_count = NotificationService.get_unread_count(current_user.id)
+    # 未読数を計算（シンプルなカウント）
+    unread_count = Notification.query.filter_by(
+        recipient_id=current_user.id, is_read=False
+    ).count()
 
     return render_template(
         "notification/index.html",
@@ -31,16 +57,23 @@ def index():
     )
 
 
-@notification_bp.route("/mark_read/<int:notification_id>", methods=["POST"])
+@notification_bp.route("/<int:notification_id>/mark_read", methods=["POST"])
 @login_required
 def mark_read(notification_id):
-    """通知を既読にする"""
-    success = NotificationService.mark_as_read(notification_id, current_user.id)
+    """
+    通知を既読にする
+    指定された通知を既読状態に変更します
+    """
+    # データベースから通知を取得
+    notification = Notification.query.filter_by(
+        id=notification_id, recipient_id=current_user.id
+    ).first()
 
-    if request.is_json:
-        return jsonify({"success": success})
-
-    if success:
+    if notification:
+        # 通知を既読にする
+        notification.is_read = True
+        notification.read_at = datetime.utcnow()
+        db.session.commit()
         flash("通知を既読にしました", "success")
     else:
         flash("通知が見つかりませんでした", "error")
@@ -51,35 +84,22 @@ def mark_read(notification_id):
 @notification_bp.route("/mark_all_read", methods=["POST"])
 @login_required
 def mark_all_read():
-    """全通知を既読にする"""
-    count = NotificationService.mark_all_as_read(current_user.id)
+    """
+    全通知を既読にする
+    ユーザーの未読通知をすべて既読状態に変更します
+    """
+    # 未読通知をすべて取得
+    unread_notifications = Notification.query.filter_by(
+        recipient_id=current_user.id, is_read=False
+    ).all()
 
-    if request.is_json:
-        return jsonify({"success": True, "count": count})
+    # すべてを既読にする
+    count = 0
+    for notification in unread_notifications:
+        notification.is_read = True
+        notification.read_at = datetime.utcnow()
+        count += 1
 
+    db.session.commit()
     flash(f"{count}件の通知を既読にしました", "success")
     return redirect(url_for("notification.index"))
-
-
-@notification_bp.route("/api/unread_count")
-@login_required
-def api_unread_count():
-    """未読通知数をAPI形式で取得"""
-    count = NotificationService.get_unread_count(current_user.id)
-    return jsonify({"unread_count": count})
-
-
-@notification_bp.route("/api/recent")
-@login_required
-def api_recent():
-    """最新の通知をAPI形式で取得"""
-    notifications = NotificationService.get_user_notifications(
-        user_id=current_user.id, limit=10
-    )
-
-    return jsonify(
-        {
-            "notifications": [n.to_dict() for n in notifications],
-            "unread_count": NotificationService.get_unread_count(current_user.id),
-        }
-    )
