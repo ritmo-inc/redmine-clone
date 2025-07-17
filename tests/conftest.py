@@ -47,9 +47,7 @@ def authenticated_user(app: Flask, client: FlaskClient) -> User:
         user = TestDataFactory.create_user(email="authenticated@test.com")
 
     # ログイン処理
-    client.post(
-        "/login", data={"email": user.email, "password": "password123"}
-    )
+    client.post("/login", data={"email": user.email, "password": "password123"})
     return user
 
 
@@ -188,4 +186,4 @@ def assert_contains_text(response, text: str):
 def assert_redirect_to(response, url: str):
     """指定されたURLへのリダイレクトかチェック"""
     assert response.status_code in [302, 301]
-    assert url in response.headers.get('Location', '')
+    assert url in response.headers.get("Location", "")

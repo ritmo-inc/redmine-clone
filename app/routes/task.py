@@ -28,8 +28,7 @@ def my_tasks():
     自分のタスク一覧表示
     """
     tasks = (
-        Task.query
-        .filter_by(assignee_id=current_user.id)
+        Task.query.filter_by(assignee_id=current_user.id)
         .order_by(Task.created_at.desc())
         .all()
     )
@@ -37,7 +36,7 @@ def my_tasks():
         "task/list.html",
         tasks=tasks,
         projects=Project.query.all(),
-        users=User.query.all()
+        users=User.query.all(),
     )
 
 

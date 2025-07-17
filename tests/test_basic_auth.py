@@ -10,17 +10,17 @@ class TestBasicAuth:
 
     def test_app_loads(self, client):
         """アプリケーションが正常に読み込まれる"""
-        response = client.get('/')
+        response = client.get("/")
         assert response.status_code in [200, 302]  # ダッシュボードまたはログインページ
 
     def test_login_page_loads(self, client):
         """ログインページが正常に表示される"""
-        response = client.get('/login')
+        response = client.get("/login")
         assert response.status_code == 200
 
     def test_register_page_loads(self, client):
         """登録ページが正常に表示される"""
-        response = client.get('/register')
+        response = client.get("/register")
         assert response.status_code == 200
 
     def test_basic_user_creation(self, app):
@@ -30,7 +30,7 @@ class TestBasicAuth:
             user.name = "testuser"
             user.email = "test@example.com"
             user.set_password("password123")
-            
+
             assert user.name == "testuser"
             assert user.email == "test@example.com"
             assert user.check_password("password123")
