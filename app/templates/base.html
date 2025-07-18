@@ -184,8 +184,8 @@
             </li>
             <li class="nav-item">
               <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.analytics') %} active{% endif %}"
-                href="{{ url_for('report.analytics') }}"
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.task_report') %} active{% endif %}"
+                href="{{ url_for('report.task_report') }}"
               >
                 <i class="fas fa-chart-pie me-1" aria-hidden="true"></i>
                 <span>データ分析</span>

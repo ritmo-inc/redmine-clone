@@ -91,7 +91,7 @@ def detail(project_id):
     }
 
     return render_template(
-        "project/detail.html", project=project, tasks=tasks, stats=stats
+        "project/detail.html", project=project, tasks=tasks, statistics=stats
     )
 
 

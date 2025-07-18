@@ -183,7 +183,7 @@ class TestTaskRoutes:
             data={
                 "title": "Updated Task",
                 "description": "Updated description",
-                "status": "DOING",
+                "status": "in_progress",
             },
         )
 

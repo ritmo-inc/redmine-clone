@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 
 from app.models import Project, Task, User
+from app.models.task import TaskStatus
 from tests.conftest import TestDataFactory
 
 
@@ -123,7 +124,7 @@ class TestAnalyticsService:
             completed_task = TestDataFactory.create_task(
                 title="Completed Task", project_id=project.id, created_by=user.id
             )
-            completed_task.status = "DONE"
+            completed_task.status = TaskStatus.DONE
 
             TestDataFactory.create_task(
                 title="Todo Task", project_id=project.id, created_by=user.id
@@ -151,7 +152,7 @@ class TestAnalyticsService:
             db.session.commit()
 
             # 異なるステータスのタスクを作成
-            statuses = ["TODO", "DOING", "DONE"]
+            statuses = [TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.DONE]
             for i, status in enumerate(statuses):
                 task = TestDataFactory.create_task(
                     title=f"Task {i}", project_id=project.id, created_by=user.id
@@ -164,7 +165,7 @@ class TestAnalyticsService:
                 project_id=project.id, status="TODO"
             ).count()
             doing_count = Task.query.filter_by(
-                project_id=project.id, status="DOING"
+                project_id=project.id, status=TaskStatus.IN_PROGRESS
             ).count()
             done_count = Task.query.filter_by(
                 project_id=project.id, status="DONE"
@@ -194,13 +195,13 @@ class TestWorkflowService:
             db.session.commit()
 
             # ステータス遷移のテスト
-            assert task.status.value == "TODO"
+            assert task.status.value == "todo"
 
-            task.status = "DOING"
+            task.status = TaskStatus.IN_PROGRESS
             db.session.commit()
 
             updated_task = Task.query.get(task.id)
-            assert updated_task.status.value == "DOING"
+            assert updated_task.status.value == "in_progress"
 
     def test_bulk_task_operations(self, app):
         """一括タスク操作"""
@@ -223,14 +224,14 @@ class TestWorkflowService:
             # 一括でステータスを更新
             task_ids = [task.id for task in tasks]
             Task.query.filter(Task.id.in_(task_ids)).update(
-                {"status": "DOING"}, synchronize_session=False
+                {"status": TaskStatus.IN_PROGRESS}, synchronize_session=False
             )
             db.session.commit()
 
             # 更新の確認
             updated_tasks = Task.query.filter(Task.id.in_(task_ids)).all()
             for task in updated_tasks:
-                assert task.status.value == "DOING"
+                assert task.status.value == "in_progress"
 
 
 class TestSecurityService:

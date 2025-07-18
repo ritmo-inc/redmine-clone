@@ -11,9 +11,17 @@ from flask.testing import FlaskClient
 # プロジェクトルートをパスに追加
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import time
+
+import pytest
+from flask import Flask
+from flask.testing import FlaskClient
+
 from app import create_app, db
-from app.models import Project, Task, User
-from app.models.task import TaskStatus
+from app.models.project import Project
+from app.models.task import Task, TaskStatus
+from app.models.user import User
+from config import Config
 
 
 @pytest.fixture(scope="session")
@@ -44,7 +52,13 @@ def client(app: Flask) -> FlaskClient:
 def authenticated_user(app: Flask, client: FlaskClient) -> User:
     """認証済みのテストユーザーを作成してログイン"""
     with app.app_context():
-        user = TestDataFactory.create_user(email="authenticated@test.com")
+        user = TestDataFactory.create_user(
+            name=f"authenticated_{int(time.time() * 1000000)}",
+            email="authenticated@test.com",
+        )
+        # セッションから分離する前に必要な属性にアクセス
+        _ = user.email, user.id, user.name
+        db.session.expunge(user)  # セッションから分離
 
     # ログイン処理
     client.post("/login", data={"email": user.email, "password": "password123"})
@@ -55,14 +69,22 @@ def authenticated_user(app: Flask, client: FlaskClient) -> User:
 def test_user(app: Flask) -> User:
     """テスト用のユーザーを作成"""
     with app.app_context():
-        return TestDataFactory.create_user()
+        user = TestDataFactory.create_user()
+        # セッションから分離する前に必要な属性にアクセス
+        _ = user.email, user.id, user.name
+        db.session.expunge(user)  # セッションから分離
+        return user
 
 
 @pytest.fixture(scope="function")
 def admin_user(app: Flask) -> User:
     """管理者ユーザーを作成"""
     with app.app_context():
-        return TestDataFactory.create_admin_user()
+        user = TestDataFactory.create_admin_user()
+        # セッションから分離する前に必要な属性にアクセス
+        _ = user.email, user.id, user.name
+        db.session.expunge(user)  # セッションから分離
+        return user
 
 
 @pytest.fixture(scope="function")
@@ -81,12 +103,15 @@ class TestDataFactory:
 
     @staticmethod
     def create_user(
-        name: str = "testuser",
+        name: Optional[str] = None,
         email: str = "test@example.com",
-        password: str = "testpass",
+        password: str = "password123",  # テストで統一されているパスワード
         is_admin: bool = False,
     ) -> User:
         """テストユーザーを作成"""
+        # 一意のユーザー名を生成
+        if name is None:
+            name = f"testuser_{int(time.time() * 1000000)}"
         user = User()
         user.name = name
         user.email = email
@@ -101,7 +126,9 @@ class TestDataFactory:
     def create_admin_user() -> User:
         """管理者ユーザーを作成"""
         return TestDataFactory.create_user(
-            name="admin", email="admin@example.com", is_admin=True
+            name=f"admin_{int(time.time() * 1000000)}",
+            email="admin@example.com",
+            is_admin=True,
         )
 
     @staticmethod
@@ -167,7 +194,7 @@ class TestUtils:
     def login_user(
         client: FlaskClient,
         email: str = "test@example.com",
-        password: str = "testpass",
+        password: str = "password123",  # デフォルトパスワードを統一
     ):
         """ユーザーをログインさせる"""
         return client.post("/login", data={"email": email, "password": password})

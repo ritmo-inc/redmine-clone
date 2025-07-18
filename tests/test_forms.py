@@ -41,7 +41,7 @@ class TestRegistrationForm:
                     "name": "Test User",
                     "email": "test@example.com",
                     "password": "testpass123",
-                    "password2": "testpass123",
+                    "password_confirm": "testpass123",
                 }
             )
             assert form.validate()
@@ -54,11 +54,11 @@ class TestRegistrationForm:
                     "name": "Test User",
                     "email": "test@example.com",
                     "password": "testpass123",
-                    "password2": "differentpass",
+                    "password_confirm": "differentpass",
                 }
             )
             assert not form.validate()
-            assert "Field must be equal to password." in form.password2.errors
+            assert "パスワードが一致しません" in form.password_confirm.errors
 
     def test_duplicate_email(self, app):
         """重複メール"""
@@ -74,7 +74,7 @@ class TestRegistrationForm:
                     "name": "Test User",
                     "email": "existing@example.com",
                     "password": "testpass123",
-                    "password2": "testpass123",
+                    "password_confirm": "testpass123",
                 }
             )
             assert not form.validate()
@@ -88,16 +88,15 @@ class TestRegistrationForm:
                     "name": "Test User",
                     "email": "test@example.com",
                     "password": "123",
-                    "password2": "123",
+                    "password_confirm": "123",
                 }
             )
             # パスワード長バリデーションがある場合はテスト
             validation_result = form.validate()
             if not validation_result:
-                assert (
-                    "Field must be at least" in str(form.password.errors)
-                    or "too short" in str(form.password.errors).lower()
-                )
+                assert "パスワードは最低8文字以上必要です" in str(
+                    form.password.errors
+                ) or "パスワードは最低8文字以上必要です。" in str(form.password.errors)
 
 
 class TestProjectForm:
@@ -180,7 +179,7 @@ class TestTaskForm:
             if hasattr(form, "project_id"):
                 form.project_id.choices = [(project.id, project.title)]
             assert not form.validate()
-            assert "This field is required." in form.title.errors
+            assert "タイトルは必須です" in form.title.errors
 
 
 class TestFormIntegration:

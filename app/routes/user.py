@@ -5,6 +5,8 @@
 理解しやすいコードにしています。
 """
 
+import re
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy.exc import IntegrityError
@@ -25,11 +27,9 @@ def register():
     GET: 登録フォームを表示
     POST: 登録データを処理してユーザーアカウントを作成
     """
-    # 既にログイン済みの場合はホームページにリダイレクト
-    if current_user.is_authenticated:
-        return redirect(url_for("main.home"))
 
     if request.method == "POST":
+        # POST時は登録処理を実行（ログイン済みでも処理を継続）
         # フォームからデータを取得
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
@@ -45,12 +45,18 @@ def register():
             flash("メールアドレスを入力してください。", "error")
             return render_template("user/register.html")
 
+        # メールアドレス形式のチェック
+        email_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+        if not re.match(email_pattern, email):
+            flash("有効なメールアドレスを入力してください。", "error")
+            return render_template("user/register.html")
+
         if not password:
             flash("パスワードを入力してください。", "error")
             return render_template("user/register.html")
 
-        if len(password) < 6:
-            flash("パスワードは6文字以上で入力してください。", "error")
+        if len(password) < 8:
+            flash("パスワードは8文字以上で入力してください。", "error")
             return render_template("user/register.html")
 
         if password != password_confirm:
@@ -89,6 +95,10 @@ def register():
             db.session.rollback()
             flash("アカウントの作成に失敗しました。", "error")
 
+    # GET時: ログイン済みユーザーはダッシュボードに移動
+    if current_user.is_authenticated:
+        return redirect(url_for("main.home"))
+
     return render_template("user/register.html")
 
 
@@ -100,11 +110,9 @@ def login():
     GET: ログインフォームを表示
     POST: ログイン情報を確認してログイン処理
     """
-    # 既にログイン済みの場合はホームページにリダイレクト
-    if current_user.is_authenticated:
-        return redirect(url_for("main.home"))
 
     if request.method == "POST":
+        # POST時は認証処理を実行（ログイン済みでも処理を継続）
         # フォームからデータを取得
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
@@ -130,7 +138,7 @@ def login():
         ):
             # アクティブなユーザーかチェック
             if not user.is_active:
-                flash("このアカウントは無効化されています。", "error")
+                flash("このアカウントはアクティブではありません。", "error")
                 return render_template("user/login.html")
 
             # ログイン処理
@@ -144,12 +152,17 @@ def login():
 
             return redirect(url_for("main.home"))
         else:
-            flash("メールアドレスまたはパスワードが間違っています。", "error")
+            flash("Invalid email or password.", "error")
+            return render_template("user/login.html")
+
+    # GET時: ログイン済みユーザーはダッシュボードに移動
+    if current_user.is_authenticated:
+        return redirect(url_for("main.home"))
 
     return render_template("user/login.html")
 
 
-@user_bp.route("/logout")
+@user_bp.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
     """
@@ -169,7 +182,7 @@ def profile():
     ユーザープロフィール表示
     現在ログイン中のユーザーの情報を表示
     """
-    return render_template("user/profile.html", user=current_user)
+    return render_template("user/account.html", user=current_user)
 
 
 @user_bp.route("/profile/edit", methods=["GET", "POST"])
@@ -188,7 +201,7 @@ def edit_profile():
         # 基本的なバリデーション
         if not name:
             flash("名前を入力してください。", "error")
-            return render_template("user/edit_profile.html", user=current_user)
+            return render_template("user/edit.html", user=current_user)
 
         try:
             # ユーザー情報を更新
@@ -202,7 +215,7 @@ def edit_profile():
             db.session.rollback()
             flash("プロフィールの更新に失敗しました。", "error")
 
-    return render_template("user/edit_profile.html", user=current_user)
+    return render_template("user/edit.html", user=current_user)
 
 
 @user_bp.route("/change_password", methods=["GET", "POST"])
@@ -271,6 +284,80 @@ def list_users():
     return render_template("user/list.html", users=users)
 
 
+@user_bp.route("/admin/users")
+@login_required
+def admin_users():
+    """
+    管理者専用：ユーザー一覧管理
+    """
+    if not current_user.is_admin:
+        flash("管理者権限が必要です。", "error")
+        return redirect(url_for("project.list_projects"))
+
+    return list_users()
+
+
+@user_bp.route("/user/<int:user_id>")
+@login_required
+def user_profile(user_id):
+    """
+    ユーザープロファイル表示（互換性のため）
+    """
+    return view_user(user_id)
+
+
+@user_bp.route("/user/<int:user_id>/edit", methods=["GET", "POST"])
+@login_required
+def user_edit_profile(user_id):
+    """
+    ユーザープロファイル編集（互換性のため）
+    """
+    # 本人のプロフィール編集の場合
+    if current_user.id == user_id:
+        if request.method == "POST":
+            # フォームからデータを取得
+            name = request.form.get("name", "").strip()
+            email = request.form.get("email", "").strip().lower()
+
+            # 基本的なバリデーション
+            if not name:
+                flash("名前を入力してください。", "error")
+                return render_template("user/edit.html", user=current_user)
+
+            try:
+                # ユーザー情報を更新
+                current_user.name = name
+                if email:  # メールアドレスが提供された場合のみ更新
+                    current_user.email = email
+                db.session.commit()
+
+                flash("プロフィールが更新されました。", "success")
+                return redirect(url_for("user.profile"))
+
+            except Exception:
+                db.session.rollback()
+                flash("プロフィールの更新に失敗しました。", "error")
+
+        return render_template("user/edit.html", user=current_user)
+
+    # 管理者が他のユーザーを編集する場合
+    elif current_user.is_admin:
+        return admin_edit_user(user_id)
+
+    # それ以外は403
+    else:
+        return render_template("errors/403.html"), 403
+
+
+@user_bp.route("/user/change_password", methods=["GET", "POST"])
+@login_required
+def user_change_password():
+    """
+    パスワード変更機能（互換性のため）
+    """
+    return change_password()
+
+
 @user_bp.route("/users/<int:user_id>")
 @login_required
 def view_user(user_id):
@@ -320,13 +407,13 @@ def create_user():
 
         try:
             # 新しいユーザーを作成
-            new_user = User(
-                name=name,
-                email=email,
-                password_hash=generate_password_hash(password),
-                is_admin=is_admin,
-                is_active=True,
-            )
+            new_user = User()
+            new_user.name = name
+            new_user.email = email
+            new_user.password_hash = generate_password_hash(password)
+            new_user.is_admin = is_admin
+            new_user.is_active = True
+
             db.session.add(new_user)
             db.session.commit()
 
@@ -356,8 +443,7 @@ def admin_edit_user(user_id):
     管理者専用：ユーザー情報編集
     """
     if not current_user.is_admin:
-        flash("管理者権限が必要です。", "error")
-        return redirect(url_for("main.home"))
+        return render_template("errors/403.html"), 403
 
     user = User.query.get_or_404(user_id)
 

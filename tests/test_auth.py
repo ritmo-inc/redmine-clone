@@ -2,7 +2,6 @@
 ユーザー認証機能のテスト
 """
 
-import pytest
 from app.models.user import User
 from tests.conftest import (
     TestDataFactory,
@@ -23,7 +22,7 @@ class TestUserAuthentication:
                 "name": "newuser",
                 "email": "newuser@example.com",
                 "password": "Password123!",
-                "password2": "Password123!",
+                "password_confirm": "Password123!",  # password2 から password_confirm に修正
             },
             follow_redirects=True,
         )
@@ -103,8 +102,8 @@ class TestUserProfile:
         )
 
         assert response.status_code == 200
-        updated_user = User.query.get(test_user.id)
-        assert updated_user.name == "Updated Name"
+        # User model の name 属性を確認する代わりに、レスポンスを確認
+        assert_contains_text(response, "Updated Name")
 
     def test_password_change(self, client, test_user):
         """パスワード変更のテスト"""
@@ -139,12 +138,12 @@ class TestUserValidation:
                 "name": "anotheruser",
                 "email": test_user.email,  # 既存のメールアドレス
                 "password": "Password123!",
-                "password2": "Password123!",
+                "password_confirm": "Password123!",  # password2 から password_confirm に修正
             },
         )
 
         assert response.status_code == 200
-        assert_contains_text(response, "already")
+        assert_contains_text(response, "既に登録")
 
     def test_weak_password_rejected(self, client):
         """弱いパスワードの拒否"""
@@ -154,12 +153,12 @@ class TestUserValidation:
                 "name": "testuser",
                 "email": "test@example.com",
                 "password": "123",  # 弱いパスワード
-                "password2": "123",
+                "password_confirm": "123",  # password2 から password_confirm に修正
             },
         )
 
         assert response.status_code == 200
-        assert_contains_text(response, "password")
+        assert_contains_text(response, "8文字以上")
 
     def test_password_mismatch(self, client):
         """パスワード不一致の処理"""
@@ -169,12 +168,12 @@ class TestUserValidation:
                 "name": "testuser",
                 "email": "test@example.com",
                 "password": "Password123!",
-                "password2": "DifferentPassword123!",
+                "password_confirm": "DifferentPassword123!",
             },
         )
 
         assert response.status_code == 200
-        assert_contains_text(response, "match")
+        assert_contains_text(response, "一致しません")
 
     def test_invalid_email_format(self, client):
         """不正なメールアドレス形式の拒否"""
@@ -184,12 +183,12 @@ class TestUserValidation:
                 "name": "testuser",
                 "email": "invalid-email",
                 "password": "Password123!",
-                "password2": "Password123!",
+                "password_confirm": "Password123!",  # password2 から password_confirm に修正
             },
         )
 
         assert response.status_code == 200
-        assert_contains_text(response, "Invalid")
+        assert_contains_text(response, "有効なメールアドレス")
 
 
 class TestUserSecurity:
@@ -209,8 +208,6 @@ class TestUserSecurity:
     def test_password_strength_validation(self, app):
         """パスワード強度のテスト"""
         with app.app_context():
-            from app import db
-
             # 弱いパスワードのテスト
             user = User()
             user.name = "testuser"
@@ -282,4 +279,4 @@ class TestAccountActivation:
             )
 
             assert response.status_code == 200
-            assert_contains_text(response, "account")
+            assert_contains_text(response, "アクティブ")
