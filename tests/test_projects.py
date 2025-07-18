@@ -69,10 +69,15 @@ class TestProjectPermissions:
             project = TestDataFactory.create_project(
                 title="Member Test Project", created_by=user1.id
             )
+            
+            # セッション外でアクセスするために値を保存
+            user1_email = user1.email
+            user2_email = user2.email
+            project_id = project.id
 
         # プロジェクト作成者はアクセス可能
-        TestUtils.login_user(client, user1.email, "testpass")
-        response = client.get(f"/projects/{project.id}/")
+        TestUtils.login_user(client, user1_email, "password123")
+        response = client.get(f"/projects/{project_id}/")
         assert response.status_code == 200
 
     def test_admin_full_access(self, client, app):
@@ -81,8 +86,12 @@ class TestProjectPermissions:
             admin = TestDataFactory.create_admin_user()
             user = TestDataFactory.create_user()
             project = TestDataFactory.create_project(created_by=user.id)
+            
+            # セッション外でアクセスするために値を保存
+            admin_email = admin.email
+            project_id = project.id
 
-        TestUtils.login_user(client, admin.email, "testpass")
+        TestUtils.login_user(client, admin_email, "password123")
         response = client.get(f"/projects/{project.id}/")
         assert response.status_code == 200
 

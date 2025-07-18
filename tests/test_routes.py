@@ -50,7 +50,7 @@ class TestProjectRoutes:
 
     def test_projects_list_requires_login(self, client):
         """プロジェクト一覧にはログインが必要"""
-        response = client.get("/projects")
+        response = client.get("/projects/")
         assert response.status_code == 302
 
     def test_projects_list_authenticated(self, client, authenticated_user, app):
@@ -59,20 +59,24 @@ class TestProjectRoutes:
             TestDataFactory.create_project(title="Test Project")
             TestDataFactory.commit()
 
-        response = client.get("/projects")
+        response = client.get("/projects/")
         assert response.status_code == 200
         assert b"Test Project" in response.data
 
     def test_create_project_get(self, client, authenticated_user):
         """プロジェクト作成ページにアクセスできる"""
-        response = client.get("/projects/create")
+        response = client.get("/projects/create/")
         assert response.status_code == 200
 
     def test_create_project_post(self, client, authenticated_user, app):
         """プロジェクトを作成できる"""
         client.post(
-            "/projects/create",
-            data={"name": "New Project", "description": "New project description"},
+            "/projects/create/",
+            data={
+                "title": "New Project",
+                "description": "New project description",
+                "status": "active",
+            },
         )
 
         with app.app_context():
@@ -87,7 +91,7 @@ class TestProjectRoutes:
             TestDataFactory.commit()
             project_id = project.id
 
-        response = client.get(f"/projects/{project_id}")
+        response = client.get(f"/projects/{project_id}/")
         assert response.status_code == 200
         assert b"Detail Project" in response.data
 
@@ -97,7 +101,7 @@ class TestTaskRoutes:
 
     def test_tasks_list_requires_login(self, client):
         """タスク一覧にはログインが必要"""
-        response = client.get("/tasks")
+        response = client.get("/tasks/")
         assert response.status_code == 302
 
     def test_tasks_list_authenticated(self, client, authenticated_user, app):
@@ -112,7 +116,7 @@ class TestTaskRoutes:
             )
             TestDataFactory.commit()
 
-        response = client.get("/tasks")
+        response = client.get("/tasks/")
         assert response.status_code == 200
         assert b"Test Task" in response.data
 
@@ -122,7 +126,7 @@ class TestTaskRoutes:
             TestDataFactory.create_project()
             TestDataFactory.commit()
 
-        response = client.get("/tasks/create")
+        response = client.get("/tasks/create/")
         assert response.status_code == 200
 
     def test_create_task_post(self, client, authenticated_user, app):
@@ -133,7 +137,7 @@ class TestTaskRoutes:
             project_id = project.id
 
         client.post(
-            "/tasks/create",
+            "/tasks/create/",
             data={
                 "title": "New Task",
                 "description": "New task description",
@@ -161,7 +165,7 @@ class TestTaskRoutes:
             TestDataFactory.commit()
             task_id = task.id
 
-        response = client.get(f"/tasks/{task_id}")
+        response = client.get(f"/tasks/{task_id}/")
         assert response.status_code == 200
         assert b"Detail Task" in response.data
 
@@ -179,7 +183,7 @@ class TestTaskRoutes:
             task_id = task.id
 
         client.post(
-            f"/tasks/{task_id}/edit",
+            f"/tasks/{task_id}/edit/",
             data={
                 "title": "Updated Task",
                 "description": "Updated description",

@@ -19,7 +19,7 @@ from flask.testing import FlaskClient
 
 from app import create_app, db
 from app.models.project import Project
-from app.models.task import Task, TaskStatus
+from app.models.task import Task, TaskStatus, TaskPriority
 from app.models.user import User
 from config import Config
 
@@ -155,6 +155,7 @@ class TestDataFactory:
         user_id: Optional[int] = None,
         created_by: int = 1,
         status: TaskStatus = TaskStatus.TODO,
+        priority: Optional[int] = None,
     ) -> Task:
         """テストタスクを作成"""
         task = Task()
@@ -164,6 +165,8 @@ class TestDataFactory:
         task.user_id = user_id
         task.created_by = created_by
         task.status = status
+        if priority is not None:
+            task.priority = priority
         db.session.add(task)
         db.session.commit()
         return task

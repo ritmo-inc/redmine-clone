@@ -109,6 +109,7 @@ class TestProjectForm:
                 data={
                     "title": "Test Project",
                     "description": "Test project description",
+                    "status": "active",
                 }
             )
             assert form.validate()
@@ -117,7 +118,11 @@ class TestProjectForm:
         """タイトル未入力"""
         with app.app_context():
             form = ProjectForm(
-                data={"title": "", "description": "Test project description"}
+                data={
+                    "title": "",
+                    "description": "Test project description",
+                    "status": "active",
+                }
             )
             assert not form.validate()
             assert "This field is required." in form.title.errors
@@ -151,7 +156,7 @@ class TestTaskForm:
                     "title": "Test Task",
                     "description": "Test task description",
                     "project_id": project.id,
-                    "status": "TODO",
+                    "status_id": "todo",
                 }
             )
             # プロジェクト選択フィールドがある場合

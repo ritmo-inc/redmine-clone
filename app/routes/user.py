@@ -95,8 +95,8 @@ def register():
             db.session.rollback()
             flash("アカウントの作成に失敗しました。", "error")
 
-    # GET時: ログイン済みユーザーはダッシュボードに移動
-    if current_user.is_authenticated:
+    # GET時: ログイン済みユーザーはダッシュボードに移動（POSTは除く）
+    if request.method == "GET" and current_user.is_authenticated:
         return redirect(url_for("main.home"))
 
     return render_template("user/register.html")
@@ -155,8 +155,8 @@ def login():
             flash("Invalid email or password.", "error")
             return render_template("user/login.html")
 
-    # GET時: ログイン済みユーザーはダッシュボードに移動
-    if current_user.is_authenticated:
+    # GET時: ログイン済みユーザーはダッシュボードに移動（POSTは除く）
+    if request.method == "GET" and current_user.is_authenticated:
         return redirect(url_for("main.home"))
 
     return render_template("user/login.html")

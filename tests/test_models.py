@@ -106,11 +106,13 @@ class TestTaskModel:
             factory = TestDataFactory()
             project = factory.create_project(created_by=user.id)
             task = TestDataFactory.create_task(
-                project_id=project.id, created_by=user.id, priority=TaskPriority.HIGH
+                project_id=project.id,
+                created_by=user.id,
+                priority=TaskPriority.HIGH.value,
             )
 
-            assert task.priority == TaskPriority.HIGH
-            assert task.priority.label == "高"
+            assert task.priority == TaskPriority.HIGH.value
+            assert TaskPriority(task.priority).label == "高"
 
     def test_task_is_overdue_property(self, app):
         """タスクの期限超過プロパティのテスト"""
