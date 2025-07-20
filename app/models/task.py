@@ -268,7 +268,7 @@ class Task(db.Model):  # type: ignore
         return self.status_label
 
     def start_timer(self, user_id: int) -> None:
-        """タイムトラッキング開始（Workdock風）"""
+        """タイムトラッキング開始"""
         if self.start_at is None:
             self.start_at = datetime.utcnow()
             self.status = TaskStatus.IN_PROGRESS

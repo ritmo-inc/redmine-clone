@@ -2,6 +2,7 @@
 
 import os
 import sys
+import time
 from typing import Generator, Optional
 
 import pytest
@@ -11,17 +12,10 @@ from flask.testing import FlaskClient
 # プロジェクトルートをパスに追加
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import time
-
-import pytest
-from flask import Flask
-from flask.testing import FlaskClient
-
 from app import create_app, db
 from app.models.project import Project
-from app.models.task import Task, TaskPriority, TaskStatus
+from app.models.task import Task, TaskStatus
 from app.models.user import User
-from config import Config
 
 
 @pytest.fixture(scope="function")

@@ -14,7 +14,7 @@ def check_email(email):
     """
     if not email:
         return False
-    
+
     # @マークが含まれているか、基本的なパターンをチェック
     email_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
     return re.match(email_pattern, email) is not None
@@ -27,11 +27,11 @@ def check_password_strength(password):
     """
     if not password or len(password) < 8:
         return False
-    
+
     # 英字と数字が含まれているかチェック
     has_letter = bool(re.search(r"[a-zA-Z]", password))
     has_number = bool(re.search(r"\d", password))
-    
+
     return has_letter and has_number
 
 
@@ -42,7 +42,7 @@ def check_text_length(text, min_length=1, max_length=255):
     """
     if not text:
         return len("") >= min_length
-    
+
     clean_text = text.strip()
     return min_length <= len(clean_text) <= max_length
 
@@ -54,14 +54,14 @@ def clean_input(text):
     """
     if not text:
         return ""
-    
+
     # 前後の空白を削除
     clean_text = text.strip()
-    
+
     # 基本的な安全対策（HTMLタグを無害化）
     clean_text = clean_text.replace("<", "&lt;")
     clean_text = clean_text.replace(">", "&gt;")
-    
+
     return clean_text
 
 
@@ -73,11 +73,11 @@ def check_number_range(number, min_val=None, max_val=None):
         num = float(number)
     except (ValueError, TypeError):
         return False
-    
+
     if min_val is not None and num < min_val:
         return False
-    
+
     if max_val is not None and num > max_val:
         return False
-    
+
     return True
