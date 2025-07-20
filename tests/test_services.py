@@ -2,8 +2,9 @@
 
 from datetime import datetime, timedelta
 
-from app.models import Project, Task, User
-from app.models.task import TaskStatus
+from app.models.project import Project
+from app.models.task import Task, TaskStatus
+from app.models.user import User
 from tests.conftest import TestDataFactory
 
 

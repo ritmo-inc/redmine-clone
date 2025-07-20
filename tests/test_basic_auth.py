@@ -29,9 +29,9 @@ class TestBasicAuth:
             user = User()
             user.name = "testuser"
             user.email = "test@example.com"
-            user.set_password("password123")
+            user.set_password("testpass")
 
             assert user.name == "testuser"
             assert user.email == "test@example.com"
-            assert user.check_password("password123")
+            assert user.check_password("testpass")
             assert not user.check_password("wrongpass")

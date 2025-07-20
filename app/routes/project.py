@@ -12,7 +12,7 @@ from app.models.project import Project
 from app.models.task import Task
 from app.models.user import User
 
-project_bp = Blueprint("project", __name__)
+project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 
 def sanitize_input(text):
@@ -58,6 +58,7 @@ def list_projects():
     return render_template("project/list.html", projects=projects)
 
 
+@project_bp.route("/<int:project_id>")
 @project_bp.route("/<int:project_id>/")
 @login_required
 def detail(project_id):
@@ -125,9 +126,13 @@ def create():
             flash("プロジェクトが作成されました。", "success")
             return redirect(url_for("project.detail", project_id=project.id))
 
-        except Exception:
+        except Exception as e:
             db.session.rollback()
+            print(f"Project creation failed: {e}")  # デバッグ用
             flash("プロジェクトの作成に失敗しました。", "error")
+    else:
+        if form.errors:
+            print(f"Form validation errors: {form.errors}")  # デバッグ用
 
     return render_template("project/new.html", form=form)
 

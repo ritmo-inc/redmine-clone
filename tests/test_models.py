@@ -3,7 +3,6 @@
 """
 
 from app.models.task import TaskPriority, TaskStatus
-from app.models.user import User
 from tests.conftest import TestDataFactory
 
 
@@ -15,20 +14,27 @@ class TestUserModel:
         with app.app_context():
             user = TestDataFactory.create_user()
             assert user.id is not None
-            assert user.name == "testuser"
-            assert user.email == "test@example.com"
-            assert user.check_password("password123")
+            assert user.name.startswith(
+                "testuser"
+            )  # 動的な名前なのでプレフィックスをチェック
+            assert user.email.endswith(
+                "@example.com"
+            )  # 動的なメールなのでドメインをチェック
+            assert user.check_password("testpass")
             assert not user.check_password("wrongpassword")
 
     def test_user_password_hashing(self, app):
         """パスワードハッシュ化のテスト"""
         with app.app_context():
-            user = User(name="testuser", email="test@example.com")
-            user.set_password("password123")
+            # TestDataFactoryを使用してユーザー作成
+            user = TestDataFactory.create_user(
+                name="testuser_hash", email="hash@example.com"
+            )
+            user.set_password("testpass")
 
             # パスワードがハッシュ化されていることを確認
-            assert user.password_hash != "password123"
-            assert user.check_password("password123")
+            assert user.password_hash != "testpass"
+            assert user.check_password("testpass")
 
     def test_user_admin_property(self, app):
         """管理者プロパティのテスト"""
@@ -64,7 +70,8 @@ class TestProjectModel:
                 project_id=project.id, created_by=user.id
             )
 
-            assert task in project.tasks
+            # リレーションシップの確認
+            assert task.project_id == project.id
             assert task.project == project
 
 

@@ -13,12 +13,13 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
+from app.forms.task import TaskForm
 from app.models.project import Project
-from app.models.task import Task
+from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
 
 # Blueprintの作成
-task_bp = Blueprint("task", __name__)
+task_bp = Blueprint("task", __name__, url_prefix="/tasks")
 
 
 @task_bp.route("/my_tasks/")
@@ -70,8 +71,43 @@ def list_tasks():
     projects = user_projects
     users = User.query.filter_by(is_active=True).all()
 
+    # フィルターパラメーターをテンプレートに渡す
+    filters = {
+        "keyword": request.args.get("keyword", ""),
+        "project_id": request.args.get("project_id", ""),
+        "assignee_id": request.args.get("assignee_id", ""),
+        "status": request.args.get("status", ""),
+        "priority": request.args.get("priority", ""),
+    }
+
+    # ステータス選択肢を作成
+    task_statuses = {status.value: status.label for status in TaskStatus}
+
+    # 優先度選択肢を作成
+    task_priorities = {priority.value: priority.label for priority in TaskPriority}
+
+    # 簡易ページネーション情報（テンプレート用）
+    class SimplePagination:
+        def __init__(self, tasks_list):
+            self.total = len(tasks_list)
+            self.page = 1
+            self.per_page = self.total
+            self.pages = 1
+            self.prev_num = None
+            self.next_num = None
+
+    tasks_pagination = SimplePagination(tasks)
+
     return render_template(
-        "task/list.html", tasks=tasks, projects=projects, users=users
+        "task/list.html",
+        tasks=tasks,
+        projects=projects,
+        users=users,
+        filters=filters,
+        task_statuses=task_statuses,
+        task_priorities=task_priorities,
+        tasks_pagination=tasks_pagination,
+        is_my_tasks=False,
     )
 
 
@@ -92,8 +128,10 @@ def detail(task_id):
         flash("このタスクにはアクセスできません。", "error")
         return redirect(url_for("task.list_tasks"))
 
-    # タスクのコメントを取得（古い順）
-    comments = task.comments.order_by("created_at").all()
+    # タスクのコメントを取得（古い順） - 簡単なリスト処理
+    comments = []
+    if hasattr(task, "comments"):
+        comments = sorted(task.comments, key=lambda x: x.created_at)
 
     return render_template("task/detail.html", task=task, comments=comments)
 
@@ -185,7 +223,33 @@ def create():
     # アクティブなユーザーの一覧を取得（担当者選択用）
     users = User.query.filter_by(is_active=True).all()
 
-    return render_template("task/new.html", projects=projects, users=users)
+    # フォームオブジェクトを作成
+    form = TaskForm()
+
+    # プロジェクト選択肢を設定
+    form.project_id.choices = [(0, "プロジェクトを選択")] + [
+        (p.id, p.title) for p in projects
+    ]
+
+    # 担当者選択肢を設定
+    form.assignee_id.choices = [(0, "担当者を選択")] + [
+        (u.id, u.display_name) for u in users
+    ]
+
+    # ステータス選択肢を作成
+    task_statuses = {status.value: status.label for status in TaskStatus}
+
+    # 優先度選択肢を作成
+    task_priorities = {priority.value: priority.label for priority in TaskPriority}
+
+    return render_template(
+        "task/new.html",
+        form=form,
+        projects=projects,
+        users=users,
+        task_statuses=task_statuses,
+        task_priorities=task_priorities,
+    )
 
 
 # ヘルパー関数
@@ -243,57 +307,32 @@ def edit(task_id):
     else:
         projects = current_user.projects
 
-    if request.method == "POST":
-        # フォームからデータを取得
-        title = request.form.get("title", "").strip()
-        description = request.form.get("description", "").strip()
-        project_id = request.form.get("project_id", type=int)
-        assignee_id = request.form.get("assignee_id", type=int)
-        status = request.form.get("status", "新規")
-        priority = request.form.get("priority", "中")
-        due_date_str = request.form.get("due_date", "").strip()
+    # アクティブなユーザーの一覧を取得（担当者選択用）
+    users = User.query.filter_by(is_active=True).all()
 
-        # 基本的なバリデーション
-        if not title:
-            flash("タイトルを入力してください。", "error")
-            return render_template("task/edit.html", task=task, projects=projects)
+    # フォームの作成
+    form = TaskForm()
 
-        if not project_id:
-            flash("プロジェクトを選択してください。", "error")
-            return render_template("task/edit.html", task=task, projects=projects)
+    # プロジェクトと担当者の選択肢を設定
+    form.project_id.choices = [(0, "プロジェクトを選択")] + [
+        (p.id, p.title) for p in projects
+    ]
+    form.assignee_id.choices = [(0, "担当者を選択")] + [
+        (u.id, u.display_name) for u in users
+    ]
 
-        # プロジェクトの存在確認とアクセス権チェック
-        project = Project.query.get(project_id)
-        if not project or not _can_access_project(project):
-            flash("指定されたプロジェクトにはアクセスできません。", "error")
-            return render_template("task/edit.html", task=task, projects=projects)
-
-        # 担当者の確認（指定されている場合）
-        assignee = None
-        if assignee_id:
-            assignee = User.query.get(assignee_id)
-            if not assignee or not assignee.is_active:
-                flash("指定された担当者が見つかりません。", "error")
-                return render_template("task/edit.html", task=task, projects=projects)
-
-        # 期限日の処理
-        due_date = None
-        if due_date_str:
-            try:
-                due_date = datetime.strptime(due_date_str, "%Y-%m-%d").date()
-            except ValueError:
-                flash("期限日の形式が正しくありません。", "error")
-                return render_template("task/edit.html", task=task, projects=projects)
-
+    if form.validate_on_submit():
         try:
-            # タスクの情報を更新
-            task.title = title
-            task.description = description
+            # フォームからデータを取得して更新
+            task.title = form.title.data
+            task.description = form.description.data
+            project_id = form.project_id.data if form.project_id.data != 0 else None
             task.project_id = project_id
+            assignee_id = form.assignee_id.data if form.assignee_id.data != 0 else None
             task.assignee_id = assignee_id
-            task.status = status
-            task.priority = priority
-            task.due_date = due_date
+            task.status = form.status_id.data
+            task.priority = form.priority.data
+            task.due_date = form.due_at.data.date() if form.due_at.data else None
             task.updated_at = datetime.now()
 
             # データベースに保存
@@ -306,10 +345,25 @@ def edit(task_id):
             db.session.rollback()
             flash("タスクの更新に失敗しました。", "error")
 
-    # アクティブなユーザーの一覧を取得（担当者選択用）
-    users = User.query.filter_by(is_active=True).all()
+    elif request.method == "GET":
+        # GETリクエストの場合、現在の値をフォームに設定
+        form.title.data = task.title
+        form.description.data = task.description
+        form.project_id.data = task.project_id or 0
+        form.assignee_id.data = task.assignee_id or 0
+        form.status_id.data = task.status
+        form.priority.data = task.priority
+        if task.due_date:
+            # DateTimeLocalField用にdatetimeに変換
+            import datetime as dt
 
-    return render_template("task/edit.html", task=task, projects=projects, users=users)
+            form.due_at.data = dt.datetime.combine(task.due_date, dt.time())
+        else:
+            form.due_at.data = None
+
+    return render_template(
+        "task/edit.html", task=task, form=form, projects=projects, users=users
+    )
 
 
 @task_bp.route("/<int:task_id>/delete/", methods=["POST"])
@@ -410,7 +464,7 @@ def _can_edit_task(task):
         return True
 
     # 作成者または担当者は編集可能
-    return task.author_id == current_user.id or task.assignee_id == current_user.id
+    return task.created_by == current_user.id or task.assignee_id == current_user.id
 
 
 def _can_delete_task(task):
@@ -428,4 +482,4 @@ def _can_delete_task(task):
         return True
 
     # 作成者のみ削除可能
-    return task.author_id == current_user.id
+    return task.created_by == current_user.id

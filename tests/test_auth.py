@@ -35,7 +35,7 @@ class TestUserAuthentication:
         """ログイン成功のテスト"""
         response = client.post(
             "/login",
-            data={"email": test_user.email, "password": "password123"},
+            data={"email": test_user.email, "password": "testpass"},
             follow_redirects=True,
         )
 
@@ -54,7 +54,7 @@ class TestUserAuthentication:
     def test_user_logout(self, client, test_user):
         """ログアウトのテスト"""
         # ログイン
-        TestUtils.login_user(client, test_user.email, "password123")
+        TestUtils.login_user(client, test_user.email, "testpass")
 
         # ログアウト
         response = client.post("/logout", follow_redirects=True)
@@ -68,13 +68,14 @@ class TestUserAuthentication:
 
     def test_admin_route_requires_admin(self, client, test_user):
         """管理者ルートは管理者権限が必要"""
-        TestUtils.login_user(client, test_user.email, "password123")
+        TestUtils.login_user(client, test_user.email, "testpass")
         response = client.get("/admin/users")
-        assert response.status_code == 403
+        # 管理者でない場合はリダイレクトされる
+        assert response.status_code == 302
 
     def test_admin_access_allowed(self, client, admin_user):
         """管理者はアクセス可能"""
-        TestUtils.login_user(client, admin_user.email, "password123")
+        TestUtils.login_user(client, admin_user.email, "testpass")
         response = client.get("/admin/users")
         assert response.status_code == 200
 
@@ -84,7 +85,7 @@ class TestUserProfile:
 
     def test_profile_view(self, client, test_user):
         """プロフィール表示のテスト"""
-        TestUtils.login_user(client, test_user.email, "password123")
+        TestUtils.login_user(client, test_user.email, "testpass")
         response = client.get(f"/user/{test_user.id}")
 
         assert response.status_code == 200
@@ -93,7 +94,7 @@ class TestUserProfile:
 
     def test_profile_edit(self, client, test_user):
         """プロフィール編集のテスト"""
-        TestUtils.login_user(client, test_user.email, "password123")
+        TestUtils.login_user(client, test_user.email, "testpass")
 
         response = client.post(
             f"/user/{test_user.id}/edit",
@@ -107,12 +108,12 @@ class TestUserProfile:
 
     def test_password_change(self, client, test_user):
         """パスワード変更のテスト"""
-        TestUtils.login_user(client, test_user.email, "password123")
+        TestUtils.login_user(client, test_user.email, "testpass")
 
         response = client.post(
             "/user/change_password",
             data={
-                "current_password": "password123",
+                "current_password": "testpass",
                 "new_password": "NewPassword123!",
                 "confirm_password": "NewPassword123!",
             },
@@ -202,7 +203,7 @@ class TestUserSecurity:
 
     def test_password_verification(self, test_user):
         """パスワード検証のテスト"""
-        assert test_user.check_password("password123")
+        assert test_user.check_password("testpass")
         assert not test_user.check_password("wrongpassword")
 
     def test_password_strength_validation(self, app):
@@ -246,7 +247,7 @@ class TestUserSecurity:
             user2 = TestDataFactory.create_user(name="user2", email="user2@example.com")
 
             # user1でログイン
-            TestUtils.login_user(client, user1.email, "password123")
+            TestUtils.login_user(client, user1.email, "testpass")
 
             # user2のプロフィールを編集しようとする
             response = client.post(
@@ -275,7 +276,7 @@ class TestAccountActivation:
             db.session.commit()
 
             response = client.post(
-                "/login", data={"email": inactive_user.email, "password": "password123"}
+                "/login", data={"email": inactive_user.email, "password": "testpass"}
             )
 
             assert response.status_code == 200

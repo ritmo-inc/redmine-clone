@@ -53,8 +53,14 @@ class User(UserMixin, db.Model):  # type: ignore
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
+    created_projects = relationship(
+        "Project",
+        foreign_keys="Project.created_by",
+        lazy=True,
+        back_populates="creator",
+    )
     running_task = relationship(
-        "Task", foreign_keys=[run_task_id], lazy=True, uselist=False
+        "Task", foreign_keys="User.run_task_id", lazy=True, uselist=False
     )
     # member_projectsはProject.membersのbackrefで定義されているため、ここでは明示しない
     # SQLAlchemyの動的関係として存在する

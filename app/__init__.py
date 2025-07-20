@@ -138,8 +138,24 @@ def create_app(config_object=None):
             return ""
         return Markup(text.replace("\n", "<br>"))
 
+    # 時間フォーマット用フィルター
+    @app.template_filter("format_time")
+    def format_time_filter(minutes):
+        """分数を時間:分の形式にフォーマット"""
+        if not minutes or minutes == 0:
+            return "0:00"
+        hours = minutes // 60
+        mins = minutes % 60
+        return f"{hours}:{mins:02d}"
+
+    # テンプレートでformat_timeを関数として使用できるようにグローバル登録
+    @app.template_global("format_time")
+    def format_time_global(minutes):
+        """分数を時間:分の形式にフォーマット（グローバル関数）"""
+        return format_time_filter(minutes)
+
     # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
-    from app.routes.main import main_bp as main
+    from app.routes.main import main_bp
     from app.routes.profile import profile_bp
     from app.routes.project import project_bp
     from app.routes.report import report_bp
@@ -148,10 +164,10 @@ def create_app(config_object=None):
     from app.routes.user import user_bp
 
     # すべてのBlueprint登録（初心者向け統一）
-    app.register_blueprint(main)
+    app.register_blueprint(main_bp)
     app.register_blueprint(user_bp)
-    app.register_blueprint(project_bp, url_prefix="/projects")
-    app.register_blueprint(task_bp, url_prefix="/tasks")
+    app.register_blueprint(project_bp)
+    app.register_blueprint(task_bp)
     app.register_blueprint(timelog_bp)
     app.register_blueprint(report_bp)
     app.register_blueprint(profile_bp)

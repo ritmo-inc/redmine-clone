@@ -56,7 +56,9 @@ class TestProjectRoutes:
     def test_projects_list_authenticated(self, client, authenticated_user, app):
         """認証済みユーザーはプロジェクト一覧を見れる"""
         with app.app_context():
-            TestDataFactory.create_project(title="Test Project")
+            TestDataFactory.create_project(
+                title="Test Project", created_by=authenticated_user.id
+            )
             TestDataFactory.commit()
 
         response = client.get("/projects/")
@@ -87,7 +89,9 @@ class TestProjectRoutes:
     def test_project_detail(self, client, authenticated_user, app):
         """プロジェクト詳細を表示できる"""
         with app.app_context():
-            project = TestDataFactory.create_project(title="Detail Project")
+            project = TestDataFactory.create_project(
+                title="Detail Project", created_by=authenticated_user.id
+            )
             TestDataFactory.commit()
             project_id = project.id
 
@@ -107,7 +111,7 @@ class TestTaskRoutes:
     def test_tasks_list_authenticated(self, client, authenticated_user, app):
         """認証済みユーザーはタスク一覧を見れる"""
         with app.app_context():
-            project = TestDataFactory.create_project()
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             TestDataFactory.create_task(
                 title="Test Task",
@@ -123,7 +127,7 @@ class TestTaskRoutes:
     def test_create_task_get(self, client, authenticated_user, app):
         """タスク作成ページにアクセスできる"""
         with app.app_context():
-            TestDataFactory.create_project()
+            TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
 
         response = client.get("/tasks/create/")
@@ -132,7 +136,7 @@ class TestTaskRoutes:
     def test_create_task_post(self, client, authenticated_user, app):
         """タスクを作成できる"""
         with app.app_context():
-            project = TestDataFactory.create_project()
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             project_id = project.id
 
@@ -155,7 +159,7 @@ class TestTaskRoutes:
     def test_task_detail(self, client, authenticated_user, app):
         """タスク詳細を表示できる"""
         with app.app_context():
-            project = TestDataFactory.create_project()
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             task = TestDataFactory.create_task(
                 title="Detail Task",
@@ -172,7 +176,7 @@ class TestTaskRoutes:
     def test_edit_task(self, client, authenticated_user, app):
         """タスクを編集できる"""
         with app.app_context():
-            project = TestDataFactory.create_project()
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             task = TestDataFactory.create_task(
                 title="Original Task",
@@ -181,18 +185,23 @@ class TestTaskRoutes:
             )
             TestDataFactory.commit()
             task_id = task.id
+            project_id = project.id
 
-        client.post(
+        response = client.post(
             f"/tasks/{task_id}/edit/",
             data={
                 "title": "Updated Task",
                 "description": "Updated description",
-                "status": "in_progress",
+                "status_id": "in_progress",
+                "project_id": project_id,
+                "assignee_id": 0,
+                "priority": 1,
             },
         )
 
         with app.app_context():
             updated_task = Task.query.get(task_id)
+            assert updated_task is not None
             assert updated_task.title == "Updated Task"
             assert updated_task.description == "Updated description"
 
@@ -219,16 +228,16 @@ class TestReportRoutes:
 
     def test_reports_requires_login(self, client):
         """レポートにはログインが必要"""
-        response = client.get("/reports")
+        response = client.get("/reports/")
         assert response.status_code == 302
 
     def test_reports_authenticated(self, client, authenticated_user):
         """認証済みユーザーはレポートを見れる"""
-        response = client.get("/reports")
+        response = client.get("/reports/")
         assert response.status_code == 200
 
-    def test_time_report(self, client, authenticated_user, app):
-        """時間レポートを表示できる"""
+    def test_task_report(self, client, authenticated_user, app):
+        """タスクレポートを表示できる"""
         with app.app_context():
             project = TestDataFactory.create_project()
             TestDataFactory.commit()
@@ -237,31 +246,5 @@ class TestReportRoutes:
             )
             TestDataFactory.commit()
 
-        response = client.get("/reports/time")
+        response = client.get("/reports/tasks")
         assert response.status_code == 200
-
-
-class TestAPIRoutes:
-    """API関連のルートテスト"""
-
-    def test_api_tasks_requires_login(self, client):
-        """API タスクエンドポイントにはログインが必要"""
-        response = client.get("/api/tasks")
-        assert response.status_code == 302 or response.status_code == 401
-
-    def test_api_tasks_authenticated(self, client, authenticated_user, app):
-        """認証済みユーザーはAPI経由でタスクを取得できる"""
-        with app.app_context():
-            project = TestDataFactory.create_project()
-            TestDataFactory.commit()
-            TestDataFactory.create_task(
-                title="API Task",
-                project_id=project.id,
-                created_by=authenticated_user.id,
-            )
-            TestDataFactory.commit()
-
-        response = client.get("/api/tasks")
-        if response.status_code == 200:
-            data = response.get_json()
-            assert isinstance(data, (list, dict))

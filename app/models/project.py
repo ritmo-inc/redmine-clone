@@ -22,7 +22,7 @@ project_members = db.Table(
         "user_id",
         db.Integer,
         db.ForeignKey("user.id", ondelete="CASCADE"),
-        primary_key=True
+        primary_key=True,
     ),
     db.Column("created_at", db.DateTime, default=datetime.utcnow),
 )
@@ -41,28 +41,21 @@ class Project(db.Model):
     title = db.Column(db.String(100), nullable=False, index=True)
     description = db.Column(db.Text)
     status = db.Column(db.String(20), default="active")
-    
+
     # 日時フィールド
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow
+        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
-    
+
     # 外部キー
-    created_by = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id", ondelete="SET NULL")
-    )
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
 
     # リレーションシップ（関連テーブルとの関係）
     creator = db.relationship(
-        "User",
-        foreign_keys=[created_by],
-        backref="created_projects"
+        "User", foreign_keys=[created_by], back_populates="created_projects"
     )
-    
+
     # プロジェクトメンバー（多対多の関係）
     members = db.relationship(
         "User",
@@ -70,13 +63,10 @@ class Project(db.Model):
         lazy="subquery",
         backref=db.backref("projects", lazy=True),
     )
-    
+
     # プロジェクトのタスク（一対多の関係）
     tasks = db.relationship(
-        "Task",
-        back_populates="project",
-        lazy=True,
-        cascade="all, delete-orphan"
+        "Task", back_populates="project", lazy=True, cascade="all, delete-orphan"
     )
 
     def __repr__(self):
@@ -105,18 +95,17 @@ class Project(db.Model):
         """
         all_tasks = len(self.tasks)
         completed_tasks = len([task for task in self.tasks if task.status == "done"])
-        in_progress_tasks = len([
-            task for task in self.tasks if task.status == "in_progress"
-        ])
+        in_progress_tasks = len(
+            [task for task in self.tasks if task.status == "in_progress"]
+        )
 
         return {
             "total": all_tasks,
             "completed": completed_tasks,
             "in_progress": in_progress_tasks,
             "completion_rate": (
-                round((completed_tasks / all_tasks) * 100, 1) 
-                if all_tasks > 0 else 0
-            )
+                round((completed_tasks / all_tasks) * 100, 1) if all_tasks > 0 else 0
+            ),
         }
 
     def can_user_access(self, user):
@@ -125,20 +114,20 @@ class Project(db.Model):
         """
         if not user:
             return False
-        
+
         # 管理者は全プロジェクトにアクセス可能
         if user.is_admin:
             return True
-        
+
         # プロジェクト作成者はアクセス可能
         if self.created_by == user.id:
             return True
-        
+
         # プロジェクトメンバーはアクセス可能
         for member in self.members:
             if member.id == user.id:
                 return True
-        
+
         return False
 
     def add_member(self, user):

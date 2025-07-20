@@ -19,12 +19,12 @@ from flask.testing import FlaskClient
 
 from app import create_app, db
 from app.models.project import Project
-from app.models.task import Task, TaskStatus, TaskPriority
+from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
 from config import Config
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def app() -> Generator[Flask, None, None]:
     """テスト用のFlaskアプリケーションを作成"""
     app = create_app()
@@ -61,7 +61,7 @@ def authenticated_user(app: Flask, client: FlaskClient) -> User:
         db.session.expunge(user)  # セッションから分離
 
     # ログイン処理
-    client.post("/login", data={"email": user.email, "password": "password123"})
+    client.post("/login", data={"email": user.email, "password": "testpass"})
     return user
 
 
@@ -105,7 +105,7 @@ class TestDataFactory:
     def create_user(
         name: Optional[str] = None,
         email: str = "test@example.com",
-        password: str = "password123",  # テストで統一されているパスワード
+        password: str = "testpass",  # テストで統一されているパスワード
         is_admin: bool = False,
     ) -> User:
         """テストユーザーを作成"""
@@ -138,12 +138,21 @@ class TestDataFactory:
         created_by: Optional[int] = None,
     ) -> Project:
         """テストプロジェクトを作成"""
+        from app.models.user import User
+
         project = Project()
         project.title = title
         project.description = description
         project.status = "active"
         project.created_by = created_by
         db.session.add(project)
+
+        # 作成者をプロジェクトメンバーに追加（重複チェック付き）
+        if created_by:
+            creator = User.query.get(created_by)
+            if creator and creator not in project.members:
+                project.members.append(creator)
+
         db.session.commit()
         return project
 
@@ -182,11 +191,14 @@ def clean_database(app):
     """各テスト後にデータベースをクリーンアップ"""
     yield
     with app.app_context():
-        # テーブルの順序を考慮して削除
-        db.session.query(Task).delete()
-        db.session.query(Project).delete()
-        db.session.query(User).delete()
-        db.session.commit()
+        # テーブルの順序を考慮してデータのみ削除（テーブル自体は削除しない）
+        try:
+            db.session.query(Task).delete()
+            db.session.query(Project).delete()
+            db.session.query(User).delete()
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
 
 # テストヘルパー関数（グローバル関数として統一）
@@ -197,10 +209,11 @@ class TestUtils:
     def login_user(
         client: FlaskClient,
         email: str = "test@example.com",
-        password: str = "password123",  # デフォルトパスワードを統一
+        password: str = "testpass",  # デフォルトパスワードを統一
     ):
         """ユーザーをログインさせる"""
-        return client.post("/login", data={"email": email, "password": password})
+        response = client.post("/login", data={"email": email, "password": password})
+        return response
 
     @staticmethod
     def logout_user(client: FlaskClient):
