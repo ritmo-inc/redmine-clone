@@ -11,9 +11,9 @@ instance_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instanc
 if not os.path.exists(instance_dir):
     try:
         os.makedirs(instance_dir, exist_ok=True)
-        print(f"Created instance directory at {instance_dir}", file=sys.stderr)
+        logger.info(f"Created instance directory at {instance_dir}")
     except Exception as e:
-        print(f"Warning: Could not create instance directory: {e}", file=sys.stderr)
+        logger.info(f"Warning: Could not create instance directory: {e}")
 
 # Import the create_app function from the app package
 from app import create_app  # noqa: E402

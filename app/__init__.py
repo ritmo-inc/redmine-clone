@@ -3,7 +3,7 @@ from datetime import timedelta
 from typing import Any
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, url_for
+from flask import Flask, current_app, redirect, render_template, url_for
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
@@ -12,9 +12,7 @@ from markupsafe import Markup
 from werkzeug.wrappers.response import Response
 
 from app.core.error_handler import ErrorHandler, LogManager
-from app.core.security_simple import performance_monitor_middleware
 from app.logging_config import setup_logging
-from app.security import SecurityMiddleware
 
 # データベースとログインマネージャーの初期化
 db: SQLAlchemy = SQLAlchemy()
@@ -23,7 +21,6 @@ login_manager.login_view = "user.login"  # type: ignore
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 migrate: Migrate = Migrate()
-security: SecurityMiddleware = SecurityMiddleware()
 csrf: CSRFProtect = CSRFProtect()
 
 
@@ -49,7 +46,10 @@ def create_app(config_object=None):
     app = Flask(__name__)
 
     # 基本設定
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "default-development-key")
+    # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
+    app.config["SECRET_KEY"] = os.environ.get(
+        "SECRET_KEY", "dev-key-change-in-production-warning"
+    )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
     app.config["SESSION_COOKIE_SECURE"] = not app.debug
@@ -103,7 +103,6 @@ def create_app(config_object=None):
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
-    security.init_app(app)
     csrf.init_app(app)
 
     # エラーハンドリングとログの設定
@@ -111,11 +110,13 @@ def create_app(config_object=None):
     error_handler.init_app(app)
     LogManager.setup_logging(app)
 
-    # パフォーマンス監視の有効化
-    performance_monitor_middleware(app)
-
     # モデルのインポート（マイグレーション実行のため）
-    from app.models import notification, project, task, task_comment, timelog, user
+    try:
+        from app.models import notification, project, task, task_comment, timelog, user
+    except ImportError as e:
+        app.logger.warning(f"Model import warning: {e}")
+        # 最低限必要なモデルのみインポート
+        from app.models import project, task, user
 
     # ロギング設定
     if not app.debug and not app.testing:
@@ -202,5 +203,11 @@ def load_user(user_id):
             user.update_login_info()
             db.session.commit()
         return user
-    except Exception:
+    except (ValueError, TypeError) as e:
+        # ユーザーIDが不正な形式の場合
+        current_app.logger.warning(f"Invalid user_id format: {user_id}, error: {e}")
+        return None
+    except Exception as e:
+        # その他のデータベースエラーなど
+        current_app.logger.error(f"Error loading user {user_id}: {e}")
         return None

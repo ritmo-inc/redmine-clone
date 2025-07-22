@@ -63,7 +63,6 @@ class TestProjectPermissions:
         """プロジェクトメンバーのアクセステスト"""
         with app.app_context():
             user1 = TestDataFactory.create_user(name="user1", email="user1@example.com")
-            user2 = TestDataFactory.create_user(name="user2", email="user2@example.com")
 
             project = TestDataFactory.create_project(
                 title="Member Test Project", created_by=user1.id
@@ -71,7 +70,6 @@ class TestProjectPermissions:
 
             # セッション外でアクセスするために値を保存
             user1_email = user1.email
-            user2_email = user2.email
             project_id = project.id
 
         # プロジェクト作成者はアクセス可能

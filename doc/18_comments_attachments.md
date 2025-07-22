@@ -26,12 +26,12 @@ def edit_comment(task_id: int, comment_id: int):
     """コメント編集"""
     task = Task.query.get_or_404(task_id)
     comment = TaskComment.query.get_or_404(comment_id)
-    
+
     # 権限チェック（作成者のみ編集可能）
     if comment.user_id != current_user.id:
         flash('コメントの編集権限がありません。', 'error')
         return redirect(url_for('task.detail', id=task_id))
-    
+
     if request.method == 'POST':
         content = request.form.get('content', '').strip()
         if content:
@@ -40,7 +40,7 @@ def edit_comment(task_id: int, comment_id: int):
             db.session.commit()
             flash('コメントを更新しました。', 'success')
         return redirect(url_for('task.detail', id=task_id))
-    
+
     return render_template('task/edit_comment.html', task=task, comment=comment)
 
 @task_bp.route('/<int:task_id>/comments/<int:comment_id>/delete', methods=['POST'])
@@ -48,12 +48,12 @@ def edit_comment(task_id: int, comment_id: int):
 def delete_comment(task_id: int, comment_id: int):
     """コメント削除"""
     comment = TaskComment.query.get_or_404(comment_id)
-    
+
     # 権限チェック
     if comment.user_id != current_user.id:
         flash('コメントの削除権限がありません。', 'error')
         return redirect(url_for('task.detail', id=task_id))
-    
+
     db.session.delete(comment)
     db.session.commit()
     flash('コメントを削除しました。', 'success')
@@ -65,9 +65,11 @@ def delete_comment(task_id: int, comment_id: int):
 ## ポイント解説
 
 ### 権限管理の重要性
+
 コメントの編集・削除は作成者のみに制限します。これは**日記帳に他人が勝手に書き込みできない**のと同じセキュリティ原則です。
 
 ### ユーザビリティの向上
+
 編集・削除ボタンは作成者にのみ表示し、直感的な操作を実現します。
 
 ---
@@ -87,7 +89,7 @@ def delete_comment(task_id: int, comment_id: int):
 
 - コメント編集・削除機能により柔軟な情報管理を実現
 - 適切な権限管理でセキュリティを確保
-- 直感的なUIでユーザビリティを向上
+- 直感的な UI でユーザビリティを向上
 
 ## 更新履歴
 

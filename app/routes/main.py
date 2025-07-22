@@ -30,7 +30,7 @@ def home():
         user_projects = Project.query.all()
     else:
         # 一般ユーザーは自分がメンバーのプロジェクトのみ
-        user_projects = current_user.projects
+        user_projects = current_user.member_projects
 
     # プロジェクト数を計算
     total_projects = len(user_projects)

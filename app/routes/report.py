@@ -86,7 +86,7 @@ def task_report():
         tasks = Task.query.all()
     else:
         # 自分が関わるプロジェクトのタスクのみ
-        user_projects = current_user.projects
+        user_projects = current_user.member_projects
         project_ids = [p.id for p in user_projects]
         tasks = Task.query.filter(Task.project_id.in_(project_ids)).all()
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 プロジェクトモデル - 初心者向けシンプル実装
-データベースのprojectテーブルの構造を定義
+データベースのテーブル構造を定義
 """
 
 from datetime import datetime
@@ -53,7 +53,9 @@ class Project(db.Model):
 
     # リレーションシップ（関連テーブルとの関係）
     creator = db.relationship(
-        "User", foreign_keys=[created_by], back_populates="created_projects"
+        "User",
+        foreign_keys=[created_by],
+        back_populates="created_projects",
     )
 
     # プロジェクトメンバー（多対多の関係）
@@ -61,13 +63,12 @@ class Project(db.Model):
         "User",
         secondary=project_members,
         lazy="subquery",
-        backref=db.backref("projects", lazy=True),
+        back_populates="member_projects",
+        overlaps="projects",
     )
 
     # プロジェクトのタスク（一対多の関係）
-    tasks = db.relationship(
-        "Task", back_populates="project", lazy=True, cascade="all, delete-orphan"
-    )
+    tasks = db.relationship("Task", back_populates="project", lazy=True)
 
     def __repr__(self):
         """オブジェクトの文字列表現"""
@@ -86,64 +87,103 @@ class Project(db.Model):
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "created_by": self.created_by,
+            "member_count": len(self.members) if self.members else 0,
+            "task_count": len(self.tasks) if self.tasks else 0,
         }
 
-    def get_task_counts(self):
-        """
-        プロジェクトのタスク数の統計を取得
-        ダッシュボード等で使用
-        """
-        all_tasks = len(self.tasks)
-        completed_tasks = len([task for task in self.tasks if task.status == "done"])
-        in_progress_tasks = len(
-            [task for task in self.tasks if task.status == "in_progress"]
-        )
+    @property
+    def progress(self):
+        """プロジェクトの進捗率を計算"""
+        if not self.tasks:
+            return 0
 
-        return {
-            "total": all_tasks,
-            "completed": completed_tasks,
-            "in_progress": in_progress_tasks,
-            "completion_rate": (
-                round((completed_tasks / all_tasks) * 100, 1) if all_tasks > 0 else 0
-            ),
-        }
+        completed_tasks = sum(1 for task in self.tasks if task.status == "completed")
+        total_tasks = len(self.tasks)
 
-    def can_user_access(self, user):
-        """
-        ユーザーがこのプロジェクトにアクセスできるかチェック
-        """
-        if not user:
-            return False
+        return int((completed_tasks / total_tasks) * 100) if total_tasks > 0 else 0
 
-        # 管理者は全プロジェクトにアクセス可能
-        if user.is_admin:
-            return True
+    @property
+    def is_active(self):
+        """プロジェクトがアクティブかどうか"""
+        return self.status == "active"
 
-        # プロジェクト作成者はアクセス可能
-        if self.created_by == user.id:
-            return True
-
-        # プロジェクトメンバーはアクセス可能
-        for member in self.members:
-            if member.id == user.id:
-                return True
-
-        return False
+    @property
+    def member_ids(self):
+        """メンバーのIDリストを取得"""
+        return [member.id for member in self.members] if self.members else []
 
     def add_member(self, user):
-        """
-        プロジェクトにメンバーを追加
-        """
+        """メンバーを追加"""
         if user not in self.members:
             self.members.append(user)
-            return True
-        return False
 
     def remove_member(self, user):
-        """
-        プロジェクトからメンバーを削除
-        """
+        """メンバーを削除"""
         if user in self.members:
             self.members.remove(user)
-            return True
-        return False
+
+    def is_member(self, user):
+        """ユーザーがメンバーかどうかをチェック"""
+        return user in self.members if self.members else False
+
+    def get_active_tasks(self):
+        """アクティブなタスクのリストを取得"""
+        return (
+            [task for task in self.tasks if task.status != "completed"]
+            if self.tasks
+            else []
+        )
+
+    def get_completed_tasks(self):
+        """完了したタスクのリストを取得"""
+        return (
+            [task for task in self.tasks if task.status == "completed"]
+            if self.tasks
+            else []
+        )
+
+    def get_task_by_status(self, status):
+        """指定されたステータスのタスクリストを取得"""
+        return (
+            [task for task in self.tasks if task.status == status] if self.tasks else []
+        )
+
+    @classmethod
+    def get_by_status(cls, status):
+        """指定されたステータスのプロジェクトを取得"""
+        return cls.query.filter_by(status=status).all()
+
+    @classmethod
+    def get_active_projects(cls):
+        """アクティブなプロジェクトを取得"""
+        return cls.get_by_status("active")
+
+    @classmethod
+    def get_user_projects(cls, user_id):
+        """ユーザーが参加しているプロジェクトを取得"""
+        return (
+            cls.query.join(project_members)
+            .filter(project_members.c.user_id == user_id)
+            .all()
+        )
+
+    def update_status(self, new_status):
+        """ステータスを更新"""
+        valid_statuses = ["active", "completed", "archived", "on_hold"]
+        if new_status in valid_statuses:
+            self.status = new_status
+            self.updated_at = datetime.utcnow()
+        else:
+            raise ValueError(f"Invalid status: {new_status}")
+
+    def archive(self):
+        """プロジェクトをアーカイブ"""
+        self.update_status("archived")
+
+    def complete(self):
+        """プロジェクトを完了"""
+        self.update_status("completed")
+
+    def reactivate(self):
+        """プロジェクトを再アクティブ化"""
+        self.update_status("active")

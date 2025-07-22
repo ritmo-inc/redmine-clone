@@ -55,7 +55,7 @@ def list_tasks():
         user_projects = Project.query.all()
     else:
         # 一般ユーザーは自分がメンバーのプロジェクトのみ
-        user_projects = current_user.projects
+        user_projects = current_user.member_projects
 
     # プロジェクトIDのリストを作成
     project_ids = [p.id for p in user_projects]
@@ -149,7 +149,7 @@ def create():
     if current_user.is_admin:
         projects = Project.query.all()
     else:
-        projects = current_user.projects
+        projects = current_user.member_projects
 
     if not projects:
         flash("タスクを作成するプロジェクトがありません。", "error")
@@ -268,7 +268,7 @@ def _can_access_project(project):
     if current_user.is_admin:
         return True
 
-    return project in current_user.projects
+    return project in current_user.member_projects
 
 
 def _can_access_task(task):
@@ -305,7 +305,7 @@ def edit(task_id):
     if current_user.is_admin:
         projects = Project.query.all()
     else:
-        projects = current_user.projects
+        projects = current_user.member_projects
 
     # アクティブなユーザーの一覧を取得（担当者選択用）
     users = User.query.filter_by(is_active=True).all()

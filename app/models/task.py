@@ -100,7 +100,7 @@ class Task(db.Model):  # type: ignore
 
     # Relationships
     assignee = relationship(
-        "User", foreign_keys=[assignee_id], backref="assigned_tasks"
+        "User", foreign_keys=[assignee_id], back_populates="assigned_tasks"
     )
     user = relationship("User", foreign_keys=[user_id], back_populates="tasks")
     creator = relationship(

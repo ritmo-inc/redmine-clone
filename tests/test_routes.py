@@ -110,7 +110,7 @@ class TestTaskRoutes:
 
     def test_tasks_list_authenticated(self, client, authenticated_user, app):
         """認証済みユーザーはタスク一覧を見れる"""
-        with app.app_context():
+        with app.test_request_context():
             project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             TestDataFactory.create_task(
@@ -126,7 +126,8 @@ class TestTaskRoutes:
 
     def test_create_task_get(self, client, authenticated_user, app):
         """タスク作成ページにアクセスできる"""
-        with app.app_context():
+        # リクエストコンテキストを使ってプロジェクト作成
+        with app.test_request_context():
             TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
 
@@ -135,7 +136,7 @@ class TestTaskRoutes:
 
     def test_create_task_post(self, client, authenticated_user, app):
         """タスクを作成できる"""
-        with app.app_context():
+        with app.test_request_context():
             project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             project_id = project.id
@@ -158,7 +159,7 @@ class TestTaskRoutes:
 
     def test_task_detail(self, client, authenticated_user, app):
         """タスク詳細を表示できる"""
-        with app.app_context():
+        with app.test_request_context():
             project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             task = TestDataFactory.create_task(
@@ -175,7 +176,7 @@ class TestTaskRoutes:
 
     def test_edit_task(self, client, authenticated_user, app):
         """タスクを編集できる"""
-        with app.app_context():
+        with app.test_request_context():
             project = TestDataFactory.create_project(created_by=authenticated_user.id)
             TestDataFactory.commit()
             task = TestDataFactory.create_task(
@@ -198,6 +199,7 @@ class TestTaskRoutes:
                 "priority": 1,
             },
         )
+        assert response.status_code in [200, 302]  # 成功またはリダイレクト
 
         with app.app_context():
             updated_task = Task.query.get(task_id)

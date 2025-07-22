@@ -33,7 +33,7 @@ class NotificationService:
                 sender_id=sender_id,
                 task_id=task.id
             )
-    
+
     @staticmethod
     def notify_task_completed(task: Task, sender_id: int) -> None:
         """タスク完了時の通知"""
@@ -55,9 +55,11 @@ class NotificationService:
 ## ポイント解説
 
 ### 通知の適切なタイミング
+
 タスクの割り当てや完了など、重要な節目で通知を送信します。これは**宅配便の配達通知**のように、必要な時に必要な人に知らせる仕組みです。
 
 ### 通知の種類管理
+
 通知タイプを分類することで、ユーザーが情報の重要度を判断しやすくなります。
 
 ---

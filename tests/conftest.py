@@ -1,4 +1,4 @@
-"""テスト設定とユーティリティ関数を提供します。"""
+"""テスト設定を提供します。"""
 
 import os
 import sys
@@ -12,10 +12,10 @@ from flask.testing import FlaskClient
 # プロジェクトルートをパスに追加
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import create_app, db
-from app.models.project import Project
-from app.models.task import Task, TaskStatus
-from app.models.user import User
+from app import create_app, db  # noqa: E402
+from app.models.project import Project  # noqa: E402
+from app.models.task import Task, TaskStatus  # noqa: E402
+from app.models.user import User  # noqa: E402
 
 
 @pytest.fixture(scope="function")

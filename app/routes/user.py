@@ -7,7 +7,15 @@
 
 import re
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -91,8 +99,13 @@ def register():
         except IntegrityError:
             db.session.rollback()
             flash("このメールアドレスは既に登録されています。", "error")
-        except Exception:
+        except (ValueError, AttributeError) as e:
             db.session.rollback()
+            current_app.logger.error(f"User registration validation error: {e}")
+            flash("入力データに問題があります。", "error")
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"User registration failed: {e}")
             flash("アカウントの作成に失敗しました。", "error")
 
     # GET時: ログイン済みユーザーはダッシュボードに移動（POSTは除く）

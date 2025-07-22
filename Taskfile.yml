@@ -5,6 +5,14 @@ vars:
   FLASK: poetry run flask
 
 tasks:
+  # 🔰 初心者向けコマンド
+  start:
+    desc: "【初心者向け】アプリケーション起動（簡単コマンド）"
+    deps: [setup]
+    cmds:
+      - "{{.PYTHON}} wsgi.py"
+    silent: false
+
   setup:
     desc: "環境のセットアップ（データベースディレクトリの作成、.envファイルのコピー）"
     cmds:

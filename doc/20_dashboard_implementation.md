@@ -21,57 +21,61 @@
 ```javascript
 // app/static/js/dashboard_charts.js
 class DashboardCharts {
-    static initProgressChart(data) {
-        const ctx = document.getElementById('progressChart').getContext('2d');
-        
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['完了', '進行中', '未着手'],
-                datasets: [{
-                    data: [data.completed, data.in_progress, data.todo],
-                    backgroundColor: ['#28a745', '#ffc107', '#6c757d'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-    }
-    
-    static initWeeklyChart(data) {
-        const ctx = document.getElementById('weeklyChart').getContext('2d');
-        
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: data.weeks,
-                datasets: [{
-                    label: '完了タスク数',
-                    data: data.completed_tasks,
-                    borderColor: '#007bff',
-                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
-                    fill: true
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
+  static initProgressChart(data) {
+    const ctx = document.getElementById("progressChart").getContext("2d");
+
+    new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["完了", "進行中", "未着手"],
+        datasets: [
+          {
+            data: [data.completed, data.in_progress, data.todo],
+            backgroundColor: ["#28a745", "#ffc107", "#6c757d"],
+            borderWidth: 0,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+          },
+        },
+      },
+    });
+  }
+
+  static initWeeklyChart(data) {
+    const ctx = document.getElementById("weeklyChart").getContext("2d");
+
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: data.weeks,
+        datasets: [
+          {
+            label: "完了タスク数",
+            data: data.completed_tasks,
+            borderColor: "#007bff",
+            backgroundColor: "rgba(0, 123, 255, 0.1)",
+            fill: true,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+      },
+    });
+  }
 }
 ```
 
@@ -80,9 +84,11 @@ class DashboardCharts {
 ## ポイント解説
 
 ### データ可視化の重要性
+
 グラフやチャートを使用することで、数値データを直感的に理解できます。これは**体重計のグラフ**のように、変化の傾向を一目で把握できる効果があります。
 
 ### レスポンシブ対応
+
 様々な画面サイズで適切に表示されるよう設計します。
 
 ---
@@ -100,7 +106,7 @@ class DashboardCharts {
 
 ## まとめ
 
-- Chart.jsを使用した高度なデータ可視化を実現
+- Chart.js を使用した高度なデータ可視化を実現
 - 進捗状況の直感的な把握が可能
 - レスポンシブ対応で様々なデバイスで利用可能
 

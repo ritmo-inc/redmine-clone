@@ -11,9 +11,9 @@ from app import db
 
 # 型チェック時のみインポートする
 if TYPE_CHECKING:
-    from sqlalchemy.orm.dynamic import AppenderQuery
+    from sqlalchemy.orm.dynamic import AppenderQuery  # noqa: F401
 
-    from app.models.project import Project
+    from app.models.project import Project  # noqa: F401
 
 # 型変数を定義
 T = TypeVar("T")
@@ -50,6 +50,9 @@ class User(UserMixin, db.Model):  # type: ignore
     tasks = relationship(
         "Task", foreign_keys="Task.user_id", lazy=True, back_populates="user"
     )
+    assigned_tasks = relationship(
+        "Task", foreign_keys="Task.assignee_id", lazy=True, back_populates="assignee"
+    )
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
@@ -62,12 +65,14 @@ class User(UserMixin, db.Model):  # type: ignore
     running_task = relationship(
         "Task", foreign_keys="User.run_task_id", lazy=True, uselist=False
     )
-    # member_projectsはProject.membersのbackrefで定義されているため、ここでは明示しない
+    member_projects = relationship(
+        "Project",
+        secondary="project_members",
+        lazy="subquery",
+        back_populates="members",
+        overlaps="projects",
+    )
     # SQLAlchemyの動的関係として存在する
-    if TYPE_CHECKING:
-        member_projects: (
-            "AppenderQuery[Project]"  # SQLAlchemyのdynamicリレーションシップ
-        )
 
     # コメントと添付ファイルのリレーション
     task_comments = relationship(
@@ -119,11 +124,6 @@ class User(UserMixin, db.Model):  # type: ignore
             return [task for task in tasks if not task.is_completed]
         except (TypeError, AttributeError):
             return []
-
-    @property
-    def assigned_tasks(self) -> List[Any]:
-        """担当タスク一覧 (active_tasksのエイリアス)"""
-        return self.active_tasks
 
     @property
     def avatar_url(self) -> Optional[str]:

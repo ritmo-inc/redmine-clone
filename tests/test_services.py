@@ -1,6 +1,6 @@
 """サービス層の包括的なテスト"""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
@@ -58,6 +58,8 @@ class TestDashboardService:
 
             # 最近のタスクが取得できることを確認
             recent_tasks = Task.query.order_by(Task.created_at.desc()).limit(5).all()
+            assert len(recent_tasks) > 0
+            assert recent_tasks[0].title == task.title
             assert len(recent_tasks) >= 1
             assert recent_tasks[0].title == "Recent Task"
 
@@ -82,6 +84,10 @@ class TestNotificationService:
                 user_id=user.id,
             )
             db.session.commit()
+
+            # タスクが正しく作成されたことを確認
+            assert task.title == "Assigned Task"
+            assert task.project_id == project.id
 
             # 通知が必要なタスクがあることを確認
             assigned_tasks = Task.query.filter_by(user_id=user.id).all()
