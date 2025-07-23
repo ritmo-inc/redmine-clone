@@ -77,16 +77,20 @@ class Task(db.Model):  # type: ignore
     priority: Mapped[int] = mapped_column(db.Integer, default=TaskPriority.MEDIUM.value)
     estimated_hours: Mapped[Optional[float]] = mapped_column(db.Float)
     user_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
+        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL", use_alter=True)
     )
     assignee_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
+        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL", use_alter=True)
     )
     project_id: Mapped[int] = mapped_column(
-        db.Integer, db.ForeignKey("project.id", ondelete="CASCADE"), nullable=False
+        db.Integer,
+        db.ForeignKey("project.id", ondelete="CASCADE", use_alter=True),
+        nullable=False,
     )
     created_by: Mapped[int] = mapped_column(
-        db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False
+        db.Integer,
+        db.ForeignKey("user.id", ondelete="CASCADE", use_alter=True),
+        nullable=False,
     )
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow

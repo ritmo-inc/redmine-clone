@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from app import db
+from app.core.error_helpers import handle_database_error, validate_required_fields
 from app.core.types import ResponseType
 from app.models.task import Task
 from app.models.timelog import ActivityType, TimeLog
@@ -25,12 +26,17 @@ def new_timelog() -> ResponseType:
             comment = request.form.get("comment", "")
             activity_type_str = request.form.get("activity_type", "development")
 
-            if not task_id_str or not hours_str:
-                flash("タスクと作業時間を入力してください。", "danger")
+            # 基本的なバリデーション（ヘルパー関数を使用）
+            validation_error = validate_required_fields(
+                {"タスク": task_id_str, "作業時間": hours_str}
+            )
+            if validation_error:
+                flash(validation_error, "danger")
                 return render_template("timelog/new.html", tasks=tasks)
 
-            task_id = int(task_id_str)
-            hours = float(hours_str)
+            # バリデーション後の型安全なキャスト
+            task_id = int(task_id_str)  # type: ignore
+            hours = float(hours_str)  # type: ignore
 
             activity_type = ActivityType(activity_type_str)
             task = Task.query.get_or_404(task_id)
@@ -53,11 +59,16 @@ def new_timelog() -> ResponseType:
 
             flash("作業ログが記録されました", "success")
             return cast(ResponseType, redirect(url_for("task.detail", task_id=task_id)))
+
         except ValueError:
             flash("タスクIDまたは作業時間の形式が正しくありません。", "danger")
         except Exception as e:
-            db.session.rollback()
-            flash(f"作業ログの記録に失敗しました: {str(e)}", "danger")
+            return handle_database_error(
+                e,
+                "作業ログ記録",
+                "timelog.new_timelog",
+                "作業ログの記録に失敗しました。",
+            )
 
     return render_template("timelog/new.html", tasks=tasks)
 

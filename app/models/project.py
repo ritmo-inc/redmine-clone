@@ -15,13 +15,13 @@ project_members = db.Table(
     db.Column(
         "project_id",
         db.Integer,
-        db.ForeignKey("project.id", ondelete="CASCADE"),
+        db.ForeignKey("project.id", ondelete="CASCADE", use_alter=True),
         primary_key=True,
     ),
     db.Column(
         "user_id",
         db.Integer,
-        db.ForeignKey("user.id", ondelete="CASCADE"),
+        db.ForeignKey("user.id", ondelete="CASCADE", use_alter=True),
         primary_key=True,
     ),
     db.Column("created_at", db.DateTime, default=datetime.utcnow),

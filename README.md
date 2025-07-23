@@ -3,7 +3,16 @@
 **プログラミング初心者でも 30 日で学べる**、Flask ベースのプロジェクト管理システムです。
 複雑な機能を削除し、**段階的に学習できる教材**として設計されています。
 
-## 🔰 **超初心者の方へ**
+## � **セキュリティについて**
+
+この教材は学習用に最適化されており、本番環境での使用には追加のセキュリティ対策が必要です：
+
+- 環境変数による設定管理
+- より強力なパスワードポリシー
+- レート制限の実装
+- 詳細なログ監視
+
+## �🔰 **超初心者の方へ**
 
 ### まずは動かしてみよう！
 
@@ -23,11 +32,12 @@ python wsgi.py
 
 ブラウザで `http://127.0.0.1:5000` を開いて、画面が表示されれば OK！
 
-### � 学習の進め方
+### 📚 学習の進め方
 
 1. **[超初心者向けガイド](doc/TUTORIAL_FOR_SUPER_BEGINNERS.md)** ← まずはここから！
 2. [初心者向けチュートリアル](doc/TUTORIAL_FOR_BEGINNERS.md)
-3. [30 日学習プラン](doc/30_DAY_PLAN_REVISED.md)
+3. [セキュリティ学習ガイド](doc/SECURITY_GUIDE_FOR_BEGINNERS.md) ← セキュリティを学ぼう！
+4. [30 日学習プラン](doc/30_DAY_PLAN_REVISED.md)
 
 ---
 
@@ -116,7 +126,7 @@ app/routes/
 
 - **Day 21**: [高度レポート・CSV 出力](doc/21_advanced_reporting_csv_export.md)
 - **Day 22**: [UI/UX・モバイル対応](doc/22_ui_ux_mobile_improvements.md)
-- **Day 23**: [一括操作機能強化](doc/23_bulk_operations.md)
+- **Day 23**: [パフォーマンス・セキュリティ](doc/23_performance_security.md)
 - **Day 24**: [ユーザビリティ・アクセシビリティ](doc/24_usability_accessibility.md)
 - **Day 25**: [データ可視化・分析機能](doc/25_data_visualization_analytics.md)
 - **Day 26**: [ユーザー管理・パフォーマンス](doc/26_user_management_performance.md)
