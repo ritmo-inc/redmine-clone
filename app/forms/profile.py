@@ -68,13 +68,13 @@ class ChangePasswordForm(FlaskForm):
 
     new_password = StringField(
         "新しいパスワード",
-        validators=[DataRequired(), Length(min=6, max=128)],
+        validators=[DataRequired(), Length(min=8, max=128)],
         render_kw={"type": "password", "placeholder": "新しいパスワードを入力"},
     )
 
     confirm_password = StringField(
         "パスワード確認",
-        validators=[DataRequired(), Length(min=6, max=128)],
+        validators=[DataRequired(), Length(min=8, max=128)],
         render_kw={"type": "password", "placeholder": "パスワードを再入力"},
     )
 
@@ -86,7 +86,7 @@ class ChangePasswordForm(FlaskForm):
             return False
 
         if self.new_password.data != self.confirm_password.data:
-            self.confirm_password.errors.append("パスワードが一致しません")
+            self.confirm_password.errors = ["パスワードが一致しません"]
             return False
 
         return True

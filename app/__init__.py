@@ -156,6 +156,7 @@ def create_app(config_object=None):
         return format_time_filter(minutes)
 
     # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
+    from app.routes.admin import admin_bp
     from app.routes.main import main_bp
     from app.routes.profile import profile_bp
     from app.routes.project import project_bp
@@ -167,6 +168,7 @@ def create_app(config_object=None):
     # すべてのBlueprint登録（初心者向け統一）
     app.register_blueprint(main_bp)
     app.register_blueprint(user_bp)
+    app.register_blueprint(admin_bp)
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
     app.register_blueprint(timelog_bp)

@@ -1,6 +1,11 @@
 """
 プロジェクト管理機能 - 初心者向けシンプル実装
 プロジェクトの作成、表示、編集、削除機能
+
+教材用の特徴：
+- 複雑な権限管理は簡略化
+- 基本的なCRUD操作に焦点
+- エラーハンドリングを統一化
 """
 
 from flask import Blueprint, flash, redirect, render_template, url_for
