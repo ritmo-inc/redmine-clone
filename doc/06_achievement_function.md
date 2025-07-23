@@ -69,18 +69,18 @@ class SimpleTodo(db.Model):
 def todos_toggle(todo_id):
     """
     Day 6: To-Doの完了状態を切り替え
-    
+
     これが達成感を生む魔法の機能！
     """
     todo = db.get_or_404(SimpleTodo, todo_id)
-    
+
     if todo.is_completed:
         todo.mark_incomplete()
         flash(f"⭕ 「{todo.text}」を未完了に戻しました", "info")
     else:
         todo.mark_complete()
         flash(f"🎉 「{todo.text}」完了です！お疲れさまでした！", "success")
-    
+
     db.session.commit()
     return redirect(url_for("simple.todos_list"))
 
@@ -88,11 +88,11 @@ def todos_toggle(todo_id):
 def todos_quick_toggle(todo_id):
     """
     Day 6: Ajax用の高速切り替え（上級者向け）
-    
+
     ページを更新せずに状態を切り替える
     """
     todo = db.get_or_404(SimpleTodo, todo_id)
-    
+
     if todo.is_completed:
         todo.mark_incomplete()
         message = f"「{todo.text}」を未完了に戻しました"
@@ -101,9 +101,9 @@ def todos_quick_toggle(todo_id):
         todo.mark_complete()
         message = f"「{todo.text}」を完了しました！"
         status = "complete"
-    
+
     db.session.commit()
-    
+
     # JSON形式で結果を返す（Ajax用）
     return {
         "success": True,
@@ -114,186 +114,201 @@ def todos_quick_toggle(todo_id):
     }
 ```
 
-### 3. To-Do一覧テンプレートの更新
+### 3. To-Do 一覧テンプレートの更新
 
 ```html
 <!-- app/templates/simple/todos_list.html -->
-{% extends "base.html" %}
-
-{% block title %}📋 To-Do リスト{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}📋 To-Do リスト{% endblock %} {%
+block content %}
 <div class="container">
-    <div class="row">
-        <div class="col-md-8">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>📋 To-Do リスト</h1>
-                <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary">
-                    ➕ 新しいTo-Do
-                </a>
+  <div class="row">
+    <div class="col-md-8">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📋 To-Do リスト</h1>
+        <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary">
+          ➕ 新しいTo-Do
+        </a>
+      </div>
+
+      <!-- 進捗統計 -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">📊 進捗状況</h5>
+          <div class="progress mb-2">
+            <div
+              class="progress-bar"
+              role="progressbar"
+              style="width: {{ stats.completion_rate }}%"
+              aria-valuenow="{{ stats.completion_rate }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              {{ "%.1f"|format(stats.completion_rate) }}%
             </div>
-
-            <!-- 進捗統計 -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">📊 進捗状況</h5>
-                    <div class="progress mb-2">
-                        <div class="progress-bar" role="progressbar" 
-                             style="width: {{ stats.completion_rate }}%"
-                             aria-valuenow="{{ stats.completion_rate }}" 
-                             aria-valuemin="0" aria-valuemax="100">
-                            {{ "%.1f"|format(stats.completion_rate) }}%
-                        </div>
-                    </div>
-                    <div class="row text-center">
-                        <div class="col">
-                            <h6>📋 全体</h6>
-                            <span class="badge bg-secondary fs-6">{{ stats.total }}</span>
-                        </div>
-                        <div class="col">
-                            <h6>✅ 完了</h6>
-                            <span class="badge bg-success fs-6">{{ stats.completed }}</span>
-                        </div>
-                        <div class="col">
-                            <h6>⏳ 残り</h6>
-                            <span class="badge bg-warning fs-6">{{ stats.remaining }}</span>
-                        </div>
-                    </div>
-                </div>
+          </div>
+          <div class="row text-center">
+            <div class="col">
+              <h6>📋 全体</h6>
+              <span class="badge bg-secondary fs-6">{{ stats.total }}</span>
             </div>
-
-            <!-- To-Do一覧 -->
-            {% if todos %}
-                <div class="list-group">
-                    {% for todo in todos %}
-                    <div class="list-group-item d-flex justify-content-between align-items-center
-                                {% if todo.is_completed %}list-group-item-success{% endif %}">
-                        <div class="flex-grow-1">
-                            <div class="d-flex align-items-center">
-                                <!-- 状態表示 -->
-                                <span class="badge me-2 {{ todo.status_class }}">
-                                    {{ todo.status_text }}
-                                </span>
-                                
-                                <!-- タスクテキスト -->
-                                <span class="{% if todo.is_completed %}text-decoration-line-through text-muted{% endif %}">
-                                    {{ todo.text }}
-                                </span>
-                            </div>
-                            
-                            <small class="text-muted">
-                                作成: {{ todo.created_at.strftime('%Y/%m/%d %H:%M') }}
-                                {% if todo.completed_at %}
-                                    | 完了: {{ todo.completed_at.strftime('%Y/%m/%d %H:%M') }}
-                                {% endif %}
-                            </small>
-                        </div>
-
-                        <!-- アクションボタン -->
-                        <div class="btn-group">
-                            <!-- 完了切り替えボタン -->
-                            <form method="POST" action="{{ url_for('simple.todos_toggle', todo_id=todo.id) }}" 
-                                  class="d-inline">
-                                {% if todo.is_completed %}
-                                    <button type="submit" class="btn btn-outline-warning btn-sm">
-                                        ⭕ 未完了に戻す
-                                    </button>
-                                {% else %}
-                                    <button type="submit" class="btn btn-outline-success btn-sm">
-                                        ✅ 完了
-                                    </button>
-                                {% endif %}
-                            </form>
-
-                            <!-- 削除ボタン -->
-                            <form method="POST" action="{{ url_for('simple.todos_delete', todo_id=todo.id) }}" 
-                                  class="d-inline"
-                                  onsubmit="return confirm('「{{ todo.text }}」を削除してよろしいですか？')">
-                                <button type="submit" class="btn btn-outline-danger btn-sm">
-                                    🗑️ 削除
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center py-5">
-                    <h3 class="text-muted">📋 To-Do がありません</h3>
-                    <p class="text-muted">最初のTo-Doを作成してみましょう！</p>
-                    <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary btn-lg">
-                        ➕ 最初のTo-Doを作成
-                    </a>
-                </div>
-            {% endif %}
+            <div class="col">
+              <h6>✅ 完了</h6>
+              <span class="badge bg-success fs-6">{{ stats.completed }}</span>
+            </div>
+            <div class="col">
+              <h6>⏳ 残り</h6>
+              <span class="badge bg-warning fs-6">{{ stats.remaining }}</span>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- サイドバー：使い方説明 -->
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5>💡 使い方のコツ</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="list-unstyled">
-                        <li class="mb-2">
-                            <strong>✅ 完了ボタン</strong><br>
-                            <small class="text-muted">タスクが終わったらクリック！達成感を味わおう</small>
-                        </li>
-                        <li class="mb-2">
-                            <strong>⭕ 未完了に戻す</strong><br>
-                            <small class="text-muted">間違えて完了にした時や、やり直しの時に</small>
-                        </li>
-                        <li class="mb-2">
-                            <strong>📊 進捗バー</strong><br>
-                            <small class="text-muted">あなたの頑張りが視覚的に分かります</small>
-                        </li>
-                    </ul>
-                </div>
+      <!-- To-Do一覧 -->
+      {% if todos %}
+      <div class="list-group">
+        {% for todo in todos %}
+        <div
+          class="list-group-item d-flex justify-content-between align-items-center
+                                {% if todo.is_completed %}list-group-item-success{% endif %}"
+        >
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center">
+              <!-- 状態表示 -->
+              <span class="badge me-2 {{ todo.status_class }}">
+                {{ todo.status_text }}
+              </span>
+
+              <!-- タスクテキスト -->
+              <span
+                class="{% if todo.is_completed %}text-decoration-line-through text-muted{% endif %}"
+              >
+                {{ todo.text }}
+              </span>
             </div>
 
-            <!-- 今日の達成ポイント -->
-            {% if stats.completed > 0 %}
-            <div class="card mt-3">
-                <div class="card-header bg-success text-white">
-                    <h5>🎉 今日の成果</h5>
-                </div>
-                <div class="card-body">
-                    <p>
-                        <strong>{{ stats.completed }}</strong> 個のタスクを完了しました！
-                    </p>
-                    {% if stats.completion_rate >= 100 %}
-                        <p class="text-success fw-bold">
-                            🏆 全タスク完了です！<br>素晴らしい成果ですね！
-                        </p>
-                    {% elif stats.completion_rate >= 80 %}
-                        <p class="text-success">
-                            🌟 もう少しで全部完了！頑張って！
-                        </p>
-                    {% elif stats.completion_rate >= 50 %}
-                        <p class="text-info">
-                            💪 順調に進んでいます！
-                        </p>
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
+            <small class="text-muted">
+              作成: {{ todo.created_at.strftime('%Y/%m/%d %H:%M') }} {% if
+              todo.completed_at %} | 完了: {{
+              todo.completed_at.strftime('%Y/%m/%d %H:%M') }} {% endif %}
+            </small>
+          </div>
+
+          <!-- アクションボタン -->
+          <div class="btn-group">
+            <!-- 完了切り替えボタン -->
+            <form
+              method="POST"
+              action="{{ url_for('simple.todos_toggle', todo_id=todo.id) }}"
+              class="d-inline"
+            >
+              {% if todo.is_completed %}
+              <button type="submit" class="btn btn-outline-warning btn-sm">
+                ⭕ 未完了に戻す
+              </button>
+              {% else %}
+              <button type="submit" class="btn btn-outline-success btn-sm">
+                ✅ 完了
+              </button>
+              {% endif %}
+            </form>
+
+            <!-- 削除ボタン -->
+            <form
+              method="POST"
+              action="{{ url_for('simple.todos_delete', todo_id=todo.id) }}"
+              class="d-inline"
+              onsubmit="return confirm('「{{ todo.text }}」を削除してよろしいですか？')"
+            >
+              <button type="submit" class="btn btn-outline-danger btn-sm">
+                🗑️ 削除
+              </button>
+            </form>
+          </div>
         </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <h3 class="text-muted">📋 To-Do がありません</h3>
+        <p class="text-muted">最初のTo-Doを作成してみましょう！</p>
+        <a
+          href="{{ url_for('simple.todos_new') }}"
+          class="btn btn-primary btn-lg"
+        >
+          ➕ 最初のTo-Doを作成
+        </a>
+      </div>
+      {% endif %}
     </div>
+
+    <!-- サイドバー：使い方説明 -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5>💡 使い方のコツ</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled">
+            <li class="mb-2">
+              <strong>✅ 完了ボタン</strong><br />
+              <small class="text-muted"
+                >タスクが終わったらクリック！達成感を味わおう</small
+              >
+            </li>
+            <li class="mb-2">
+              <strong>⭕ 未完了に戻す</strong><br />
+              <small class="text-muted"
+                >間違えて完了にした時や、やり直しの時に</small
+              >
+            </li>
+            <li class="mb-2">
+              <strong>📊 進捗バー</strong><br />
+              <small class="text-muted"
+                >あなたの頑張りが視覚的に分かります</small
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 今日の達成ポイント -->
+      {% if stats.completed > 0 %}
+      <div class="card mt-3">
+        <div class="card-header bg-success text-white">
+          <h5>🎉 今日の成果</h5>
+        </div>
+        <div class="card-body">
+          <p>
+            <strong>{{ stats.completed }}</strong> 個のタスクを完了しました！
+          </p>
+          {% if stats.completion_rate >= 100 %}
+          <p class="text-success fw-bold">
+            🏆 全タスク完了です！<br />素晴らしい成果ですね！
+          </p>
+          {% elif stats.completion_rate >= 80 %}
+          <p class="text-success">🌟 もう少しで全部完了！頑張って！</p>
+          {% elif stats.completion_rate >= 50 %}
+          <p class="text-info">💪 順調に進んでいます！</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
 </div>
 
 <!-- 完了時のお祝いアニメーション（上級者向け） -->
 <script>
-// フォーム送信時に一時的にボタンを無効化（連続クリック防止）
-document.querySelectorAll('form').forEach(form => {
-    form.addEventListener('submit', function() {
-        const button = this.querySelector('button[type="submit"]');
-        if (button) {
-            button.disabled = true;
-            setTimeout(() => button.disabled = false, 2000);
-        }
+  // フォーム送信時に一時的にボタンを無効化（連続クリック防止）
+  document.querySelectorAll("form").forEach((form) => {
+    form.addEventListener("submit", function () {
+      const button = this.querySelector('button[type="submit"]');
+      if (button) {
+        button.disabled = true;
+        setTimeout(() => (button.disabled = false), 2000);
+      }
     });
-});
+  });
 </script>
 {% endblock %}
 ```
@@ -304,7 +319,7 @@ document.querySelectorAll('form').forEach(form => {
 
 ### 1. 状態管理の重要性
 
-**例え話**: 電気のスイッチのように、「ON（完了）」と「OFF（未完了）」の2つの状態を管理します。
+**例え話**: 電気のスイッチのように、「ON（完了）」と「OFF（未完了）」の 2 つの状態を管理します。
 
 ```python
 # 状態の変更
@@ -332,7 +347,7 @@ todo.is_completed = False   # スイッチOFF
 
 ### 1. 基本動作の確認
 
-1. To-Doを作成
+1. To-Do を作成
 2. 「完了」ボタンをクリック
 3. 取り消し線がつき、緑色になることを確認
 4. 「未完了に戻す」ボタンで元に戻ることを確認
@@ -340,7 +355,7 @@ todo.is_completed = False   # スイッチOFF
 
 ### 2. エラーケースの確認
 
-- 存在しないTo-DoのIDでアクセス → 404エラー
+- 存在しない To-Do の ID でアクセス → 404 エラー
 - 削除の確認ダイアログ → キャンセルで削除されない
 
 ---
@@ -350,10 +365,11 @@ todo.is_completed = False   # スイッチOFF
 🎉 **素晴らしい進歩です！**
 
 今日あなたが身につけたスキル：
+
 - データベースの状態更新
 - 条件分岐による表示制御
 - ユーザーフィードバックの実装
-- 達成感を生むUI設計
+- 達成感を生む UI 設計
 
 **明日への期待**: 明日はダッシュボード機能を作って、全体の進捗が一目で分かる「コックピット」のような画面を作ります！
 
@@ -362,6 +378,7 @@ todo.is_completed = False   # スイッチOFF
 ## 次のステップ
 
 **Day 7**: 🏠 「自分だけのダッシュボード」
+
 - 統計情報の表示
 - グラフィカルな進捗表示
 - 今日のタスク数表示

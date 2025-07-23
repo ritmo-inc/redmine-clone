@@ -182,7 +182,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     // 月別完了グラフ
     initCompletionChart();
-    
+
     // 優先度分布グラフ
     initPriorityChart();
 });
@@ -190,9 +190,9 @@ document.addEventListener('DOMContentLoaded', function() {
 async function initCompletionChart() {
     const response = await fetch('/report/api/task-completion');
     const data = await response.json();
-    
+
     const ctx = document.getElementById('completionChart').getContext('2d');
-    
+
     new Chart(ctx, {
         type: 'bar',
         data: {
@@ -228,9 +228,9 @@ async function initCompletionChart() {
 async function initPriorityChart() {
     const response = await fetch('/report/api/priority-distribution');
     const data = await response.json();
-    
+
     const ctx = document.getElementById('priorityChart').getContext('2d');
-    
+
     new Chart(ctx, {
         type: 'doughnut',
         data: {

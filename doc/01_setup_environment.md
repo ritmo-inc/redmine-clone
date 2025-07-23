@@ -30,7 +30,7 @@ cd /path/to/your/redmine-clone
 ls -la
 ```
 
-### 2. Python環境の設定
+### 2. Python 環境の設定
 
 ```bash
 # Pythonバージョンの確認
@@ -58,7 +58,7 @@ python init_db.py
 python -c "from app.seed import seed_data; seed_data()"
 ```
 
-### 4. 最初のFlaskアプリケーション確認
+### 4. 最初の Flask アプリケーション確認
 
 既存のアプリケーションを起動してみましょう：
 
@@ -83,63 +83,71 @@ simple_bp = Blueprint("simple", __name__, url_prefix="/simple")
 def index():
     """
     Day 1: 最初のページ
-    
+
     「動いた！」を実感する第一歩
     """
     message = "🎉 おめでとう！あなたの開発環境が完成しました！"
-    
+
     return render_template("simple/index.html", message=message)
 ```
 
-### 6. 簡単なHTMLテンプレートの作成
+### 6. 簡単な HTML テンプレートの作成
 
 ```html
 <!-- app/templates/simple/index.html -->
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>🚀 Day 1: 環境構築完了！</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
     <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card text-center">
-                    <div class="card-header bg-success text-white">
-                        <h1>🚀 Day 1 完了！</h1>
-                    </div>
-                    <div class="card-body">
-                        <h2 class="text-success">{{ message }}</h2>
-                        <hr>
-                        <p class="lead">これから30日間、一緒に素晴らしいアプリを作っていきましょう！</p>
-                        
-                        <div class="mt-4">
-                            <h4>📋 今日の成果</h4>
-                            <ul class="list-unstyled">
-                                <li>✅ Python環境の構築</li>
-                                <li>✅ Flaskアプリケーションの起動</li>
-                                <li>✅ データベースの設定</li>
-                                <li>✅ 最初のWebページ表示</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="mt-4">
-                            <h4>🎯 明日の予定</h4>
-                            <p>Day 2では、メモ帳機能を作って、データベースからの情報表示を学びます</p>
-                        </div>
-                        
-                        <a href="/" class="btn btn-primary btn-lg mt-3">
-                            🏠 ホームに戻る
-                        </a>
-                    </div>
-                </div>
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="card text-center">
+            <div class="card-header bg-success text-white">
+              <h1>🚀 Day 1 完了！</h1>
             </div>
+            <div class="card-body">
+              <h2 class="text-success">{{ message }}</h2>
+              <hr />
+              <p class="lead">
+                これから30日間、一緒に素晴らしいアプリを作っていきましょう！
+              </p>
+
+              <div class="mt-4">
+                <h4>📋 今日の成果</h4>
+                <ul class="list-unstyled">
+                  <li>✅ Python環境の構築</li>
+                  <li>✅ Flaskアプリケーションの起動</li>
+                  <li>✅ データベースの設定</li>
+                  <li>✅ 最初のWebページ表示</li>
+                </ul>
+              </div>
+
+              <div class="mt-4">
+                <h4>🎯 明日の予定</h4>
+                <p>
+                  Day
+                  2では、メモ帳機能を作って、データベースからの情報表示を学びます
+                </p>
+              </div>
+
+              <a href="/" class="btn btn-primary btn-lg mt-3">
+                🏠 ホームに戻る
+              </a>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
-</body>
+  </body>
 </html>
 ```
 
@@ -166,7 +174,7 @@ pip install flask  # このプロジェクトだけに影響
 
 ### 3. Flask Blueprint
 
-Blueprintは「機能ごとの設計図」のようなもの。大きなアプリケーションを小さな部品に分けて管理できます。
+Blueprint は「機能ごとの設計図」のようなもの。大きなアプリケーションを小さな部品に分けて管理できます。
 
 ---
 
@@ -198,10 +206,11 @@ Blueprintは「機能ごとの設計図」のようなもの。大きなアプ�
 🎉 **おめでとうございます！**
 
 今日あなたが成し遂げたこと：
+
 - 自分専用の開発環境を構築
-- Flaskアプリケーションを起動
-- 最初のWebページを表示
-- 30日間の冒険への第一歩を踏み出した
+- Flask アプリケーションを起動
+- 最初の Web ページを表示
+- 30 日間の冒険への第一歩を踏み出した
 
 **明日への期待**: 明日はメモ帳機能を作って、「データの保存と表示」を学びます。実際に入力した内容がデータベースに保存されるのを見ると、プログラミングの魔法を実感できますよ！
 
@@ -210,8 +219,9 @@ Blueprintは「機能ごとの設計図」のようなもの。大きなアプ�
 ## 次のステップ
 
 **Day 2**: 📝 「最初のタスク表示」基本的なタスク一覧
+
 - データベースからの情報取得
-- HTMLでの情報表示
+- HTML での情報表示
 - フォームを使った入力の基礎
 
 楽しい冒険が続きます！🚀

@@ -66,7 +66,7 @@ class User(UserMixin, db.Model):
     time_logs = relationship("TimeLog", back_populates="user", lazy="dynamic")
 
     # コメント関連のリレーションシップ
-    task_comments = relationship("TaskComment", back_populates="user", lazy="dynamic")
+    comments = relationship("Comment", backref="user", lazy="dynamic")
     task_attachments = relationship(
         "TaskAttachment", back_populates="user", lazy="dynamic"
     )

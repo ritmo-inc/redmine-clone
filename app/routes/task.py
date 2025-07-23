@@ -426,9 +426,9 @@ def add_comment(task_id):
 
     try:
         # コメントを作成
-        from app.models.task_comment import TaskComment
+        from app.models.comment import Comment
 
-        comment = TaskComment()
+        comment = Comment()
         comment.task_id = task_id
         comment.user_id = current_user.id
         comment.content = content

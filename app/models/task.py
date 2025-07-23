@@ -114,7 +114,7 @@ class Task(db.Model):  # type: ignore
 
     # コメントと添付ファイルのリレーション
     comments = relationship(
-        "TaskComment", back_populates="task", cascade="all, delete-orphan"
+        "Comment", back_populates="task", cascade="all, delete-orphan"
     )
     attachments = relationship(
         "TaskAttachment", back_populates="task", cascade="all, delete-orphan"
