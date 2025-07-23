@@ -130,6 +130,14 @@ block content %}
               {% endif %}
             </div>
 
+            <!-- 作業時間 -->
+            <div class="col-md-6">
+              <h6 class="text-muted mb-2">
+                <i class="fas fa-clock"></i> 作業時間
+              </h6>
+              <span class="fw-bold">{{ task.time_spent or 0 }}時間</span>
+            </div>
+
             <!-- 進捗セクションをYAGNIの法則に従って削除 -->
           </div>
         </div>
@@ -375,9 +383,107 @@ block content %}
               {{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}
             </span>
           </div>
+          
+          <!-- 作業時間記録 -->
+          {% if task.user_id == current_user.id or current_user.is_admin %}
+          <hr>
+          <h6 class="mb-3">
+            <i class="fas fa-clock"></i>
+            作業時間記録
+          </h6>
+          <div class="mb-3">
+            <small class="text-muted d-block mb-2">現在の作業時間</small>
+            <span class="badge bg-info fs-6">{{ task.time_spent or 0 }}時間</span>
+          </div>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" 
+               class="btn btn-primary btn-sm">
+              <i class="fas fa-plus-circle"></i>
+              作業時間を記録
+            </a>
+            
+            <!-- クイック記録ボタン -->
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-outline-success btn-sm quick-time" 
+                      data-task-id="{{ task.id }}" data-hours="0.5">
+                +30分
+              </button>
+              <button type="button" class="btn btn-outline-success btn-sm quick-time" 
+                      data-task-id="{{ task.id }}" data-hours="1">
+                +1時間
+              </button>
+              <button type="button" class="btn btn-outline-success btn-sm quick-time" 
+                      data-task-id="{{ task.id }}" data-hours="2">
+                +2時間
+              </button>
+            </div>
+          </div>
+          {% endif %}
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<!-- クイック作業時間記録のJavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const quickTimeBtns = document.querySelectorAll('.quick-time');
+    
+    quickTimeBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const taskId = this.dataset.taskId;
+            const hours = parseFloat(this.dataset.hours);
+            
+            // ボタンを無効化
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 記録中...';
+            
+            // AJAX リクエスト
+            fetch(`/task/${taskId}/quick-time`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ hours: hours })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 成功時
+                    this.innerHTML = '<i class="fas fa-check"></i> 記録完了';
+                    this.classList.remove('btn-outline-success');
+                    this.classList.add('btn-success');
+                    
+                    // 作業時間表示を更新
+                    const timeDisplay = document.querySelector('.badge.bg-info');
+                    if (timeDisplay) {
+                        timeDisplay.textContent = data.total_time + '時間';
+                    }
+                    
+                    // 1秒後に元に戻す
+                    setTimeout(() => {
+                        this.disabled = false;
+                        this.innerHTML = `+${hours}時間`;
+                        this.classList.remove('btn-success');
+                        this.classList.add('btn-outline-success');
+                    }, 1000);
+                } else {
+                    // エラー時
+                    alert('エラー: ' + data.message);
+                    this.disabled = false;
+                    this.innerHTML = `+${hours}時間`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('ネットワークエラーが発生しました');
+                this.disabled = false;
+                this.innerHTML = `+${hours}時間`;
+            });
+        });
+    });
+});
+</script>
 {% endblock %}
