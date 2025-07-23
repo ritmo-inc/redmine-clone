@@ -25,7 +25,8 @@ def seed_test_data() -> None:
     admin.display_name = "管理者"
     admin.is_admin = True
     admin.is_active = True
-    admin.set_password("password")  # パスワードハッシュ化メソッドを使用
+    # 注意: 本番環境では必ず強力なパスワードを設定し、環境変数から取得してください
+    admin.set_password("Admin123!")  # パスワードハッシュ化メソッドを使用
     db.session.add(admin)
 
     # 一般ユーザーの作成
@@ -36,7 +37,8 @@ def seed_test_data() -> None:
     user1.display_name = "田中太郎"
     user1.is_admin = False
     user1.is_active = True
-    user1.set_password("password")
+    # 注意: 実際のシステムでは各ユーザーが個別に強力なパスワードを設定します
+    user1.set_password("User123!")
     db.session.add(user1)
 
     user2 = User()
@@ -46,7 +48,8 @@ def seed_test_data() -> None:
     user2.display_name = "佐藤花子"
     user2.is_admin = False
     user2.is_active = True
-    user2.set_password("password")
+    # 注意: 実際のシステムでは各ユーザーが個別に強力なパスワードを設定します
+    user2.set_password("User123!")
     db.session.add(user2)
 
     logger.info("ユーザーを作成しました。")

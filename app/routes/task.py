@@ -63,6 +63,7 @@ def list_tasks():
     # タスクを取得（最新順で表示）
     # join を使用してN+1クエリ問題を回避
     from sqlalchemy.orm import joinedload
+
     tasks = (
         Task.query.filter(Task.project_id.in_(project_ids))
         .options(joinedload(Task.project), joinedload(Task.assignee))

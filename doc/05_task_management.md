@@ -1,17 +1,687 @@
-# Day 5: タスク管理機能の実装
+# Day 5: タスク管理機能の基盤実装
+
+---
 
 ## 今日のゴール
 
-タスク管理の基本機能を実装し、タスクの作成・表示・編集・削除、そして優先度とステータス管理ができるようにします。
+現在のアプリケーションで使用されているタスク管理機能の基盤となるTaskモデルを作成し、基本的なタスクの作成・表示・編集・削除機能を実装する
+
+---
 
 ## なぜこれを学ぶのか？
 
-タスク管理機能は、このアプリケーションの最も重要な機能です。この機能を実装することで、以下の高度な技術要素を習得できます：
+タスク管理は、プロジェクト管理システムの**「心臓部」**です。プロジェクトという「建物」があっても、実際の作業を管理するタスクがなければ何も進みません。
 
-- **列挙型（Enum）の活用**: ステータスや優先度を安全に管理
-- **複雑なリレーション**: プロジェクト・ユーザー・タスクの 3 つの関係を正しく設計
-- **フィルタリング機能**: データの絞り込み表示
-- **動的フォーム**: 状況に応じてフォームの内容を変更
+タスクは、**料理のレシピの手順**のようなものです。大きな料理（プロジェクト）を作るために、小さな手順（タスク）に分解して、一つずつ確実に進めていきます。
+
+---
+
+## 実装内容
+
+### 1. TaskモデルとEnumクラスの作成
+
+```python
+# app/models/task.py
+"""Task model"""
+
+from datetime import datetime
+from enum import Enum
+from typing import TYPE_CHECKING, List, Optional
+
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app import db
+
+if TYPE_CHECKING:
+    from app.models.project import Project
+    from app.models.user import User
+
+
+class TaskStatus(Enum):
+    """タスクステータス"""
+    NEW = "新規"
+    IN_PROGRESS = "進行中"
+    COMPLETED = "完了"
+    CANCELLED = "キャンセル"
+
+    @property
+    def label(self) -> str:
+        return self.value
+
+    @property
+    def badge_color(self) -> str:
+        """Bootstrap用のバッジカラー"""
+        color_map = {
+            TaskStatus.NEW: "secondary",
+            TaskStatus.IN_PROGRESS: "primary", 
+            TaskStatus.COMPLETED: "success",
+            TaskStatus.CANCELLED: "danger"
+        }
+        return color_map.get(self, "secondary")
+
+
+class TaskPriority(Enum):
+    """タスク優先度"""
+    LOW = "低"
+    NORMAL = "普通"
+    HIGH = "高"
+    URGENT = "緊急"
+
+    @property
+    def label(self) -> str:
+        return self.value
+
+    @property
+    def badge_color(self) -> str:
+        """Bootstrap用のバッジカラー"""
+        color_map = {
+            TaskPriority.LOW: "secondary",
+            TaskPriority.NORMAL: "info",
+            TaskPriority.HIGH: "warning", 
+            TaskPriority.URGENT: "danger"
+        }
+        return color_map.get(self, "info")
+
+
+class Task(db.Model):
+    """タスクモデル"""
+    __tablename__ = 'task'
+
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(db.String(200), nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(db.Text, nullable=True)
+    status: Mapped[str] = mapped_column(db.String(20), default=TaskStatus.NEW.value)
+    priority: Mapped[str] = mapped_column(db.String(20), default=TaskPriority.NORMAL.value)
+    
+    # 関連付け
+    project_id: Mapped[Optional[int]] = mapped_column(
+        db.Integer, db.ForeignKey('project.id'), nullable=True
+    )
+    assignee_id: Mapped[Optional[int]] = mapped_column(
+        db.Integer, db.ForeignKey('user.id'), nullable=True
+    )
+    created_by: Mapped[int] = mapped_column(
+        db.Integer, db.ForeignKey('user.id'), nullable=False
+    )
+    
+    # 日時
+    due_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
+
+    # リレーションシップ
+    project = relationship('Project', back_populates='tasks')
+    assignee = relationship('User', foreign_keys=[assignee_id], back_populates='assigned_tasks')
+    creator = relationship('User', foreign_keys=[created_by], back_populates='created_tasks')
+    
+    def __repr__(self) -> str:
+        return f'Task({self.title})'
+
+    @property
+    def status_enum(self) -> TaskStatus:
+        """ステータスをEnum型で取得"""
+        for status in TaskStatus:
+            if status.value == self.status:
+                return status
+        return TaskStatus.NEW
+
+    @property
+    def priority_enum(self) -> TaskPriority:
+        """優先度をEnum型で取得"""
+        for priority in TaskPriority:
+            if priority.value == self.priority:
+                return priority
+        return TaskPriority.NORMAL
+
+    @property
+    def is_completed(self) -> bool:
+        """タスクが完了しているか"""
+        return self.status == TaskStatus.COMPLETED.value
+
+    @property
+    def is_overdue(self) -> bool:
+        """期限切れかどうか"""
+        if not self.due_at:
+            return False
+        return not self.is_completed and self.due_at < datetime.utcnow()
+
+    @property
+    def days_until_due(self) -> Optional[int]:
+        """期限までの日数"""
+        if not self.due_at:
+            return None
+        delta = self.due_at - datetime.utcnow()
+        return delta.days
+
+    def can_be_accessed_by(self, user) -> bool:
+        """ユーザーがこのタスクにアクセスできるか"""
+        if user.is_admin:
+            return True
+        if self.created_by == user.id:
+            return True
+        if self.assignee_id == user.id:
+            return True
+        if self.project and self.project.can_be_accessed_by(user):
+            return True
+        return False
+
+    def can_be_edited_by(self, user) -> bool:
+        """ユーザーがこのタスクを編集できるか"""
+        if user.is_admin:
+            return True
+        if self.created_by == user.id:
+            return True
+        if self.assignee_id == user.id:
+            return True
+        if self.project and self.project.can_be_managed_by(user):
+            return True
+        return False
+```
+
+### 2. タスク用フォームの作成
+
+```python
+# app/forms/task.py
+"""タスク関連フォーム"""
+
+from flask_wtf import FlaskForm
+from wtforms import StringField, TextAreaField, SelectField, DateField, SubmitField
+from wtforms.validators import DataRequired, Length, Optional
+
+from app.models.task import TaskStatus, TaskPriority
+
+
+class TaskForm(FlaskForm):
+    """タスク作成・編集フォーム"""
+    title = StringField(
+        'タスク名',
+        validators=[
+            DataRequired(message='タスク名は必須です'),
+            Length(max=200, message='タスク名は200文字以内で入力してください')
+        ]
+    )
+    description = TextAreaField(
+        '説明',
+        validators=[Length(max=1000, message='説明は1000文字以内で入力してください')]
+    )
+    project_id = SelectField(
+        'プロジェクト',
+        coerce=int,
+        validators=[Optional()]
+    )
+    assignee_id = SelectField(
+        '担当者',
+        coerce=int,
+        validators=[Optional()]
+    )
+    status = SelectField(
+        'ステータス',
+        choices=[(status.value, status.label) for status in TaskStatus],
+        default=TaskStatus.NEW.value
+    )
+    priority = SelectField(
+        '優先度',
+        choices=[(priority.value, priority.label) for priority in TaskPriority],
+        default=TaskPriority.NORMAL.value
+    )
+    due_date = DateField(
+        '期限日',
+        validators=[Optional()]
+    )
+    submit = SubmitField('保存')
+
+    def __init__(self, *args, **kwargs):
+        super(TaskForm, self).__init__(*args, **kwargs)
+        # プロジェクトと担当者の選択肢は動的に設定
+        self.project_id.choices = [(0, 'プロジェクトを選択')]
+        self.assignee_id.choices = [(0, '担当者を選択')]
+
+
+class TaskFilterForm(FlaskForm):
+    """タスクフィルタフォーム"""
+    keyword = StringField('キーワード')
+    project_id = SelectField('プロジェクト', coerce=int)
+    assignee_id = SelectField('担当者', coerce=int)
+    status = SelectField('ステータス')
+    priority = SelectField('優先度')
+
+    def __init__(self, *args, **kwargs):
+        super(TaskFilterForm, self).__init__(*args, **kwargs)
+        # 選択肢は動的に設定
+        self.project_id.choices = [(0, 'すべてのプロジェクト')]
+        self.assignee_id.choices = [(0, 'すべての担当者')]
+        self.status.choices = [('', 'すべてのステータス')] + [(s.value, s.label) for s in TaskStatus]
+        self.priority.choices = [('', 'すべての優先度')] + [(p.value, p.label) for p in TaskPriority]
+```
+
+### 3. タスクルートの実装
+
+```python
+# app/routes/task.py
+"""タスク管理機能"""
+
+from datetime import datetime
+from flask import Blueprint, flash, redirect, render_template, request, url_for, abort
+from flask_login import current_user, login_required
+
+from app import db
+from app.forms.task import TaskForm, TaskFilterForm
+from app.models.project import Project
+from app.models.task import Task, TaskStatus, TaskPriority
+from app.models.user import User
+
+task_bp = Blueprint('task', __name__, url_prefix='/tasks')
+
+
+@task_bp.route('/')
+@login_required
+def list_tasks():
+    """タスク一覧表示"""
+    # フィルタフォームの設定
+    filter_form = TaskFilterForm()
+    
+    # ユーザーがアクセス可能なプロジェクトを取得
+    if current_user.is_admin:
+        user_projects = Project.query.all()
+    else:
+        user_projects = Project.query.filter(
+            (Project.created_by == current_user.id) |
+            (Project.members.contains(current_user))
+        ).all()
+    
+    filter_form.project_id.choices = [(0, 'すべてのプロジェクト')] + [
+        (p.id, p.title) for p in user_projects
+    ]
+    
+    # アクティブユーザーを取得
+    users = User.query.filter_by(is_active=True).all()
+    filter_form.assignee_id.choices = [(0, 'すべての担当者')] + [
+        (u.id, u.name) for u in users
+    ]
+    
+    # タスクのクエリ構築
+    query = Task.query
+    
+    # アクセス権限でフィルタ
+    if not current_user.is_admin:
+        accessible_project_ids = [p.id for p in user_projects]
+        query = query.filter(
+            (Task.created_by == current_user.id) |
+            (Task.assignee_id == current_user.id) |
+            (Task.project_id.in_(accessible_project_ids))
+        )
+    
+    # フィルタ適用
+    keyword = request.args.get('keyword', '').strip()
+    project_id = request.args.get('project_id', type=int)
+    assignee_id = request.args.get('assignee_id', type=int)
+    status = request.args.get('status', '').strip()
+    priority = request.args.get('priority', '').strip()
+    
+    if keyword:
+        query = query.filter(
+            (Task.title.contains(keyword)) |
+            (Task.description.contains(keyword))
+        )
+    
+    if project_id and project_id != 0:
+        query = query.filter(Task.project_id == project_id)
+    
+    if assignee_id and assignee_id != 0:
+        query = query.filter(Task.assignee_id == assignee_id)
+    
+    if status:
+        query = query.filter(Task.status == status)
+    
+    if priority:
+        query = query.filter(Task.priority == priority)
+    
+    # ソート
+    tasks = query.order_by(Task.created_at.desc()).all()
+    
+    return render_template(
+        'task/list.html',
+        tasks=tasks,
+        filter_form=filter_form,
+        filters={
+            'keyword': keyword,
+            'project_id': project_id or 0,
+            'assignee_id': assignee_id or 0,
+            'status': status,
+            'priority': priority
+        }
+    )
+
+
+@task_bp.route('/<int:task_id>')
+@login_required
+def detail(task_id):
+    """タスク詳細表示"""
+    task = Task.query.get_or_404(task_id)
+    
+    # アクセス権限チェック
+    if not task.can_be_accessed_by(current_user):
+        abort(403)
+    
+    return render_template('task/detail.html', task=task)
+
+
+@task_bp.route('/create', methods=['GET', 'POST'])
+@login_required
+def create():
+    """新規タスク作成"""
+    form = TaskForm()
+    
+    # プロジェクト選択肢を設定
+    if current_user.is_admin:
+        projects = Project.query.filter_by(status='active').all()
+    else:
+        projects = Project.query.filter(
+            (Project.created_by == current_user.id) |
+            (Project.members.contains(current_user)),
+            Project.status == 'active'
+        ).all()
+    
+    form.project_id.choices = [(0, 'プロジェクトを選択')] + [
+        (p.id, p.title) for p in projects
+    ]
+    
+    # 担当者選択肢を設定
+    users = User.query.filter_by(is_active=True).all()
+    form.assignee_id.choices = [(0, '担当者を選択')] + [
+        (u.id, u.name) for u in users
+    ]
+    
+    if form.validate_on_submit():
+        task = Task(
+            title=form.title.data,
+            description=form.description.data,
+            status=form.status.data,
+            priority=form.priority.data,
+            created_by=current_user.id
+        )
+        
+        # プロジェクトの設定
+        if form.project_id.data and form.project_id.data != 0:
+            project = Project.query.get(form.project_id.data)
+            if project and project.can_be_accessed_by(current_user):
+                task.project_id = form.project_id.data
+        
+        # 担当者の設定
+        if form.assignee_id.data and form.assignee_id.data != 0:
+            assignee = User.query.get(form.assignee_id.data)
+            if assignee and assignee.is_active:
+                task.assignee_id = form.assignee_id.data
+        
+        # 期限日の設定
+        if form.due_date.data:
+            task.due_at = datetime.combine(form.due_date.data, datetime.min.time())
+        
+        db.session.add(task)
+        db.session.commit()
+        
+        flash(f'タスク「{task.title}」を作成しました。', 'success')
+        return redirect(url_for('task.detail', task_id=task.id))
+    
+    return render_template('task/create.html', form=form)
+
+
+@task_bp.route('/<int:task_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(task_id):
+    """タスクの編集"""
+    task = Task.query.get_or_404(task_id)
+    
+    # 編集権限チェック
+    if not task.can_be_edited_by(current_user):
+        abort(403)
+    
+    form = TaskForm(obj=task)
+    
+    # 期限日の設定
+    if task.due_at:
+        form.due_date.data = task.due_at.date()
+    
+    # プロジェクト選択肢を設定
+    if current_user.is_admin:
+        projects = Project.query.filter_by(status='active').all()
+    else:
+        projects = Project.query.filter(
+            (Project.created_by == current_user.id) |
+            (Project.members.contains(current_user)),
+            Project.status == 'active'
+        ).all()
+    
+    form.project_id.choices = [(0, 'プロジェクトを選択')] + [
+        (p.id, p.title) for p in projects
+    ]
+    
+    # 担当者選択肢を設定
+    users = User.query.filter_by(is_active=True).all()
+    form.assignee_id.choices = [(0, '担当者を選択')] + [
+        (u.id, u.name) for u in users
+    ]
+    
+    if form.validate_on_submit():
+        task.title = form.title.data
+        task.description = form.description.data
+        task.status = form.status.data
+        task.priority = form.priority.data
+        
+        # プロジェクトの更新
+        if form.project_id.data and form.project_id.data != 0:
+            project = Project.query.get(form.project_id.data)
+            if project and project.can_be_accessed_by(current_user):
+                task.project_id = form.project_id.data
+        else:
+            task.project_id = None
+        
+        # 担当者の更新
+        if form.assignee_id.data and form.assignee_id.data != 0:
+            assignee = User.query.get(form.assignee_id.data)
+            if assignee and assignee.is_active:
+                task.assignee_id = form.assignee_id.data
+        else:
+            task.assignee_id = None
+        
+        # 期限日の更新
+        if form.due_date.data:
+            task.due_at = datetime.combine(form.due_date.data, datetime.min.time())
+        else:
+            task.due_at = None
+        
+        db.session.commit()
+        
+        flash(f'タスク「{task.title}」を更新しました。', 'success')
+        return redirect(url_for('task.detail', task_id=task.id))
+    
+    return render_template('task/edit.html', form=form, task=task)
+
+
+@task_bp.route('/<int:task_id>/delete', methods=['POST'])
+@login_required
+def delete(task_id):
+    """タスクの削除"""
+    task = Task.query.get_or_404(task_id)
+    
+    # 削除権限チェック（作成者または管理者のみ）
+    if not (current_user.is_admin or task.created_by == current_user.id):
+        abort(403)
+    
+    task_title = task.title
+    db.session.delete(task)
+    db.session.commit()
+    
+    flash(f'タスク「{task_title}」を削除しました。', 'info')
+    return redirect(url_for('task.list_tasks'))
+
+
+@task_bp.route('/my_tasks')
+@login_required
+def my_tasks():
+    """自分のタスク一覧"""
+    tasks = Task.query.filter(
+        (Task.assignee_id == current_user.id) |
+        (Task.created_by == current_user.id)
+    ).order_by(Task.created_at.desc()).all()
+    
+    return render_template('task/my_tasks.html', tasks=tasks)
+```
+
+### 4. Userモデルのリレーションシップ更新
+
+```python
+# app/models/user.py のリレーションシップ部分に追加
+class User(UserMixin, db.Model):
+    # ... 既存のフィールド ...
+    
+    # リレーションシップの追加
+    assigned_tasks = relationship(
+        'Task', 
+        foreign_keys='Task.assignee_id', 
+        back_populates='assignee'
+    )
+    created_tasks = relationship(
+        'Task', 
+        foreign_keys='Task.created_by', 
+        back_populates='creator'
+    )
+```
+
+### 5. メインダッシュボードの更新
+
+```python
+# app/routes/main.py の更新
+from app.models.task import Task
+
+@main_bp.route('/')
+@main_bp.route('/home')
+@main_bp.route('/dashboard')
+@login_required
+def home():
+    """ダッシュボード（ホーム画面）"""
+    # ユーザーのプロジェクト数を取得
+    if current_user.is_admin:
+        user_projects = Project.query.all()
+        user_tasks = Task.query.all()
+    else:
+        user_projects = Project.query.filter(
+            (Project.created_by == current_user.id) |
+            (Project.members.contains(current_user))
+        ).all()
+        
+        accessible_project_ids = [p.id for p in user_projects]
+        user_tasks = Task.query.filter(
+            (Task.created_by == current_user.id) |
+            (Task.assignee_id == current_user.id) |
+            (Task.project_id.in_(accessible_project_ids))
+        ).all()
+    
+    # 完了タスク数を計算
+    completed_tasks = [task for task in user_tasks if task.is_completed]
+    
+    # 自分に割り当てられたタスク
+    my_tasks = Task.query.filter_by(assignee_id=current_user.id).limit(5).all()
+    
+    dashboard_data = {
+        'user': current_user,
+        'total_projects': len(user_projects),
+        'total_tasks': len(user_tasks),
+        'completed_tasks': len(completed_tasks),
+        'my_tasks': my_tasks,
+        'user_projects': user_projects[:5],  # 最新5プロジェクトのみ表示
+    }
+    
+    return render_template('main/dashboard.html', **dashboard_data)
+```
+
+---
+
+## ポイント解説
+
+### 1. Enumクラスの活用
+
+```python
+class TaskStatus(Enum):
+    NEW = "新規"
+    IN_PROGRESS = "進行中"
+    COMPLETED = "完了"
+    CANCELLED = "キャンセル"
+```
+
+Enumを使うことで：
+- 定数の管理が容易
+- 型安全性の向上
+- IDEでの補完機能
+
+### 2. プロパティによる動的計算
+
+```python
+@property
+def is_overdue(self) -> bool:
+    """期限切れかどうか"""
+    if not self.due_at:
+        return False
+    return not self.is_completed and self.due_at < datetime.utcnow()
+```
+
+### 3. 複雑なアクセス権限制御
+
+```python
+def can_be_accessed_by(self, user) -> bool:
+    """ユーザーがこのタスクにアクセスできるか"""
+    if user.is_admin:
+        return True
+    if self.created_by == user.id:
+        return True
+    if self.assignee_id == user.id:
+        return True
+    if self.project and self.project.can_be_accessed_by(user):
+        return True
+    return False
+```
+
+---
+
+## 今日の成果
+
+以下の手順で動作確認をしてください：
+
+```bash
+# 1. マイグレーションの作成・適用
+poetry run flask db migrate -m "Add Task model"
+poetry run flask db upgrade
+
+# 2. サーバーの起動
+task run
+
+# 3. ブラウザでの確認
+# - タスク一覧: http://localhost:5000/tasks/
+# - 新規タスク作成
+# - タスク詳細表示
+# - 自分のタスク: http://localhost:5000/tasks/my_tasks
+```
+
+**動作確認項目:**
+- タスクの作成・編集・削除
+- タスク一覧・詳細表示
+- フィルタリング機能
+- ステータス・優先度管理
+
+---
+
+## まとめ
+
+- Enumを活用したTaskモデルを実装
+- 複雑なアクセス権限制御による安全なタスク管理
+- フィルタリング機能による効率的なタスク検索
+- プロジェクトとタスクの関連付けが完成
+
+---
+
+**明日は**: タスクの詳細表示画面を改善し、タスクコメント機能とUI/UXの向上を実装します！
 
 ## 実装内容
 

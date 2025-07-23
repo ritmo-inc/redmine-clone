@@ -2,7 +2,14 @@
 
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, SubmitField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    EqualTo,
+    Length,
+    Optional,
+    ValidationError,
+)
 
 from app.models.user import User
 
@@ -12,7 +19,7 @@ class UserForm(FlaskForm):
 
     name = StringField("名前", validators=[DataRequired(), Length(max=120)])
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
-    password = PasswordField("パスワード", validators=[Length(min=6)])
+    password = PasswordField("パスワード", validators=[Optional(), Length(min=8)])
     is_admin = BooleanField("管理者権限")
 
 
@@ -58,15 +65,17 @@ class RegistrationForm(FlaskForm):
 
     def validate_email(self, email: StringField) -> None:
         """メールアドレスのバリデーション"""
-        user = User.query.filter_by(email=email.data.lower()).first()
-        if user:
-            raise ValidationError("このメールアドレスは既に登録されています。")
+        if email.data:
+            user = User.query.filter_by(email=email.data.lower()).first()
+            if user:
+                raise ValidationError("このメールアドレスは既に登録されています。")
 
     def validate_name(self, name: StringField) -> None:
         """ユーザー名のバリデーション"""
-        user = User.query.filter_by(name=name.data).first()
-        if user:
-            raise ValidationError("このユーザー名は既に使用されています。")
+        if name.data:
+            user = User.query.filter_by(name=name.data).first()
+            if user:
+                raise ValidationError("このユーザー名は既に使用されています。")
 
     def validate_password(self, password: PasswordField) -> None:
         """パスワードのバリデーション"""
@@ -82,7 +91,7 @@ class PasswordChangeForm(FlaskForm):
         "新しいパスワード",
         validators=[
             DataRequired(),
-            Length(min=6, message="パスワードは6文字以上で設定してください"),
+            Length(min=8, message="パスワードは8文字以上で設定してください"),
         ],
     )
     new_password_confirm = PasswordField(

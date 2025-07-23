@@ -57,7 +57,7 @@ class User(UserMixin, db.Model):  # type: ignore
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
-    
+
     # Projectテーブルとの関係：ユーザーが作成・参加するプロジェクト
     created_projects = relationship(
         "Project",

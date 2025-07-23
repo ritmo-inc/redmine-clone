@@ -4,10 +4,9 @@ from datetime import timedelta
 
 
 class Config:
-    """アプリケーションの設定クラス"""
+    """アプリケーションの基本設定"""
 
-    # 基本設定
-    # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
+    # 基本設定 - セキュリティを重視した教材品質の設定
     SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
@@ -17,7 +16,7 @@ class Config:
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB
     ITEMS_PER_PAGE = 20
 
-    # CSRF設定
+    # CSRF設定 - セキュリティ強化
     WTF_CSRF_TIME_LIMIT = 7200  # 2時間（デフォルトの1時間から延長）
     WTF_CSRF_SSL_STRICT = False  # 開発環境用
 
@@ -50,9 +49,8 @@ class Config:
 
 
 class TestConfig(Config):
-    """テスト用の設定クラス"""
+    """テスト用設定"""
 
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
-    SERVER_NAME = "localhost.localdomain"

@@ -1,11 +1,14 @@
+import logging
 import os
-import sys
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
 os.environ["SECRET_KEY"] = os.environ.get("SECRET_KEY", "render-deployment-fixed-key")
+
+# ロガー設定
+logger = logging.getLogger(__name__)
 
 instance_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
 if not os.path.exists(instance_dir):
