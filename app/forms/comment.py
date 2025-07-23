@@ -9,61 +9,58 @@
 """
 
 from flask_wtf import FlaskForm
-from wtforms import TextAreaField, SubmitField, HiddenField
+from wtforms import HiddenField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length
 
 
 class CommentForm(FlaskForm):
     """コメント投稿フォーム"""
-    
-    task_id = HiddenField('タスクID')
-    
+
+    task_id = HiddenField("タスクID")
+
     content = TextAreaField(
-        'コメント',
+        "コメント",
         validators=[
-            DataRequired(message='コメントを入力してください'),
-            Length(min=1, max=1000, message='コメントは1000文字以内で入力してください')
+            DataRequired(message="コメントを入力してください"),
+            Length(min=1, max=1000, message="コメントは1000文字以内で入力してください"),
         ],
         render_kw={
-            'rows': 4,
-            'placeholder': 'コメントを入力してください...\n\n例：\n・進捗報告\n・質問や相談\n・完了報告\n・参考情報'
-        }
+            "rows": 4,
+            "placeholder": "コメントを入力してください...\n\n例：\n・進捗報告\n・質問や相談\n・完了報告\n・参考情報",
+        },
     )
-    
-    submit = SubmitField('💬 コメント投稿')
+
+    submit = SubmitField("💬 コメント投稿")
 
 
 class CommentEditForm(FlaskForm):
     """コメント編集フォーム"""
-    
+
     content = TextAreaField(
-        'コメント',
+        "コメント",
         validators=[
-            DataRequired(message='コメントを入力してください'),
-            Length(min=1, max=1000, message='コメントは1000文字以内で入力してください')
+            DataRequired(message="コメントを入力してください"),
+            Length(min=1, max=1000, message="コメントは1000文字以内で入力してください"),
         ],
-        render_kw={'rows': 4}
+        render_kw={"rows": 4},
     )
-    
-    submit = SubmitField('✅ 更新')
-    cancel = SubmitField('❌ キャンセル')
+
+    submit = SubmitField("✅ 更新")
+    cancel = SubmitField("❌ キャンセル")
 
 
 class QuickCommentForm(FlaskForm):
     """クイックコメントフォーム（簡易版）"""
-    
-    task_id = HiddenField('タスクID')
-    
+
+    task_id = HiddenField("タスクID")
+
     content = TextAreaField(
-        'コメント',
+        "コメント",
         validators=[
-            DataRequired(message='コメントを入力してください'),
-            Length(min=1, max=500, message='コメントは500文字以内で入力してください')
+            DataRequired(message="コメントを入力してください"),
+            Length(min=1, max=500, message="コメントは500文字以内で入力してください"),
         ],
-        render_kw={
-            'rows': 2,
-            'placeholder': '簡単なコメントを入力...'
-        }
+        render_kw={"rows": 2, "placeholder": "簡単なコメントを入力..."},
     )
-    
-    submit = SubmitField('投稿')
+
+    submit = SubmitField("投稿")

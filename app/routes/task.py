@@ -9,7 +9,7 @@ StatusやPriorityのenumは使わずに文字列で扱います。
 
 from datetime import datetime
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for, jsonify
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -494,11 +494,11 @@ def toggle_task_complete(task_id):
     """
     try:
         task = Task.query.get_or_404(task_id)
-        
+
         # アクセス権チェック
         if not _can_edit_task(task):
             return jsonify({"error": "このタスクを編集する権限がありません"}), 403
-        
+
         # ステータスを切り替え
         if task.status_id == TaskStatus.DONE.value:
             task.status_id = TaskStatus.IN_PROGRESS.value
@@ -508,19 +508,21 @@ def toggle_task_complete(task_id):
             task.status_id = TaskStatus.DONE.value
             task.progress = 100
             message = "タスクを完了にしました"
-        
+
         task.updated_at = datetime.utcnow()
-        
+
         db.session.commit()
-        
+
         # JSON形式でレスポンスを返す
-        return jsonify({
-            "success": True,
-            "message": message,
-            "status": TaskStatus(task.status_id).label,
-            "progress": task.progress
-        })
-        
+        return jsonify(
+            {
+                "success": True,
+                "message": message,
+                "status": TaskStatus(task.status_id).label,
+                "progress": task.progress,
+            }
+        )
+
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"エラーが発生しました: {str(e)}"}), 500

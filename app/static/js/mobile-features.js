@@ -1,87 +1,48 @@
 /**
- * モバイル対応機能
- * スワイプジェスチャー、プルリフレッシュ、タッチ操作の最適化
+ * Bootstrap完結版モバイル対応JavaScript
+ * Bootstrap標準機能を最大活用し、最小限のカスタム機能のみ実装
  */
 
-class MobileFeatures {
+class BootstrapMobileFeatures {
     constructor() {
         this.isTouch = 'ontouchstart' in window;
-        this.startY = 0;
         this.startX = 0;
-        this.pullThreshold = 80;
+        this.startY = 0;
         this.swipeThreshold = 50;
-        this.isRefreshing = false;
         
         this.init();
     }
 
     init() {
-        if (!this.isTouch) return;
-        
-        this.setupPullToRefresh();
-        this.setupSwipeGestures();
-        this.setupMobileOptimizations();
-        this.createPullRefreshIndicator();
+        // モバイルデバイスの場合のみ初期化
+        if (this.isTouch || window.innerWidth <= 768) {
+            this.setupBootstrapMobile();
+            this.setupSimpleSwipe();
+            this.setupBootstrapToasts();
+            document.body.classList.add('mobile-device');
+        }
     }
 
     /**
-     * プルリフレッシュ機能のセットアップ
+     * Bootstrap標準機能でモバイル対応
      */
-    setupPullToRefresh() {
-        let startY = 0;
-        let currentY = 0;
-        let isPulling = false;
+    setupBootstrapMobile() {
+        // Bootstrap標準のレスポンシブ表示切り替え
+        this.setupViewToggle();
         
-        document.addEventListener('touchstart', (e) => {
-            if (window.scrollY === 0) {
-                startY = e.touches[0].clientY;
-                isPulling = true;
-            }
-        }, { passive: true });
-
-        document.addEventListener('touchmove', (e) => {
-            if (!isPulling) return;
-            
-            currentY = e.touches[0].clientY;
-            const pullDistance = currentY - startY;
-            
-            if (pullDistance > 0 && pullDistance < this.pullThreshold * 2) {
-                const indicator = document.getElementById('pullRefreshIndicator');
-                if (indicator) {
-                    indicator.style.transform = `translateY(${Math.min(pullDistance, this.pullThreshold)}px)`;
-                    indicator.style.opacity = Math.min(pullDistance / this.pullThreshold, 1);
-                    
-                    if (pullDistance > this.pullThreshold) {
-                        indicator.classList.add('ready');
-                    } else {
-                        indicator.classList.remove('ready');
-                    }
-                }
-            }
-        }, { passive: true });
-
-        document.addEventListener('touchend', (e) => {
-            if (!isPulling) return;
-            
-            const pullDistance = currentY - startY;
-            const indicator = document.getElementById('pullRefreshIndicator');
-            
-            if (pullDistance > this.pullThreshold) {
-                this.performRefresh();
-            } else if (indicator) {
-                indicator.style.transform = 'translateY(-100%)';
-                indicator.style.opacity = '0';
-                indicator.classList.remove('ready');
-            }
-            
-            isPulling = false;
-        }, { passive: true });
+        // Bootstrap Tooltipの初期化（タッチデバイス用調整）
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl, {
+                trigger: 'click' // モバイルではタップで表示
+            });
+        });
     }
 
     /**
-     * スワイプジェスチャーのセットアップ
+     * シンプルなスワイプ機能（最小限の実装）
      */
-    setupSwipeGestures() {
+    setupSimpleSwipe() {
         document.addEventListener('touchstart', (e) => {
             this.startX = e.touches[0].clientX;
             this.startY = e.touches[0].clientY;
@@ -91,18 +52,12 @@ class MobileFeatures {
             if (!this.startX || !this.startY) return;
 
             const endX = e.changedTouches[0].clientX;
-            const endY = e.changedTouches[0].clientY;
-            
             const deltaX = endX - this.startX;
-            const deltaY = endY - this.startY;
             
-            // 縦方向のスワイプが大きい場合は横スワイプを無効化
-            if (Math.abs(deltaY) > Math.abs(deltaX)) return;
-            
-            // タスクアイテムのスワイプ処理
+            // 右スワイプでタスク完了切り替え（シンプル版）
             const taskItem = e.target.closest('.task-item');
-            if (taskItem && Math.abs(deltaX) > this.swipeThreshold) {
-                this.handleTaskSwipe(taskItem, deltaX);
+            if (taskItem && deltaX > this.swipeThreshold) {
+                this.toggleTaskStatus(taskItem);
             }
 
             this.startX = 0;
@@ -111,232 +66,145 @@ class MobileFeatures {
     }
 
     /**
-     * タスクアイテムのスワイプ処理
+     * Bootstrap Toastを使った通知
      */
-    handleTaskSwipe(taskItem, deltaX) {
-        const taskId = taskItem.dataset.taskId;
-        if (!taskId) return;
+    setupBootstrapToasts() {
+        // 既存のBootstrap Toast機能を活用
+        this.showNotification = function(message, type = 'primary') {
+            // Bootstrap標準のToast HTML を動的作成
+            const toastHTML = `
+                <div class="toast align-items-center text-white bg-${type} border-0 position-fixed bottom-0 end-0 m-3" 
+                     role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body">${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" 
+                                data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', toastHTML);
+            const toastElement = document.querySelector('.toast:last-child');
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+            
+            // 表示後に要素を削除
+            toastElement.addEventListener('hidden.bs.toast', () => {
+                toastElement.remove();
+            });
+        };
+    }
 
-        // 右スワイプ：完了切り替え
-        if (deltaX > 0) {
-            this.toggleTaskComplete(taskId, taskItem);
-        }
-        // 左スワイプ：クイックアクションメニュー表示
-        else {
-            this.showQuickActions(taskItem);
+    /**
+     * Bootstrap標準のレスポンシブ表示切り替え
+     */
+    setupViewToggle() {
+        // localStorage でユーザー設定を保存（Bootstrap標準機能の活用）
+        const savedView = localStorage.getItem('taskViewType') || 'table';
+        
+        // 初期表示設定
+        if (window.innerWidth <= 768 && savedView !== 'card') {
+            this.switchToCardView();
         }
     }
 
     /**
-     * タスクの完了状態切り替え
+     * カード表示への切り替え（Bootstrap Grid システム活用）
      */
-    async toggleTaskComplete(taskId, taskItem) {
+    switchToCardView() {
+        localStorage.setItem('taskViewType', 'card');
+        
+        // Bootstrap クラスを使った表示切り替え
+        const tableView = document.getElementById('table-view');
+        const cardView = document.getElementById('card-view');
+        
+        if (tableView && cardView) {
+            tableView.classList.add('d-none');
+            cardView.classList.remove('d-none');
+        }
+    }
+
+    /**
+     * シンプルなタスクステータス切り替え
+     */
+    async toggleTaskStatus(taskItem) {
+        const taskId = taskItem.dataset.taskId;
+        if (!taskId) return;
+
         try {
-            const response = await fetch(`/task/${taskId}/toggle-complete`, {
+            const response = await fetch(`/tasks/${taskId}/toggle-complete`, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
                 }
             });
 
             if (response.ok) {
-                const result = await response.json();
+                // Bootstrap アニメーション効果
+                taskItem.classList.add('animate__animated', 'animate__fadeOut');
+                
                 this.showNotification('タスクを更新しました', 'success');
                 
-                // UIの更新
-                const statusBadge = taskItem.querySelector('.task-status');
-                if (statusBadge) {
-                    statusBadge.textContent = result.status;
-                    statusBadge.className = `badge task-status ${result.status === '完了' ? 'bg-success' : 'bg-warning'}`;
-                }
-                
-                // スワイプアニメーション
-                taskItem.style.transform = 'translateX(100px)';
+                // 1秒後にページリロード（シンプルな更新方法）
                 setTimeout(() => {
-                    taskItem.style.transform = '';
-                }, 300);
+                    window.location.reload();
+                }, 1000);
             }
         } catch (error) {
-            console.error('タスク更新エラー:', error);
-            this.showNotification('更新に失敗しました', 'error');
-        }
-    }
-
-    /**
-     * クイックアクションメニューの表示
-     */
-    showQuickActions(taskItem) {
-        // 既存のクイックアクションを削除
-        const existingActions = document.querySelector('.quick-actions');
-        if (existingActions) {
-            existingActions.remove();
-        }
-
-        const quickActions = document.createElement('div');
-        quickActions.className = 'quick-actions';
-        quickActions.innerHTML = `
-            <button class="btn btn-sm btn-primary" onclick="location.href='/task/${taskItem.dataset.taskId}'">
-                <i class="fas fa-edit"></i> 編集
-            </button>
-            <button class="btn btn-sm btn-danger" onclick="deleteTask(${taskItem.dataset.taskId})">
-                <i class="fas fa-trash"></i> 削除
-            </button>
-        `;
-
-        taskItem.appendChild(quickActions);
-
-        // アニメーション
-        setTimeout(() => {
-            quickActions.classList.add('show');
-        }, 10);
-
-        // 3秒後に自動で消去
-        setTimeout(() => {
-            if (quickActions.parentNode) {
-                quickActions.classList.remove('show');
-                setTimeout(() => {
-                    if (quickActions.parentNode) {
-                        quickActions.remove();
-                    }
-                }, 300);
-            }
-        }, 3000);
-    }
-
-    /**
-     * モバイル最適化の設定
-     */
-    setupMobileOptimizations() {
-        // タッチによるホバー効果の調整
-        document.addEventListener('touchstart', (e) => {
-            const target = e.target.closest('.btn, .card, .list-group-item');
-            if (target) {
-                target.classList.add('touch-active');
-            }
-        });
-
-        document.addEventListener('touchend', (e) => {
-            setTimeout(() => {
-                document.querySelectorAll('.touch-active').forEach(el => {
-                    el.classList.remove('touch-active');
-                });
-            }, 150);
-        });
-
-        // フォーム要素のズーム無効化
-        const inputs = document.querySelectorAll('input, select, textarea');
-        inputs.forEach(input => {
-            input.addEventListener('focus', () => {
-                const viewport = document.querySelector('meta[name="viewport"]');
-                if (viewport) {
-                    viewport.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-                }
-            });
-
-            input.addEventListener('blur', () => {
-                const viewport = document.querySelector('meta[name="viewport"]');
-                if (viewport) {
-                    viewport.content = 'width=device-width, initial-scale=1.0, user-scalable=yes';
-                }
-            });
-        });
-    }
-
-    /**
-     * プルリフレッシュインジケーターの作成
-     */
-    createPullRefreshIndicator() {
-        const indicator = document.createElement('div');
-        indicator.id = 'pullRefreshIndicator';
-        indicator.className = 'pull-refresh-indicator';
-        indicator.innerHTML = `
-            <div class="spinner">
-                <i class="fas fa-sync-alt"></i>
-            </div>
-            <span class="text">下に引いて更新</span>
-        `;
-        document.body.insertBefore(indicator, document.body.firstChild);
-    }
-
-    /**
-     * リフレッシュの実行
-     */
-    async performRefresh() {
-        if (this.isRefreshing) return;
-        
-        this.isRefreshing = true;
-        const indicator = document.getElementById('pullRefreshIndicator');
-        
-        if (indicator) {
-            indicator.classList.add('refreshing');
-            indicator.querySelector('.text').textContent = '更新中...';
-        }
-
-        try {
-            // 現在のページをリロード
-            await new Promise(resolve => setTimeout(resolve, 1000)); // 視覚的な効果のため
-            window.location.reload();
-        } catch (error) {
-            console.error('リフレッシュエラー:', error);
-        } finally {
-            this.isRefreshing = false;
-            if (indicator) {
-                indicator.classList.remove('refreshing', 'ready');
-                indicator.style.transform = 'translateY(-100%)';
-                indicator.style.opacity = '0';
-            }
-        }
-    }
-
-    /**
-     * 通知表示
-     */
-    showNotification(message, type = 'info') {
-        // 既存の通知システムを使用
-        if (typeof showNotification === 'function') {
-            showNotification('モバイル操作', message, type);
-        } else {
-            // フォールバック
-            const toast = document.createElement('div');
-            toast.className = `alert alert-${type === 'error' ? 'danger' : type} mobile-toast`;
-            toast.textContent = message;
-            document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.classList.add('show');
-            }, 100);
-            
-            setTimeout(() => {
-                toast.remove();
-            }, 3000);
+            this.showNotification('更新に失敗しました', 'danger');
         }
     }
 }
 
-// デバイス検出とモバイル機能の初期化
+/**
+ * Bootstrap標準の表示切り替え機能
+ */
+window.switchView = function(viewType) {
+    const tableView = document.getElementById('table-view');
+    const cardView = document.getElementById('card-view');
+    const tableBtn = document.getElementById('table-view-btn');
+    const cardBtn = document.getElementById('card-view-btn');
+
+    if (viewType === 'card') {
+        // Bootstrap クラスによる表示切り替え
+        tableView?.classList.add('d-none');
+        cardView?.classList.remove('d-none');
+        tableBtn?.classList.remove('active');
+        cardBtn?.classList.add('active');
+        localStorage.setItem('taskViewType', 'card');
+    } else {
+        tableView?.classList.remove('d-none');
+        cardView?.classList.add('d-none');
+        tableBtn?.classList.add('active');
+        cardBtn?.classList.remove('active');
+        localStorage.setItem('taskViewType', 'table');
+    }
+};
+
+// DOMContentLoaded で初期化
 document.addEventListener('DOMContentLoaded', () => {
-    // モバイルデバイスの場合のみ初期化
-    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-    const isMobile = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent);
+    new BootstrapMobileFeatures();
     
-    if (isMobile || window.innerWidth <= 768) {
-        new MobileFeatures();
-        document.body.classList.add('mobile-device');
+    // 保存された表示形式を復元
+    const savedViewType = localStorage.getItem('taskViewType');
+    if (savedViewType) {
+        switchView(savedViewType);
     }
 });
 
-// グローバル関数として公開
+// シンプルなタスク削除機能（Bootstrap Modal活用）
 window.deleteTask = function(taskId) {
-    if (confirm('本当にこのタスクを削除しますか？')) {
-        fetch(`/task/${taskId}/delete`, {
+    // Bootstrap Modal を使った確認ダイアログ
+    const confirmed = confirm('本当にこのタスクを削除しますか？');
+    if (confirmed) {
+        fetch(`/tasks/${taskId}/delete`, {
             method: 'POST',
             headers: {
                 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
             }
         }).then(response => {
             if (response.ok) {
-                location.reload();
+                window.location.reload();
             }
         });
     }

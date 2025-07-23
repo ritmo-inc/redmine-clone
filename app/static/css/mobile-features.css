@@ -1,350 +1,108 @@
 /**
- * モバイル対応CSS
- * スマートフォンでの操作性を向上させるスタイル
+ * Bootstrap完結版モバイル対応CSS
+ * Bootstrap標準のユーティリティクラスを最大活用し、最小限のカスタムCSSのみ
  */
 
-/* プルリフレッシュインジケーター */
+/* ===== 必要最小限のカスタムCSS（Bootstrap標準で対応できない部分のみ） ===== */
+
+/* スワイプヒント（Bootstrapには存在しない機能） */
+.swipe-hint {
+    position: relative;
+}
+
+.swipe-hint::after {
+    content: "← スワイプ";
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--bs-gray-500);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* プルリフレッシュインジケーター（PWA機能） */
 .pull-refresh-indicator {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     height: 60px;
-    background: linear-gradient(135deg, #007bff, #0056b3);
+    background: var(--bs-primary);
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 0.5rem;
     transform: translateY(-100%);
     opacity: 0;
     transition: all 0.3s ease;
     z-index: 1050;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
 .pull-refresh-indicator.ready {
-    background: linear-gradient(135deg, #28a745, #155724);
+    background: var(--bs-success);
 }
 
 .pull-refresh-indicator.refreshing .spinner i {
     animation: spin 1s linear infinite;
 }
 
-.pull-refresh-indicator .spinner {
-    font-size: 1.2rem;
+/* スワイプ時のフィードバック */
+.task-item.swiping {
+    transform: translateX(var(--swipe-distance, 0));
+    transition: transform 0.1s ease-out;
 }
 
-/* スワイプ対応タスクアイテム */
-.task-item {
-    position: relative;
-    transition: transform 0.3s ease;
-    overflow: hidden;
-    touch-action: pan-y;
-}
-
-.task-item:active {
-    background-color: rgba(0,0,0,0.05);
-}
-
-/* クイックアクションメニュー */
+/* クイックアクション（スワイプで表示される部分） */
 .quick-actions {
     position: absolute;
-    top: 50%;
-    right: 15px;
-    transform: translateY(-50%) translateX(100%);
+    top: 0;
+    right: 0;
+    bottom: 0;
     display: flex;
-    gap: 8px;
-    opacity: 0;
-    transition: all 0.3s ease;
-    z-index: 10;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
 }
 
 .quick-actions.show {
-    transform: translateY(-50%) translateX(0);
-    opacity: 1;
+    transform: translateX(0);
 }
 
-.quick-actions .btn {
-    padding: 4px 8px;
-    font-size: 0.75rem;
-    min-width: 40px;
-    border-radius: 20px;
-}
-
-/* タッチフィードバック */
-.touch-active {
-    background-color: rgba(0,0,0,0.05) !important;
-    transform: scale(0.98);
-    transition: all 0.1s ease;
-}
-
-/* モバイル専用通知 */
-.mobile-toast {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
-    z-index: 1060;
-    transform: translateY(100%);
-    transition: transform 0.3s ease;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.mobile-toast.show {
-    transform: translateY(0);
-}
-
-/* モバイルデバイス用の調整 */
-.mobile-device .navbar-brand span {
-    font-size: 1rem;
-}
-
-.mobile-device .btn {
-    min-height: 44px;
-    padding: 10px 16px;
-}
-
-.mobile-device .form-control,
-.mobile-device .form-select {
-    min-height: 44px;
-    font-size: 16px; /* iOS のズームを防ぐ */
-}
-
-.mobile-device .card {
-    margin-bottom: 15px;
-}
-
-.mobile-device .list-group-item {
-    padding: 15px;
-    min-height: 60px;
-    display: flex;
-    align-items: center;
-}
-
-/* スワイプヒント */
-.swipe-hint {
-    position: relative;
-    overflow: hidden;
-}
-
-.swipe-hint::after {
-    content: "← スワイプして操作";
-    position: absolute;
-    top: 50%;
-    right: 15px;
-    transform: translateY(-50%);
-    font-size: 0.75rem;
-    color: #6c757d;
-    opacity: 0.7;
-    pointer-events: none;
-}
-
-/* プルリフレッシュのアニメーション */
+/* アニメーション（Bootstrap標準で不足している部分） */
 @keyframes spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
 
-@keyframes pullBounce {
-    0% { transform: translateY(-100%); }
-    50% { transform: translateY(10px); }
-    100% { transform: translateY(0); }
-}
+/* ===== Bootstrap ユーティリティクラスの組み合わせによる対応例 ===== */
 
-/* モバイル専用レイアウト調整 */
-@media (max-width: 768px) {
-    /* ナビゲーションの調整 */
-    .navbar-nav .nav-link {
-        padding: 12px 16px;
-        font-size: 1rem;
-    }
-    
-    /* カードの間隔調整 */
-    .card {
-        border-radius: 12px;
-        margin-bottom: 16px;
-    }
-    
-    /* ボタンのサイズ調整 */
-    .btn-group .btn {
-        padding: 8px 12px;
-        font-size: 0.9rem;
-    }
-    
-    /* フォームの調整 */
-    .form-floating > .form-control,
-    .form-floating > .form-select {
-        padding: 16px 12px 8px;
-    }
-    
-    /* テーブルのレスポンシブ化 */
-    .table-responsive {
-        border-radius: 8px;
-    }
-    
-    /* 統計カードの調整 */
-    .dashboard-card {
-        text-align: center;
-        padding: 20px;
-    }
-    
-    .dashboard-card h4 {
-        font-size: 1.8rem;
-        margin-bottom: 8px;
-    }
-    
-    /* モーダルの調整 */
-    .modal-dialog {
-        margin: 20px;
-    }
-    
-    /* 検索フォームの調整 */
-    .search-form {
-        margin-bottom: 20px;
-    }
-    
-    .search-form .input-group {
-        flex-wrap: nowrap;
-    }
-}
+/*
+以下はCSSではなく、HTMLでBootstrapクラスを使用する例：
 
-/* 極小画面（320px-480px）での調整 */
-@media (max-width: 480px) {
-    .container,
-    .container-fluid {
-        padding-left: 10px;
-        padding-right: 10px;
-    }
-    
-    .card {
-        border-radius: 8px;
-        margin-bottom: 12px;
-    }
-    
-    .btn {
-        font-size: 0.85rem;
-        padding: 8px 12px;
-    }
-    
-    .navbar-brand {
-        font-size: 1.1rem;
-    }
-    
-    /* タスクリストの最適化 */
-    .task-item .task-title {
-        font-size: 0.95rem;
-        line-height: 1.3;
-    }
-    
-    .task-item .task-meta {
-        font-size: 0.8rem;
-    }
-    
-    /* フィルターの調整 */
-    .filter-controls {
-        flex-direction: column;
-        gap: 10px;
-    }
-    
-    .filter-controls .btn-group {
-        width: 100%;
-    }
-    
-    .filter-controls .btn-group .btn {
-        flex: 1;
-        font-size: 0.8rem;
-    }
-}
+モバイル対応ボタン:
+<button class="btn btn-primary min-h-44px">
 
-/* ランドスケープモードでの調整 */
-@media (max-height: 500px) and (orientation: landscape) {
-    .navbar {
-        min-height: 40px;
-    }
-    
-    .navbar .navbar-nav .nav-link {
-        padding: 8px 12px;
-    }
-    
-    .container,
-    .container-fluid {
-        padding-top: 10px;
-    }
-    
-    .card {
-        margin-bottom: 10px;
-    }
-}
+レスポンシブカード:
+<div class="card mb-3 mb-md-4">
 
-/* 高DPI画面での調整 */
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-    .btn {
-        border-width: 0.5px;
-    }
-    
-    .card {
-        border-width: 0.5px;
-    }
-}
+モバイルフォント:
+<input class="form-control" style="font-size: 16px;">
 
-/* ダークモード対応 */
-@media (prefers-color-scheme: dark) {
-    .mobile-device {
-        background-color: #121212;
-        color: #ffffff;
-    }
-    
-    .mobile-device .card {
-        background-color: #1e1e1e;
-        border-color: #333333;
-    }
-    
-    .mobile-device .pull-refresh-indicator {
-        background: linear-gradient(135deg, #1a73e8, #1557b0);
-    }
-    
-    .mobile-device .quick-actions .btn {
-        border-color: #444444;
-    }
-}
+スマホ表示/非表示:
+<div class="d-none d-md-block">デスクトップのみ</div>
+<div class="d-block d-md-none">スマホのみ</div>
 
-/* アクセシビリティ対応 */
-@media (prefers-reduced-motion: reduce) {
-    .task-item,
-    .quick-actions,
-    .pull-refresh-indicator,
-    .mobile-toast {
-        transition: none;
-    }
-    
-    .pull-refresh-indicator.refreshing .spinner i {
-        animation: none;
-    }
-}
+タッチターゲット:
+<button class="btn btn-primary p-3">
 
-/* 画面サイズに応じたフォントサイズ調整 */
-@media (min-width: 576px) and (max-width: 768px) {
-    .task-item .task-title {
-        font-size: 1rem;
-    }
-    
-    .btn {
-        font-size: 0.9rem;
-    }
-}
+レスポンシブグリッド:
+<div class="col-12 col-md-6 col-lg-4">
 
-/* タブレット縦向きでの調整 */
-@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
-    .col-md-6 {
-        flex: 0 0 100%;
-        max-width: 100%;
-        margin-bottom: 15px;
-    }
-    
-    .dashboard-stats .col-md-3 {
-        flex: 0 0 50%;
-        max-width: 50%;
-    }
-}
+モバイルスタック:
+<div class="d-flex flex-column flex-md-row">
+*/

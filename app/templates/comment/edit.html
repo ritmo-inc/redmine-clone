@@ -16,7 +16,7 @@
                         <h6>📝 元のコメント</h6>
                         <p class="mb-1">{{ comment.content }}</p>
                         <small class="text-muted">
-                            投稿者: {{ comment.user.name }} | 
+                            投稿者: {{ comment.user.name }} |
                             投稿日時: {{ comment.created_at.strftime('%Y/%m/%d %H:%M') }}
                         </small>
                     </div>
@@ -24,7 +24,7 @@
                     <!-- 編集フォーム -->
                     <form method="POST">
                         {{ form.hidden_tag() }}
-                        
+
                         <div class="mb-3">
                             {{ form.content.label(class="form-label") }}
                             {{ form.content(class="form-control") }}
@@ -35,7 +35,7 @@
 
                         <div class="d-flex gap-2">
                             {{ form.submit(class="btn btn-primary") }}
-                            <a href="{{ url_for('task.detail', task_id=comment.task_id) }}" 
+                            <a href="{{ url_for('task.detail', task_id=comment.task_id) }}"
                                class="btn btn-secondary">❌ キャンセル</a>
                         </div>
                     </form>
