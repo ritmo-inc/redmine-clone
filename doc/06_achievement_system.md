@@ -16,49 +16,49 @@
 
 ## 実装内容
 
-### 1. 達成感を演出するUIの強化
+### 1. 達成感を演出する UI の強化
 
 昨日の基本機能に加えて、より達成感を感じられる仕組みを追加します：
 
 ```javascript
 // app/static/js/achievement.js
 function celebrateTask(taskText) {
-    // 完了時のお祝いアニメーション
-    const celebration = document.createElement('div');
-    celebration.className = 'celebration-popup';
-    celebration.innerHTML = `
+  // 完了時のお祝いアニメーション
+  const celebration = document.createElement("div");
+  celebration.className = "celebration-popup";
+  celebration.innerHTML = `
         <div class="celebration-content">
             <div class="celebration-icon">🎉</div>
             <div class="celebration-text">「${taskText}」完了！</div>
             <div class="celebration-subtext">お疲れさまでした！</div>
         </div>
     `;
-    
-    document.body.appendChild(celebration);
-    
-    // 3秒後に自動で削除
-    setTimeout(() => {
-        celebration.remove();
-    }, 3000);
+
+  document.body.appendChild(celebration);
+
+  // 3秒後に自動で削除
+  setTimeout(() => {
+    celebration.remove();
+  }, 3000);
 }
 
 // タスク完了ボタンにイベントリスナーを追加
-document.addEventListener('DOMContentLoaded', function() {
-    const toggleButtons = document.querySelectorAll('.task-toggle-btn');
-    
-    toggleButtons.forEach(button => {
-        button.addEventListener('click', function(e) {
-            const taskText = this.dataset.taskText;
-            const isCompleting = this.dataset.isCompleting === 'true';
-            
-            if (isCompleting) {
-                // 少し遅延してお祝い表示（フォーム送信後）
-                setTimeout(() => {
-                    celebrateTask(taskText);
-                }, 500);
-            }
-        });
+document.addEventListener("DOMContentLoaded", function () {
+  const toggleButtons = document.querySelectorAll(".task-toggle-btn");
+
+  toggleButtons.forEach((button) => {
+    button.addEventListener("click", function (e) {
+      const taskText = this.dataset.taskText;
+      const isCompleting = this.dataset.isCompleting === "true";
+
+      if (isCompleting) {
+        // 少し遅延してお祝い表示（フォーム送信後）
+        setTimeout(() => {
+          celebrateTask(taskText);
+        }, 500);
+      }
     });
+  });
 });
 ```
 
@@ -69,122 +69,126 @@ document.addEventListener('DOMContentLoaded', function() {
 
 /* 完了タスクのアニメーション */
 .task-completed {
-    animation: taskComplete 0.6s ease-out;
+  animation: taskComplete 0.6s ease-out;
 }
 
 @keyframes taskComplete {
-    0% {
-        background-color: #fff;
-        transform: scale(1);
-    }
-    50% {
-        background-color: #d4edda;
-        transform: scale(1.02);
-    }
-    100% {
-        background-color: #fff;
-        transform: scale(1);
-    }
+  0% {
+    background-color: #fff;
+    transform: scale(1);
+  }
+  50% {
+    background-color: #d4edda;
+    transform: scale(1.02);
+  }
+  100% {
+    background-color: #fff;
+    transform: scale(1);
+  }
 }
 
 /* お祝いポップアップ */
 .celebration-popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1000;
-    animation: celebrationIn 0.5s ease-out, celebrationOut 0.5s ease-in 2.5s;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  animation: celebrationIn 0.5s ease-out, celebrationOut 0.5s ease-in 2.5s;
 }
 
 .celebration-content {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 2rem;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .celebration-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    animation: bounce 1s infinite;
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  animation: bounce 1s infinite;
 }
 
 .celebration-text {
-    font-size: 1.2rem;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
 }
 
 .celebration-subtext {
-    font-size: 0.9rem;
-    opacity: 0.9;
+  font-size: 0.9rem;
+  opacity: 0.9;
 }
 
 @keyframes celebrationIn {
-    from {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0.5);
-    }
-    to {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 @keyframes celebrationOut {
-    from {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0.5);
-    }
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
 }
 
 @keyframes bounce {
-    0%, 20%, 50%, 80%, 100% {
-        transform: translateY(0);
-    }
-    40% {
-        transform: translateY(-10px);
-    }
-    60% {
-        transform: translateY(-5px);
-    }
+  0%,
+  20%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
 }
 
 /* 進捗バーのアニメーション */
 .progress-bar {
-    transition: width 0.6s ease-in-out;
+  transition: width 0.6s ease-in-out;
 }
 
 /* 統計カードのホバーエフェクト */
 .stats-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stats-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 /* タスクリストのアニメーション */
 .task-item {
-    transition: all 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .task-item:hover {
-    background-color: #f8f9fa;
+  background-color: #f8f9fa;
 }
 
 .task-completed .task-text {
-    text-decoration: line-through;
-    color: #6c757d;
-    transition: all 0.3s ease;
+  text-decoration: line-through;
+  color: #6c757d;
+  transition: all 0.3s ease;
 }
 ```
 
@@ -192,214 +196,239 @@ document.addEventListener('DOMContentLoaded', function() {
 
 ```html
 <!-- app/templates/simple/todos_list.html の強化版 -->
-{% extends "base.html" %}
-
-{% block title %}✅ To-Do リスト{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/achievement.css') }}">
-{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}✅ To-Do リスト{% endblock %} {%
+block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/achievement.css') }}"
+/>
+{% endblock %} {% block content %}
 <div class="container">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>✅ To-Do リスト</h2>
-                <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary">
-                    ➕ 新しいタスク
-                </a>
-            </div>
-            
-            <!-- 進捗バー -->
-            {% if stats.total > 0 %}
-            <div class="card mb-4">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0">全体進捗</h6>
-                        <span class="text-muted">{{ stats.completed }}/{{ stats.total }}</span>
-                    </div>
-                    <div class="progress" style="height: 10px;">
-                        <div class="progress-bar bg-success" 
-                             role="progressbar" 
-                             style="width: {{ stats.completion_rate }}%"
-                             aria-valuenow="{{ stats.completion_rate }}" 
-                             aria-valuemin="0" 
-                             aria-valuemax="100">
-                        </div>
-                    </div>
-                    <div class="text-center mt-2">
-                        <strong>{{ "%.1f"|format(stats.completion_rate) }}% 完了</strong>
-                        {% if stats.completion_rate == 100 %}
-                            <span class="text-success ms-2">🎉 全て完了！素晴らしい！</span>
-                        {% elif stats.completion_rate >= 75 %}
-                            <span class="text-info ms-2">💪 もう少しで完了！</span>
-                        {% elif stats.completion_rate >= 50 %}
-                            <span class="text-warning ms-2">👍 順調に進んでいます！</span>
-                        {% elif stats.completion_rate > 0 %}
-                            <span class="text-primary ms-2">🌟 良いスタート！</span>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- 統計カード -->
-            <div class="row mb-4">
-                <div class="col-md-3">
-                    <div class="card stats-card text-center">
-                        <div class="card-body">
-                            <h5 class="card-title">📝 {{ stats.total }}</h5>
-                            <p class="card-text">総タスク数</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card stats-card text-center">
-                        <div class="card-body">
-                            <h5 class="card-title text-success">✅ {{ stats.completed }}</h5>
-                            <p class="card-text">完了済み</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card stats-card text-center">
-                        <div class="card-body">
-                            <h5 class="card-title text-warning">⏰ {{ stats.remaining }}</h5>
-                            <p class="card-text">残りタスク</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card stats-card text-center">
-                        <div class="card-body">
-                            <h5 class="card-title text-info">📊 {{ "%.1f"|format(stats.completion_rate) }}%</h5>
-                            <p class="card-text">完了率</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- To-Doリスト -->
-            {% if todos %}
-                <!-- 未完了タスク -->
-                {% set pending_todos = todos | selectattr("is_completed", "equalto", False) | list %}
-                {% if pending_todos %}
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0">⏰ やることリスト ({{ pending_todos|length }}件)</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="list-group list-group-flush">
-                            {% for todo in pending_todos %}
-                            <div class="list-group-item task-item {{ 'task-completed' if todo.is_completed else '' }}">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="d-flex align-items-center">
-                                        <form method="POST" action="{{ url_for('simple.todos_toggle', todo_id=todo.id) }}" style="display: inline;">
-                                            <button type="submit" 
-                                                    class="btn btn-sm me-3 task-toggle-btn {{ 'btn-success' if todo.is_completed else 'btn-outline-success' }}"
-                                                    data-task-text="{{ todo.text }}"
-                                                    data-is-completing="{{ 'false' if todo.is_completed else 'true' }}">
-                                                {% if todo.is_completed %}
-                                                    ✅
-                                                {% else %}
-                                                    ⭕
-                                                {% endif %}
-                                            </button>
-                                        </form>
-                                        <div>
-                                            <span class="task-text {{ 'text-decoration-line-through text-muted' if todo.is_completed else '' }}">
-                                                {{ todo.text }}
-                                            </span>
-                                            <br>
-                                            <small class="text-muted">
-                                                作成: {{ todo.created_at.strftime('%Y/%m/%d %H:%M') }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                    
-                                    <div>
-                                        <form method="POST" action="{{ url_for('simple.todos_delete', todo_id=todo.id) }}" 
-                                              style="display: inline;" 
-                                              onsubmit="return confirm('本当に削除しますか？')">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                🗑️
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-                
-                <!-- 完了タスク -->
-                {% set completed_todos = todos | selectattr("is_completed", "equalto", True) | list %}
-                {% if completed_todos %}
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0">🎉 完了したタスク ({{ completed_todos|length }}件)</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="list-group list-group-flush">
-                            {% for todo in completed_todos %}
-                            <div class="list-group-item task-item task-completed">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="d-flex align-items-center">
-                                        <form method="POST" action="{{ url_for('simple.todos_toggle', todo_id=todo.id) }}" style="display: inline;">
-                                            <button type="submit" 
-                                                    class="btn btn-sm me-3 task-toggle-btn btn-success"
-                                                    data-task-text="{{ todo.text }}"
-                                                    data-is-completing="false">
-                                                ✅
-                                            </button>
-                                        </form>
-                                        <div>
-                                            <span class="task-text text-decoration-line-through text-muted">
-                                                {{ todo.text }}
-                                            </span>
-                                            <br>
-                                            <small class="text-muted">
-                                                作成: {{ todo.created_at.strftime('%Y/%m/%d %H:%M') }}
-                                                | 完了: {{ todo.completed_at.strftime('%Y/%m/%d %H:%M') }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                    
-                                    <div>
-                                        <span class="badge bg-success">完了</span>
-                                        <form method="POST" action="{{ url_for('simple.todos_delete', todo_id=todo.id) }}" 
-                                              style="display: inline;" 
-                                              onsubmit="return confirm('本当に削除しますか？')">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-2">
-                                                🗑️
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-            {% else %}
-                <div class="alert alert-info text-center">
-                    <h4>📝 まだタスクがありません</h4>
-                    <p>最初のタスクを作成して始めましょう！</p>
-                    <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary">
-                        ➕ 最初のタスクを作成
-                    </a>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-</div>
-{% endblock %}
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>✅ To-Do リスト</h2>
+        <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary">
+          ➕ 新しいタスク
+        </a>
+      </div>
 
-{% block extra_js %}
+      <!-- 進捗バー -->
+      {% if stats.total > 0 %}
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0">全体進捗</h6>
+            <span class="text-muted"
+              >{{ stats.completed }}/{{ stats.total }}</span
+            >
+          </div>
+          <div class="progress" style="height: 10px;">
+            <div
+              class="progress-bar bg-success"
+              role="progressbar"
+              style="width: {{ stats.completion_rate }}%"
+              aria-valuenow="{{ stats.completion_rate }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+          <div class="text-center mt-2">
+            <strong>{{ "%.1f"|format(stats.completion_rate) }}% 完了</strong>
+            {% if stats.completion_rate == 100 %}
+            <span class="text-success ms-2">🎉 全て完了！素晴らしい！</span>
+            {% elif stats.completion_rate >= 75 %}
+            <span class="text-info ms-2">💪 もう少しで完了！</span>
+            {% elif stats.completion_rate >= 50 %}
+            <span class="text-warning ms-2">👍 順調に進んでいます！</span>
+            {% elif stats.completion_rate > 0 %}
+            <span class="text-primary ms-2">🌟 良いスタート！</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 統計カード -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card stats-card text-center">
+            <div class="card-body">
+              <h5 class="card-title">📝 {{ stats.total }}</h5>
+              <p class="card-text">総タスク数</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stats-card text-center">
+            <div class="card-body">
+              <h5 class="card-title text-success">✅ {{ stats.completed }}</h5>
+              <p class="card-text">完了済み</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stats-card text-center">
+            <div class="card-body">
+              <h5 class="card-title text-warning">⏰ {{ stats.remaining }}</h5>
+              <p class="card-text">残りタスク</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stats-card text-center">
+            <div class="card-body">
+              <h5 class="card-title text-info">
+                📊 {{ "%.1f"|format(stats.completion_rate) }}%
+              </h5>
+              <p class="card-text">完了率</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- To-Doリスト -->
+      {% if todos %}
+      <!-- 未完了タスク -->
+      {% set pending_todos = todos | selectattr("is_completed", "equalto",
+      False) | list %} {% if pending_todos %}
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">⏰ やることリスト ({{ pending_todos|length }}件)</h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            {% for todo in pending_todos %}
+            <div
+              class="list-group-item task-item {{ 'task-completed' if todo.is_completed else '' }}"
+            >
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <form
+                    method="POST"
+                    action="{{ url_for('simple.todos_toggle', todo_id=todo.id) }}"
+                    style="display: inline;"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-sm me-3 task-toggle-btn {{ 'btn-success' if todo.is_completed else 'btn-outline-success' }}"
+                      data-task-text="{{ todo.text }}"
+                      data-is-completing="{{ 'false' if todo.is_completed else 'true' }}"
+                    >
+                      {% if todo.is_completed %} ✅ {% else %} ⭕ {% endif %}
+                    </button>
+                  </form>
+                  <div>
+                    <span
+                      class="task-text {{ 'text-decoration-line-through text-muted' if todo.is_completed else '' }}"
+                    >
+                      {{ todo.text }}
+                    </span>
+                    <br />
+                    <small class="text-muted">
+                      作成: {{ todo.created_at.strftime('%Y/%m/%d %H:%M') }}
+                    </small>
+                  </div>
+                </div>
+
+                <div>
+                  <form
+                    method="POST"
+                    action="{{ url_for('simple.todos_delete', todo_id=todo.id) }}"
+                    style="display: inline;"
+                    onsubmit="return confirm('本当に削除しますか？')"
+                  >
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      🗑️
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 完了タスク -->
+      {% set completed_todos = todos | selectattr("is_completed", "equalto",
+      True) | list %} {% if completed_todos %}
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            🎉 完了したタスク ({{ completed_todos|length }}件)
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            {% for todo in completed_todos %}
+            <div class="list-group-item task-item task-completed">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <form
+                    method="POST"
+                    action="{{ url_for('simple.todos_toggle', todo_id=todo.id) }}"
+                    style="display: inline;"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-sm me-3 task-toggle-btn btn-success"
+                      data-task-text="{{ todo.text }}"
+                      data-is-completing="false"
+                    >
+                      ✅
+                    </button>
+                  </form>
+                  <div>
+                    <span
+                      class="task-text text-decoration-line-through text-muted"
+                    >
+                      {{ todo.text }}
+                    </span>
+                    <br />
+                    <small class="text-muted">
+                      作成: {{ todo.created_at.strftime('%Y/%m/%d %H:%M') }} |
+                      完了: {{ todo.completed_at.strftime('%Y/%m/%d %H:%M') }}
+                    </small>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="badge bg-success">完了</span>
+                  <form
+                    method="POST"
+                    action="{{ url_for('simple.todos_delete', todo_id=todo.id) }}"
+                    style="display: inline;"
+                    onsubmit="return confirm('本当に削除しますか？')"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-outline-danger ms-2"
+                    >
+                      🗑️
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %} {% else %}
+      <div class="alert alert-info text-center">
+        <h4>📝 まだタスクがありません</h4>
+        <p>最初のタスクを作成して始めましょう！</p>
+        <a href="{{ url_for('simple.todos_new') }}" class="btn btn-primary">
+          ➕ 最初のタスクを作成
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
 <script src="{{ url_for('static', filename='js/achievement.js') }}"></script>
 {% endblock %}
 ```
@@ -446,7 +475,7 @@ def get_motivation_message(completion_rate, completed_count):
             "💪 新しい一日の始まりです！",
             "🌟 今日も頑張っていきましょう！"
         ]
-    
+
     import random
     return random.choice(messages)
 
@@ -455,25 +484,25 @@ def get_motivation_message(completion_rate, completed_count):
 def todos_list():
     """To-Do一覧ページ（達成感強化版）"""
     todos = SimpleTodo.query.order_by(SimpleTodo.created_at.desc()).all()
-    
+
     # 統計情報
     total_count = len(todos)
     completed_count = sum(1 for todo in todos if todo.is_completed)
     remaining_count = total_count - completed_count
     completion_rate = (completed_count / total_count * 100) if total_count > 0 else 0
-    
+
     stats = {
         'total': total_count,
         'completed': completed_count,
         'remaining': remaining_count,
         'completion_rate': completion_rate
     }
-    
+
     # モチベーションメッセージ
     motivation_message = get_motivation_message(completion_rate, completed_count)
-    
-    return render_template('simple/todos_list.html', 
-                         todos=todos, 
+
+    return render_template('simple/todos_list.html',
+                         todos=todos,
                          stats=stats,
                          motivation_message=motivation_message)
 ```
@@ -496,9 +525,18 @@ def todos_list():
 
 ```css
 @keyframes taskComplete {
-    0% { background-color: #fff; transform: scale(1); }
-    50% { background-color: #d4edda; transform: scale(1.02); }
-    100% { background-color: #fff; transform: scale(1); }
+  0% {
+    background-color: #fff;
+    transform: scale(1);
+  }
+  50% {
+    background-color: #d4edda;
+    transform: scale(1.02);
+  }
+  100% {
+    background-color: #fff;
+    transform: scale(1);
+  }
 }
 ```
 
@@ -514,7 +552,7 @@ def todos_list():
 2. **強化**: アニメーション、進捗表示、分類表示
 3. **演出**: お祝いメッセージ、モチベーション向上
 
-**例え話**: 家を建てる時の「基礎→壁→屋根→内装→装飾」のように、段階的に機能を充実させています。
+**例え話**: 家を建てる時の「基礎 → 壁 → 屋根 → 内装 → 装飾」のように、段階的に機能を充実させています。
 
 ---
 
@@ -525,21 +563,25 @@ def todos_list():
 ### 動作確認手順
 
 1. **サーバーを起動**
+
    ```bash
    task run
    ```
 
 2. **進捗バーの確認**
+
    - 複数のタスクを作成
    - 一部のタスクを完了にして進捗バーの変化を確認
    - 完了率に応じたメッセージの変化を確認
 
 3. **アニメーション効果の確認**
+
    - タスクを完了にした時のお祝いポップアップ
    - 統計カードのホバーエフェクト
    - プログレスバーのアニメーション
 
 4. **タスクの分類表示**
+
    - 「やることリスト」と「完了したタスク」の分離
    - 完了タスクの見た目の変化（取り消し線、グレー表示）
 
@@ -559,14 +601,17 @@ def todos_list():
 ## 心理学的な効果
 
 ### 1. 達成感の可視化
+
 - 進捗バーで「どれだけ進んだか」が一目で分かる
 - 完了タスクが蓄積されることで満足感が持続
 
 ### 2. ゲーミフィケーション
+
 - レベルアップのような演出で継続意欲を向上
 - 「全完了」という明確なゴール設定
 
 ### 3. 即座のフィードバック
+
 - ボタンを押すとすぐに結果が分かる
 - アニメーションで「反応している」感を演出
 

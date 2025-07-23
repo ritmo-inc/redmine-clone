@@ -154,7 +154,7 @@ block content %}
             </a>
           </div>
         </div>
-        
+
         <!-- タスクフィルター -->
         <div class="d-flex gap-2 mb-3">
           <button class="btn btn-outline-secondary btn-sm active" onclick="filterTasks('all')">
@@ -248,7 +248,7 @@ block content %}
                       </button>
                     </form>
                     {% endif %}
-                    
+
                     <!-- 担当者変更 -->
                     <div class="btn-group">
                       <button class="btn btn-outline-info btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" title="担当者変更">
@@ -277,7 +277,7 @@ block content %}
                         </li>
                       </ul>
                     </div>
-                    
+
                     <!-- 詳細ボタン -->
                     <a href="{{ url_for('project.view_project', project_id=project.id) }}" class="btn btn-outline-primary btn-sm" title="詳細">
                       <i class="bi bi-info-circle"></i>
@@ -358,16 +358,16 @@ block content %}
     window.deleteProject = function () {
       deleteModal.show();
     };
-    
+
     // タスクフィルター機能
     window.filterTasks = function(status) {
       const rows = document.querySelectorAll('.task-row');
       const buttons = document.querySelectorAll('.btn-outline-secondary');
-      
+
       // ボタンのアクティブ状態を更新
       buttons.forEach(btn => btn.classList.remove('active'));
       event.target.classList.add('active');
-      
+
       // タスク行の表示/非表示を切り替え
       rows.forEach(row => {
         if (status === 'all') {
@@ -377,18 +377,18 @@ block content %}
         }
       });
     };
-    
+
     // 期限切れタスクのハイライト
     document.querySelectorAll('[data-overdue="true"]').forEach(row => {
       row.classList.add('table-danger');
     });
-    
+
     // 担当者変更時の確認
     document.querySelectorAll('form[action*="assign_task"]').forEach(form => {
       form.addEventListener('submit', function(e) {
         const assigneeId = this.querySelector('input[name="assignee_id"]').value;
         const assigneeName = this.querySelector('button[type="submit"]').textContent.trim();
-        
+
         if (assigneeId === '') {
           if (!confirm('担当者を解除してもよろしいですか？')) {
             e.preventDefault();

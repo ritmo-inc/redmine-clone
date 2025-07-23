@@ -29,14 +29,14 @@ class LoginForm(FlaskForm):
             Email(message='正しいメールアドレスを入力してください')
         ]
     )
-    
+
     password = PasswordField(
         'パスワード',
         validators=[
             DataRequired(message='パスワードを入力してください')
         ]
     )
-    
+
     remember_me = BooleanField('ログイン状態を保持する')
     submit = SubmitField('ログイン')
 ```
@@ -45,81 +45,78 @@ class LoginForm(FlaskForm):
 
 ```html
 <!-- app/templates/auth/login.html -->
-{% extends "base.html" %}
-
-{% block title %}🔑 ログイン{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}🔑 ログイン{% endblock %} {% block
+content %}
 <div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="text-center">🔑 ログイン</h3>
-                </div>
-                <div class="card-body">
-                    <form method="POST">
-                        {{ form.hidden_tag() }}
-                        
-                        <div class="mb-3">
-                            {{ form.email.label(class="form-label") }}
-                            {{ form.email(class="form-control", placeholder="example@email.com") }}
-                            {% if form.email.errors %}
-                                <div class="text-danger">
-                                    {% for error in form.email.errors %}
-                                        <small>{{ error }}</small>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            {{ form.password.label(class="form-label") }}
-                            {{ form.password(class="form-control") }}
-                            {% if form.password.errors %}
-                                <div class="text-danger">
-                                    {% for error in form.password.errors %}
-                                        <small>{{ error }}</small>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3 form-check">
-                            {{ form.remember_me(class="form-check-input") }}
-                            {{ form.remember_me.label(class="form-check-label") }}
-                        </div>
-                        
-                        <div class="d-grid">
-                            {{ form.submit(class="btn btn-primary btn-lg") }}
-                        </div>
-                    </form>
-                    
-                    <hr>
-                    <p class="text-center">
-                        アカウントをお持ちでない方は 
-                        <a href="{{ url_for('auth.register') }}">新規登録</a>
-                    </p>
-                </div>
-            </div>
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="text-center">🔑 ログイン</h3>
         </div>
+        <div class="card-body">
+          <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }} {{
+              form.email(class="form-control", placeholder="example@email.com")
+              }} {% if form.email.errors %}
+              <div class="text-danger">
+                {% for error in form.email.errors %}
+                <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.password.label(class="form-label") }} {{
+              form.password(class="form-control") }} {% if form.password.errors
+              %}
+              <div class="text-danger">
+                {% for error in form.password.errors %}
+                <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3 form-check">
+              {{ form.remember_me(class="form-check-input") }} {{
+              form.remember_me.label(class="form-check-label") }}
+            </div>
+
+            <div class="d-grid">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+            </div>
+          </form>
+
+          <hr />
+          <p class="text-center">
+            アカウントをお持ちでない方は
+            <a href="{{ url_for('auth.register') }}">新規登録</a>
+          </p>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <style>
-.card {
+  .card {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
+  }
 
-.btn-primary {
+  .btn-primary {
     background: linear-gradient(45deg, #007bff, #0056b3);
     border: none;
-}
+  }
 
-.btn-primary:hover {
+  .btn-primary:hover {
     background: linear-gradient(45deg, #0056b3, #004085);
     transform: translateY(-1px);
-}
+  }
 </style>
 {% endblock %}
 ```
@@ -134,28 +131,28 @@ def login():
     # 既にログインしている場合はホームへ
     if current_user.is_authenticated:
         return redirect(url_for('main.home'))
-    
+
     form = LoginForm()
-    
+
     if form.validate_on_submit():
         # メールアドレスでユーザーを検索
         user = User.query.filter_by(email=form.email.data).first()
-        
+
         # ユーザーが存在し、パスワードが正しい場合
         if user and user.check_password(form.password.data):
             # ログイン処理
             login_user(user, remember=form.remember_me.data)
-            
+
             # ログイン後のリダイレクト処理
             next_page = request.args.get('next')
             if next_page and is_safe_url(next_page):
                 return redirect(next_page)
-            
+
             flash(f'👋 おかえりなさい、{user.name}さん！', 'success')
             return redirect(url_for('main.home'))
         else:
             flash('❌ メールアドレスまたはパスワードが正しくありません', 'error')
-    
+
     return render_template('auth/login.html', form=form)
 ```
 
@@ -200,19 +197,19 @@ from flask_login import LoginManager
 
 def create_app():
     app = Flask(__name__)
-    
+
     # Flask-Login の設定
     login_manager = LoginManager()
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'  # ログインページのエンドポイント
     login_manager.login_message = 'この機能を使うにはログインが必要です'
     login_manager.login_message_category = 'info'
-    
+
     @login_manager.user_loader
     def load_user(user_id):
         """ユーザーIDからユーザーオブジェクトを取得"""
         return User.query.get(int(user_id))
-    
+
     return app
 ```
 
@@ -226,11 +223,11 @@ def create_app():
         <a class="navbar-brand" href="{{ url_for('main.index') }}">
             📋 タスク管理アプリ
         </a>
-        
+
         <div class="navbar-nav ms-auto">
             {% if current_user.is_authenticated %}
                 <div class="dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" 
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
                        data-bs-toggle="dropdown">
                         👤 {{ current_user.display_name }}
                     </a>
@@ -285,7 +282,7 @@ if user and user.check_password(form.password.data):
 2. パスワードをハッシュ化して比較
 3. 一致すればログイン成功
 
-**例え話**: 銀行のATMと同じ。カード（メールアドレス）と暗証番号（パスワード）の両方が正しい時だけアクセス可能。
+**例え話**: 銀行の ATM と同じ。カード（メールアドレス）と暗証番号（パスワード）の両方が正しい時だけアクセス可能。
 
 ### 3. セキュアなリダイレクト
 
@@ -318,21 +315,25 @@ def secret_page():
 ### 動作確認手順
 
 1. **サーバーを起動**
+
    ```bash
    task run
    ```
 
 2. **ログイン機能をテスト**
+
    - `http://localhost:5000/auth/login` にアクセス
    - 昨日作成したアカウントでログイン
    - 正しい情報：ログイン成功
    - 間違った情報：エラーメッセージ表示
 
 3. **ログイン状態の確認**
+
    - ナビゲーションバーに名前とメニューが表示される
    - ログイン後は再度ログインページにアクセスできない
 
 4. **保護されたページのテスト**
+
    - ログアウト状態で保護されたページにアクセス
    - 自動的にログインページにリダイレクトされる
 
@@ -343,7 +344,7 @@ def secret_page():
 ### 期待される結果
 
 - ✅ 正しい情報でログインできる
-- ✅ 間違った情報でエラーメッセージが表示される  
+- ✅ 間違った情報でエラーメッセージが表示される
 - ✅ ログイン後、適切にリダイレクトされる
 - ✅ 保護されたページがログイン必須になる
 - ✅ Remember Me 機能が正常に動作する
@@ -353,17 +354,20 @@ def secret_page():
 ## セキュリティベストプラクティス
 
 ### 1. パスワード攻撃対策
+
 - 複数回の失敗でアカウントロック（今後実装予定）
 - 強力なパスワードの推奨
 - ハッシュ化による安全な保存
 
 ### 2. セッション管理
+
 - セッションの適切な有効期限
 - ログアウト時の完全なセッション削除
 - セッションハイジャック対策
 
-### 3. CSRF攻撃対策
-- Flask-WTFによる自動CSRF保護
+### 3. CSRF 攻撃対策
+
+- Flask-WTF による自動 CSRF 保護
 - フォームトークンの検証
 
 ---
@@ -373,15 +377,18 @@ def secret_page():
 ### よくある問題と解決方法
 
 #### 1. ログインできない
+
 - メールアドレスとパスワードを再確認
 - データベースにユーザーが正しく登録されているか確認
 
 #### 2. ログイン後にエラー
+
 - `login_manager.login_view` の設定を確認
 - `user_loader` 関数が正しく実装されているか確認
 
 #### 3. Remember Me が効かない
-- ブラウザのCookie設定を確認
+
+- ブラウザの Cookie 設定を確認
 - SECRET_KEY が正しく設定されているか確認
 
 ---

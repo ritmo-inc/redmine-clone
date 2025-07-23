@@ -28,7 +28,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 class User(UserMixin, db.Model):
     """ユーザーモデル"""
     __tablename__ = 'user'
-    
+
     id = mapped_column(db.Integer, primary_key=True)
     name = mapped_column(db.String(100), nullable=False)
     email = mapped_column(db.String(120), unique=True, nullable=False)
@@ -36,15 +36,15 @@ class User(UserMixin, db.Model):
     is_active = mapped_column(db.Boolean, default=True)
     is_admin = mapped_column(db.Boolean, default=False)
     created_at = mapped_column(db.DateTime, default=datetime.utcnow)
-    
+
     def set_password(self, password):
         """パスワードをハッシュ化して保存"""
         self.password_hash = generate_password_hash(password)
-    
+
     def check_password(self, password):
         """パスワードの確認"""
         return check_password_hash(self.password_hash, password)
-    
+
     @property
     def display_name(self):
         """表示用の名前"""
@@ -71,7 +71,7 @@ class RegistrationForm(FlaskForm):
             Length(min=2, max=50, message='お名前は2文字以上50文字以内で入力してください')
         ]
     )
-    
+
     email = StringField(
         'メールアドレス',
         validators=[
@@ -79,7 +79,7 @@ class RegistrationForm(FlaskForm):
             Email(message='正しいメールアドレスを入力してください')
         ]
     )
-    
+
     password = PasswordField(
         'パスワード',
         validators=[
@@ -87,7 +87,7 @@ class RegistrationForm(FlaskForm):
             Length(min=6, message='パスワードは6文字以上で入力してください')
         ]
     )
-    
+
     password2 = PasswordField(
         'パスワード（確認）',
         validators=[
@@ -95,9 +95,9 @@ class RegistrationForm(FlaskForm):
             EqualTo('password', message='パスワードが一致しません')
         ]
     )
-    
+
     submit = SubmitField('アカウント作成')
-    
+
     def validate_email(self, email):
         """メールアドレスの重複チェック"""
         user = User.query.filter_by(email=email.data).first()
@@ -124,27 +124,27 @@ def register():
     # 既にログインしている場合はホームにリダイレクト
     if current_user.is_authenticated:
         return redirect(url_for('main.home'))
-    
+
     form = RegistrationForm()
-    
+
     if form.validate_on_submit():
         # 新しいユーザーを作成
         user = User()
         user.name = form.name.data
         user.email = form.email.data
         user.set_password(form.password.data)
-        
+
         # データベースに保存
         db.session.add(user)
         db.session.commit()
-        
+
         flash(f'🎉 {user.name}さん、アカウント作成が完了しました！', 'success')
-        
+
         # 自動ログイン
         login_user(user)
-        
+
         return redirect(url_for('main.home'))
-    
+
     return render_template('auth/register.html', form=form)
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
@@ -152,25 +152,25 @@ def login():
     """ログイン"""
     if current_user.is_authenticated:
         return redirect(url_for('main.home'))
-    
+
     form = LoginForm()
-    
+
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data).first()
-        
+
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember_me.data)
-            
+
             # ログイン後のリダイレクト先
             next_page = request.args.get('next')
             if next_page:
                 return redirect(next_page)
-            
+
             flash(f'👋 おかえりなさい、{user.name}さん！', 'success')
             return redirect(url_for('main.home'))
         else:
             flash('❌ メールアドレスまたはパスワードが正しくありません', 'error')
-    
+
     return render_template('auth/login.html', form=form)
 
 @auth_bp.route('/logout')
@@ -186,85 +186,82 @@ def logout():
 
 ```html
 <!-- app/templates/auth/register.html -->
-{% extends "base.html" %}
-
-{% block title %}👤 アカウント作成{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}👤 アカウント作成{% endblock %} {%
+block content %}
 <div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="text-center">👤 新規アカウント作成</h3>
-                </div>
-                <div class="card-body">
-                    <form method="POST">
-                        {{ form.hidden_tag() }}
-                        
-                        <div class="mb-3">
-                            {{ form.name.label(class="form-label") }}
-                            {{ form.name(class="form-control") }}
-                            {% if form.name.errors %}
-                                <div class="text-danger">
-                                    {% for error in form.name.errors %}
-                                        <small>{{ error }}</small>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            {{ form.email.label(class="form-label") }}
-                            {{ form.email(class="form-control") }}
-                            {% if form.email.errors %}
-                                <div class="text-danger">
-                                    {% for error in form.email.errors %}
-                                        <small>{{ error }}</small>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            {{ form.password.label(class="form-label") }}
-                            {{ form.password(class="form-control") }}
-                            <small class="form-text text-muted">6文字以上で入力してください</small>
-                            {% if form.password.errors %}
-                                <div class="text-danger">
-                                    {% for error in form.password.errors %}
-                                        <small>{{ error }}</small>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            {{ form.password2.label(class="form-label") }}
-                            {{ form.password2(class="form-control") }}
-                            {% if form.password2.errors %}
-                                <div class="text-danger">
-                                    {% for error in form.password2.errors %}
-                                        <small>{{ error }}</small>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="d-grid">
-                            {{ form.submit(class="btn btn-primary btn-lg") }}
-                        </div>
-                    </form>
-                    
-                    <hr>
-                    <p class="text-center">
-                        既にアカウントをお持ちですか？ 
-                        <a href="{{ url_for('auth.login') }}">ログイン</a>
-                    </p>
-                </div>
-            </div>
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="text-center">👤 新規アカウント作成</h3>
         </div>
+        <div class="card-body">
+          <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.name.label(class="form-label") }} {{
+              form.name(class="form-control") }} {% if form.name.errors %}
+              <div class="text-danger">
+                {% for error in form.name.errors %}
+                <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }} {{
+              form.email(class="form-control") }} {% if form.email.errors %}
+              <div class="text-danger">
+                {% for error in form.email.errors %}
+                <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.password.label(class="form-label") }} {{
+              form.password(class="form-control") }}
+              <small class="form-text text-muted"
+                >6文字以上で入力してください</small
+              >
+              {% if form.password.errors %}
+              <div class="text-danger">
+                {% for error in form.password.errors %}
+                <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.password2.label(class="form-label") }} {{
+              form.password2(class="form-control") }} {% if
+              form.password2.errors %}
+              <div class="text-danger">
+                {% for error in form.password2.errors %}
+                <small>{{ error }}</small>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="d-grid">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+            </div>
+          </form>
+
+          <hr />
+          <p class="text-center">
+            既にアカウントをお持ちですか？
+            <a href="{{ url_for('auth.login') }}">ログイン</a>
+          </p>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 {% endblock %}
 ```
@@ -274,29 +271,23 @@ def logout():
 ```html
 <!-- app/templates/includes/navbar.html -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand" href="{{ url_for('main.index') }}">
-            📋 タスク管理アプリ
-        </a>
-        
-        <div class="navbar-nav ms-auto">
-            {% if current_user.is_authenticated %}
-                <span class="navbar-text me-3">
-                    👋 {{ current_user.display_name }}さん
-                </span>
-                <a class="nav-link" href="{{ url_for('auth.logout') }}">
-                    ログアウト
-                </a>
-            {% else %}
-                <a class="nav-link" href="{{ url_for('auth.login') }}">
-                    ログイン
-                </a>
-                <a class="nav-link" href="{{ url_for('auth.register') }}">
-                    新規登録
-                </a>
-            {% endif %}
-        </div>
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('main.index') }}">
+      📋 タスク管理アプリ
+    </a>
+
+    <div class="navbar-nav ms-auto">
+      {% if current_user.is_authenticated %}
+      <span class="navbar-text me-3">
+        👋 {{ current_user.display_name }}さん
+      </span>
+      <a class="nav-link" href="{{ url_for('auth.logout') }}"> ログアウト </a>
+      {% else %}
+      <a class="nav-link" href="{{ url_for('auth.login') }}"> ログイン </a>
+      <a class="nav-link" href="{{ url_for('auth.register') }}"> 新規登録 </a>
+      {% endif %}
     </div>
+  </div>
 </nav>
 ```
 
@@ -356,16 +347,19 @@ validators=[
 ### 動作確認手順
 
 1. **サーバーを起動**
+
    ```bash
    task run
    ```
 
 2. **新規登録を試す**
+
    - `http://localhost:5000/auth/register` にアクセス
    - 名前、メールアドレス、パスワードを入力
    - 「アカウント作成」ボタンをクリック
 
 3. **ログイン状態を確認**
+
    - 登録後、自動でログインされる
    - ナビゲーションバーに名前が表示される
 
@@ -385,17 +379,20 @@ validators=[
 ## セキュリティのポイント
 
 ### 1. パスワードの安全性
-- 最低6文字以上
+
+- 最低 6 文字以上
 - ハッシュ化して保存
 - 生パスワードはログに残さない
 
 ### 2. メールアドレスの重複チェック
+
 - 同じメールアドレスでの重複登録を防ぐ
 - ユニーク制約でデータベースレベルでも保護
 
 ### 3. 入力値の検証
-- XSS攻撃対策（自動エスケープ）
-- SQLインジェクション対策（ORMの使用）
+
+- XSS 攻撃対策（自動エスケープ）
+- SQL インジェクション対策（ORM の使用）
 
 ---
 
