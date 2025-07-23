@@ -239,3 +239,12 @@ Remember:
 - You aren't gonna need it (YAGNI principle)
 - Write code for maintainability
 - Think about security first
+
+---
+
+## ショートカットエイリアス
+
+以下のエイリアスコマンドを使用して、開発効率を向上させることができます：
+
+- `/update-rules`: **これまでの会話内容を分析し、出てきた新しいルールや改善点を整理してまとめ、追加内容を提示して承認を得てからcopilot-instructions.mdに追加する**
+- `/renew`: **copilot-instructions.mdの内容を一切変更せず、AIが理解しやすい文章構造に整理・最適化する（指示の追加・削除・意味変更は絶対禁止）**
