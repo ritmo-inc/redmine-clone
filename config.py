@@ -1,4 +1,5 @@
 import os
+import secrets
 from datetime import timedelta
 
 
@@ -7,7 +8,7 @@ class Config:
 
     # 基本設定
     # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
-    SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-key-change-in-production-warning"
+    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
     SESSION_COOKIE_SECURE = False  # 開発環境ではFalse

@@ -61,8 +61,11 @@ def list_tasks():
     project_ids = [p.id for p in user_projects]
 
     # タスクを取得（最新順で表示）
+    # join を使用してN+1クエリ問題を回避
+    from sqlalchemy.orm import joinedload
     tasks = (
         Task.query.filter(Task.project_id.in_(project_ids))
+        .options(joinedload(Task.project), joinedload(Task.assignee))
         .order_by(Task.created_at.desc())
         .all()
     )
@@ -200,14 +203,13 @@ def create():
 
         try:
             # 新しいタスクを作成
-            new_task = Task(
-                title=title,
-                description=description,
-                project_id=project_id,
-                created_by=current_user.id,
-                assignee_id=assignee_id if assignee_id else None,
-                due_at=due_at,
-            )
+            new_task = Task()
+            new_task.title = title
+            new_task.description = description
+            new_task.project_id = project_id
+            new_task.created_by = current_user.id
+            new_task.assignee_id = assignee_id if assignee_id else None
+            new_task.due_at = due_at
 
             # データベースに保存
             db.session.add(new_task)
@@ -425,12 +427,10 @@ def add_comment(task_id):
         # コメントを作成
         from app.models.task_comment import TaskComment
 
-        comment = TaskComment(
-            task_id=task_id,
-            user_id=current_user.id,
-            content=content,
-            created_at=datetime.now(),
-        )
+        comment = TaskComment()
+        comment.task_id = task_id
+        comment.user_id = current_user.id
+        comment.content = content
 
         # データベースに保存
         db.session.add(comment)

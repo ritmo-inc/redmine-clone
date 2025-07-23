@@ -3,7 +3,7 @@
 プロジェクトの作成、表示、編集、削除機能
 """
 
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -109,12 +109,11 @@ def create():
             description = sanitize_input(form.description.data)
 
             # 新しいプロジェクトを作成
-            project = Project(
-                title=title,
-                description=description,
-                status=form.status.data,
-                created_by=current_user.id,
-            )
+            project = Project()
+            project.title = title
+            project.description = description
+            project.status = form.status.data
+            project.created_by = current_user.id
 
             # 作成者を自動的にメンバーに追加
             project.members.append(current_user)
@@ -128,11 +127,11 @@ def create():
 
         except Exception as e:
             db.session.rollback()
-            print(f"Project creation failed: {e}")  # デバッグ用
+            current_app.logger.error(f"Project creation failed: {e}")
             flash("プロジェクトの作成に失敗しました。", "error")
     else:
         if form.errors:
-            print(f"Form validation errors: {form.errors}")  # デバッグ用
+            current_app.logger.warning(f"Form validation errors: {form.errors}")
 
     return render_template("project/new.html", form=form)
 

@@ -1,17 +1,21 @@
+import logging
+
 from app import db
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
 from app.models.user import User
+
+logger = logging.getLogger(__name__)
 
 
 def seed_test_data() -> None:
     """テスト用のシードデータを作成する"""
     # 既存データがある場合は作成しない（ユニーク制約違反を防ぐ）
     if User.query.count() > 0:
-        print("シードデータは既に存在します。")
+        logger.info("シードデータは既に存在します。")
         return
 
-    print("シードデータを作成しています...")
+    logger.info("シードデータを作成しています...")
 
     # 管理者ユーザーの作成
     admin = User()
@@ -45,26 +49,24 @@ def seed_test_data() -> None:
     user2.set_password("password")
     db.session.add(user2)
 
-    print("ユーザーを作成しました。")
+    logger.info("ユーザーを作成しました。")
 
     # 一度コミットしてIDを取得
     db.session.commit()
 
     # プロジェクトの作成
-    project1 = Project(
-        title="テストプロジェクト1",
-        description="これはテスト用のプロジェクト1です",
-        status="active",
-        created_by=admin.id,
-    )
+    project1 = Project()
+    project1.title = "テストプロジェクト1"
+    project1.description = "これはテスト用のプロジェクト1です"
+    project1.status = "active"
+    project1.created_by = admin.id
     db.session.add(project1)
 
-    project2 = Project(
-        title="テストプロジェクト2",
-        description="これはテスト用のプロジェクト2です",
-        status="active",
-        created_by=user1.id,
-    )
+    project2 = Project()
+    project2.title = "テストプロジェクト2"
+    project2.description = "これはテスト用のプロジェクト2です"
+    project2.status = "active"
+    project2.created_by = user1.id
     db.session.add(project2)
 
     # 一度コミットしてIDを取得
@@ -110,4 +112,4 @@ def seed_test_data() -> None:
     # 変更をコミット
     db.session.commit()
 
-    print("シードデータの作成が完了しました。")
+    logger.info("シードデータの作成が完了しました。")

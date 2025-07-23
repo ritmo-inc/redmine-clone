@@ -46,7 +46,8 @@ class User(UserMixin, db.Model):  # type: ignore
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
 
-    # リレーションシップ
+    # リレーションシップ（他のテーブルとの関係を定義）
+    # Taskテーブルとの関係：ユーザーが作成・担当・実行するタスク
     tasks = relationship(
         "Task", foreign_keys="Task.user_id", lazy=True, back_populates="user"
     )
@@ -56,6 +57,8 @@ class User(UserMixin, db.Model):  # type: ignore
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
     )
+    
+    # Projectテーブルとの関係：ユーザーが作成・参加するプロジェクト
     created_projects = relationship(
         "Project",
         foreign_keys="Project.created_by",
@@ -72,9 +75,8 @@ class User(UserMixin, db.Model):  # type: ignore
         back_populates="members",
         overlaps="projects",
     )
-    # SQLAlchemyの動的関係として存在する
 
-    # コメントと添付ファイルのリレーション
+    # コメントと添付ファイルとの関係
     task_comments = relationship(
         "TaskComment", back_populates="user", cascade="all, delete-orphan"
     )

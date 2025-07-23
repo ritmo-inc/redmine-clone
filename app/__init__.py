@@ -185,7 +185,7 @@ def create_app(config_object=None):
         from app.seed import seed_test_data
 
         seed_test_data()
-        print("シードデータを作成しました")
+        app.logger.info("シードデータを作成しました")
 
     return app
 

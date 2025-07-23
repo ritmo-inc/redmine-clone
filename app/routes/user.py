@@ -255,8 +255,8 @@ def change_password():
             flash("新しいパスワードを入力してください。", "error")
             return render_template("user/change_password.html")
 
-        if len(new_password) < 6:
-            flash("新しいパスワードは6文字以上で入力してください。", "error")
+        if len(new_password) < 8:
+            flash("新しいパスワードは8文字以上で入力してください。", "error")
             return render_template("user/change_password.html")
 
         if new_password != confirm_password:
@@ -277,8 +277,13 @@ def change_password():
             flash("パスワードが変更されました。", "success")
             return redirect(url_for("user.profile"))
 
-        except Exception:
+        except (ValueError, AttributeError) as e:
             db.session.rollback()
+            current_app.logger.error(f"Password change validation error: {e}")
+            flash("入力データに問題があります。", "error")
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"Password change failed: {e}")
             flash("パスワードの変更に失敗しました。", "error")
 
     return render_template("user/change_password.html")
