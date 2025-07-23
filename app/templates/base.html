@@ -168,6 +168,15 @@
                 <span>プロジェクト</span>
               </a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('search.') %} active{% endif %}"
+                href="{{ url_for('search.index') }}"
+              >
+                <i class="fas fa-search me-1" aria-hidden="true"></i>
+                <span>検索</span>
+              </a>
+            </li>
             {% if current_user.is_admin %}
             <li class="nav-item">
               <a
@@ -179,6 +188,7 @@
               </a>
             </li>
             {% endif %}
+            <!-- Day 12以降で実装予定
             <li class="nav-item">
               <a
                 class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.') %} active{% endif %}"
@@ -197,12 +207,37 @@
                 <span>データ分析</span>
               </a>
             </li>
+            -->
+            <!-- Day 14で実装予定
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('profile.index') }}">
                 <i class="fas fa-user"></i> プロファイル
               </a>
             </li>
+            -->
           </ul>
+
+          <!-- クイック検索フォーム -->
+          <form class="d-flex me-3" method="GET" action="{{ url_for('search.quick_search') }}">
+            <div class="input-group" style="width: 250px;">
+              <input
+                type="text"
+                class="form-control border-0 bg-white bg-opacity-75"
+                placeholder="🔍 タスク・プロジェクト検索..."
+                name="keyword"
+                value="{{ request.args.get('keyword', '') }}"
+                style="border-radius: 20px 0 0 20px !important;"
+              >
+              <button
+                class="btn btn-light border-0"
+                type="submit"
+                style="border-radius: 0 20px 20px 0 !important;"
+              >
+                <i class="fas fa-search text-primary"></i>
+              </button>
+            </div>
+          </form>
+
           <ul class="navbar-nav">
             <li class="nav-item dropdown">
               <a

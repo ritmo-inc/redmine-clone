@@ -1,25 +1,27 @@
-# 🎮 初心者が夢中になる 30日間 Flask 学習プラン
+# 🎮 初心者が夢中になる 30 日間 Flask 学習プラン
 
 ## 🌟 **「毎日が楽しみになる」タスク管理アプリ開発**
 
 ### 💡 **コンセプト**
+
 - **「今日何作るの？」がワクワクする**
 - **「これ、実際に使える！」が実感できる**
 - **「友達に自慢したくなる」完成度**
 
-### 🎯 **30日間で完成するタスク管理アプリ**
+### 🎯 **30 日間で完成するタスク管理アプリ**
 
 **完成品の魅力：**
+
 - 自分専用のタスク管理アプリ
 - 友達や家族と一緒にプロジェクトが組める
-- スマホでもPCでも使える実用性
-- Renderでインターネット公開可能
+- スマホでも PC でも使える実用性
+- Render でインターネット公開可能
 
 ---
 
 ## 🚀 **今すぐ始めよう！**
 
-### クイックスタート（5分で動かす）
+### クイックスタート（5 分で動かす）
 
 ```bash
 # 1. プロジェクトフォルダに移動
@@ -38,56 +40,62 @@ poetry run python wsgi.py
 
 ---
 
-## 📚 **楽しい30日間の学習プラン**
+## 📚 **楽しい 30 日間の学習プラン**
 
 ### 🌱 **Week 1: はじめの一歩（基礎の基礎）**
-- **[Day 1](doc/01_fun_setup_environment.md)**: 🚀 環境構築 - 自分だけの開発環境
-- **[Day 2](doc/02_fun_basic_task_display.md)**: 📝 最初のタスク表示 - データベースの魔法
-- **[Day 3](doc/03_fun_user_registration.md)**: 👤 ユーザー登録 - 僕/私の作品です
-- **[Day 4](doc/04_fun_login_system.md)**: 🔑 ログイン機能 - 秘密の合言葉
-- **[Day 5](doc/05_fun_todo_list.md)**: 📋 To-Doリスト - 実際に使える！
-- **[Day 6](doc/06_fun_achievement_system.md)**: ✅ 達成感機能 - やった！の演出
-- **[Day 7](doc/07_fun_dashboard.md)**: 🏠 ダッシュボード - プロっぽい管理画面
+
+- **[Day 1](doc/01_setup_environment.md)**: 🚀 環境構築 - 開発環境をセットアップ
+- **[Day 2](doc/02_task_display.md)**: 📝 最初のタスク表示 - 基本的なタスク一覧
+- **[Day 3](doc/03_user_registration.md)**: 👤 ユーザー登録 - 僕/私の作品です
+- **[Day 4](doc/04_login_system.md)**: 🔑 ログイン機能 - 秘密の合言葉
+- **[Day 5](doc/05_todo_list.md)**: 📋 To-Do リスト - 実際に使える！
+- **[Day 6](doc/06_achievement_system.md)**: ✅ 達成感機能 - やった！の演出
+- **[Day 7](doc/07_dashboard.md)**: 🏠 ダッシュボード - プロっぽい管理画面
 
 ### 🌸 **Week 2: 友達と一緒（チーム機能）**
-- **[Day 8](doc/08_fun_project_management.md)**: 👥 プロジェクト機能 - みんなでやろう！
-- **[Day 9](doc/09_fun_task_assignment.md)**: 🎯 担当者機能 - 君の担当はこれ！
-- **[Day 10](doc/10_fun_deadline_management.md)**: ⏰ 期限管理 - いつまで？
-- **[Day 11](doc/11_fun_search_feature.md)**: 🔍 検索機能 - あのタスクどこ？
-- **[Day 12](doc/12_fun_basic_statistics.md)**: 📊 基本統計 - 頑張りを見える化！
-- **[Day 13](doc/13_fun_comment_system.md)**: 💬 コメント機能 - メモを残そう！
-- **[Day 14](doc/14_fun_mobile_responsive.md)**: 📱 スマホ対応 - どこでも使える！
 
-### 🌺 **Week 3: 見た目を良くしよう**
-- **[Day 15](doc/15_fun_time_tracking.md)**: ⏱️ 作業時間機能 - 時間を記録しよう！
-- **[Day 16](doc/16_fun_monthly_reports.md)**: 📈 月次集計 - 今月の成果は？
-- **[Day 17](doc/17_fun_design_improvement.md)**: 🎨 デザイン改善 - カッコよく！
-- **[Day 18](doc/18_fun_progress_visualization.md)**: 📊 進捗レポート - 成果を可視化！
-- **[Day 19](doc/19_fun_advanced_search.md)**: 🔍 検索強化 - 探しやすく！
-- **[Day 20](doc/20_fun_dashboard_enhancement.md)**: 📊 ダッシュボード強化 - 一目瞭然！
-- **[Day 21](doc/21_fun_bulk_operations.md)**: 🎯 一括操作 - まとめて処理！
+- **[Day 8](doc/08_project_management.md)**: 👥 プロジェクト機能 - みんなでやろう！
+- **[Day 9](doc/09_task_assignment.md)**: 🎯 担当者機能 - 君の担当はこれ！
+- **[Day 10](doc/10_deadline_management.md)**: ⏰ 期限管理 - いつまで？
+- **[Day 11](doc/11_search_feature.md)**: 🔍 検索機能 - あのタスクどこ？
+- **[Day 12](doc/12_basic_statistics.md)**: 📊 基本統計 - 頑張りを見える化！
+- **[Day 13](doc/13_comment_feature.md)**: 💬 コメント機能 - メモを残そう！
+- **[Day 14](doc/14_mobile_support.md)**: 📱 スマホ対応 - どこでも使える！
 
-### 🌈 **Week 4: 仕上げと公開**
-- **[Day 22](doc/22_fun_status_management.md)**: ✅ ステータス管理 - 状態を管理！
-- **[Day 23](doc/23_fun_user_management.md)**: 👥 ユーザー管理 - チームの仲間！
-- **[Day 24](doc/24_fun_permission_system.md)**: 🔑 権限管理 - 役割分担！
-- **[Day 25](doc/25_fun_error_handling.md)**: 🔧 エラーハンドリング - 安全第一！
-- **[Day 26](doc/26_fun_my_page.md)**: 🏃‍♂️ マイページ機能 - 自分専用！
-- **[Day 27](doc/27_fun_sorting_features.md)**: 📊 ソート機能 - 並び替えて見やすく！
-- **[Day 28](doc/28_fun_final_design.md)**: 🎨 最終デザイン調整 - 最高の見た目！
-- **[Day 29](doc/29_fun_deploy_preparation.md)**: 🌍 デプロイ準備 - 世界デビュー準備！
-- **[Day 30](doc/30_fun_final_deployment.md)**: 🏆 最終デプロイ - 世界公開！
+### 🌺 **Week 3: 見た目を良くしよう（Day 15-21）**
+
+- **[Day 15](doc/15_time_tracking.md)**: ⏱️ 時間記録 - 作業時間を記録しよう！
+- **[Day 16](doc/16_monthly_report.md)**: 📈 月次集計 - 今月の成果は？
+- **[Day 17](doc/17_design_improvement.md)**: 🎨 デザイン改善 - カッコよく！
+- **[Day 18](doc/18_progress_report.md)**: 📊 進捗レポート - 成果を可視化！
+- **[Day 19](doc/19_search_enhancement.md)**: 🔍 検索強化 - 探しやすく！
+- **[Day 20](doc/20_dashboard_enhancement.md)**: 📊 ダッシュボード強化 - 一目瞭然！
+- **[Day 21](doc/21_bulk_operations.md)**: 🎯 一括操作 - まとめて処理！
+
+### 🌈 **Week 4: 仕上げと公開（Day 22-30）**
+
+- **[Day 22](doc/22_status_management.md)**: ✅ ステータス機能強化 - 状態を管理！
+- **[Day 23](doc/23_task_details.md)**: � タスク詳細機能 - 詳しく記録！
+- **[Day 24](doc/24_user_management.md)**: � ユーザー管理 - チームの仲間！
+- **[Day 25](doc/25_error_handling.md)**: 🔧 エラーハンドリング - 安全第一！
+- **[Day 26](doc/26_final_design.md)**: � 最終デザイン調整 - 見た目を整えよう！
+- **[Day 27](doc/27_my_page.md)**: 🏃‍♂️ マイページ機能 - 自分専用！
+- **[Day 28](doc/28_sort_search.md)**: 📊 ソート機能 - 並び替えて見やすく！
+- **[Day 29](doc/29_deployment_prep.md)**: 🌍 デプロイ準備 - 世界デビュー準備！
+- **[Day 30](doc/30_project_completion.md)**: 🏆 最終確認と祝賀 - ついに完成！
 
 ---
 
 ## 🎮 **学習を楽しくする工夫**
 
 ### 🏅 **毎日の達成感**
+
 - **小さな成功体験**: 毎日「動くもの」が完成
 - **視覚的な変化**: 見た目でも分かる進歩
 - **実用性の実感**: 「実際に使える」が体感できる
 
 ### 🌟 **モチベーション維持**
+
 - **実用度 ★ マーク**: 今日作ったものがどれだけ使えるか
 - **友達に自慢ポイント**: 「これ見て！」と言いたくなる機能
 - **将来への期待**: 「明日はもっとすごいのが作れる」
@@ -97,28 +105,32 @@ poetry run python wsgi.py
 ## 📋 **必要な前提知識**
 
 ### ✅ **必須（事前に習得済み）**
-- Python基礎：変数、関数、if文、for文、辞書、リスト
-- HTML基礎：タグ、フォーム、テーブル
-- CSS基礎：セレクタ、プロパティ、Bootstrap概念
+
+- Python 基礎：変数、関数、if 文、for 文、辞書、リスト
+- HTML 基礎：タグ、フォーム、テーブル
+- CSS 基礎：セレクタ、プロパティ、Bootstrap 概念
 
 ### ⏰ **学習時間の目安**
-- **Week 1 (1-1.5時間/日)**: 基礎をゆっくり確実に
-- **Week 2 (1.5-2時間/日)**: 実用機能を段階的に
-- **Week 3 (2-2.5時間/日)**: 見た目と機能の充実
-- **Week 4 (2-3時間/日)**: 仕上げは時間をかけて
+
+- **Week 1 (1-1.5 時間/日)**: 基礎をゆっくり確実に
+- **Week 2 (1.5-2 時間/日)**: 実用機能を段階的に
+- **Week 3 (2-2.5 時間/日)**: 見た目と機能の充実
+- **Week 4 (2-3 時間/日)**: 仕上げは時間をかけて
 
 ---
 
 ## 🏆 **完成後のレベル**
 
 ### 📈 **習得できる技術**
+
 - Flask フレームワークの実践的な使い方
-- データベース設計とSQLAlchemy
+- データベース設計と SQLAlchemy
 - ユーザー認証とセキュリティ
-- レスポンシブWebデザイン
+- レスポンシブ Web デザイン
 - プロジェクト管理システムの実装
 
 ### 🎯 **成功の指標**
+
 - 「明日何作るか楽しみ！」
 - 「友達に見せたい！」
 - 「実際に使ってる！」
@@ -129,6 +141,7 @@ poetry run python wsgi.py
 ## 🔒 **セキュリティについて**
 
 この教材は学習用に最適化されており、本番環境での使用には追加のセキュリティ対策が必要です：
+
 - 環境変数による設定管理
 - より強力なパスワードポリシー
 - レート制限の実装
@@ -139,17 +152,14 @@ poetry run python wsgi.py
 ## 📖 **参考資料**
 
 ### 詳細ガイド
-- **[新30日計画の全体像](doc/NEW_30_DAY_PLAN.md)** - 全体的な学習計画
-- **[初心者向けガイド](doc/BEGINNER_GUIDE.md)** - 基本的な使い方
-- **[開発ノート](doc/DEVELOPMENT_NOTES.md)** - 技術的な詳細
 
-### レガシー教材（上級者向け）
-- `doc/legacy/` フォルダ - 以前の高度な教材
+- **[新 30 日計画の全体像](doc/00_NEW_30_DAY_PLAN.md)** - 全体的な学習計画
+- **[初心者向けガイド](doc/BEGINNER_GUIDE_NEW.md)** - 基本的な使い方
 
 ---
 
 ## 🎉 **さあ、始めよう！**
 
-準備はいいかい？30日後、君は自分が作ったタスク管理アプリを友達に自慢しているはずだ！
+準備はいいかい？30 日後、君は自分が作ったタスク管理アプリを友達に自慢しているはずだ！
 
-**[Day 1: 環境構築](doc/01_fun_setup_environment.md)** から始めよう！
+**[Day 1: 環境構築](doc/01_setup_environment.md)** から始めよう！

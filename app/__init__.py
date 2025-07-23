@@ -112,7 +112,9 @@ def create_app(config_object=None):
 
     # モデルのインポート（マイグレーション実行のため）
     try:
-        from app.models import notification, project, task, task_comment, timelog, user
+        from app.models import project, task, user
+        # 将来実装予定のモデル（Day 12以降）
+        # from app.models import notification, task_comment, timelog
     except ImportError as e:
         app.logger.warning(f"Model import warning: {e}")
         # 最低限必要なモデルのみインポート
@@ -156,25 +158,27 @@ def create_app(config_object=None):
         return format_time_filter(minutes)
 
     # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
-    from app.routes.admin import admin_bp
+    # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
     from app.routes.main import main_bp
-    from app.routes.profile import profile_bp
+    # from app.routes.profile import profile_bp  # TODO: Day 14で実装予定
     from app.routes.project import project_bp
-    from app.routes.report import report_bp
+    # from app.routes.report import report_bp  # TODO: Day 12で実装予定
+    from app.routes.search import search_bp
     from app.routes.simple import simple_bp  # Day 2-5: 段階的学習用
     from app.routes.task import task_bp
-    from app.routes.timelog import timelog_bp
+    # from app.routes.timelog import timelog_bp  # TODO: Day 15で実装予定
     from app.routes.user import user_bp
 
     # すべてのBlueprint登録（初心者向け統一）
     app.register_blueprint(main_bp)
     app.register_blueprint(user_bp)
-    app.register_blueprint(admin_bp)
+    # app.register_blueprint(admin_bp)  # TODO: Day 13で実装予定
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
-    app.register_blueprint(timelog_bp)
-    app.register_blueprint(report_bp)
-    app.register_blueprint(profile_bp)
+    # app.register_blueprint(timelog_bp)  # TODO: Day 15で実装予定
+    # app.register_blueprint(report_bp)  # TODO: Day 12で実装予定
+    # app.register_blueprint(profile_bp)  # TODO: Day 14で実装予定
+    app.register_blueprint(search_bp)  # Day 11: 検索機能
     app.register_blueprint(simple_bp)  # Day 2-5: 段階的学習機能
 
     # ルートルート
