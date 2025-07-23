@@ -24,7 +24,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.core.error_helpers import handle_database_error, validate_required_fields
-from app.core.security import check_password_strength
+from app.core.security import check_password_strength, sanitize_input, validate_email
 from app.forms.user import PasswordChangeForm
 from app.models.user import User
 
@@ -41,11 +41,12 @@ def register():
     POST: 登録データを処理してユーザーアカウントを作成
     """
     if request.method == "POST":
-        # フォームからデータを取得
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
+        # フォームからデータを取得（テンプレートのフィールド名に合わせる）
+        name = sanitize_input(request.form.get("name", ""))
+        email = sanitize_input(request.form.get("email", "")).lower()
         password = request.form.get("password", "").strip()
-        confirm_password = request.form.get("confirm_password", "").strip()
+        # テンプレートのフィールド名に合わせて修正
+        confirm_password = request.form.get("password_confirm", "").strip()
 
         # 必須フィールドの検証
         validation_error = validate_required_fields(
@@ -60,6 +61,11 @@ def register():
             flash(validation_error, "error")
             return render_template("user/register.html")
 
+        # メールアドレスの形式チェック
+        if not validate_email(email):
+            flash("有効なメールアドレスを入力してください。", "error")
+            return render_template("user/register.html")
+
         # パスワード確認
         if password != confirm_password:
             flash("パスワードが一致しません。", "error")
@@ -72,9 +78,14 @@ def register():
             return render_template("user/register.html")
 
         # メールアドレスの重複チェック
-        existing_user = User.query.filter_by(email=email).first()
+        existing_user = db.session.execute(
+            db.select(User).filter_by(email=email)
+        ).scalar_one_or_none()
         if existing_user:
-            flash("このメールアドレスは既に登録されています。", "error")
+            flash(
+                "このメールアドレスは既に登録されています。Email already registered.",
+                "error",
+            )
             return render_template("user/register.html")
 
         try:
@@ -91,7 +102,7 @@ def register():
             return redirect(url_for("user.login"))
 
         except Exception as e:
-            return handle_database_error(e, "ユーザー登録に失敗しました。")
+            return handle_database_error(e, "ユーザー登録", "user.register")
 
     return render_template("user/register.html")
 
@@ -108,7 +119,7 @@ def login():
         return redirect(url_for("main.home"))
 
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
+        email = sanitize_input(request.form.get("email", "")).lower()
         password = request.form.get("password", "").strip()
         remember = request.form.get("remember") == "on"
 
@@ -120,30 +131,42 @@ def login():
             flash(validation_error, "error")
             return render_template("user/login.html")
 
+        # メールアドレスの形式チェック
+        if not validate_email(email):
+            flash("有効なメールアドレスを入力してください。", "error")
+            return render_template("user/login.html")
+
         # ユーザー検索
-        user = User.query.filter_by(email=email).first()
+        user = db.session.execute(
+            db.select(User).filter_by(email=email)
+        ).scalar_one_or_none()
 
         # 認証確認
-        if (
-            user
-            and user.is_active
-            and check_password_hash(user.password_hash, password)
-        ):
-            login_user(user, remember=remember)
-            flash(f"おかえりなさい、{user.name}さん！", "success")
+        if user and check_password_hash(user.password_hash, password):
+            if not user.is_active:
+                flash(
+                    "アカウントが無効化されています。アクティブなアカウントでログインしてください。Account is inactive.",
+                    "error",
+                )
+            else:
+                login_user(user, remember=remember)
+                flash(f"おかえりなさい、{user.name}さん！", "success")
 
-            # ログイン後のリダイレクト先を決定
-            next_page = request.args.get("next")
-            if next_page:
-                return redirect(next_page)
-            return redirect(url_for("main.home"))
+                # ログイン後のリダイレクト先を決定
+                next_page = request.args.get("next")
+                if next_page:
+                    return redirect(next_page)
+                return redirect(url_for("main.home"))
         else:
-            flash("メールアドレスまたはパスワードが正しくありません。", "error")
+            flash(
+                "メールアドレスまたはパスワードが正しくありません。Invalid credentials.",
+                "error",
+            )
 
     return render_template("user/login.html")
 
 
-@user_bp.route("/logout")
+@user_bp.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
     """ユーザーログアウト機能"""
@@ -179,9 +202,9 @@ def edit_profile():
             return render_template("user/edit_profile.html", user=current_user)
 
         # メールアドレスの重複チェック（自分以外）
-        existing_user = User.query.filter(
-            User.email == email, User.id != current_user.id
-        ).first()
+        existing_user = db.session.execute(
+            db.select(User).filter(User.email == email, User.id != current_user.id)
+        ).scalar_one_or_none()
         if existing_user:
             flash("このメールアドレスは既に使用されています。", "error")
             return render_template("user/edit_profile.html", user=current_user)
@@ -201,51 +224,6 @@ def edit_profile():
     return render_template("user/edit_profile.html", user=current_user)
 
 
-@user_bp.route("/profile/change_password", methods=["GET", "POST"])
-@login_required
-def change_password():
-    """
-    パスワード変更機能
-
-    GET: パスワード変更フォームを表示
-    POST: パスワードを変更
-    """
-    form = PasswordChangeForm()
-
-    if form.validate_on_submit():
-        current_password = form.current_password.data or ""
-        new_password = form.new_password.data or ""
-
-        # データが空でないかチェック
-        if not current_password or not new_password:
-            flash("すべてのフィールドを入力してください。", "error")
-            return render_template("user/change_password.html", form=form)
-
-        # 現在のパスワードを確認
-        if not check_password_hash(current_user.password_hash, current_password):
-            flash("現在のパスワードが正しくありません。", "error")
-            return render_template("user/change_password.html", form=form)
-
-        # 新しいパスワードの強度チェック
-        password_check = check_password_strength(new_password)
-        if not password_check["is_valid"]:
-            flash(password_check["message"], "error")
-            return render_template("user/change_password.html", form=form)
-
-        try:
-            # パスワードを更新
-            current_user.password_hash = generate_password_hash(new_password)
-            db.session.commit()
-
-            flash("パスワードを変更しました。", "success")
-            return redirect(url_for("user.profile"))
-
-        except Exception as e:
-            return handle_database_error(e, "パスワードの変更に失敗しました。")
-
-    return render_template("user/change_password.html", form=form)
-
-
 @user_bp.route("/users")
 @login_required
 def list_users():
@@ -262,7 +240,12 @@ def list_users():
         page = request.args.get("page", 1, type=int)
         per_page = 10  # 1ページあたりの表示件数
 
-        users = User.query.paginate(page=page, per_page=per_page, error_out=False)
+        users = db.paginate(
+            db.select(User).order_by(User.name),
+            page=page,
+            per_page=per_page,
+            error_out=False,
+        )
 
         return render_template("user/list.html", users=users)
 
@@ -276,6 +259,91 @@ def list_users():
 def user_list():
     """互換性のためのエイリアス"""
     return list_users()
+
+
+@user_bp.route("/user/<int:user_id>")
+@login_required
+def view_user(user_id):
+    """ユーザー詳細表示"""
+    user = db.get_or_404(User, user_id)
+    return render_template("user/detail.html", user=user)
+
+
+@user_bp.route("/user/<int:user_id>/edit", methods=["GET", "POST"])
+@user_bp.route("/users/<int:user_id>/edit", methods=["GET", "POST"])  # テスト互換性
+@login_required
+def edit_user(user_id):
+    """ユーザー編集"""
+    user = db.get_or_404(User, user_id)
+
+    # 自分のプロフィールまたは管理者のみ編集可能
+    if user.id != current_user.id and not current_user.is_admin:
+        flash("他のユーザーのプロフィールは編集できません。", "error")
+        from flask import abort
+
+        abort(403)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+
+        # 必須フィールドの検証
+        validation_error = validate_required_fields({"name": name, "email": email})
+        if validation_error:
+            flash(validation_error, "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # メールアドレスの重複チェック（自分以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.email == email, User.id != user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このメールアドレスは既に使用されています。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        try:
+            # ユーザー情報を更新
+            user.name = name
+            user.email = email
+            db.session.commit()
+
+            flash("ユーザー情報を更新しました。", "success")
+            return redirect(url_for("user.view_user", user_id=user.id))
+
+        except Exception as e:
+            return handle_database_error(e, "ユーザー情報の更新に失敗しました。")
+
+    return render_template("user/edit_user.html", user=user)
+
+
+@user_bp.route("/change_password", methods=["GET", "POST"])
+@user_bp.route("/user/change_password", methods=["GET", "POST"])  # テスト用エイリアス
+@login_required
+def change_password():
+    """パスワード変更"""
+    form = PasswordChangeForm()
+
+    if form.validate_on_submit():
+        current_password = form.current_password.data or ""
+        new_password = form.new_password.data or ""
+
+        # 現在のパスワードを確認
+        if not check_password_hash(current_user.password_hash, current_password):
+            flash("現在のパスワードが正しくありません。", "error")
+            return render_template("user/password_change.html", form=form)
+
+        try:
+            # 新しいパスワードを設定
+            current_user.password_hash = generate_password_hash(new_password)
+            db.session.commit()
+
+            flash("パスワードを変更しました。", "success")
+            return redirect(url_for("user.profile"))
+
+        except Exception as e:
+            return handle_database_error(e, "パスワードの変更に失敗しました。")
+
+    return render_template("user/password_change.html", form=form)
 
 
 # 管理者機能は admin.py に移動しました

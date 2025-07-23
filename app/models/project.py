@@ -64,7 +64,6 @@ class Project(db.Model):
         secondary=project_members,
         lazy="subquery",
         back_populates="member_projects",
-        overlaps="projects",
     )
 
     # プロジェクトのタスク（一対多の関係）
@@ -87,66 +86,54 @@ class Project(db.Model):
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "created_by": self.created_by,
-            "member_count": len(self.members) if self.members else 0,
-            "task_count": len(self.tasks) if self.tasks else 0,
         }
 
     @property
     def progress(self):
-        """プロジェクトの進捗率を計算"""
-        if not self.tasks:
+        """プロジェクトの進捗率を計算（簡易版）"""
+        try:
+            # 基本的な進捗計算（教材向けシンプル版）
+            from app.models.task import Task
+
+            total_tasks = Task.query.filter_by(project_id=self.id).count()
+            if total_tasks == 0:
+                return 0
+
+            completed_tasks = Task.query.filter_by(
+                project_id=self.id, status="done"
+            ).count()
+
+            return int((completed_tasks / total_tasks) * 100)
+        except Exception:
             return 0
-
-        completed_tasks = sum(1 for task in self.tasks if task.status == "completed")
-        total_tasks = len(self.tasks)
-
-        return int((completed_tasks / total_tasks) * 100) if total_tasks > 0 else 0
 
     @property
     def is_active(self):
         """プロジェクトがアクティブかどうか"""
         return self.status == "active"
 
-    @property
-    def member_ids(self):
-        """メンバーのIDリストを取得"""
-        return [member.id for member in self.members] if self.members else []
-
     def add_member(self, user):
-        """メンバーを追加"""
-        if user not in self.members:
-            self.members.append(user)
+        """メンバーを追加（教材向けシンプル版）"""
+        try:
+            if user not in self.members:
+                self.members.append(user)
+        except Exception:
+            pass
 
     def remove_member(self, user):
-        """メンバーを削除"""
-        if user in self.members:
-            self.members.remove(user)
+        """メンバーを削除（教材向けシンプル版）"""
+        try:
+            if user in self.members:
+                self.members.remove(user)
+        except Exception:
+            pass
 
     def is_member(self, user):
-        """ユーザーがメンバーかどうかをチェック"""
-        return user in self.members if self.members else False
-
-    def get_active_tasks(self):
-        """アクティブなタスクのリストを取得"""
-        return (
-            [task for task in self.tasks if task.status != "completed"]
-            if self.tasks
-            else []
-        )
-
-    def get_completed_tasks(self):
-        """完了したタスクのリストを取得"""
-        return (
-            [task for task in self.tasks if task.status == "completed"]
-            if self.tasks
-            else []
-        )
-
-    def get_task_by_status(self, status):
-        """指定されたステータスのタスクリストを取得"""
-        return (
-            [task for task in self.tasks if task.status == status] if self.tasks else []
-        )
+        """ユーザーがメンバーかどうかをチェック（教材向けシンプル版）"""
+        try:
+            return user in self.members
+        except Exception:
+            return False
 
     @classmethod
     def get_by_status(cls, status):

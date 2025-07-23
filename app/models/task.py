@@ -120,6 +120,9 @@ class Task(db.Model):  # type: ignore
         "TaskAttachment", back_populates="task", cascade="all, delete-orphan"
     )
 
+    # 時間管理関連のリレーションシップ
+    time_logs = relationship("TimeLog", back_populates="task", lazy="dynamic")
+
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"
 

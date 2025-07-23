@@ -35,7 +35,7 @@ def list_users():
     if redirect_response:
         return redirect_response
 
-    users = User.query.order_by(User.name).all()
+    users = db.session.execute(db.select(User).order_by(User.name)).scalars().all()
     return render_template("admin/users.html", users=users)
 
 
@@ -62,7 +62,9 @@ def create_user():
             return render_template("admin/create_user.html")
 
         # メールアドレスの重複チェック
-        existing_user = User.query.filter_by(email=email).first()
+        existing_user = db.session.execute(
+            db.select(User).filter_by(email=email)
+        ).scalar_one_or_none()
         if existing_user:
             flash("このメールアドレスは既に登録されています。", "error")
             return render_template("admin/create_user.html")
@@ -98,7 +100,7 @@ def edit_user(user_id):
     if redirect_response:
         return redirect_response
 
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -116,9 +118,9 @@ def edit_user(user_id):
             return render_template("admin/edit_user.html", user=user)
 
         # メールアドレスの重複チェック（自分以外）
-        existing_user = User.query.filter(
-            User.email == email, User.id != user_id
-        ).first()
+        existing_user = db.session.execute(
+            db.select(User).filter(User.email == email, User.id != user_id)
+        ).scalar_one_or_none()
         if existing_user:
             flash("このメールアドレスは既に使用されています。", "error")
             return render_template("admin/edit_user.html", user=user)
@@ -157,7 +159,7 @@ def delete_user(user_id):
     if redirect_response:
         return redirect_response
 
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
 
     # 自分自身は削除できない
     if user.id == current_user.id:

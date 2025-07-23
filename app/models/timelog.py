@@ -54,8 +54,8 @@ class TimeLog(db.Model):  # type: ignore
     )
 
     # リレーションシップ
-    task = relationship("Task", backref=db.backref("time_logs", lazy=True))
-    user = relationship("User", backref=db.backref("time_logs", lazy=True))
+    task = relationship("Task", back_populates="time_logs")
+    user = relationship("User", back_populates="time_logs")
 
     # バリデーション
     @validates("hours")

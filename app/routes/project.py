@@ -12,19 +12,13 @@ from flask import Blueprint, current_app, flash, redirect, render_template, url_
 from flask_login import current_user, login_required
 
 from app import db
+from app.core.security import sanitize_input
 from app.forms.project import ProjectForm, ProjectMemberForm
 from app.models.project import Project
 from app.models.task import Task
 from app.models.user import User
 
 project_bp = Blueprint("project", __name__, url_prefix="/projects")
-
-
-def sanitize_input(text):
-    """入力データの安全な処理"""
-    if text:
-        return text.strip()
-    return ""
 
 
 def check_project_access(project):
@@ -68,7 +62,7 @@ def list_projects():
 @login_required
 def detail(project_id):
     """プロジェクト詳細を表示"""
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック
     if not check_project_access(project):
@@ -110,8 +104,8 @@ def create():
     if form.validate_on_submit():
         try:
             # フォームデータを安全に取得
-            title = sanitize_input(form.title.data)
-            description = sanitize_input(form.description.data)
+            title = sanitize_input(form.title.data or "")
+            description = sanitize_input(form.description.data or "")
 
             # 新しいプロジェクトを作成
             project = Project()
@@ -145,7 +139,7 @@ def create():
 @login_required
 def edit(project_id):
     """プロジェクトの編集"""
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック（作成者または管理者のみ編集可能）
     if not (current_user.is_admin or project.created_by == current_user.id):
@@ -157,8 +151,8 @@ def edit(project_id):
     if form.validate_on_submit():
         try:
             # フォームデータを安全に取得して更新
-            project.title = sanitize_input(form.title.data)
-            project.description = sanitize_input(form.description.data)
+            project.title = sanitize_input(form.title.data or "")
+            project.description = sanitize_input(form.description.data or "")
             project.status = form.status.data
 
             # データベースに保存
@@ -167,9 +161,11 @@ def edit(project_id):
             flash("プロジェクトが更新されました。", "success")
             return redirect(url_for("project.detail", project_id=project.id))
 
-        except Exception:
+        except Exception as e:
             db.session.rollback()
             flash("プロジェクトの更新に失敗しました。", "error")
+            current_app.logger.error(f"プロジェクト更新エラー: {e}")
+            return render_template("project/edit.html", form=form, project=project)
 
     return render_template("project/edit.html", form=form, project=project)
 
@@ -178,7 +174,7 @@ def edit(project_id):
 @login_required
 def delete(project_id):
     """プロジェクトの削除"""
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック（作成者または管理者のみ削除可能）
     if not (current_user.is_admin or project.created_by == current_user.id):
@@ -203,7 +199,7 @@ def delete(project_id):
 @login_required
 def archive(project_id):
     """プロジェクトのアーカイブ"""
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック（作成者または管理者のみ）
     if not (current_user.is_admin or project.created_by == current_user.id):
@@ -225,7 +221,7 @@ def archive(project_id):
 @login_required
 def members(project_id):
     """プロジェクトメンバー一覧表示"""
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック
     if not check_project_access(project):
@@ -238,7 +234,7 @@ def members(project_id):
     # 追加可能なユーザー一覧（まだメンバーでないユーザー）
     eligible_users = []
     if can_manage:
-        current_member_ids = [member.id for member in project.members]
+        current_member_ids = [member.id for member in project.members.all()]
         eligible_users = User.query.filter(
             User.is_active.is_(True), User.id.notin_(current_member_ids)
         ).all()
@@ -257,7 +253,7 @@ def members(project_id):
 @login_required
 def add_member(project_id):
     """プロジェクトメンバー追加"""
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # メンバー管理権限をチェック
     if not (current_user.is_admin or project.created_by == current_user.id):
@@ -267,7 +263,7 @@ def add_member(project_id):
     form = ProjectMemberForm()
 
     # 追加可能なユーザー一覧を設定
-    current_member_ids = [member.id for member in project.members]
+    current_member_ids = [member.id for member in project.members.all()]
     eligible_users = User.query.filter(
         User.is_active.is_(True), User.id.notin_(current_member_ids)
     ).all()
@@ -295,8 +291,8 @@ def add_member(project_id):
 @login_required
 def remove_member(project_id, user_id):
     """プロジェクトメンバー削除"""
-    project = Project.query.get_or_404(project_id)
-    user = User.query.get_or_404(user_id)
+    project = db.get_or_404(Project, project_id)
+    user = db.get_or_404(User, user_id)
 
     # メンバー管理権限をチェック
     if not (current_user.is_admin or project.created_by == current_user.id):

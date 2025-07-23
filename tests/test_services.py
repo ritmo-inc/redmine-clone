@@ -110,7 +110,7 @@ class TestNotificationService:
             db.session.commit()
 
             # 更新が反映されていることを確認
-            updated_project = Project.query.get(project.id)
+            updated_project = db.session.get(Project, project.id)
             assert updated_project.title != original_title
             assert updated_project.title == "Updated Project"
 
@@ -207,7 +207,7 @@ class TestWorkflowService:
             task.status = TaskStatus.IN_PROGRESS
             db.session.commit()
 
-            updated_task = Task.query.get(task.id)
+            updated_task = db.session.get(Task, task.id)
             assert updated_task.status.value == "in_progress"
 
     def test_bulk_task_operations(self, app):
@@ -327,10 +327,10 @@ class TestPerformanceService:
             user_id = user.id
 
             # 初回アクセス
-            user1 = User.query.get(user_id)
+            user1 = db.session.get(User, user_id)
             assert user1 is not None
 
             # 2回目のアクセス（通常はキャッシュから取得）
-            user2 = User.query.get(user_id)
+            user2 = db.session.get(User, user_id)
             assert user2 is not None
             assert user1.id == user2.id

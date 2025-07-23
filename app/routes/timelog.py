@@ -39,7 +39,7 @@ def new_timelog() -> ResponseType:
             hours = float(hours_str)  # type: ignore
 
             activity_type = ActivityType(activity_type_str)
-            task = Task.query.get_or_404(task_id)
+            task = db.get_or_404(Task, task_id)
 
             if task.user_id != current_user.id:
                 flash("このタスクへのアクセス権がありません", "danger")
@@ -77,7 +77,7 @@ def new_timelog() -> ResponseType:
 @login_required
 def task_logs(task_id: int) -> str:
     """タスクのタイムログ一覧 (簡素化)"""
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
     if task.user_id != current_user.id and not current_user.is_admin:
         abort(403)
 

@@ -1,0 +1,243 @@
+{% extends "base.html" %} {% block title %}📝 自分だけのメモ帳 - Day 2{%
+endblock %} {% block content %}
+<div class="container mt-4">
+  <!-- Day 2 ヘッダー -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-primary mb-4">
+        <div class="card-header bg-primary text-white">
+          <h1 class="h3 mb-0">
+            <i class="fas fa-sticky-note me-2"></i>
+            📝 Day 2: 自分だけのメモ帳
+          </h1>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-8">
+              <p class="lead mb-2">
+                おめでとうございます！今日は<strong>データを保存・表示する</strong>機能を作ります。
+              </p>
+              <p class="mb-0">
+                昨日のHello Worldから一歩進んで、<span class="badge bg-success"
+                  >実際に使える</span
+                >メモ帳アプリが完成します！
+              </p>
+            </div>
+            <div class="col-md-4 text-end">
+              <a
+                href="{{ url_for('simple.notes_new') }}"
+                class="btn btn-success btn-lg"
+              >
+                <i class="fas fa-plus me-2"></i>
+                新しいメモ
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今日の学習ポイント -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card border-info">
+        <div class="card-body text-center">
+          <div class="text-info mb-2">
+            <i class="fas fa-database fa-2x"></i>
+          </div>
+          <h5 class="card-title">データベース保存</h5>
+          <p class="card-text small">書いたメモがちゃんと残る</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-warning">
+        <div class="card-body text-center">
+          <div class="text-warning mb-2">
+            <i class="fas fa-edit fa-2x"></i>
+          </div>
+          <h5 class="card-title">フォーム処理</h5>
+          <p class="card-text small">入力した内容を受け取る</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-success">
+        <div class="card-body text-center">
+          <div class="text-success mb-2">
+            <i class="fas fa-list fa-2x"></i>
+          </div>
+          <h5 class="card-title">一覧表示</h5>
+          <p class="card-text small">保存したメモを見る</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メモ一覧 -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>
+            メモ一覧 ({{ notes|length }}件)
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if notes %}
+          <div class="row">
+            {% for note in notes %}
+            <div class="col-md-6 col-lg-4 mb-3">
+              <div class="card h-100 border-light shadow-sm">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <a
+                      href="{{ url_for('simple.notes_view', note_id=note.id) }}"
+                      class="text-decoration-none"
+                    >
+                      📝 {{ note.title }}
+                    </a>
+                  </h6>
+                  <p class="card-text text-muted small">
+                    {{ note.short_content }}
+                  </p>
+                  <small class="text-muted">
+                    <i class="fas fa-clock me-1"></i>
+                    {{ note.created_at_formatted }}
+                  </small>
+                </div>
+                <div class="card-footer bg-transparent">
+                  <div class="btn-group btn-group-sm w-100">
+                    <a
+                      href="{{ url_for('simple.notes_view', note_id=note.id) }}"
+                      class="btn btn-outline-primary"
+                    >
+                      <i class="fas fa-eye"></i> 見る
+                    </a>
+                    <a
+                      href="{{ url_for('simple.notes_edit', note_id=note.id) }}"
+                      class="btn btn-outline-secondary"
+                    >
+                      <i class="fas fa-edit"></i> 編集
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger"
+                      onclick="confirmDelete({{ note.id }}, '{{ note.title }}')"
+                    >
+                      <i class="fas fa-trash"></i> 削除
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <!-- 初回表示用のメッセージ -->
+          <div class="text-center py-5">
+            <div class="mb-4">
+              <i class="fas fa-sticky-note fa-4x text-muted"></i>
+            </div>
+            <h4 class="text-muted mb-3">まだメモがありません</h4>
+            <p class="text-muted mb-4">
+              最初のメモを作成して、データベース保存の魔法を体験しましょう！
+            </p>
+            <a
+              href="{{ url_for('simple.notes_new') }}"
+              class="btn btn-primary btn-lg"
+            >
+              <i class="fas fa-plus me-2"></i>
+              初めてのメモを作る
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 2の成果 -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="alert alert-success">
+        <h5><i class="fas fa-trophy me-2"></i>Day 2で学んだこと</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <ul class="mb-0">
+              <li>✅ データベースに情報を保存</li>
+              <li>✅ HTMLフォームでデータを受け取り</li>
+              <li>✅ 保存したデータを一覧表示</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <ul class="mb-0">
+              <li>✅ CRUD操作の基本（作成・読み込み）</li>
+              <li>✅ Flaskのテンプレート機能</li>
+              <li>✅ 実際に使えるアプリの第一歩</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 明日への期待 -->
+  <div class="row mt-3">
+    <div class="col-12">
+      <div class="alert alert-info">
+        <h5><i class="fas fa-arrow-right me-2"></i>明日（Day 3）のお楽しみ</h5>
+        <p class="mb-0">
+          今はみんなで共有するメモ帳ですが、明日は<strong>「ユーザー登録・ログイン機能」</strong>を追加して、
+          <span class="badge bg-primary">自分専用のメモ帳</span
+          >にアップグレードします！
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 削除確認モーダル -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">メモの削除確認</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p>本当に「<span id="deleteNoteName"></span>」を削除しますか？</p>
+        <p class="text-muted small">削除したメモは復元できません。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          キャンセル
+        </button>
+        <form id="deleteForm" method="POST" style="display: inline">
+          <button type="submit" class="btn btn-danger">削除する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function confirmDelete(noteId, noteTitle) {
+    document.getElementById("deleteNoteName").textContent = noteTitle;
+    document.getElementById(
+      "deleteForm"
+    ).action = `/simple/notes/${noteId}/delete`;
+
+    var deleteModal = new bootstrap.Modal(
+      document.getElementById("deleteModal")
+    );
+    deleteModal.show();
+  }
+</script>
+{% endblock %}

@@ -36,8 +36,8 @@ def my_tasks():
     return render_template(
         "task/list.html",
         tasks=tasks,
-        projects=Project.query.all(),
-        users=User.query.all(),
+        projects=db.session.execute(db.select(Project)).scalars().all(),
+        users=db.session.execute(db.select(User)).scalars().all(),
     )
 
 
@@ -52,7 +52,7 @@ def list_tasks():
     user_projects = []
     if current_user.is_admin:
         # 管理者は全プロジェクトにアクセス可能
-        user_projects = Project.query.all()
+        user_projects = db.session.execute(db.select(Project)).scalars().all()
     else:
         # 一般ユーザーは自分がメンバーのプロジェクトのみ
         user_projects = current_user.member_projects
@@ -125,7 +125,7 @@ def detail(task_id):
         task_id: 表示するタスクのID
     """
     # タスクを取得
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
     # ユーザーがこのタスクにアクセス可能かチェック
     if not _can_access_task(task):
@@ -151,7 +151,7 @@ def create():
     """
     # ユーザーがアクセス可能なプロジェクトを取得
     if current_user.is_admin:
-        projects = Project.query.all()
+        projects = db.session.execute(db.select(Project)).scalars().all()
     else:
         projects = current_user.member_projects
 
@@ -177,7 +177,7 @@ def create():
             return render_template("task/new.html", projects=projects)
 
         # プロジェクトの存在確認とアクセス権チェック
-        project = Project.query.get(project_id)
+        project = db.session.get(Project, project_id)
         if not project:
             flash("指定されたプロジェクトが見つかりません。", "error")
             return render_template("task/new.html", projects=projects)
@@ -188,7 +188,7 @@ def create():
 
         # 担当者の確認（指定されている場合）
         if assignee_id:
-            assignee = User.query.get(assignee_id)
+            assignee = db.session.get(User, assignee_id)
             if not assignee or not assignee.is_active:
                 flash("指定された担当者が見つかりません。", "error")
                 return render_template("task/new.html", projects=projects)
@@ -297,7 +297,7 @@ def edit(task_id):
         task_id: 編集するタスクのID
     """
     # タスクを取得
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
     # アクセス権チェック
     if not _can_edit_task(task):
@@ -306,7 +306,7 @@ def edit(task_id):
 
     # ユーザーがアクセス可能なプロジェクトを取得
     if current_user.is_admin:
-        projects = Project.query.all()
+        projects = db.session.execute(db.select(Project)).scalars().all()
     else:
         projects = current_user.member_projects
 
@@ -379,7 +379,7 @@ def delete(task_id):
         task_id: 削除するタスクのID
     """
     # タスクを取得
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
     # 削除権限チェック（作成者か管理者のみ）
     if not _can_delete_task(task):
@@ -410,7 +410,7 @@ def add_comment(task_id):
         task_id: コメントを追加するタスクのID
     """
     # タスクを取得
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
     # アクセス権チェック
     if not _can_access_task(task):

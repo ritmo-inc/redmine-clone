@@ -18,7 +18,7 @@ def handle_database_error(
     custom_message: Optional[str] = None,
 ):
     """
-    データベースエラーの統一処理
+    データベースエラーの統一処理（改善版）
 
     Args:
         error: 発生したエラー
@@ -29,16 +29,31 @@ def handle_database_error(
     # データベースをロールバック
     db.session.rollback()
 
-    # ログに記録
-    current_app.logger.error(f"{operation}エラー: {str(error)}")
+    # ログに記録（セキュリティ上、詳細なエラー情報は隠す）
+    current_app.logger.error(f"{operation}エラー: {type(error).__name__}")
+    current_app.logger.debug(f"詳細エラー: {str(error)}")
 
     # ユーザーフレンドリーなメッセージを表示
     if isinstance(error, IntegrityError):
-        message = (
-            custom_message or f"{operation}に失敗しました。既に存在するデータです。"
-        )
+        # 制約違反の種類を特定
+        error_str = str(error).lower()
+        if "unique" in error_str:
+            if "email" in error_str:
+                message = "このメールアドレスは既に登録されています。"
+            elif "name" in error_str or "username" in error_str:
+                message = "このユーザー名は既に使用されています。"
+            else:
+                message = "既に存在するデータです。"
+        else:
+            message = (
+                custom_message
+                or f"{operation}に失敗しました。データの整合性に問題があります。"
+            )
     else:
-        message = custom_message or f"{operation}に失敗しました。"
+        message = (
+            custom_message
+            or f"{operation}に失敗しました。しばらく時間をおいてから再度お試しください。"
+        )
 
     flash(message, "error")
     return redirect(url_for(redirect_endpoint))

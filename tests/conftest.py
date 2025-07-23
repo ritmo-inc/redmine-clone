@@ -143,7 +143,7 @@ class TestDataFactory:
 
         # 作成者をプロジェクトメンバーに追加（重複チェック付き）
         if created_by:
-            creator = User.query.get(created_by)
+            creator = db.session.get(User, created_by)
             if creator and creator not in project.members:
                 project.members.append(creator)
 

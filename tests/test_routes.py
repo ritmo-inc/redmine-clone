@@ -1,5 +1,6 @@
 """ルートの包括的なテスト"""
 
+from app import db
 from app.models import Project, Task
 from tests.conftest import TestDataFactory
 
@@ -202,7 +203,7 @@ class TestTaskRoutes:
         assert response.status_code in [200, 302]  # 成功またはリダイレクト
 
         with app.app_context():
-            updated_task = Task.query.get(task_id)
+            updated_task = db.session.get(Task, task_id)
             assert updated_task is not None
             assert updated_task.title == "Updated Task"
             assert updated_task.description == "Updated description"

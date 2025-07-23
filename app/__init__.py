@@ -161,6 +161,7 @@ def create_app(config_object=None):
     from app.routes.profile import profile_bp
     from app.routes.project import project_bp
     from app.routes.report import report_bp
+    from app.routes.simple import simple_bp  # Day 2-5: 段階的学習用
     from app.routes.task import task_bp
     from app.routes.timelog import timelog_bp
     from app.routes.user import user_bp
@@ -174,6 +175,7 @@ def create_app(config_object=None):
     app.register_blueprint(timelog_bp)
     app.register_blueprint(report_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(simple_bp)  # Day 2-5: 段階的学習機能
 
     # ルートルート
     @app.route("/")
@@ -199,7 +201,7 @@ def load_user(user_id):
     from app.models.user import User
 
     try:
-        user = User.query.get(int(user_id))
+        user = db.session.get(User, int(user_id))
         if user:
             # ログイン時に情報を更新
             user.update_login_info()

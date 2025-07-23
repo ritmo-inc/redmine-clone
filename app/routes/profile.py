@@ -210,7 +210,7 @@ def settings():
 @login_required
 def view_user(user_id):
     """他のユーザーのプロファイル表示"""
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
 
     # プライベートな情報は表示しない
     public_data = {

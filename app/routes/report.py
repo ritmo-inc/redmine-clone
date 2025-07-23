@@ -7,6 +7,7 @@
 from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
+from app import db
 from app.models.project import Project
 from app.models.task import Task
 
@@ -30,7 +31,7 @@ def project_report(project_id):
     """
     プロジェクトの詳細レポート（初心者向けシンプル版）
     """
-    project = Project.query.get_or_404(project_id)
+    project = db.get_or_404(Project, project_id)
 
     # 基本的なアクセス権限チェック
     if not current_user.is_admin and project.created_by != current_user.id:
@@ -83,12 +84,16 @@ def task_report():
     """
     # ユーザーがアクセス可能なタスクを取得
     if current_user.is_admin:
-        tasks = Task.query.all()
+        tasks = db.session.execute(db.select(Task)).scalars().all()
     else:
         # 自分が関わるプロジェクトのタスクのみ
         user_projects = current_user.member_projects
         project_ids = [p.id for p in user_projects]
-        tasks = Task.query.filter(Task.project_id.in_(project_ids)).all()
+        tasks = (
+            db.session.execute(db.select(Task).filter(Task.project_id.in_(project_ids)))
+            .scalars()
+            .all()
+        )
 
     # シンプルな統計計算
     total_tasks = len(tasks)
