@@ -177,6 +177,15 @@
                 <span>検索</span>
               </a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('report.') %} active{% endif %}"
+                href="{{ url_for('report.index') }}"
+              >
+                <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
+                <span>統計</span>
+              </a>
+            </li>
             {% if current_user.is_admin %}
             <li class="nav-item">
               <a

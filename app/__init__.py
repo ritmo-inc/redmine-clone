@@ -162,7 +162,7 @@ def create_app(config_object=None):
     from app.routes.main import main_bp
     # from app.routes.profile import profile_bp  # TODO: Day 14で実装予定
     from app.routes.project import project_bp
-    # from app.routes.report import report_bp  # TODO: Day 12で実装予定
+    from app.routes.report import report_bp  # Day 12: 統計機能
     from app.routes.search import search_bp
     from app.routes.simple import simple_bp  # Day 2-5: 段階的学習用
     from app.routes.task import task_bp
@@ -176,7 +176,7 @@ def create_app(config_object=None):
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
     # app.register_blueprint(timelog_bp)  # TODO: Day 15で実装予定
-    # app.register_blueprint(report_bp)  # TODO: Day 12で実装予定
+    app.register_blueprint(report_bp)  # Day 12: 統計機能
     # app.register_blueprint(profile_bp)  # TODO: Day 14で実装予定
     app.register_blueprint(search_bp)  # Day 11: 検索機能
     app.register_blueprint(simple_bp)  # Day 2-5: 段階的学習機能
