@@ -61,6 +61,11 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='css/workdock-style.css') }}"
     />
+    <!-- モバイル対応スタイル -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/mobile-features.css') }}"
+    />
 
     <!-- Chart.jsは必要なページでのみ読み込む -->
     {% block extra_head %}{% endblock %}
@@ -475,6 +480,8 @@
     <script src="{{ url_for('static', filename='js/bootstrap-complete.js') }}"></script>
     <!-- Workdock風機能 -->
     <script src="{{ url_for('static', filename='js/workdock-features.js') }}"></script>
+    <!-- モバイル対応機能 -->
+    <script src="{{ url_for('static', filename='js/mobile-features.js') }}"></script>
     {% block extra_scripts %}{% endblock %}
   </body>
 </html>

@@ -1,4 +1,4 @@
-# Day 13: 💬 「進捗どう？」コメント機能
+# Day 13: 💬 コミュニケーション強化！コメント機能
 
 ---
 
@@ -12,7 +12,7 @@
 
 チームで作業をしていると、「進捗はどう？」「ここで詰まってます」「完了しました！」といったやりとりが必要になります。コメント機能により、タスクごとに会話履歴が残り、情報共有が格段に向上します。
 
-**例え話**: 学校の連絡帳のように、タスクごとに「メモ書き」や「やり取り」を残せる機能です。
+**例え話**: 学校の連絡帳のように、タスクごとに「メモ書き」や「やり取り」を残せる機能です。リアルタイムでチームメンバーと情報交換できる大切な機能です。
 
 ---
 
@@ -35,6 +35,7 @@ class Comment(db.Model):
     id = mapped_column(Integer, primary_key=True)
     content = mapped_column(Text, nullable=False)
     created_at = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # 外部キー
     task_id = mapped_column(Integer, ForeignKey('task.id'), nullable=False)
@@ -54,16 +55,23 @@ class Comment(db.Model):
         """最近のコメントかどうか（24時間以内）"""
         from datetime import timedelta
         return datetime.utcnow() - self.created_at < timedelta(hours=24)
+
+    @property
+    def content_preview(self):
+        """コメント内容のプレビュー（100文字まで）"""
+        if len(self.content) <= 100:
+            return self.content
+        return self.content[:100] + '...'
 ```
 
 ### 2. Task モデルにコメントのリレーションを追加
 
 ```python
-# app/models/task.py (既存ファイルに追加)
+# app/models/task.py に追加
 class Task(db.Model):
     # ... 既存のフィールド ...
 
-    # リレーション（既存のコメント関連を確認・追加）
+    # リレーション（コメント機能用）
     comments = relationship('Comment', back_populates='task',
                           order_by='Comment.created_at.desc()',
                           cascade='all, delete-orphan')
@@ -77,6 +85,13 @@ class Task(db.Model):
     def latest_comment(self):
         """最新のコメントを返す"""
         return self.comments[0] if self.comments else None
+
+    @property
+    def has_recent_comments(self):
+        """最近のコメントがあるかどうか"""
+        if not self.comments:
+            return False
+        return self.latest_comment.is_recent
 ```
 
 ### 3. コメントフォームの作成
@@ -97,22 +112,27 @@ class CommentForm(FlaskForm):
         ],
         render_kw={
             'placeholder': '進捗や質問、アイデアなどを書いてください...',
-            'rows': 3
+            'rows': 3,
+            'class': 'form-control'
         }
     )
 
     task_id = HiddenField()
-    submit = SubmitField('💬 コメント投稿')
+    submit = SubmitField('💬 コメント投稿', render_kw={'class': 'btn btn-primary'})
 
 class QuickCommentForm(FlaskForm):
-    """クイックコメントフォーム（よく使うコメント用）"""
+    """クイックコメントフォーム（よく使うフレーズ用）"""
     content = TextAreaField(
         'コメント',
         validators=[DataRequired()],
-        render_kw={'rows': 2}
+        render_kw={
+            'rows': 2,
+            'class': 'form-control',
+            'placeholder': 'クイックコメント...'
+        }
     )
     task_id = HiddenField()
-    submit = SubmitField('投稿')
+    submit = SubmitField('投稿', render_kw={'class': 'btn btn-sm btn-outline-primary'})
 ```
 
 ### 4. コメント管理ルートの実装
@@ -125,9 +145,20 @@ from flask_login import login_required, current_user
 from app import db
 from app.models.comment import Comment
 from app.models.task import Task
-from app.forms.comment import CommentForm, QuickCommentForm
+from app.forms.comment import CommentForm
 
 comment_bp = Blueprint('comment', __name__, url_prefix='/comments')
+
+def can_access_task(task, user):
+    """タスクにアクセスできるかチェック"""
+    # タスクの作成者、担当者、プロジェクトメンバーかチェック
+    if task.created_by == user.id:
+        return True
+    if task.assigned_to == user.id:
+        return True
+    if task.project and user in task.project.members:
+        return True
+    return False
 
 @comment_bp.route('/task/<int:task_id>/add', methods=['POST'])
 @login_required
@@ -154,7 +185,7 @@ def add_comment(task_id):
         flash(f'💬 コメントを投稿しました', 'success')
 
         # AJAX リクエストの場合は JSON を返す
-        if request.headers.get('Content-Type') == 'application/json':
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({
                 'success': True,
                 'comment': {
@@ -167,7 +198,7 @@ def add_comment(task_id):
             })
     else:
         # エラーがある場合
-        if request.headers.get('Content-Type') == 'application/json':
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({
                 'success': False,
                 'errors': form.errors
@@ -207,8 +238,8 @@ def delete_comment(comment_id):
     """コメントを削除"""
     comment = Comment.query.get_or_404(comment_id)
 
-    # 削除権限チェック（投稿者または管理者）
-    if comment.user_id != current_user.id and not current_user.is_admin:
+    # 削除権限チェック（投稿者のみ）
+    if comment.user_id != current_user.id:
         flash('❌ 他の人のコメントは削除できません', 'error')
         return redirect(url_for('task.detail', task_id=comment.task_id))
 
@@ -216,92 +247,149 @@ def delete_comment(comment_id):
     db.session.delete(comment)
     db.session.commit()
 
-    flash('🗑️ コメントを削除しました', 'info')
+    flash('🗑️ コメントを削除しました', 'success')
     return redirect(url_for('task.detail', task_id=task_id))
-
-@comment_bp.route('/quick-templates')
-@login_required
-def quick_templates():
-    """よく使うコメントテンプレートを返す"""
-    templates = [
-        "✅ 作業完了しました！",
-        "🔄 現在作業中です",
-        "❓ 質問があります",
-        "⚠️ 問題が発生しました",
-        "💡 アイデアがあります",
-        "📋 進捗報告します",
-        "✋ 助けが必要です",
-        "👍 確認しました"
-    ]
-    return jsonify({'templates': templates})
-
-def can_access_task(task, user):
-    """タスクへのアクセス権限をチェック"""
-    # プロジェクトメンバーかタスク作成者かをチェック
-    if task.created_by == user.id:
-        return True
-
-    # プロジェクトメンバーかチェック
-    if task.project:
-        return user in task.project.members or task.project.created_by == user.id
-
-    return False
 ```
 
-### 5. タスク詳細ページにコメント表示機能を追加
+### 5. タスク詳細ページにコメント表示を追加
 
 ```html
-<!-- app/templates/task/detail.html (コメント部分を追加) -->
+<!-- app/templates/task/detail.html に追加 -->
 {% extends "base.html" %} {% block title %}{{ task.title }} - タスク詳細{%
 endblock %} {% block content %}
 <div class="container">
-  <!-- 既存のタスク詳細部分 -->
-
-  <!-- コメントセクション -->
-  <div class="row mt-5">
-    <div class="col-12">
-      <div class="card">
-        <div
-          class="card-header d-flex justify-content-between align-items-center"
-        >
-          <h5>
-            💬 コメント
-            <span class="badge bg-primary">{{ task.comment_count }}</span>
-          </h5>
-          <button
-            class="btn btn-outline-primary btn-sm"
-            onclick="toggleQuickTemplates()"
-          >
-            📝 定型文
-          </button>
+  <!-- 既存のタスク詳細情報 -->
+  <div class="row">
+    <div class="col-md-8">
+      <!-- タスク基本情報 -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h3>{{ task.title }}</h3>
         </div>
+        <div class="card-body">
+          <p>{{ task.description or 'タスクの説明がありません' }}</p>
 
-        <!-- 定型文テンプレート（非表示） -->
-        <div
-          id="quickTemplates"
-          class="card-body border-bottom"
-          style="display: none;"
-        >
-          <h6>よく使うコメント:</h6>
-          <div class="d-flex flex-wrap gap-2" id="templateButtons">
-            <!-- JavaScript で動的に追加 -->
+          <div class="row">
+            <div class="col-md-6">
+              <strong>ステータス:</strong>
+              <span
+                class="badge
+                                {% if task.status == 'completed' %}bg-success
+                                {% elif task.status == 'in_progress' %}bg-warning
+                                {% else %}bg-secondary{% endif %}"
+              >
+                {{ task.status_display }}
+              </span>
+            </div>
+            <div class="col-md-6">
+              <strong>優先度:</strong>
+              <span
+                class="badge
+                                {% if task.priority == 'urgent' %}bg-danger
+                                {% elif task.priority == 'high' %}bg-warning
+                                {% elif task.priority == 'medium' %}bg-info
+                                {% else %}bg-success{% endif %}"
+              >
+                {{ task.priority_display }}
+              </span>
+            </div>
           </div>
         </div>
+      </div>
 
-        <!-- コメント投稿フォーム -->
+      <!-- コメント一覧 -->
+      <div class="card">
+        <div class="card-header">
+          <h4>💬 コメント ({{ task.comment_count }}件)</h4>
+        </div>
+        <div class="card-body">
+          {% if task.comments %}
+          <div id="comments-list">
+            {% for comment in task.comments %}
+            <div
+              class="comment mb-3 p-3 border rounded
+                                {% if comment.is_recent %}border-primary bg-light{% endif %}"
+            >
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <div class="comment-header mb-2">
+                    <strong>{{ comment.user.display_name }}</strong>
+                    <small class="text-muted">
+                      {{ comment.created_at_formatted }} {% if comment.is_recent
+                      %}
+                      <span class="badge bg-primary ms-1">新着</span>
+                      {% endif %}
+                    </small>
+                  </div>
+                  <div class="comment-content">
+                    {{ comment.content | nl2br | safe }}
+                  </div>
+                </div>
+
+                {% if comment.user_id == current_user.id %}
+                <div class="dropdown">
+                  <button
+                    class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                  >
+                    ⚙️
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}"
+                      >
+                        ✏️ 編集
+                      </a>
+                    </li>
+                    <li>
+                      <form
+                        method="POST"
+                        action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}"
+                        style="display: inline;"
+                      >
+                        <button
+                          type="submit"
+                          class="dropdown-item text-danger"
+                          onclick="return confirm('このコメントを削除しますか？')"
+                        >
+                          🗑️ 削除
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted text-center">
+            まだコメントがありません。最初のコメントを投稿してみましょう！
+          </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- コメント投稿フォーム -->
+      <div class="card mt-3">
+        <div class="card-header">
+          <h5>💬 新しいコメントを投稿</h5>
+        </div>
         <div class="card-body">
           <form
             method="POST"
             action="{{ url_for('comment.add_comment', task_id=task.id) }}"
-            id="commentForm"
+            id="comment-form"
           >
             {{ comment_form.hidden_tag() }} {{
             comment_form.task_id(value=task.id) }}
 
             <div class="mb-3">
               {{ comment_form.content.label(class="form-label") }} {{
-              comment_form.content(class="form-control") }} {% if
-              comment_form.content.errors %}
+              comment_form.content }} {% if comment_form.content.errors %}
               <div class="text-danger">
                 {% for error in comment_form.content.errors %}
                 <small>{{ error }}</small>
@@ -310,157 +398,134 @@ endblock %} {% block content %}
               {% endif %}
             </div>
 
-            <div class="d-flex justify-content-between">
+            <!-- よく使うフレーズボタン -->
+            <div class="mb-3">
+              <small class="text-muted">よく使うフレーズ:</small><br />
+              <div class="btn-group-vertical btn-group-sm" role="group">
+                <button
+                  type="button"
+                  class="btn btn-outline-info mb-1"
+                  onclick="insertQuickComment('作業を開始しました！')"
+                >
+                  🚀 作業開始
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-warning mb-1"
+                  onclick="insertQuickComment('進捗報告: 順調に進んでいます')"
+                >
+                  📈 進捗報告
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger mb-1"
+                  onclick="insertQuickComment('質問があります。確認をお願いします。')"
+                >
+                  ❓ 質問
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-success mb-1"
+                  onclick="insertQuickComment('タスクが完了しました！')"
+                >
+                  ✅ 完了報告
+                </button>
+              </div>
+            </div>
+
+            <div class="d-grid">
               {{ comment_form.submit(class="btn btn-primary") }}
-              <small class="text-muted align-self-center">
-                💡 Ctrl+Enter で投稿できます
-              </small>
             </div>
           </form>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- コメント一覧 -->
-  <div class="row mt-3">
-    <div class="col-12">
-      <div id="commentsList">
-        {% if task.comments %} {% for comment in task.comments %}
-        <div
-          class="card mb-3 {% if comment.is_recent %}border-primary{% endif %}"
-        >
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start">
-              <div class="flex-grow-1">
-                <div class="d-flex align-items-center mb-2">
-                  <div class="user-avatar me-2">
-                    <span class="badge bg-secondary">
-                      {{ comment.user.display_name[:1] }}
-                    </span>
-                  </div>
-                  <strong>{{ comment.user.display_name }}</strong>
-                  <small class="text-muted ms-2">
-                    {{ comment.created_at_formatted }}
-                  </small>
-                  {% if comment.is_recent %}
-                  <span class="badge bg-success ms-2">NEW</span>
-                  {% endif %}
-                </div>
-                <div class="comment-content">
-                  {{ comment.content | nl2br | safe }}
-                </div>
-              </div>
+    <!-- サイドバー（タスクアクション） -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5>📝 タスクアクション</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a
+              href="{{ url_for('task.edit', task_id=task.id) }}"
+              class="btn btn-outline-primary"
+            >
+              ✏️ タスク編集
+            </a>
 
-              <!-- コメント操作ボタン -->
-              {% if comment.user_id == current_user.id %}
-              <div class="dropdown">
-                <button
-                  class="btn btn-outline-secondary btn-sm dropdown-toggle"
-                  type="button"
-                  data-bs-toggle="dropdown"
-                >
-                  ⚙️
-                </button>
-                <ul class="dropdown-menu">
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}"
-                    >
-                      ✏️ 編集
-                    </a>
-                  </li>
-                  <li>
-                    <form
-                      method="POST"
-                      action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}"
-                      onsubmit="return confirm('このコメントを削除しますか？');"
-                    >
-                      <button type="submit" class="dropdown-item text-danger">
-                        🗑️ 削除
-                      </button>
-                    </form>
-                  </li>
-                </ul>
-              </div>
-              {% endif %}
-            </div>
+            {% if task.status != 'completed' %}
+            <form
+              method="POST"
+              action="{{ url_for('task.complete', task_id=task.id) }}"
+            >
+              <button type="submit" class="btn btn-success w-100">
+                ✅ 完了にする
+              </button>
+            </form>
+            {% endif %}
+
+            <a
+              href="{{ url_for('task.index') }}"
+              class="btn btn-outline-secondary"
+            >
+              ⬅️ タスク一覧に戻る
+            </a>
           </div>
         </div>
-        {% endfor %} {% else %}
-        <div class="text-center text-muted py-5">
-          <div class="mb-3">
-            <i class="fas fa-comments fa-3x text-muted"></i>
-          </div>
-          <p>まだコメントがありません</p>
-          <p>最初のコメントを投稿してみましょう！</p>
+      </div>
+
+      <!-- タスク統計 -->
+      <div class="card mt-3">
+        <div class="card-header">
+          <h6>📊 このタスクの統計</h6>
         </div>
-        {% endif %}
+        <div class="card-body">
+          <ul class="list-unstyled">
+            <li>💬 コメント数: {{ task.comment_count }}件</li>
+            <li>📅 作成日: {{ task.created_at.strftime('%Y年%m月%d日') }}</li>
+            {% if task.deadline %}
+            <li>⏰ 期限: {{ task.deadline.strftime('%Y年%m月%d日') }}</li>
+            {% endif %} {% if task.assigned_to %}
+            <li>👤 担当者: {{ task.assignee.display_name }}</li>
+            {% endif %}
+          </ul>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- JavaScript -->
 <script>
-  // 定型文テンプレートの表示切り替え
-  function toggleQuickTemplates() {
-    const templates = document.getElementById("quickTemplates");
-    const isVisible = templates.style.display !== "none";
+  // よく使うフレーズをコメント欄に挿入
+  function insertQuickComment(text) {
+    const commentTextarea = document.getElementById("content");
+    const currentValue = commentTextarea.value;
 
-    if (isVisible) {
-      templates.style.display = "none";
+    if (currentValue.trim() === "") {
+      commentTextarea.value = text;
     } else {
-      templates.style.display = "block";
-      loadQuickTemplates();
+      commentTextarea.value = currentValue + "\n\n" + text;
     }
+
+    commentTextarea.focus();
   }
 
-  // 定型文テンプレートを読み込み
-  function loadQuickTemplates() {
-    fetch('{{ url_for("comment.quick_templates") }}')
-      .then((response) => response.json())
-      .then((data) => {
-        const container = document.getElementById("templateButtons");
-        container.innerHTML = "";
-
-        data.templates.forEach((template) => {
-          const button = document.createElement("button");
-          button.className = "btn btn-outline-secondary btn-sm";
-          button.textContent = template;
-          button.onclick = () => insertTemplate(template);
-          container.appendChild(button);
-        });
-      });
-  }
-
-  // 定型文をテキストエリアに挿入
-  function insertTemplate(template) {
-    const textarea = document.getElementById("content");
-    const currentValue = textarea.value;
-    const newValue = currentValue ? currentValue + "\n\n" + template : template;
-    textarea.value = newValue;
-    textarea.focus();
-  }
-
-  // Ctrl+Enter でフォーム送信
-  document.getElementById("content").addEventListener("keydown", function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      document.getElementById("commentForm").submit();
-    }
-  });
-
-  // 改行を<br>に変換する関数
-  function nl2br(text) {
-    return text.replace(/\n/g, "<br>");
-  }
+  // フォーム送信時の処理
+  document
+    .getElementById("comment-form")
+    .addEventListener("submit", function (e) {
+      const submitBtn = this.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = "投稿中...";
+    });
 </script>
 {% endblock %}
 ```
 
-### 6. コメント編集テンプレート
+### 6. コメント編集ページの作成
 
 ```html
 <!-- app/templates/comment/edit.html -->
@@ -471,16 +536,15 @@ content %}
     <div class="col-md-8">
       <div class="card">
         <div class="card-header">
-          <h4>✏️ コメント編集</h4>
+          <h3>✏️ コメント編集</h3>
         </div>
         <div class="card-body">
           <form method="POST">
             {{ form.hidden_tag() }}
 
             <div class="mb-3">
-              {{ form.content.label(class="form-label") }} {{
-              form.content(class="form-control", rows="5") }} {% if
-              form.content.errors %}
+              {{ form.content.label(class="form-label") }} {{ form.content }} {%
+              if form.content.errors %}
               <div class="text-danger">
                 {% for error in form.content.errors %}
                 <small>{{ error }}</small>
@@ -489,14 +553,14 @@ content %}
               {% endif %}
             </div>
 
-            <div class="d-flex justify-content-between">
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">✅ 更新</button>
               <a
                 href="{{ url_for('task.detail', task_id=comment.task_id) }}"
                 class="btn btn-secondary"
               >
-                ← 戻る
+                ❌ キャンセル
               </a>
-              {{ form.submit(class="btn btn-primary", value="💬 更新") }}
             </div>
           </form>
         </div>
@@ -507,10 +571,10 @@ content %}
 {% endblock %}
 ```
 
-### 7. Blueprint の登録
+### 7. Blueprint の登録とフィルターの追加
 
 ```python
-# app/__init__.py (comment_bp を追加)
+# app/__init__.py に追加
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
@@ -535,6 +599,14 @@ def create_app(config_class=Config):
     app.register_blueprint(statistics_bp)
     app.register_blueprint(comment_bp)  # 新規追加
 
+    # テンプレートフィルターの追加
+    @app.template_filter('nl2br')
+    def nl2br(text):
+        """改行を<br>タグに変換"""
+        if text:
+            return text.replace('\n', '<br>')
+        return text
+
     return app
 ```
 
@@ -542,27 +614,44 @@ def create_app(config_class=Config):
 
 ## ポイント解説
 
-### 1. リアルタイムコミュニケーション
+### 1. コメントシステムの設計
 
-**例え話**: LINE や Slack のように、誰でも気軽にメッセージを残せる
+タスクに対して複数のコメントが紐づく「1 対多」のリレーション：
 
 ```python
-# コメントの時系列管理
-order_by='Comment.created_at.desc()'  # 新しい順に表示
+# Task : Comment = 1 : 多
+comments = relationship('Comment', back_populates='task',
+                      order_by='Comment.created_at.desc()')
 ```
 
-### 2. 権限管理とセキュリティ
+**例え話**: 1 つの記事に対して複数のコメントが付く、ブログのコメント機能と同じです。
 
-- **投稿者のみ編集可能**: 他人のコメントは変更できない
-- **アクセス権チェック**: プロジェクトメンバーのみコメント可能
-- **入力値検証**: XSS 攻撃防止とデータ整合性
+### 2. アクセス権限の管理
 
-### 3. ユーザビリティの工夫
+コメントを投稿・編集・削除できるユーザーを制限：
 
-- **定型文機能**: よく使うコメントをワンクリックで入力
-- **キーボードショートカット**: Ctrl+Enter で素早く投稿
-- **NEW バッジ**: 最近のコメントを視覚的に強調
-- **プレビュー機能**: 改行がそのまま表示される
+```python
+def can_access_task(task, user):
+    # タスクの作成者、担当者、プロジェクトメンバーのみ
+    return (task.created_by == user.id or
+            task.assigned_to == user.id or
+            user in task.project.members)
+```
+
+**例え話**: 会員制クラブのように、関係者以外は入れないセキュリティシステムです。
+
+### 3. よく使うフレーズ機能
+
+チームでよく使われるコメントをボタン一つで入力：
+
+```javascript
+function insertQuickComment(text) {
+  const commentTextarea = document.getElementById("content");
+  commentTextarea.value = text;
+}
+```
+
+**例え話**: LINE の「定型文」や「スタンプ」のように、よく使う言葉を簡単に送れる機能です。
 
 ---
 
@@ -572,39 +661,39 @@ order_by='Comment.created_at.desc()'  # 新しい順に表示
 
 ### 動作確認手順
 
-1. **サーバーを起動**
+1. **データベースマイグレーション**
+
+   ```bash
+   flask db migrate -m "Add comment model"
+   flask db upgrade
+   ```
+
+2. **サーバーを起動**
 
    ```bash
    task run
    ```
 
-2. **タスク詳細ページでコメント投稿**
+3. **コメント機能を試す**
 
-   - 任意のタスクの詳細ページにアクセス
-   - コメント欄にメッセージを入力して投稿
-   - コメントが表示されることを確認
+   - タスク詳細ページにアクセス
+   - コメント投稿フォームからコメントを投稿
+   - よく使うフレーズボタンを試す
+   - 投稿したコメントの編集・削除を試す
 
-3. **定型文機能をテスト**
-
-   - 「📝 定型文」ボタンをクリック
-   - 表示された定型文をクリックして自動入力されることを確認
-
-4. **コメント編集・削除**
-
-   - 自分のコメントの「⚙️」メニューから編集・削除が可能
-   - 他人のコメントには操作メニューが表示されない
-
-5. **Ctrl+Enter でのクイック投稿**
-   - コメント入力欄で Ctrl+Enter を押すと投稿されることを確認
+4. **チームメンバーとしてテスト**
+   - 別のユーザーでログイン
+   - 同じタスクにコメント投稿
+   - コメントの表示・編集権限を確認
 
 ### 期待される結果
 
-- ✅ コメント投稿が正常に動作する
+- ✅ コメントが正常に投稿される
 - ✅ コメント一覧が時系列で表示される
-- ✅ 投稿者のみ編集・削除が可能
-- ✅ 定型文機能が正常に動作する
-- ✅ NEW バッジが 24 時間以内のコメントに表示される
-- ✅ 権限チェックが適切に機能する
+- ✅ 最近のコメントに「新着」バッジが表示される
+- ✅ 自分のコメントのみ編集・削除できる
+- ✅ よく使うフレーズボタンが機能する
+- ✅ 権限のないユーザーはコメントできない
 
 ---
 
@@ -612,18 +701,18 @@ order_by='Comment.created_at.desc()'  # 新しい順に表示
 
 ### 今後実装できる機能
 
-1. **メンション機能**: @ユーザー名でメンバーに通知
-2. **返信機能**: コメントに対するスレッド式返信
-3. **いいね機能**: コメントへの反応
-4. **画像添付**: コメントに画像を添付
+1. **リアルタイム更新**: WebSocket で新しいコメントを自動表示
+2. **メンション機能**: @ユーザー名 で特定の人に通知
+3. **ファイル添付**: コメントに画像やファイルを添付
+4. **絵文字リアクション**: いいね！やサムズアップでクイック反応
 
 ---
 
 ## まとめ
 
-- コメント機能によるリアルタイムコミュニケーションを実装した
-- 権限管理とセキュリティを考慮した設計を学んだ
-- ユーザビリティを向上させる小技を多数習得した
-- チーム作業における情報共有の重要性を理解した
+- コメントシステムによるチーム内コミュニケーション機能を実装した
+- アクセス権限管理でセキュリティを確保した
+- よく使うフレーズでユーザビリティを向上させた
+- リアルタイムな情報共有の基盤を構築した
 
-**明日予告**: スマホ対応機能を実装して、いつでもどこでもタスク管理ができるレスポンシブデザインを完成させます！
+**明日予告**: モバイル対応を実装して、スマホからも快適にタスク管理できるようにします！

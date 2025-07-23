@@ -243,12 +243,21 @@
             <input type="checkbox" class="form-check-input" id="select-all" />
             <label class="form-check-label" for="select-all">すべて選択</label>
           </div>
-          <div>
+          <div class="d-flex align-items-center gap-3">
+            <!-- 表示形式切り替え -->
+            <div class="btn-group btn-group-sm d-none d-md-flex" role="group" aria-label="表示形式">
+              <button type="button" class="btn btn-outline-secondary active" id="table-view-btn" onclick="switchView('table')">
+                <i class="fas fa-table"></i> テーブル
+              </button>
+              <button type="button" class="btn btn-outline-secondary" id="card-view-btn" onclick="switchView('card')">
+                <i class="fas fa-th-large"></i> カード
+              </button>
+            </div>
             <span class="text-muted small">{{ tasks_pagination.total }} 件中 {{ (tasks_pagination.page - 1) * tasks_pagination.per_page + 1 }} - {{ tasks_pagination.page * tasks_pagination.per_page if tasks_pagination.page * tasks_pagination.per_page <= tasks_pagination.total else tasks_pagination.total }} 件表示</span>
           </div>
         </div>
       </div>
-      <div class="table-responsive">
+      <div class="table-responsive" id="table-view">
         <table class="table table-hover table-striped mb-0 task-table-responsive">
           <thead class="table-light">
             <tr>
@@ -426,6 +435,104 @@
             {% endfor %}
           </tbody>
         </table>
+      </div>
+
+      <!-- カード表示（モバイル対応） -->
+      <div id="card-view" class="d-none">
+        <div class="row">
+          {% for task in tasks %}
+          <div class="col-12 col-md-6 col-lg-4 mb-3">
+            <div class="card task-item swipe-hint h-100" data-task-id="{{ task.id }}">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div class="form-check">
+                    <input
+                      type="checkbox"
+                      class="form-check-input task-select"
+                      name="task_ids"
+                      value="{{ task.id }}"
+                      aria-label="タスク {{ task.title }} を選択"
+                    />
+                  </div>
+                  <span class="badge task-status bg-{{ task.status.css_class }}">{{ task.status.label }}</span>
+                </div>
+                
+                <h6 class="card-title task-title">
+                  <span class="task-id text-muted">#{{ '%04d' % task.id }}</span>
+                  <a href="{{ url_for('task.detail', task_id=task.id) }}" class="text-decoration-none">
+                    {{ task.title }}
+                  </a>
+                </h6>
+                
+                <div class="task-meta small text-muted mb-2">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span>
+                      <i class="fas fa-folder"></i>
+                      <a href="{{ url_for('project.detail', project_id=task.project_id) }}" class="text-decoration-none">
+                        {{ task.project.title }}
+                      </a>
+                    </span>
+                    {% if task.priority %}
+                    <span class="badge bg-{{ 'danger' if task.priority == 3 else 'warning' if task.priority == 2 else 'secondary' }} priority-badge">
+                      {{ '緊急' if task.priority == 3 else '高' if task.priority == 2 else '中' if task.priority == 1 else '低' }}
+                    </span>
+                    {% endif %}
+                  </div>
+                  
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span>
+                      <i class="fas fa-user"></i>
+                      {{ task.assignee.name if task.assignee else '未割当' }}
+                    </span>
+                    {% if task.due_at %}
+                    <span class="{% if task.due_at < now %}text-danger{% elif (task.due_at - now).days <= 3 %}text-warning{% endif %}">
+                      <i class="fas fa-calendar"></i>
+                      {{ task.due_at.strftime('%m/%d') }}
+                    </span>
+                    {% endif %}
+                  </div>
+                  
+                  {% if task.estimated_hours %}
+                  <div class="mt-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <small>進捗</small>
+                      <small>{{ task.progress or 0 }}%</small>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                      <div class="progress-bar bg-success" role="progressbar" style="width: {{ task.progress or 0 }}%"></div>
+                    </div>
+                  </div>
+                  {% endif %}
+                </div>
+                
+                <div class="card-footer bg-transparent p-0 pt-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                      <i class="fas fa-clock"></i>
+                      {{ task.created_at.strftime('%Y/%m/%d') }}
+                    </small>
+                    {% if task.has_active_timer %}
+                    <span class="badge bg-info">
+                      <i class="fas fa-play"></i> 作業中
+                    </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="col-12">
+            <div class="text-center py-5 text-muted">
+              <i class="fas fa-inbox fa-3x mb-3"></i>
+              <p>
+                {% if is_my_tasks %} 割り当てられたタスクはありません {% else
+                %} タスクはありません {% endif %}
+              </p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
       </div>
     </div>
   </form>
@@ -1004,6 +1111,41 @@
       document.getElementById('filter-form').reset();
       window.location.href = "{{ url_for('task.list_tasks') }}";
     };
+
+    // 表示形式切り替え機能
+    window.switchView = function(viewType) {
+      const tableView = document.getElementById('table-view');
+      const cardView = document.getElementById('card-view');
+      const tableBtn = document.getElementById('table-view-btn');
+      const cardBtn = document.getElementById('card-view-btn');
+
+      if (viewType === 'card') {
+        tableView.classList.add('d-none');
+        cardView.classList.remove('d-none');
+        tableBtn.classList.remove('active');
+        cardBtn.classList.add('active');
+        localStorage.setItem('taskViewType', 'card');
+      } else {
+        tableView.classList.remove('d-none');
+        cardView.classList.add('d-none');
+        tableBtn.classList.add('active');
+        cardBtn.classList.remove('active');
+        localStorage.setItem('taskViewType', 'table');
+      }
+    };
+
+    // ページ読み込み時に保存された表示形式を復元
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedViewType = localStorage.getItem('taskViewType');
+      const isMobile = window.innerWidth <= 768;
+      
+      // モバイルの場合はデフォルトでカード表示
+      if (isMobile && !savedViewType) {
+        switchView('card');
+      } else if (savedViewType) {
+        switchView(savedViewType);
+      }
+    });
   });
 </script>
 
