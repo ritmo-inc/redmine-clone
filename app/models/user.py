@@ -62,14 +62,8 @@ class User(UserMixin, db.Model):
         back_populates="creator",
     )
 
-    # 時間管理関連のリレーションシップ
-    time_logs = relationship("TimeLog", back_populates="user", lazy="dynamic")
-
     # コメント関連のリレーションシップ
     comments = relationship("Comment", backref="user", lazy="dynamic")
-    task_attachments = relationship(
-        "TaskAttachment", back_populates="user", lazy="dynamic"
-    )
 
     # プロジェクトメンバーシップ（多対多関係）
     member_projects = relationship(
@@ -116,20 +110,9 @@ class User(UserMixin, db.Model):
 
     @property
     def total_hours_logged(self) -> float:
-        """記録された総作業時間を取得"""
-        try:
-            from sqlalchemy import func
-
-            from app.models.timelog import TimeLog
-
-            result = (
-                db.session.query(func.sum(TimeLog.hours))
-                .filter(TimeLog.user_id == self.id)
-                .scalar()
-            )
-            return result or 0.0
-        except Exception:
-            return 0.0
+        """記録された総作業時間を取得（簡素化版）"""
+        # 初心者向けに簡素化：時間ログ機能は除外
+        return 0.0
 
     def __repr__(self) -> str:
         return f"User('{self.name}', '{self.email}')"

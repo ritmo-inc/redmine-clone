@@ -112,7 +112,9 @@ class TimeTrackingForm(FlaskForm):
         "作業時間（時間）",
         validators=[
             DataRequired(message="作業時間は必須です"),
-            NumberRange(min=0.1, max=24, message="作業時間は0.1〜24時間の範囲で入力してください"),
+            NumberRange(
+                min=0.1, max=24, message="作業時間は0.1〜24時間の範囲で入力してください"
+            ),
         ],
         render_kw={"placeholder": "例: 2.5", "step": "0.1", "min": "0.1", "max": "24"},
     )

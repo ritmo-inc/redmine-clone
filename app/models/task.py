@@ -112,16 +112,8 @@ class Task(db.Model):  # type: ignore
     )
     project = relationship("Project", back_populates="tasks")
 
-    # コメントと添付ファイルのリレーション
-    comments = relationship(
-        "Comment", back_populates="task", cascade="all, delete-orphan"
-    )
-    attachments = relationship(
-        "TaskAttachment", back_populates="task", cascade="all, delete-orphan"
-    )
-
-    # 時間管理関連のリレーションシップ
-    time_logs = relationship("TimeLog", back_populates="task", lazy="dynamic")
+    # コメント機能のリレーションシップ
+    comments = relationship("Comment", back_populates="task", lazy="dynamic")
 
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"
@@ -165,10 +157,9 @@ class Task(db.Model):  # type: ignore
 
     @property
     def total_logged_hours(self) -> float:
-        """タスクの合計作業時間を取得"""
-        from app.models.timelog import TimeLog
-
-        return TimeLog.get_total_hours_by_task(self.id)
+        """タスクの合計作業時間を取得（簡素化版）"""
+        # 初心者向けに簡素化：時間ログ機能は除外
+        return 0.0
 
     def is_assignee(self, user_id: int) -> bool:
         """指定されたユーザーが担当者かどうかを判定"""

@@ -66,6 +66,28 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='css/mobile-features.css') }}"
     />
+    <!-- Day 17: 初心者向けシンプルテーマ（Bootstrapメイン） -->
+    <style>
+      /* 最小限のカスタマイズ */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: bold;
+      }
+      .stats-card {
+        transition: transform 0.2s ease;
+      }
+      .stats-card:hover {
+        transform: translateY(-2px);
+      }
+    </style>
 
     <!-- Chart.jsは必要なページでのみ読み込む -->
     {% block extra_head %}{% endblock %}
@@ -189,6 +211,26 @@
               >
                 <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
                 <span>統計</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('stats.') %} active{% endif %}"
+                href="{{ url_for('stats.monthly') }}"
+              >
+                <i class="fas fa-calendar-check me-1" aria-hidden="true"></i>
+                <span class="d-none d-lg-inline">月次統計</span>
+                <span class="d-inline d-lg-none">月次</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('progress.') %} active{% endif %}"
+                href="{{ url_for('progress.index') }}"
+              >
+                <i class="fas fa-chart-line me-1" aria-hidden="true"></i>
+                <span class="d-none d-lg-inline">進捗レポート</span>
+                <span class="d-inline d-lg-none">進捗</span>
               </a>
             </li>
             {% if current_user.is_admin %}
@@ -376,6 +418,18 @@
       </div>
     </main>
 
+    <!-- Day 17: シンプルなフローティングボタン（Bootstrapスタイル） -->
+    {% if current_user.is_authenticated %}
+    <div style="position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;">
+      <a href="{{ url_for('task.create_task') }}"
+         class="btn btn-primary btn-lg rounded-circle"
+         style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"
+         title="新しいタスクを作成">
+        <i class="fas fa-plus"></i>
+      </a>
+    </div>
+    {% endif %}
+
     <!-- フッター -->
     <footer class="footer mt-auto py-4 bg-dark">
       <div class="container">
@@ -482,6 +536,39 @@
     <script src="{{ url_for('static', filename='js/workdock-features.js') }}"></script>
     <!-- モバイル対応機能 -->
     <script src="{{ url_for('static', filename='js/mobile-features.js') }}"></script>
+    <!-- Day 17: 初心者向けシンプル機能 -->
+    <script>
+      // 現在時刻の表示（シンプル版）
+      function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('ja-JP');
+        const timeElement = document.getElementById('current-time');
+        if (timeElement) {
+          timeElement.textContent = timeString;
+        }
+      }
+
+      // 1秒ごとに時刻を更新
+      setInterval(updateTime, 1000);
+      updateTime(); // 初回実行
+
+      // 簡単なフェードイン効果
+      document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.card, .stats-card');
+        cards.forEach((card, index) => {
+          setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+
+            setTimeout(() => {
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            }, 50);
+          }, index * 100);
+        });
+      });
+    </script>
     {% block extra_scripts %}{% endblock %}
   </body>
 </html>

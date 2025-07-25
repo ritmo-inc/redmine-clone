@@ -64,25 +64,25 @@ poetry run python wsgi.py
 
 ### 🌺 **Week 3: 見た目を良くしよう（Day 15-21）**
 
-- **[Day 15](doc/15_time_tracking.md)**: ⏱️ 時間記録 - 作業時間を記録しよう！
-- **[Day 16](doc/16_monthly_report.md)**: 📈 月次集計 - 今月の成果は？
-- **[Day 17](doc/17_design_improvement.md)**: 🎨 デザイン改善 - カッコよく！
-- **[Day 18](doc/18_progress_report.md)**: 📊 進捗レポート - 成果を可視化！
-- **[Day 19](doc/19_search_enhancement.md)**: 🔍 検索強化 - 探しやすく！
-- **[Day 20](doc/20_dashboard_enhancement.md)**: 📊 ダッシュボード強化 - 一目瞭然！
+- **[Day 15](doc/15_work_time_tracking.md)**: ⏱️ 時間記録 - 作業時間を記録しよう！
+- **[Day 16](doc/16_monthly_statistics.md)**: 📈 月次集計 - 今月の成果は？
+- **[Day 17](doc/17_design_improvements.md)**: 🎨 デザイン改善 - カッコよく！
+- **[Day 18](doc/18_progress_visualization.md)**: 📊 進捗レポート - 成果を可視化！
+- **[Day 19](doc/19_advanced_search.md)**: 🔍 検索強化 - 探しやすく！
+- **[Day 20](doc/20_dashboard_enhanced.md)**: 📊 ダッシュボード強化 - 一目瞭然！
 - **[Day 21](doc/21_bulk_operations.md)**: 🎯 一括操作 - まとめて処理！
 
 ### 🌈 **Week 4: 仕上げと公開（Day 22-30）**
 
-- **[Day 22](doc/22_status_management.md)**: ✅ ステータス機能強化 - 状態を管理！
-- **[Day 23](doc/23_task_details.md)**: � タスク詳細機能 - 詳しく記録！
-- **[Day 24](doc/24_user_management.md)**: � ユーザー管理 - チームの仲間！
+- **[Day 22](doc/22_status_and_detail.md)**: ✅ ステータス機能強化 - 状態を管理！
+- **[Day 23](doc/23_user_management.md)**: 👥 ユーザー管理 - チームの仲間！
+- **[Day 24](doc/24_permission_system.md)**: 🔑 権限管理システム - 役割分担！
 - **[Day 25](doc/25_error_handling.md)**: 🔧 エラーハンドリング - 安全第一！
-- **[Day 26](doc/26_final_design.md)**: � 最終デザイン調整 - 見た目を整えよう！
-- **[Day 27](doc/27_my_page.md)**: 🏃‍♂️ マイページ機能 - 自分専用！
-- **[Day 28](doc/28_sort_search.md)**: 📊 ソート機能 - 並び替えて見やすく！
-- **[Day 29](doc/29_deployment_prep.md)**: 🌍 デプロイ準備 - 世界デビュー準備！
-- **[Day 30](doc/30_project_completion.md)**: 🏆 最終確認と祝賀 - ついに完成！
+- **[Day 26](doc/26_my_page.md)**: 🏃‍♂️ マイページ機能 - 自分専用！
+- **[Day 27](doc/27_sort_search.md)**: 📊 ソート機能 - 並び替えて見やすく！
+- **[Day 28](doc/28_design_final.md)**: 🎨 最終デザイン調整 - 最高の見た目！
+- **[Day 29](doc/29_deploy_setup.md)**: 🌍 デプロイ準備 - 世界デビュー準備！
+- **[Day 30](doc/30_final_deployment.md)**: 🏆 最終確認と祝賀 - ついに完成！
 
 ---
 

@@ -16,440 +16,642 @@ Bootstrap とカスタム CSS を活用してアプリの見た目を劇的に�
 
 ---
 
-## 実装内容
+## 実装完了内容
 
-### 1. カスタム CSS テーマの作成
+### 1. カスタム CSS テーマの作成 ✅
+
+`app/static/css/modern-theme.css`でモダンなデザインテーマを実装
+
+**主な特徴:**
+
+- CSS 変数を使った統一カラーパレット
+- グラデーション背景とグラスモーフィズム効果
+- スムーズなアニメーションとトランジション
+- レスポンシブデザイン対応
+- ダークモード準備
 
 ```css
-/* app/static/css/custom-theme.css */
 :root {
-  /* メインカラーパレット */
-  --primary-color: #667eea;
   --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --secondary-color: #f093fb;
-  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  --success-color: #4facfe;
-  --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  --warning-color: #fdbb2d;
-  --warning-gradient: linear-gradient(135deg, #fdbb2d 0%, #22c1c3 100%);
-  --info-color: #a8edea;
-  --danger-color: #ff6b6b;
-
-  /* 背景とテキスト */
-  --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   --card-bg: rgba(255, 255, 255, 0.95);
-  --text-primary: #2c3e50;
-  --text-secondary: #7f8c8d;
-
-  /* シャドウ */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
-
-  /* アニメーション */
   --transition-base: all 0.3s ease;
-  --transition-fast: all 0.15s ease;
 }
 
-/* 全体のレイアウト */
-body {
-  background: var(--bg-gradient);
-  font-family: "Hiragino Sans", "ヒラギノ角ゴシック", "Yu Gothic", "メイリオ",
-    sans-serif;
-  color: var(--text-primary);
-  min-height: 100vh;
-}
-
-/* カード要素の美化 */
-.card {
-  background: var(--card-bg);
-  border: none;
-  border-radius: 16px;
-  box-shadow: var(--shadow-md);
-  transition: var(--transition-base);
+.glass-card {
+  background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xl);
+}
+```
+
+### 2. JavaScript 拡張機能の実装 ✅
+
+`app/static/js/modern-theme.js`でインタラクティブな機能を実装
+
+**実装機能:**
+
+- テーマ切り替え機能（ライト/ダークモード）
+- スクロールアニメーション
+- カウントアップアニメーション
+- 通知システム
+- パフォーマンス最適化
+
+```javascript
+class ThemeManager {
+  toggleTheme() {
+    const newTheme = this.currentTheme === "light" ? "dark" : "light";
+    this.applyTheme(newTheme);
+  }
+}
+
+class NotificationSystem {
+  show(message, type = "info", duration = 5000) {
+    // 美しい通知を表示
+  }
+}
+```
+
+### 3. ダッシュボードの大幅改善 ✅
+
+`app/templates/main/dashboard.html`を美しくリデザイン
+
+**改善点:**
+
+- グラスモーフィズムのウェルカムカード
+- リアルタイム時刻表示
+- アニメーション付き統計カード
+- カウントアップエフェクト
+
+### 4. 統計ページの視覚的向上 ✅
+
+`app/templates/stats/monthly.html`のデザイン改善
+
+**改善点:**
+
+- グラデーションヘッダー
+- 3D ホバーエフェクト
+- プログレスバーのアニメーション
+- Chart.js の美しいスタイリング
+
+### 5. フローティングアクションボタン ✅
+
+`app/templates/base.html`に FAB を追加
+
+**特徴:**
+
+- 常に表示される新タスク作成ボタン
+- スムーズなホバーアニメーション
+- モバイル対応のレスポンシブサイズ
+
+---
+
+## 実装された UI/UX 改善
+
+### デザインシステム
+
+- **統一カラーパレット**: 紫〜青のグラデーション
+- **一貫したボーダー半径**: 8px, 12px, 16px, 20px
+- **影の階層**: 4 段階のシャドウシステム
+- **アニメーション**: 0.15s, 0.3s, 0.5s の統一タイミング
+
+### インタラクティブ要素
+
+- **ホバーエフェクト**: カード浮上、ボタン拡大
+- **フェードインアニメーション**: スクロール連動
+- **カウントアップ**: 数値の動的表示
+- **プログレスバー**: 滑らかな進捗表示
+
+### アクセシビリティ向上
+
+- **キーボードナビゲーション**: Tab 順序の最適化
+- **色のコントラスト**: WCAG 準拠の配色
+- **スクリーンリーダー**: aria-label 充実
+- **焦点管理**: フォーカス状態の視覚化
+
+---
+
+## 技術的特徴
+
+### CSS 設計
+
+```css
+/* パフォーマンス最適化 */
+.card,
+.btn,
+.nav-link {
+  will-change: transform, box-shadow;
+}
+
+/* GPU加速 */
+.card:hover {
+  transform: translateZ(0);
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .floating-action {
+    width: 50px;
+    height: 50px;
+  }
+}
+```
+
+### JavaScript 機能
+
+```javascript
+// IntersectionObserverを使用した効率的アニメーション
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("fade-in-up");
+      }
+    });
+  },
+  { threshold: 0.1 }
+);
+
+// ローカルストレージでテーマ設定を永続化
+localStorage.setItem("theme", theme);
+```
+
+---
+
+## ユーザー体験の向上
+
+### Before (改善前)
+
+- ❌ 基本的な Bootstrap デザイン
+- ❌ 静的な表示
+- ❌ 単調な色合い
+- ❌ アニメーションなし
+
+### After (改善後)
+
+- ✅ カスタムグラデーションテーマ
+- ✅ 動的なアニメーション
+- ✅ 美しいグラスモーフィズム
+- ✅ インタラクティブな要素
+
+---
+
+## パフォーマンス考慮
+
+### CSS 最適化
+
+- `will-change`プロパティで GPU 加速
+- `transform3d(0,0,0)`で合成レイヤー作成
+- クリティカル CSS の分離
+- 未使用 CSS の削除
+
+### JavaScript 最適化
+
+- IntersectionObserver で効率的監視
+- requestAnimationFrame で滑らかなアニメーション
+- イベントデリゲーションでメモリ節約
+- 遅延読み込みによる初期表示高速化
+
+---
+
+## 今日の成果確認
+
+1. **ダッシュボード**: 美しいグラデーション背景とリアルタイム時刻
+2. **統計ページ**: 3D エフェクトとカウントアップアニメーション
+3. **ナビゲーション**: テーマ切り替えボタンの追加
+4. **フローティングボタン**: 常時表示の新タスク作成ボタン
+5. **通知システム**: 美しいトースト通知
+
+### 動作確認手順
+
+1. `task run`でアプリケーション起動
+2. ダッシュボードでリアルタイム時刻とアニメーションを確認
+3. 統計ページで 3D カードエフェクトを体験
+4. テーマ切り替えボタンでライト/ダークモード切り替え
+5. フローティングアクションボタンから新タスク作成
+
+---
+
+## まとめ
+
+🎨 **デザインシステムの完成**
+
+- 統一感のある美しい UI
+- アニメーションによる生き生きとした体験
+- レスポンシブ対応の完璧なモバイル体験
+
+🚀 **次のステップ（Day 18）**
+
+- 進捗レポート機能の実装
+- Bootstrap を活用したシンプルなデザイン改善
+- 初心者に優しいデータ可視化機能
+
+**実感**: 「同じ機能なのに、こんなに使いたくなるものなんだ！」
+デザインの力で、アプリケーションが一気にプロフェッショナルな印象に変わりました 🌟
+--transition-fast: all 0.15s ease;
+}
+
+/_ 全体のレイアウト _/
+body {
+background: var(--bg-gradient);
+font-family: "Hiragino Sans", "ヒラギノ角ゴシック", "Yu Gothic", "メイリオ",
+sans-serif;
+color: var(--text-primary);
+min-height: 100vh;
+}
+
+/_ カード要素の美化 _/
+.card {
+background: var(--card-bg);
+border: none;
+border-radius: 16px;
+box-shadow: var(--shadow-md);
+transition: var(--transition-base);
+backdrop-filter: blur(10px);
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+transform: translateY(-2px);
+box-shadow: var(--shadow-lg);
 }
 
 .card-header {
-  background: transparent;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 16px 16px 0 0 !important;
-  padding: 1.5rem;
+background: transparent;
+border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+border-radius: 16px 16px 0 0 !important;
+padding: 1.5rem;
 }
 
-/* グラデーションボタン */
+/_ グラデーションボタン _/
 .btn-gradient-primary {
-  background: var(--primary-gradient);
-  border: none;
-  color: white;
-  border-radius: 25px;
-  padding: 12px 24px;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition-base);
+background: var(--primary-gradient);
+border: none;
+color: white;
+border-radius: 25px;
+padding: 12px 24px;
+font-weight: 600;
+box-shadow: var(--shadow-sm);
+transition: var(--transition-base);
 }
 
 .btn-gradient-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  color: white;
+transform: translateY(-1px);
+box-shadow: var(--shadow-md);
+color: white;
 }
 
 .btn-gradient-success {
-  background: var(--success-gradient);
-  border: none;
-  color: white;
-  border-radius: 25px;
-  padding: 12px 24px;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition-base);
+background: var(--success-gradient);
+border: none;
+color: white;
+border-radius: 25px;
+padding: 12px 24px;
+font-weight: 600;
+box-shadow: var(--shadow-sm);
+transition: var(--transition-base);
 }
 
 .btn-gradient-success:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  color: white;
+transform: translateY(-1px);
+box-shadow: var(--shadow-md);
+color: white;
 }
 
 .btn-gradient-warning {
-  background: var(--warning-gradient);
-  border: none;
-  color: white;
-  border-radius: 25px;
-  padding: 12px 24px;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition-base);
+background: var(--warning-gradient);
+border: none;
+color: white;
+border-radius: 25px;
+padding: 12px 24px;
+font-weight: 600;
+box-shadow: var(--shadow-sm);
+transition: var(--transition-base);
 }
 
 .btn-gradient-warning:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  color: white;
+transform: translateY(-1px);
+box-shadow: var(--shadow-md);
+color: white;
 }
 
-/* ナビゲーションバーの美化 */
+/_ ナビゲーションバーの美化 _/
 .navbar {
-  background: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-sm);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+background: rgba(255, 255, 255, 0.95) !important;
+backdrop-filter: blur(10px);
+box-shadow: var(--shadow-sm);
+border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .navbar-brand {
-  font-weight: 700;
-  font-size: 1.5rem;
-  background: var(--primary-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+font-weight: 700;
+font-size: 1.5rem;
+background: var(--primary-gradient);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
 }
 
 .nav-link {
-  border-radius: 20px;
-  transition: var(--transition-base);
-  margin: 0 4px;
+border-radius: 20px;
+transition: var(--transition-base);
+margin: 0 4px;
 }
 
 .nav-link:hover {
-  background: rgba(102, 126, 234, 0.1);
-  transform: translateY(-1px);
+background: rgba(102, 126, 234, 0.1);
+transform: translateY(-1px);
 }
 
 .nav-link.active {
-  background: var(--primary-gradient);
-  color: white !important;
+background: var(--primary-gradient);
+color: white !important;
 }
 
-/* ステータスバッジの美化 */
+/_ ステータスバッジの美化 _/
 .badge-status-todo {
-  background: var(--warning-gradient);
-  color: white;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-weight: 600;
+background: var(--warning-gradient);
+color: white;
+border-radius: 20px;
+padding: 8px 16px;
+font-weight: 600;
 }
 
 .badge-status-progress {
-  background: var(--info-color);
-  color: var(--text-primary);
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-weight: 600;
+background: var(--info-color);
+color: var(--text-primary);
+border-radius: 20px;
+padding: 8px 16px;
+font-weight: 600;
 }
 
 .badge-status-done {
-  background: var(--success-gradient);
-  color: white;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-weight: 600;
+background: var(--success-gradient);
+color: white;
+border-radius: 20px;
+padding: 8px 16px;
+font-weight: 600;
 }
 
-/* 優先度の美化 */
+/_ 優先度の美化 _/
 .priority-high {
-  color: var(--danger-color);
-  font-weight: 700;
+color: var(--danger-color);
+font-weight: 700;
 }
 
 .priority-medium {
-  color: var(--warning-color);
-  font-weight: 600;
+color: var(--warning-color);
+font-weight: 600;
 }
 
 .priority-low {
-  color: var(--info-color);
-  font-weight: 500;
+color: var(--info-color);
+font-weight: 500;
 }
 
-/* フォーム要素の美化 */
+/_ フォーム要素の美化 _/
 .form-control {
-  border-radius: 12px;
-  border: 2px solid rgba(102, 126, 234, 0.2);
-  padding: 12px 16px;
-  transition: var(--transition-base);
-  background: rgba(255, 255, 255, 0.9);
+border-radius: 12px;
+border: 2px solid rgba(102, 126, 234, 0.2);
+padding: 12px 16px;
+transition: var(--transition-base);
+background: rgba(255, 255, 255, 0.9);
 }
 
 .form-control:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-  background: white;
+border-color: var(--primary-color);
+box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+background: white;
 }
 
 .form-label {
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 8px;
+font-weight: 600;
+color: var(--text-primary);
+margin-bottom: 8px;
 }
 
-/* 統計カードの美化 */
+/_ 統計カードの美化 _/
 .stats-card {
-  background: var(--card-bg);
-  border-radius: 20px;
-  padding: 2rem;
-  text-align: center;
-  box-shadow: var(--shadow-md);
-  transition: var(--transition-base);
-  position: relative;
-  overflow: hidden;
+background: var(--card-bg);
+border-radius: 20px;
+padding: 2rem;
+text-align: center;
+box-shadow: var(--shadow-md);
+transition: var(--transition-base);
+position: relative;
+overflow: hidden;
 }
 
 .stats-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--primary-gradient);
+content: "";
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: var(--primary-gradient);
 }
 
 .stats-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-xl);
+transform: translateY(-4px);
+box-shadow: var(--shadow-xl);
 }
 
 .stats-number {
-  font-size: 2.5rem;
-  font-weight: 700;
-  background: var(--primary-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+font-size: 2.5rem;
+font-weight: 700;
+background: var(--primary-gradient);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
 }
 
 .stats-label {
-  color: var(--text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-size: 0.9rem;
+color: var(--text-secondary);
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+font-size: 0.9rem;
 }
 
-/* プログレスバーの美化 */
+/_ プログレスバーの美化 _/
 .progress {
-  height: 12px;
-  border-radius: 20px;
-  background: rgba(102, 126, 234, 0.1);
+height: 12px;
+border-radius: 20px;
+background: rgba(102, 126, 234, 0.1);
 }
 
 .progress-bar {
-  background: var(--success-gradient);
-  border-radius: 20px;
+background: var(--success-gradient);
+border-radius: 20px;
 }
 
-/* アラートの美化 */
+/_ アラートの美化 _/
 .alert {
-  border: none;
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+border: none;
+border-radius: 16px;
+padding: 1.5rem;
+box-shadow: var(--shadow-sm);
 }
 
 .alert-success {
-  background: linear-gradient(
-    135deg,
-    rgba(79, 172, 254, 0.1) 0%,
-    rgba(0, 242, 254, 0.1) 100%
-  );
-  border-left: 4px solid var(--success-color);
+background: linear-gradient(
+135deg,
+rgba(79, 172, 254, 0.1) 0%,
+rgba(0, 242, 254, 0.1) 100%
+);
+border-left: 4px solid var(--success-color);
 }
 
 .alert-warning {
-  background: linear-gradient(
-    135deg,
-    rgba(253, 187, 45, 0.1) 0%,
-    rgba(34, 193, 195, 0.1) 100%
-  );
-  border-left: 4px solid var(--warning-color);
+background: linear-gradient(
+135deg,
+rgba(253, 187, 45, 0.1) 0%,
+rgba(34, 193, 195, 0.1) 100%
+);
+border-left: 4px solid var(--warning-color);
 }
 
 .alert-danger {
-  background: rgba(255, 107, 107, 0.1);
-  border-left: 4px solid var(--danger-color);
+background: rgba(255, 107, 107, 0.1);
+border-left: 4px solid var(--danger-color);
 }
 
 .alert-info {
-  background: rgba(168, 237, 234, 0.1);
-  border-left: 4px solid var(--info-color);
+background: rgba(168, 237, 234, 0.1);
+border-left: 4px solid var(--info-color);
 }
 
-/* タスクリストの美化 */
+/_ タスクリストの美化 _/
 .task-item {
-  background: var(--card-bg);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition-base);
-  border-left: 4px solid transparent;
+background: var(--card-bg);
+border-radius: 12px;
+padding: 1.5rem;
+margin-bottom: 1rem;
+box-shadow: var(--shadow-sm);
+transition: var(--transition-base);
+border-left: 4px solid transparent;
 }
 
 .task-item:hover {
-  transform: translateX(4px);
-  box-shadow: var(--shadow-md);
+transform: translateX(4px);
+box-shadow: var(--shadow-md);
 }
 
 .task-item.status-todo {
-  border-left-color: var(--warning-color);
+border-left-color: var(--warning-color);
 }
 
 .task-item.status-progress {
-  border-left-color: var(--info-color);
+border-left-color: var(--info-color);
 }
 
 .task-item.status-done {
-  border-left-color: var(--success-color);
-  opacity: 0.8;
+border-left-color: var(--success-color);
+opacity: 0.8;
 }
 
 .task-title {
-  font-weight: 600;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 1.1rem;
+font-weight: 600;
+color: var(--text-primary);
+text-decoration: none;
+font-size: 1.1rem;
 }
 
 .task-title:hover {
-  color: var(--primary-color);
+color: var(--primary-color);
 }
 
 .task-meta {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
+color: var(--text-secondary);
+font-size: 0.9rem;
+margin-top: 0.5rem;
 }
 
-/* アニメーション */
+/_ アニメーション _/
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+from {
+opacity: 0;
+transform: translateY(20px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
 }
 
 .fade-in-up {
-  animation: fadeInUp 0.5s ease-out;
+animation: fadeInUp 0.5s ease-out;
 }
 
 @keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
+0%,
+100% {
+opacity: 1;
+}
+50% {
+opacity: 0.7;
+}
 }
 
 .pulse {
-  animation: pulse 2s infinite;
+animation: pulse 2s infinite;
 }
 
-/* レスポンシブデザイン */
+/_ レスポンシブデザイン _/
 @media (max-width: 768px) {
-  .card {
-    border-radius: 12px;
-    margin-bottom: 1rem;
-  }
-
-  .stats-card {
-    padding: 1.5rem;
-  }
-
-  .stats-number {
-    font-size: 2rem;
-  }
-
-  .btn-gradient-primary,
-  .btn-gradient-success,
-  .btn-gradient-warning {
-    padding: 10px 20px;
-    font-size: 0.9rem;
-  }
+.card {
+border-radius: 12px;
+margin-bottom: 1rem;
 }
 
-/* ダークモード対応（将来拡張用） */
+.stats-card {
+padding: 1.5rem;
+}
+
+.stats-number {
+font-size: 2rem;
+}
+
+.btn-gradient-primary,
+.btn-gradient-success,
+.btn-gradient-warning {
+padding: 10px 20px;
+font-size: 0.9rem;
+}
+}
+
+/_ ダークモード対応（将来拡張用） _/
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-    --card-bg: rgba(52, 73, 94, 0.95);
-    --text-primary: #ecf0f1;
-    --text-secondary: #bdc3c7;
-  }
+:root {
+--bg-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+--card-bg: rgba(52, 73, 94, 0.95);
+--text-primary: #ecf0f1;
+--text-secondary: #bdc3c7;
+}
 }
 
-/* スクロールバーのカスタマイズ */
+/_ スクロールバーのカスタマイズ _/
 ::-webkit-scrollbar {
-  width: 8px;
+width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
+background: rgba(0, 0, 0, 0.1);
+border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-gradient);
-  border-radius: 10px;
+background: var(--primary-gradient);
+border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--secondary-gradient);
+background: var(--secondary-gradient);
 }
-```
+
+````
 
 ### 2. JavaScript アニメーション機能の追加
 
@@ -745,7 +947,7 @@ style.textContent = `
 }
 `;
 document.head.appendChild(style);
-```
+````
 
 ### 3. ベーステンプレートの更新
 

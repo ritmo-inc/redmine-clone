@@ -61,7 +61,7 @@
                     <!-- 詳細フォーム -->
                     <form method="POST" class="mb-4">
                         {{ form.hidden_tag() }}
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
@@ -129,12 +129,12 @@
                 <div class="card-body">
                     <form method="POST" id="quickTimeForm">
                         {{ quick_form.hidden_tag() }}
-                        
+
                         <div class="form-group mb-3">
                             {{ quick_form.quick_time.label(class="form-label") }}
                             {{ quick_form.quick_time(class="form-select") }}
                         </div>
-                        
+
                         <button type="submit" name="quick_time" class="btn btn-success btn-sm w-100">
                             <i class="fas fa-plus"></i>
                             すぐに記録
@@ -168,12 +168,12 @@ document.addEventListener('DOMContentLoaded', function() {
     // クイックタイムボタンの処理
     const quickTimeBtns = document.querySelectorAll('.quick-time-btn');
     const hoursInput = document.getElementById('hours');
-    
+
     quickTimeBtns.forEach(btn => {
         btn.addEventListener('click', function() {
             const hours = this.dataset.hours;
             hoursInput.value = hours;
-            
+
             // アクティブ状態の管理
             quickTimeBtns.forEach(b => b.classList.remove('active'));
             this.classList.add('active');

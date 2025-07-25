@@ -152,11 +152,29 @@ def create_app(config_object=None):
         mins = minutes % 60
         return f"{hours}:{mins:02d}"
 
+    # 時間フォーマット用フィルター（時間単位）
+    @app.template_filter("format_hours")
+    def format_hours_filter(minutes):
+        """分数を時間形式にフォーマット（例: 90分 → 1.5時間）"""
+        if not minutes or minutes == 0:
+            return "0時間"
+        hours = minutes / 60
+        if hours == int(hours):
+            return f"{int(hours)}時間"
+        else:
+            return f"{hours:.1f}時間"
+
     # テンプレートでformat_timeを関数として使用できるようにグローバル登録
     @app.template_global("format_time")
     def format_time_global(minutes):
         """分数を時間:分の形式にフォーマット（グローバル関数）"""
         return format_time_filter(minutes)
+
+    # テンプレートでformat_hoursを関数として使用できるようにグローバル登録
+    @app.template_global("format_hours")
+    def format_hours_global(minutes):
+        """分数を時間形式にフォーマット（グローバル関数）"""
+        return format_hours_filter(minutes)
 
     # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
     # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
@@ -169,20 +187,15 @@ def create_app(config_object=None):
     from app.routes.search import search_bp
     from app.routes.simple import simple_bp  # Day 2-5: 段階的学習用
     from app.routes.task import task_bp
-
-    # from app.routes.timelog import timelog_bp  # TODO: Day 15で実装予定
     from app.routes.user import user_bp
 
     # すべてのBlueprint登録（初心者向け統一）
     app.register_blueprint(main_bp)
     app.register_blueprint(user_bp)
-    # app.register_blueprint(admin_bp)  # TODO: Day 13で実装予定
     app.register_blueprint(comment_bp)  # Day 13: コメント機能
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
-    # app.register_blueprint(timelog_bp)  # TODO: Day 15で実装予定
     app.register_blueprint(report_bp)  # Day 12: 統計機能
-    # app.register_blueprint(profile_bp)  # TODO: Day 14で実装予定
     app.register_blueprint(search_bp)  # Day 11: 検索機能
     app.register_blueprint(simple_bp)  # Day 2-5: 段階的学習機能
 

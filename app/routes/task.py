@@ -13,7 +13,7 @@ from flask import Blueprint, flash, jsonify, redirect, render_template, request,
 from flask_login import current_user, login_required
 
 from app import db
-from app.forms.task import TaskForm, TimeTrackingForm, QuickTimeForm
+from app.forms.task import QuickTimeForm, TaskForm, TimeTrackingForm
 from app.models.project import Project
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
@@ -535,46 +535,43 @@ def time_tracking(task_id):
     作業時間記録
     """
     task = Task.query.get_or_404(task_id)
-    
+
     # アクセス権チェック
     if not _can_edit_task(task):
         flash("このタスクの作業時間を記録する権限がありません", "danger")
-        return redirect(url_for('task.detail', task_id=task_id))
-    
+        return redirect(url_for("task.detail", task_id=task_id))
+
     form = TimeTrackingForm()
     quick_form = QuickTimeForm()
-    
-    if request.method == 'POST':
+
+    if request.method == "POST":
         # どちらのフォームが送信されたかを判定
-        if 'hours' in request.form and form.validate_on_submit():
+        if "hours" in request.form and form.validate_on_submit():
             # 詳細フォームの処理
             hours_to_add = form.hours.data or 0
             current_time = task.time_spent or 0
             task.time_spent = current_time + hours_to_add
             task.updated_at = datetime.utcnow()
-            
+
             db.session.commit()
-            
+
             flash(f"{hours_to_add}時間の作業時間を記録しました", "success")
-            return redirect(url_for('task.detail', task_id=task_id))
-            
-        elif 'quick_time' in request.form and quick_form.validate_on_submit():
+            return redirect(url_for("task.detail", task_id=task_id))
+
+        elif "quick_time" in request.form and quick_form.validate_on_submit():
             # クイックフォームの処理
             hours = float(quick_form.quick_time.data or 0)
             current_time = task.time_spent or 0
             task.time_spent = current_time + hours
             task.updated_at = datetime.utcnow()
-            
+
             db.session.commit()
-            
+
             flash(f"{hours}時間の作業時間を記録しました", "success")
-            return redirect(url_for('task.detail', task_id=task_id))
-    
+            return redirect(url_for("task.detail", task_id=task_id))
+
     return render_template(
-        'task/time_tracking.html',
-        task=task,
-        form=form,
-        quick_form=quick_form
+        "task/time_tracking.html", task=task, form=form, quick_form=quick_form
     )
 
 
@@ -585,32 +582,34 @@ def quick_time_add(task_id):
     クイック作業時間記録（AJAX用）
     """
     task = Task.query.get_or_404(task_id)
-    
+
     # アクセス権チェック
     if not _can_edit_task(task):
         return jsonify({"error": "権限がありません"}), 403
-    
+
     try:
         # JSONリクエストの確認
         if not request.json:
             return jsonify({"error": "JSONデータが不正です"}), 400
-            
-        hours = float(request.json.get('hours', 0))
+
+        hours = float(request.json.get("hours", 0))
         if hours <= 0 or hours > 24:
             return jsonify({"error": "不正な時間です"}), 400
-        
+
         current_time = task.time_spent or 0
         task.time_spent = current_time + hours
         task.updated_at = datetime.utcnow()
-        
+
         db.session.commit()
-        
-        return jsonify({
-            "success": True,
-            "message": f"{hours}時間を記録しました",
-            "total_time": task.time_spent
-        })
-        
+
+        return jsonify(
+            {
+                "success": True,
+                "message": f"{hours}時間を記録しました",
+                "total_time": task.time_spent,
+            }
+        )
+
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"エラーが発生しました: {str(e)}"}), 500
