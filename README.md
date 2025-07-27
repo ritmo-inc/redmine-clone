@@ -1,165 +1,199 @@
-# 🎮 初心者が夢中になる 30 日間 Flask 学習プラン
+# Redmine クローン
 
-## 🌟 **「毎日が楽しみになる」タスク管理アプリ開発**
+Redmine にインスパイアされた、最新の Python プラクティスと Bootstrap 5 で構築された Flask ベースのタスク管理システムです。
 
-### 💡 **コンセプト**
+## 機能
 
-- **「今日何作るの？」がワクワクする**
-- **「これ、実際に使える！」が実感できる**
-- **「友達に自慢したくなる」完成度**
+- ユーザー認証と認可
+- プロジェクト管理
+- タスク追跡
+- 時間記録
+- レポート生成
+- RESTful API 設計
+- Bootstrap 5 UI
 
-### 🎯 **30 日間で完成するタスク管理アプリ**
+## 要件
 
-**完成品の魅力：**
+- Python 3.11.11
+- Poetry 2.0.1
+- SQLite3
 
-- 自分専用のタスク管理アプリ
-- 友達や家族と一緒にプロジェクトが組める
-- スマホでも PC でも使える実用性
-- Render でインターネット公開可能
+## クイックスタート
 
----
-
-## 🚀 **今すぐ始めよう！**
-
-### クイックスタート（5 分で動かす）
+### asdf の使用
 
 ```bash
-# 1. プロジェクトフォルダに移動
-cd redmine-clone
+# まだasdfをインストールしていない場合
+git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.13.1
 
-# 2. 必要なライブラリをインストール
-poetry install
+# シェルに追加（bashの場合）
+echo '. "$HOME/.asdf/asdf.sh"' >> ~/.bashrc
+echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
 
-# 3. アプリケーション起動
-task run
-# または
-poetry run python wsgi.py
+# Pythonプラグインの追加
+asdf plugin add python
+
+# Python 3.11.11のインストール
+asdf install python 3.11.11
+asdf global python 3.11.11
+
+# Poetryのインストール
+curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-ブラウザで `http://127.0.0.1:5000` を開いて、画面が表示されれば成功！🎉
+### プロジェクトのセットアップ
 
----
+1. リポジトリをクローン:
 
-## 📚 **楽しい 30 日間の学習プラン**
+   ```bash
+   git clone https://github.com/yourusername/redmine-clone.git
+   cd redmine-clone
+   ```
 
-### 🌱 **Week 1: はじめの一歩（基礎の基礎）**
+2. 依存関係のインストール:
 
-- **[Day 1](doc/01_setup_environment.md)**: 🚀 環境構築 - 開発環境をセットアップ
-- **[Day 2](doc/02_task_display.md)**: 📝 最初のタスク表示 - 基本的なタスク一覧
-- **[Day 3](doc/03_user_registration.md)**: 👤 ユーザー登録 - 僕/私の作品です
-- **[Day 4](doc/04_login_system.md)**: 🔑 ログイン機能 - 秘密の合言葉
-- **[Day 5](doc/05_todo_list.md)**: 📋 To-Do リスト - 実際に使える！
-- **[Day 6](doc/06_achievement_system.md)**: ✅ 達成感機能 - やった！の演出
-- **[Day 7](doc/07_dashboard.md)**: 🏠 ダッシュボード - プロっぽい管理画面
+   ```bash
+   poetry install
+   ```
 
-### 🌸 **Week 2: 友達と一緒（チーム機能）**
+3. 環境ファイルの作成:
 
-- **[Day 8](doc/08_project_management.md)**: 👥 プロジェクト機能 - みんなでやろう！
-- **[Day 9](doc/09_task_assignment.md)**: 🎯 担当者機能 - 君の担当はこれ！
-- **[Day 10](doc/10_deadline_management.md)**: ⏰ 期限管理 - いつまで？
-- **[Day 11](doc/11_search_feature.md)**: 🔍 検索機能 - あのタスクどこ？
-- **[Day 12](doc/12_basic_statistics.md)**: 📊 基本統計 - 頑張りを見える化！
-- **[Day 13](doc/13_comment_feature.md)**: 💬 コメント機能 - メモを残そう！
-- **[Day 14](doc/14_mobile_support.md)**: 📱 スマホ対応 - どこでも使える！
+   ```bash
+   cp .env.example .env
+   ```
 
-### 🌺 **Week 3: 見た目を良くしよう（Day 15-21）**
+4. データベースの初期化:
 
-- **[Day 15](doc/15_work_time_tracking.md)**: ⏱️ 時間記録 - 作業時間を記録しよう！
-- **[Day 16](doc/16_monthly_statistics.md)**: 📈 月次集計 - 今月の成果は？
-- **[Day 17](doc/17_design_improvements.md)**: 🎨 デザイン改善 - カッコよく！
-- **[Day 18](doc/18_progress_visualization.md)**: 📊 進捗レポート - 成果を可視化！
-- **[Day 19](doc/19_advanced_search.md)**: 🔍 検索強化 - 探しやすく！
-- **[Day 20](doc/20_dashboard_enhanced.md)**: 📊 ダッシュボード強化 - 一目瞭然！
-- **[Day 21](doc/21_bulk_operations.md)**: 🎯 一括操作 - まとめて処理！
+   ```bash
+   poetry run flask db upgrade
+   ```
 
-### 🌈 **Week 4: 仕上げと公開（Day 22-30）**
+5. サンプルデータの読み込み（オプション）:
 
-- **[Day 22](doc/22_status_and_detail.md)**: ✅ ステータス機能強化 - 状態を管理！
-- **[Day 23](doc/23_user_management.md)**: 👥 ユーザー管理 - チームの仲間！
-- **[Day 24](doc/24_permission_system.md)**: 🔑 権限管理システム - 役割分担！
-- **[Day 25](doc/25_error_handling.md)**: 🔧 エラーハンドリング - 安全第一！
-- **[Day 26](doc/26_my_page.md)**: 🏃‍♂️ マイページ機能 - 自分専用！
-- **[Day 27](doc/27_sort_search.md)**: 📊 ソート機能 - 並び替えて見やすく！
-- **[Day 28](doc/28_design_final.md)**: 🎨 最終デザイン調整 - 最高の見た目！
-- **[Day 29](doc/29_deploy_setup.md)**: 🌍 デプロイ準備 - 世界デビュー準備！
-- **[Day 30](doc/30_final_deployment.md)**: 🏆 最終確認と祝賀 - ついに完成！
+   ```bash
+   poetry run python -m app.seed
+   ```
 
----
+6. 開発サーバーの実行:
+   ```bash
+   poetry run flask run
+   ```
 
-## 🎮 **学習を楽しくする工夫**
+アプリケーションは http://localhost:5000 で利用可能になります
 
-### 🏅 **毎日の達成感**
+## 開発
 
-- **小さな成功体験**: 毎日「動くもの」が完成
-- **視覚的な変化**: 見た目でも分かる進歩
-- **実用性の実感**: 「実際に使える」が体感できる
+### VSCode のセットアップ
 
-### 🌟 **モチベーション維持**
+1. 推奨拡張機能のインストール:
 
-- **実用度 ★ マーク**: 今日作ったものがどれだけ使えるか
-- **友達に自慢ポイント**: 「これ見て！」と言いたくなる機能
-- **将来への期待**: 「明日はもっとすごいのが作れる」
+   - VSCode を開く
+   - Ctrl/Cmd + Shift + P を押す
+   - "Show Recommended Extensions"と入力
+   - すべての推奨拡張機能をインストール
 
----
+2. Python インタープリターの設定:
+   - Ctrl/Cmd + Shift + P を押す
+   - "Python: Select Interpreter"と入力
+   - .venv フォルダからインタープリターを選択
 
-## 📋 **必要な前提知識**
+### テストの実行
 
-### ✅ **必須（事前に習得済み）**
+```bash
+poetry run pytest
+```
 
-- Python 基礎：変数、関数、if 文、for 文、辞書、リスト
-- HTML 基礎：タグ、フォーム、テーブル
-- CSS 基礎：セレクタ、プロパティ、Bootstrap 概念
+カバレッジ付き:
 
-### ⏰ **学習時間の目安**
+```bash
+poetry run pytest --cov=app --cov-report=term-missing
+```
 
-- **Week 1 (1-1.5 時間/日)**: 基礎をゆっくり確実に
-- **Week 2 (1.5-2 時間/日)**: 実用機能を段階的に
-- **Week 3 (2-2.5 時間/日)**: 見た目と機能の充実
-- **Week 4 (2-3 時間/日)**: 仕上げは時間をかけて
+### コード品質
 
----
+コードのフォーマット:
 
-## 🏆 **完成後のレベル**
+```bash
+poetry run black .
+poetry run isort .
+```
 
-### 📈 **習得できる技術**
+リンターの実行:
 
-- Flask フレームワークの実践的な使い方
-- データベース設計と SQLAlchemy
-- ユーザー認証とセキュリティ
-- レスポンシブ Web デザイン
-- プロジェクト管理システムの実装
+```bash
+poetry run flake8 .
+poetry run mypy .
+```
 
-### 🎯 **成功の指標**
+### プリコミットフック
 
-- 「明日何作るか楽しみ！」
-- 「友達に見せたい！」
-- 「実際に使ってる！」
-- 「もっと機能追加したい！」
+プリコミットフックのインストール:
 
----
+```bash
+poetry run pre-commit install
+```
 
-## 🔒 **セキュリティについて**
+## データベースマイグレーション
 
-この教材は学習用に最適化されており、本番環境での使用には追加のセキュリティ対策が必要です：
+マイグレーションの作成:
 
-- 環境変数による設定管理
-- より強力なパスワードポリシー
-- レート制限の実装
-- 詳細なログ監視
+```bash
+poetry run flask db migrate -m "migration description"
+```
 
----
+マイグレーションの適用:
 
-## 📖 **参考資料**
+```bash
+poetry run flask db upgrade
+```
 
-### 詳細ガイド
+マイグレーションの巻き戻し:
 
-- **[新 30 日計画の全体像](doc/00_NEW_30_DAY_PLAN.md)** - 全体的な学習計画
-- **[初心者向けガイド](doc/BEGINNER_GUIDE_NEW.md)** - 基本的な使い方
+```bash
+poetry run flask db downgrade
+```
 
----
+## プロジェクト構造
 
-## 🎉 **さあ、始めよう！**
+```
+app/
+├── __init__.py          # アプリケーションファクトリ
+├── core/               # コア機能
+├── user/               # ユーザー管理
+├── project/            # プロジェクト管理
+├── task/              # タスク管理
+├── timelog/           # 時間追跡
+├── templates/         # Jinja2テンプレート
+└── static/            # 静的アセット
+```
 
-準備はいいかい？30 日後、君は自分が作ったタスク管理アプリを友達に自慢しているはずだ！
+## デプロイ
 
-**[Day 1: 環境構築](doc/01_setup_environment.md)** から始めよう！
+### Render
+
+1. このリポジトリをフォーク
+2. Render で新しい Web サービスを作成
+3. フォークしたリポジトリを接続
+4. 環境変数の追加:
+   - `PYTHON_VERSION`: 3.11.11
+   - `SECRET_KEY`: あなたのシークレットキー
+   - `DATABASE_URL`: あなたのデータベース URL
+
+## 貢献
+
+1. リポジトリをフォーク
+2. 機能ブランチを作成
+3. 変更をコミット
+4. ブランチにプッシュ
+5. プルリクエストを作成
+
+## デフォルトログイン
+
+シードスクリプト実行後:
+
+- メール: admin@example.com
+- パスワード: password
+
+## ライセンス
+
+このプロジェクトはライセンスなし - 詳細は[LICENSE](LICENSE)ファイルを参照してください。

@@ -22,7 +22,7 @@ from flask import (
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app import db
+from app import db, csrf
 from app.core.error_helpers import handle_database_error, validate_required_fields
 from app.core.security import check_password_strength, sanitize_input, validate_email
 from app.forms.user import PasswordChangeForm
@@ -116,7 +116,7 @@ def login():
     POST: 認証情報を確認してログイン
     """
     if current_user.is_authenticated:
-        return redirect(url_for("main.home"))
+        return redirect(url_for("main.index"))
 
     if request.method == "POST":
         email = sanitize_input(request.form.get("email", "")).lower()
@@ -156,7 +156,7 @@ def login():
                 next_page = request.args.get("next")
                 if next_page:
                     return redirect(next_page)
-                return redirect(url_for("main.home"))
+                return redirect(url_for("dashboard.index"))
         else:
             flash(
                 "メールアドレスまたはパスワードが正しくありません。Invalid credentials.",
@@ -172,7 +172,7 @@ def logout():
     """ユーザーログアウト機能"""
     logout_user()
     flash("ログアウトしました。", "info")
-    return redirect(url_for("main.home"))
+    return redirect(url_for("user.login"))
 
 
 @user_bp.route("/profile")
@@ -234,7 +234,7 @@ def list_users():
     """
     if not current_user.is_admin:
         flash("管理者権限が必要です。", "error")
-        return redirect(url_for("main.home"))
+        return redirect(url_for("dashboard.index"))
 
     try:
         page = request.args.get("page", 1, type=int)

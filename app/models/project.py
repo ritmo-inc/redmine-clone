@@ -38,7 +38,7 @@ class Project(db.Model):
 
     # 基本フィールド
     id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(100), nullable=False, index=True)
+    name = db.Column(db.String(100), nullable=False, index=True)
     description = db.Column(db.Text)
     status = db.Column(db.String(20), default="active")
 
@@ -71,7 +71,7 @@ class Project(db.Model):
 
     def __repr__(self):
         """オブジェクトの文字列表現"""
-        return f"<Project {self.title}>"
+        return f"<Project {self.name}>"
 
     def to_dict(self):
         """
@@ -80,7 +80,7 @@ class Project(db.Model):
         """
         return {
             "id": self.id,
-            "title": self.title,
+            "name": self.name,
             "description": self.description,
             "status": self.status,
             "created_at": self.created_at.isoformat() if self.created_at else None,

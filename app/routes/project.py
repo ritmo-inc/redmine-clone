@@ -43,16 +43,7 @@ def check_project_access(project):
 def list_projects():
     """プロジェクト一覧を表示"""
     # 現在のユーザーがアクセスできるプロジェクトを取得
-    if current_user.is_admin:
-        # 管理者は全プロジェクトを見ることができる
-        projects = Project.query.order_by(Project.created_at.desc()).all()
-    else:
-        # 一般ユーザーは自分が作成したプロジェクトのみ
-        projects = (
-            Project.query.filter_by(created_by=current_user.id)
-            .order_by(Project.created_at.desc())
-            .all()
-        )
+    projects = Project.query.filter(Project.members.any(id=current_user.id)).order_by(Project.name).all()
 
     return render_template("project/list.html", projects=projects)
 
@@ -104,12 +95,12 @@ def create():
     if form.validate_on_submit():
         try:
             # フォームデータを安全に取得
-            title = sanitize_input(form.title.data or "")
+            name = sanitize_input(form.name.data or "")
             description = sanitize_input(form.description.data or "")
 
             # 新しいプロジェクトを作成
             project = Project()
-            project.title = title
+            project.name = name
             project.description = description
             project.status = form.status.data
             project.created_by = current_user.id
@@ -151,7 +142,7 @@ def edit(project_id):
     if form.validate_on_submit():
         try:
             # フォームデータを安全に取得して更新
-            project.title = sanitize_input(form.title.data or "")
+            project.name = sanitize_input(form.name.data or "")
             project.description = sanitize_input(form.description.data or "")
             project.status = form.status.data
 
@@ -165,9 +156,21 @@ def edit(project_id):
             db.session.rollback()
             flash("プロジェクトの更新に失敗しました。", "error")
             current_app.logger.error(f"プロジェクト更新エラー: {e}")
-            return render_template("project/edit.html", form=form, project=project)
+            return render_template(
+                "project/edit.html",
+                form=form,
+                project=project,
+                title="プロジェクトを編集",
+                button_text="保存"
+            )
 
-    return render_template("project/edit.html", form=form, project=project)
+    return render_template(
+        "project/edit.html",
+        form=form,
+        project=project,
+        title="プロジェクトを編集",
+        button_text="保存"
+    )
 
 
 @project_bp.route("/<int:project_id>/delete/", methods=["POST"])

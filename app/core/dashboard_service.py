@@ -1,17 +1,17 @@
 """ダッシュボード用のサービスクラス"""
 
 from collections import namedtuple
-from datetime import datetime, timedelta
 from typing import Any, Dict, List
 
-from sqlalchemy import desc, func
+from sqlalchemy import case, desc, func
 
 from app import db
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
+from app.models.user import User
 
-# プロジェクト統計用の名前付きタプル
-ProjectStat = namedtuple("ProjectStat", ["name", "total_tasks", "completed_tasks"])
+# プロジェクト進捗用の名前付きタプル
+ProjectProgress = namedtuple("ProjectProgress", ["project_name", "total_tasks", "completed_tasks"])
 
 
 class DashboardService:
@@ -21,85 +21,77 @@ class DashboardService:
     def get_user_dashboard_data(user_id: int) -> Dict[str, Any]:
         """ユーザー向けダッシュボードデータを取得"""
 
-        # 基本統計
-        total_tasks = Task.query.filter_by(user_id=user_id).count()
-        completed_tasks = Task.query.filter(
-            Task.user_id == user_id, Task.status == TaskStatus.DONE
-        ).count()
-        pending_tasks = Task.query.filter(
-            Task.user_id == user_id,
-            Task.status.in_([TaskStatus.TODO, TaskStatus.IN_PROGRESS]),
-        ).count()
+        # ユーザーの取得
+        user = User.query.get_or_404(user_id)
 
-        # プロジェクト数
-        total_projects = (
-            Project.query.join(Task).filter(Task.user_id == user_id).distinct().count()
-        )
+        # 統計情報
+        stats = DashboardService._get_general_stats(user_id)
 
-        # 最近のタスク（5件）
-        recent_tasks = (
-            Task.query.filter_by(user_id=user_id)
-            .order_by(desc(Task.updated_at))
-            .limit(5)
+        # プロジェクト進捗
+        stats['project_progress'] = DashboardService._get_project_progress(user_id)
+
+        # 自分のタスク
+        my_tasks = (
+            Task.query.filter_by(assignee_id=user_id)
+            .order_by(Task.due_date.asc())
+            .limit(10)
             .all()
         )
 
-        # 通知機能は初心者向けに簡素化（後日実装予定）
-        recent_notifications = []
-
-        # プロジェクト別統計
-        project_stats = DashboardService._get_project_stats(user_id)
-
         return {
-            "total_tasks": total_tasks,
-            "completed_tasks": completed_tasks,
-            "pending_tasks": pending_tasks,
-            "total_projects": total_projects,
-            "recent_tasks": recent_tasks,
-            "recent_notifications": recent_notifications,
-            "project_stats": project_stats,
+            "stats": stats,
+            "my_tasks": my_tasks,
         }
 
     @staticmethod
-    def _get_project_stats(user_id: int) -> List[ProjectStat]:
-        """プロジェクト別の統計データを取得"""
-        # プロジェクト別のタスク統計を取得
+    def _get_general_stats(user_id: int) -> Dict[str, Any]:
+        """基本的な統計情報を取得"""
+
+        # ユーザーが関与するプロジェクトIDを取得
+        project_ids = db.session.query(Task.project_id).filter(Task.assignee_id == user_id).distinct()
+
+        total_projects = Project.query.filter(Project.id.in_(project_ids)).count()
+
+        total_tasks = Task.query.filter(Task.assignee_id == user_id).count()
+
+        completed_tasks = Task.query.filter(
+            Task.assignee_id == user_id, Task.status == TaskStatus.DONE
+        ).count()
+
+        pending_tasks = total_tasks - completed_tasks
+
+        return {
+            "total_projects": total_projects,
+            "total_tasks": total_tasks,
+            "completed_tasks": completed_tasks,
+            "pending_tasks": pending_tasks,
+        }
+
+    @staticmethod
+    def _get_project_progress(user_id: int) -> List[ProjectProgress]:
+        """プロジェクト別の進捗状況を取得"""
+
+        # ユーザーが関与するプロジェクトのタスク統計を取得
         project_data = (
             db.session.query(
-                Project.title,
+                Project.name,
                 func.count(Task.id).label("total_tasks"),
-                func.sum(func.case((Task.status == TaskStatus.DONE, 1), else_=0)).label(
+                func.sum(case((Task.status == TaskStatus.DONE, 1), else_=0)).label(
                     "completed_tasks"
                 ),
             )
-            .join(Task)
-            .filter(Task.user_id == user_id)
-            .group_by(Project.id, Project.title)
+            .join(Task, Task.project_id == Project.id)
+            .filter(Task.assignee_id == user_id)
+            .group_by(Project.id, Project.name)
+            .order_by(Project.name)
             .all()
         )
 
         return [
-            ProjectStat(
-                name=row.title,
+            ProjectProgress(
+                project_name=row.name,
                 total_tasks=int(row.total_tasks),
                 completed_tasks=int(row.completed_tasks or 0),
             )
             for row in project_data
         ]
-        week_start = datetime.now() - timedelta(days=datetime.now().weekday())
-        week_start = week_start.replace(hour=0, minute=0, second=0, microsecond=0)
-
-        # 過去7日分のデータ
-        daily_hours = []
-        labels = []
-
-        for i in range(7):
-            date = (week_start + timedelta(days=i)).date()
-
-            # 初心者向けに時間ログ機能は簡素化
-            day_hours = 0.0
-
-            daily_hours.append(float(day_hours))
-            labels.append(date.strftime("%m/%d"))
-
-        return {"labels": labels, "data": daily_hours, "total": sum(daily_hours)}

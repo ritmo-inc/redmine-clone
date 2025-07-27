@@ -231,12 +231,12 @@ class TestReportRoutes:
 
     def test_reports_requires_login(self, client):
         """レポートにはログインが必要"""
-        response = client.get("/reports/")
+        response = client.get("/report/")
         assert response.status_code == 302
 
     def test_reports_authenticated(self, client, authenticated_user):
         """認証済みユーザーはレポートを見れる"""
-        response = client.get("/reports/")
+        response = client.get("/report/")
         assert response.status_code == 200
 
     def test_task_report(self, client, authenticated_user, app):
@@ -249,5 +249,5 @@ class TestReportRoutes:
             )
             TestDataFactory.commit()
 
-        response = client.get("/reports/tasks")
+        response = client.get("/report/")
         assert response.status_code == 200

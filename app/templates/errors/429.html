@@ -1,13 +1,14 @@
-{% extends "base.html" %}
-{% block title %}429 - リクエスト数が多すぎます{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}429 - リクエスト数が多すぎます{%
+endblock %} {% block content %}
 <div class="container mt-5">
   <div class="row justify-content-center">
     <div class="col-md-6 text-center">
       <h1 class="display-1 text-muted">429</h1>
       <p class="lead">リクエスト数が多すぎます</p>
-      <p>短時間に多くのリクエストが送信されました。しばらく時間をおいて再試行してください。</p>
-      <a href="{{ url_for('main.home') }}" class="btn btn-primary">
+      <p>
+        短時間に多くのリクエストが送信されました。しばらく時間をおいて再試行してください。
+      </p>
+      <a href="{{ url_for('main.index') }}" class="btn btn-primary">
         <i class="fas fa-home"></i> ホームに戻る
       </a>
     </div>

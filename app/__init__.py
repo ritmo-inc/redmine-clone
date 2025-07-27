@@ -180,29 +180,29 @@ def create_app(config_object=None):
     # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
     from app.routes.comment import comment_bp  # Day 13: コメント機能
     from app.routes.main import main_bp
+    from app.routes.dashboard import dashboard_bp
 
     # from app.routes.profile import profile_bp  # TODO: Day 14で実装予定
     from app.routes.project import project_bp
     from app.routes.report import report_bp  # Day 12: 統計機能
     from app.routes.search import search_bp
-    from app.routes.simple import simple_bp  # Day 2-5: 段階的学習用
     from app.routes.task import task_bp
     from app.routes.user import user_bp
 
     # すべてのBlueprint登録（初心者向け統一）
     app.register_blueprint(main_bp)
+    app.register_blueprint(dashboard_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(comment_bp)  # Day 13: コメント機能
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
     app.register_blueprint(report_bp)  # Day 12: 統計機能
     app.register_blueprint(search_bp)  # Day 11: 検索機能
-    app.register_blueprint(simple_bp)  # Day 2-5: 段階的学習機能
 
     # ルートルート
     @app.route("/")
     def root() -> Response:
-        return redirect(url_for("main.home"))
+        return redirect(url_for("main.index"))
 
     # CLIコマンドの登録
     @app.cli.command()

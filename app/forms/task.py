@@ -21,33 +21,29 @@ from wtforms.validators import (
     Optional,
     ValidationError,
 )
+from wtforms.widgets import TextArea
 
 from app.models.project import Project
-from app.models.task import TaskStatus
+from app.models.task import TaskPriority, TaskStatus
 from app.models.user import User
 
 
 class TaskForm(FlaskForm):
-    """タスク作成・編集フォーム"""
+    """タスクの作成・編集フォーム"""
 
     title = StringField(
         "タイトル",
         validators=[
-            DataRequired(message="タイトルは必須です"),
-            Length(max=100, message="タイトルは100文字以内で入力してください"),
+            DataRequired(message="タイトルは必須です。"),
+            Length(max=200, message="200文字以内で入力してください。"),
         ],
-        render_kw={"placeholder": "タスクのタイトルを入力してください"},
     )
-    description = TextAreaField(
-        "詳細",
-        validators=[
-            Optional(),
-            Length(max=1000, message="内容は1000文字以内で入力してください"),
-        ],
-        render_kw={"rows": 4, "placeholder": "タスクの詳細を入力してください"},
-    )
+    description = TextAreaField("説明", widget=TextArea())
+    project_id = SelectField("プロジェクト", coerce=int, validators=[DataRequired()])
+    assignee_id = SelectField("担当者", coerce=int, validators=[Optional()])
     status_id = SelectField(
         "ステータス",
+        coerce=str,
         choices=[
             (TaskStatus.TODO.value, "未対応"),
             (TaskStatus.IN_PROGRESS.value, "進行中"),
@@ -55,27 +51,19 @@ class TaskForm(FlaskForm):
         ],
         validators=[DataRequired(message="ステータスは必須です")],
     )
-    priority = IntegerField(
+    priority = SelectField(
         "優先度",
-        validators=[Optional(), NumberRange(min=0, max=2)],
-        default=1,
-    )
-    due_at = DateTimeLocalField(
-        "期日",
-        validators=[Optional()],
-        format="%Y-%m-%dT%H:%M",
-    )
-    project_id = SelectField(
-        "プロジェクト",
         coerce=int,
-        validators=[Optional()],
-        choices=[],
+        choices=[
+            (TaskPriority.LOW.value, "低"),
+            (TaskPriority.MEDIUM.value, "中"),
+            (TaskPriority.HIGH.value, "高"),
+        ],
+        validators=[DataRequired(message="優先度は必須です")],
+        default=TaskPriority.MEDIUM.value,
     )
-    assignee_id = SelectField(
-        "担当者",
-        coerce=int,
-        validators=[Optional()],
-        choices=[],
+    due_date = DateTimeLocalField(
+        "期限", format="%Y-%m-%dT%H:%M", validators=[Optional()]
     )
     time = FloatField(
         "作業時間（時間）",
@@ -90,18 +78,18 @@ class TaskForm(FlaskForm):
         super().__init__(*args, **kwargs)
 
         # プロジェクトの選択肢を設定
-        self.project_id.choices = [(0, "選択してください")] + [  # type: ignore
-            (p.id, p.title) for p in Project.query.order_by(Project.title).all()
+        self.project_id.choices = [(0, "プロジェクトを選択")] + [  # type: ignore
+            (p.id, p.name) for p in Project.query.order_by(Project.name).all()
         ]
 
         # ユーザーの選択肢を設定
-        self.assignee_id.choices = [(0, "選択してください")] + [  # type: ignore
-            (u.id, u.name) for u in User.query.order_by(User.name).all()
+        self.assignee_id.choices = [(0, "担当者を選択")] + [  # type: ignore
+            (u.id, u.name or u.email) for u in User.query.order_by(User.name).all()
         ]
 
-    def validate_due_at(self, due_at: DateTimeLocalField) -> None:
+    def validate_due_date(self, due_date: DateTimeLocalField) -> None:
         """期限日のバリデーション"""
-        if due_at.data and due_at.data < date.today():
+        if due_date.data and due_date.data.date() < date.today():
             raise ValidationError("期限は現在日付より後に設定してください")
 
 

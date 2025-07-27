@@ -14,7 +14,7 @@ from app import db
 def handle_database_error(
     error: Exception,
     operation: str,
-    redirect_endpoint: str = "main.home",
+    redirect_endpoint: str = "main.index",
     custom_message: Optional[str] = None,
 ):
     """

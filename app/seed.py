@@ -52,6 +52,17 @@ def seed_test_data() -> None:
     user2.set_password("User123!")
     db.session.add(user2)
 
+    # テスト認証用ユーザーの作成
+    test_auth_user = User()
+    test_auth_user.name = "authtest"
+    test_auth_user.email = "testauth@example.com"
+    test_auth_user.department = "テスト部"
+    test_auth_user.display_name = "AuthTestUser"
+    test_auth_user.is_admin = False
+    test_auth_user.is_active = True
+    test_auth_user.set_password("testpass123")
+    db.session.add(test_auth_user)
+
     logger.info("ユーザーを作成しました。")
 
     # 一度コミットしてIDを取得
@@ -59,14 +70,14 @@ def seed_test_data() -> None:
 
     # プロジェクトの作成
     project1 = Project()
-    project1.title = "テストプロジェクト1"
+    project1.name = "テストプロジェクト1"
     project1.description = "これはテスト用のプロジェクト1です"
     project1.status = "active"
     project1.created_by = admin.id
     db.session.add(project1)
 
     project2 = Project()
-    project2.title = "テストプロジェクト2"
+    project2.name = "テストプロジェクト2"
     project2.description = "これはテスト用のプロジェクト2です"
     project2.status = "active"
     project2.created_by = user1.id

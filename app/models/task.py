@@ -99,7 +99,7 @@ class Task(db.Model):  # type: ignore
         db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
     )
     start_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
-    due_at: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
+    due_date: Mapped[Optional[datetime]] = mapped_column(db.DateTime, nullable=True)
     time_spent: Mapped[float] = mapped_column(db.Float, default=0)
 
     # Relationships
@@ -154,6 +154,16 @@ class Task(db.Model):  # type: ignore
     def status_badge_color(self) -> str:
         """ステータスに対応するバッジの色を取得"""
         return TaskStatus(self.status).badge_color
+
+    @property
+    def priority_label(self) -> str:
+        """優先度のラベルを取得"""
+        return TaskPriority(self.priority).label
+
+    @property
+    def priority_badge_color(self) -> str:
+        """優先度に対応するバッジの色を取得"""
+        return TaskPriority(self.priority).badge_color
 
     @property
     def total_logged_hours(self) -> float:
@@ -293,9 +303,9 @@ class Task(db.Model):  # type: ignore
     @property
     def is_overdue(self) -> bool:
         """期日を過ぎているかどうか"""
-        if self.due_at is None:
+        if self.due_date is None:
             return False
-        return datetime.utcnow() > self.due_at and self.status != TaskStatus.DONE
+        return datetime.utcnow() > self.due_date and self.status != TaskStatus.DONE
 
     def get_priority_display(self) -> str:
         """優先度の表示名を取得"""

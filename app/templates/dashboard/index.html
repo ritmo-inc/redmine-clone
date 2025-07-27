@@ -1,83 +1,89 @@
 {% extends "base.html" %} {% block title %}ダッシュボード{% endblock %} {% block
 content %}
-<div class="container mt-4">
-  <!-- ページヘッダー -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h2><i class="fas fa-tachometer-alt"></i> ダッシュボード</h2>
-      <p class="text-muted mb-0">プロジェクトとタスクの概要</p>
-    </div>
-    <div class="text-end">
-      <small class="text-muted">
-        <i class="fas fa-clock"></i>
-        最終更新: {{ moment().format('YYYY-MM-DD HH:mm') }}
-      </small>
-    </div>
-  </div>
+<div class="container-fluid px-4 py-4">
+  <h1 class="mb-4"><i class="fas fa-gauge me-2"></i>ダッシュボード</h1>
 
   <!-- 統計カード -->
-  <div class="row mb-4">
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card bg-primary text-white h-100">
+  <div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-primary shadow h-100 py-2">
         <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-              <h4 class="mb-0">{{ stats.total_projects }}</h4>
-              <p class="mb-0">プロジェクト</p>
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-primary text-uppercase mb-1"
+              >
+                プロジェクト
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.total_projects }}
+              </div>
             </div>
-            <div class="align-self-center">
-              <i class="fas fa-project-diagram fa-2x"></i>
+            <div class="col-auto">
+              <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card bg-info text-white h-100">
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-info shadow h-100 py-2">
         <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-              <h4 class="mb-0">{{ stats.total_tasks }}</h4>
-              <p class="mb-0">総タスク数</p>
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-info text-uppercase mb-1"
+              >
+                総タスク数
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.total_tasks }}
+              </div>
             </div>
-            <div class="align-self-center">
-              <i class="fas fa-tasks fa-2x"></i>
+            <div class="col-auto">
+              <i class="fas fa-tasks fa-2x text-gray-300"></i>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card bg-success text-white h-100">
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-success shadow h-100 py-2">
         <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-              <h4 class="mb-0">{{ stats.completed_tasks }}</h4>
-              <p class="mb-0">完了タスク</p>
-              <small>{{ stats.completion_rate }}%</small>
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-success text-uppercase mb-1"
+              >
+                完了タスク
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.completed_tasks }}
+              </div>
             </div>
-            <div class="align-self-center">
-              <i class="fas fa-check-circle fa-2x"></i>
+            <div class="col-auto">
+              <i class="fas fa-check-circle fa-2x text-gray-300"></i>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div
-        class="card bg-{% if stats.overdue_tasks > 0 %}danger{% else %}secondary{% endif %} text-white h-100"
-      >
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2">
         <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <div>
-              <h4 class="mb-0">{{ stats.overdue_tasks }}</h4>
-              <p class="mb-0">期限切れ</p>
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-warning text-uppercase mb-1"
+              >
+                未完了タスク
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.pending_tasks }}
+              </div>
             </div>
-            <div class="align-self-center">
-              <i class="fas fa-exclamation-triangle fa-2x"></i>
+            <div class="col-auto">
+              <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
             </div>
           </div>
         </div>
@@ -86,238 +92,83 @@ content %}
   </div>
 
   <div class="row">
-    <!-- 左カラム -->
-    <div class="col-lg-8">
-      <!-- プロジェクト進捗 -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-          <h5 class="mb-0">
-            <i class="fas fa-chart-bar"></i> プロジェクト進捗
-          </h5>
+    <!-- プロジェクト進捗 -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow">
+        <div
+          class="card-header py-3 d-flex justify-content-between align-items-center"
+        >
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-chart-bar me-2"></i>プロジェクト進捗
+          </h6>
+          <a
+            href="{{ url_for('project.list_projects') }}"
+            class="btn btn-sm btn-outline-primary"
+            >全プロジェクト表示</a
+          >
         </div>
         <div class="card-body">
-          {% if project_progress %} {% for project_data in project_progress %}
-          <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <div>
-                <h6 class="mb-0">
-                  <a
-                    href="{{ url_for('project.detail', project_id=project_data.project.id) }}"
-                    class="text-decoration-none"
-                  >
-                    {{ project_data.project.title }}
-                  </a>
-                </h6>
-                <small class="text-muted">
-                  {{ project_data.completed_tasks }}/{{ project_data.total_tasks
-                  }} タスク完了
-                </small>
-              </div>
-              <span class="badge bg-{{ project_data.status_class }}">
-                {{ project_data.progress_rate }}%
-              </span>
-            </div>
-            <div class="progress">
-              <div
-                class="progress-bar bg-{{ project_data.status_class }}"
-                style="width: {{ project_data.progress_rate }}%"
-              ></div>
-            </div>
+          {% if stats.project_progress %} {% for p in stats.project_progress %}
+          {% set percentage = (p.completed_tasks * 100 / p.total_tasks) | round
+          if p.total_tasks > 0 else 0 %}
+          <h4 class="small font-weight-bold">
+            {{ p.project_name }}
+            <span class="float-end">{{ percentage | int }}%</span>
+          </h4>
+          <div class="progress mb-4">
+            <div
+              class="progress-bar bg-success"
+              role="progressbar"
+              style="width: {{ percentage | int }}%;"
+              aria-valuenow="{{ percentage | int }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
           </div>
           {% endfor %} {% else %}
-          <p class="text-muted text-center py-3">プロジェクトがありません</p>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- 最近のアクティビティ -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-          <h5 class="mb-0">
-            <i class="fas fa-history"></i> 最近のアクティビティ
-          </h5>
-        </div>
-        <div class="card-body">
-          {% if recent_activities %}
-          <div class="activity-list">
-            {% for activity in recent_activities[:8] %}
-            <div class="activity-item d-flex align-items-start mb-3">
-              <div class="activity-icon me-3">
-                <i class="fas fa-edit text-primary"></i>
-              </div>
-              <div class="flex-grow-1">
-                <div class="activity-content">
-                  <a
-                    href="{{ url_for('task.detail', task_id=activity.task.id) }}"
-                    class="text-decoration-none"
-                  >
-                    {{ activity.title }}
-                  </a>
-                </div>
-                <small class="text-muted">
-                  {{ activity.timestamp.strftime('%Y-%m-%d %H:%M') }} - {{
-                  activity.user }}
-                </small>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-          {% else %}
-          <p class="text-muted text-center py-3">
-            最近のアクティビティはありません
-          </p>
+          <p class="text-center">プロジェクトがありません。</p>
           {% endif %}
         </div>
       </div>
     </div>
 
-    <!-- 右カラム -->
-    <div class="col-lg-4">
-      <!-- 作業時間統計 -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-          <h5 class="mb-0"><i class="fas fa-clock"></i> 作業時間統計</h5>
+    <!-- あなたのタスク -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow">
+        <div
+          class="card-header py-3 d-flex justify-content-between align-items-center"
+        >
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-user-check me-2"></i>あなたのタスク
+          </h6>
+          <a
+            href="{{ url_for('task.list_tasks') }}"
+            class="btn btn-sm btn-primary"
+            >全タスク表示</a
+          >
         </div>
         <div class="card-body">
-          <div class="row text-center">
-            <div class="col-4">
-              <h4 class="text-primary">{{ time_stats.today_hours }}</h4>
-              <small class="text-muted">今日</small>
-            </div>
-            <div class="col-4">
-              <h4 class="text-info">{{ time_stats.this_week_hours }}</h4>
-              <small class="text-muted">今週</small>
-            </div>
-            <div class="col-4">
-              <h4 class="text-success">{{ time_stats.this_month_hours }}</h4>
-              <small class="text-muted">今月</small>
-            </div>
-          </div>
-          <hr />
-          <div class="text-center">
-            <a
-              href="{{ url_for('timelog.index') }}"
-              class="btn btn-outline-primary btn-sm"
+          {% if assigned_tasks %}
+          <ul class="list-group list-group-flush">
+            {% for task in assigned_tasks %}
+            <li
+              class="list-group-item d-flex justify-content-between align-items-center"
             >
-              <i class="fas fa-chart-line"></i> 詳細レポート
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 今日の予定 -->
-      {% if today_tasks %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-          <h5 class="mb-0"><i class="fas fa-calendar-day"></i> 今日の予定</h5>
-        </div>
-        <div class="card-body">
-          {% for task in today_tasks %}
-          <div class="d-flex align-items-center mb-2">
-            <div class="flex-grow-1">
-              <a
-                href="{{ url_for('task.detail', task_id=task.id) }}"
-                class="text-decoration-none"
+              <a href="{{ url_for('task.detail', task_id=task.id) }}"
+                >{{ task.title }}</a
               >
-                {{ task.title }}
-              </a>
-              <br />
-              <small class="text-muted">
-                {{ task.project.title if task.project else '不明' }}
-              </small>
-            </div>
-            <span class="badge bg-warning">
-              {% if task.due_at %} {{ task.due_at.strftime('%H:%M') }} {% endif
-              %}
-            </span>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- 期限が近いタスク -->
-      {% if upcoming_tasks %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-          <h5 class="mb-0">
-            <i class="fas fa-calendar-exclamation"></i> 期限が近いタスク
-          </h5>
-        </div>
-        <div class="card-body">
-          {% for task in upcoming_tasks %}
-          <div class="d-flex align-items-center mb-2">
-            <div class="flex-grow-1">
-              <a
-                href="{{ url_for('task.detail', task_id=task.id) }}"
-                class="text-decoration-none"
+              <span class="badge bg-primary rounded-pill"
+                >{{ task.project.name }}</span
               >
-                {{ task.title }}
-              </a>
-              <br />
-              <small class="text-muted">
-                {{ task.project.title if task.project else '不明' }}
-              </small>
-            </div>
-            <span class="badge bg-danger">
-              {% if task.due_at %} {{ task.due_at.strftime('%m/%d') }} {% endif
-              %}
-            </span>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- クイックアクション -->
-      <div class="card shadow-sm">
-        <div class="card-header bg-light">
-          <h5 class="mb-0"><i class="fas fa-rocket"></i> クイックアクション</h5>
-        </div>
-        <div class="card-body">
-          <div class="d-grid gap-2">
-            <a href="{{ url_for('task.create') }}" class="btn btn-primary">
-              <i class="fas fa-plus"></i> 新規タスク作成
-            </a>
-            <a
-              href="{{ url_for('project.create') }}"
-              class="btn btn-outline-primary"
-            >
-              <i class="fas fa-project-diagram"></i> 新規プロジェクト
-            </a>
-            <a
-              href="{{ url_for('timelog.new_timelog') }}"
-              class="btn btn-outline-success"
-            >
-              <i class="fas fa-clock"></i> 作業時間登録
-            </a>
-          </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-center">担当タスクはありません。</p>
+          {% endif %}
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<style>
-  .activity-icon {
-    width: 30px;
-    text-align: center;
-  }
-
-  .progress {
-    height: 8px;
-  }
-
-  .activity-item:last-child {
-    margin-bottom: 0 !important;
-  }
-
-  .card {
-    transition: transform 0.2s;
-  }
-
-  .card:hover {
-    transform: translateY(-2px);
-  }
-</style>
 {% endblock %}

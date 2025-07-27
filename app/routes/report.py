@@ -128,7 +128,7 @@ def get_user_projects():
         # 一般ユーザーは参加プロジェクトのみ
         return Project.query.filter(
             or_(
-                Project.owner_id == current_user.id,
+                Project.created_by == current_user.id,
                 Project.members.contains(current_user),
             )
         ).all()

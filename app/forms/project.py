@@ -16,7 +16,7 @@ class ProjectForm(FlaskForm):
     """
 
     # プロジェクト名（必須項目、100文字まで）
-    title = StringField("プロジェクト名", validators=[DataRequired(), Length(max=100)])
+    name = StringField("プロジェクト名", validators=[DataRequired(), Length(max=100)])
 
     # プロジェクトの説明（任意項目、1000文字まで）
     description = TextAreaField("説明", validators=[Optional(), Length(max=1000)])

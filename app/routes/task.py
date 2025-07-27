@@ -210,7 +210,7 @@ def create():
             new_task.project_id = project_id
             new_task.created_by = current_user.id
             new_task.assignee_id = assignee_id if assignee_id else None
-            new_task.due_at = due_at
+            new_task.due_date = due_at
 
             # データベースに保存
             db.session.add(new_task)
@@ -227,16 +227,16 @@ def create():
     users = User.query.filter_by(is_active=True).all()
 
     # フォームオブジェクトを作成
-    form = TaskForm()
+    form = TaskForm(request.form)
 
     # プロジェクト選択肢を設定
     form.project_id.choices = [(0, "プロジェクトを選択")] + [
-        (p.id, p.title) for p in projects
+        (p.id, p.name) for p in projects
     ]
 
     # 担当者選択肢を設定
     form.assignee_id.choices = [(0, "担当者を選択")] + [
-        (u.id, u.display_name) for u in users
+        (u.id, u.display_name or u.name or u.email) for u in users
     ]
 
     # ステータス選択肢を作成
@@ -318,10 +318,10 @@ def edit(task_id):
 
     # プロジェクトと担当者の選択肢を設定
     form.project_id.choices = [(0, "プロジェクトを選択")] + [
-        (p.id, p.title) for p in projects
+        (p.id, p.name) for p in projects
     ]
     form.assignee_id.choices = [(0, "担当者を選択")] + [
-        (u.id, u.display_name) for u in users
+        (u.id, u.display_name or u.name or u.email) for u in users
     ]
 
     if form.validate_on_submit():
@@ -490,42 +490,38 @@ def _can_delete_task(task):
 @login_required
 def toggle_task_complete(task_id):
     """
-    タスクの完了状態を切り替え（モバイル用）
+    タスクの完了状態を切り替え
     """
     try:
         task = Task.query.get_or_404(task_id)
 
         # アクセス権チェック
         if not _can_edit_task(task):
-            return jsonify({"error": "このタスクを編集する権限がありません"}), 403
+            flash("このタスクを編集する権限がありません", "error")
+            return redirect(url_for('project.detail', project_id=task.project_id))
 
-        # ステータスを切り替え
-        if task.status_id == TaskStatus.DONE.value:
-            task.status_id = TaskStatus.IN_PROGRESS.value
-            task.progress = 50
-            message = "タスクを進行中に変更しました"
-        else:
+        # フォームからのステータスを取得
+        new_status = request.form.get('status', 'completed')
+
+        if new_status == 'completed':
             task.status_id = TaskStatus.DONE.value
             task.progress = 100
-            message = "タスクを完了にしました"
+            flash("タスクを完了にしました", "success")
+        else:
+            task.status_id = TaskStatus.IN_PROGRESS.value
+            task.progress = 50
+            flash("タスクを進行中に変更しました", "success")
 
         task.updated_at = datetime.utcnow()
-
         db.session.commit()
 
-        # JSON形式でレスポンスを返す
-        return jsonify(
-            {
-                "success": True,
-                "message": message,
-                "status": TaskStatus(task.status_id).label,
-                "progress": task.progress,
-            }
-        )
+        # プロジェクト詳細ページにリダイレクト
+        return redirect(url_for('project.detail', project_id=task.project_id))
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": f"エラーが発生しました: {str(e)}"}), 500
+        flash(f"エラーが発生しました: {str(e)}", "error")
+        return redirect(url_for('project.detail', project_id=task.project_id))
 
 
 @task_bp.route("/<int:task_id>/time-tracking", methods=["GET", "POST"])

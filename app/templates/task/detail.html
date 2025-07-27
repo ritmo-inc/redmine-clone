@@ -5,15 +5,34 @@ block content %}
   <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
       <li class="breadcrumb-item">
-        <a href="{{ url_for('main.home') }}" class="text-decoration-none">
-          <i class="fas fa-home"></i> ホーム
+        <a href="{{ url_for('dashboard.index') }}" class="text-decoration-none">
+          <i class="fa-solid fa-house"></i> ホーム
+        </a>
+      </li>
+      {% if task.project %}
+      <li class="breadcrumb-item">
+        <a
+          href="{{ url_for('project.list_projects') }}"
+          class="text-decoration-none"
+        >
+          <i class="fa-solid fa-diagram-project"></i> プロジェクト一覧
         </a>
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('task.list_tasks') }}" class="text-decoration-none">
-          <i class="fas fa-tasks"></i> タスク一覧
+        <a
+          href="{{ url_for('project.detail', project_id=task.project.id) }}"
+          class="text-decoration-none"
+        >
+          {{ task.project.name }}
         </a>
       </li>
+      {% else %}
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('task.list_tasks') }}" class="text-decoration-none">
+          <i class="fa-solid fa-list-check"></i> タスク一覧
+        </a>
+      </li>
+      {% endif %}
       <li class="breadcrumb-item active" aria-current="page">
         {{ task.title }}
       </li>
@@ -30,7 +49,7 @@ block content %}
           <h1 class="h4 mb-0">
             {{ task.title }}
             <span
-              class="badge {% if task.status_id == 1 %}bg-secondary{% elif task.status_id == 2 %}bg-primary{% elif task.status_id == 3 %}bg-success{% endif %} ms-2"
+              class="badge {% if task.status.name == 'TODO' %}bg-secondary{% elif task.status.name == 'IN_PROGRESS' %}bg-primary{% elif task.status.name == 'DONE' %}bg-success{% endif %} ms-2"
             >
               {{ task.status.label if task.status else '未設定' }}
             </span>
@@ -87,7 +106,7 @@ block content %}
                 href="{{ url_for('project.detail', project_id=task.project.id) }}"
                 class="text-decoration-none"
               >
-                {{ task.project.title }}
+                {{ task.project.name }}
               </a>
               {% else %}
               <span class="text-muted">未設定</span>
@@ -100,7 +119,7 @@ block content %}
                 <i class="fas fa-flag"></i> 優先度
               </h6>
               <span
-                class="badge {% if task.priority_id == 1 %}bg-info{% elif task.priority_id == 2 %}bg-warning{% elif task.priority_id == 3 %}bg-danger{% endif %}"
+                class="badge {% if task.priority.name == 'LOW' %}bg-info{% elif task.priority.name == 'MEDIUM' %}bg-warning{% elif task.priority.name == 'HIGH' %}bg-danger{% endif %}"
               >
                 {{ task.priority.label if task.priority else '未設定' }}
               </span>
@@ -228,17 +247,32 @@ block content %}
                 </div>
 
                 <!-- コメント編集・削除ボタン -->
-                {% if comment.user_id == current_user.id or current_user.is_admin %}
+                {% if comment.user_id == current_user.id or
+                current_user.is_admin %}
                 <div class="btn-group btn-group-sm" role="group">
-                  <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}"
-                     class="btn btn-outline-secondary btn-sm" title="編集">
+                  <a
+                    href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}"
+                    class="btn btn-outline-secondary btn-sm"
+                    title="編集"
+                  >
                     <i class="fas fa-edit"></i>
                   </a>
-                  <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}"
-                        class="d-inline"
-                        onsubmit="return confirm('本当にこのコメントを削除しますか？')">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                    <button type="submit" class="btn btn-outline-danger btn-sm" title="削除">
+                  <form
+                    method="post"
+                    action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('本当にこのコメントを削除しますか？')"
+                  >
+                    <input
+                      type="hidden"
+                      name="csrf_token"
+                      value="{{ csrf_token() }}"
+                    />
+                    <button
+                      type="submit"
+                      class="btn btn-outline-danger btn-sm"
+                      title="削除"
+                    >
                       <i class="fas fa-trash"></i>
                     </button>
                   </form>
@@ -386,34 +420,50 @@ block content %}
 
           <!-- 作業時間記録 -->
           {% if task.user_id == current_user.id or current_user.is_admin %}
-          <hr>
+          <hr />
           <h6 class="mb-3">
             <i class="fas fa-clock"></i>
             作業時間記録
           </h6>
           <div class="mb-3">
             <small class="text-muted d-block mb-2">現在の作業時間</small>
-            <span class="badge bg-info fs-6">{{ task.time_spent or 0 }}時間</span>
+            <span class="badge bg-info fs-6"
+              >{{ task.time_spent or 0 }}時間</span
+            >
           </div>
           <div class="d-grid gap-2">
-            <a href="{{ url_for('task.time_tracking', task_id=task.id) }}"
-               class="btn btn-primary btn-sm">
+            <a
+              href="{{ url_for('task.time_tracking', task_id=task.id) }}"
+              class="btn btn-primary btn-sm"
+            >
               <i class="fas fa-plus-circle"></i>
               作業時間を記録
             </a>
 
             <!-- クイック記録ボタン -->
             <div class="btn-group" role="group">
-              <button type="button" class="btn btn-outline-success btn-sm quick-time"
-                      data-task-id="{{ task.id }}" data-hours="0.5">
+              <button
+                type="button"
+                class="btn btn-outline-success btn-sm quick-time"
+                data-task-id="{{ task.id }}"
+                data-hours="0.5"
+              >
                 +30分
               </button>
-              <button type="button" class="btn btn-outline-success btn-sm quick-time"
-                      data-task-id="{{ task.id }}" data-hours="1">
+              <button
+                type="button"
+                class="btn btn-outline-success btn-sm quick-time"
+                data-task-id="{{ task.id }}"
+                data-hours="1"
+              >
                 +1時間
               </button>
-              <button type="button" class="btn btn-outline-success btn-sm quick-time"
-                      data-task-id="{{ task.id }}" data-hours="2">
+              <button
+                type="button"
+                class="btn btn-outline-success btn-sm quick-time"
+                data-task-id="{{ task.id }}"
+                data-hours="2"
+              >
                 +2時間
               </button>
             </div>
@@ -427,63 +477,63 @@ block content %}
 
 <!-- クイック作業時間記録のJavaScript -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const quickTimeBtns = document.querySelectorAll('.quick-time');
+  document.addEventListener("DOMContentLoaded", function () {
+    const quickTimeBtns = document.querySelectorAll(".quick-time");
 
-    quickTimeBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const taskId = this.dataset.taskId;
-            const hours = parseFloat(this.dataset.hours);
+    quickTimeBtns.forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const taskId = this.dataset.taskId;
+        const hours = parseFloat(this.dataset.hours);
 
-            // ボタンを無効化
-            this.disabled = true;
-            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 記録中...';
+        // ボタンを無効化
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 記録中...';
 
-            // AJAX リクエスト
-            fetch(`/task/${taskId}/quick-time`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({ hours: hours })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // 成功時
-                    this.innerHTML = '<i class="fas fa-check"></i> 記録完了';
-                    this.classList.remove('btn-outline-success');
-                    this.classList.add('btn-success');
+        // AJAX リクエスト
+        fetch(`/task/${taskId}/quick-time`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token() }}",
+          },
+          body: JSON.stringify({ hours: hours }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              // 成功時
+              this.innerHTML = '<i class="fas fa-check"></i> 記録完了';
+              this.classList.remove("btn-outline-success");
+              this.classList.add("btn-success");
 
-                    // 作業時間表示を更新
-                    const timeDisplay = document.querySelector('.badge.bg-info');
-                    if (timeDisplay) {
-                        timeDisplay.textContent = data.total_time + '時間';
-                    }
+              // 作業時間表示を更新
+              const timeDisplay = document.querySelector(".badge.bg-info");
+              if (timeDisplay) {
+                timeDisplay.textContent = data.total_time + "時間";
+              }
 
-                    // 1秒後に元に戻す
-                    setTimeout(() => {
-                        this.disabled = false;
-                        this.innerHTML = `+${hours}時間`;
-                        this.classList.remove('btn-success');
-                        this.classList.add('btn-outline-success');
-                    }, 1000);
-                } else {
-                    // エラー時
-                    alert('エラー: ' + data.message);
-                    this.disabled = false;
-                    this.innerHTML = `+${hours}時間`;
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('ネットワークエラーが発生しました');
+              // 1秒後に元に戻す
+              setTimeout(() => {
                 this.disabled = false;
                 this.innerHTML = `+${hours}時間`;
-            });
-        });
+                this.classList.remove("btn-success");
+                this.classList.add("btn-outline-success");
+              }, 1000);
+            } else {
+              // エラー時
+              alert("エラー: " + data.message);
+              this.disabled = false;
+              this.innerHTML = `+${hours}時間`;
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("ネットワークエラーが発生しました");
+            this.disabled = false;
+            this.innerHTML = `+${hours}時間`;
+          });
+      });
     });
-});
+  });
 </script>
 {% endblock %}

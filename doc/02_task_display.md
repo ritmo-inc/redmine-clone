@@ -16,99 +16,85 @@ Web アプリケーションの心臓部である「データの表示」を学�
 
 ## 実装内容
 
-### 1. シンプルなタスクモデルの確認
+### 1. タスクモデルの確認
 
 まず、現在のタスクがどのように定義されているかを確認しましょう：
 
 ```python
-# app/models/simple_models.py の確認
-class SimpleNote:
-    """Day 2-5: シンプルなメモ機能"""
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(200), nullable=False)
-    content = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+# app/models/task.py の確認
+class Task(db.Model):
+    """本格的なタスクモデル"""
+    __tablename__ = "tasks"
 
-class SimpleTodo:
-    """Day 5: シンプルなTo-Do機能"""
-    id = db.Column(db.Integer, primary_key=True)
-    text = db.Column(db.String(200), nullable=False)
-    is_completed = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    completed_at = db.Column(db.DateTime)
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(db.String(200), nullable=False)
+    description: Mapped[str | None] = mapped_column(db.Text, nullable=True)
+    status: Mapped[TaskStatus] = mapped_column(db.Enum(TaskStatus), default=TaskStatus.TODO)
+    created_at: Mapped[datetime] = mapped_column(db.DateTime, default=datetime.utcnow)
 ```
 
 ### 2. 基本的なルート機能の確認
 
-シンプルな機能から始めましょう：
+本格的なタスク表示機能を確認しましょう：
 
 ```python
-# app/routes/simple.py の確認
-@simple_bp.route("/notes")
-def notes_list():
-    """メモ一覧ページ"""
-    notes = SimpleNote.query.order_by(SimpleNote.created_at.desc()).all()
-    return render_template("simple/notes_list.html", notes=notes)
+# app/routes/task.py の確認
+@task_bp.route("/")
+def list():
+    """タスク一覧ページ"""
+    # フィルタリング機能
+    search = request.args.get('search', '')
+    status_filter = request.args.get('status', '')
 
-@simple_bp.route("/notes/new", methods=["GET", "POST"])
-def notes_new():
-    """新しいメモを作成"""
-    if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        content = request.form.get("content", "").strip()
+    # 基本クエリ
+    query = Task.query
 
-        # 基本的なバリデーション
-        if not title:
-            title = "無題のメモ"
+    # 検索条件の適用
+    if search:
+        query = query.filter(Task.title.contains(search))
 
-        # 新しいメモを作成
-        note = SimpleNote()
-        note.title = title
-        note.content = content
+    if status_filter:
+        query = query.filter(Task.status == status_filter)
 
-        # データベースに保存
-        db.session.add(note)
-        db.session.commit()
+    # 並び順
+    tasks = query.order_by(Task.created_at.desc()).all()
 
-        flash(f"📝 メモ「{title}」を保存しました！", "success")
-        return redirect(url_for("simple.notes_list"))
-
-    return render_template("simple/notes_new.html")
+    return render_template("task/list.html", tasks=tasks)
 ```
 
 ### 3. テンプレートの作成
 
-シンプルで分かりやすい HTML テンプレートを確認：
+実用的で分かりやすい HTML テンプレートを確認：
 
 ```html
-<!-- app/templates/simple/notes_list.html -->
-{% extends "base.html" %} {% block title %}📝 メモ一覧{% endblock %} {% block
+<!-- app/templates/task/list.html -->
+{% extends "base.html" %} {% block title %}📝 タスク一覧{% endblock %} {% block
 content %}
 <div class="container">
   <div class="row">
     <div class="col-md-12">
-      <h2>📝 自分だけのメモ帳</h2>
+      <h2>📝 タスク管理</h2>
 
       <div class="mb-3">
-        <a href="{{ url_for('simple.notes_new') }}" class="btn btn-primary">
-          ➕ 新しいメモ
+        <a href="{{ url_for('task.create') }}" class="btn btn-primary">
+          ➕ 新しいタスク
         </a>
       </div>
 
-      {% if notes %}
+      {% if tasks %}
       <div class="row">
-        {% for note in notes %}
+        {% for task in tasks %}
         <div class="col-md-6 mb-3">
           <div class="card">
             <div class="card-body">
-              <h5 class="card-title">{{ note.title }}</h5>
+              <h5 class="card-title">{{ task.title }}</h5>
               <p class="card-text">
-                {{ note.content[:100] }}{% if note.content|length > 100 %}...{%
-                endif %}
+                {{ task.description[:100] }}{% if task.description|length > 100
+                %}...{% endif %}
               </p>
-              <small class="text-muted"
-                >{{ note.created_at.strftime('%Y/%m/%d %H:%M') }}</small
-              >
+              <small class="text-muted">
+                {{ task.created_at.strftime('%Y/%m/%d %H:%M') }}
+              </small>
             </div>
           </div>
         </div>
@@ -116,7 +102,7 @@ content %}
       </div>
       {% else %}
       <div class="alert alert-info">
-        まだメモがありません。最初のメモを作ってみましょう！
+        まだタスクがありません。最初のタスクを作ってみましょう！
       </div>
       {% endif %}
     </div>
@@ -197,20 +183,20 @@ HTML の中に `{{ }}` や `{% %}` を使って Python の変数や制御文を�
 
 2. **ブラウザでアクセス**
 
-   - `http://localhost:5000/simple/notes` にアクセス
-   - メモ一覧ページが表示される
+   - `http://localhost:5000/tasks` にアクセス
+   - タスク一覧ページが表示される
 
 3. **基本操作を確認**
-   - 「新しいメモ」ボタンをクリック
-   - メモのタイトルと内容を入力
+   - 「新しいタスク」ボタンをクリック
+   - タスクのタイトルと説明を入力
    - 「保存」ボタンで送信
-   - 一覧ページに戻って新しいメモが表示される
+   - 一覧ページに戻って新しいタスクが表示される
 
 ### 期待される結果
 
-- ✅ メモ一覧ページが正常に表示される
-- ✅ 新しいメモの作成ができる
-- ✅ 作成したメモが一覧に表示される
+- ✅ タスク一覧ページが正常に表示される
+- ✅ 新しいタスクの作成ができる
+- ✅ 作成したタスクが一覧に表示される
 - ✅ エラーが発生しない
 
 ---

@@ -48,7 +48,7 @@ class Comment(db.Model):
 
     # === リレーション ===
     task = relationship("Task", back_populates="comments")
-    user = relationship("User", backref="comments")
+    user = relationship("User", back_populates="comments")
 
     def __repr__(self):
         return f"<Comment {self.id}: {self.content[:30]}...>"

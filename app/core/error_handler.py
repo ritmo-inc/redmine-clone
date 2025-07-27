@@ -42,7 +42,12 @@ class ErrorHandler:
                 400,
             )
 
-        return render_template("errors/400.html"), 400
+        return render_template(
+            "errors/error.html",
+            error_code="400",
+            error_title="不正なリクエストです",
+            error_message="送信されたリクエストに問題があります。"
+        ), 400
 
     def handle_unauthorized(self, error):
         """401 Unauthorized エラーハンドラ"""
@@ -51,7 +56,12 @@ class ErrorHandler:
         if request.is_json:
             return jsonify({"error": "Unauthorized", "message": "認証が必要です"}), 401
 
-        return render_template("errors/401.html"), 401
+        return render_template(
+            "errors/error.html",
+            error_code="401",
+            error_title="認証が必要です",
+            error_message="このページを表示するにはログインが必要です。"
+        ), 401
 
     def handle_forbidden(self, error):
         """403 Forbidden エラーハンドラ"""
@@ -63,7 +73,12 @@ class ErrorHandler:
                 403,
             )
 
-        return render_template("errors/403.html"), 403
+        return render_template(
+            "errors/error.html",
+            error_code="403",
+            error_title="アクセスできません",
+            error_message="このページを見る権限がありません。<br>ログインが必要か、管理者権限が必要な可能性があります。"
+        ), 403
 
     def handle_not_found(self, error):
         """404 Not Found エラーハンドラ"""
@@ -75,7 +90,12 @@ class ErrorHandler:
                 404,
             )
 
-        return render_template("errors/404.html"), 404
+        return render_template(
+            "errors/error.html",
+            error_code="404",
+            error_title="ページが見つかりません",
+            error_message="お探しのページは存在しないか、<br>別の場所に移動された可能性があります。"
+        ), 404
 
     def handle_too_many_requests(self, error):
         """429 Too Many Requests エラーハンドラ"""
@@ -92,7 +112,12 @@ class ErrorHandler:
                 429,
             )
 
-        return render_template("errors/429.html"), 429
+        return render_template(
+            "errors/error.html",
+            error_code="429",
+            error_title="アクセス数が上限に達しました",
+            error_message="しばらく時間をおいてから再度お試しください。"
+        ), 429
 
     def handle_internal_error(self, error):
         """500 Internal Server Error エラーハンドラ"""
@@ -109,7 +134,12 @@ class ErrorHandler:
                 500,
             )
 
-        return render_template("errors/500.html"), 500
+        return render_template(
+            "errors/error.html",
+            error_code="500",
+            error_title="おっと！問題が発生しました",
+            error_message="申し訳ございません。<br>一時的な問題が発生している可能性があります。"
+        ), 500
 
     def handle_exception(self, error):
         """未処理の例外エラーハンドラ"""
@@ -130,7 +160,12 @@ class ErrorHandler:
                 500,
             )
 
-        return render_template("errors/500.html"), 500
+        return render_template(
+            "errors/error.html",
+            error_code="500",
+            error_title="おっと！問題が発生しました",
+            error_message="申し訳ございません。<br>一時的な問題が発生している可能性があります。"
+        ), 500
 
     def log_error(self, error, error_type, include_traceback=False):
         """エラーをログに記録"""

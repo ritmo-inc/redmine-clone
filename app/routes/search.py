@@ -197,7 +197,7 @@ def get_project_members():
                 users.append(member)
                 user_ids.add(member.id)
 
-    return sorted(users, key=lambda u: u.display_name or u.username)
+    return sorted(users, key=lambda u: u.display_name or u.name)
 
 
 def search_tasks(form):

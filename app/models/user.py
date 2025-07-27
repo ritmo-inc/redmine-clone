@@ -63,7 +63,7 @@ class User(UserMixin, db.Model):
     )
 
     # コメント関連のリレーションシップ
-    comments = relationship("Comment", backref="user", lazy="dynamic")
+    comments = relationship("Comment", back_populates="user", lazy="dynamic")
 
     # プロジェクトメンバーシップ（多対多関係）
     member_projects = relationship(

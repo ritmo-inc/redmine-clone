@@ -1,158 +1,76 @@
-{% extends "base.html" %} {% block title %}エラーが発生しました{% endblock %} {%
-block content %}
+{% extends "base.html" %} {% block title %}{{ error_title or
+"問題が発生しました" }}{% endblock %} {% block content %}
 <div class="container mt-5">
   <div class="row justify-content-center">
-    <div class="col-md-8">
-      <div class="card">
-        <div class="card-body text-center">
-          <!-- エラーアイコン -->
+    <div class="col-md-8 text-center">
+      <div class="card border-0 shadow-lg">
+        <div class="card-body p-5">
           <div class="mb-4">
-            {% if error_code == 404 %}
-            <i class="fas fa-search fa-5x text-warning"></i>
-            {% elif error_code == 403 %}
-            <i class="fas fa-lock fa-5x text-danger"></i>
-            {% elif error_code == 500 %}
-            <i class="fas fa-exclamation-triangle fa-5x text-danger"></i>
+            {% if error_code == "404" %}
+            <i class="fas fa-search text-info" style="font-size: 4rem"></i>
+            {% elif error_code == "403" %}
+            <i class="fas fa-lock text-danger" style="font-size: 4rem"></i>
+            {% elif error_code == "500" %}
+            <i
+              class="fas fa-exclamation-triangle text-warning"
+              style="font-size: 4rem"
+            ></i>
             {% else %}
-            <i class="fas fa-exclamation-circle fa-5x text-info"></i>
+            <i
+              class="fas fa-exclamation-circle text-secondary"
+              style="font-size: 4rem"
+            ></i>
             {% endif %}
           </div>
 
-          <!-- エラーコード -->
-          <h1 class="display-1 fw-bold text-muted">{{ error_code or '？' }}</h1>
+          <h2 class="text-primary mb-3">
+            {{ error_title or "問題が発生しました" }}
+          </h2>
 
-          <!-- エラーメッセージ -->
-          <h3 class="mb-3">
-            {% if error_code == 404 %} ページが見つかりません {% elif error_code
-            == 403 %} アクセスが拒否されました {% elif error_code == 500 %}
-            サーバーエラーが発生しました {% else %} エラーが発生しました {%
-            endif %}
-          </h3>
-
-          <!-- 詳細メッセージ -->
-          <p class="text-muted mb-4">
-            {% if error_message %} {{ error_message }} {% else %} {% if
-            error_code == 404 %}
-            お探しのページは存在しないか、移動または削除された可能性があります。
-            {% elif error_code == 403 %}
-            この操作を行う権限がありません。ログインしているか確認してください。
-            {% elif error_code == 500 %}
-            サーバーで問題が発生しました。しばらく時間をおいて再度お試しください。
-            {% else %} 予期しないエラーが発生しました。 {% endif %} {% endif %}
+          <p class="lead text-muted mb-4">
+            {{ error_message | safe if error_message else
+            "申し訳ございません。問題が発生しました。" }}
           </p>
 
-          <!-- 解決策の提案 -->
-          <div class="alert alert-light border" role="alert">
-            <h6 class="alert-heading">
-              <i class="fas fa-lightbulb text-warning"></i> 解決方法
-            </h6>
-            <ul class="list-unstyled mb-0 text-start">
-              {% if error_code == 404 %}
-              <li>• URLが正しく入力されているか確認してください</li>
-              <li>• ホームページから再度アクセスしてください</li>
-              <li>• 検索機能を使って目的のページを探してください</li>
-              {% elif error_code == 403 %}
-              <li>• ログインしているか確認してください</li>
-              <li>• 必要な権限があるか管理者に確認してください</li>
-              <li>• 別のアカウントでログインしてみてください</li>
-              {% elif error_code == 500 %}
-              <li>• ページを再読み込みしてください</li>
-              <li>• しばらく時間をおいて再度アクセスしてください</li>
-              <li>• 問題が続く場合は管理者にお問い合わせください</li>
-              {% else %}
-              <li>• ページを再読み込みしてください</li>
-              <li>• ブラウザのキャッシュをクリアしてください</li>
-              <li>• しばらく時間をおいて再度お試しください</li>
-              {% endif %}
-            </ul>
-          </div>
-
-          <!-- アクションボタン -->
           <div class="d-grid gap-2 d-md-block">
-            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
-              <i class="fas fa-home"></i> ホームに戻る
-            </a>
-
-            {% if current_user.is_authenticated %}
             <a
-              href="{{ url_for('main.dashboard') }}"
-              class="btn btn-outline-secondary"
+              href="{{ url_for('dashboard.index') }}"
+              class="btn btn-primary btn-lg me-2"
             >
-              <i class="fas fa-tachometer-alt"></i> ダッシュボード
+              <i class="fas fa-home me-1"></i>ホームに戻る
             </a>
-            {% else %}
+            {% if error_code == "403" %}
             <a
               href="{{ url_for('user.login') }}"
-              class="btn btn-outline-secondary"
+              class="btn btn-outline-primary btn-lg"
             >
-              <i class="fas fa-sign-in-alt"></i> ログイン
+              <i class="fas fa-sign-in-alt me-1"></i>ログイン
             </a>
-            {% endif %}
-
-            <button onclick="history.back()" class="btn btn-outline-secondary">
-              <i class="fas fa-arrow-left"></i> 前のページに戻る
-            </button>
-
+            {% else %}
             <button
-              onclick="window.location.reload()"
-              class="btn btn-outline-info"
+              onclick="history.back()"
+              class="btn btn-outline-secondary btn-lg"
             >
-              <i class="fas fa-sync-alt"></i> ページを再読み込み
+              <i class="fas fa-arrow-left me-1"></i>前のページに戻る
             </button>
+            {% endif %}
           </div>
 
-          <!-- 報告リンク -->
-          {% if error_code == 500 %}
-          <div class="mt-4">
-            <small class="text-muted">
-              問題が解決しない場合は、
-              <a
-                href="mailto:support@example.com?subject=エラー報告&body=エラーコード: {{ error_code }}%0A発生時刻: {{ moment().format('YYYY-MM-DD HH:mm:ss') }}%0AURL: {{ request.url }}"
-              >
-                こちらからお問い合わせ
-              </a>
-              ください。
-            </small>
-          </div>
-          {% endif %}
-        </div>
-      </div>
+          <hr class="my-4" />
 
-      <!-- デバッグ情報（開発環境のみ） -->
-      {% if config.DEBUG and error_details %}
-      <div class="card mt-4">
-        <div class="card-header">
-          <h6 class="mb-0"><i class="fas fa-bug"></i> デバッグ情報</h6>
-        </div>
-        <div class="card-body">
-          <pre class="small text-muted">{{ error_details }}</pre>
+          <small class="text-muted">
+            {% if error_code == "404" %} URLを確認して、もう一度お試しください。
+            {% elif error_code == "403" %}
+            ログインしている場合は、管理者にお問い合わせください。 {% elif
+            error_code == "500" %}
+            問題が続く場合は、しばらく時間をおいてから再度お試しください。 {%
+            else %}
+            何かご不明な点がございましたら、お気軽にお問い合わせください。 {%
+            endif %}
+          </small>
         </div>
       </div>
-      {% endif %}
     </div>
   </div>
 </div>
-
-<!-- 自動リロード機能（500エラーの場合） -->
-{% if error_code == 500 %}
-<script>
-  // 30秒後に自動リロードを提案
-  setTimeout(function () {
-    if (confirm("30秒が経過しました。ページを再読み込みしますか？")) {
-      window.location.reload();
-    }
-  }, 30000);
-</script>
-{% endif %}
-
-<!-- エラー追跡用（本番環境では削除） -->
-<script>
-  // エラー情報をコンソールに記録
-  console.error("Error occurred:", {
-    code: '{{ error_code or "unknown" }}',
-    message: '{{ error_message or "No message" }}',
-    url: "{{ request.url }}",
-    timestamp: new Date().toISOString(),
-  });
-</script>
 {% endblock %}
