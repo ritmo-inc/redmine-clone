@@ -1,100 +1,182 @@
-# Day 13: 💬 コミュニケーション強化！コメント機能
+# Day 13: 💬 コメント機能
+
+---
+
+marp: true
+theme: default
+class:
+
+- lead
+- invert
+
+style: |
+.concept-box {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 20px;
+border-radius: 10px;
+margin: 20px 0;
+}
+.example-box {
+background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+color: white;
+padding: 15px;
+border-radius: 8px;
+margin: 15px 0;
+}
+.checkpoint {
+background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+color: white;
+padding: 15px;
+border-radius: 8px;
+margin: 15px 0;
+}
 
 ---
 
 ## 今日のゴール
 
-タスクにコメントを追加できる機能を完成させ、チームメンバー間でのコミュニケーションを可能にする
+**タスクにコメント機能を追加して、チームでの情報共有と進捗報告ができるようにする**
 
 ---
 
 ## なぜこれを学ぶのか？
 
-チームで作業をしていると、「進捗はどう？」「ここで詰まってます」「完了しました！」といったやりとりが必要になります。コメント機能により、タスクごとに会話履歴が残り、情報共有が格段に向上します。
+<div class="concept-box">
 
-**例え話**: 学校の連絡帳のように、タスクごとに「メモ書き」や「やり取り」を残せる機能です。リアルタイムでチームメンバーと情報交換できる大切な機能です。
+**💬 コミュニケーションの重要性**
+
+チーム開発では**情報共有**が成功の鍵！
+
+- 作業状況の報告と共有
+- 質問や相談の記録
+- 意思決定の履歴保存
+- 非同期コミュニケーションの実現
+
+</div>
 
 ---
 
 ## 実装内容
 
-### 1. コメントモデルの作成
+### ステップ 1: コメントモデルの設計
+
+タスクに紐づくコメントシステムを構築します。
 
 ```python
 # app/models/comment.py
-from datetime import datetime
-from sqlalchemy import Integer, Text, DateTime, ForeignKey
-from sqlalchemy.orm import mapped_column, relationship
-
 from app import db
+from datetime import datetime
 
 class Comment(db.Model):
-    """タスクコメントモデル"""
-    __tablename__ = 'comment'
+    id = db.Column(db.Integer, primary_key=True)
 
-    id = mapped_column(Integer, primary_key=True)
-    content = mapped_column(Text, nullable=False)
-    created_at = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # コメント内容
+    content = db.Column(db.Text, nullable=False)
 
-    # 外部キー
-    task_id = mapped_column(Integer, ForeignKey('task.id'), nullable=False)
-    user_id = mapped_column(Integer, ForeignKey('user.id'), nullable=False)
+    # 関連情報
+    task_id = db.Column(db.Integer, db.ForeignKey('task.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    # メタ情報
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # リレーション
-    task = relationship('Task', back_populates='comments')
-    user = relationship('User', backref='comments')
+    task = db.relationship('Task', backref=db.backref('comments', lazy='dynamic', order_by='Comment.created_at'))
+    user = db.relationship('User', backref='comments')
 
     @property
-    def created_at_formatted(self):
-        """作成日時を日本語形式で返す"""
+    def formatted_created_at(self):
+        """作成日時を読みやすい形式で返す"""
         return self.created_at.strftime('%Y年%m月%d日 %H:%M')
 
     @property
     def is_recent(self):
-        """最近のコメントかどうか（24時間以内）"""
-        from datetime import timedelta
-        return datetime.utcnow() - self.created_at < timedelta(hours=24)
+        """最近（24時間以内）の投稿かどうか"""
+        return (datetime.utcnow() - self.created_at).total_seconds() < 86400
 
-    @property
-    def content_preview(self):
-        """コメント内容のプレビュー（100文字まで）"""
-        if len(self.content) <= 100:
-            return self.content
-        return self.content[:100] + '...'
+    def __repr__(self):
+        return f'<Comment {self.id}: {self.content[:50]}...>'
 ```
 
-### 2. Task モデルにコメントのリレーションを追加
+---
+
+<div class="concept-box">
+
+**🔗 一対多のリレーション設計**
+
+**コメントシステムの設計ポイント**:
+
+- 1 つのタスクに複数のコメント（一対多）
+- 1 人のユーザーが複数のコメント投稿
+- 時系列順でのコメント表示
+- 編集・削除権限の管理
+
+</div>
+
+---
+
+### ステップ 2: Task モデルの拡張
+
+タスクにコメント関連の機能を追加します。
 
 ```python
 # app/models/task.py に追加
+
 class Task(db.Model):
     # ... 既存のフィールド ...
 
-    # リレーション（コメント機能用）
-    comments = relationship('Comment', back_populates='task',
-                          order_by='Comment.created_at.desc()',
-                          cascade='all, delete-orphan')
-
     @property
-    def comment_count(self):
+    def comments_count(self):
         """コメント数を返す"""
-        return len(self.comments)
+        return self.comments.count()
 
     @property
     def latest_comment(self):
         """最新のコメントを返す"""
-        return self.comments[0] if self.comments else None
+        return self.comments.order_by(Comment.created_at.desc()).first()
 
     @property
-    def has_recent_comments(self):
-        """最近のコメントがあるかどうか"""
-        if not self.comments:
-            return False
-        return self.latest_comment.is_recent
+    def recent_activity(self):
+        """最近の活動（コメント含む）があるかどうか"""
+        if self.latest_comment:
+            return self.latest_comment.is_recent
+        return False
 ```
 
-### 3. コメントフォームの作成
+---
+
+### ステップ 3: データベースマイグレーション
+
+```bash
+# マイグレーションファイル作成
+task db-migrate "Add comment model"
+```
+
+```python
+# migrations/versions/xxx_add_comment_model.py
+def upgrade():
+    # commentテーブルを作成
+    op.create_table('comment',
+        sa.Column('id', sa.Integer(), nullable=False),
+        sa.Column('content', sa.Text(), nullable=False),
+        sa.Column('task_id', sa.Integer(), nullable=False),
+        sa.Column('user_id', sa.Integer(), nullable=False),
+        sa.Column('created_at', sa.DateTime(), nullable=True),
+        sa.Column('updated_at', sa.DateTime(), nullable=True),
+        sa.ForeignKeyConstraint(['task_id'], ['task.id'], ),
+        sa.ForeignKeyConstraint(['user_id'], ['user.id'], ),
+        sa.PrimaryKeyConstraint('id')
+    )
+
+def downgrade():
+    op.drop_table('comment')
+```
+
+---
+
+### ステップ 4: コメントフォーム
 
 ```python
 # app/forms/comment.py
@@ -103,464 +185,271 @@ from wtforms import TextAreaField, HiddenField, SubmitField
 from wtforms.validators import DataRequired, Length
 
 class CommentForm(FlaskForm):
-    """コメント投稿フォーム"""
-    content = TextAreaField(
-        'コメント',
-        validators=[
-            DataRequired(message='コメントを入力してください'),
-            Length(min=1, max=1000, message='コメントは1000文字以内で入力してください')
-        ],
-        render_kw={
-            'placeholder': '進捗や質問、アイデアなどを書いてください...',
-            'rows': 3,
-            'class': 'form-control'
-        }
-    )
+    task_id = HiddenField('タスクID', validators=[DataRequired()])
+    content = TextAreaField('コメント',
+                          validators=[DataRequired(message='コメントを入力してください'),
+                                    Length(max=1000, message='コメントは1000文字以内で入力してください')])
+    submit = SubmitField('コメントを投稿')
 
-    task_id = HiddenField()
-    submit = SubmitField('💬 コメント投稿', render_kw={'class': 'btn btn-primary'})
-
-class QuickCommentForm(FlaskForm):
-    """クイックコメントフォーム（よく使うフレーズ用）"""
-    content = TextAreaField(
-        'コメント',
-        validators=[DataRequired()],
-        render_kw={
-            'rows': 2,
-            'class': 'form-control',
-            'placeholder': 'クイックコメント...'
-        }
-    )
-    task_id = HiddenField()
-    submit = SubmitField('投稿', render_kw={'class': 'btn btn-sm btn-outline-primary'})
+class EditCommentForm(FlaskForm):
+    content = TextAreaField('コメント',
+                          validators=[DataRequired(message='コメントを入力してください'),
+                                    Length(max=1000, message='コメントは1000文字以内で入力してください')])
+    submit = SubmitField('コメントを更新')
 ```
 
-### 4. コメント管理ルートの実装
+---
+
+<div class="example-box">
+
+**🏇 磯貝さんなら理解しやすい例え**
+
+コメント機能は**厩舎での情報伝達**と同じですな！
+
+- 「調教記録」= タスクの進捗コメント
+- 「申し送り事項」= 次の人への情報共有
+- 「獣医報告」= 問題や懸念事項の報告
+
+ルバーノの世話について厩舎スタッフ間で情報共有する感覚です！
+
+</div>
+
+---
+
+### ステップ 5: コメントルートの実装
 
 ```python
 # app/routes/comment.py
-from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
+from flask import Blueprint, render_template, flash, redirect, url_for, request, abort
 from flask_login import login_required, current_user
-
 from app import db
 from app.models.comment import Comment
 from app.models.task import Task
-from app.forms.comment import CommentForm
+from app.forms.comment import CommentForm, EditCommentForm
 
-comment_bp = Blueprint('comment', __name__, url_prefix='/comments')
+comment_bp = Blueprint('comment', __name__, url_prefix='/comment')
 
-def can_access_task(task, user):
-    """タスクにアクセスできるかチェック"""
-    # タスクの作成者、担当者、プロジェクトメンバーかチェック
-    if task.created_by == user.id:
-        return True
-    if task.assigned_to == user.id:
-        return True
-    if task.project and user in task.project.members:
-        return True
-    return False
-
-@comment_bp.route('/task/<int:task_id>/add', methods=['POST'])
+@comment_bp.route('/add/<int:task_id>', methods=['POST'])
 @login_required
-def add_comment(task_id):
-    """タスクにコメントを追加"""
+def add(task_id):
+    """コメントを追加"""
     task = Task.query.get_or_404(task_id)
-
-    # アクセス権限チェック
-    if not can_access_task(task, current_user):
-        flash('❌ このタスクにアクセスする権限がありません', 'error')
-        return redirect(url_for('main.home'))
-
     form = CommentForm()
 
     if form.validate_on_submit():
-        comment = Comment()
-        comment.content = form.content.data
-        comment.task_id = task_id
-        comment.user_id = current_user.id
+        comment = Comment(
+            content=form.content.data,
+            task_id=task_id,
+            user_id=current_user.id
+        )
 
         db.session.add(comment)
         db.session.commit()
 
-        flash(f'💬 コメントを投稿しました', 'success')
+        flash('コメントを投稿しました！', 'success')
+        return redirect(url_for('task.detail', id=task_id))
 
-        # AJAX リクエストの場合は JSON を返す
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return jsonify({
-                'success': True,
-                'comment': {
-                    'id': comment.id,
-                    'content': comment.content,
-                    'user_name': comment.user.display_name,
-                    'created_at': comment.created_at_formatted,
-                    'is_recent': comment.is_recent
-                }
-            })
-    else:
-        # エラーがある場合
-        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return jsonify({
-                'success': False,
-                'errors': form.errors
-            })
+    # フォームエラーがある場合
+    for field, errors in form.errors.items():
+        for error in errors:
+            flash(f'エラー: {error}', 'danger')
 
-        for field, errors in form.errors.items():
-            for error in errors:
-                flash(f'❌ {error}', 'error')
+    return redirect(url_for('task.detail', id=task_id))
 
-    return redirect(url_for('task.detail', task_id=task_id))
-
-@comment_bp.route('/<int:comment_id>/edit', methods=['GET', 'POST'])
+@comment_bp.route('/edit/<int:comment_id>', methods=['GET', 'POST'])
 @login_required
-def edit_comment(comment_id):
+def edit(comment_id):
     """コメントを編集"""
     comment = Comment.query.get_or_404(comment_id)
 
-    # 編集権限チェック（投稿者のみ）
+    # 投稿者本人または管理者のみ編集可能
     if comment.user_id != current_user.id:
-        flash('❌ 他の人のコメントは編集できません', 'error')
-        return redirect(url_for('task.detail', task_id=comment.task_id))
+        flash('他のユーザーのコメントは編集できません', 'danger')
+        return redirect(url_for('task.detail', id=comment.task_id))
 
-    form = CommentForm(obj=comment)
+    form = EditCommentForm(obj=comment)
 
     if form.validate_on_submit():
         comment.content = form.content.data
+        comment.updated_at = datetime.utcnow()
+
         db.session.commit()
 
-        flash('✏️ コメントを更新しました', 'success')
-        return redirect(url_for('task.detail', task_id=comment.task_id))
+        flash('コメントを更新しました！', 'success')
+        return redirect(url_for('task.detail', id=comment.task_id))
 
     return render_template('comment/edit.html', form=form, comment=comment)
 
-@comment_bp.route('/<int:comment_id>/delete', methods=['POST'])
+@comment_bp.route('/delete/<int:comment_id>', methods=['POST'])
 @login_required
-def delete_comment(comment_id):
+def delete(comment_id):
     """コメントを削除"""
     comment = Comment.query.get_or_404(comment_id)
 
-    # 削除権限チェック（投稿者のみ）
+    # 投稿者本人または管理者のみ削除可能
     if comment.user_id != current_user.id:
-        flash('❌ 他の人のコメントは削除できません', 'error')
-        return redirect(url_for('task.detail', task_id=comment.task_id))
+        flash('他のユーザーのコメントは削除できません', 'danger')
+        return redirect(url_for('task.detail', id=comment.task_id))
 
     task_id = comment.task_id
     db.session.delete(comment)
     db.session.commit()
 
-    flash('🗑️ コメントを削除しました', 'success')
-    return redirect(url_for('task.detail', task_id=task_id))
+    flash('コメントを削除しました', 'info')
+    return redirect(url_for('task.detail', id=task_id))
 ```
 
-### 5. タスク詳細ページにコメント表示を追加
+---
+
+### ステップ 6: タスク詳細でのコメント表示
+
+タスク詳細ページにコメントセクションを追加します。
 
 ```html
-<!-- app/templates/task/detail.html に追加 -->
-{% extends "base.html" %} {% block title %}{{ task.title }} - タスク詳細{%
-endblock %} {% block content %}
-<div class="container">
-  <!-- 既存のタスク詳細情報 -->
-  <div class="row">
-    <div class="col-md-8">
-      <!-- タスク基本情報 -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <h3>{{ task.title }}</h3>
-        </div>
-        <div class="card-body">
-          <p>{{ task.description or 'タスクの説明がありません' }}</p>
-
-          <div class="row">
-            <div class="col-md-6">
-              <strong>ステータス:</strong>
-              <span
-                class="badge
-                                {% if task.status == 'completed' %}bg-success
-                                {% elif task.status == 'in_progress' %}bg-warning
-                                {% else %}bg-secondary{% endif %}"
-              >
-                {{ task.status_display }}
-              </span>
-            </div>
-            <div class="col-md-6">
-              <strong>優先度:</strong>
-              <span
-                class="badge
-                                {% if task.priority == 'urgent' %}bg-danger
-                                {% elif task.priority == 'high' %}bg-warning
-                                {% elif task.priority == 'medium' %}bg-info
-                                {% else %}bg-success{% endif %}"
-              >
-                {{ task.priority_display }}
-              </span>
-            </div>
-          </div>
-        </div>
+<!-- app/templates/task/detail.html の末尾に追加 -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="fas fa-comments"></i> コメント {% if task.comments_count > 0
+          %}
+          <span class="badge bg-primary ms-2">{{ task.comments_count }}</span>
+          {% endif %}
+        </h5>
       </div>
+      <div class="card-body">
+        <!-- コメント投稿フォーム -->
+        <form
+          method="POST"
+          action="{{ url_for('comment.add', task_id=task.id) }}"
+          class="mb-4"
+        >
+          {{ comment_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ comment_form.content.label(class="form-label") }} {{
+            comment_form.content(class="form-control", rows="3",
+            placeholder="コメントを入力してください...") }}
+          </div>
+          <div class="text-end">
+            {{ comment_form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
 
-      <!-- コメント一覧 -->
-      <div class="card">
-        <div class="card-header">
-          <h4>💬 コメント ({{ task.comment_count }}件)</h4>
-        </div>
-        <div class="card-body">
-          {% if task.comments %}
-          <div id="comments-list">
-            {% for comment in task.comments %}
-            <div
-              class="comment mb-3 p-3 border rounded
-                                {% if comment.is_recent %}border-primary bg-light{% endif %}"
-            >
-              <div class="d-flex justify-content-between align-items-start">
-                <div class="flex-grow-1">
-                  <div class="comment-header mb-2">
-                    <strong>{{ comment.user.display_name }}</strong>
-                    <small class="text-muted">
-                      {{ comment.created_at_formatted }} {% if comment.is_recent
-                      %}
-                      <span class="badge bg-primary ms-1">新着</span>
-                      {% endif %}
-                    </small>
-                  </div>
-                  <div class="comment-content">
-                    {{ comment.content | nl2br | safe }}
-                  </div>
-                </div>
-
-                {% if comment.user_id == current_user.id %}
-                <div class="dropdown">
-                  <button
-                    class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                    data-bs-toggle="dropdown"
-                  >
-                    ⚙️
-                  </button>
-                  <ul class="dropdown-menu">
-                    <li>
-                      <a
-                        class="dropdown-item"
-                        href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}"
-                      >
-                        ✏️ 編集
-                      </a>
-                    </li>
-                    <li>
-                      <form
-                        method="POST"
-                        action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}"
-                        style="display: inline;"
-                      >
-                        <button
-                          type="submit"
-                          class="dropdown-item text-danger"
-                          onclick="return confirm('このコメントを削除しますか？')"
-                        >
-                          🗑️ 削除
-                        </button>
-                      </form>
-                    </li>
-                  </ul>
-                </div>
+        <!-- コメント一覧 -->
+        {% if task.comments.count() > 0 %}
+        <hr />
+        <div class="comments-list">
+          {% for comment in task.comments.order_by(Comment.created_at.desc()) %}
+          <div
+            class="comment-item mb-3 p-3 {% if comment.is_recent %}bg-light{% endif %} rounded"
+          >
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center">
+                <strong class="me-2">{{ comment.user.username }}</strong>
+                {% if comment.is_recent %}
+                <span class="badge bg-success me-2">NEW</span>
+                {% endif %}
+                <small class="text-muted"
+                  >{{ comment.formatted_created_at }}</small
+                >
+                {% if comment.updated_at > comment.created_at %}
+                <small class="text-muted ms-2">(編集済み)</small>
                 {% endif %}
               </div>
-            </div>
-            {% endfor %}
-          </div>
-          {% else %}
-          <p class="text-muted text-center">
-            まだコメントがありません。最初のコメントを投稿してみましょう！
-          </p>
-          {% endif %}
-        </div>
-      </div>
 
-      <!-- コメント投稿フォーム -->
-      <div class="card mt-3">
-        <div class="card-header">
-          <h5>💬 新しいコメントを投稿</h5>
-        </div>
-        <div class="card-body">
-          <form
-            method="POST"
-            action="{{ url_for('comment.add_comment', task_id=task.id) }}"
-            id="comment-form"
-          >
-            {{ comment_form.hidden_tag() }} {{
-            comment_form.task_id(value=task.id) }}
-
-            <div class="mb-3">
-              {{ comment_form.content.label(class="form-label") }} {{
-              comment_form.content }} {% if comment_form.content.errors %}
-              <div class="text-danger">
-                {% for error in comment_form.content.errors %}
-                <small>{{ error }}</small>
-                {% endfor %}
+              {% if comment.user_id == current_user.id %}
+              <div class="dropdown">
+                <button
+                  class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                >
+                  <i class="fas fa-ellipsis-h"></i>
+                </button>
+                <ul class="dropdown-menu">
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('comment.edit', comment_id=comment.id) }}"
+                    >
+                      <i class="fas fa-edit me-2"></i>編集
+                    </a>
+                  </li>
+                  <li>
+                    <form
+                      method="POST"
+                      action="{{ url_for('comment.delete', comment_id=comment.id) }}"
+                      class="d-inline"
+                    >
+                      <button
+                        type="submit"
+                        class="dropdown-item text-danger"
+                        onclick="return confirm('このコメントを削除しますか？')"
+                      >
+                        <i class="fas fa-trash me-2"></i>削除
+                      </button>
+                    </form>
+                  </li>
+                </ul>
               </div>
               {% endif %}
             </div>
-
-            <!-- よく使うフレーズボタン -->
-            <div class="mb-3">
-              <small class="text-muted">よく使うフレーズ:</small><br />
-              <div class="btn-group-vertical btn-group-sm" role="group">
-                <button
-                  type="button"
-                  class="btn btn-outline-info mb-1"
-                  onclick="insertQuickComment('作業を開始しました！')"
-                >
-                  🚀 作業開始
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline-warning mb-1"
-                  onclick="insertQuickComment('進捗報告: 順調に進んでいます')"
-                >
-                  📈 進捗報告
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline-danger mb-1"
-                  onclick="insertQuickComment('質問があります。確認をお願いします。')"
-                >
-                  ❓ 質問
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline-success mb-1"
-                  onclick="insertQuickComment('タスクが完了しました！')"
-                >
-                  ✅ 完了報告
-                </button>
-              </div>
+            <div class="comment-content">
+              {{ comment.content | nl2br | safe }}
             </div>
-
-            <div class="d-grid">
-              {{ comment_form.submit(class="btn btn-primary") }}
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- サイドバー（タスクアクション） -->
-    <div class="col-md-4">
-      <div class="card">
-        <div class="card-header">
-          <h5>📝 タスクアクション</h5>
-        </div>
-        <div class="card-body">
-          <div class="d-grid gap-2">
-            <a
-              href="{{ url_for('task.edit', task_id=task.id) }}"
-              class="btn btn-outline-primary"
-            >
-              ✏️ タスク編集
-            </a>
-
-            {% if task.status != 'completed' %}
-            <form
-              method="POST"
-              action="{{ url_for('task.complete', task_id=task.id) }}"
-            >
-              <button type="submit" class="btn btn-success w-100">
-                ✅ 完了にする
-              </button>
-            </form>
-            {% endif %}
-
-            <a
-              href="{{ url_for('task.index') }}"
-              class="btn btn-outline-secondary"
-            >
-              ⬅️ タスク一覧に戻る
-            </a>
           </div>
+          {% endfor %}
         </div>
-      </div>
-
-      <!-- タスク統計 -->
-      <div class="card mt-3">
-        <div class="card-header">
-          <h6>📊 このタスクの統計</h6>
+        {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="fas fa-comment-slash fa-2x mb-2"></i>
+          <p>まだコメントがありません</p>
+          <small>最初のコメントを投稿してみましょう！</small>
         </div>
-        <div class="card-body">
-          <ul class="list-unstyled">
-            <li>💬 コメント数: {{ task.comment_count }}件</li>
-            <li>📅 作成日: {{ task.created_at.strftime('%Y年%m月%d日') }}</li>
-            {% if task.deadline %}
-            <li>⏰ 期限: {{ task.deadline.strftime('%Y年%m月%d日') }}</li>
-            {% endif %} {% if task.assigned_to %}
-            <li>👤 担当者: {{ task.assignee.display_name }}</li>
-            {% endif %}
-          </ul>
-        </div>
+        {% endif %}
       </div>
     </div>
   </div>
 </div>
-
-<script>
-  // よく使うフレーズをコメント欄に挿入
-  function insertQuickComment(text) {
-    const commentTextarea = document.getElementById("content");
-    const currentValue = commentTextarea.value;
-
-    if (currentValue.trim() === "") {
-      commentTextarea.value = text;
-    } else {
-      commentTextarea.value = currentValue + "\n\n" + text;
-    }
-
-    commentTextarea.focus();
-  }
-
-  // フォーム送信時の処理
-  document
-    .getElementById("comment-form")
-    .addEventListener("submit", function (e) {
-      const submitBtn = this.querySelector('button[type="submit"]');
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = "投稿中...";
-    });
-</script>
-{% endblock %}
 ```
 
-### 6. コメント編集ページの作成
+---
+
+### ステップ 7: コメント編集テンプレート
 
 ```html
 <!-- app/templates/comment/edit.html -->
-{% extends "base.html" %} {% block title %}コメント編集{% endblock %} {% block
-content %}
-<div class="container">
+{% extends "base.html" %} {% block content %}
+<div class="container mt-4">
   <div class="row justify-content-center">
     <div class="col-md-8">
       <div class="card">
         <div class="card-header">
-          <h3>✏️ コメント編集</h3>
+          <h4>コメントの編集</h4>
+          <p class="mb-0 text-muted">{{ comment.task.title }}</p>
         </div>
         <div class="card-body">
           <form method="POST">
             {{ form.hidden_tag() }}
 
             <div class="mb-3">
-              {{ form.content.label(class="form-label") }} {{ form.content }} {%
-              if form.content.errors %}
-              <div class="text-danger">
-                {% for error in form.content.errors %}
-                <small>{{ error }}</small>
-                {% endfor %}
+              {{ form.content.label(class="form-label") }} {{
+              form.content(class="form-control", rows="5") }} {% if
+              form.content.errors %}
+              <div class="text-danger mt-1">
+                {% for error in form.content.errors %} {{ error }} {% endfor %}
               </div>
               {% endif %}
             </div>
 
             <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary">✅ 更新</button>
+              {{ form.submit(class="btn btn-primary") }}
               <a
-                href="{{ url_for('task.detail', task_id=comment.task_id) }}"
-                class="btn btn-secondary"
+                href="{{ url_for('task.detail', id=comment.task_id) }}"
+                class="btn btn-outline-secondary"
+                >キャンセル</a
               >
-                ❌ キャンセル
-              </a>
             </div>
           </form>
         </div>
@@ -571,148 +460,155 @@ content %}
 {% endblock %}
 ```
 
-### 7. Blueprint の登録とフィルターの追加
+---
+
+### ステップ 8: タスク一覧でのコメント表示
+
+タスク一覧でコメント数を表示します。
+
+```html
+<!-- app/templates/task/list.html のタスクカードに追加 -->
+<div class="card-footer bg-light">
+  <div class="d-flex justify-content-between align-items-center">
+    <div class="btn-group" role="group">
+      <a
+        href="{{ url_for('task.detail', id=task.id) }}"
+        class="btn btn-sm btn-outline-info"
+        >詳細</a
+      >
+      <a
+        href="{{ url_for('task.edit', id=task.id) }}"
+        class="btn btn-sm btn-outline-primary"
+        >編集</a
+      >
+    </div>
+
+    <div class="d-flex align-items-center text-muted small">
+      {% if task.comments_count > 0 %}
+      <span class="me-3">
+        <i class="fas fa-comments"></i> {{ task.comments_count }} {% if
+        task.recent_activity %}
+        <span class="badge bg-success ms-1">NEW</span>
+        {% endif %}
+      </span>
+      {% endif %} {% if task.total_work_minutes > 0 %}
+      <span>
+        <i class="fas fa-clock"></i> {{ task.formatted_total_work_time }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+```
+
+---
+
+### ステップ 9: Jinja2 フィルターの追加
+
+改行を正しく表示するためのフィルターを追加します。
 
 ```python
 # app/__init__.py に追加
-def create_app(config_class=Config):
-    app = Flask(__name__)
-    app.config.from_object(config_class)
+from markupsafe import Markup
+import re
 
-    # 拡張機能の初期化
-    db.init_app(app)
-    migrate.init_app(app, db)
-    login.init_app(app)
+def create_app():
+    # ... 既存のコード ...
 
-    # Blueprint の登録
-    from app.routes.main import main_bp
-    from app.routes.auth import auth_bp
-    from app.routes.task import task_bp
-    from app.routes.project import project_bp
-    from app.routes.statistics import statistics_bp
-    from app.routes.comment import comment_bp  # 新規追加
-
-    app.register_blueprint(main_bp)
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(task_bp)
-    app.register_blueprint(project_bp)
-    app.register_blueprint(statistics_bp)
-    app.register_blueprint(comment_bp)  # 新規追加
-
-    # テンプレートフィルターの追加
     @app.template_filter('nl2br')
-    def nl2br(text):
-        """改行を<br>タグに変換"""
-        if text:
-            return text.replace('\n', '<br>')
-        return text
+    def nl2br_filter(text):
+        """改行文字を<br>タグに変換"""
+        if not text:
+            return text
+        # HTMLエスケープしてから改行を<br>に変換
+        escaped = str(text).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        return Markup(escaped.replace('\n', '<br>'))
 
     return app
 ```
 
 ---
 
+### ステップ 10: ルートの更新（タスク詳細）
+
+タスク詳細ページでコメントフォームを渡すようにします。
+
+```python
+# app/routes/task.py のdetail関数を更新
+from app.forms.comment import CommentForm
+
+@task_bp.route('/detail/<int:id>')
+@login_required
+def detail(id):
+    task = Task.query.get_or_404(id)
+
+    # コメント投稿フォーム
+    comment_form = CommentForm()
+    comment_form.task_id.data = id
+
+    return render_template('task/detail.html',
+                         task=task,
+                         comment_form=comment_form)
+```
+
+---
+
 ## ポイント解説
 
-### 1. コメントシステムの設計
+<div class="concept-box">
 
-タスクに対して複数のコメントが紐づく「1 対多」のリレーション：
+**💬 コメントシステムの設計ポイント**
 
-```python
-# Task : Comment = 1 : 多
-comments = relationship('Comment', back_populates='task',
-                      order_by='Comment.created_at.desc()')
-```
+1. **時系列管理**: created_at, updated_at で履歴管理
+2. **権限制御**: 投稿者のみ編集・削除可能
+3. **リアルタイム感**: 最新コメントの NEW バッジ
+4. **使いやすさ**: ドロップダウンメニューで操作簡素化
 
-**例え話**: 1 つの記事に対して複数のコメントが付く、ブログのコメント機能と同じです。
+</div>
 
-### 2. アクセス権限の管理
+---
 
-コメントを投稿・編集・削除できるユーザーを制限：
+<div class="checkpoint">
 
-```python
-def can_access_task(task, user):
-    # タスクの作成者、担当者、プロジェクトメンバーのみ
-    return (task.created_by == user.id or
-            task.assigned_to == user.id or
-            user in task.project.members)
-```
+**✅ 動作確認のチェックポイント**
 
-**例え話**: 会員制クラブのように、関係者以外は入れないセキュリティシステムです。
+1. タスク詳細でコメントを投稿できるか
+2. コメントの編集・削除が正しく動作するか
+3. 他のユーザーのコメントを編集できないか
+4. タスク一覧でコメント数が表示されるか
 
-### 3. よく使うフレーズ機能
-
-チームでよく使われるコメントをボタン一つで入力：
-
-```javascript
-function insertQuickComment(text) {
-  const commentTextarea = document.getElementById("content");
-  commentTextarea.value = text;
-}
-```
-
-**例え話**: LINE の「定型文」や「スタンプ」のように、よく使う言葉を簡単に送れる機能です。
+</div>
 
 ---
 
 ## 今日の成果
 
-以下の手順で動作確認をしてください：
+```bash
+# データベースマイグレーション実行
+task db-upgrade
 
-### 動作確認手順
+# サーバー起動
+task run
+```
 
-1. **データベースマイグレーション**
+**確認すること:**
 
-   ```bash
-   flask db migrate -m "Add comment model"
-   flask db upgrade
-   ```
-
-2. **サーバーを起動**
-
-   ```bash
-   task run
-   ```
-
-3. **コメント機能を試す**
-
-   - タスク詳細ページにアクセス
-   - コメント投稿フォームからコメントを投稿
-   - よく使うフレーズボタンを試す
-   - 投稿したコメントの編集・削除を試す
-
-4. **チームメンバーとしてテスト**
-   - 別のユーザーでログイン
-   - 同じタスクにコメント投稿
-   - コメントの表示・編集権限を確認
-
-### 期待される結果
-
-- ✅ コメントが正常に投稿される
-- ✅ コメント一覧が時系列で表示される
-- ✅ 最近のコメントに「新着」バッジが表示される
-- ✅ 自分のコメントのみ編集・削除できる
-- ✅ よく使うフレーズボタンが機能する
-- ✅ 権限のないユーザーはコメントできない
-
----
-
-## 発展アイデア
-
-### 今後実装できる機能
-
-1. **リアルタイム更新**: WebSocket で新しいコメントを自動表示
-2. **メンション機能**: @ユーザー名 で特定の人に通知
-3. **ファイル添付**: コメントに画像やファイルを添付
-4. **絵文字リアクション**: いいね！やサムズアップでクイック反応
+1. http://localhost:5000/task/detail/1 でコメント投稿ができる
+2. 投稿したコメントが時系列で表示される
+3. 自分のコメントの編集・削除ができる
+4. タスク一覧でコメント数バッジが表示される
 
 ---
 
 ## まとめ
 
-- コメントシステムによるチーム内コミュニケーション機能を実装した
-- アクセス権限管理でセキュリティを確保した
-- よく使うフレーズでユーザビリティを向上させた
-- リアルタイムな情報共有の基盤を構築した
+- **データモデル**: コメントの一対多リレーション設計
+- **権限管理**: 投稿者のみの編集・削除権限
+- **UI/UX**: 直感的なコメント投稿と管理インターフェース
+- **情報共有**: チームでの非同期コミュニケーション基盤
 
-**明日予告**: モバイル対応を実装して、スマホからも快適にタスク管理できるようにします！
+**明日**: 一括操作機能で複数タスクを効率的に管理！
+
+---
+
+**💬 コメント機能完成！チームでの情報共有がスムーズになりました！**

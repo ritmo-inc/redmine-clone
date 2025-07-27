@@ -1,706 +1,607 @@
-# Day 10: ⏰ 「いつまで？」期限管理機能
+# Day 10: ⏰ 期限管理機能
+
+---
+
+marp: true
+theme: default
+class:
+
+- lead
+- invert
+
+style: |
+.concept-box {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 20px;
+border-radius: 10px;
+margin: 20px 0;
+}
+.example-box {
+background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+color: white;
+padding: 15px;
+border-radius: 8px;
+margin: 15px 0;
+}
+.checkpoint {
+background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+color: white;
+padding: 15px;
+border-radius: 8px;
+margin: 15px 0;
+}
 
 ---
 
 ## 今日のゴール
 
-タスクに締切日を設定し、期限管理ができる機能を完成させ、計画的になれるシステムを作る
+**タスクに期限を設定して、期限切れタスクを視覚的に管理できるようにする**
 
 ---
 
 ## なぜこれを学ぶのか？
 
-「いつまでに」が明確でないタスクは、だらだらと延びてしまいがち。期限管理機能により、緊急度が可視化され、優先順位を正しく判断できるようになります。
+<div class="concept-box">
 
-**例え話**: 夏休みの宿題と同じ。「8 月 31 日まで」という期限があるから計画を立てられ、「あと何日」が分かるから焦りも生まれます（良い意味で）。
+**⏰ 時間管理の重要性**
+
+プロジェクト成功の鍵は**時間管理**！
+
+- 期限を可視化して優先順位を明確に
+- 期限切れタスクを一目で把握
+- チーム全体でスケジュール意識を共有
+
+</div>
 
 ---
 
 ## 実装内容
 
-### 1. 期限管理の拡張機能
+### ステップ 1: データベース設計の拡張
+
+タスクテーブルに期限関連のフィールドを追加します。
 
 ```python
-# app/models/task.py (さらに拡張)
-from datetime import datetime, timedelta
-from sqlalchemy import DateTime, Integer, String, Text, Boolean, ForeignKey
-from sqlalchemy.orm import mapped_column, relationship
-
+# app/models/task.py
 from app import db
+from datetime import datetime, date
 
 class Task(db.Model):
-    """タスクモデル（期限管理強化版）"""
-    # ... (既存のフィールドは省略)
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    status = db.Column(db.String(20), default='未着手')
+
+    # 期限関連（新規追加）
+    due_date = db.Column(db.Date, nullable=True)  # 期限日
+
+    # 既存フィールド
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    assignee_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    project_id = db.Column(db.Integer, db.ForeignKey('project.id'), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # リレーション
+    creator = db.relationship('User', foreign_keys=[user_id], backref='created_tasks')
+    assignee = db.relationship('User', foreign_keys=[assignee_id], backref='assigned_tasks')
+    project = db.relationship('Project', backref='tasks')
 
     @property
     def is_overdue(self):
-        """期限切れかどうか"""
-        if not self.due_date or self.is_completed:
-            return False
-        return datetime.now() > self.due_date
-
-    @property
-    def is_due_soon(self):
-        """期限が近いかどうか（24時間以内）"""
-        if not self.due_date or self.is_completed:
-            return False
-        return datetime.now() + timedelta(hours=24) >= self.due_date
-
-    @property
-    def is_due_this_week(self):
-        """今週が期限かどうか"""
-        if not self.due_date or self.is_completed:
-            return False
-        week_end = datetime.now() + timedelta(days=7)
-        return self.due_date <= week_end
+        """期限切れかどうかを判定"""
+        if self.due_date and self.status != '完了':
+            return date.today() > self.due_date
+        return False
 
     @property
     def days_until_due(self):
-        """期限までの日数"""
-        if not self.due_date:
-            return None
-        delta = self.due_date - datetime.now()
-        return delta.days
+        """期限までの日数を計算"""
+        if self.due_date:
+            delta = self.due_date - date.today()
+            return delta.days
+        return None
 
     @property
-    def due_status(self):
-        """期限の状態情報"""
-        if not self.due_date:
-            return {
-                'text': '期限未設定',
-                'class': 'text-muted',
-                'icon': '📅',
-                'priority': 0
-            }
-
-        if self.is_completed:
-            return {
-                'text': '完了済み',
-                'class': 'text-success',
-                'icon': '✅',
-                'priority': 0
-            }
-
-        if self.is_overdue:
-            days_over = abs(self.days_until_due)
-            return {
-                'text': f'{days_over}日期限切れ',
-                'class': 'text-danger',
-                'icon': '🚨',
-                'priority': 4
-            }
-
-        if self.is_due_soon:
-            hours_left = int((self.due_date - datetime.now()).total_seconds() / 3600)
-            return {
-                'text': f'あと{hours_left}時間',
-                'class': 'text-warning',
-                'icon': '⏰',
-                'priority': 3
-            }
-
-        if self.is_due_this_week:
-            days_left = self.days_until_due
-            return {
-                'text': f'あと{days_left}日',
-                'class': 'text-info',
-                'icon': '📅',
-                'priority': 2
-            }
-
-        days_left = self.days_until_due
-        return {
-            'text': f'あと{days_left}日',
-            'class': 'text-muted',
-            'icon': '📅',
-            'priority': 1
-        }
-
-    @classmethod
-    def get_overdue_tasks(cls, user_id=None, project_id=None):
-        """期限切れタスクを取得"""
-        query = cls.query.filter(
-            cls.due_date < datetime.now(),
-            cls.status != 'done'
-        )
-
-        if user_id:
-            query = query.filter(cls.assigned_to == user_id)
-
-        if project_id:
-            query = query.filter(cls.project_id == project_id)
-
-        return query.order_by(cls.due_date.asc()).all()
-
-    @classmethod
-    def get_upcoming_tasks(cls, days=7, user_id=None, project_id=None):
-        """近日期限のタスクを取得"""
-        end_date = datetime.now() + timedelta(days=days)
-
-        query = cls.query.filter(
-            cls.due_date.between(datetime.now(), end_date),
-            cls.status != 'done'
-        )
-
-        if user_id:
-            query = query.filter(cls.assigned_to == user_id)
-
-        if project_id:
-            query = query.filter(cls.project_id == project_id)
-
-        return query.order_by(cls.due_date.asc()).all()
+    def urgency_level(self):
+        """緊急度レベルを返す"""
+        days = self.days_until_due
+        if days is None:
+            return 'none'
+        elif days < 0:
+            return 'overdue'
+        elif days == 0:
+            return 'today'
+        elif days <= 3:
+            return 'urgent'
+        elif days <= 7:
+            return 'warning'
+        else:
+            return 'normal'
 ```
 
-### 2. 期限管理ダッシュボードルート
+---
+
+<div class="concept-box">
+
+**📅 Python の日付処理**
+
+**重要な概念**:
+
+- `datetime`: 日時（時刻込み）
+- `date`: 日付のみ
+- `@property`: メソッドを属性のように使える
+
+期限管理では「日付のみ」で十分なので`Date`型を使用！
+
+</div>
+
+---
+
+### ステップ 2: データベースマイグレーション
+
+```bash
+# マイグレーションファイル作成
+task db-migrate "Add due_date to tasks"
+```
 
 ```python
-# app/routes/deadline.py
-from flask import Blueprint, render_template, request
-from flask_login import login_required, current_user
-from datetime import datetime, timedelta
-from sqlalchemy import and_, or_
+# migrations/versions/xxx_add_due_date_to_tasks.py
+def upgrade():
+    # タスクテーブルにdue_dateカラムを追加
+    op.add_column('task', sa.Column('due_date', sa.Date(), nullable=True))
 
-from app.models.task import Task
-from app.models.project import Project
-
-deadline_bp = Blueprint('deadline', __name__, url_prefix='/deadlines')
-
-@deadline_bp.route('/')
-@login_required
-def dashboard():
-    """
-    Day 10: 期限管理ダッシュボード
-
-    期限に関する全ての情報を一目で把握
-    """
-    # 自分に関連するタスクを取得
-    my_tasks = Task.query.filter(
-        or_(
-            Task.assigned_to == current_user.id,
-            Task.created_by == current_user.id
-        )
-    ).filter(Task.status != 'done').all()
-
-    # 期限切れタスク
-    overdue_tasks = [task for task in my_tasks if task.is_overdue]
-
-    # 今日期限のタスク
-    today = datetime.now().date()
-    today_tasks = [
-        task for task in my_tasks
-        if task.due_date and task.due_date.date() == today
-    ]
-
-    # 明日期限のタスク
-    tomorrow = today + timedelta(days=1)
-    tomorrow_tasks = [
-        task for task in my_tasks
-        if task.due_date and task.due_date.date() == tomorrow
-    ]
-
-    # 今週期限のタスク
-    this_week_tasks = [task for task in my_tasks if task.is_due_this_week]
-
-    # 来週期限のタスク
-    next_week_start = today + timedelta(days=7)
-    next_week_end = today + timedelta(days=14)
-    next_week_tasks = [
-        task for task in my_tasks
-        if task.due_date and next_week_start <= task.due_date.date() <= next_week_end
-    ]
-
-    # 期限未設定のタスク
-    no_deadline_tasks = [task for task in my_tasks if not task.due_date]
-
-    # カレンダー用データ（今月）
-    calendar_tasks = get_calendar_tasks(current_user.id)
-
-    return render_template(
-        'deadline/dashboard.html',
-        overdue_tasks=overdue_tasks,
-        today_tasks=today_tasks,
-        tomorrow_tasks=tomorrow_tasks,
-        this_week_tasks=this_week_tasks,
-        next_week_tasks=next_week_tasks,
-        no_deadline_tasks=no_deadline_tasks,
-        calendar_tasks=calendar_tasks
-    )
-
-@deadline_bp.route('/calendar')
-@login_required
-def calendar():
-    """
-    Day 10: カレンダー表示
-
-    月間カレンダーでタスクの期限を視覚的に表示
-    """
-    # 年月の指定（デフォルトは今月）
-    year = request.args.get('year', datetime.now().year, type=int)
-    month = request.args.get('month', datetime.now().month, type=int)
-
-    # カレンダーデータの生成
-    calendar_data = generate_calendar_data(year, month, current_user.id)
-
-    return render_template(
-        'deadline/calendar.html',
-        calendar_data=calendar_data,
-        year=year,
-        month=month
-    )
-
-def get_calendar_tasks(user_id, year=None, month=None):
-    """カレンダー用のタスクデータを取得"""
-    if not year:
-        year = datetime.now().year
-    if not month:
-        month = datetime.now().month
-
-    # 月の最初と最後
-    start_date = datetime(year, month, 1)
-    if month == 12:
-        end_date = datetime(year + 1, 1, 1) - timedelta(seconds=1)
-    else:
-        end_date = datetime(year, month + 1, 1) - timedelta(seconds=1)
-
-    tasks = Task.query.filter(
-        or_(
-            Task.assigned_to == user_id,
-            Task.created_by == user_id
-        ),
-        Task.due_date.between(start_date, end_date)
-    ).order_by(Task.due_date.asc()).all()
-
-    # 日付ごとにグループ化
-    calendar_tasks = {}
-    for task in tasks:
-        date_key = task.due_date.date()
-        if date_key not in calendar_tasks:
-            calendar_tasks[date_key] = []
-        calendar_tasks[date_key].append(task)
-
-    return calendar_tasks
-
-def generate_calendar_data(year, month, user_id):
-    """カレンダー表示用のデータを生成"""
-    import calendar
-
-    # カレンダーオブジェクトを生成
-    cal = calendar.monthcalendar(year, month)
-
-    # タスクデータを取得
-    tasks = get_calendar_tasks(user_id, year, month)
-
-    # カレンダーデータを構築
-    calendar_data = {
-        'year': year,
-        'month': month,
-        'month_name': calendar.month_name[month],
-        'weeks': [],
-        'tasks': tasks
-    }
-
-    for week in cal:
-        week_data = []
-        for day in week:
-            if day == 0:
-                week_data.append({
-                    'day': '',
-                    'date': None,
-                    'tasks': [],
-                    'is_other_month': True
-                })
-            else:
-                date = datetime(year, month, day).date()
-                day_tasks = tasks.get(date, [])
-
-                week_data.append({
-                    'day': day,
-                    'date': date,
-                    'tasks': day_tasks,
-                    'is_today': date == datetime.now().date(),
-                    'is_other_month': False,
-                    'has_overdue': any(task.is_overdue for task in day_tasks),
-                    'has_urgent': any(task.is_due_soon for task in day_tasks)
-                })
-
-        calendar_data['weeks'].append(week_data)
-
-    return calendar_data
+def downgrade():
+    # 元に戻す処理
+    op.drop_column('task', 'due_date')
 ```
 
-### 3. 期限管理ダッシュボードテンプレート
+---
+
+### ステップ 3: フォームの更新
+
+期限設定フィールドを追加します。
+
+```python
+# app/forms/task.py
+from flask_wtf import FlaskForm
+from wtforms import StringField, TextAreaField, SelectField, DateField, SubmitField
+from wtforms.validators import DataRequired, Length, Optional
+from datetime import date
+
+class TaskForm(FlaskForm):
+    title = StringField('タイトル', validators=[DataRequired(), Length(max=100)])
+    description = TextAreaField('説明')
+    project_id = SelectField('プロジェクト', coerce=int, validators=[DataRequired()])
+    assignee_id = SelectField('担当者', coerce=int, validators=[DataRequired()])
+
+    # 期限設定（新規追加）
+    due_date = DateField('期限日', validators=[Optional()], format='%Y-%m-%d')
+
+    submit = SubmitField('保存')
+
+    def __init__(self, *args, **kwargs):
+        super(TaskForm, self).__init__(*args, **kwargs)
+
+        # プロジェクト選択肢
+        self.project_id.choices = [(0, '選択してください')] + [
+            (p.id, p.name) for p in Project.query.all()
+        ]
+
+        # 担当者選択肢
+        self.assignee_id.choices = [(0, '担当者未指定')] + [
+            (u.id, u.username) for u in User.query.all()
+        ]
+```
+
+---
+
+<div class="example-box">
+
+**🏇 磯貝さんなら理解しやすい例え**
+
+期限管理は**競技大会のスケジュール管理**と同じですな！
+
+- 「開催日」= タスクの期限日
+- 「練習期間」= 残り日数
+- 「緊急度」= 大会までの切迫感
+
+ルバーノの大会スケジュールを管理する感覚で理解できるはず！
+
+</div>
+
+---
+
+### ステップ 4: ルートの更新
+
+期限機能に対応したルートを実装します。
+
+```python
+# app/routes/task.py
+from datetime import datetime
+
+@task_bp.route('/create', methods=['GET', 'POST'])
+@login_required
+def create():
+    form = TaskForm()
+
+    if form.validate_on_submit():
+        task = Task(
+            title=form.title.data,
+            description=form.description.data,
+            project_id=form.project_id.data if form.project_id.data != 0 else None,
+            assignee_id=form.assignee_id.data if form.assignee_id.data != 0 else None,
+            due_date=form.due_date.data,  # 期限日を追加
+            user_id=current_user.id
+        )
+
+        db.session.add(task)
+        db.session.commit()
+
+        flash('タスクが作成されました！', 'success')
+        return redirect(url_for('task.list'))
+
+    return render_template('task/create.html', form=form)
+
+@task_bp.route('/list')
+@login_required
+def list():
+    # フィルタリング
+    assignee_filter = request.args.get('assignee', 'all')
+    urgency_filter = request.args.get('urgency', 'all')
+
+    query = Task.query
+
+    # 担当者フィルタ
+    if assignee_filter == 'me':
+        query = query.filter(Task.assignee_id == current_user.id)
+    elif assignee_filter == 'unassigned':
+        query = query.filter(Task.assignee_id.is_(None))
+
+    tasks = query.order_by(Task.due_date.asc()).all()
+
+    # 緊急度フィルタ（Python側で処理）
+    if urgency_filter == 'overdue':
+        tasks = [t for t in tasks if t.is_overdue]
+    elif urgency_filter == 'urgent':
+        tasks = [t for t in tasks if t.urgency_level in ['urgent', 'today']]
+
+    return render_template('task/list.html',
+                         tasks=tasks,
+                         current_filter=assignee_filter,
+                         urgency_filter=urgency_filter)
+```
+
+---
+
+### ステップ 5: テンプレートの更新
+
+期限設定フィールドと期限表示を追加します。
 
 ```html
-<!-- app/templates/deadline/dashboard.html -->
-{% extends "base.html" %} {% block title %}⏰ 期限管理ダッシュボード{% endblock
-%} {% block content %}
-<div class="container">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>⏰ 期限管理ダッシュボード</h1>
-    <a
-      href="{{ url_for('deadline.calendar') }}"
-      class="btn btn-outline-primary"
-    >
-      📅 カレンダー表示
-    </a>
-  </div>
-
-  <!-- 緊急度別サマリー -->
-  <div class="row mb-4">
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card border-danger">
-        <div class="card-body text-center">
-          <div class="display-4 text-danger">🚨</div>
-          <h5 class="card-title text-danger">期限切れ</h5>
-          <div class="display-6">{{ overdue_tasks|length }}</div>
-          <small class="text-muted">個のタスク</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card border-warning">
-        <div class="card-body text-center">
-          <div class="display-4 text-warning">⏰</div>
-          <h5 class="card-title text-warning">今日期限</h5>
-          <div class="display-6">{{ today_tasks|length }}</div>
-          <small class="text-muted">個のタスク</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card border-info">
-        <div class="card-body text-center">
-          <div class="display-4 text-info">📅</div>
-          <h5 class="card-title text-info">明日期限</h5>
-          <div class="display-6">{{ tomorrow_tasks|length }}</div>
-          <small class="text-muted">個のタスク</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-3 col-md-6 mb-3">
-      <div class="card border-secondary">
-        <div class="card-body text-center">
-          <div class="display-4 text-secondary">❓</div>
-          <h5 class="card-title text-secondary">期限未設定</h5>
-          <div class="display-6">{{ no_deadline_tasks|length }}</div>
-          <small class="text-muted">個のタスク</small>
-        </div>
-      </div>
+<!-- app/templates/task/create.html の一部 -->
+<div class="row">
+  <div class="col-md-4">
+    <div class="mb-3">
+      {{ form.project_id.label(class="form-label") }} {{
+      form.project_id(class="form-select") }}
     </div>
   </div>
-
-  <div class="row">
-    <!-- 緊急タスク -->
-    <div class="col-lg-6 mb-4">
-      <div class="card">
-        <div class="card-header bg-danger text-white">
-          <h5 class="mb-0">🚨 緊急！期限切れタスク</h5>
-        </div>
-        <div class="card-body">
-          {% if overdue_tasks %} {% for task in overdue_tasks[:5] %}
-          <div
-            class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded"
-          >
-            <div>
-              <strong>{{ task.title }}</strong>
-              <br /><small class="text-muted">
-                プロジェクト: {{ task.project.name }}
-              </small>
-            </div>
-            <div class="text-end">
-              <span class="badge bg-danger"> {{ task.due_status.text }} </span>
-              <br /><a
-                href="{{ url_for('task.detail', task_id=task.id) }}"
-                class="btn btn-sm btn-outline-primary mt-1"
-              >
-                確認
-              </a>
-            </div>
-          </div>
-          {% endfor %} {% if overdue_tasks|length > 5 %}
-          <div class="text-center">
-            <small class="text-muted"
-              >他 {{ overdue_tasks|length - 5
-              }}個の期限切れタスクがあります</small
-            >
-          </div>
-          {% endif %} {% else %}
-          <div class="text-center py-3">
-            <div class="text-success">✅ 期限切れタスクはありません</div>
-            <small class="text-muted"
-              >素晴らしい！期限を守って作業できています</small
-            >
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    <!-- 今日のタスク -->
-    <div class="col-lg-6 mb-4">
-      <div class="card">
-        <div class="card-header bg-warning text-dark">
-          <h5 class="mb-0">⏰ 今日が期限のタスク</h5>
-        </div>
-        <div class="card-body">
-          {% if today_tasks %} {% for task in today_tasks %}
-          <div
-            class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded"
-          >
-            <div>
-              <strong>{{ task.title }}</strong>
-              <br /><small class="text-muted">
-                {{ task.due_date.strftime('%H:%M') }}期限 | {{ task.project.name
-                }}
-              </small>
-            </div>
-            <div class="text-end">
-              <span class="badge bg-warning"> 今日期限 </span>
-              <br /><a
-                href="{{ url_for('task.detail', task_id=task.id) }}"
-                class="btn btn-sm btn-outline-primary mt-1"
-              >
-                確認
-              </a>
-            </div>
-          </div>
-          {% endfor %} {% else %}
-          <div class="text-center py-3">
-            <div class="text-info">📅 今日期限のタスクはありません</div>
-            <small class="text-muted">余裕のある一日ですね</small>
-          </div>
-          {% endif %}
-        </div>
-      </div>
+  <div class="col-md-4">
+    <div class="mb-3">
+      {{ form.assignee_id.label(class="form-label") }} {{
+      form.assignee_id(class="form-select") }}
     </div>
   </div>
-
-  <!-- 今週・来週のタスク -->
-  <div class="row">
-    <div class="col-lg-6 mb-4">
-      <div class="card">
-        <div class="card-header">
-          <h5 class="mb-0">📅 今週期限のタスク</h5>
-        </div>
-        <div class="card-body">
-          {% if this_week_tasks %} {% for task in this_week_tasks[:10] %}
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <strong>{{ task.title }}</strong>
-              <br /><small class="text-muted">
-                {{ task.due_date.strftime('%m/%d %H:%M') }} | {{
-                task.project.name }}
-              </small>
-            </div>
-            <span class="badge {{ task.due_status.class }}">
-              {{ task.due_status.text }}
-            </span>
-          </div>
-          {% endfor %} {% else %}
-          <div class="text-center py-3">
-            <div class="text-muted">📅 今週期限のタスクはありません</div>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-6 mb-4">
-      <div class="card">
-        <div class="card-header">
-          <h5 class="mb-0">📆 来週期限のタスク</h5>
-        </div>
-        <div class="card-body">
-          {% if next_week_tasks %} {% for task in next_week_tasks[:10] %}
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <strong>{{ task.title }}</strong>
-              <br /><small class="text-muted">
-                {{ task.due_date.strftime('%m/%d %H:%M') }} | {{
-                task.project.name }}
-              </small>
-            </div>
-            <span class="badge text-muted"> {{ task.due_status.text }} </span>
-          </div>
-          {% endfor %} {% else %}
-          <div class="text-center py-3">
-            <div class="text-muted">📆 来週期限のタスクはありません</div>
-          </div>
-          {% endif %}
-        </div>
-      </div>
+  <div class="col-md-4">
+    <div class="mb-3">
+      {{ form.due_date.label(class="form-label") }} {{
+      form.due_date(class="form-control", type="date") }}
+      <div class="form-text">期限を設定しない場合は空白にしてください</div>
     </div>
   </div>
+</div>
+```
 
-  <!-- 期限未設定のタスク -->
-  {% if no_deadline_tasks %}
-  <div class="row">
-    <div class="col-12">
-      <div class="card">
-        <div class="card-header bg-light">
-          <h5 class="mb-0">
-            ❓ 期限未設定のタスク（{{ no_deadline_tasks|length }}個）
-          </h5>
-        </div>
-        <div class="card-body">
-          <div class="alert alert-info">
-            <strong>💡 期限を設定しましょう！</strong><br />
-            期限がないタスクは後回しになりがちです。計画的に進めるため、期限を設定することをお勧めします。
-          </div>
+---
 
-          {% for task in no_deadline_tasks[:10] %}
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <strong>{{ task.title }}</strong>
-              <br /><small class="text-muted">
-                プロジェクト: {{ task.project.name }} | 作成: {{
-                task.created_at.strftime('%m/%d') }}
-              </small>
-            </div>
-            <a
-              href="{{ url_for('task.edit', task_id=task.id) }}"
-              class="btn btn-sm btn-outline-primary"
-            >
-              📅 期限設定
-            </a>
-          </div>
-          {% endfor %} {% if no_deadline_tasks|length > 10 %}
-          <div class="text-center mt-3">
-            <small class="text-muted"
-              >他 {{ no_deadline_tasks|length - 10 }}個のタスクがあります</small
-            >
-          </div>
-          {% endif %}
-        </div>
+### ステップ 6: タスク一覧での期限表示
+
+期限情報を視覚的に表示します。
+
+```html
+<!-- app/templates/task/list.html の一部 -->
+<table class="table table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>タイトル</th>
+            <th>プロジェクト</th>
+            <th>担当者</th>
+            <th>期限</th>
+            <th>ステータス</th>
+            <th>作成者</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+        <tr {% if task.is_overdue %}class="table-danger"{% elif task.urgency_level == 'urgent' %}class="table-warning"{% endif %}>
+            <td>
+                <a href="{{ url_for('task.detail', id=task.id) }}" class="text-decoration-none">
+                    {{ task.title }}
+                </a>
+            </td>
+            <td>
+                {% if task.project %}
+                    <span class="badge bg-info">{{ task.project.name }}</span>
+                {% else %}
+                    <span class="text-muted">未分類</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if task.assignee %}
+                    <span class="badge bg-success">
+                        <i class="fas fa-user"></i> {{ task.assignee.username }}
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary">未割り当て</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if task.due_date %}
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">{{ task.due_date.strftime('%Y-%m-%d') }}</span>
+                        {% if task.is_overdue %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-exclamation-triangle"></i> 期限切れ
+                            </span>
+                        {% elif task.urgency_level == 'today' %}
+                            <span class="badge bg-warning text-dark">
+                                <i class="fas fa-clock"></i> 今日
+                            </span>
+                        {% elif task.urgency_level == 'urgent' %}
+                            <span class="badge bg-warning text-dark">
+                                <i class="fas fa-clock"></i> {{ task.days_until_due }}日
+                            </span>
+                        {% elif task.days_until_due is not none %}
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-calendar"></i> {{ task.days_until_due }}日
+                            </span>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <span class="text-muted">期限なし</span>
+                {% endif %}
+            </td>
+            <td>
+                <span class="badge bg-primary">{{ task.status }}</span>
+            </td>
+            <td>{{ task.creator.username }}</td>
+            <td>
+                <a href="{{ url_for('task.edit', id=task.id) }}" class="btn btn-sm btn-outline-primary">編集</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+```
+
+---
+
+### ステップ 7: 緊急度フィルタの追加
+
+```html
+<!-- app/templates/task/list.html のフィルタ部分 -->
+<div class="row mb-3">
+  <div class="col-md-8">
+    <h2>タスク一覧</h2>
+  </div>
+  <div class="col-md-4">
+    <!-- 担当者フィルタ -->
+    <div class="btn-group mb-2" role="group">
+      <a
+        href="{{ url_for('task.list', assignee='all', urgency=urgency_filter) }}"
+        class="btn btn-sm {% if current_filter == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+      >
+        すべて
+      </a>
+      <a
+        href="{{ url_for('task.list', assignee='me', urgency=urgency_filter) }}"
+        class="btn btn-sm {% if current_filter == 'me' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+      >
+        自分の担当
+      </a>
+      <a
+        href="{{ url_for('task.list', assignee='unassigned', urgency=urgency_filter) }}"
+        class="btn btn-sm {% if current_filter == 'unassigned' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+      >
+        未割り当て
+      </a>
+    </div>
+
+    <!-- 緊急度フィルタ -->
+    <div class="btn-group" role="group">
+      <a
+        href="{{ url_for('task.list', assignee=current_filter, urgency='all') }}"
+        class="btn btn-sm {% if urgency_filter == 'all' %}btn-success{% else %}btn-outline-success{% endif %}"
+      >
+        全期限
+      </a>
+      <a
+        href="{{ url_for('task.list', assignee=current_filter, urgency='overdue') }}"
+        class="btn btn-sm {% if urgency_filter == 'overdue' %}btn-danger{% else %}btn-outline-danger{% endif %}"
+      >
+        期限切れ
+      </a>
+      <a
+        href="{{ url_for('task.list', assignee=current_filter, urgency='urgent') }}"
+        class="btn btn-sm {% if urgency_filter == 'urgent' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+      >
+        緊急
+      </a>
+    </div>
+  </div>
+</div>
+```
+
+---
+
+### ステップ 8: ダッシュボードでの期限統計
+
+ダッシュボードに期限関連の統計を表示します。
+
+```python
+# app/routes/dashboard.py
+from datetime import date, timedelta
+
+@dashboard_bp.route('/')
+@login_required
+def index():
+    # 基本統計
+    total_tasks = Task.query.count()
+    completed_tasks = Task.query.filter_by(status='完了').count()
+    my_tasks = Task.query.filter_by(assignee_id=current_user.id).count()
+
+    # 期限関連統計
+    today = date.today()
+
+    # 期限切れタスク
+    overdue_tasks = Task.query.filter(
+        Task.due_date < today,
+        Task.status != '完了'
+    ).count()
+
+    # 今日期限のタスク
+    today_due_tasks = Task.query.filter(
+        Task.due_date == today,
+        Task.status != '完了'
+    ).count()
+
+    # 3日以内の緊急タスク
+    urgent_deadline = today + timedelta(days=3)
+    urgent_tasks = Task.query.filter(
+        Task.due_date <= urgent_deadline,
+        Task.due_date >= today,
+        Task.status != '完了'
+    ).count()
+
+    return render_template('dashboard/index.html',
+                         total_tasks=total_tasks,
+                         completed_tasks=completed_tasks,
+                         my_tasks=my_tasks,
+                         overdue_tasks=overdue_tasks,
+                         today_due_tasks=today_due_tasks,
+                         urgent_tasks=urgent_tasks)
+```
+
+---
+
+### ステップ 9: ダッシュボードテンプレートの更新
+
+```html
+<!-- app/templates/dashboard/index.html の一部 -->
+<div class="row">
+  <!-- 既存の統計カード -->
+  <div class="col-md-3">
+    <div class="card text-white bg-primary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">総タスク数</h5>
+        <h2>{{ total_tasks }}</h2>
       </div>
     </div>
   </div>
-  {% endif %}
 
-  <!-- 使い方のヒント -->
-  <div class="row mt-4">
-    <div class="col-12">
-      <div class="card">
-        <div class="card-header">
-          <h5>💡 期限管理のコツ</h5>
-        </div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-4">
-              <h6>🎯 現実的な期限設定</h6>
-              <p class="small text-muted">
-                余裕を持った期限を設定し、バッファを考慮しましょう
-              </p>
-            </div>
-            <div class="col-md-4">
-              <h6>⏰ 定期的な確認</h6>
-              <p class="small text-muted">
-                毎日期限管理ダッシュボードをチェックする習慣をつけましょう
-              </p>
-            </div>
-            <div class="col-md-4">
-              <h6>🚨 早めの対応</h6>
-              <p class="small text-muted">
-                期限切れになる前に、進捗を確認し必要に応じて調整しましょう
-              </p>
-            </div>
-          </div>
-        </div>
+  <!-- 期限関連の統計カード -->
+  <div class="col-md-3">
+    <div class="card text-white bg-danger mb-3">
+      <div class="card-body">
+        <h5 class="card-title">期限切れ</h5>
+        <h2>{{ overdue_tasks }}</h2>
+        <small>対応が必要です</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-white bg-warning mb-3">
+      <div class="card-body">
+        <h5 class="card-title">今日期限</h5>
+        <h2>{{ today_due_tasks }}</h2>
+        <small>本日中に完了</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-white bg-info mb-3">
+      <div class="card-body">
+        <h5 class="card-title">緊急(3日以内)</h5>
+        <h2>{{ urgent_tasks }}</h2>
+        <small>優先的に対応</small>
       </div>
     </div>
   </div>
 </div>
-{% endblock %}
 ```
 
 ---
 
 ## ポイント解説
 
-### 1. 期限管理の心理学
+<div class="concept-box">
 
-**例え話**: 締切効果（パーキンソンの法則）
+**📅 日付処理の重要ポイント**
 
-- **期限があると**: 計画的に作業し、集中力が向上
-- **期限がないと**: だらだらと時間をかけてしまう
-- **視覚化すると**: 危機感と達成感の両方を得られる
+1. **型の使い分け**: `Date`型で日付のみ管理
+2. **@property**: 計算結果を属性のように使用
+3. **条件分岐**: 緊急度に応じた UI 表示
+4. **SQL クエリ**: 日付条件での絞り込み
 
-### 2. 緊急度と重要度の分類
+</div>
 
-```python
-# 期限による優先度付け
-priority_map = {
-    'overdue': 4,      # 最優先
-    'due_soon': 3,     # 緊急
-    'due_this_week': 2, # 重要
-    'normal': 1        # 通常
-}
+---
+
+<div class="checkpoint">
+
+**✅ 動作確認のチェックポイント**
+
+1. タスク作成時に期限日を設定できるか
+2. 期限切れタスクが赤色で表示されるか
+3. 緊急度フィルタが動作するか
+4. ダッシュボードで期限統計が表示されるか
+
+</div>
+
+---
+
+## 今日の成果
+
+```bash
+# データベースマイグレーション実行
+task db-upgrade
+
+# サーバー起動
+task run
 ```
 
-### 3. ユーザビリティの工夫
+**確認すること:**
 
-- **色分け**: 緊急度を直感的に理解
-- **アイコン**: 状態を視覚的に表現
-- **カウントダウン**: 残り時間の明示
-- **提案機能**: 期限未設定タスクへの気づき
-
----
-
-## 確認とテスト
-
-### 1. 期限設定の確認
-
-1. タスクに期限を設定
-2. 期限切れ、今日期限の表示
-3. カレンダー表示の動作
-4. 期限による優先度表示
-
-### 2. 通知機能の確認
-
-- 期限切れタスクが正しく表示される
-- 緊急度別の色分けが動作する
-- 期限未設定タスクの提案が表示される
+1. http://localhost:5000/task/create で期限設定ができる
+2. タスク一覧で期限バッジが表示される
+3. 期限切れタスクが赤色で表示される
+4. ダッシュボードで期限統計が確認できる
 
 ---
 
-## 今日の達成感
+## まとめ
 
-🎉 **Week 2 完了！計画的な作業ができるようになりました！**
+- **データベース設計**: Date 型での期限管理
+- **ビジネスロジック**: @property で緊急度判定
+- **UI 改善**: 色分けとバッジで視覚的な情報提供
+- **統計機能**: ダッシュボードでの期限状況把握
 
-**Week 2 で身につけたスキル**:
-
-- チームワーク機能の実装
-- 担当者管理システム
-- 期限管理と時間意識
-- プロジェクト管理の基本
-
-**実用性**: ★★★★★ - 本格的なプロジェクト管理ツールの完成！
-
-**明日への期待**: Week 3 では見た目と機能をさらに充実させて、使いやすさと美しさを向上させます！
+**明日**: 時間計測機能でさらに詳細な作業管理を実現！
 
 ---
 
-## Week 2 の振り返りと Week 3 への準備
-
-### 🏆 Week 2 の成果
-
-- **Day 8**: プロジェクト機能 → チーム作業の基盤
-- **Day 9**: 担当者機能 → 役割分担の明確化
-- **Day 10**: 期限管理 → 計画的な作業の実現
-
-### 🌺 Week 3 の期待
-
-**コンセプト**: 「見た目を良くしよう」
-
-- 作業時間記録で生産性向上
-- 月次集計で成長実感
-- デザイン改善で使いやすさ向上
-- 進捗レポートで成果可視化
-- 検索機能で情報管理
-- ダッシュボード強化で利便性向上
-- 一括操作で効率化
-
-より使いやすく、より美しいアプリに進化させていきましょう！🚀
+**⏰ 期限管理機能完成！時間を意識したタスク管理ができるようになりました！**

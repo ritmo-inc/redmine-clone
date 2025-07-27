@@ -166,6 +166,11 @@ class Task(db.Model):  # type: ignore
         return TaskPriority(self.priority).badge_color
 
     @property
+    def due_at(self) -> Optional[datetime]:
+        """due_date の別名（後方互換性のため）"""
+        return self.due_date
+
+    @property
     def total_logged_hours(self) -> float:
         """タスクの合計作業時間を取得（簡素化版）"""
         # 初心者向けに簡素化：時間ログ機能は除外

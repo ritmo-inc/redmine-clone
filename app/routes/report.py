@@ -16,7 +16,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import and_, or_
 
 from app.models.project import Project
-from app.models.task import Task
+from app.models.task import Task, TaskStatus
 
 # Blueprint（機能のまとまり）を作成
 report_bp = Blueprint("report", __name__, url_prefix="/report")
@@ -162,7 +162,7 @@ def calculate_task_statistics(project_ids):
 
     # 期限切れタスク
     overdue_tasks = base_query.filter(
-        and_(Task.due_at < datetime.now(), Task.status != "done")
+        and_(Task.due_date < datetime.now(), Task.status != TaskStatus.DONE)
     ).count()
 
     # 完了率計算

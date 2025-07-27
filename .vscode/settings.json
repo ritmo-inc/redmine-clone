@@ -1,64 +1,65 @@
 {
-  "python.pythonPath": ".venv/bin/python",
-  "python.linting.enabled": true,
-  "python.linting.flake8Enabled": true,
-  "python.linting.flake8Args": [
-    "--max-line-length=79"
-  ],
-  "python.formatting.provider": "black",
-  "python.sortImports.args": [
-    "--profile",
-    "black"
-  ],
-  "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.organizeImports": "explicit"
-  },
-  "python.analysis.typeCheckingMode": "basic",
-  "python.testing.unittestEnabled": false,
-  "python.testing.pytestEnabled": true,
-  "python.testing.pytestArgs": [
-    "tests"
-  ],
-  "files.exclude": {
-    "**/__pycache__": true,
-    "**/*.pyc": true,
-    ".env": true,
-    ".pytest_cache": true,
-    ".mypy_cache": true
-  },
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-  "[python]": {
+    "python.pythonPath": ".venv/bin/python",
+    "python.linting.enabled": true,
+    "python.linting.flake8Enabled": true,
+    "python.linting.flake8Args": [
+        "--max-line-length=79"
+    ],
+    "python.formatting.provider": "black",
+    "python.sortImports.args": [
+        "--profile",
+        "black"
+    ],
+    "markdown-preview-enhanced.hideDefaultVSCodeMarkdownPreviewButtons": false,
     "editor.formatOnSave": true,
-    "editor.defaultFormatter": "ms-python.black-formatter",
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "explicit"
+        "source.organizeImports": "explicit"
+    },
+    "python.analysis.typeCheckingMode": "basic",
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "tests"
+    ],
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        ".env": true,
+        ".pytest_cache": true,
+        ".mypy_cache": true
+    },
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "[python]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+    "isort.args": [
+        "--profile",
+        "black"
+    ],
+    "flake8.args": [
+        "--max-line-length=88"
+    ],
+    "mypy.enabled": true,
+    "mypy.dmypy": true,
+    "python.linting.mypyEnabled": true,
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "python.testing.nosetestsEnabled": false,
+    "python.formatting.blackPath": "${workspaceFolder}/.venv/bin/black",
+    "python.linting.flake8Path": "${workspaceFolder}/.venv/bin/flake8",
+    "python.linting.mypyPath": "${workspaceFolder}/.venv/bin/mypy",
+    "isort.path": [
+        "${workspaceFolder}/.venv/bin/isort"
+    ],
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.pytest_cache": true,
+        "**/.mypy_cache": true,
+        "**/.coverage": true
     }
-  },
-  "isort.args": [
-    "--profile",
-    "black"
-  ],
-  "flake8.args": [
-    "--max-line-length=88"
-  ],
-  "mypy.enabled": true,
-  "mypy.dmypy": true,
-  "python.linting.mypyEnabled": true,
-  "files.trimTrailingWhitespace": true,
-  "files.insertFinalNewline": true,
-  "files.trimFinalNewlines": true,
-  "python.testing.nosetestsEnabled": false,
-  "python.formatting.blackPath": "${workspaceFolder}/.venv/bin/black",
-  "python.linting.flake8Path": "${workspaceFolder}/.venv/bin/flake8",
-  "python.linting.mypyPath": "${workspaceFolder}/.venv/bin/mypy",
-  "isort.path": [
-    "${workspaceFolder}/.venv/bin/isort"
-  ],
-  "files.exclude": {
-    "**/__pycache__": true,
-    "**/.pytest_cache": true,
-    "**/.mypy_cache": true,
-    "**/.coverage": true
-  }
 }

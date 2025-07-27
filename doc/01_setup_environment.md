@@ -1,154 +1,31 @@
-# Day 1: 🚀 「環境構築」開発環境をセットアップ
+# Day 1: 🚀 環境構築---## 今日のゴール Flask 開発環境と初期プロジェクト構造を作成し、"Hello World"が表示される基本 Web アプリを完成させる---## なぜこれを学ぶのか？Web アプリ開発の第一歩は、開発環境の準備です。今日作る環境が、今後 21 日間の学習基盤となります。最初にしっかりとした土台を作ることで、後の学習がスムーズに進みます。**例え話**: 家を建てるときの「地盤工事」のようなもの。見た目は地味だけど、この土台がしっかりしていないと、後で立派な家（アプリ）は建ちません。---## 実装内容### 1. Python 仮想環境の作成`bash# プロジェクトディレクトリの作成mkdir taskmaster-procd taskmaster-pro# 仮想環境の作成（Python 3.9以上）python3 -m venv venv# 仮想環境の有効化# macOS/Linux:source venv/bin/activate# Windows:# venv\Scripts\activate`### 2. 必要パッケージのインストール`bash# Flask と関連パッケージをインストールpip install flaskpip install flask-sqlalchemypip install flask-wtfpip install flask-loginpip install flask-migrate# 開発用パッケージpip install python-dotenv# 依存関係を記録pip freeze > requirements.txt`### 3. 基本プロジェクト構造の作成`taskmaster-pro/├── app/│   ├── __init__.py│   ├── models/│   │   └── __init__.py│   ├── routes/│   │   └── __init__.py│   ├── templates/│   │   └── base.html│   └── static/│       └── css/│           └── style.css├── venv/├── config.py├── run.py└── requirements.txt`### 4. アプリケーション初期化ファイルの作成`python# app/__init__.pyfrom flask import Flaskfrom flask_sqlalchemy import SQLAlchemyfrom flask_login import LoginManagerdb = SQLAlchemy()login_manager = LoginManager()def create_app():    app = Flask(__name__)    app.config['SECRET_KEY'] = 'dev-secret-key-change-later'    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///site.db'    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False        db.init_app(app)    login_manager.init_app(app)    login_manager.login_view = 'main.login'        from app.routes.main import main_bp    app.register_blueprint(main_bp)        return app`### 5. メインルートの作成`python# app/routes/main.pyfrom flask import Blueprint, render_templatemain_bp = Blueprint('main', __name__)@main_bp.route('/')def home():    return render_template('index.html', title='TaskMaster Pro')@main_bp.route('/about')def about():    return render_template('about.html', title='About - TaskMaster Pro')`### 6. 基本テンプレートの作成`html<!-- app/templates/base.html --><!DOCTYPE html><html lang="ja"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>{% if title %}{{ title }}{% else %}TaskMaster Pro{% endif %}</title>    <!-- Bootstrap CSS -->    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">    <!-- カスタムCSS -->    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head><body>    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">        <div class="container">            <a class="navbar-brand" href="{{ url_for('main.home') }}">                🚀 TaskMaster Pro            </a>            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">                <span class="navbar-toggler-icon"></span>            </button>            <div class="collapse navbar-collapse" id="navbarNav">                <ul class="navbar-nav ms-auto">                    <li class="nav-item">                        <a class="nav-link" href="{{ url_for('main.home') }}">ホーム</a>                    </li>                    <li class="nav-item">                        <a class="nav-link" href="{{ url_for('main.about') }}">このアプリについて</a>                    </li>                </ul>            </div>        </div>    </nav>    <main class="container mt-4">        {% block content %}{% endblock %}    </main>    <!-- Bootstrap JS -->    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script></body></html>`### 7. ホームページテンプレート```html<!-- app/templates/index.html -->{% extends "base.html" %}{% block content %}<div class="jumbotron bg-light p-5 rounded mb-4"> <h1 class="display-4">🎉 TaskMaster Pro へようこそ！</h1> <p class="lead"> これから 21 日間で、一緒に最高のタスク管理アプリを作りましょう！ 今日は環境構築の日です。 </p> <hr class="my-4"> <p>このアプリでは以下の機能を実装していきます：</p> <ul class="list-unstyled"> <li>✅ タスク管理機能</li> <li>👥 プロジェクト管理</li> <li>📊 進捗レポート</li> <li>💬 コメント機能</li> <li>⏰ 時間計測機能</li> </ul> <a class="btn btn-primary btn-lg" href="{{ url_for('main.about') }}" role="button"> 詳しく見る </a></div><div class="row"> <div class="col-md-4"> <div class="card"> <div class="card-body"> <h5 class="card-title">📚 Day 1 完了！</h5> <p class="card-text"> Flask 開発環境が正常に動作しています。 明日から本格的な機能開発を始めましょう！ </p> </div> </div> </div> <div class="col-md-4"> <div class="card"> <div class="card-body"> <h5 class="card-title">🛠️ 開発環境</h5> <p class="card-text"> Python + Flask + SQLAlchemy + Bootstrap で モダンな Web アプリを構築中です。 </p> </div> </div> </div> <div class="col-md-4"> <div class="card"> <div class="card-body"> <h5 class="card-title">🎯 次のステップ</h5> <p class="card-text"> 明日（Day 2）はユーザー登録・ログイン機能を 実装します。お楽しみに！ </p> </div> </div> </div></div>
 
----
+{% endblock %}
 
-## 今日のゴール
+````
 
-Flask プロジェクトの基盤とデータベース設定を完成させ、「Hello World」が表示できる自分だけの開発環境を作り上げる
-
----
-
-## なぜこれを学ぶのか？
-
-プログラミングで何かを作るためには、まず「作業場」を整える必要があります。料理をするときにキッチンを整理するのと同じで、開発環境の構築は全ての始まりです。
-
-**例え話**: 絵を描くために画材を揃え、キャンバスを準備するようなもの。環境が整えば、あとは思う存分創作できます！
-
----
-
-## 実装内容
-
-### 1. プロジェクトのクローンと確認
-
-まず、既存のプロジェクトを確認しましょう：
-
-```bash
-# プロジェクトディレクトリに移動
-cd /path/to/your/redmine-clone
-
-# ファイル構造を確認
-ls -la
-```
-
-### 2. Python 環境の設定
-
-```bash
-# Pythonバージョンの確認
-python3 --version
-
-# 仮想環境の作成（まだない場合）
-python3 -m venv venv
-
-# 仮想環境の有効化
-source venv/bin/activate  # Linux/Mac
-# または
-venv\Scripts\activate  # Windows
-
-# 依存関係のインストール
-pip install -r requirements.txt
-```
-
-### 3. データベースの初期化
-
-```bash
-# データベースの初期化
-python init_db.py
-
-# 初期データの投入
-python -c "from app.seed import seed_data; seed_data()"
-```
-
-### 4. 最初の Flask アプリケーション確認
-
-既存のアプリケーションを起動してみましょう：
-
-```bash
-# 開発サーバーの起動
-python wsgi.py
-```
-
-ブラウザで `http://localhost:5000` にアクセスして、アプリケーションが表示されることを確認します。
-
-### 5. 今日作る「Hello World」ページ
-
-シンプル機能用のルートファイルを確認・修正します：
+### 8. アプリケーション起動ファイル
 
 ```python
-# app/routes/simple.py (既存ファイルの確認)
-from flask import Blueprint, render_template
+# run.py
+from app import create_app
 
-simple_bp = Blueprint("simple", __name__, url_prefix="/simple")
+app = create_app()
 
-@simple_bp.route("/")
-def index():
-    """
-    Day 1: 最初のページ
+if __name__ == '__main__':
+    app.run(debug=True)
+````
 
-    「動いた！」を実感する第一歩
-    """
-    message = "🎉 おめでとう！あなたの開発環境が完成しました！"
+### 9. 設定ファイルの作成
 
-    return render_template("simple/index.html", message=message)
-```
+```python
+# config.py
+import os
 
-### 6. 簡単な HTML テンプレートの作成
-
-```html
-<!-- app/templates/simple/index.html -->
-<!DOCTYPE html>
-<html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>🚀 Day 1: 環境構築完了！</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div class="container mt-5">
-      <div class="row justify-content-center">
-        <div class="col-md-8">
-          <div class="card text-center">
-            <div class="card-header bg-success text-white">
-              <h1>🚀 Day 1 完了！</h1>
-            </div>
-            <div class="card-body">
-              <h2 class="text-success">{{ message }}</h2>
-              <hr />
-              <p class="lead">
-                これから30日間、一緒に素晴らしいアプリを作っていきましょう！
-              </p>
-
-              <div class="mt-4">
-                <h4>📋 今日の成果</h4>
-                <ul class="list-unstyled">
-                  <li>✅ Python環境の構築</li>
-                  <li>✅ Flaskアプリケーションの起動</li>
-                  <li>✅ データベースの設定</li>
-                  <li>✅ 最初のWebページ表示</li>
-                </ul>
-              </div>
-
-              <div class="mt-4">
-                <h4>🎯 明日の予定</h4>
-                <p>
-                  Day
-                  2では、メモ帳機能を作って、データベースからの情報表示を学びます
-                </p>
-              </div>
-
-              <a href="/" class="btn btn-primary btn-lg mt-3">
-                🏠 ホームに戻る
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </body>
-</html>
+class Config:
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///site.db'
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
 ```
 
 ---
@@ -157,71 +34,49 @@ def index():
 
 ### 1. 仮想環境の重要性
 
-**例え話**: 仮想環境は「専用の作業部屋」のようなもの。プロジェクトごとに部屋を分けることで、道具（ライブラリ）が混ざらず、整理整頓された状態で作業できます。
+**仮想環境**は、プロジェクトごとに独立した Python 環境を作る仕組みです。馬でいえば「専用の馬場」のようなもの。他のプロジェクトの影響を受けず、必要なパッケージだけをインストールできます。
 
-```bash
-# 仮想環境なし（危険）
-pip install flask  # 全体に影響
+### 2. Flask アプリケーションファクトリ
 
-# 仮想環境あり（安全）
-source venv/bin/activate
-pip install flask  # このプロジェクトだけに影響
-```
+**アプリケーションファクトリ**は、Flask アプリを作る「工場」の役割です。設定を分離し、テストしやすい構造を作るための重要なパターンです。
 
-### 2. データベース初期化の意味
+### 3. Blueprint の活用
 
-データベースは「情報を整理して保管する倉庫」です。初期化することで、アプリケーションが使う「棚」を作ります。
-
-### 3. Flask Blueprint
-
-Blueprint は「機能ごとの設計図」のようなもの。大きなアプリケーションを小さな部品に分けて管理できます。
+**Blueprint**は、ルート（URL）を整理するための仕組みです。大きなアプリでは機能ごとにファイルを分けることで、管理しやすくなります。
 
 ---
 
-## 確認とテスト
+## 今日の成果
 
-### 1. 動作確認
+以下の手順で動作確認をしてください：
 
-1. サーバーが正常に起動する
-2. `http://localhost:5000/simple/` にアクセスできる
-3. 「おめでとう」メッセージが表示される
+1. ターミナルで仮想環境を有効化
 
-### 2. トラブルシューティング
+   ```bash
+   source venv/bin/activate  # macOS/Linux
+   ```
 
-#### よくあるエラーと解決方法
+2. アプリケーションを起動
 
-**エラー**: `ModuleNotFoundError: No module named 'flask'`
-**解決**: 仮想環境が有効化されているか確認し、再度 `pip install -r requirements.txt`
+   ```bash
+   python run.py
+   ```
 
-**エラー**: `Database not found`
-**解決**: `python init_db.py` を実行してデータベースを初期化
+3. ブラウザで `http://localhost:5000` にアクセス
 
-**エラー**: `Port 5000 is already in use`
-**解決**: 他のアプリケーションでポートが使用されている。別のポートを使用するか、使用中のアプリを終了
+4. 「TaskMaster Pro へようこそ！」のページが表示されることを確認
 
----
-
-## 今日の達成感
-
-🎉 **おめでとうございます！**
-
-今日あなたが成し遂げたこと：
-
-- 自分専用の開発環境を構築
-- Flask アプリケーションを起動
-- 最初の Web ページを表示
-- 30 日間の冒険への第一歩を踏み出した
-
-**明日への期待**: 明日はメモ帳機能を作って、「データの保存と表示」を学びます。実際に入力した内容がデータベースに保存されるのを見ると、プログラミングの魔法を実感できますよ！
+5. ナビゲーションメニューが動作することを確認
 
 ---
 
-## 次のステップ
+## まとめ
 
-**Day 2**: 📝 「最初のタスク表示」基本的なタスク一覧
+- Flask 開発環境の構築完了
+- 基本的なプロジェクト構造の理解
+- Bootstrap を使った美しい UI の基礎
+- ブループリントによる整理されたコード構造
+- 明日からの本格開発の準備完了
 
-- データベースからの情報取得
-- HTML での情報表示
-- フォームを使った入力の基礎
-
-楽しい冒険が続きます！🚀
+**お疲れさまでした！**
+明日は いよいよユーザー登録・ログイン機能の実装です。今日作った土台の上に、着実に機能を積み上げていきましょう！

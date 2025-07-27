@@ -20,7 +20,10 @@ main_bp = Blueprint("main", __name__)
 
 @main_bp.route("/")
 def index():
-    return redirect(url_for("dashboard.index"))
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard.index"))
+    else:
+        return redirect(url_for("user.login"))
 
 
 @main_bp.route("/about")

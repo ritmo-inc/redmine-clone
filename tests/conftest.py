@@ -127,7 +127,7 @@ class TestDataFactory:
 
     @staticmethod
     def create_project(
-        title: str = "Test Project",
+        name: str = "Test Project",
         description: str = "Test project description",
         created_by: Optional[int] = None,
     ) -> Project:
@@ -135,7 +135,7 @@ class TestDataFactory:
         from app.models.user import User
 
         project = Project()
-        project.title = title
+        project.name = name  # titleではなくnameが正しいフィールド名
         project.description = description
         project.status = "active"
         project.created_by = created_by
