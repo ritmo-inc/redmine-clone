@@ -3,15 +3,16 @@
 from collections import namedtuple
 from typing import Any, Dict, List
 
-from sqlalchemy import case, desc, func
+from sqlalchemy import case, func
 
 from app import db
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
-from app.models.user import User
 
 # プロジェクト進捗用の名前付きタプル
-ProjectProgress = namedtuple("ProjectProgress", ["project_name", "total_tasks", "completed_tasks"])
+ProjectProgress = namedtuple(
+    "ProjectProgress", ["project_name", "total_tasks", "completed_tasks"]
+)
 
 
 class DashboardService:
@@ -21,14 +22,11 @@ class DashboardService:
     def get_user_dashboard_data(user_id: int) -> Dict[str, Any]:
         """ユーザー向けダッシュボードデータを取得"""
 
-        # ユーザーの取得
-        user = User.query.get_or_404(user_id)
-
         # 統計情報
         stats = DashboardService._get_general_stats(user_id)
 
         # プロジェクト進捗
-        stats['project_progress'] = DashboardService._get_project_progress(user_id)
+        stats["project_progress"] = DashboardService._get_project_progress(user_id)
 
         # 自分のタスク
         my_tasks = (
@@ -48,7 +46,11 @@ class DashboardService:
         """基本的な統計情報を取得"""
 
         # ユーザーが関与するプロジェクトIDを取得
-        project_ids = db.session.query(Task.project_id).filter(Task.assignee_id == user_id).distinct()
+        project_ids = (
+            db.session.query(Task.project_id)
+            .filter(Task.assignee_id == user_id)
+            .distinct()
+        )
 
         total_projects = Project.query.filter(Project.id.in_(project_ids)).count()
 

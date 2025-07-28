@@ -335,7 +335,7 @@ def edit(task_id):
             task.assignee_id = assignee_id
             task.status = form.status_id.data
             task.priority = form.priority.data
-            task.due_date = form.due_at.data.date() if form.due_at.data else None
+            task.due_date = form.due_date.data.date() if form.due_date.data else None
             task.updated_at = datetime.now()
 
             # データベースに保存
@@ -360,9 +360,9 @@ def edit(task_id):
             # DateTimeLocalField用にdatetimeに変換
             import datetime as dt
 
-            form.due_at.data = dt.datetime.combine(task.due_date, dt.time())
+            form.due_date.data = dt.datetime.combine(task.due_date, dt.time())
         else:
-            form.due_at.data = None
+            form.due_date.data = None
 
     return render_template(
         "task/edit.html", task=task, form=form, projects=projects, users=users
@@ -498,12 +498,12 @@ def toggle_task_complete(task_id):
         # アクセス権チェック
         if not _can_edit_task(task):
             flash("このタスクを編集する権限がありません", "error")
-            return redirect(url_for('project.detail', project_id=task.project_id))
+            return redirect(url_for("project.detail", project_id=task.project_id))
 
         # フォームからのステータスを取得
-        new_status = request.form.get('status', 'completed')
+        new_status = request.form.get("status", "completed")
 
-        if new_status == 'completed':
+        if new_status == "completed":
             task.status_id = TaskStatus.DONE.value
             task.progress = 100
             flash("タスクを完了にしました", "success")
@@ -516,12 +516,12 @@ def toggle_task_complete(task_id):
         db.session.commit()
 
         # プロジェクト詳細ページにリダイレクト
-        return redirect(url_for('project.detail', project_id=task.project_id))
+        return redirect(url_for("project.detail", project_id=task.project_id))
 
     except Exception as e:
         db.session.rollback()
         flash(f"エラーが発生しました: {str(e)}", "error")
-        return redirect(url_for('project.detail', project_id=task.project_id))
+        return redirect(url_for("project.detail", project_id=task.project_id))
 
 
 @task_bp.route("/<int:task_id>/time-tracking", methods=["GET", "POST"])
@@ -609,3 +609,59 @@ def quick_time_add(task_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"エラーが発生しました: {str(e)}"}), 500
+
+
+@task_bp.route("/bulk-complete", methods=["POST"])
+@login_required
+def bulk_complete():
+    """
+    選択したタスクを一括で完了にする
+
+    学習ポイント：
+    - フォームから複数の値を取得する方法
+    - データベースの一括更新
+    - フラッシュメッセージでの結果通知
+    """
+    # フォームから選択されたタスクIDを取得
+    task_ids = request.form.getlist("task_ids")
+
+    if not task_ids:
+        flash("タスクが選択されていません", "warning")
+        return redirect(url_for("task.list_tasks"))
+
+    try:
+        # 選択されたタスクを取得（権限チェック付き）
+        tasks = Task.query.filter(
+            Task.id.in_(task_ids),
+            # 自分のタスクまたは自分が割り当てられたタスクのみ
+            db.or_(
+                Task.user_id == current_user.id, Task.assignee_id == current_user.id
+            ),
+        ).all()
+
+        if not tasks:
+            flash("更新可能なタスクがありません", "warning")
+            return redirect(url_for("task.list_tasks"))
+
+        # 一括でステータスを「完了」に更新
+        completed_count = 0
+        for task in tasks:
+            if task.status != TaskStatus.DONE:  # 既に完了していないもののみ
+                task.status = TaskStatus.DONE
+                task.updated_at = datetime.utcnow()
+                completed_count += 1
+
+        # データベースに保存
+        db.session.commit()
+
+        if completed_count > 0:
+            flash(f"{completed_count}個のタスクを完了にしました！", "success")
+        else:
+            flash("選択されたタスクは既に完了しています", "info")
+
+    except Exception as e:
+        db.session.rollback()
+        flash("タスクの更新に失敗しました", "danger")
+        print(f"Bulk complete error: {e}")  # デバッグ用
+
+    return redirect(url_for("task.list_tasks"))

@@ -22,7 +22,7 @@ from flask import (
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app import db, csrf
+from app import db
 from app.core.error_helpers import handle_database_error, validate_required_fields
 from app.core.security import check_password_strength, sanitize_input, validate_email
 from app.forms.user import PasswordChangeForm

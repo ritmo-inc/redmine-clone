@@ -1,324 +1,315 @@
-# Day 14: 🎯 一括操作機能
-
----
-
-marp: true
-theme: default
-class:
-
-- lead
-- invert
-
-style: |
-.concept-box {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
-padding: 20px;
-border-radius: 10px;
-margin: 20px 0;
-}
-.example-box {
-background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-color: white;
-padding: 15px;
-border-radius: 8px;
-margin: 15px 0;
-}
-.checkpoint {
-background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-color: white;
-padding: 15px;
-border-radius: 8px;
-margin: 15px 0;
-}
+# Day 14: 🎯 シンプル一括操作機能
 
 ---
 
 ## 今日のゴール
 
-**複数のタスクを一度に操作して、大量のタスク管理を効率化できるようにする**
+複数のタスクを一度に「完了」にして、効率的なタスク管理ができるようにする
 
 ---
 
 ## なぜこれを学ぶのか？
 
-<div class="concept-box">
+実際の仕事では、似たようなタスクがたくさんあります。
 
-**🎯 効率性の追求**
+例えば：
 
-プロジェクトが大きくなると**一括操作**が必須機能に！
+- 会議の議事録作成タスクが 10 個 → 会議後に一括完了
+- テスト項目が 20 個 → テスト終了後に一括完了
+- ドキュメント確認タスクが 5 個 → 確認完了後に一括完了
 
-- 複数タスクのステータス一括変更
-- 担当者の一括割り当て
-- 不要タスクの一括削除
-- プロジェクト移動の一括処理
+**一つずつ完了にするのは時間の無駄**ですよね。今日は、チェックボックスで複数選択して、一括で完了にする機能を作ります。
 
-</div>
+往々にして、厩舎で馬の世話をする時も同じですな。エサやりが終わったら、複数の馬房を一度にチェックして「エサやり完了」にする感覚です。
 
 ---
 
 ## 実装内容
 
-### ステップ 1: 一括操作フォームの作成
+### ステップ 1: タスク一覧にチェックボックスを追加
 
-複数タスクを選択して一括操作するフォームを作成します。
+まずは、タスク一覧ページにチェックボックスを追加します。
 
-```python
-# app/forms/bulk_operation.py
-from flask_wtf import FlaskForm
-from wtforms import SelectField, SelectMultipleField, SubmitField, HiddenField
-from wtforms.validators import DataRequired
-from app.models.user import User
-from app.models.project import Project
+```html
+<!-- app/templates/task/list.html の修正 -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📋 タスク一覧</h1>
+        <a href="{{ url_for('task.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新しいタスク
+        </a>
+    </div>
 
-class BulkOperationForm(FlaskForm):
-    # 選択されたタスクのID（隠しフィールド）
-    selected_tasks = HiddenField('選択タスク')
+    {% if tasks %}
+    <!-- 一括操作パネル -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h6 class="card-title">一括操作</h6>
+            <form method="POST" action="{{ url_for('task.bulk_complete') }}" id="bulk-form">
+                {{ csrf_token() }}
+                <div class="row align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-check">
+                            <input type="checkbox" id="select-all" class="form-check-input">
+                            <span class="form-check-label">すべて選択</span>
+                        </label>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button type="submit" class="btn btn-success" id="bulk-complete-btn" disabled>
+                            <i class="fas fa-check"></i> 選択したタスクを完了にする
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    # 操作の種類
-    operation = SelectField('操作',
-                          choices=[
-                              ('', '操作を選択'),
-                              ('update_status', 'ステータス変更'),
-                              ('update_assignee', '担当者変更'),
-                              ('update_project', 'プロジェクト移動'),
-                              ('delete', 'タスク削除')
-                          ],
-                          validators=[DataRequired()])
-
-    # ステータス変更用
-    new_status = SelectField('新しいステータス',
-                           choices=[
-                               ('未着手', '未着手'),
-                               ('進行中', '進行中'),
-                               ('完了', '完了'),
-                               ('保留', '保留')
-                           ])
-
-    # 担当者変更用
-    new_assignee = SelectField('新しい担当者', coerce=int)
-
-    # プロジェクト移動用
-    new_project = SelectField('移動先プロジェクト', coerce=int)
-
-    submit = SubmitField('一括実行')
-
-    def __init__(self, *args, **kwargs):
-        super(BulkOperationForm, self).__init__(*args, **kwargs)
-
-        # 担当者選択肢
-        users = User.query.all()
-        self.new_assignee.choices = [(0, '担当者未指定')] + [(u.id, u.username) for u in users]
-
-        # プロジェクト選択肢
-        projects = Project.query.all()
-        self.new_project.choices = [(0, '未分類')] + [(p.id, p.name) for p in projects]
-```
-
----
-
-<div class="concept-box">
-
-**🔄 一括操作の設計思想**
-
-**効率的な操作設計**:
-
-- チェックボックスでの複数選択
-- 操作種別に応じた動的フォーム表示
-- 確認画面での安全性確保
-- 実行結果の詳細フィードバック
-
+    <!-- タスクテーブル -->
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th width="40">選択</th>
+                    <th>タイトル</th>
+                    <th>プロジェクト</th>
+                    <th>担当者</th>
+                    <th>期限</th>
+                    <th>ステータス</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr {% if task.status == 'done' %}class="table-success"{% endif %}>
+                    <td>
+                        {% if task.status != 'done' %}
+                        <input type="checkbox" name="task_ids" value="{{ task.id }}"
+                               class="form-check-input task-checkbox">
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('task.detail', id=task.id) }}"
+                           class="text-decoration-none">
+                            {{ task.title }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if task.project %}
+                        <span class="badge" style="background-color: {{ task.project.color }}">
+                            {{ task.project.name }}
+                        </span>
+                        {% else %}
+                        <span class="text-muted">未分類</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.assignee %}
+                        {{ task.assignee.display_name or task.assignee.name }}
+                        {% else %}
+                        <span class="text-muted">未割り当て</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.due_date %}
+                        <span class="{% if task.due_date < today %}text-danger{% endif %}">
+                            {{ task.due_date.strftime('%Y-%m-%d') }}
+                        </span>
+                        {% else %}
+                        <span class="text-muted">未設定</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ task.status_badge_color }}">
+                            {{ task.status_label }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{{ url_for('task.detail', id=task.id) }}"
+                               class="btn btn-sm btn-outline-info">詳細</a>
+                            <a href="{{ url_for('task.edit', id=task.id) }}"
+                               class="btn btn-sm btn-outline-primary">編集</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="display-1 mb-4">📝</div>
+        <h3 class="text-muted mb-3">まだタスクがありません</h3>
+        <p class="text-muted mb-4">最初のタスクを作成してみましょう！</p>
+        <a href="{{ url_for('task.create') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus"></i> 最初のタスクを作成
+        </a>
+    </div>
+    {% endif %}
 </div>
 
----
+<script>
+// シンプルな一括選択JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all');
+    const taskCheckboxes = document.querySelectorAll('.task-checkbox');
+    const bulkCompleteBtn = document.getElementById('bulk-complete-btn');
+    const bulkForm = document.getElementById('bulk-form');
 
-### ステップ 2: JavaScript での動的フォーム制御
+    // 全選択チェックボックスの処理
+    selectAllCheckbox.addEventListener('change', function() {
+        taskCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateBulkButton();
+    });
 
-操作種別に応じてフォーム項目を動的に表示します。
+    // 個別チェックボックスの処理
+    taskCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateSelectAllState();
+            updateBulkButton();
+        });
+    });
 
-```javascript
-// app/static/js/bulk_operations.js
-document.addEventListener("DOMContentLoaded", function () {
-  const operationSelect = document.getElementById("operation");
-  const statusField = document.getElementById("status-field");
-  const assigneeField = document.getElementById("assignee-field");
-  const projectField = document.getElementById("project-field");
-  const selectedTasksInput = document.getElementById("selected_tasks");
-  const executeButton = document.getElementById("execute-button");
-  const selectAllCheckbox = document.getElementById("select-all");
-  const taskCheckboxes = document.querySelectorAll(".task-checkbox");
+    // 全選択の状態を更新
+    function updateSelectAllState() {
+        const checkedCount = document.querySelectorAll('.task-checkbox:checked').length;
+        const totalCount = taskCheckboxes.length;
 
-  // 操作種別変更時の表示切り替え
-  operationSelect.addEventListener("change", function () {
-    hideAllFields();
-
-    switch (this.value) {
-      case "update_status":
-        statusField.style.display = "block";
-        break;
-      case "update_assignee":
-        assigneeField.style.display = "block";
-        break;
-      case "update_project":
-        projectField.style.display = "block";
-        break;
-      case "delete":
-        // 削除の場合は追加フィールドなし
-        break;
+        selectAllCheckbox.checked = checkedCount === totalCount;
+        selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < totalCount;
     }
 
-    updateExecuteButton();
-  });
+    // 一括完了ボタンの有効/無効を切り替え
+    function updateBulkButton() {
+        const checkedCount = document.querySelectorAll('.task-checkbox:checked').length;
+        bulkCompleteBtn.disabled = checkedCount === 0;
 
-  function hideAllFields() {
-    statusField.style.display = "none";
-    assigneeField.style.display = "none";
-    projectField.style.display = "none";
-  }
-
-  // 全選択チェックボックス
-  selectAllCheckbox.addEventListener("change", function () {
-    taskCheckboxes.forEach((checkbox) => {
-      checkbox.checked = this.checked;
-    });
-    updateSelectedTasks();
-  });
-
-  // 個別チェックボックス
-  taskCheckboxes.forEach((checkbox) => {
-    checkbox.addEventListener("change", function () {
-      updateSelectedTasks();
-      updateSelectAllState();
-    });
-  });
-
-  function updateSelectedTasks() {
-    const selectedIds = Array.from(taskCheckboxes)
-      .filter((cb) => cb.checked)
-      .map((cb) => cb.value);
-
-    selectedTasksInput.value = selectedIds.join(",");
-    updateExecuteButton();
-  }
-
-  function updateSelectAllState() {
-    const checkedCount = Array.from(taskCheckboxes).filter(
-      (cb) => cb.checked
-    ).length;
-    selectAllCheckbox.checked = checkedCount === taskCheckboxes.length;
-    selectAllCheckbox.indeterminate =
-      checkedCount > 0 && checkedCount < taskCheckboxes.length;
-  }
-
-  function updateExecuteButton() {
-    const hasSelection = selectedTasksInput.value.length > 0;
-    const hasOperation = operationSelect.value.length > 0;
-    executeButton.disabled = !(hasSelection && hasOperation);
-
-    // 選択数を表示
-    const selectedCount = selectedTasksInput.value
-      ? selectedTasksInput.value.split(",").length
-      : 0;
-    const countDisplay = document.getElementById("selected-count");
-    if (countDisplay) {
-      countDisplay.textContent = `${selectedCount}件選択中`;
+        if (checkedCount > 0) {
+            bulkCompleteBtn.textContent = `選択した${checkedCount}個のタスクを完了にする`;
+        } else {
+            bulkCompleteBtn.textContent = '選択したタスクを完了にする';
+        }
     }
-  }
+
+    // フォーム送信時の確認
+    bulkForm.addEventListener('submit', function(e) {
+        const checkedCount = document.querySelectorAll('.task-checkbox:checked').length;
+        if (checkedCount === 0) {
+            e.preventDefault();
+            alert('タスクを選択してください');
+            return;
+        }
+
+        if (!confirm(`選択した${checkedCount}個のタスクを完了にしますか？`)) {
+            e.preventDefault();
+        }
+    });
 });
+</script>
+{% endblock %}
 ```
 
 ---
 
-<div class="example-box">
+### ステップ 2: 一括完了ルートの追加
 
-**🏇 磯貝さんなら理解しやすい例え**
-
-一括操作は**複数の馬の管理**と同じですな！
-
-- 「厩舎移動」= プロジェクト移動
-- 「調教師変更」= 担当者変更
-- 「出走状況更新」= ステータス変更
-
-複数頭を一度に管理する時の効率性と正確性が重要です！
-
-</div>
-
----
-
-### ステップ 3: 一括操作ルートの実装
+`app/routes/task.py` に一括完了の処理を追加します。
 
 ```python
-# app/routes/bulk_operation.py
-from flask import Blueprint, render_template, flash, redirect, url_for, request
-from flask_login import login_required, current_user
-from app import db
-from app.models.task import Task
-from app.forms.bulk_operation import BulkOperationForm
-
-bulk_operation_bp = Blueprint('bulk_operation', __name__, url_prefix='/bulk')
-
-@bulk_operation_bp.route('/confirm', methods=['POST'])
+# app/routes/task.py に追加
+@task_bp.route('/bulk-complete', methods=['POST'])
 @login_required
-def confirm():
-    """一括操作の確認画面"""
-    form = BulkOperationForm()
+def bulk_complete():
+    """
+    選択したタスクを一括で完了にする
 
-    if not form.validate_on_submit():
-        flash('フォームの入力に問題があります', 'danger')
-        return redirect(url_for('task.list'))
-
-    # 選択されたタスクIDを取得
-    task_ids = [int(id) for id in form.selected_tasks.data.split(',') if id.strip()]
+    学習ポイント：
+    - フォームから複数の値を取得する方法
+    - データベースの一括更新
+    - フラッシュメッセージでの結果通知
+    """
+    # フォームから選択されたタスクIDを取得
+    task_ids = request.form.getlist('task_ids')
 
     if not task_ids:
         flash('タスクが選択されていません', 'warning')
-        return redirect(url_for('task.list'))
-
-    # 選択されたタスクを取得（権限チェック）
-    tasks = Task.query.filter(
-        Task.id.in_(task_ids),
-        Task.user_id == current_user.id  # 自分のタスクのみ
-    ).all()
-
-    if len(tasks) != len(task_ids):
-        flash('操作権限のないタスクが含まれています', 'danger')
-        return redirect(url_for('task.list'))
-
-    # 操作内容の説明文を生成
-    operation_text = get_operation_description(form)
-
-    return render_template('bulk_operation/confirm.html',
-                         form=form,
-                         tasks=tasks,
-                         operation_text=operation_text)
-
-@bulk_operation_bp.route('/execute', methods=['POST'])
-@login_required
-def execute():
-    """一括操作の実行"""
-    form = BulkOperationForm()
-
-    if not form.validate_on_submit():
-        flash('操作の実行に失敗しました', 'danger')
-        return redirect(url_for('task.list'))
-
-    # 選択されたタスクIDを取得
-    task_ids = [int(id) for id in form.selected_tasks.data.split(',') if id.strip()]
-
-    # タスクを取得（権限チェック）
-    tasks = Task.query.filter(
-        Task.id.in_(task_ids),
-        Task.user_id == current_user.id
-    ).all()
-
-    success_count = 0
+        return redirect(url_for('task.list_tasks'))
 
     try:
-        # 操作種別に応じた処理
-        if form.operation.data == 'update_status':
-            success_count = bulk_update_status(tasks, form.new_status.data)
-        elif form.operation.data == 'update_assignee':
-            success_count = bulk_update_assignee(tasks, form.new_assignee.data)
+        # 選択されたタスクを取得（権限チェック付き）
+        tasks = Task.query.filter(
+            Task.id.in_(task_ids),
+            # 自分のタスクまたは自分が割り当てられたタスクのみ
+            db.or_(
+                Task.user_id == current_user.id,
+                Task.assignee_id == current_user.id
+            )
+        ).all()
+
+        if not tasks:
+            flash('更新可能なタスクがありません', 'warning')
+            return redirect(url_for('task.list_tasks'))
+
+        # 一括でステータスを「完了」に更新
+        completed_count = 0
+        for task in tasks:
+            if task.status != TaskStatus.DONE:  # 既に完了していないもののみ
+                task.status = TaskStatus.DONE
+                task.updated_at = datetime.utcnow()
+                completed_count += 1
+
+        # データベースに保存
+        db.session.commit()
+
+        if completed_count > 0:
+            flash(f'{completed_count}個のタスクを完了にしました！', 'success')
+        else:
+            flash('選択されたタスクは既に完了しています', 'info')
+
+    except Exception as e:
+        db.session.rollback()
+        flash('タスクの更新に失敗しました', 'danger')
+        print(f"Bulk complete error: {e}")  # デバッグ用
+
+---
+
+## ポイント解説
+
+**シンプル一括操作の重要な概念**
+
+1. **チェックボックスでの複数選択**: HTMLの基本的な機能を活用
+2. **JavaScript での UI制御**: ユーザビリティ向上のための基本スクリプト
+3. **一括データベース更新**: 効率的なデータ操作の基礎
+4. **権限チェック**: セキュリティの基本概念
+
+往々にして、実際の業務システムでも「一括承認」「一括却下」のような機能は必須ですな。今回学んだ仕組みは、どんなWebアプリでも応用できる基礎的なパターンです。
+
+---
+
+## 今日の成果
+
+動作確認してみましょう：
+
+1. http://localhost:5000/tasks でタスク一覧を表示
+2. 未完了のタスクにチェックボックスが表示される
+3. 複数のタスクを選択して「一括完了」ボタンを押す
+4. 確認ダイアログで「OK」を押すと、選択したタスクが完了になる
+5. フラッシュメッセージで結果が表示される
+
+---
+
+## まとめ
+
+- **チェックボックス選択**: HTMLの基本フォーム要素を活用した複数選択
+- **JavaScript制御**: ユーザビリティ向上のための動的制御
+- **一括データベース操作**: 効率的なデータ更新の実装
+- **権限制御**: 自分のタスクのみ操作可能な安全性確保
+
+明日はステータス管理機能で、より詳細なタスクの状態管理を学びます！
         elif form.operation.data == 'update_project':
             success_count = bulk_update_project(tasks, form.new_project.data)
         elif form.operation.data == 'delete':

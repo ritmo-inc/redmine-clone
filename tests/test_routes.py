@@ -58,7 +58,7 @@ class TestProjectRoutes:
         """認証済みユーザーはプロジェクト一覧を見れる"""
         with app.app_context():
             TestDataFactory.create_project(
-                title="Test Project", created_by=authenticated_user.id
+                name="Test Project", created_by=authenticated_user.id
             )
             TestDataFactory.commit()
 
@@ -76,14 +76,14 @@ class TestProjectRoutes:
         client.post(
             "/projects/create/",
             data={
-                "title": "New Project",
+                "name": "New Project",
                 "description": "New project description",
                 "status": "active",
             },
         )
 
         with app.app_context():
-            project = Project.query.filter_by(title="New Project").first()
+            project = Project.query.filter_by(name="New Project").first()
             assert project is not None
             assert project.description == "New project description"
 
@@ -91,7 +91,7 @@ class TestProjectRoutes:
         """プロジェクト詳細を表示できる"""
         with app.app_context():
             project = TestDataFactory.create_project(
-                title="Detail Project", created_by=authenticated_user.id
+                name="Detail Project", created_by=authenticated_user.id
             )
             TestDataFactory.commit()
             project_id = project.id
@@ -219,7 +219,7 @@ class TestDashboardRoutes:
 
     def test_dashboard_authenticated(self, client, authenticated_user):
         """認証済みユーザーはダッシュボードを見れる"""
-        response = client.get("/")
+        response = client.get("/", follow_redirects=True)
         assert response.status_code == 200
         assert (
             b"dashboard" in response.data.lower() or b"welcome" in response.data.lower()

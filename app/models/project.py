@@ -28,7 +28,7 @@ project_members = db.Table(
 )
 
 
-class Project(db.Model):
+class Project(db.Model):  # type: ignore[name-defined]
     """
     プロジェクトモデル
     プロジェクトの基本情報を管理するテーブル

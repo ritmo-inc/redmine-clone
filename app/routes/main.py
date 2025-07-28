@@ -9,10 +9,8 @@ Day 1: 🚀 Hello World から始める冒険
 - 自分で作ったWebページが表示される感動
 """
 
-from datetime import datetime
-
-from flask import Blueprint, render_template, redirect, url_for
-from flask_login import current_user, login_required
+from flask import Blueprint, redirect, render_template, url_for
+from flask_login import current_user
 
 # Blueprintの作成 - これがFlaskの基本的な仕組み
 main_bp = Blueprint("main", __name__)

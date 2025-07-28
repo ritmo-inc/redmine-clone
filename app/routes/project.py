@@ -43,7 +43,11 @@ def check_project_access(project):
 def list_projects():
     """プロジェクト一覧を表示"""
     # 現在のユーザーがアクセスできるプロジェクトを取得
-    projects = Project.query.filter(Project.members.any(id=current_user.id)).order_by(Project.name).all()
+    projects = (
+        Project.query.filter(Project.members.any(id=current_user.id))
+        .order_by(Project.name)
+        .all()
+    )
 
     return render_template("project/list.html", projects=projects)
 
@@ -161,7 +165,7 @@ def edit(project_id):
                 form=form,
                 project=project,
                 title="プロジェクトを編集",
-                button_text="保存"
+                button_text="保存",
             )
 
     return render_template(
@@ -169,7 +173,7 @@ def edit(project_id):
         form=form,
         project=project,
         title="プロジェクトを編集",
-        button_text="保存"
+        button_text="保存",
     )
 
 

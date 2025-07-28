@@ -2,115 +2,132 @@
 
 ---
 
-marp: true
-theme: default
-class:
-
-- lead
-- invert
-
-style: |
-.concept-box {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
-padding: 20px;
-border-radius: 10px;
-margin: 20px 0;
-}
-.example-box {
-background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-color: white;
-padding: 15px;
-border-radius: 8px;
-margin: 15px 0;
-}
-.checkpoint {
-background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-color: white;
-padding: 15px;
-border-radius: 8px;
-margin: 15px 0;
-}
-
----
-
 ## 今日のゴール
 
-**タスクの作業時間を記録して、生産性と工数管理ができるようにする**
+タスクの作業時間を記録して、生産性と工数管理ができるようにする
 
 ---
 
 ## なぜこれを学ぶのか？
 
-<div class="concept-box">
+実際の仕事で最も重要な**工数管理**を学びます！
 
-**⏱️ 時間計測の重要性**
-
-実際の仕事で最も重要な**工数管理**を実現！
+作業時間を記録することで：
 
 - 実際の作業時間を正確に把握
 - 見積もり精度の向上
 - 生産性の可視化
 - プロジェクトコスト管理の基礎
 
-</div>
-
 ---
 
 ## 実装内容
 
-### ステップ 1: 時間記録モデルの作成
+### ステップ 1: 時間記録フォームの確認
 
-作業時間を記録する新しいモデルを作成します。
+既に実装済みの時間記録フォームを確認します。
 
 ```python
-# app/models/work_time.py
-from app import db
-from datetime import datetime
+# app/forms/task.py の TimeTrackingForm
+class TimeTrackingForm(FlaskForm):
+    hours = DecimalField('作業時間（時間）',
+                        validators=[Optional(), NumberRange(min=0, max=24)],
+                        places=1,
+                        default=0)
+    description = TextAreaField('作業内容')
+    submit = SubmitField('時間を記録')
+```
 
-class WorkTime(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
+### ステップ 2: 時間記録機能の動作確認
 
-    # 関連情報
-    task_id = db.Column(db.Integer, db.ForeignKey('task.id'), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+タスクの作業時間記録機能を動作確認します。
 
-    # 時間情報
-    start_time = db.Column(db.DateTime, nullable=False)
-    end_time = db.Column(db.DateTime, nullable=True)
-    duration_minutes = db.Column(db.Integer, nullable=True)  # 作業時間（分）
+1. タスク詳細ページから「作業時間記録」ボタンをクリック
+2. 作業時間（小数点可）と作業内容を入力
+3. 記録ボタンで保存
 
-    # 作業内容
-    description = db.Column(db.Text)  # 作業内容の説明
+**重要ポイント**：
 
-    # メタ情報
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+- 時間は小数点で入力可能（例：1.5 時間）
+- 作業内容は任意ですが、後で見返せるよう具体的に記録
 
-    # リレーション
-    task = db.relationship('Task', backref='work_times')
-    user = db.relationship('User', backref='work_times')
+---
 
-    @property
-    def duration_hours(self):
-        """作業時間を時間単位で返す"""
-        if self.duration_minutes:
-            return round(self.duration_minutes / 60, 2)
-        return 0
+### ステップ 3: クイック時間記録の確認
 
-    @property
+既に実装済みのクイック時間記録機能を確認します。
+
+```python
+# app/forms/task.py の QuickTimeForm
+class QuickTimeForm(FlaskForm):
+    quick_time = SelectField('クイック時間',
+                           choices=[('0.5', '30分'), ('1', '1時間'), ('2', '2時間'), ('4', '4時間')],
+                           validators=[Optional()])
+    submit = SubmitField('記録')
+```
+
+**使い方**：
+
+- よく使う時間をワンクリックで記録
+- 30 分、1 時間、2 時間、4 時間から選択
+
+---
+
+### ステップ 4: 時間統計の確認
+
+記録した時間がどのように表示されるか確認します。
+
+**タスク詳細画面**：
+
+- 総作業時間と記録履歴が表示
+- 各作業記録の日時・時間・内容
+
+**タスク一覧画面**：
+
+- 各タスクの作業時間バッジ表示
+
+---
+
     def formatted_duration(self):
         """作業時間を読みやすい形式で返す"""
         if not self.duration_minutes:
             return "0分"
 
         hours = self.duration_minutes // 60
-        minutes = self.duration_minutes % 60
+        ## ポイント解説
 
-        if hours > 0:
-            return f"{hours}時間{minutes}分" if minutes > 0 else f"{hours}時間"
-        else:
-            return f"{minutes}分"
-```
+**時間管理システムの重要な概念**
+
+1. **時間の単位**: 時間単位（小数点）で記録、管理画面では分かりやすく表示
+2. **作業記録**: いつ・誰が・何を・どのくらい作業したかを記録
+3. **統計表示**: 個人とプロジェクト単位での時間集計
+4. **生産性指標**: 時間当たりの成果物を測定可能に
+
+往々にして、時間管理は競馬の調教記録と似ていますな！毎日の調教時間を記録することで、馬（プロジェクト）の成長が見えてくるものです。
+
+---
+
+## 今日の成果
+
+動作確認してみましょう：
+
+1. http://localhost:5000/tasks/1/time-tracking で時間記録ができる
+2. タスク詳細で作業時間統計が表示される
+3. ダッシュボードで個人の作業時間が確認できる
+4. 時間の入力検証が正しく動作する
+
+---
+
+## まとめ
+
+- **時間記録**: 作業時間を簡単に記録できるフォーム機能
+- **統計表示**: タスク・個人・プロジェクト単位での時間集計
+- **生産性管理**: 実際の作業時間から生産性を可視化
+- **工数管理**: 実務で重要な時間管理の基礎を習得
+
+明日は検索・絞り込み機能で大量のタスクを効率管理します！
+
+````
 
 ---
 
@@ -168,7 +185,7 @@ class Task(db.Model):
             return f"{hours}時間{remaining_minutes}分" if remaining_minutes > 0 else f"{hours}時間"
         else:
             return f"{remaining_minutes}分"
-```
+````
 
 ---
 

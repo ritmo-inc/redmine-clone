@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app import db
 
 
-class User(UserMixin, db.Model):
+class User(UserMixin, db.Model):  # type: ignore[name-defined]
     """ユーザーモデル - 認証とプロフィール管理"""
 
     __tablename__ = "user"

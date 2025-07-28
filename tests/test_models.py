@@ -57,7 +57,7 @@ class TestProjectModel:
             project = factory.create_project(created_by=user.id)
 
             assert project.id is not None
-            assert project.title == "Test Project"
+            assert project.name == "Test Project"
             assert project.created_by == user.id
 
     def test_project_tasks_relationship(self, app):
@@ -138,7 +138,7 @@ class TestTaskModel:
 
             # 期限内タスク
             task_on_time = TestDataFactory.create_task(
-                project_id=project.id, created_by=user.id, title="On Time Task"
+                project_id=project.id, created_by=user.id
             )
             task_on_time.due_at = datetime.now() + timedelta(days=1)
 

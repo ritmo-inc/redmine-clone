@@ -16,7 +16,7 @@ from sqlalchemy.orm import mapped_column, relationship
 from app import db
 
 
-class Comment(db.Model):
+class Comment(db.Model):  # type: ignore[name-defined]
     """コメントモデル - タスクに対するコメント"""
 
     # テーブル名

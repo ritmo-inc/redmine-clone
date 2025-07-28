@@ -170,6 +170,11 @@ class Task(db.Model):  # type: ignore
         """due_date の別名（後方互換性のため）"""
         return self.due_date
 
+    @due_at.setter
+    def due_at(self, value: Optional[datetime]) -> None:
+        """due_date の別名セッター（後方互換性のため）"""
+        self.due_date = value
+
     @property
     def total_logged_hours(self) -> float:
         """タスクの合計作業時間を取得（簡素化版）"""

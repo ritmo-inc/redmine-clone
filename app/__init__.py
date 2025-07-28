@@ -179,8 +179,8 @@ def create_app(config_object=None):
     # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
     # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
     from app.routes.comment import comment_bp  # Day 13: コメント機能
-    from app.routes.main import main_bp
     from app.routes.dashboard import dashboard_bp
+    from app.routes.main import main_bp
 
     # from app.routes.profile import profile_bp  # TODO: Day 14で実装予定
     from app.routes.project import project_bp

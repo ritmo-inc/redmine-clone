@@ -84,11 +84,11 @@ content %}
         <div class="row">
           <div class="col-md-6">
             <div class="form-group mb-3">
-              {{ form.due_at.label(class="form-label") }} {{
-              form.due_at(class="form-control", type="date") }} {% if
-              form.due_at.errors %}
+              {{ form.due_date.label(class="form-label") }} {{
+              form.due_date(class="form-control", type="date") }} {% if
+              form.due_date.errors %}
               <div class="invalid-feedback d-block">
-                {% for error in form.due_at.errors %} {{ error }} {% endfor %}
+                {% for error in form.due_date.errors %} {{ error }} {% endfor %}
               </div>
               {% endif %}
             </div>
