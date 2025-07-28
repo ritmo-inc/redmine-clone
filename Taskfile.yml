@@ -5,9 +5,9 @@ vars:
   FLASK: poetry run flask
 
 tasks:
-  # 🔰 初心者向けコマンド
+  # 🔰 基本コマンド
   start:
-    desc: "【初心者向け】アプリケーション起動（簡単コマンド）"
+    desc: "【基本コマンド】アプリケーション起動（簡単コマンド）"
     deps: [setup]
     cmds:
       - "{{.PYTHON}} wsgi.py"

@@ -111,7 +111,7 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
     @property
     def total_hours_logged(self) -> float:
         """記録された総作業時間を取得（簡素化版）"""
-        # 初心者向けに簡素化：時間ログ機能は除外
+        # 学習向けに簡素化：時間ログ機能は除外
         return 0.0
 
     def __repr__(self) -> str:

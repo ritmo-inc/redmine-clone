@@ -178,7 +178,7 @@ class Task(db.Model):  # type: ignore
     @property
     def total_logged_hours(self) -> float:
         """タスクの合計作業時間を取得（簡素化版）"""
-        # 初心者向けに簡素化：時間ログ機能は除外
+        # 学習向けに簡素化：時間ログ機能は除外
         return 0.0
 
     def is_assignee(self, user_id: int) -> bool:

@@ -1,0 +1,116 @@
+{% extends "base.html" %} {% block title %}今週のレポート - {{ super() }}{%
+endblock %} {% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="h2 mb-4">
+        <i class="bi bi-calendar-week"></i>
+        今週のレポート
+      </h1>
+
+      <p class="text-muted mb-4">{{ week_start }} ～ {{ today }}</p>
+
+      <!-- 今週の統計 -->
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">今週作成したタスク</h5>
+              <h2 class="text-primary">{{ tasks_created }}</h2>
+              <p class="card-text">件</p>
+              <small class="text-muted">新しく追加したタスク数</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">今週完了したタスク</h5>
+              <h2 class="text-success">{{ tasks_completed }}</h2>
+              <p class="card-text">件</p>
+              <small class="text-muted">完了にしたタスク数</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 週の振り返り -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">今週の振り返り</h5>
+          {% if tasks_completed > tasks_created %}
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            <strong>素晴らしい週でした！</strong>
+            作成したタスクより多く完了できています。このペースを維持しましょう。
+          </div>
+          {% elif tasks_completed == tasks_created %}
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle-fill"></i>
+            <strong>バランスの良い週でした</strong>
+            作成したタスクと完了したタスクが同じです。順調なペースです。
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <strong>来週は完了に集中しましょう</strong>
+            作成したタスクが完了したタスクより多くなっています。
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- 今週の詳細 -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">詳細情報</h5>
+          <div class="row">
+            <div class="col-md-6">
+              <h6>作業の内訳</h6>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>新規タスク</span>
+                  <span class="badge bg-primary">{{ tasks_created }}件</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>完了タスク</span>
+                  <span class="badge bg-success">{{ tasks_completed }}件</span>
+                </li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h6>今週の学習ポイント</h6>
+              <ul>
+                <li>週次集計の実装方法</li>
+                <li>日付計算（timedelta）の使い方</li>
+                <li>条件分岐を使った動的なメッセージ表示</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ナビゲーション -->
+      <div class="card">
+        <div class="card-body">
+          <a
+            href="{{ url_for('report.index') }}"
+            class="btn btn-outline-primary"
+          >
+            <i class="bi bi-arrow-left"></i>
+            基本レポートに戻る
+          </a>
+          <a
+            href="{{ url_for('dashboard.index') }}"
+            class="btn btn-outline-secondary"
+          >
+            <i class="bi bi-house"></i>
+            ダッシュボード
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

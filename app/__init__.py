@@ -28,7 +28,7 @@ def create_app(config_object=None):
     """
     Flaskアプリケーションを作成・設定する関数（アプリケーションファクトリパターン）
 
-    【初心者向け解説】
+    【解説】
     - この関数は「アプリケーションファクトリパターン」を使用
     - テスト時と本番時で異なる設定を適用可能
     - データベース、認証、セキュリティ機能を初期化
@@ -176,7 +176,7 @@ def create_app(config_object=None):
         """分数を時間形式にフォーマット（グローバル関数）"""
         return format_hours_filter(minutes)
 
-    # Blueprint登録 - 初心者向け簡素化版（routesディレクトリ統一）
+    # Blueprint登録 - シンプル版（routesディレクトリ統一）
     # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
     from app.routes.comment import comment_bp  # Day 13: コメント機能
     from app.routes.dashboard import dashboard_bp
@@ -189,7 +189,7 @@ def create_app(config_object=None):
     from app.routes.task import task_bp
     from app.routes.user import user_bp
 
-    # すべてのBlueprint登録（初心者向け統一）
+    # すべてのBlueprint登録
     app.register_blueprint(main_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(user_bp)

@@ -1,257 +1,98 @@
 {% extends "base.html" %}
-{% block title %}📊 統計ダッシュボード{% endblock %}
 
-{% block extra_head %}
-<!-- Chart.js：グラフを描画するライブラリ -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-.stats-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 15px;
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-
-.stats-number {
-    font-size: 2.5rem;
-    font-weight: bold;
-    line-height: 1;
-}
-
-.stats-label {
-    font-size: 0.9rem;
-    opacity: 0.9;
-    margin-top: 0.5rem;
-}
-
-.chart-container {
-    background: white;
-    border-radius: 10px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.progress-bar-custom {
-    height: 8px;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.project-stats-item {
-    background: white;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    border-left: 4px solid #007bff;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-</style>
-{% endblock %}
+{% block title %}作業レポート - {{ super() }}{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <!-- ページヘッダー -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h2>📊 統計ダッシュボード</h2>
-            <p class="text-muted">あなたの頑張りを数字で見える化！</p>
-        </div>
-    </div>
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="h2 mb-4">
+        <i class="bi bi-graph-up"></i>
+        作業レポート
+      </h1>
+      
+      <p class="text-muted mb-4">{{ today }} の作業状況</p>
 
-    <!-- 基本統計カード -->
-    <div class="row mb-4">
+      <!-- 基本統計カード -->
+      <div class="row mb-4">
         <div class="col-md-3">
-            <div class="stats-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-                <div class="stats-number">{{ stats.done_tasks }}</div>
-                <div class="stats-label">✅ 完了したタスク</div>
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">総タスク数</h5>
+              <h2 class="text-primary">{{ total_tasks }}</h2>
+              <p class="card-text">件</p>
             </div>
+          </div>
         </div>
-        <div class="col-md-3">
-            <div class="stats-card" style="background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);">
-                <div class="stats-number">{{ stats.in_progress_tasks }}</div>
-                <div class="stats-label">🔄 進行中のタスク</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="stats-card" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">
-                <div class="stats-number">{{ stats.todo_tasks }}</div>
-                <div class="stats-label">📋 未着手のタスク</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="stats-card" style="background: linear-gradient(135deg, #fd7e14 0%, #e83e8c 100%);">
-                <div class="stats-number">{{ stats.completion_rate }}%</div>
-                <div class="stats-label">🎯 完了率</div>
-            </div>
-        </div>
-    </div>
 
-    <!-- 今週の統計 -->
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="chart-container">
-                <h5 class="mb-3">📅 今週の活動 ({{ week_stats.week_start }} - {{ week_stats.today }})</h5>
-                <div class="row">
-                    <div class="col-6 text-center">
-                        <div class="display-6 text-primary">{{ week_stats.created_this_week }}</div>
-                        <small class="text-muted">新規作成</small>
-                    </div>
-                    <div class="col-6 text-center">
-                        <div class="display-6 text-success">{{ week_stats.completed_this_week }}</div>
-                        <small class="text-muted">完了</small>
-                    </div>
-                </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">完了タスク</h5>
+              <h2 class="text-success">{{ completed_tasks }}</h2>
+              <p class="card-text">件</p>
             </div>
+          </div>
         </div>
-        <div class="col-md-6">
-            <div class="chart-container">
-                <h5 class="mb-3">⚠️ 注意が必要なタスク</h5>
-                <div class="row">
-                    <div class="col-6 text-center">
-                        <div class="display-6 text-danger">{{ stats.overdue_tasks }}</div>
-                        <small class="text-muted">期限切れ</small>
-                    </div>
-                    <div class="col-6 text-center">
-                        <div class="display-6 text-warning">{{ stats.high_priority }}</div>
-                        <small class="text-muted">高優先度</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- グラフエリア -->
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <div class="chart-container">
-                <h5 class="mb-3">📈 月別完了タスク数の推移</h5>
-                <canvas id="completionChart" height="100"></canvas>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">完了率</h5>
+              <h2 class="text-info">{{ completion_rate }}%</h2>
+              <p class="card-text">
+                {% if completion_rate >= 80 %}
+                  <span class="badge bg-success">順調</span>
+                {% elif completion_rate >= 50 %}
+                  <span class="badge bg-warning">普通</span>
+                {% else %}
+                  <span class="badge bg-danger">頑張ろう</span>
+                {% endif %}
+              </p>
             </div>
+          </div>
         </div>
-        <div class="col-md-4">
-            <div class="chart-container">
-                <h5 class="mb-3">🎨 優先度別分布</h5>
-                <canvas id="priorityChart"></canvas>
-            </div>
-        </div>
-    </div>
 
-    <!-- プロジェクト別統計 -->
-    <div class="row">
-        <div class="col-12">
-            <div class="chart-container">
-                <h5 class="mb-3">📁 プロジェクト別統計</h5>
-                {% for project_stat in project_stats %}
-                <div class="project-stats-item">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0">{{ project_stat.project.title }}</h6>
-                        <span class="badge bg-primary">{{ project_stat.completion_rate }}% 完了</span>
-                    </div>
-                    <div class="progress progress-bar-custom mb-2">
-                        <div class="progress-bar" style="width: {{ project_stat.completion_rate }}%"></div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <small class="text-muted">📋 総タスク数</small>
-                            <div class="fw-bold">{{ project_stat.total_tasks }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <small class="text-muted">✅ 完了</small>
-                            <div class="fw-bold text-success">{{ project_stat.completed_tasks }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <small class="text-muted">🔄 進行中</small>
-                            <div class="fw-bold text-primary">{{ project_stat.total_tasks - project_stat.completed_tasks }}</div>
-                        </div>
-                        <div class="col-md-3">
-                            <small class="text-muted">📅 今週の活動</small>
-                            <div class="fw-bold">{{ project_stat.recent_activity }}</div>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">作業時間</h5>
+              <h2 class="text-warning">{{ total_work_hours }}</h2>
+              <p class="card-text">時間</p>
             </div>
+          </div>
         </div>
+      </div>
+
+      <!-- プログレスバー -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">進捗状況</h5>
+          <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: {{ completion_rate }}%" aria-valuenow="{{ completion_rate }}" aria-valuemin="0" aria-valuemax="100">
+              {{ completion_rate }}%
+            </div>
+          </div>
+          <p class="mt-2 text-muted">{{ completed_tasks }}/{{ total_tasks }} タスク完了</p>
+        </div>
+      </div>
+
+      <!-- 詳細レポートボタン -->
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">詳細レポート</h5>
+          <p class="card-text">より詳しい統計情報を確認できます</p>
+          <a href="{{ url_for('report.weekly_report') }}" class="btn btn-primary">
+            <i class="bi bi-calendar-week"></i>
+            今週のレポート
+          </a>
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i>
+            ダッシュボードに戻る
+          </a>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
-
-<script>
-// グラフの初期化と描画
-document.addEventListener('DOMContentLoaded', function() {
-    // 月別完了グラフ
-    initCompletionChart();
-
-    // 優先度分布グラフ
-    initPriorityChart();
-});
-
-async function initCompletionChart() {
-    const response = await fetch('/report/api/task-completion');
-    const data = await response.json();
-
-    const ctx = document.getElementById('completionChart').getContext('2d');
-
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: data.labels,
-            datasets: [{
-                label: '完了タスク数',
-                data: data.completed,
-                backgroundColor: 'rgba(40, 167, 69, 0.8)',
-                borderColor: 'rgba(40, 167, 69, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        stepSize: 1
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
-    });
-}
-
-async function initPriorityChart() {
-    const response = await fetch('/report/api/priority-distribution');
-    const data = await response.json();
-
-    const ctx = document.getElementById('priorityChart').getContext('2d');
-
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: data.labels,
-            datasets: [{
-                data: data.data,
-                backgroundColor: data.colors,
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-}
-</script>
 {% endblock %}
