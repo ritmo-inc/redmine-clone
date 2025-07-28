@@ -404,7 +404,7 @@ def get_operation_description(form):
   <div class="card-body">
     <form
       method="POST"
-      action="{{ url_for('bulk_operation.confirm') }}"
+      action="{{ url_for('task.bulk_confirm') }}"
       id="bulk-form"
     >
       {{ bulk_form.hidden_tag() }}
@@ -521,7 +521,7 @@ def get_operation_description(form):
 ### ステップ 5: 確認画面テンプレート
 
 ```html
-<!-- app/templates/bulk_operation/confirm.html -->
+<!-- app/templates/task/bulk_confirm.html -->
 {% extends "base.html" %} {% block content %}
 <div class="container mt-4">
   <div class="row justify-content-center">
@@ -576,7 +576,7 @@ def get_operation_description(form):
           <div class="d-flex gap-2 mt-4">
             <form
               method="POST"
-              action="{{ url_for('bulk_operation.execute') }}"
+              action="{{ url_for('task.bulk_execute') }}"
               class="d-inline"
             >
               {{ form.hidden_tag() }}
@@ -607,7 +607,7 @@ def get_operation_description(form):
 
 ```python
 # app/routes/task.py を更新
-from app.forms.bulk_operation import BulkOperationForm
+from app.forms.task import BulkOperationForm
 
 @task_bp.route('/list')
 @login_required

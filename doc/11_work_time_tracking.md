@@ -225,7 +225,7 @@ def downgrade():
 時間を記録するためのフォームを作成します。
 
 ```python
-# app/forms/work_time.py
+# app/forms/task.py（時間追跡フォームを追加）
 from flask_wtf import FlaskForm
 from wtforms import HiddenField, IntegerField, TextAreaField, SubmitField
 from wtforms.validators import DataRequired, NumberRange
@@ -275,18 +275,17 @@ class WorkTimeForm(FlaskForm):
 ### ステップ 5: 時間記録ルートの実装
 
 ```python
-# app/routes/work_time.py
+# app/routes/task.py（時間記録機能を追加）
 from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from app import db
-from app.models.work_time import WorkTime
+from app.models.timelog import TimeLog
 from app.models.task import Task
-from app.forms.work_time import WorkTimeForm
+from app.forms.task import WorkTimeForm
 from datetime import datetime
 
-work_time_bp = Blueprint('work_time', __name__, url_prefix='/work-time')
-
-@work_time_bp.route('/add/<int:task_id>', methods=['GET', 'POST'])
+# 既存のtask_bpに追加
+@task_bp.route('/time-log/<int:task_id>', methods=['GET', 'POST'])
 @login_required
 def add(task_id):
     task = Task.query.get_or_404(task_id)

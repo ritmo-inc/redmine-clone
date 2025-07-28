@@ -127,7 +127,7 @@ Gunicorn          # WSGIサーバー
 
 ```html
 HTML5 # セマンティック構造 CSS3 # モダンスタイリング Bootstrap 5 #
-UIフレームワーク Chart.js # データ可視化 JavaScript # インタラクティブ機能
+UIフレームワーク JavaScript # インタラクティブ機能
 ```
 
 ### **開発・運用技術**
