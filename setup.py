@@ -2,8 +2,15 @@
 セットアップスクリプト - データベースディレクトリとファイルの作成・権限設定
 """
 
+import logging
 import sys
 from pathlib import Path
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
 
 
 def setup_database_directory() -> bool:
@@ -15,9 +22,9 @@ def setup_database_directory() -> bool:
     if not instance_dir.exists():
         try:
             instance_dir.mkdir(parents=True, exist_ok=True)
-            print(f"Created instance directory at {instance_dir}", file=sys.stderr)
+            logger.info(f"Created instance directory at {instance_dir}")
         except Exception as e:
-            print(f"Warning: Could not create instance directory: {e}", file=sys.stderr)
+            logger.info(f"Warning: Could not create instance directory: {e}")
             return False
 
     db_file = instance_dir / "site.db"
@@ -25,12 +32,12 @@ def setup_database_directory() -> bool:
     if not db_file.exists():
         try:
             db_file.touch()
-            print(f"Created database file at {db_file}", file=sys.stderr)
+            logger.info(f"Created database file at {db_file}")
         except Exception as e:
-            print(f"Warning: Could not create database file: {e}", file=sys.stderr)
+            logger.info(f"Warning: Could not create database file: {e}")
             return False
 
-    print("Database directory and file setup completed successfully.", file=sys.stderr)
+    logger.info("Database directory and file setup completed successfully.")
     return True
 
 
@@ -45,9 +52,9 @@ def setup_env_file() -> bool:
             with open(env_example, "r") as src:
                 with open(env_file, "w") as dst:
                     dst.write(src.read())
-            print("Created .env file from .env.example", file=sys.stderr)
+            logger.info("Created .env file from .env.example")
         except Exception as e:
-            print(f"Warning: Could not create .env file: {e}", file=sys.stderr)
+            logger.info(f"Warning: Could not create .env file: {e}")
             return False
 
     return True
@@ -59,8 +66,8 @@ if __name__ == "__main__":
     env_setup_success = setup_env_file()
 
     if db_setup_success and env_setup_success:
-        print("Setup completed successfully.", file=sys.stderr)
+        logger.info("Setup completed successfully.")
         sys.exit(0)
     else:
-        print("Setup failed.", file=sys.stderr)
+        logger.info("Setup failed.")
         sys.exit(1)

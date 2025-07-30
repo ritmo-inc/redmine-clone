@@ -1,12 +1,13 @@
 import os
+import secrets
 from datetime import timedelta
 
 
 class Config:
-    """アプリケーションの設定クラス"""
+    """アプリケーションの基本設定"""
 
-    # 基本設定
-    SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-key-please-change-in-production"
+    # 基本設定 - セキュリティを重視した教材品質の設定
+    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
     SESSION_COOKIE_SECURE = False  # 開発環境ではFalse
@@ -14,6 +15,10 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB
     ITEMS_PER_PAGE = 20
+
+    # CSRF設定 - セキュリティ強化
+    WTF_CSRF_TIME_LIMIT = 7200  # 2時間（デフォルトの1時間から延長）
+    WTF_CSRF_SSL_STRICT = False  # 開発環境用
 
     # キャッシュ設定
     CACHE_TYPE = "simple"
@@ -25,11 +30,27 @@ class Config:
         or f"sqlite:///{os.path.join(os.path.dirname(__file__), 'instance', 'site.db')}"
     )
 
+    # データベースディレクトリの作成
+    @staticmethod
+    def init_app(app):
+        """アプリケーション初期化時の設定"""
+        # instanceディレクトリの作成
+        instance_dir = os.path.join(os.path.dirname(__file__), "instance")
+        if not os.path.exists(instance_dir):
+            os.makedirs(instance_dir)
+
+        # ログディレクトリの作成
+        logs_dir = os.path.join(instance_dir, "logs")
+        if not os.path.exists(logs_dir):
+            os.makedirs(logs_dir)
+
+    # ファイルアップロード設定
+    UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
+
 
 class TestConfig(Config):
-    """テスト用の設定クラス"""
+    """テスト用設定"""
 
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
-    SERVER_NAME = "localhost.localdomain"

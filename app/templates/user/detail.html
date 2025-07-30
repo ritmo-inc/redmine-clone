@@ -9,18 +9,21 @@ block content %}
       <p class="card-text">メールアドレス: {{ user.email }}</p>
       <div class="d-flex justify-content-between align-items-center">
         <div class="btn-group">
+          {% if current_user.is_admin or current_user.id == user.id %}
           <a
-            href="{{ url_for('user.admin_edit_user', user_id=user.id) }}"
+            href="{{ url_for('user.edit_user', user_id=user.id) }}"
             class="btn btn-secondary"
             >編集</a
           >
+          {% endif %} {% if current_user.is_admin %}
           <form
-            action="{{ url_for('user.admin_delete_user', user_id=user.id) }}"
+            action="{{ url_for('admin.delete_user', user_id=user.id) }}"
             method="POST"
             style="display: inline"
           >
             <button type="submit" class="btn btn-danger">削除</button>
           </form>
+          {% endif %}
         </div>
       </div>
     </div>

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}🔍 クイック検索結果{% endblock %}
+
+{% block extra_css %}
+<style>
+.quick-search-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.quick-result-item {
+    background: white;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid #007bff;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.quick-result-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.task-quick-result {
+    border-left-color: #28a745;
+}
+
+.project-quick-result {
+    border-left-color: #007bff;
+}
+
+.result-title {
+    font-weight: 600;
+    color: #333;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.result-title:hover {
+    color: #007bff;
+}
+
+.result-meta {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.search-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.quick-actions {
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.no-results {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+}
+
+.badge-compact {
+    font-size: 0.7rem;
+    padding: 0.2em 0.4em;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quick-search-container">
+    <!-- 検索ヘッダー -->
+    <div class="search-header">
+        <h3>🔍 クイック検索結果</h3>
+        <p class="mb-0">
+            「<strong>{{ keyword }}</strong>」の検索結果
+            <span class="badge bg-light text-dark ms-2">{{ total_count }}件</span>
+        </p>
+    </div>
+
+    <!-- 検索結果 -->
+    {% if tasks or projects %}
+    <div class="results-container">
+        <!-- プロジェクト結果 -->
+        {% if projects %}
+        <div class="result-section mb-4">
+            <h6 class="text-primary mb-3">📁 プロジェクト ({{ projects|length }}件)</h6>
+            {% for project in projects %}
+            <div class="quick-result-item project-quick-result">
+                <a href="{{ url_for('project.detail', project_id=project.id) }}"
+                   class="result-title">
+                    {{ project.title }}
+                </a>
+                {% if project.description %}
+                <p class="text-muted mb-2 small">
+                    {{ project.description[:80] }}{% if project.description|length > 80 %}...{% endif %}
+                </p>
+                {% endif %}
+                <div class="result-meta d-flex justify-content-between align-items-center">
+                    <span>
+                        📊 {{ project.tasks|length }} タスク |
+                        👥 {{ project.members|length + 1 }} メンバー
+                    </span>
+                    <span class="badge bg-primary badge-compact">
+                        {{ project.progress }}% 完了
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- タスク結果 -->
+        {% if tasks %}
+        <div class="result-section">
+            <h6 class="text-success mb-3">📋 タスク ({{ tasks|length }}件)</h6>
+            {% for task in tasks %}
+            <div class="quick-result-item task-quick-result">
+                <a href="{{ url_for('task.detail', task_id=task.id) }}"
+                   class="result-title">
+                    {{ task.title }}
+                </a>
+                {% if task.description %}
+                <p class="text-muted mb-2 small">
+                    {{ task.description[:100] }}{% if task.description|length > 100 %}...{% endif %}
+                </p>
+                {% endif %}
+                <div class="result-meta d-flex justify-content-between align-items-center">
+                    <span>
+                        📁 {{ task.project.title }} |
+                        👤 {{ task.assignee.display_name or task.assignee.username if task.assignee else '未割り当て' }}
+                        {% if task.due_at %}
+                        | 📅 {{ task.due_at.strftime('%m/%d') }}
+                        {% if task.is_overdue %}
+                        <span class="text-danger">⚠️</span>
+                        {% endif %}
+                        {% endif %}
+                    </span>
+                    <div>
+                        <span class="badge badge-compact
+                            {% if task.status == 'todo' %}bg-secondary
+                            {% elif task.status == 'in_progress' %}bg-primary
+                            {% elif task.status == 'done' %}bg-success{% endif %}">
+                            {% if task.status == 'todo' %}未対応
+                            {% elif task.status == 'in_progress' %}進行中
+                            {% elif task.status == 'done' %}完了{% endif %}
+                        </span>
+                        <span class="badge badge-compact ms-1
+                            {% if task.priority == 1 %}bg-secondary
+                            {% elif task.priority == 2 %}bg-warning
+                            {% elif task.priority == 3 %}bg-danger{% endif %}">
+                            {% if task.priority == 1 %}低
+                            {% elif task.priority == 2 %}中
+                            {% elif task.priority == 3 %}高{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- アクションボタン -->
+    <div class="quick-actions">
+        <a href="{{ url_for('search.index', keyword=keyword) }}"
+           class="btn btn-primary me-2">
+            🔍 詳細検索で絞り込み
+        </a>
+        <a href="{{ url_for('task.create') }}"
+           class="btn btn-outline-success">
+            ➕ 新しいタスクを作成
+        </a>
+    </div>
+
+    {% else %}
+    <!-- 検索結果なし -->
+    <div class="no-results">
+        <h4>🤔 「{{ keyword }}」に一致する結果が見つかりませんでした</h4>
+        <p>以下をお試しください：</p>
+        <ul class="list-unstyled text-start" style="max-width: 400px; margin: 0 auto;">
+            <li>🔍 キーワードを変更してみる</li>
+            <li>📝 別の表記で検索してみる</li>
+            <li>🎯 詳細検索でフィルターを使用する</li>
+        </ul>
+
+        <div class="quick-actions">
+            <a href="{{ url_for('search.index') }}" class="btn btn-primary me-2">
+                🔍 詳細検索を使用
+            </a>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                🏠 ダッシュボードに戻る
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

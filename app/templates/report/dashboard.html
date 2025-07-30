@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}作業レポート - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="h2 mb-4">
+        <i class="bi bi-graph-up"></i>
+        作業レポート
+      </h1>
+      
+      <p class="text-muted mb-4">{{ today }} の作業状況</p>
+
+      <!-- 基本統計カード -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">総タスク数</h5>
+              <h2 class="text-primary">{{ total_tasks }}</h2>
+              <p class="card-text">件</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">完了タスク</h5>
+              <h2 class="text-success">{{ completed_tasks }}</h2>
+              <p class="card-text">件</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">完了率</h5>
+              <h2 class="text-info">{{ completion_rate }}%</h2>
+              <p class="card-text">
+                {% if completion_rate >= 80 %}
+                  <span class="badge bg-success">順調</span>
+                {% elif completion_rate >= 50 %}
+                  <span class="badge bg-warning">普通</span>
+                {% else %}
+                  <span class="badge bg-danger">頑張ろう</span>
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">作業時間</h5>
+              <h2 class="text-warning">{{ total_work_hours }}</h2>
+              <p class="card-text">時間</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- プログレスバー -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">進捗状況</h5>
+          <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: {{ completion_rate }}%" aria-valuenow="{{ completion_rate }}" aria-valuemin="0" aria-valuemax="100">
+              {{ completion_rate }}%
+            </div>
+          </div>
+          <p class="mt-2 text-muted">{{ completed_tasks }}/{{ total_tasks }} タスク完了</p>
+        </div>
+      </div>
+
+      <!-- 詳細レポートボタン -->
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">詳細レポート</h5>
+          <p class="card-text">より詳しい統計情報を確認できます</p>
+          <a href="{{ url_for('report.weekly_report') }}" class="btn btn-primary">
+            <i class="bi bi-calendar-week"></i>
+            今週のレポート
+          </a>
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i>
+            ダッシュボードに戻る
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

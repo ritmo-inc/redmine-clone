@@ -1,0 +1,159 @@
+{% extends "base.html" %} {% block title %}通知一覧{% endblock %} {% block
+content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+      <i class="fas fa-bell"></i> 通知一覧 {% if unread_count > 0 %}
+      <span class="badge badge-danger">{{ unread_count }}</span>
+      {% endif %}
+    </h2>
+
+    <div class="btn-group">
+      {% if unread_only %}
+      <a
+        href="{{ url_for('notification.index') }}"
+        class="btn btn-outline-secondary"
+      >
+        すべて表示
+      </a>
+      {% else %}
+      <a
+        href="{{ url_for('notification.index', unread_only=1) }}"
+        class="btn btn-outline-primary"
+      >
+        未読のみ
+      </a>
+      {% endif %} {% if unread_count > 0 %}
+      <form
+        method="POST"
+        action="{{ url_for('notification.mark_all_read') }}"
+        class="d-inline"
+      >
+        <button
+          type="submit"
+          class="btn btn-success"
+          onclick="return confirm('すべての通知を既読にしますか？')"
+        >
+          すべて既読
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if notifications %}
+  <div class="notification-list">
+    {% for notification in notifications %}
+    <div
+      class="card mb-3 notification-item {{ 'unread' if not notification.is_read else 'read' }}"
+    >
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="notification-content flex-grow-1">
+            <div class="d-flex align-items-center mb-2">
+              <span
+                class="notification-type badge badge-{{ 'primary' if notification.type == 'task_created' else 'info' if notification.type == 'task_updated' else 'success' }} mr-2"
+              >
+                {{ '新規作成' if notification.type == 'task_created' else
+                'タスク更新' if notification.type == 'task_updated' else
+                'コメント' }}
+              </span>
+
+              {% if not notification.is_read %}
+              <span class="badge badge-danger">未読</span>
+              {% endif %}
+            </div>
+
+            <h5 class="notification-title">{{ notification.title }}</h5>
+
+            {% if notification.message %}
+            <p class="notification-message text-muted mb-2">
+              {{ notification.message }}
+            </p>
+            {% endif %}
+
+            <div class="notification-meta">
+              <small class="text-muted">
+                {% if notification.sender_name %} {{ notification.sender_name }}
+                から {% endif %} {{
+                notification.created_at.strftime('%Y年%m月%d日 %H:%M') }}
+              </small>
+            </div>
+          </div>
+
+          <div class="notification-actions ml-3">
+            {% if notification.task_id %}
+            <a
+              href="{{ url_for('task.detail', task_id=notification.task_id) }}"
+              class="btn btn-sm btn-outline-primary mb-1"
+            >
+              タスクを見る
+            </a>
+            {% endif %} {% if not notification.is_read %}
+            <form
+              method="POST"
+              action="{{ url_for('notification.mark_read', notification_id=notification.id) }}"
+              class="d-inline"
+            >
+              <button type="submit" class="btn btn-sm btn-secondary">
+                既読にする
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center">
+    <i class="fas fa-info-circle"></i>
+    {% if unread_only %} 未読の通知はありません {% else %} 通知はありません {%
+    endif %}
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .notification-item.unread {
+    border-left: 4px solid #007bff;
+    background-color: #f8f9fa;
+  }
+
+  .notification-item.read {
+    border-left: 4px solid #dee2e6;
+  }
+
+  .notification-title {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .notification-message {
+    font-size: 0.95rem;
+  }
+
+  .notification-meta {
+    font-size: 0.85rem;
+  }
+
+  .notification-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  @media (max-width: 768px) {
+    .d-flex.justify-content-between {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .notification-actions {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+</style>
+{% endblock %}

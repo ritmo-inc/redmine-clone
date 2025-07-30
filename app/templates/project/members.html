@@ -5,12 +5,15 @@ endblock %} {% block content %}
   <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
       <li class="breadcrumb-item">
-        <a href="{{ url_for('main.home') }}" class="text-decoration-none">
+        <a href="{{ url_for('main.index') }}" class="text-decoration-none">
           <i class="bi bi-house-door"></i> ホーム
         </a>
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('project.list') }}" class="text-decoration-none">
+        <a
+          href="{{ url_for('project.list_projects') }}"
+          class="text-decoration-none"
+        >
           <i class="bi bi-kanban"></i> プロジェクト一覧
         </a>
       </li>
@@ -43,8 +46,8 @@ endblock %} {% block content %}
             <table class="table table-hover align-middle">
               <thead class="table-light">
                 <tr>
-                  <th>名前</th>
-                  <th>メールアドレス</th>
+                  <th>メンバー</th>
+                  <th class="text-center">担当タスク</th>
                   <th>役割</th>
                   <th></th>
                 </tr>
@@ -52,8 +55,21 @@ endblock %} {% block content %}
               <tbody>
                 {% for member in project.members %}
                 <tr>
-                  <td>{{ member.name }}</td>
-                  <td>{{ member.email }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="avatar-circle bg-primary text-white me-3">
+                        {{ member.name[0] }}
+                      </div>
+                      <div>
+                        <div class="fw-bold">{{ member.name }}</div>
+                        <small class="text-muted">{{ member.email }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    {% set member_tasks = member.assigned_tasks.filter_by(project_id=project.id).count() %}
+                    <span class="badge bg-info">{{ member_tasks }}</span>
+                  </td>
                   <td>
                     {% if project.created_by == member.id %}
                     <span class="badge bg-primary">作成者</span>
@@ -168,7 +184,24 @@ endblock %} {% block content %}
             <strong>作成日:</strong> {{ project.created_at.strftime('%Y-%m-%d')
             }}
           </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
+<style>
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+</style>
+{% endblock %}
           <a
             href="{{ url_for('project.detail', project_id=project.id) }}"
             class="btn btn-outline-primary btn-sm"

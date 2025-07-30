@@ -3,404 +3,118 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="効率的なプロジェクト管理とタスク管理のためのツール"
-    />
+    <title>{% block title %}Redmine Clone{% endblock %}</title>
     <link
-      rel="icon"
-      type="image/x-icon"
-      href="{{ url_for('static', filename='favicon.ico') }}"
-    />
-    <title>{% block title %}Redmine Clone{% endblock %} - Redmine Clone</title>
-    <!-- preloadでクリティカルリソースを先読み -->
-    <link
-      rel="preload"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      as="style"
-    />
-    <link
-      rel="preload"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-      as="style"
-    />
-    <link
-      rel="preload"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-      as="script"
-    />
-
-    <!-- CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-
-    <!-- Chart.jsは必要なページでのみ読み込む -->
-    {% block extra_head %}{% endblock %}
   </head>
-  <body class="d-flex flex-column min-vh-100 bg-light">
-    <!-- スキップナビゲーション -->
-    <a
-      href="#main-content"
-      class="visually-hidden-focusable d-block text-center p-2"
-    >
-      メインコンテンツにスキップ
-    </a>
-
-    <!-- ローディングオーバーレイ -->
-    <div
-      class="loading-overlay"
-      id="loadingOverlay"
-      role="alert"
-      aria-busy="true"
-      aria-live="polite"
-    >
-      <div class="d-flex flex-column align-items-center">
-        <div class="spinner-border text-primary mb-2" role="status">
-          <span class="visually-hidden">読み込み中...</span>
-        </div>
-        <p class="text-primary mb-0">読み込み中...</p>
-      </div>
-    </div>
-
-    <!-- 通知トースト -->
-    <div class="toast-container position-fixed top-0 end-0 p-3">
-      <div
-        id="notificationToast"
-        class="toast"
-        role="alert"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <div class="toast-header">
-          <i class="fas fa-bell me-2" aria-hidden="true"></i>
-          <strong class="me-auto" id="toastTitle">通知</strong>
-          <small class="text-muted" id="toastTime">たった今</small>
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="toast"
-            aria-label="閉じる"
-          ></button>
-        </div>
-        <div class="toast-body" id="toastMessage"></div>
-      </div>
-    </div>
-
-    <!-- ナビゲーション -->
-    <nav
-      class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top"
-    >
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container-fluid">
-        <a
-          class="navbar-brand d-flex align-items-center"
-          href="{{ url_for('main.home') }}"
+        <a class="navbar-brand" href="{{ url_for('main.index') }}"
+          >Redmine Clone</a
         >
-          <i class="fas fa-tasks me-2" aria-hidden="true"></i>
-          <span class="d-none d-sm-inline">Redmine Clone</span>
-        </a>
-        {% if current_user.is_authenticated %}
         <button
-          class="navbar-toggler border-0"
+          class="navbar-toggler"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#navbarNav"
           aria-controls="navbarNav"
           aria-expanded="false"
-          aria-label="ナビゲーションを切り替え"
+          aria-label="Toggle navigation"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav me-auto">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            {% if current_user.is_authenticated %}
             <li class="nav-item">
-              <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.home' %} active{% endif %}"
-                href="{{ url_for('main.home') }}"
+              <a class="nav-link" href="{{ url_for('dashboard.index') }}"
+                >ダッシュボード</a
               >
-                <i class="fas fa-home me-1" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">ダッシュボード</span>
-                <span class="d-inline d-sm-none">Home</span>
-              </a>
             </li>
             <li class="nav-item">
-              <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('task.') %} active{% endif %}"
-                href="{{ url_for('task.list') }}"
+              <a class="nav-link" href="{{ url_for('project.list_projects') }}"
+                >プロジェクト</a
               >
-                <i class="fas fa-list-check me-1" aria-hidden="true"></i>
-                <span>タスク</span>
-                {% if current_user.has_new_tasks %}
-                <span class="badge bg-white text-primary ms-2">New</span>
-                {% endif %}
-              </a>
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('project.') %} active{% endif %}"
-                href="{{ url_for('project.list') }}"
-              >
-                <i class="fas fa-project-diagram me-1" aria-hidden="true"></i>
-                <span>プロジェクト</span>
-              </a>
-            </li>
-            {% if current_user.is_admin %}
-            <li class="nav-item">
-              <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint.startswith('user.') %} active{% endif %}"
-                href="{{ url_for('user.user_list') }}"
-              >
-                <i class="fas fa-users me-1" aria-hidden="true"></i>
-                <span>ユーザー</span>
-              </a>
             </li>
             {% endif %}
-            <li class="nav-item">
-              <a
-                class="nav-link rounded-pill px-3{% if request.endpoint and request.endpoint == 'main.report' %} active{% endif %}"
-                href="{{ url_for('main.report') }}"
-              >
-                <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>
-                <span>レポート</span>
-              </a>
-            </li>
           </ul>
           <ul class="navbar-nav">
+            {% if current_user.is_authenticated %}
             <li class="nav-item dropdown">
               <a
-                class="nav-link dropdown-toggle rounded-pill px-3"
+                class="nav-link dropdown-toggle"
                 href="#"
-                id="userDropdown"
+                id="navbarDropdown"
                 role="button"
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                <i class="fas fa-user-circle me-1" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">{{ current_user.name }}</span>
+                {{ current_user.name }}
               </a>
               <ul
-                class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2"
-                aria-labelledby="userDropdown"
+                class="dropdown-menu dropdown-menu-end"
+                aria-labelledby="navbarDropdown"
               >
                 <li>
-                  <span class="dropdown-item-text text-muted small">
-                    <i class="fas fa-envelope me-2" aria-hidden="true"></i>{{
-                    current_user.email }}
-                  </span>
+                  <a class="dropdown-item" href="{{ url_for('user.profile') }}"
+                    >プロフィール</a
+                  >
                 </li>
                 <li><hr class="dropdown-divider" /></li>
                 <li>
-                  <a
-                    class="dropdown-item py-2"
-                    href="{{ url_for('user.account') }}"
+                  <a class="dropdown-item" href="{{ url_for('user.logout') }}"
+                    >ログアウト</a
                   >
-                    <i class="fas fa-user-cog me-2" aria-hidden="true"></i
-                    >アカウント設定
-                  </a>
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item py-2"
-                    href="{{ url_for('task.my_tasks') }}"
-                  >
-                    <i class="fas fa-tasks me-2" aria-hidden="true"></i
-                    >マイタスク
-                  </a>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <form
-                    action="{{ url_for('user.logout') }}"
-                    method="POST"
-                    class="d-inline"
-                  >
-                    <input
-                      type="hidden"
-                      name="csrf_token"
-                      value="{{ csrf_token() }}"
-                    />
-                    <button
-                      type="submit"
-                      class="dropdown-item py-2 text-danger"
-                    >
-                      <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i
-                      >ログアウト
-                    </button>
-                  </form>
-                  <!-- テスト用のリンク（通常は表示されない） -->
-                  {% if config.TESTING %}
-                  <a href="{{ url_for('user.logout') }}" class="d-none">テスト用ログアウト</a>
-                  {% endif %}
                 </li>
               </ul>
             </li>
+            {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user.login') }}"
+                >ログイン</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user.register') }}">登録</a>
+            </li>
+            {% endif %}
           </ul>
         </div>
-        {% else %}
-        <div class="ms-auto">
-          <a
-            class="btn btn-outline-light me-2"
-            href="{{ url_for('user.login') }}"
-          >
-            <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i
-            >ログイン
-          </a>
-          <a
-            class="btn btn-light text-primary"
-            href="{{ url_for('user.register') }}"
-          >
-            <i class="fas fa-user-plus me-1" aria-hidden="true"></i>登録
-          </a>
-        </div>
-        {% endif %}
       </div>
     </nav>
 
-    <!-- メインコンテンツ -->
-    <main class="flex-shrink-0 py-4" id="main-content">
-      <div class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %} {% if
-        messages %}
-        <div class="flash-messages" role="alert" aria-live="polite">
-          {% for category, message in messages %}
-          <div
-            class="alert alert-{{ category }} alert-dismissible fade show shadow-sm rounded-3 border-0 mb-4"
-          >
-            {% if category == 'success' %}
-            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
-            {% elif category == 'danger' %}
-            <i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>
-            {% elif category == 'warning' %}
-            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
-            {% elif category == 'info' %}
-            <i class="fas fa-info-circle me-2" aria-hidden="true"></i>
-            {% endif %} {{ message }}
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="alert"
-              aria-label="閉じる"
-            ></button>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %} {% endwith %} {% block content %}{% endblock %}
+    <div class="container-fluid mt-4">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div
+        class="alert alert-{{ category }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
       </div>
-    </main>
+      {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </div>
 
-    <!-- フッター -->
-    <footer class="footer mt-auto py-4 bg-dark">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-md-6 text-center text-md-start">
-            <span class="text-muted small"
-              >&copy; 2024 Redmine Clone. All rights reserved.</span
-            >
-          </div>
-          <div class="col-md-6 text-center text-md-end">
-            <a href="#" class="text-muted text-decoration-none me-3 small">
-              <i class="fas fa-question-circle me-1" aria-hidden="true"></i
-              >ヘルプ
-            </a>
-            <a href="#" class="text-muted text-decoration-none small">
-              <i class="fas fa-envelope me-1" aria-hidden="true"></i
-              >お問い合わせ
-            </a>
-          </div>
-        </div>
+    <footer class="footer mt-auto py-3 bg-light">
+      <div class="container text-center">
+        <span class="text-muted">© 2024 Redmine Clone by Yuki Uchida</span>
       </div>
     </footer>
 
-    <!-- JavaScriptの読み込み -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- ユーティリティスクリプト -->
-    <script>
-      // ローディングオーバーレイ制御
-      function showLoading() {
-        document.getElementById("loadingOverlay").classList.add("active");
-      }
-
-      function hideLoading() {
-        document.getElementById("loadingOverlay").classList.remove("active");
-      }
-
-      // 通知表示
-      function showNotification(title, message, type = "primary") {
-        const toast = document.getElementById("notificationToast");
-        const toastTitle = document.getElementById("toastTitle");
-        const toastMessage = document.getElementById("toastMessage");
-        const toastTime = document.getElementById("toastTime");
-
-        toastTitle.textContent = title;
-        toastMessage.textContent = message;
-        toastTime.textContent = new Date().toLocaleTimeString();
-
-        // 古いclassを削除
-        toast.classList.remove(
-          "bg-primary",
-          "bg-success",
-          "bg-danger",
-          "bg-warning",
-          "bg-info"
-        );
-        toast.classList.add(`bg-${type}`);
-
-        const bsToast = new bootstrap.Toast(toast);
-        bsToast.show();
-      }
-
-      // ページ遷移時のローディング
-      document.addEventListener("DOMContentLoaded", function () {
-        hideLoading();
-
-        // フォーム送信時
-        document.querySelectorAll("form").forEach((form) => {
-          form.addEventListener("submit", function () {
-            if (!this.classList.contains("no-loading")) {
-              showLoading();
-            }
-          });
-        });
-
-        // リンククリック時
-        document.querySelectorAll("a").forEach((link) => {
-          link.addEventListener("click", function (e) {
-            if (
-              !this.hasAttribute("target") &&
-              !this.hasAttribute("data-bs-toggle") &&
-              !e.ctrlKey &&
-              !e.shiftKey &&
-              !e.metaKey &&
-              !e.altKey
-            ) {
-              showLoading();
-            }
-          });
-        });
-      });
-
-      // ブラウザバック/フォワード時
-      window.addEventListener("popstate", hideLoading);
-      window.addEventListener("pageshow", function (event) {
-        if (event.persisted) {
-          hideLoading();
-        }
-      });
-    </script>
-    {% block extra_scripts %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
   </body>
 </html>

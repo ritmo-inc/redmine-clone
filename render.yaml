@@ -2,25 +2,31 @@ services:
   - type: web
     name: redmine-clone
     runtime: python
-    buildCommand: pip install poetry && poetry install --no-dev && mkdir -p instance
+    buildCommand: |
+      pip install --upgrade pip
+      pip install poetry
+      poetry config virtualenvs.create false
+      poetry install --no-dev
+      mkdir -p instance logs uploads
+      python init_db.py
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
       - key: DATABASE_URL
-        value: sqlite:///instance/site.db
+        fromDatabase:
+          name: redmine-db
+          property: connectionString
       - key: SECRET_KEY
-        value: "render-deployment-fixed-key-for-testing-only"
+        generateValue: true
       - key: FLASK_APP
-        value: app.py
+        value: "app"
       - key: FLASK_ENV
-        value: production
-      - key: PORT
-        value: 8000
-    healthCheckPath: /
+        value: "production"
     autoDeploy: true
-    branch: main
-    disk:
-      name: sqlite-data
-      mountPath: /opt/render/project/src/instance
-      sizeGB: 1
+    healthCheckPath: /health
+
+databases:
+  - name: redmine-db
+    plan: starter
+    ipAllowList: []
