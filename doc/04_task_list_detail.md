@@ -1,57 +1,83 @@
-# Day 4: 📋 タスク一覧・詳細表示
-
 ---
-
 marp: true
 theme: default
 class:
+  - lead
+  - invert
 
-- lead
-- invert
-  paginate: true
-  backgroundColor: #1e1e2e
-  color: #cdd6f4
-  style: |
-  .columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  }
-  .highlight {
-  background: linear-gradient(45deg, #f38ba8, #fab387);
-  color: #1e1e2e;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-weight: bold;
-  }
-  .code-block {
-  background: #313244;
-  border: 1px solid #45475a;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  }
-  section {
-  background: linear-gradient(135deg, #1e1e2e 0%, #313244 100%);
-  }
-  h1, h2, h3 {
-  color: #cba6f7;
+style: |
+  .list-hero {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
   }
   .feature-card {
-  background: #313244;
-  border: 2px solid #45475a;
-  border-radius: 1rem;
-  padding: 1.5rem;
-  margin: 1rem 0;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
-  .success {
-  color: #a6e3a1;
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
-  .warning {
-  color: #f9e2af;
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
   }
-  .info {
-  color: #89b4fa;
+  .ui-demo {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
   }
+---
+
+# Day 4: 📋 タスク一覧・詳細表示
+
+<div class="list-hero">
+  <h2>📊 データの可視化</h2>
+  <p>作成したタスクを美しく表示しよう</p>
+</div>
+
+---
+
+padding: 1rem;
+}
+section {
+background: linear-gradient(135deg, #1e1e2e 0%, #313244 100%);
+}
+h1, h2, h3 {
+color: #cba6f7;
+}
+.feature-card {
+background: #313244;
+border: 2px solid #45475a;
+border-radius: 1rem;
+padding: 1.5rem;
+margin: 1rem 0;
+}
+.success {
+color: #a6e3a1;
+}
+.warning {
+color: #f9e2af;
+}
+.info {
+color: #89b4fa;
+}
 
 ---
 

@@ -1,30 +1,85 @@
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .status-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  }
+  .concept-box {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
+  }
+  .code-elegant {
+    background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
+    color: #f7fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #667eea;
+  }
+  .insight-box {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
+  }
+---
+
 # Day 15: ✅ ステータス管理の理解と活用
 
+<div class="status-hero">
+
+## 今日のゴール 🎯
+
+**既に実装されているタスクステータス機能を理解して、効果的な進捗管理ができるようにする**
+
+ステータスの力で、プロジェクトの流れを完全にコントロール！
+
+</div>
+
 ---
 
-## 今日のゴール
-
-既に実装されているタスクステータス機能を理解して、効果的な進捗管理ができるようにする
-
----
-
-## なぜこれを学ぶのか？
+## なぜこれを学ぶのか？ 🤔
 
 実際のプロジェクト管理では、**ステータス管理**が成功の鍵を握ります。
 
-往々にして、馬の調教でも同じですな：
+<div class="concept-box">
 
-- **未対応** = 調教前の馬
-- **進行中** = 調教中の馬
-- **完了** = 調教完了の馬
+**🎯 ステータス管理の魅力**
+
+**例え話**: 料理の進捗管理と同じ！
+
+- 🥕 **未対応** = 材料の準備段階
+- 🔥 **進行中** = 調理中
+- 🍽️ **完了** = 料理完成！
 
 プロジェクトでも、各タスクの状態を明確にすることで、チーム全体の進捗が見えるようになります。
 
+</div>
+
 ---
 
-## 実装内容
+## 実装内容 🛠️
 
 ### ステップ 1: 既存ステータス機能の確認
+
+<div class="code-elegant">
 
 まずは、既に実装されているステータス機能を確認しましょう。
 

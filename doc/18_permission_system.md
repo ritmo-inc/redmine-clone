@@ -1,10 +1,57 @@
-# Day 18: シンプル権限システム
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
 
+style: |
+  .permission-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  }
+  .security-box {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
+  }
+  .code-elegant {
+    background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
+    color: #f7fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #667eea;
+  }
+  .principle-box {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
+  }
 ---
 
-## 今日のゴール
+# Day 18: 🔐 シンプル権限システム
 
-既存のシンプルな権限システム（管理者・作成者・担当者）の動作を理解し、実際の使い方を学びます。
+<div class="permission-hero">
+
+## 今日のゴール 🎯
+
+**既存のシンプルな権限システム（管理者・作成者・担当者）の動作を理解し、実際の使い方を学ぶ**
+
+セキュリティとユーザビリティの完璧なバランス！
+
+</div>
 
 ---
 

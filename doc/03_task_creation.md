@@ -1,8 +1,62 @@
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .task-hero {
+    background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(6, 182, 212, 0.3);
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #06b6d4;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .workflow {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+  }
+  .tip {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+---
+
 # Day 3: 📝 タスク作成機能
+
+<div class="task-hero">
+  <h2>✨ タスク管理の始まり</h2>
+  <p>アイデアを形にする最初のステップ</p>
+</div>
 
 ---
 
-## 今日のゴール
+## 今日のゴール 🎯
 
 基本的なタスク作成機能を完成させ、ログインユーザーが自分専用のタスクを作成・保存できるシステムを作る
 

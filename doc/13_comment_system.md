@@ -1,46 +1,69 @@
-# Day 13: 💬 コメント機能
-
 ---
-
 marp: true
 theme: default
 class:
-
-- lead
-- invert
+  - lead
+  - invert
 
 style: |
-.concept-box {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
-padding: 20px;
-border-radius: 10px;
-margin: 20px 0;
-}
-.example-box {
-background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-color: white;
-padding: 15px;
-border-radius: 8px;
-margin: 15px 0;
-}
-.checkpoint {
-background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-color: white;
-padding: 15px;
-border-radius: 8px;
-margin: 15px 0;
-}
-
+  .comment-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  }
+  .concept-box {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
+  }
+  .example-box {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(67, 233, 123, 0.2);
+  }
+  .checkpoint {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
+  }
+  .code-elegant {
+    background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
+    color: #f7fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #667eea;
+  }
 ---
 
-## 今日のゴール
+# Day 13: 💬 コメント機能
+
+<div class="comment-hero">
+
+## 今日のゴール 🎯
 
 **タスクにコメント機能を追加して、チームでの情報共有と進捗報告ができるようにする**
 
+リアルタイムなコミュニケーションで、チーム協業を次のレベルへ！
+
+</div>
+
 ---
 
-## なぜこれを学ぶのか？
+## なぜこれを学ぶのか？ 🤔
 
 <div class="concept-box">
 
@@ -48,18 +71,23 @@ margin: 15px 0;
 
 チーム開発では**情報共有**が成功の鍵！
 
-- 作業状況の報告と共有
-- 質問や相談の記録
-- 意思決定の履歴保存
-- 非同期コミュニケーションの実現
+- 📝 作業状況の報告と共有
+- ❓ 質問や相談の記録
+- 📋 意思決定の履歴保存
+- ⚡ 非同期コミュニケーションの実現
+
+**例え話**: まるでタスクの「連絡ノート」！
+チームメンバーが気軽にメッセージを残して、情報を共有できる仕組みです。
 
 </div>
 
 ---
 
-## 実装内容
+## 実装内容 🛠️
 
 ### ステップ 1: コメントモデルの設計
+
+<div class="code-elegant">
 
 タスクに紐づくコメントシステムを構築します。
 

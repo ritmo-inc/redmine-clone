@@ -1,22 +1,86 @@
-# Day 16: シンプルユーザー管理
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .user-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  }
+  .management-box {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
+  }
+  .code-elegant {
+    background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
+    color: #f7fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #667eea;
+  }
+  .principle-box {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
+  }
+---
+
+# Day 16: 👥 シンプルユーザー管理
+
+<div class="user-hero">
+
+## 今日のゴール 🎯
+
+**既存のユーザー管理機能を理解し、チームメンバーの基本的な管理ができるようにする**
+
+チームワークの基盤となる、スマートなユーザー管理システムをマスター！
+
+</div>
 
 ---
 
-## 今日のゴール
+## なぜこれを学ぶのか？ 🤔
 
-既存のユーザー管理機能を理解し、チームメンバーの基本的な管理ができるようにします。
+プロジェクト管理ツールでは、**チームメンバーの情報を適切に管理**することが重要です。
+
+<div class="management-box">
+
+**👥 ユーザー管理の重要性**
+
+**例え話**: オーケストラの指揮者のように！
+
+- 🎼 誰がどのパートを担当しているか把握
+- 📞 効率的なコミュニケーションの実現
+- 📊 個人のパフォーマンス追跡
+- 🔐 適切な権限管理
+
+チームの調和と生産性向上の基盤となります！
+
+</div>
 
 ---
 
-## なぜこれを学ぶのか？
-
-プロジェクト管理ツールでは、**チームメンバーの情報を適切に管理**することが重要です。誰がどのタスクを担当しているかを把握し、効率的なコミュニケーションを可能にします。
-
----
-
-## 実装内容
+## 実装内容 🛠️
 
 ### ステップ 1: 現在のユーザー管理機能の確認
+
+<div class="code-elegant">
 
 既存のユーザーモデルを確認しましょう：
 
@@ -31,7 +95,7 @@ class User(UserMixin, db.Model):
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    
+
     # リレーション
     created_tasks = db.relationship('Task', foreign_keys='Task.created_by')
     assigned_tasks = db.relationship('Task', foreign_keys='Task.assignee_id')
@@ -47,15 +111,15 @@ def index():
     """ユーザー一覧"""
     page = request.args.get('page', 1, type=int)
     per_page = 10
-    
+
     # 管理者のみ全ユーザーを表示、一般ユーザーは自分のみ
     if current_user.is_admin:
         users = User.query.filter_by(is_active=True).order_by(User.created_at.desc())
     else:
         users = User.query.filter_by(id=current_user.id)
-    
+
     users = users.paginate(page=page, per_page=per_page, error_out=False)
-    
+
     return render_template('user/index.html', title='ユーザー一覧', users=users)
 ```
 
@@ -68,25 +132,25 @@ def index():
 def detail(id):
     """ユーザー詳細"""
     user = User.query.get_or_404(id)
-    
+
     # 権限チェック: 管理者または本人のみアクセス可能
     if not (current_user.is_admin or current_user.id == id):
         flash('このユーザー情報を閲覧する権限がありません', 'danger')
         return redirect(url_for('user.index'))
-    
+
     # タスク統計の計算
     total_tasks = Task.query.filter_by(assignee_id=id).count()
     completed_tasks = Task.query.filter_by(
-        assignee_id=id, 
+        assignee_id=id,
         status=TaskStatus.DONE
     ).count()
-    
+
     stats = {
         'total_tasks': total_tasks,
         'completed_tasks': completed_tasks,
         'completion_rate': round((completed_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
     }
-    
+
     return render_template('user/detail.html', user=user, stats=stats)
 ```
 
@@ -99,31 +163,31 @@ def detail(id):
 def edit(id):
     """ユーザー編集"""
     user = User.query.get_or_404(id)
-    
+
     # 権限チェック: 管理者または本人のみ編集可能
     if not (current_user.is_admin or current_user.id == id):
         flash('このユーザーを編集する権限がありません', 'danger')
         return redirect(url_for('user.detail', id=id))
-    
+
     form = UserForm(obj=user)
-    
+
     if form.validate_on_submit():
         user.display_name = form.display_name.data
         user.email = form.email.data
-        
+
         # 管理者のみが管理者権限を変更可能
         if current_user.is_admin:
             user.is_admin = form.is_admin.data
             user.is_active = form.is_active.data
-        
+
         # パスワード変更がある場合
         if form.password.data:
             user.set_password(form.password.data)
-        
+
         db.session.commit()
         flash('ユーザー情報を更新しました', 'success')
         return redirect(url_for('user.detail', id=id))
-    
+
     return render_template('user/edit.html', form=form, user=user)
 ```
 
@@ -138,9 +202,9 @@ def create():
     if not current_user.is_admin:
         flash('ユーザーを作成する権限がありません', 'danger')
         return redirect(url_for('user.index'))
-    
+
     form = UserForm()
-    
+
     if form.validate_on_submit():
         # ユーザー名とメールアドレスの重複チェック
         existing_user = User.query.filter(
@@ -149,7 +213,7 @@ def create():
                 User.email == form.email.data
             )
         ).first()
-        
+
         if existing_user:
             flash('そのユーザー名またはメールアドレスは既に使用されています', 'danger')
         else:
@@ -160,13 +224,13 @@ def create():
                 is_admin=form.is_admin.data
             )
             user.set_password(form.password.data)
-            
+
             db.session.add(user)
             db.session.commit()
-            
+
             flash(f'ユーザー「{user.username}」を作成しました', 'success')
             return redirect(url_for('user.index'))
-    
+
     return render_template('user/create.html', form=form)
 ```
 
@@ -176,24 +240,24 @@ def create():
 # app/forms/user.py から抜粋
 class UserForm(FlaskForm):
     """ユーザー作成・編集フォーム"""
-    username = StringField('ユーザー名', 
+    username = StringField('ユーザー名',
                           validators=[DataRequired(), Length(min=3, max=80)])
-    
-    email = EmailField('メールアドレス', 
+
+    email = EmailField('メールアドレス',
                       validators=[DataRequired(), Email()])
-    
-    display_name = StringField('表示名', 
+
+    display_name = StringField('表示名',
                               validators=[Optional(), Length(max=100)])
-    
-    password = PasswordField('パスワード', 
+
+    password = PasswordField('パスワード',
                            validators=[Optional(), Length(min=6)])
-    
+
     password_confirm = PasswordField('パスワード確認',
                                    validators=[EqualTo('password')])
-    
+
     is_admin = BooleanField('管理者権限')
     is_active = BooleanField('アカウント有効', default=True)
-    
+
     submit = SubmitField('保存')
 ```
 
@@ -225,8 +289,8 @@ class UserForm(FlaskForm):
 
 ## まとめ
 
-- **シンプルな権限モデル**: 管理者と一般ユーザーの2段階制御
-- **基本的なCRUD**: ユーザーの作成・表示・編集機能
+- **シンプルな権限モデル**: 管理者と一般ユーザーの 2 段階制御
+- **基本的な CRUD**: ユーザーの作成・表示・編集機能
 - **適切なアクセス制御**: 権限に応じた機能制限
 - **統計情報**: ユーザーのタスク実績表示
 

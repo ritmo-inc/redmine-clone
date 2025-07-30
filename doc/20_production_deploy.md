@@ -1,24 +1,71 @@
-# Day 20: Renderでの本番デプロイ
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .production-hero {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+---
+
+# Day 20: 🌐 Render での本番デプロイ
+
+<div class="production-hero">
+  <h2>🎯 ついに公開！</h2>
+  <p>20日間の成果を世界に発信しよう</p>
+</div>
 
 ---
 
-## 今日のゴール
+## 今日のゴール 🎯
 
-昨日準備したアプリケーションを実際にRenderへデプロイし、世界中からアクセス可能なWebアプリケーションとして公開します。
+昨日準備したアプリケーションを実際に Render へデプロイし、世界中からアクセス可能な Web アプリケーションとして公開します。
 
 ---
 
 ## なぜこれを学ぶのか？
 
-20日間かけて作成したタスク管理アプリケーションを、**実際に使える形で世界に公開**するため。これが開発者としての大きな達成感となります！
+20 日間かけて作成したタスク管理アプリケーションを、**実際に使える形で世界に公開**するため。これが開発者としての大きな達成感となります！
 
 ---
 
 ## 実装内容
 
-### ステップ 1: GitHubリポジトリの準備
+### ステップ 1: GitHub リポジトリの準備
 
-まず、コードをGitHubにプッシュします：
+まず、コードを GitHub にプッシュします：
 
 ```bash
 # .gitignoreファイルを確認・更新
@@ -63,15 +110,15 @@ git commit -m "Ready for Render deployment"
 git push origin main
 ```
 
-### ステップ 2: Renderアカウントの作成
+### ステップ 2: Render アカウントの作成
 
-1. **Renderサイトにアクセス**: https://render.com
-2. **GitHubでサインアップ**: 「Sign Up」→「GitHub」を選択
-3. **GitHubリポジトリ連携**: Renderにリポジトリアクセスを許可
+1. **Render サイトにアクセス**: https://render.com
+2. **GitHub でサインアップ**: 「Sign Up」→「GitHub」を選択
+3. **GitHub リポジトリ連携**: Render にリポジトリアクセスを許可
 
-### ステップ 3: PostgreSQLデータベースの作成
+### ステップ 3: PostgreSQL データベースの作成
 
-1. **Renderダッシュボード**で「New」→「PostgreSQL」を選択
+1. **Render ダッシュボード**で「New」→「PostgreSQL」を選択
 2. **データベース設定**:
    - Name: `redmine-clone-db`
    - Database Name: `redmine_clone`
@@ -80,10 +127,10 @@ git push origin main
    - Plan: `Free` を選択
 3. **Create Database**をクリック
 
-### ステップ 4: Webサービスの作成
+### ステップ 4: Web サービスの作成
 
-1. **Renderダッシュボード**で「New」→「Web Service」を選択
-2. **GitHubリポジトリを選択**:
+1. **Render ダッシュボード**で「New」→「Web Service」を選択
+2. **GitHub リポジトリを選択**:
    - 先ほど連携したリポジトリを選択
    - 「Connect」をクリック
 3. **サービス設定**:
@@ -152,7 +199,7 @@ with app.app_context():
     if not admin:
         admin = User(
             username='admin',
-            email='admin@example.com', 
+            email='admin@example.com',
             display_name='システム管理者',
             is_admin=True
         )
@@ -167,7 +214,7 @@ with app.app_context():
 echo "✅ ビルド完了！"
 ```
 
-### ステップ 7: requirements.txtの最終確認
+### ステップ 7: requirements.txt の最終確認
 
 ```txt
 # requirements.txt
@@ -187,7 +234,7 @@ python-dotenv==1.0.0
 ### ステップ 8: デプロイの実行
 
 1. **Create Web Service**をクリック
-2. **自動デプロイ開始**: Renderが自動的にビルドを開始
+2. **自動デプロイ開始**: Render が自動的にビルドを開始
 3. **ログ確認**: デプロイログでエラーがないか確認
 4. **デプロイ完了**: 数分後に`https://your-app-name.onrender.com`でアクセス可能
 
@@ -210,7 +257,7 @@ curl https://your-app-name.onrender.com/health
 
 1. **Settings** → **Custom Domains**
 2. **Add Custom Domain**でドメインを追加
-3. **DNS設定**でCNAMEレコードを設定：
+3. **DNS 設定**で CNAME レコードを設定：
    ```
    CNAME www your-app-name.onrender.com
    ```
@@ -231,14 +278,14 @@ def health_check():
     try:
         # データベース接続確認
         user_count = User.query.count()
-        
+
         return jsonify({
             'status': 'healthy',
             'database': 'connected',
             'users': user_count,
             'message': 'アプリケーションは正常に動作しています'
         }), 200
-        
+
     except Exception as e:
         return jsonify({
             'status': 'unhealthy',
@@ -276,6 +323,7 @@ git push origin main
 ### よくある問題と解決方法
 
 #### 1. ビルドエラー: Python version not found
+
 ```bash
 # runtime.txtファイルを作成
 echo "python-3.11.0" > runtime.txt
@@ -285,12 +333,14 @@ git push origin main
 ```
 
 #### 2. データベース接続エラー
+
 ```bash
 # 環境変数DATABASe_URLを確認
 # Renderダッシュボード → Environment → DATABASE_URL
 ```
 
-#### 3. Static filesが表示されない
+#### 3. Static files が表示されない
+
 ```python
 # app/__init__.py に追加
 @app.route('/static/<path:filename>')
@@ -299,6 +349,7 @@ def serve_static(filename):
 ```
 
 #### 4. 管理者ユーザーでログインできない
+
 ```bash
 # Renderのシェルアクセスで確認
 # Dashboard → Shell → "Open Shell"
@@ -316,12 +367,12 @@ with app.app_context():
 
 ## ポイント解説
 
-**Renderデプロイの特徴**
+**Render デプロイの特徴**
 
 1. **Zero Configuration**: 複雑な設定が不要
-2. **自動HTTPS**: SSL証明書が自動で設定
+2. **自動 HTTPS**: SSL 証明書が自動で設定
 3. **自動スケーリング**: トラフィックに応じてスケール
-4. **GitHub連携**: pushすると自動デプロイ
+4. **GitHub 連携**: push すると自動デプロイ
 
 往々にして、デプロイは競馬場への出走と同じですな。**十分な準備と適切な戦略で、必ず良い結果が得られる**というわけです！
 
@@ -332,20 +383,21 @@ with app.app_context():
 🎉 **おめでとうございます！あなたのアプリケーションが世界中からアクセス可能になりました！**
 
 確認項目：
+
 - ✅ アプリケーションが https://your-app-name.onrender.com でアクセス可能
 - ✅ ユーザー登録・ログインが正常に動作
 - ✅ タスクの作成・編集・削除が動作
 - ✅ プロジェクト管理機能が動作
 - ✅ レスポンシブデザインがモバイルでも動作
 
-**URL例**: `https://redmine-clone-abc123.onrender.com`
+**URL 例**: `https://redmine-clone-abc123.onrender.com`
 
 ---
 
 ## まとめ
 
-- **世界公開**: 21日間の成果が実際に使えるアプリケーションに
-- **継続的デプロイ**: Gitで管理されたコードが自動デプロイ
+- **世界公開**: 21 日間の成果が実際に使えるアプリケーションに
+- **継続的デプロイ**: Git で管理されたコードが自動デプロイ
 - **本番レベル**: セキュリティとパフォーマンスを考慮した設定
 - **拡張可能**: 今後の機能追加も簡単にデプロイ可能
 

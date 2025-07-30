@@ -1,32 +1,53 @@
-# Day 1: 🚀 環境構築
-
 ---
-
 marp: true
 theme: default
 class:
-
-- lead
-- invert
+  - lead
+  - invert
 
 style: |
-.highlight {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
-padding: 20px;
-border-radius: 10px;
-margin: 20px 0;
-}
-.code-block {
-background: #2d3748;
-padding: 20px;
-border-radius: 8px;
-margin: 15px 0;
-}
-
+  .setup-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+  }
+  .highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #667eea;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
 ---
 
-## 今日のゴール 🎯
+# Day 1: 🚀 環境構築
+
+<div class="setup-hero">
+  <h2>⚡ 開発環境のセットアップ</h2>
+  <p>素晴らしいWebアプリケーション作成の第一歩！</p>
+</div>
+
+---
 
 **既存プロジェクトの理解と動作確認**
 

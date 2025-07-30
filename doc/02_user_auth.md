@@ -1,8 +1,62 @@
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .auth-hero {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+---
+
 # Day 2: 👤 ユーザー登録・ログイン
+
+<div class="auth-hero">
+  <h2>🔐 認証システムの構築</h2>
+  <p>セキュアなユーザー管理機能を実装しよう</p>
+</div>
 
 ---
 
-## 今日のゴール
+## 今日のゴール 🎯
 
 ユーザー登録とログイン機能を完成させ、認証が必要なタスク管理アプリの基盤を作る
 

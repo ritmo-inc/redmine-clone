@@ -1,10 +1,57 @@
-# Day 19: Renderデプロイ準備
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .deploy-hero {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+---
+
+# Day 19: 🚀 Render デプロイ準備
+
+<div class="deploy-hero">
+  <h2>🌐 世界に公開する準備</h2>
+  <p>本番環境での動作に必要な設定を整えよう</p>
+</div>
 
 ---
 
-## 今日のゴール
+## 今日のゴール 🎯
 
-Renderでのデプロイに必要なファイルと設定を準備し、本番環境で安全に動作するアプリケーションに仕上げます。
+Render でのデプロイに必要なファイルと設定を準備し、本番環境で安全に動作するアプリケーションに仕上げます。
 
 ---
 
@@ -29,7 +76,7 @@ class Config:
     """基本設定"""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    
+
     # セッション設定（セキュリティ強化）
     PERMANENT_SESSION_LIFETIME = timedelta(hours=24)
     SESSION_COOKIE_HTTPONLY = True  # XSS対策
@@ -43,13 +90,13 @@ class DevelopmentConfig(Config):
 class ProductionConfig(Config):
     """本番環境設定（Render用）"""
     DEBUG = False
-    
+
     # RenderのPostgreSQLデータベース
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
-    
+
     # セキュリティ強化
     SESSION_COOKIE_SECURE = True  # HTTPS必須
-    
+
     # ログ設定
     LOG_TO_STDOUT = True
 
@@ -61,9 +108,9 @@ config = {
 }
 ```
 
-### ステップ 2: render.yaml設定ファイルの作成
+### ステップ 2: render.yaml 設定ファイルの作成
 
-Renderでは`render.yaml`でインフラを定義できます：
+Render では`render.yaml`でインフラを定義できます：
 
 ```yaml
 # render.yaml（新規作成）
@@ -179,7 +226,7 @@ ADMIN_PASSWORD=secure-admin-password
 LOG_LEVEL=INFO
 ```
 
-### ステップ 6: Gunicorn設定の最適化
+### ステップ 6: Gunicorn 設定の最適化
 
 既存の`gunicorn.conf.py`を本番用に最適化：
 
@@ -242,12 +289,12 @@ def validate_environment():
         'SECRET_KEY',
         'DATABASE_URL',
     ]
-    
+
     missing_vars = []
     for var in required_vars:
         if not os.environ.get(var):
             missing_vars.append(var)
-    
+
     if missing_vars:
         raise EnvironmentError(
             f"Missing required environment variables: {', '.join(missing_vars)}"
@@ -261,11 +308,11 @@ def setup_security_headers(app):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['X-XSS-Protection'] = '1; mode=block'
-        
+
         # HTTPS強制（本番環境のみ）
         if current_app.config.get('ENV') == 'production':
             response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
-        
+
         return response
 ```
 
@@ -275,34 +322,34 @@ def setup_security_headers(app):
 # app/__init__.py を更新
 def create_app(config_name=None):
     app = Flask(__name__)
-    
+
     # 設定の読み込み
     if config_name is None:
         config_name = os.environ.get('FLASK_ENV', 'development')
-    
+
     app.config.from_object(config[config_name])
-    
+
     # 本番環境でのセキュリティチェック
     if config_name == 'production':
         from app.core.security import validate_environment, setup_security_headers
         validate_environment()
         setup_security_headers(app)
-    
+
     # 既存の初期化処理...
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
-    
+
     return app
 ```
 
-### ステップ 9: Taskfile.ymlにデプロイタスクを追加
+### ステップ 9: Taskfile.yml にデプロイタスクを追加
 
 ```yaml
 # Taskfile.yml にデプロイ関連タスクを追加
 tasks:
   # 既存のタスク...
-  
+
   deploy-check:
     desc: デプロイ前チェック
     cmds:
@@ -338,12 +385,12 @@ tasks:
 
 ## ポイント解説
 
-**Renderデプロイの重要な概念**
+**Render デプロイの重要な概念**
 
 1. **Infrastructure as Code**: `render.yaml`でインフラを定義
 2. **環境変数**: 機密情報は環境変数で管理
-3. **自動データベース**: PostgreSQLが自動でプロビジョニング
-4. **セキュリティ**: HTTPSとセキュリティヘッダーが自動
+3. **自動データベース**: PostgreSQL が自動でプロビジョニング
+4. **セキュリティ**: HTTPS とセキュリティヘッダーが自動
 
 往々にして、デプロイは厩舎の管理と同じですな。**適切な準備と設定により、安全で効率的な運用**が実現できるというわけです。
 
@@ -356,7 +403,7 @@ tasks:
 1. 本番設定が正常に読み込まれるか確認
 2. セキュリティヘッダーが設定されているか確認
 3. 環境変数チェック機能が動作するか確認
-4. Gunicornで本番モードで起動できるか確認
+4. Gunicorn で本番モードで起動できるか確認
 
 ```bash
 # デプロイ準備チェック
@@ -370,9 +417,9 @@ task local-production
 
 ## まとめ
 
-- **Render特化設定**: DockerではなくPythonネイティブデプロイ
+- **Render 特化設定**: Docker ではなく Python ネイティブデプロイ
 - **セキュリティ強化**: 本番環境に必要なセキュリティ設定
-- **自動化**: render.yamlとビルドスクリプトで再現可能なデプロイ
+- **自動化**: render.yaml とビルドスクリプトで再現可能なデプロイ
 - **検証機能**: デプロイ前の自動チェック
 
-明日は実際にRenderへデプロイして、アプリケーションを公開します！
+明日は実際に Render へデプロイして、アプリケーションを公開します！

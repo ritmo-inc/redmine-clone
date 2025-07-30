@@ -1,76 +1,117 @@
-# Day 7: 📱 レスポンシブデザイン
-
 ---
-
 marp: true
 theme: default
 class:
+  - lead
+  - invert
 
-- lead
-- invert
-  paginate: true
-  backgroundColor: #1e1e2e
-  color: #cdd6f4
-  style: |
-  .columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+style: |
+  .mobile-hero {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
   }
-  .highlight {
-  background: linear-gradient(45deg, #f38ba8, #fab387);
-  color: #1e1e2e;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-weight: bold;
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
   .code-block {
-  background: #313244;
-  border: 1px solid #45475a;
-  border-radius: 0.5rem;
-  padding: 1rem;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
   }
-  .step-box {
-  background: #45475a;
-  border-left: 4px solid #a6e3a1;
-  padding: 1rem;
-  margin: 1rem 0;
+  .device-demo {
+    background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
   }
-  section {
-  background: linear-gradient(135deg, #1e1e2e 0%, #313244 100%);
-  }
-  h1, h2, h3 {
-  color: #cba6f7;
-  }
-  .concept-box {
-  background: #45475a;
-  border-left: 4px solid #89b4fa;
-  padding: 1rem;
-  margin: 1rem 0;
-  }
-  .real-world {
-  background: #313244;
-  border: 2px solid #a6e3a1;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin: 1rem 0;
-  }
-  .success {
-  color: #a6e3a1;
-  }
-  .warning {
-  color: #f9e2af;
-  }
-  .info {
-  color: #89b4fa;
-  }
-  .mobile-demo {
-  background: #45475a;
-  border: 2px solid #fab387;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin: 1rem 0;
-  }
+---
+
+# Day 7: 📱 レスポンシブデザイン
+
+<div class="mobile-hero">
+  <h2>📱 あらゆるデバイスに対応</h2>
+  <p>スマートフォンからデスクトップまで美しく表示しよう</p>
+</div>
+
+---
+
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 1rem;
+}
+.highlight {
+background: linear-gradient(45deg, #f38ba8, #fab387);
+color: #1e1e2e;
+padding: 0.5rem 1rem;
+border-radius: 0.5rem;
+font-weight: bold;
+}
+.code-block {
+background: #313244;
+border: 1px solid #45475a;
+border-radius: 0.5rem;
+padding: 1rem;
+}
+.step-box {
+background: #45475a;
+border-left: 4px solid #a6e3a1;
+padding: 1rem;
+margin: 1rem 0;
+}
+section {
+background: linear-gradient(135deg, #1e1e2e 0%, #313244 100%);
+}
+h1, h2, h3 {
+color: #cba6f7;
+}
+.concept-box {
+background: #45475a;
+border-left: 4px solid #89b4fa;
+padding: 1rem;
+margin: 1rem 0;
+}
+.real-world {
+background: #313244;
+border: 2px solid #a6e3a1;
+border-radius: 0.5rem;
+padding: 1rem;
+margin: 1rem 0;
+}
+.success {
+color: #a6e3a1;
+}
+.warning {
+color: #f9e2af;
+}
+.info {
+color: #89b4fa;
+}
+.mobile-demo {
+background: #45475a;
+border: 2px solid #fab387;
+border-radius: 0.5rem;
+padding: 1rem;
+margin: 1rem 0;
+}
 
 ---
 

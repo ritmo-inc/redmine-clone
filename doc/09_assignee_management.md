@@ -1,23 +1,54 @@
-# Day 9: 🎯 担当者機能
-
 ---
-
 marp: true
 theme: default
 class:
-
-- lead
-- invert
+  - lead
+  - invert
 
 style: |
-.concept-box {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
-padding: 20px;
-border-radius: 10px;
-margin: 20px 0;
-}
-.example-box {
+  .assignee-hero {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(6, 182, 212, 0.3);
+  }
+  .concept-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #06b6d4;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+---
+
+# Day 9: 🎯 担当者機能
+
+<div class="assignee-hero">
+  <h2>👥 責任の明確化</h2>
+  <p>誰が何を担当するかを管理しよう</p>
+</div>
+
+---
+
 background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 color: white;
 padding: 15px;

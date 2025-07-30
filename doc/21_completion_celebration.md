@@ -1,23 +1,55 @@
-# Day 21: 🎉 完成祝賀と総まとめ
-
 ---
-
 marp: true
 theme: default
 class:
-
-- lead
-- invert
+  - lead
+  - invert
 
 style: |
-.celebration-box {
-background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 50%, #f7931e 100%);
-color: white;
-padding: 30px;
-border-radius: 15px;
-margin: 20px 0;
-text-align: center;
-box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+  .celebration-hero {
+    background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 50%, #f7931e 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(255, 154, 86, 0.3);
+  }
+  .celebration-box {
+    background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 50%, #f7931e 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #ff9a56;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .achievement {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+  }
+---
+
+# Day 21: 🎉 完成祝賀と総まとめ
+
+<div class="celebration-hero">
+  <h2>🏆 21日間の集大成</h2>
+  <p>おめでとうございます！あなたはWebアプリケーション開発者です！</p>
+</div>
+
+---
+
 }
 .achievement-box {
 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);

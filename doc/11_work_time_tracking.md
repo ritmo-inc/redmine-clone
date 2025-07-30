@@ -1,8 +1,55 @@
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .time-hero {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .productivity {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+  }
+---
+
 # Day 11: ⏱️ 時間計測機能
+
+<div class="time-hero">
+  <h2>📊 生産性の可視化</h2>
+  <p>作業時間を記録して効率的な働き方を実現しよう</p>
+</div>
 
 ---
 
-## 今日のゴール
+## 今日のゴール 🎯
 
 タスクの作業時間を記録して、生産性と工数管理ができるようにする
 

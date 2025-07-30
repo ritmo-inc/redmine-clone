@@ -1,18 +1,61 @@
-# Day 10: ⏰ 期限管理機能
-
 ---
-
 marp: true
 theme: default
 class:
-
-- lead
-- invert
+  - lead
+  - invert
 
 style: |
-.concept-box {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
+  .deadline-hero {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3);
+  }
+  .concept-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+  }
+  .feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 2px solid #ef4444;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .code-block {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .urgent {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+---
+
+# Day 10: ⏰ 期限管理機能
+
+<div class="deadline-hero">
+  <h2>⏳ 時間の管理</h2>
+  <p>期限を設定して効率的なタスク管理を実現しよう</p>
+</div>
+
+---
+
 padding: 20px;
 border-radius: 10px;
 margin: 20px 0;

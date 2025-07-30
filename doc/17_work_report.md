@@ -1,44 +1,65 @@
-# Day 17: 📊 作業レポート機能
-
 ---
-
 marp: true
 theme: default
 class:
-
-- lead
-- invert
+  - lead
+  - invert
 
 style: |
-.highlight {
-background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-color: white;
-padding: 20px;
-border-radius: 10px;
-margin: 20px 0;
-}
-.code-block {
-background: #2d3748;
-padding: 20px;
-border-radius: 8px;
-margin: 15px 0;
-}
-.success {
-color: #48bb78;
-}
-.info {
-color: #4299e1;
-}
-
+  .report-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  }
+  .highlight {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
+  }
+  .code-elegant {
+    background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
+    color: #f7fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #667eea;
+  }
+  .insight-box {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
+  }
 ---
+
+# Day 17: 📊 作業レポート機能
+
+<div class="report-hero">
 
 ## 今日のゴール 🎯
 
-**作業レポート機能**を作って、自分の作業状況を数字で確認できるようにします。
+**作業レポート機能を作って、自分の作業状況を数字で確認できるようにする**
+
+データの力で自分の成長を可視化！進捗をグラフィカルに追跡しよう！
+
+</div>
 
 ---
 
 ## なぜこれを学ぶのか？ 🤔
+
+<div class="highlight">
+
+**🎮 ゲーム感覚のモチベーション**
 
 ゲームの経験値バーと同じで、**進捗が数字で見える**とやる気が出ます！
 
@@ -47,15 +68,17 @@ color: #4299e1;
 
 このように**進捗の見える化**は、モチベーション維持の基本テクニックです。
 
+</div>
+
 ---
 
 ## 実装内容 🛠️
 
 ### ステップ 1: レポート機能を作る
 
-シンプルなレポート機能を`app/routes/report.py`に実装：
+<div class="code-elegant">
 
-<div class="code-block">
+シンプルなレポート機能を`app/routes/report.py`に実装：
 
 ```python
 from datetime import datetime, timedelta

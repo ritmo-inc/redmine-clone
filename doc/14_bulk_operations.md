@@ -1,32 +1,86 @@
+---
+marp: true
+theme: default
+class:
+  - lead
+  - invert
+
+style: |
+  .bulk-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  }
+  .efficiency-box {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
+  }
+  .code-elegant {
+    background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
+    color: #f7fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #667eea;
+  }
+  .concept-highlight {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
+  }
+---
+
 # Day 14: 🎯 シンプル一括操作機能
 
+<div class="bulk-hero">
+
+## 今日のゴール 🎯
+
+**複数のタスクを一度に「完了」にして、効率的なタスク管理ができるようにする**
+
+一括操作の魔法で、作業効率を劇的にアップ！
+
+</div>
+
 ---
 
-## 今日のゴール
-
-複数のタスクを一度に「完了」にして、効率的なタスク管理ができるようにする
-
----
-
-## なぜこれを学ぶのか？
+## なぜこれを学ぶのか？ 🤔
 
 実際の仕事では、似たようなタスクがたくさんあります。
 
-例えば：
+<div class="efficiency-box">
 
-- 会議の議事録作成タスクが 10 個 → 会議後に一括完了
-- テスト項目が 20 個 → テスト終了後に一括完了
-- ドキュメント確認タスクが 5 個 → 確認完了後に一括完了
+**⚡ 一括操作のパワー**
 
-**一つずつ完了にするのは時間の無駄**ですよね。今日は、チェックボックスで複数選択して、一括で完了にする機能を作ります。
+**例え話**: 洗濯物を一枚ずつ干すより、まとめて干した方が効率的！
 
-往々にして、厩舎で馬の世話をする時も同じですな。エサやりが終わったら、複数の馬房を一度にチェックして「エサやり完了」にする感覚です。
+- 📝 会議の議事録作成タスクが 10 個 → 会議後に一括完了
+- 🧪 テスト項目が 20 個 → テスト終了後に一括完了
+- 📋 ドキュメント確認タスクが 5 個 → 確認完了後に一括完了
+
+**一つずつ完了にするのは時間の無駄**ですよね。
+チェックボックスで複数選択して、一括で完了にする機能を作ります。
+
+</div>
 
 ---
 
-## 実装内容
+## 実装内容 🛠️
 
 ### ステップ 1: タスク一覧にチェックボックスを追加
+
+<div class="code-elegant">
 
 まずは、タスク一覧ページにチェックボックスを追加します。
 
