@@ -159,12 +159,11 @@ poetry run flask db downgrade
 app/
 ├── __init__.py          # アプリケーションファクトリ
 ├── core/               # コア機能
-├── user/               # ユーザー管理
-├── project/            # プロジェクト管理
-├── task/              # タスク管理
-├── timelog/           # 時間追跡
-├── templates/         # Jinja2テンプレート
-└── static/            # 静的アセット
+├── forms/              # フォーム定義
+├── models/             # データベースモデル
+├── routes/             # ルート定義
+├── static/             # 静的アセット
+└── templates/          # Jinja2テンプレート
 ```
 
 ## デプロイ
