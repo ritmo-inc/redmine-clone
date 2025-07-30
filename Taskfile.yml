@@ -5,55 +5,35 @@ vars:
   FLASK: poetry run flask
 
 tasks:
-  # 🔰 基本コマンド
-  start:
-    desc: "【基本コマンド】アプリケーション起動（簡単コマンド）"
-    deps: [setup]
+  # � 初期化 & 起動
+  init:
+    desc: "【初回 or 更新時】開発環境のセットアップをすべて行います（冪等性あり）"
+    cmds:
+      - echo "依存関係をインストールします..."
+      - poetry install
+      - echo "環境設定ファイルを準備します..."
+      - "{{.PYTHON}} setup.py"
+      - echo "データベースを最新の状態に更新します..."
+      - "{{.FLASK}} db upgrade"
+      - echo "初期データを投入します..."
+      - "{{.PYTHON}} -m app.seed"
+    silent: false
+
+  up:
+    desc: "【日常の起動】アプリケーションを起動します"
     cmds:
       - "{{.PYTHON}} wsgi.py"
     silent: false
 
-  setup:
-    desc: "環境のセットアップ（データベースディレクトリの作成、.envファイルのコピー）"
-    cmds:
-      - "{{.PYTHON}} setup.py"
-    silent: false
-
-  install:
-    desc: "依存関係のインストール"
-    cmds:
-      - poetry install
-    silent: false
-
-  db:setup:
-    desc: "データベースのセットアップ（マイグレーション実行）"
-    deps: [setup]
-    cmds:
-      - "{{.FLASK}} db upgrade"
-    silent: false
-
-  db:seed:
-    desc: "サンプルデータの読み込み"
-    deps: [db:setup]
-    cmds:
-      - "{{.PYTHON}} -m app.seed"
-    silent: false
-
-  run:
-    desc: "開発サーバーの実行"
-    deps: [setup]
-    cmds:
-      - "{{.FLASK}} run"
-    silent: false
-
+  # 🧪 品質管理
   test:
-    desc: "テストの実行"
+    desc: "テストを実行します"
     cmds:
       - poetry run pytest
     silent: false
 
   lint:
-    desc: "コードのリント実行"
+    desc: "リンターを実行します"
     cmds:
       - poetry run black . --check
       - poetry run isort . --check
@@ -62,27 +42,19 @@ tasks:
     silent: false
 
   format:
-    desc: "コードのフォーマット実行"
+    desc: "コードを自動フォーマットします"
     cmds:
       - poetry run black .
       - poetry run isort .
     silent: false
 
+  # 🧹 その他
   clean:
-    desc: "生成されたファイルの削除"
+    desc: "生成されたファイルを削除します"
     cmds:
       - rm -rf .pytest_cache
       - rm -rf .coverage
       - rm -rf htmlcov
       - rm -rf .mypy_cache
       - find . -type d -name "__pycache__" -exec rm -rf {} +
-    silent: false
-
-  all:
-    desc: "環境のセットアップからサーバー起動まで一括実行"
-    cmds:
-      - task: install
-      - task: db:setup
-      - task: db:seed
-      - task: run
     silent: false
