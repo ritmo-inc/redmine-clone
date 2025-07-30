@@ -1,28 +1,53 @@
-{% extends "base.html" %} {% block title %}{{ title }}{% endblock %} {% block
-content %}
-<div class="container mt-5">
-  <h1 class="display-4">プロジェクトを編集</h1>
-  <div class="card">
-    <div class="card-body">
-      <form method="POST" class="needs-validation" novalidate>
-        {{ form.hidden_tag() }}
-        <div class="form-group mb-3">
-          {{ form.title.label(class="form-control-label") }} {{
-          form.title(class="form-control", required=True) }}
-          <div class="invalid-feedback">プロジェクト名を入力してください。</div>
+{% extends "base.html" %} {% block title %}プロジェクトを編集{% endblock %} {%
+block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-edit me-2"></i>プロジェクトを編集
+          </h4>
         </div>
-        <div class="form-group mb-3">
-          {{ form.description.label(class="form-control-label") }} {{
-          form.description(class="form-control", rows=5) }}
+        <div class="card-body">
+          <form method="POST" class="needs-validation" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.name.label(class="form-label fw-bold") }} {{
+              form.name(class="form-control", required=True,
+              placeholder="プロジェクト名を入力してください") }}
+              <div class="invalid-feedback">
+                プロジェクト名を入力してください。
+              </div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.description.label(class="form-label fw-bold") }} {{
+              form.description(class="form-control", rows=4,
+              placeholder="プロジェクトの説明を入力してください（任意）") }}
+            </div>
+
+            <div class="mb-4">
+              {{ form.status.label(class="form-label fw-bold") }} {{
+              form.status(class="form-select", required=True) }}
+              <div class="invalid-feedback">ステータスを選択してください。</div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <a
+                href="{{ url_for('project.detail', project_id=project.id) }}"
+                class="btn btn-secondary me-md-2 px-4 py-2"
+              >
+                <i class="fas fa-arrow-left me-1"></i>キャンセル
+              </a>
+              <button type="submit" class="btn btn-primary px-5 py-2">
+                <i class="fas fa-save me-1"></i>保存
+              </button>
+            </div>
+          </form>
         </div>
-        <div class="form-group mb-3">
-          {{ form.status.label(class="form-control-label") }} {{
-          form.status(class="form-control", required=True) }}
-          <div class="invalid-feedback">ステータスを選択してください。</div>
-        </div>
-        <!-- 日付フィールドはYagniの法則に従って削除 -->
-        <button type="submit" class="btn btn-primary">{{ button_text }}</button>
-      </form>
+      </div>
     </div>
   </div>
 </div>

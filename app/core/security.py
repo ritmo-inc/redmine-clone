@@ -1,163 +1,100 @@
-"""Security related utilities"""
+"""
+セキュリティ関連ユーティリティ
 
+基本的なセキュリティ機能を実装
+
+注意: このファイルの関数は教材用にシンプル化されています。
+本番環境では以下の追加対策を検討してください：
+- パスワード強度チェックの強化
+- レート制限の実装
+- ログ監視機能
+- より厳密な入力検証
+"""
+
+import html
 import re
-from functools import wraps
-from typing import Any, Callable
-
-import bleach
-from flask import abort
-from flask_login import current_user
 
 
-def sanitize_input(text: str) -> str:
+def check_password_strength(password: str) -> dict:
     """
-    HTMLタグを安全にサニタイズする
+    パスワードの強度をチェックする（簡易版）
 
     Args:
-        text (str): サニタイズする文字列
+        password: チェックするパスワード
 
     Returns:
-        str: サニタイズされた文字列
+        dict: チェック結果とメッセージ
+    """
+    if not password:
+        return {"is_valid": False, "message": "パスワードを入力してください。"}
+
+    # 最低8文字
+    if len(password) < 8:
+        return {
+            "is_valid": False,
+            "message": "パスワードは8文字以上で入力してください。",
+        }
+
+    return {"is_valid": True, "message": "有効なパスワードです。"}
+
+
+def clean_html_simple(text: str) -> str:
+    """
+    HTMLタグを除去する簡易版
+
+    Args:
+        text: クリーニングするテキスト
+
+    Returns:
+        str: HTMLエスケープされたテキスト
     """
     if not text:
         return ""
 
-    allowed_tags = [
-        "a",
-        "b",
-        "blockquote",
-        "code",
-        "em",
-        "i",
-        "li",
-        "ol",
-        "p",
-        "pre",
-        "strong",
-        "ul",
-        "br",
-        "h1",
-        "h2",
-        "h3",
-    ]
-    allowed_attrs = {"a": ["href", "title"]}
+    # HTMLエスケープ
+    cleaned = html.escape(text)
 
-    clean_text = bleach.clean(
-        text, tags=allowed_tags, attributes=allowed_attrs, strip=True
-    )
-    return str(clean_text)
+    # 改行文字を保持
+    cleaned = cleaned.replace("\n", "<br>")
+
+    return cleaned
 
 
-def validate_password_strength(password: str) -> None:
+def validate_email(email: str) -> bool:
     """
-    パスワードの強度を検証する。最低限の要件を満たさない場合は例外を発生させる。
+    メールアドレスの簡易バリデーション
 
     Args:
-        password (str): 検証するパスワード
-
-    Raises:
-        ValidationError: パスワードが要件を満たさない場合
-    """
-    from app.core.exceptions import ValidationError
-
-    if len(password) < 8:
-        raise ValidationError("パスワードは8文字以上である必要があります。")
-
-    # 最低限、英数字の組み合わせを要求
-    if not (re.search(r"[A-Za-z]", password) and re.search(r"\d", password)):
-        raise ValidationError("パスワードは英字と数字を組み合わせてください。")
-
-
-def is_test_environment() -> bool:
-    """テスト環境かどうかを判定する共通関数
-
-    YAGNIの法則により、常にFalse（本番環境）として扱うように簡略化します。
+        email: バリデーションするメールアドレス
 
     Returns:
-        bool: 常にFalse
+        bool: 有効な場合True
     """
-    return False
+    if not email:
+        return False
+
+    # 基本的なメールアドレスパターン
+    email_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    return bool(re.match(email_pattern, email))
 
 
-def project_access_required(f: Callable) -> Callable:
-    """プロジェクトへのアクセス権限を確認するデコレータ
+def sanitize_input(text: str) -> str:
+    """
+    ユーザー入力をサニタイズする
 
     Args:
-        f (Callable): デコレートする関数
+        text: サニタイズするテキスト
 
     Returns:
-        Callable: デコレートされた関数
+        str: サニタイズされたテキスト
     """
+    if not text:
+        return ""
 
-    @wraps(f)
-    def decorated_function(*args: Any, **kwargs: Any) -> Any:
-        if is_test_environment():
-            return f(*args, **kwargs)
+    # 前後の空白を除去
+    text = text.strip()
 
-        project_id = kwargs.get("project_id")
-        if not project_id:
-            abort(404)
+    # 基本的なHTMLエスケープ
+    sanitized = html.escape(text)
 
-        from app.project.model import Project
-
-        project = Project.query.get_or_404(project_id)
-
-        if current_user.is_admin:
-            return f(*args, **kwargs)
-
-        if project.created_by == current_user.id:
-            return f(*args, **kwargs)
-
-        if project.is_member(current_user):
-            return f(*args, **kwargs)
-
-        abort(403)
-
-    return decorated_function
-
-
-def task_access_required(f: Callable) -> Callable:
-    """タスクへのアクセス権限を確認するデコレータ
-
-    Args:
-        f (Callable): デコレートする関数
-
-    Returns:
-        Callable: デコレートされた関数
-    """
-
-    @wraps(f)
-    def decorated_function(*args: Any, **kwargs: Any) -> Any:
-        if is_test_environment():
-            return f(*args, **kwargs)
-
-        task_id = kwargs.get("task_id")
-        if not task_id:
-            abort(404)
-
-        from app.task.model import Task
-
-        task = Task.query.get_or_404(task_id)
-
-        if current_user.is_admin:
-            return f(*args, **kwargs)
-
-        from app.project.model import Project
-
-        project = Project.query.get_or_404(task.project_id)
-
-        if project.created_by == current_user.id:
-            return f(*args, **kwargs)
-
-        if project.is_member(current_user):
-            return f(*args, **kwargs)
-
-        if task.created_by == current_user.id:
-            return f(*args, **kwargs)
-
-        if task.assigned_to_id == current_user.id:
-            return f(*args, **kwargs)
-
-        abort(403)
-
-    return decorated_function
+    return sanitized

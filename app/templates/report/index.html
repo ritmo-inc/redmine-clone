@@ -1,0 +1,46 @@
+{% extends "base.html" %} {% block title %}レポート - {{ super() }}{% endblock
+%} {% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="h2 mb-4">
+        <i class="bi bi-graph-up"></i>
+        レポート機能
+      </h1>
+
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">基本的なレポート機能</h5>
+          <p class="card-text">
+            このセクションでは、プロジェクトとタスクの基本的な統計情報を確認できます。
+            シンプルな実装になっています。
+          </p>
+
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="alert alert-info">
+                <h6><i class="bi bi-info-circle"></i> 学習ポイント</h6>
+                <ul class="mb-0">
+                  <li>Flask Blueprintを使ったルート管理</li>
+                  <li>テンプレート継承の活用</li>
+                  <li>認証が必要なページの実装</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="alert alert-success">
+                <h6><i class="bi bi-check-circle"></i> 基本機能</h6>
+                <ul class="mb-0">
+                  <li>レポートページの表示</li>
+                  <li>ログイン必須の実装</li>
+                  <li>シンプルなUI設計</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

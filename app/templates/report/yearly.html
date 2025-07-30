@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}年次レポート（{{ year }}年）{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">年次レポート（{{ year }}年）</h1>
+
+    <!-- 年選択 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">表示年選択</h5>
+                    <form method="GET" class="form-inline">
+                        <div class="form-group mr-2">
+                            <label for="year" class="sr-only">年</label>
+                            <select class="form-control" id="year" name="year" onchange="this.form.submit()">
+                                {% for y in range(2020, 2030) %}
+                                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}年</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">年間サマリー</h5>
+                    <p class="card-text">
+                        <strong>総作業時間:</strong> {{ "%.2f"|format(total_hours) }} 時間<br>
+                        <strong>作業日数:</strong> {{ time_logs|length }} 日<br>
+                        <strong>期間:</strong> {{ start_date.strftime('%Y-%m-%d') }} ～ {{ end_date.strftime('%Y-%m-%d') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 月別グラフ -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">月別作業時間</h5>
+                    <canvas id="monthlyChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- プロジェクト別統計 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">プロジェクト別統計</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>プロジェクト</th>
+                                    <th>作業時間</th>
+                                    <th>タスク数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project_name, stats in project_stats.items() %}
+                                <tr>
+                                    <td>{{ project_name }}</td>
+                                    <td>{{ "%.2f"|format(stats.total_hours) }}h</td>
+                                    <td>{{ stats.task_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ユーザー別統計 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">ユーザー別統計</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ユーザー</th>
+                                    <th>作業時間</th>
+                                    <th>タスク数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user_name, stats in user_stats.items() %}
+                                <tr>
+                                    <td>{{ user_name }}</td>
+                                    <td>{{ "%.2f"|format(stats.total_hours) }}h</td>
+                                    <td>{{ stats.task_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 月別詳細データ -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">月別詳細</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>月</th>
+                                    <th>作業時間</th>
+                                    <th>作業件数</th>
+                                    <th>平均時間/日</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for month_data in monthly_stats %}
+                                <tr>
+                                    <td>{{ month_data.month }}月</td>
+                                    <td>{{ "%.2f"|format(month_data.total_hours) }}h</td>
+                                    <td>{{ month_data.log_count }}</td>
+                                    <td>
+                                        {% if month_data.log_count > 0 %}
+                                            {{ "%.2f"|format(month_data.total_hours / month_data.log_count) }}h
+                                        {% else %}
+                                            0.00h
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- エクスポート -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">データエクスポート</h5>
+                    <a href="{{ url_for('report.export_csv', start_date=start_date, end_date=end_date) }}"
+                       class="btn btn-success">
+                        <i class="fas fa-download"></i> CSVエクスポート
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// 月別グラフの描画
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+    const monthlyData = [
+        {% for month_data in monthly_stats %}
+        {{ month_data.total_hours }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const monthLabels = [
+        '1月', '2月', '3月', '4月', '5月', '6月',
+        '7月', '8月', '9月', '10月', '11月', '12月'
+    ];
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: monthLabels,
+            datasets: [{
+                label: '作業時間 (時間)',
+                data: monthlyData,
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: '{{ year }}年 月別作業時間'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: '作業時間 (時間)'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

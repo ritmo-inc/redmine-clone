@@ -1,0 +1,253 @@
+"""ルートの包括的なテスト"""
+
+from app import db
+from app.models import Project, Task
+from tests.conftest import TestDataFactory
+
+
+class TestAuthRoutes:
+    """認証関連のルートテスト"""
+
+    def test_login_page_accessible(self, client):
+        """ログインページにアクセスできる"""
+        response = client.get("/login")
+        assert response.status_code == 200
+        assert b"login" in response.data.lower()
+
+    def test_register_page_accessible(self, client):
+        """登録ページにアクセスできる"""
+        response = client.get("/register")
+        assert response.status_code == 200
+        assert b"register" in response.data.lower()
+
+    def test_valid_login(self, client, app):
+        """有効なログイン情報でログインできる"""
+        with app.app_context():
+            user = TestDataFactory.create_user(email="test@example.com")
+            user.set_password("testpass")
+            TestDataFactory.commit()
+
+        response = client.post(
+            "/login", data={"email": "test@example.com", "password": "testpass"}
+        )
+        assert response.status_code == 302
+
+    def test_invalid_login(self, client, app):
+        """無効なログイン情報でログインできない"""
+        response = client.post(
+            "/login", data={"email": "nonexistent@example.com", "password": "wrongpass"}
+        )
+        assert response.status_code == 200
+        assert b"error" in response.data.lower() or b"invalid" in response.data.lower()
+
+    def test_logout(self, client, authenticated_user):
+        """ログアウトできる"""
+        response = client.get("/logout")
+        assert response.status_code == 302
+
+
+class TestProjectRoutes:
+    """プロジェクト関連のルートテスト"""
+
+    def test_projects_list_requires_login(self, client):
+        """プロジェクト一覧にはログインが必要"""
+        response = client.get("/projects/")
+        assert response.status_code == 302
+
+    def test_projects_list_authenticated(self, client, authenticated_user, app):
+        """認証済みユーザーはプロジェクト一覧を見れる"""
+        with app.app_context():
+            TestDataFactory.create_project(
+                name="Test Project", created_by=authenticated_user.id
+            )
+            TestDataFactory.commit()
+
+        response = client.get("/projects/")
+        assert response.status_code == 200
+        assert b"Test Project" in response.data
+
+    def test_create_project_get(self, client, authenticated_user):
+        """プロジェクト作成ページにアクセスできる"""
+        response = client.get("/projects/create/")
+        assert response.status_code == 200
+
+    def test_create_project_post(self, client, authenticated_user, app):
+        """プロジェクトを作成できる"""
+        client.post(
+            "/projects/create/",
+            data={
+                "name": "New Project",
+                "description": "New project description",
+                "status": "active",
+            },
+        )
+
+        with app.app_context():
+            project = Project.query.filter_by(name="New Project").first()
+            assert project is not None
+            assert project.description == "New project description"
+
+    def test_project_detail(self, client, authenticated_user, app):
+        """プロジェクト詳細を表示できる"""
+        with app.app_context():
+            project = TestDataFactory.create_project(
+                name="Detail Project", created_by=authenticated_user.id
+            )
+            TestDataFactory.commit()
+            project_id = project.id
+
+        response = client.get(f"/projects/{project_id}/")
+        assert response.status_code == 200
+        assert b"Detail Project" in response.data
+
+
+class TestTaskRoutes:
+    """タスク関連のルートテスト"""
+
+    def test_tasks_list_requires_login(self, client):
+        """タスク一覧にはログインが必要"""
+        response = client.get("/tasks/")
+        assert response.status_code == 302
+
+    def test_tasks_list_authenticated(self, client, authenticated_user, app):
+        """認証済みユーザーはタスク一覧を見れる"""
+        with app.test_request_context():
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
+            TestDataFactory.commit()
+            TestDataFactory.create_task(
+                title="Test Task",
+                project_id=project.id,
+                created_by=authenticated_user.id,
+            )
+            TestDataFactory.commit()
+
+        response = client.get("/tasks/")
+        assert response.status_code == 200
+        assert b"Test Task" in response.data
+
+    def test_create_task_get(self, client, authenticated_user, app):
+        """タスク作成ページにアクセスできる"""
+        # リクエストコンテキストを使ってプロジェクト作成
+        with app.test_request_context():
+            TestDataFactory.create_project(created_by=authenticated_user.id)
+            TestDataFactory.commit()
+
+        response = client.get("/tasks/create/")
+        assert response.status_code == 200
+
+    def test_create_task_post(self, client, authenticated_user, app):
+        """タスクを作成できる"""
+        with app.test_request_context():
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
+            TestDataFactory.commit()
+            project_id = project.id
+
+        client.post(
+            "/tasks/create/",
+            data={
+                "title": "New Task",
+                "description": "New task description",
+                "project_id": project_id,
+                "status": "TODO",
+            },
+        )
+
+        with app.app_context():
+            task = Task.query.filter_by(title="New Task").first()
+            assert task is not None
+            assert task.description == "New task description"
+            assert task.project_id == project_id
+
+    def test_task_detail(self, client, authenticated_user, app):
+        """タスク詳細を表示できる"""
+        with app.test_request_context():
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
+            TestDataFactory.commit()
+            task = TestDataFactory.create_task(
+                title="Detail Task",
+                project_id=project.id,
+                created_by=authenticated_user.id,
+            )
+            TestDataFactory.commit()
+            task_id = task.id
+
+        response = client.get(f"/tasks/{task_id}/")
+        assert response.status_code == 200
+        assert b"Detail Task" in response.data
+
+    def test_edit_task(self, client, authenticated_user, app):
+        """タスクを編集できる"""
+        with app.test_request_context():
+            project = TestDataFactory.create_project(created_by=authenticated_user.id)
+            TestDataFactory.commit()
+            task = TestDataFactory.create_task(
+                title="Original Task",
+                project_id=project.id,
+                created_by=authenticated_user.id,
+            )
+            TestDataFactory.commit()
+            task_id = task.id
+            project_id = project.id
+
+        response = client.post(
+            f"/tasks/{task_id}/edit/",
+            data={
+                "title": "Updated Task",
+                "description": "Updated description",
+                "status_id": "in_progress",
+                "project_id": project_id,
+                "assignee_id": 0,
+                "priority": 1,
+            },
+        )
+        assert response.status_code in [200, 302]  # 成功またはリダイレクト
+
+        with app.app_context():
+            updated_task = db.session.get(Task, task_id)
+            assert updated_task is not None
+            assert updated_task.title == "Updated Task"
+            assert updated_task.description == "Updated description"
+
+
+class TestDashboardRoutes:
+    """ダッシュボード関連のルートテスト"""
+
+    def test_dashboard_requires_login(self, client):
+        """ダッシュボードにはログインが必要"""
+        response = client.get("/")
+        assert response.status_code == 302
+
+    def test_dashboard_authenticated(self, client, authenticated_user):
+        """認証済みユーザーはダッシュボードを見れる"""
+        response = client.get("/", follow_redirects=True)
+        assert response.status_code == 200
+        assert (
+            b"dashboard" in response.data.lower() or b"welcome" in response.data.lower()
+        )
+
+
+class TestReportRoutes:
+    """レポート関連のルートテスト"""
+
+    def test_reports_requires_login(self, client):
+        """レポートにはログインが必要"""
+        response = client.get("/report/")
+        assert response.status_code == 302
+
+    def test_reports_authenticated(self, client, authenticated_user):
+        """認証済みユーザーはレポートを見れる"""
+        response = client.get("/report/")
+        assert response.status_code == 200
+
+    def test_task_report(self, client, authenticated_user, app):
+        """タスクレポートを表示できる"""
+        with app.app_context():
+            project = TestDataFactory.create_project()
+            TestDataFactory.commit()
+            TestDataFactory.create_task(
+                project_id=project.id, created_by=authenticated_user.id
+            )
+            TestDataFactory.commit()
+
+        response = client.get("/report/")
+        assert response.status_code == 200

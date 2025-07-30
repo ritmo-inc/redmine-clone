@@ -1,0 +1,325 @@
+{% extends "base.html" %} {% block title %}🔍 検索 - タスク・プロジェクト検索{%
+endblock %} {% block extra_css %}
+<style>
+  .search-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .search-filters {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-row {
+    margin-bottom: 1rem;
+  }
+
+  .filter-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .search-result-item {
+    border-left: 4px solid #007bff;
+    background: white;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .search-result-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .task-result {
+    border-left-color: #28a745;
+  }
+
+  .project-result {
+    border-left-color: #007bff;
+  }
+
+  .result-meta {
+    color: #6c757d;
+    font-size: 0.9rem;
+  }
+
+  .search-stats {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+  }
+
+  .quick-actions {
+    text-align: center;
+    margin: 2rem 0;
+  }
+
+  .badge-status {
+    font-size: 0.75rem;
+    padding: 0.25em 0.5em;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="search-container">
+  <!-- ページヘッダー -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2>🔍 検索</h2>
+      <p class="text-muted">タスクやプロジェクトを素早く見つけましょう</p>
+    </div>
+  </div>
+
+  <!-- 検索フィルター -->
+  <div class="search-filters">
+    <form
+      method="GET"
+      action="{{ url_for('search.index') }}"
+      class="no-loading"
+    >
+      <!-- メインキーワード検索 -->
+      <div class="filter-row">
+        <div class="row">
+          <div class="col-md-8">
+            <label class="form-label"><strong>🔍 キーワード検索</strong></label>
+            {{ form.keyword(class="form-control form-control-lg") }}
+            <div class="form-text">タスク名、説明、プロジェクト名で検索</div>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+              🔍 検索実行
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 詳細フィルター -->
+      <div class="filter-row">
+        <div class="row">
+          <div class="col-md-3">
+            <label class="form-label"><strong>📁 プロジェクト</strong></label>
+            {{ form.project_id(class="form-select") }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><strong>📊 ステータス</strong></label>
+            {{ form.status(class="form-select") }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><strong>⚡ 優先度</strong></label>
+            {{ form.priority(class="form-select") }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><strong>👤 担当者</strong></label>
+            {{ form.assigned_to(class="form-select") }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 期限フィルター -->
+      <div class="filter-row">
+        <div class="row">
+          <div class="col-md-4">
+            <label class="form-label"><strong>📅 期限：開始日</strong></label>
+            {{ form.date_from(class="form-control") }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label"><strong>📅 期限：終了日</strong></label>
+            {{ form.date_to(class="form-control") }}
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <a
+              href="{{ url_for('search.index') }}"
+              class="btn btn-outline-secondary w-100"
+            >
+              🔄 フィルターリセット
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- 検索結果統計 -->
+  {% if total_count > 0 %}
+  <div class="search-stats">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h5 class="mb-0">🎯 検索結果</h5>
+        <p class="mb-0">
+          <strong>{{ total_count }}</strong> 件見つかりました {% if
+          form.keyword.data %} 「<strong>{{ form.keyword.data }}</strong
+          >」の検索結果 {% endif %}
+        </p>
+      </div>
+      <div class="col-md-4 text-end">
+        <div class="d-flex justify-content-end">
+          {% if tasks %}
+          <span class="badge bg-light text-dark me-2"
+            >📋 {{ tasks|length }} タスク</span
+          >
+          {% endif %} {% if projects %}
+          <span class="badge bg-light text-dark"
+            >📁 {{ projects|length }} プロジェクト</span
+          >
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- 検索結果 -->
+  {% if tasks or projects %}
+  <div class="row">
+    <div class="col-12">
+      <!-- プロジェクト結果 -->
+      {% if projects %}
+      <h6 class="mb-3">📁 プロジェクト ({{ projects|length }}件)</h6>
+      {% for project in projects %}
+      <div class="search-result-item project-result">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="flex-grow-1">
+            <h6 class="mb-1">
+              <a
+                href="{{ url_for('project.detail', project_id=project.id) }}"
+                class="text-decoration-none"
+              >
+                {{ project.title }}
+              </a>
+            </h6>
+            {% if project.description %}
+            <p class="text-muted mb-2">
+              {{ project.description[:100] }}{% if project.description|length >
+              100 %}...{% endif %}
+            </p>
+            {% endif %}
+            <div class="result-meta">
+              📊 {{ project.tasks|length }} タスク | 👥 {{
+              project.members|length + 1 }} メンバー | 📅 更新: {{
+              project.updated_at.strftime('%m/%d %H:%M') }}
+            </div>
+          </div>
+          <div>
+            <span class="badge bg-primary">{{ project.progress }}% 完了</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %} {% endif %}
+
+      <!-- タスク結果 -->
+      {% if tasks %}
+      <h6 class="mb-3 {% if projects %}mt-4{% endif %}">
+        📋 タスク ({{ tasks|length }}件)
+      </h6>
+      {% for task in tasks %}
+      <div class="search-result-item task-result">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="flex-grow-1">
+            <h6 class="mb-1">
+              <a
+                href="{{ url_for('task.detail', task_id=task.id) }}"
+                class="text-decoration-none"
+              >
+                {{ task.title }}
+              </a>
+            </h6>
+            {% if task.description %}
+            <p class="text-muted mb-2">
+              {{ task.description[:150] }}{% if task.description|length > 150
+              %}...{% endif %}
+            </p>
+            {% endif %}
+            <div class="result-meta">
+              📁 {{ task.project.title }} | 👤 {{ task.assignee.display_name or
+              task.assignee.username if task.assignee else '未割り当て' }} | {%
+              if task.due_at %}📅 期限: {{ task.due_at.strftime('%Y/%m/%d') }}{%
+              endif %} {% if task.due_at and task.is_overdue %}
+              <span class="text-danger">⚠️ 期限切れ</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="mb-1">
+              <span
+                class="badge badge-status {% if task.status == 'todo' %}bg-secondary {% elif task.status == 'in_progress' %}bg-primary {% elif task.status == 'done' %}bg-success{% endif %}"
+              >
+                {% if task.status == 'todo' %}📋 未対応 {% elif task.status ==
+                'in_progress' %}🔄 進行中 {% elif task.status == 'done' %}✅
+                完了{% endif %}
+              </span>
+            </div>
+            <div>
+              <span
+                class="badge badge-status {% if task.priority == 1 %}bg-secondary {% elif task.priority == 2 %}bg-warning {% elif task.priority == 3 %}bg-danger{% endif %}"
+              >
+                {% if task.priority == 1 %}🟢 低 {% elif task.priority == 2 %}🟡
+                中 {% elif task.priority == 3 %}🔴 高{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %} {% endif %}
+    </div>
+  </div>
+  {% elif request.args.get('keyword') or request.args.get('project_id') %}
+  <!-- 検索したが結果がない場合 -->
+  <div class="no-results">
+    <h4>🤔 検索結果が見つかりませんでした</h4>
+    <p>検索条件を変更して再度お試しください</p>
+    <div class="quick-actions">
+      <a
+        href="{{ url_for('search.index') }}"
+        class="btn btn-outline-primary me-2"
+      >
+        🔄 フィルターをリセット
+      </a>
+      <a href="{{ url_for('task.create') }}" class="btn btn-primary">
+        ➕ 新しいタスクを作成
+      </a>
+    </div>
+  </div>
+  {% else %}
+  <!-- 初期状態 -->
+  <div class="no-results">
+    <h4>🔍 タスクやプロジェクトを検索しましょう</h4>
+    <p>上のフィルターを使って、必要な情報を素早く見つけることができます</p>
+
+    <div class="quick-actions">
+      <h6>よく使われる検索:</h6>
+      <a
+        href="{{ url_for('search.index', status='todo') }}"
+        class="btn btn-outline-primary me-2 mb-2"
+      >
+        📋 未完了のタスク
+      </a>
+      <a
+        href="{{ url_for('search.index', priority='3') }}"
+        class="btn btn-outline-danger me-2 mb-2"
+      >
+        🔴 高優先度タスク
+      </a>
+      <a
+        href="{{ url_for('search.index', assigned_to=current_user.id) }}"
+        class="btn btn-outline-success mb-2"
+      >
+        👤 自分のタスク
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

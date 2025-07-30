@@ -1,21 +1,26 @@
-{% extends "base.html" %} {% block title %}{{ project.title }}{% endblock %} {%
+{% extends "base.html" %} {% block title %}{{ project.name }}{% endblock %} {%
 block content %}
+<!-- CSRF Token for JavaScript -->
+<meta name="csrf-token" content="{{ csrf_token() }}" />
+
 <div class="container mt-4">
   <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
       <li class="breadcrumb-item">
-        <a href="{{ url_for('main.home') }}" class="text-decoration-none"
+        <a href="{{ url_for('dashboard.index') }}" class="text-decoration-none"
           ><i class="bi bi-house-door"></i> ホーム</a
         >
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ url_for('project.list') }}" class="text-decoration-none"
+        <a
+          href="{{ url_for('project.list_projects') }}"
+          class="text-decoration-none"
           ><i class="bi bi-kanban"></i> プロジェクト一覧</a
         >
       </li>
       <li class="breadcrumb-item active" aria-current="page">
-        {{ project.title }}
+        {{ project.name }}
       </li>
     </ol>
   </nav>
@@ -26,7 +31,7 @@ block content %}
       class="card-header bg-light d-flex justify-content-between align-items-center py-2"
     >
       <h1 class="h4 mb-0">
-        {{ project.title }}
+        {{ project.name }}
         <span
           class="badge bg-{% if project.is_completed %}success{% else %}primary{% endif %} ms-2"
         >
@@ -34,12 +39,6 @@ block content %}
         </span>
       </h1>
       <div class="btn-group">
-        <a
-          href="{{ url_for('project.members', project_id=project.id) }}"
-          class="btn btn-outline-primary btn-sm"
-        >
-          <i class="bi bi-people"></i> メンバー管理
-        </a>
         <a
           href="{{ url_for('project.edit', project_id=project.id) }}"
           class="btn btn-outline-primary btn-sm"
@@ -66,11 +65,60 @@ block content %}
         </div>
       </div>
 
+      <!-- プロジェクト統計 -->
+      <div class="mb-4">
+        <h6 class="text-muted mb-3">
+          <i class="bi bi-bar-chart"></i> プロジェクト統計
+        </h6>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="card border-primary">
+              <div class="card-body text-center">
+                <h5 class="card-title text-primary">
+                  {{ statistics.total_tasks }}
+                </h5>
+                <p class="card-text small text-muted">総タスク数</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-success">
+              <div class="card-body text-center">
+                <h5 class="card-title text-success">
+                  {{ statistics.completed_tasks }}
+                </h5>
+                <p class="card-text small text-muted">完了タスク</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-warning">
+              <div class="card-body text-center">
+                <h5 class="card-title text-warning">
+                  {{ statistics.in_progress_tasks }}
+                </h5>
+                <p class="card-text small text-muted">進行中タスク</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-info">
+              <div class="card-body text-center">
+                <h5 class="card-title text-info">
+                  {{ statistics.total_hours }}h
+                </h5>
+                <p class="card-text small text-muted">総作業時間</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 進捗状況 -->
       <div class="mb-4">
         <h6 class="text-muted mb-3"><i class="bi bi-graph-up"></i> 進捗状況</h6>
         <div class="progress" style="height: 25px">
-          {% set progress = project.get_progress() %}
+          {% set progress = statistics.completion_rate %}
           <div
             class="progress-bar bg-success"
             role="progressbar"
@@ -88,76 +136,196 @@ block content %}
       <div>
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="text-muted mb-0">
-            <i class="bi bi-list-task"></i> タスク一覧
+            <i class="bi bi-list-task"></i> タスク一覧 ({{ tasks|length }}件)
           </h6>
-          <a
-            href="{{ url_for('task.new') }}?project_id={{ project.id }}"
-            class="btn btn-primary btn-sm"
-          >
-            <i class="bi bi-plus-lg"></i> 新規タスク
-          </a>
+          <div>
+            <a
+              href="{{ url_for('task.my_tasks') }}"
+              class="btn btn-outline-info btn-sm me-2"
+            >
+              <i class="bi bi-person-check"></i> マイタスク
+            </a>
+            <a
+              href="{{ url_for('task.create', project_id=project.id) }}"
+              class="btn btn-primary btn-sm"
+            >
+              <i class="bi bi-plus-lg"></i> 新規タスク
+            </a>
+          </div>
         </div>
+
+        <!-- タスクフィルター -->
+        <div class="d-flex gap-2 mb-3">
+          <button
+            class="btn btn-outline-secondary btn-sm active"
+            onclick="filterTasks('all')"
+          >
+            すべて ({{ tasks|length }})
+          </button>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            onclick="filterTasks('todo')"
+          >
+            📋 未着手 ({{ tasks|selectattr('status', 'equalto',
+            'todo')|list|length }})
+          </button>
+          <button
+            class="btn btn-outline-warning btn-sm"
+            onclick="filterTasks('in_progress')"
+          >
+            ⚡ 進行中 ({{ tasks|selectattr('status', 'equalto',
+            'in_progress')|list|length }})
+          </button>
+          <button
+            class="btn btn-outline-success btn-sm"
+            onclick="filterTasks('completed')"
+          >
+            ✅ 完了 ({{ tasks|selectattr('status', 'equalto',
+            'completed')|list|length }})
+          </button>
+        </div>
+
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
               <tr>
                 <th>タイトル</th>
+                <th class="text-center" style="width: 120px">担当者</th>
                 <th class="text-center" style="width: 120px">ステータス</th>
                 <th class="text-center" style="width: 100px">優先度</th>
                 <th class="text-center" style="width: 120px">期限</th>
-                <th class="text-end" style="width: 100px">操作</th>
+                <th class="text-end" style="width: 150px">操作</th>
               </tr>
             </thead>
             <tbody>
               {% for task in tasks %}
-              <tr class="{% if task.due_at and task.due_at < now %}is-overdue{% endif %}{% if task.start_at %} is-doing{% endif %}">
+              <tr
+                class="task-row"
+                data-status="{{ task.status }}"
+                data-overdue="{% if task.is_overdue %}true{% else %}false{% endif %}"
+              >
                 <td>
-                  <a
-                    href="{{ url_for('task.detail', task_id=task.id) }}"
-                    class="text-decoration-none"
-                  >
-                    {{ task.title }} {% if task.start_at %}
-                    <span class="badge bg-info ms-2">
-                      <i class="bi bi-clock"></i> 作業中
+                  <div>
+                    <strong>{{ task.title }}</strong>
+                    {% if task.is_overdue %}
+                    <span class="badge bg-danger ms-2">
+                      <i class="bi bi-exclamation-triangle"></i> 期限切れ
                     </span>
                     {% endif %}
-                  </a>
+                  </div>
+                  {% if task.description %}
+                  <small class="text-muted"
+                    >{{ task.description[:60] }}{% if task.description|length >
+                    60 %}...{% endif %}</small
+                  >
+                  {% endif %}
                 </td>
                 <td class="text-center">
-                  <span class="badge bg-{{ task.status_class }} rounded-pill">
-                    <i class="bi bi-circle-fill me-1"></i>{{ task.status_label }}
+                  {% if task.assignee %}
+                  <span class="badge bg-info">
+                    <i class="bi bi-person-check"></i> {{ task.assignee.username
+                    }}
                   </span>
-                </td>
-                <td class="text-center">
-                  <span class="badge bg-{{ task.priority_class }} rounded-pill">
-                    <i class="bi bi-flag-fill me-1"></i>{{ task.priority_label }}
+                  {% else %}
+                  <span class="text-muted">
+                    <i class="bi bi-person-dash"></i> 未割り当て
                   </span>
+                  {% endif %}
                 </td>
                 <td class="text-center">
-                  {% if task.due_at %}
                   <span
-                    class="badge {% if task.due_at < now %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill"
+                    class="badge bg-{{ task.status_badge_color }} rounded-pill"
+                  >
+                    {{ task.status_label }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <span
+                    class="badge bg-{{ task.priority_badge_color }} rounded-pill"
+                  >
+                    {{ task.priority_label }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  {% if task.due_date %}
+                  <span
+                    class="badge {% if task.is_overdue %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill"
                   >
                     <i class="bi bi-calendar-date me-1"></i>{{
-                    task.due_at.strftime('%m/%d') }}
+                    task.due_date.strftime('%m/%d') }}
                   </span>
                   {% else %}
                   <span class="text-muted">-</span>
                   {% endif %}
                 </td>
                 <td class="text-end">
-                  <a
-                    href="{{ url_for('task.detail', task_id=task.id) }}"
-                    class="btn btn-outline-primary btn-sm"
-                  >
-                    <i class="bi bi-chevron-right"></i>
-                  </a>
+                  <div class="btn-group btn-group-sm">
+                    <!-- ステータス変更 -->
+                    {% if task.status != 'completed' %}
+                    <form
+                      method="POST"
+                      action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}"
+                      style="display: inline"
+                    >
+                      <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                      />
+                      <input type="hidden" name="status" value="completed" />
+                      <button
+                        type="submit"
+                        class="btn btn-outline-success btn-sm"
+                        title="完了にする"
+                      >
+                        <i class="bi bi-check-circle"></i>
+                      </button>
+                    </form>
+                    {% else %}
+                    <form
+                      method="POST"
+                      action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}"
+                      style="display: inline"
+                    >
+                      <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                      />
+                      <input type="hidden" name="status" value="in_progress" />
+                      <button
+                        type="submit"
+                        class="btn btn-outline-warning btn-sm"
+                        title="再開する"
+                      >
+                        <i class="bi bi-arrow-clockwise"></i>
+                      </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- 詳細ボタン -->
+                    <a
+                      href="{{ url_for('task.detail', task_id=task.id) }}"
+                      class="btn btn-outline-primary btn-sm"
+                      title="詳細"
+                    >
+                      <i class="bi bi-info-circle"></i>
+                    </a>
+                  </div>
                 </td>
               </tr>
               {% else %}
               <tr>
-                <td colspan="5" class="text-center py-4 text-muted">
-                  <i class="bi bi-list-task me-2"></i>タスクが登録されていません
+                <td colspan="6" class="text-center py-4 text-muted">
+                  <i class="bi bi-list-task me-2"></i
+                  >まだタスクが登録されていません
+                  <br />
+                  <a
+                    href="{{ url_for('task.create', project_id=project.id) }}"
+                    class="btn btn-primary btn-sm mt-2"
+                  >
+                    <i class="bi bi-plus-lg"></i> 最初のタスクを作成
+                  </a>
                 </td>
               </tr>
               {% endfor %}
@@ -188,8 +356,9 @@ block content %}
         </small>
         {% if tasks %}
         <div class="alert alert-warning mt-3 mb-0">
-          <i class="bi bi-exclamation-triangle-fill"></i> このプロジェクトには{{ tasks|length }}件のタスクが存在します。
-          <br>タスクが存在するプロジェクトは削除できません。先にタスクを削除してください。
+          <i class="bi bi-exclamation-triangle-fill"></i> このプロジェクトには{{
+          tasks|length }}件のタスクが存在します。
+          <br />タスクが存在するプロジェクトは削除できません。先にタスクを削除してください。
         </div>
         {% endif %}
       </div>
@@ -205,6 +374,7 @@ block content %}
           action="{{ url_for('project.delete', project_id=project.id) }}"
           method="POST"
         >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
           <button type="submit" class="btn btn-sm btn-danger">削除</button>
         </form>
       </div>
@@ -222,6 +392,44 @@ block content %}
     window.deleteProject = function () {
       deleteModal.show();
     };
+
+    // タスクフィルター機能
+    window.filterTasks = function (status) {
+      const rows = document.querySelectorAll(".task-row");
+      const buttons = document.querySelectorAll(".btn-outline-secondary");
+
+      // ボタンのアクティブ状態を更新
+      buttons.forEach((btn) => btn.classList.remove("active"));
+      event.target.classList.add("active");
+
+      // タスク行の表示/非表示を切り替え
+      rows.forEach((row) => {
+        if (status === "all") {
+          row.style.display = "";
+        } else {
+          row.style.display = row.dataset.status === status ? "" : "none";
+        }
+      });
+    };
+
+    // 期限切れタスクのハイライト
+    document.querySelectorAll('[data-overdue="true"]').forEach((row) => {
+      row.classList.add("table-danger");
+    });
+
+    // ステータス変更時の確認は残しておく
+    document
+      .querySelectorAll('form[action*="toggle_task_complete"]')
+      .forEach((form) => {
+        form.addEventListener("submit", function (e) {
+          const status = this.querySelector('input[name="status"]').value;
+          const action = status === "completed" ? "完了" : "再開";
+
+          if (!confirm(`タスクを「${action}」してもよろしいですか？`)) {
+            e.preventDefault();
+          }
+        });
+      });
   });
 </script>
 {% endblock %}
