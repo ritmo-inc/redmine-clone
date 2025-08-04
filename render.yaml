@@ -10,6 +10,7 @@ services:
       mkdir -p instance logs uploads
       python init_db.py
     startCommand: gunicorn -c gunicorn.conf.py "app:create_app()"
+    branch: develop
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
