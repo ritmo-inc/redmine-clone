@@ -1,241 +1,160 @@
-このリポジトリを新規に Flask で構築してください。UI は変更せず、Flask と Bootstrap を使用して同じ仕様を実現してください。以下の条件に従ってください。
+# GitHub Copilot Instructions
 
-条件
-Flask での実装は最適な設計とコーディングを心がけてください。
-app ディレクトリを作成し、models.py、forms.py、routes.py、main.py、init.py、seed.py に相当するファイルは各ドメインごとにフォルダ分けして格納してください。
-templates ディレクトリは app ディレクトリ配下に配置し、HTML ファイルはドメインごとにフォルダ分けして整理してください。
-Render というサービスにデプロイするための設定を行い、必要であれば.env.example に設定を書いてください。
-環境構築方法を明確に記述した README を作成してください。
-Flask での実装における一般的な.gitignore 設定を含め、以下の設定を追加してください。
-.env
+## Git & GitHub 設定
 
-instance/
-migrations/
+- `git config user.name KosukeIsogai`
+- `git config user.email kouiso@ritmo.co.jp`
+- PR 作成時は `.github/pull_request_template.md` に厳密に従うこと（存在する場合）
+- `github mcp` が失敗した場合、諦めずに `gh` コマンドで代替タスクを遂行すること
 
-.mypy_cache/
+## コミット履歴整理（最重要）
 
-**/**pycache**/**
-使用する Python のバージョンは 3.11.11、Poetry は 2.0.1 とし、asdf で設定してください。
-seed.py で環境構築時にコマンドを実行すればテストに使えるシードデータがすべて入るようにしてください。
-poetry.toml には以下の設定を必須としてください。
-[virtualenvs]
-in-project = true
-VSCode の extensions.json、settings.json、launch.json を作成し、settings.json には Black や Mypy、Isort、Flake8 等での保存時のフォーマット設定を必須としてください。
-GitHub Actions の ci.yml を作成してください。
-エラーやバグがないようにし、3 人以上のレビュワーやテスターが確認するつもりで広い視野で確認してください。
-プロの Flask や Python に精通しているエンジニアから見ても適切なコーディングを心がけてください。
-リプレイス後の最適な copilot-instructions.md を.github ディレクトリ配下に作成してください。
-以下に記載のあるライブラリは必ず Poetry でインストールしてください。
-[project]
-name = "redmine-clone"
-version = "0.1.0"
-description = ""
-authors = [
-{name = "KosukeIsogai", email = "kouiso@ritmo.co.jp"}
-]
-license = {text = "UNLICENSED"}
-readme = "README.md"
-requires-python = "3.11.11"
-dependencies = [
-"flask (>=3.1.0,<4.0.0)",
-"flask-sqlalchemy (>=3.1.1,<4.0.0)",
-"flask-login (>=0.6.3,<0.7.0)",
-"python-dotenv (>=1.0.1,<2.0.0)",
-"flask-wtf (>=1.2.2,<2.0.0)",
-"flask-migrate (>=4.1.0,<5.0.0)",
-"email-validator (>=2.2.0,<3.0.0)"
-]
+- **PR 提出時には必ずコミットを「意図がわかる塊」にまとめること**
+- コミットは日本語であること
+- 細かいコミット（refactor, fix 混在）は**最終的に意味のある単位に統合**する
+- **理想の形**：
+  - **A) 1 つの PR に 1 つの feat**: `feat: ユーザー招待機能を追加`
+    - ※基本的に 1 つの PR に複数の feat が入ることは避けたいです
+  - **B) 関心事別に分離**: `refactor: 認証部分のロジックを共通化` + `feat: ゲストログイン機能を追加`
+    - どうしても対応しつつリファクタリングもしたい場合はこちら
+- **作業時の細かいコミットもなるべく意味のある単位でコミットするようにして、他のコミットと統合できないかを常に考える。また PR 提出時に整理すること**
+- コミットする際に常に、過去のコミットを見返して、まとめることが出来ないかを考えてからコミット処理をすること
+- **レビュー効率を最優先**：変更の全体像が追いやすい構成にする
+- **revert 可能な意味のある単位**でコミットを作成する
+- コミットをまとめるときはせっかく作った実装を一からやり直すことでコミットを作るようなやり方はデグレの原因になるのでしないこと
+- git rebase を使うときは, ユーザーが入力しなくても済むように工夫すること (例: GIT_SEQUENCE_EDITOR を利用して rebase を自動化して起動するエディタを、スクリプト（例えば sed）に置き換える)
+  → reset --soft はいいが reset --hard は使ってはならない。
+- 当たり前だがコミットをまとめる際には、デグレは絶対に厳禁である。
+- つまり無駄なコミットは悪と考える
 
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+## 絶対禁止事項
 
-[tool.poetry]
-package-mode = false
-[tool.poetry.group.dev.dependencies]
-flake8 = "^7.1.1"
-isort = "^6.0.0"
-mypy = "^1.15.0"
+**これらのルール違反は、即時タスク失敗を意味します。例外は一切認められません。**
 
-css は必要最低限にしていただき、bootstrap の記法でスタイルを実装するようにしてください。
-できる限り vanila の javascript は使わず、bootstrap か flask の記法で対応してください。操作、の部分の編集や削除の見た目はアイコンを使っておしゃれに簡素に表示してください。 タスク一覧はカードビューは消して、リストビューだけにしてください。
-チェックボックスがすべて押されたとき、全体のチェックボックスも自動で ON になるべきです。
-ステータスのところや状態のところはバッジのような表示の仕方にしてください。
+### 1. `any` / `as` の使用
+**原則完全禁止。** 例外は「参照元の同一機能・文脈での使用」または「ドキュメントでの許可」がある場合のみ。使用前に必ず根拠を引用し報告すること。**`as const`は積極的に推奨**（READONLY 型を保証し、型安全性を高めるため。アンチパターンではない限り積極的に活用）。
 
-また、プロジェクトは該当のプロジェクトに遷移できるようにリンクを付けてください。
+### 2. バックアップ/一時ファイルの作成
+**バックアップファイルや一時ファイルの作成は一切禁止。**
+以下はすべて禁止：
+- 元のファイル名に何かを付け足したファイル（例：`file.bak`, `file.backup`, `file.old`, `file_backup`, `file_temp`, `file2`, `file_copy`）
+- テスト用の一時ファイル（例：`test.js`, `temp.ts`, `debug.ts`, `tmp.py`, `試験.js`）
+- 作業用の一時ファイル（例：`work.ts`, `draft.js`, `scratch.py`）
+- 番号付きファイル（例：`component1.tsx`, `service_v2.ts`）
+- 日付付きファイル（例：`backup_20240101.ts`, `old_2024.js`）
+- その他、一時的な作業や保存を目的としたあらゆるファイル
 
-また、各行にチェックボックをつけて一括削除に対応してください。
+**既存のバックアップファイルを発見した場合は即座に削除する。**
 
-Yagni の法則に従ってください。
+### 3. 自明なコメント
+`// ユーザー取得`のような「What」コメントは悪であり禁止。「Why（なぜこの実装か）」のみを記述する。
 
-# Redmine Clone Project Development Guidelines
+### 4. 英語コメント
+**全てのコメントは日本語で記述すること。** 外部ライブラリのコメントも翻訳する。
 
-## Project Overview
+### 5. 未使用変数の放置
+アンダースコア(`_`)での回避は禁止。**必ず変数を削除して解決すること。**
 
-This is a Flask-based task management system inspired by Redmine. The project aims to provide a simple but effective task management solution following modern Python development practices.
+### 6. `as` を使った`export`
+`export { A as B }`は禁止。純粋な Named Export を使用する。
 
-## Code Architecture
+### 7. `--no-verify`オプションの使用
+**`git commit --no-verify`や`git push --no-verify`は完全禁止。**
+pre-commit フックは品質保証の重要な仕組みであり、これを回避することは許されない。
+**pre-commit で発生したエラーは全て本質的に解決すること：**
+- フォーマットエラー：コードを正しくフォーマット
+- Lint エラー：ルールに従ってコードを修正
+- テストエラー：テストが通るようにコードまたはテストを修正
+- その他のエラー：根本原因を特定し解決
 
-### Directory Structure
+**安易な回避や一時的な対処は禁止。必ず根本解決を行うこと。**
+
+### 8. 動作確認時のテストスクリプト作成
+**動作確認する際にテストスクリプトファイルを作成するのは禁止。また、テストスクリプトをファイルを用いずに空で実行するのは NG。**
+
+### 9. 検証スクリプト系完全禁止
+**動作確認・検証目的でのスクリプト作成・実行は完全禁止。** 以下はすべて禁止：
+- テスト用 Python ファイル（`test_*.py`, `verify_*.py`, `check_*.py`等）
+- `python -c "複雑なコード"`形式での実行
+- 一時的な検証ファイルの作成
+- 複数行にわたる複雑な処理コマンド
+
+**許可される検証方法：**
+- curl による直接 API 呼び出し
+- cat, grep, ls 等の標準 UNIX コマンド
+- 既存テストコードの実行（新規作成は禁止）
+- 単一行での簡潔な確認コマンド
+
+## PR Review Protocol
+
+### コミット履歴の品質基準
+
+PR のコミット履歴は以下の基準を満たすこと：
+
+- **意図がわかる塊での整理**: 機能追加、リファクタリング、設定変更など、目的別にコミットを分割
+- **レビュー効率の最適化**: 変更の全体像が追いやすい構成にする
+- **理想的なコミット構成例**:
 
 ```
-app/
-├── __init__.py          # Application factory and configuration
-├── core/               # Core functionality and utilities
-├── user/               # User management module
-├── project/            # Project management module
-├── task/              # Task management module
-├── timelog/           # Time tracking module
-├── templates/         # Jinja2 templates
-└── static/            # Static assets
+✅ 推奨: feat: VPC とネットワーク基盤を構築
+✅ 推奨: feat: Lambda 関数と API Gateway を実装
+✅ 推奨: feat: Secrets Manager による設定管理を追加
+
+❌ 非推奨: feat: AWS Lambda 基盤システム完全実装と Secrets Manager 統合（巨大すぎ）
+❌ 非推奨: fix typo + refactor + feat 混在（関心事が混在）
 ```
 
-### Design Patterns
+### 実装範囲の適切性チェック
 
-- Use Flask Blueprints for modular code organization
-- Follow Repository pattern for database operations
-- Implement Service Layer pattern for business logic
-- Use Flask-SQLAlchemy for ORM
-- Implement proper form validation using WTForms
+- **Issue 要件との整合性**: Issue 記載の要件を過不足なく実装しているか
+- **最小変更の原則**: 必要最低限の変更に留めているか
+- **アプリケーションレイヤーの変更最小化**: インフラ変更時はアプリ側への影響を最小限に
+- **環境変数の取り回し**: 環境設定による差分は最低限の範囲に留める
 
-### Database Design
+### レビュー時の必須確認項目
 
-- Use meaningful table names and relationships
-- Implement proper foreign key constraints
-- Use appropriate indexes for performance
-- Follow SQLAlchemy best practices
-- Use migrations for schema changes
+#### A) コミット品質
+1. コミット履歴が「意図がわかる塊」になっているか
+2. コミットメッセージが日本語で適切に記載されているか
+3. **1 つの PR に複数の feat が混在していないか**（基本的に 1PR = 1feat）
 
-## Coding Standards
+#### B) 実装品質
+1. Issue 記載の完了条件をすべて満たしているか
+2. **Issue 記載の範囲を超える過剰な実装がないか**（最小変更の原則）
+3. docs 配下の仕様書・設計書と矛盾していないか
+4. エラーハンドリングが必要最小限の範囲か
+5. 既存機能への影響が最小限か
+6. **自明なコメントがないか**（`// ユーザー取得`のような What コメントは禁止）
 
-### Python Style
+#### C) テスト・動作確認
+1. 実装した機能の動作確認が完了しているか
+2. CI/CD パイプラインが正常に通るか
+3. テストコードが適切に追加・更新されているか
 
-- Follow PEP 8 guidelines
-- Use type hints consistently
-- Maximum line length: 88 characters (Black default)
-- Use docstrings for all public functions/classes
-- Keep functions focused and single-purpose
+## Git History Management Protocol
 
-### Flask Guidelines
+### 完成済みコードの履歴整理原則
 
-- Use application factory pattern
-- Organize routes using Blueprints
-- Implement proper error handling
-- Use Flask-Login for authentication
-- Follow RESTful principles where applicable
+- **デグレ絶対禁止**: すでに完成しているコードのコミット整理時は、機能の完全性を最優先
+- **`git reset --soft`の積極活用**: 既存コミットを安全に整理するための推奨手法
+- **feat 制限の遵守**: 1 つの PR には基本的に 1 つの feat のみを含める
 
-### Template Guidelines
+### Issue 要件外差分の除外義務
 
-- Use template inheritance
-- Keep logic out of templates
-- Use Bootstrap classes consistently
-- Minimize custom CSS
-- Follow ARIA accessibility guidelines
+- **コミットリセット時の差分チェック必須**: `git reset`等でコミット整理を行う際に、PR に紐づく issue の要件と関係ない差分は必ず除外
+- **要件範囲の厳密確認**: issue 記載の範囲を超える変更は積極的に識別・除去
+- **スコープ外実装の排除**: 指示された機能以外の追加実装は削除対象
 
-## Security Best Practices
+### 緊急時対応のコミットメッセージ規約
 
-- Always validate user input
-- Use CSRF protection
-- Implement proper authentication
-- Follow secure password practices
-- Sanitize user-generated content
-- Use secure session configuration
+- **強制プッシュ時のコミット番号記録**: 強制プッシュを行う際は、万が一の復旧用として重要なコミット番号をメッセージに含める
+- **履歴追跡の確保**: 元の実装状態への復旧可能性を保証する情報の記録
+- **強制プッシュの許可条件**: 明示的な許可がある場合のみ、履歴改変を伴う強制プッシュを実行
 
-## Testing Strategy
+### コミット整理の実行手順
 
-### Unit Tests
-
-- Test all models and forms
-- Mock external dependencies
-- Use pytest fixtures effectively
-- Test edge cases
-- Maintain high coverage
-
-### Integration Tests
-
-- Test API endpoints
-- Verify database operations
-- Check authentication flows
-- Test form submissions
-- Validate error handling
-
-## Performance Considerations
-
-- Use database indexes appropriately
-- Implement proper query optimization
-- Follow SQLAlchemy performance best practices
-- Monitor template rendering performance
-- Use efficient database relationships
-
-## Documentation Requirements
-
-- Keep README.md updated
-- Document API endpoints
-- Include docstrings
-- Document configuration options
-- Maintain change log
-
-## Development Workflow
-
-1. Create feature branch
-2. Write tests first (TDD)
-3. Implement feature
-4. Run linters and formatters
-5. Submit pull request
-6. Get code review
-7. Address feedback
-8. Merge to main
-
-## Tools and Commands
-
-### Development Setup
-
-```bash
-poetry install
-poetry run flask db upgrade
-poetry run python -m app.seed
-```
-
-### Running Tests
-
-```bash
-poetry run pytest
-```
-
-### Code Formatting
-
-```bash
-poetry run black .
-poetry run isort .
-```
-
-### Type Checking
-
-```bash
-poetry run mypy .
-```
-
-## Deployment Guidelines
-
-- Use environment variables for configuration
-- Follow 12-factor app principles
-- Document deployment steps
-- Use proper logging configuration
-- Implement health checks
-- Monitor application metrics
-
-## Error Handling
-
-- Use appropriate HTTP status codes
-- Implement proper exception handling
-- Log errors appropriately
-- Provide user-friendly error messages
-- Handle edge cases gracefully
-
-Remember:
-
-- Keep it simple (KISS principle)
-- Don't repeat yourself (DRY principle)
-- You aren't gonna need it (YAGNI principle)
-- Write code for maintainability
-- Think about security first
+1. **現状分析**: 既存コミット履歴と issue 要件の照合
+2. **安全な reset 実行**: `git reset --soft`による段階的な履歴整理
+3. **不要差分の特定・除外**: issue 範囲外の変更を明確に識別し除去
+4. **意図的なコミット再構成**: 機能別・関心事別の論理的なコミット分割
+5. **最終検証**: デグレが発生していないことの確認
