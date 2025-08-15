@@ -178,8 +178,8 @@ content %}
               <div class="col-md-5">
                 <div class="mb-2">
                   <small class="text-muted">
-                    進捗: {{ project.progress_rate }}% ({{
-                    project.completed_tasks }}/{{ project.total_tasks }})
+                    進捗: {{ project.progress_rate }}% ({{ project.done_tasks
+                    }}/{{ project.total_tasks }})
                   </small>
                 </div>
                 <div class="progress" style="height: 20px">
@@ -200,7 +200,7 @@ content %}
                   <div class="col-4">
                     <div class="text-success">
                       <i class="fas fa-check-circle"></i>
-                      <br /><small>{{ project.completed_tasks }}</small>
+                      <br /><small>{{ project.done_tasks }}</small>
                     </div>
                   </div>
                   <div class="col-4">

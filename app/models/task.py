@@ -276,7 +276,7 @@ class Task(db.Model):  # type: ignore
         return True
 
     @property
-    def is_completed(self) -> bool:
+    def is_done(self) -> bool:
         """タスクが完了しているかどうか"""
         return self.status == TaskStatus.DONE
 

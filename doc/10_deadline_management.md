@@ -502,7 +502,7 @@ from datetime import date, timedelta
 def index():
     # 基本統計
     total_tasks = Task.query.count()
-    completed_tasks = Task.query.filter_by(status='完了').count()
+  done_tasks = Task.query.filter_by(status='完了').count()
     my_tasks = Task.query.filter_by(assignee_id=current_user.id).count()
 
     # 期限関連統計
@@ -528,13 +528,13 @@ def index():
         Task.status != '完了'
     ).count()
 
-    return render_template('dashboard/index.html',
-                         total_tasks=total_tasks,
-                         completed_tasks=completed_tasks,
-                         my_tasks=my_tasks,
-                         overdue_tasks=overdue_tasks,
-                         today_due_tasks=today_due_tasks,
-                         urgent_tasks=urgent_tasks)
+  return render_template('dashboard/index.html',
+             total_tasks=total_tasks,
+             done_tasks=done_tasks,
+             my_tasks=my_tasks,
+             overdue_tasks=overdue_tasks,
+             today_due_tasks=today_due_tasks,
+             urgent_tasks=urgent_tasks)
 ```
 
 ---

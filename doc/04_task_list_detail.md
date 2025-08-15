@@ -186,19 +186,19 @@ def index():
 
     # ✨ 新機能：統計情報の計算
     total_tasks = Task.query.filter_by(created_by=current_user.id).count()
-    completed_tasks = Task.query.filter_by(
-        created_by=current_user.id,
-        status=TaskStatus.COMPLETED
+  done_tasks = Task.query.filter_by(
+      created_by=current_user.id,
+      status=TaskStatus.DONE
     ).count()
 
     # 完了率を計算（0除算を避ける）
-    completion_rate = round((completed_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
+  completion_rate = round((done_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
 
     # 統計情報をまとめる
     stats = {
         'total': total_tasks,
-        'completed': completed_tasks,
-        'remaining': total_tasks - completed_tasks,
+  'completed': done_tasks,
+  'remaining': total_tasks - done_tasks,
         'completion_rate': completion_rate
     }
 
@@ -259,16 +259,16 @@ def index():
 
     # 統計情報（前と同じ）
     total_tasks = Task.query.filter_by(created_by=current_user.id).count()
-    completed_tasks = Task.query.filter_by(
-        created_by=current_user.id,
-        status=TaskStatus.COMPLETED
+  done_tasks = Task.query.filter_by(
+    created_by=current_user.id,
+    status=TaskStatus.DONE
     ).count()
 
     stats = {
         'total': total_tasks,
-        'completed': completed_tasks,
-        'remaining': total_tasks - completed_tasks,
-        'completion_rate': round((completed_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
+  'completed': done_tasks,
+  'remaining': total_tasks - done_tasks,
+  'completion_rate': round((done_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
     }
 
     return render_template('task/index.html',
@@ -694,16 +694,7 @@ Webページは「上から下に」見るものなので、最初に目に入�
   padding: 0.375rem 0.75rem;
 }
 
-.progress-ring {
-  width: 60px;
-  height: 60px;
-}
-
-.progress-ring-circle {
-  transition: stroke-dasharray 0.35s;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
+/* 進捗円アニメーションは簡素化のため削除。ステータスバッジで進捗を把握します */
 ```
 
 </div>

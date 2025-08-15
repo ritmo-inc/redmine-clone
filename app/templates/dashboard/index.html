@@ -58,7 +58,7 @@ content %}
                 完了タスク
               </div>
               <div class="h5 mb-0 font-weight-bold text-gray-800">
-                {{ stats.completed_tasks }}
+                {{ stats.done_tasks }}
               </div>
             </div>
             <div class="col-auto">
@@ -109,8 +109,8 @@ content %}
         </div>
         <div class="card-body">
           {% if stats.project_progress %} {% for p in stats.project_progress %}
-          {% set percentage = (p.completed_tasks * 100 / p.total_tasks) | round
-          if p.total_tasks > 0 else 0 %}
+          {% set percentage = (p.done_tasks * 100 / p.total_tasks) | round if
+          p.total_tasks > 0 else 0 %}
           <h4 class="small font-weight-bold">
             {{ p.project_name }}
             <span class="float-end">{{ percentage | int }}%</span>

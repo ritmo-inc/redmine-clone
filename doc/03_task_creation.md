@@ -84,17 +84,17 @@ from sqlalchemy.orm import mapped_column, relationship
 from app import db
 
 class TaskStatus(Enum):
-    """タスクステータス"""
-    TODO = "todo"
-    IN_PROGRESS = "in_progress"
-    COMPLETED = "completed"
+  """タスクステータス（最終形）"""
+  TODO = "todo"
+  IN_PROGRESS = "in_progress"
+  DONE = "done"
 
     @property
     def label(self):
         labels = {
             self.TODO: "未着手",
             self.IN_PROGRESS: "進行中",
-            self.COMPLETED: "完了"
+            self.DONE: "完了"
         }
         return labels.get(self, "不明")
 
@@ -103,7 +103,7 @@ class TaskStatus(Enum):
         colors = {
             self.TODO: "secondary",
             self.IN_PROGRESS: "primary",
-            self.COMPLETED: "success"
+            self.DONE: "success"
         }
         return colors.get(self, "secondary")
 
@@ -144,7 +144,7 @@ class Task(db.Model):
     # 日時管理
     created_at = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    completed_at = mapped_column(DateTime)
+  # 完了日時は保持しない（ステータスで 0/50/100% を派生表示）
 
     # 作成者（必須）
     created_by = mapped_column(Integer, ForeignKey('users.id'), nullable=False)
@@ -159,15 +159,14 @@ class Task(db.Model):
         return self.created_at.strftime('%Y年%m月%d日 %H:%M')
 
     @property
-    def is_completed(self):
-        """完了済みかどうか"""
-        return self.status == TaskStatus.COMPLETED
+  def is_done(self):
+    """完了済みかどうか"""
+    return self.status == TaskStatus.DONE
 
-    def complete(self):
-        """タスクを完了状態にする"""
-        self.status = TaskStatus.COMPLETED
-        self.completed_at = datetime.utcnow()
-        self.updated_at = datetime.utcnow()
+  def complete(self):
+    """タスクを完了状態にする（日時保存は省略）"""
+    self.status = TaskStatus.DONE
+    self.updated_at = datetime.utcnow()
 
     def can_edit(self, user):
         """指定されたユーザーが編集可能かチェック"""
@@ -212,7 +211,7 @@ class TaskEditForm(TaskForm):
         choices=[
             (TaskStatus.TODO.value, TaskStatus.TODO.label),
             (TaskStatus.IN_PROGRESS.value, TaskStatus.IN_PROGRESS.label),
-            (TaskStatus.COMPLETED.value, TaskStatus.COMPLETED.label)
+            (TaskStatus.DONE.value, TaskStatus.DONE.label)
         ],
         validators=[DataRequired()]
     )
@@ -289,11 +288,7 @@ def edit(task_id):
         task.priority = TaskPriority(form.priority.data)
         task.status = TaskStatus(form.status.data)
 
-        # 完了状態の更新
-        if task.status == TaskStatus.COMPLETED and not task.completed_at:
-            task.complete()
-        elif task.status != TaskStatus.COMPLETED:
-            task.completed_at = None
+  # 完了状態は status のみで管理（完了日時は保持しない）
 
         db.session.commit()
 
@@ -328,13 +323,12 @@ def toggle_complete(task_id):
     if not task.can_edit(current_user):
         abort(403)
 
-    if task.is_completed:
-        task.status = TaskStatus.TODO
-        task.completed_at = None
-        message = f'タスク「{task.title}」を未完了に戻しました'
-    else:
-        task.complete()
-        message = f'タスク「{task.title}」を完了しました！ お疲れさまでした。'
+  if task.is_done:
+    task.status = TaskStatus.TODO
+    message = f'タスク「{task.title}」を未完了に戻しました'
+  else:
+    task.complete()
+    message = f'タスク「{task.title}」を完了しました！'
 
     db.session.commit()
     flash(message, 'success')
@@ -428,7 +422,7 @@ def toggle_complete(task_id):
 <div class="row">
   {% for task in tasks %}
   <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100 {% if task.is_completed %}border-success{% endif %}">
+    <div class="card h-100 {% if task.is_done %}border-success{% endif %}">
       <div
         class="card-header d-flex justify-content-between align-items-center"
       >
@@ -437,13 +431,13 @@ def toggle_complete(task_id):
           'medium' %}⚡{% else %}📋{% endif %} {{ task.priority.label }}
         </span>
         <span class="badge bg-{{ task.status.badge_color }}">
-          {% if task.is_completed %}✅{% elif task.status.value == 'in_progress'
+          {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
           %}🔄{% else %}📝{% endif %} {{ task.status.label }}
         </span>
       </div>
       <div class="card-body">
         <h5
-          class="card-title {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}"
+          class="card-title {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
         >
           {{ task.title }}
         </h5>
@@ -465,7 +459,7 @@ def toggle_complete(task_id):
           >
             👁️ 詳細
           </a>
-          {% if not task.is_completed %}
+          {% if not task.is_done %}
           <form
             method="POST"
             action="{{ url_for('task.toggle_complete', task_id=task.id) }}"
@@ -518,7 +512,7 @@ def toggle_complete(task_id):
         class="card-header d-flex justify-content-between align-items-center"
       >
         <h4
-          class="mb-0 {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}"
+          class="mb-0 {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
         >
           {{ task.title }}
         </h4>
@@ -528,8 +522,8 @@ def toggle_complete(task_id):
             == 'medium' %}⚡{% else %}📋{% endif %} {{ task.priority.label }}
           </span>
           <span class="badge bg-{{ task.status.badge_color }}">
-            {% if task.is_completed %}✅{% elif task.status.value ==
-            'in_progress' %}🔄{% else %}📝{% endif %} {{ task.status.label }}
+            {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
+            %}🔄{% else %}📝{% endif %} {{ task.status.label }}
           </span>
         </div>
       </div>
@@ -546,12 +540,7 @@ def toggle_complete(task_id):
             <h6>作成日時</h6>
             <p>{{ task.created_at_formatted }}</p>
           </div>
-          {% if task.completed_at %}
-          <div class="col-md-6">
-            <h6>完了日時</h6>
-            <p>{{ task.completed_at.strftime('%Y年%m月%d日 %H:%M') }}</p>
-          </div>
-          {% endif %}
+          {# 完了日時は保持しない設計のため表示なし #}
         </div>
       </div>
       <div class="card-footer">
@@ -562,7 +551,7 @@ def toggle_complete(task_id):
           >
             ✏️ 編集
           </a>
-          {% if not task.is_completed %}
+          {% if not task.is_done %}
           <form
             method="POST"
             action="{{ url_for('task.toggle_complete', task_id=task.id) }}"

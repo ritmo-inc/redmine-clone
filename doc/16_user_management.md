@@ -140,15 +140,15 @@ def detail(id):
 
     # タスク統計の計算
     total_tasks = Task.query.filter_by(assignee_id=id).count()
-    completed_tasks = Task.query.filter_by(
+    done_tasks = Task.query.filter_by(
         assignee_id=id,
         status=TaskStatus.DONE
     ).count()
 
     stats = {
-        'total_tasks': total_tasks,
-        'completed_tasks': completed_tasks,
-        'completion_rate': round((completed_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
+    'total_tasks': total_tasks,
+    'done_tasks': done_tasks,
+    'completion_rate': round((done_tasks / total_tasks * 100) if total_tasks > 0 else 0, 1)
     }
 
     return render_template('user/detail.html', user=user, stats=stats)

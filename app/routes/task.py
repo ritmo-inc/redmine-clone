@@ -502,15 +502,13 @@ def toggle_task_complete(task_id):
             return redirect(url_for("project.detail", project_id=task.project_id))
 
         # フォームからのステータスを取得
-        new_status = request.form.get("status", "completed")
+        new_status = request.form.get("status", "done")
 
-        if new_status == "completed":
-            task.status_id = TaskStatus.DONE.value
-            task.progress = 100
+        if new_status == "done":
+            task.status = TaskStatus.DONE
             flash("タスクを完了にしました", "success")
         else:
-            task.status_id = TaskStatus.IN_PROGRESS.value
-            task.progress = 50
+            task.status = TaskStatus.IN_PROGRESS
             flash("タスクを進行中に変更しました", "success")
 
         task.updated_at = datetime.utcnow()
@@ -645,18 +643,18 @@ def bulk_complete():
             return redirect(url_for("task.list_tasks"))
 
         # 一括でステータスを「完了」に更新
-        completed_count = 0
+        done_count = 0
         for task in tasks:
             if task.status != TaskStatus.DONE:  # 既に完了していないもののみ
                 task.status = TaskStatus.DONE
                 task.updated_at = datetime.utcnow()
-                completed_count += 1
+                done_count += 1
 
         # データベースに保存
         db.session.commit()
 
-        if completed_count > 0:
-            flash(f"{completed_count}個のタスクを完了にしました！", "success")
+        if done_count > 0:
+            flash(f"{done_count}個のタスクを完了にしました！", "success")
         else:
             flash("選択されたタスクは既に完了しています", "info")
 
