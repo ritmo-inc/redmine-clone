@@ -127,3 +127,9 @@ def seed_test_data() -> None:
     db.session.commit()
 
     logger.info("シードデータの作成が完了しました。")
+
+    if __name__ == "__main__":
+        from app import create_app
+        app = create_app()
+        with app.app_context():
+            seed_test_data()
