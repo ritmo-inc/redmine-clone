@@ -229,17 +229,18 @@ def get_basic_stats():
     total_tasks = Task.query.filter_by(created_by=user_id).count()
 
     # 完了タスク数
-    completed_tasks = Task.query.filter_by(
-        created_by=user_id,
-        status=TaskStatus.COMPLETED
-    ).count()
 
     # 進行中タスク数
-    in_progress_tasks = Task.query.filter_by(
+    done_tasks = Task.query.filter_by(
         created_by=user_id,
         status=TaskStatus.IN_PROGRESS
     ).count()
 
+  # 完了タスク数
+  done_tasks = Task.query.filter_by(
+    created_by=user_id,
+    status=TaskStatus.DONE
+  ).count()
     # 未着手タスク数
     todo_tasks = Task.query.filter_by(
         created_by=user_id,
@@ -247,15 +248,16 @@ def get_basic_stats():
     ).count()
 
     # 完了率
-    completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+    completion_rate = (done_tasks / total_tasks * 100) if total_tasks > 0 else 0
+  completion_rate = (done_tasks / total_tasks * 100) if total_tasks > 0 else 0
 
-    return {
-        'total_tasks': total_tasks,
-        'completed_tasks': completed_tasks,
-        'in_progress_tasks': in_progress_tasks,
-        'todo_tasks': todo_tasks,
-        'completion_rate': round(completion_rate, 1)
-    }
+  return {
+    'total_tasks': total_tasks,
+    'done_tasks': done_tasks,
+    'in_progress_tasks': in_progress_tasks,
+    'todo_tasks': todo_tasks,
+    'completion_rate': round(completion_rate, 1)
+  }
 
 def get_priority_stats():
     """優先度別統計を取得"""
@@ -288,14 +290,14 @@ def get_deadline_stats():
     overdue_tasks = Task.query.filter(
         Task.created_by == user_id,
         Task.due_date < today,
-        Task.status != TaskStatus.COMPLETED
+  Task.status != TaskStatus.DONE
     ).count()
 
     # 今日期限のタスク
     due_today = Task.query.filter(
         Task.created_by == user_id,
         Task.due_date == today,
-        Task.status != TaskStatus.COMPLETED
+  Task.status != TaskStatus.DONE
     ).count()
 
     # 明日期限のタスク
@@ -303,7 +305,7 @@ def get_deadline_stats():
     due_tomorrow = Task.query.filter(
         Task.created_by == user_id,
         Task.due_date == tomorrow,
-        Task.status != TaskStatus.COMPLETED
+  Task.status != TaskStatus.DONE
     ).count()
 
     # 今週期限のタスク
@@ -311,7 +313,7 @@ def get_deadline_stats():
     due_this_week = Task.query.filter(
         Task.created_by == user_id,
         Task.due_date.between(today, week_end),
-        Task.status != TaskStatus.COMPLETED
+  Task.status != TaskStatus.DONE
     ).count()
 
     return {
@@ -398,7 +400,7 @@ def get_today_tasks():
                 完了済み
               </div>
               <div class="h5 mb-0 fw-bold text-gray-800">
-                {{ stats.completed_tasks }}
+                {{ stats.done_tasks }}
               </div>
             </div>
             <div class="col-auto">
@@ -466,7 +468,7 @@ def get_today_tasks():
                 style="width: {{ stats.completion_rate }}%"
                 role="progressbar"
               >
-                {{ stats.completed_tasks }} / {{ stats.total_tasks }} 完了
+                {{ stats.done_tasks }} / {{ stats.total_tasks }} 完了
               </div>
             </div>
           </div>
@@ -481,7 +483,7 @@ def get_today_tasks():
             </div>
             <div class="col-md-4">
               <div class="h6 text-muted">完了</div>
-              <div class="h5 text-success">{{ stats.completed_tasks }}</div>
+              <div class="h5 text-success">{{ stats.done_tasks }}</div>
             </div>
           </div>
         </div>
@@ -521,7 +523,7 @@ def get_today_tasks():
             <div class="flex-grow-1">
               <div
                 class="fw-bold
-                                    {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}"
+                                    {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
               >
                 {{ task.title }}
               </div>

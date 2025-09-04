@@ -33,7 +33,7 @@ class TaskForm(FlaskForm):
         "タイトル",
         validators=[
             DataRequired(message="タイトルは必須です。"),
-            Length(max=200, message="200文字以内で入力してください。"),
+            Length(max=100, message="100文字以内で入力してください。"),
         ],
     )
     description = TextAreaField("説明", widget=TextArea())

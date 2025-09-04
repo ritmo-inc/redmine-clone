@@ -41,7 +41,7 @@ styles %}
           <div class="d-flex justify-content-between">
             <div>
               <h5 class="card-title">完了済み</h5>
-              <h2 class="mb-0">{{ completed_tasks }}</h2>
+              <h2 class="mb-0">{{ done_tasks }}</h2>
             </div>
             <div class="align-self-center">
               <i class="fas fa-check-circle fa-2x"></i>
@@ -199,7 +199,7 @@ styles %}
         labels: ['完了済み', '進行中', '未着手', '期限超過'],
         datasets: [{
           data: [
-            {{ completed_tasks }},
+            {{ done_tasks }},
             {{ in_progress_tasks }},
             {{ pending_tasks }},
             {{ overdue_tasks }}

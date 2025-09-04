@@ -11,7 +11,7 @@ from app.models.task import Task, TaskStatus
 
 # プロジェクト進捗用の名前付きタプル
 ProjectProgress = namedtuple(
-    "ProjectProgress", ["project_name", "total_tasks", "completed_tasks"]
+    "ProjectProgress", ["project_name", "total_tasks", "done_tasks"]
 )
 
 
@@ -56,16 +56,16 @@ class DashboardService:
 
         total_tasks = Task.query.filter(Task.assignee_id == user_id).count()
 
-        completed_tasks = Task.query.filter(
+        done_tasks = Task.query.filter(
             Task.assignee_id == user_id, Task.status == TaskStatus.DONE
         ).count()
 
-        pending_tasks = total_tasks - completed_tasks
+        pending_tasks = total_tasks - done_tasks
 
         return {
             "total_projects": total_projects,
             "total_tasks": total_tasks,
-            "completed_tasks": completed_tasks,
+            "done_tasks": done_tasks,
             "pending_tasks": pending_tasks,
         }
 
@@ -79,7 +79,7 @@ class DashboardService:
                 Project.name,
                 func.count(Task.id).label("total_tasks"),
                 func.sum(case((Task.status == TaskStatus.DONE, 1), else_=0)).label(
-                    "completed_tasks"
+                    "done_tasks"
                 ),
             )
             .join(Task, Task.project_id == Project.id)
@@ -93,7 +93,7 @@ class DashboardService:
             ProjectProgress(
                 project_name=row.name,
                 total_tasks=int(row.total_tasks),
-                completed_tasks=int(row.completed_tasks or 0),
+                done_tasks=int(row.done_tasks or 0),
             )
             for row in project_data
         ]

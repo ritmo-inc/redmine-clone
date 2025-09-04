@@ -99,11 +99,11 @@ class Project(db.Model):  # type: ignore[name-defined]
             if total_tasks == 0:
                 return 0
 
-            completed_tasks = Task.query.filter_by(
+            done_tasks = Task.query.filter_by(
                 project_id=self.id, status="done"
             ).count()
 
-            return int((completed_tasks / total_tasks) * 100)
+            return int((done_tasks / total_tasks) * 100)
         except Exception:
             return 0
 

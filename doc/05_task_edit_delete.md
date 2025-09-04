@@ -145,7 +145,7 @@ class TaskEditForm(FlaskForm):
         choices=[
             (TaskStatus.TODO.value, TaskStatus.TODO.label),
             (TaskStatus.IN_PROGRESS.value, TaskStatus.IN_PROGRESS.label),
-            (TaskStatus.COMPLETED.value, TaskStatus.COMPLETED.label)
+            (TaskStatus.DONE.value, TaskStatus.DONE.label)
         ],
         validators=[DataRequired()]
     )
@@ -207,11 +207,8 @@ def edit(task_id):
             task.due_date = form.due_date.data
 
             # ステータス変更時の特別処理
-            if old_status != task.status:
-                if task.status == TaskStatus.COMPLETED and not task.completed_at:
-                    task.complete()  # 完了処理
-                elif task.status != TaskStatus.COMPLETED and task.completed_at:
-                    task.completed_at = None  # 完了状態をリセット
+      if old_status != task.status:
+        # 完了日時を保持しないため追加処理不要（status のみ）
 
             # データベースに保存
             db.session.commit()
@@ -274,11 +271,7 @@ def quick_status_change(task_id):
         old_status = task.status
         task.status = TaskStatus(new_status)
 
-        # 完了処理
-        if task.status == TaskStatus.COMPLETED and not task.completed_at:
-            task.complete()
-        elif task.status != TaskStatus.COMPLETED and task.completed_at:
-            task.completed_at = None
+  # 完了日時管理は省略
 
         db.session.commit()
 

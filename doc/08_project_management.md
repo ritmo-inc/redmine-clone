@@ -308,7 +308,7 @@ class Project(db.Model):
     def completed_task_count(self):
         """完了済みタスク数を取得"""
         from app.models.task import TaskStatus  # 循環インポート回避
-        return self.tasks.filter_by(status=TaskStatus.COMPLETED).count()
+  return self.tasks.filter_by(status=TaskStatus.DONE).count()
 
     @property
     def completion_rate(self):
@@ -474,7 +474,7 @@ def index():
     for project in projects.items:
         stats = {
             'total_tasks': project.task_count,
-            'completed_tasks': project.completed_task_count,
+            'done_tasks': project.completed_task_count,
             'completion_rate': project.completion_rate,
             'status_summary': project.status_summary
         }
@@ -570,7 +570,7 @@ def detail(project_id):
     # プロジェクト統計
     project_stats = {
         'total_tasks': project.task_count,
-        'completed_tasks': project.completed_task_count,
+  'done_tasks': project.completed_task_count,
         'in_progress_tasks': project.tasks.filter_by(status=TaskStatus.IN_PROGRESS).count(),
         'todo_tasks': project.tasks.filter_by(status=TaskStatus.TODO).count(),
         'completion_rate': project.completion_rate,
@@ -846,9 +846,7 @@ class ProjectForm(FlaskForm):
               <small class="text-muted">総タスク</small>
             </div>
             <div class="col-4">
-              <div class="h5 mb-1 text-success">
-                {{ stats.completed_tasks }}
-              </div>
+              <div class="h5 mb-1 text-success">{{ stats.done_tasks }}</div>
               <small class="text-muted">完了</small>
             </div>
             <div class="col-4">
