@@ -132,17 +132,17 @@ def index():
 
     # 基本統計を計算
     total_tasks = len(my_tasks)
-    completed_tasks = len([t for t in my_tasks if t.status == TaskStatus.DONE])
+  done_tasks = len([t for t in my_tasks if t.status == TaskStatus.DONE])
 
     # 完了率を計算（0で割らないように注意）
     completion_rate = 0
     if total_tasks > 0:
-        completion_rate = round((completed_tasks / total_tasks) * 100, 1)
+  completion_rate = round((done_tasks / total_tasks) * 100, 1)
 
     return render_template(
         "report/simple_dashboard.html",
         total_tasks=total_tasks,
-        completed_tasks=completed_tasks,
+  done_tasks=done_tasks,
         completion_rate=completion_rate,
         today=datetime.now().strftime('%Y年%m月%d日')
     )
@@ -179,7 +179,7 @@ def index():
       <div class="card text-center">
         <div class="card-body">
           <h5 class="card-title">完了タスク</h5>
-          <h2 class="text-success">{{ completed_tasks }}</h2>
+          <h2 class="text-success">{{ done_tasks }}</h2>
           <p class="card-text">件</p>
         </div>
       </div>
@@ -214,13 +214,13 @@ def index():
 
 ```python
 # 条件に合うアイテムだけを数える
-completed_tasks = len([t for t in my_tasks if t.status == TaskStatus.DONE])
+done_tasks = len([t for t in my_tasks if t.status == TaskStatus.DONE])
 
 # これは以下と同じ意味：
-completed_tasks = 0
+done_tasks = 0
 for t in my_tasks:
     if t.status == TaskStatus.DONE:
-        completed_tasks += 1
+  done_tasks += 1
 ```
 
 ### 2. **ゼロ除算エラー対策**
@@ -229,7 +229,7 @@ for t in my_tasks:
 # 0で割るとエラーになるので、事前に確認
 completion_rate = 0
 if total_tasks > 0:
-    completion_rate = round((completed_tasks / total_tasks) * 100, 1)
+  completion_rate = round((done_tasks / total_tasks) * 100, 1)
 ```
 
 ### 3. **日付の表示形式**
@@ -311,10 +311,10 @@ tail -f instance/logs/app.log
 
 ```python
 # ❌ 危険：total_tasksが0だとエラーになる
-completion_rate = completed_tasks / total_tasks * 100
+completion_rate = done_tasks / total_tasks * 100
 
 # ✅ 安全：0の場合は0%として扱う
-completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+completion_rate = (done_tasks / total_tasks * 100) if total_tasks > 0 else 0
 ```
 
 ### 3. **視覚的なフィードバック**

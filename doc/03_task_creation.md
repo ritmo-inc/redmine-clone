@@ -159,10 +159,10 @@ from app import db
 # ...既存のインポート文...
 
 class TaskStatus(Enum):
-    """タスクステータス"""
-    TODO = "todo"
-    IN_PROGRESS = "in_progress"
-    COMPLETED = "completed"
+  """タスクステータス（最終形）"""
+  TODO = "todo"
+  IN_PROGRESS = "in_progress"
+  DONE = "done"
 
     @property
     def label(self):
@@ -170,7 +170,7 @@ class TaskStatus(Enum):
         labels = {
             self.TODO: "未着手",
             self.IN_PROGRESS: "進行中",
-            self.COMPLETED: "完了"
+            self.DONE: "完了"
         }
         return labels.get(self, "不明")
 
@@ -178,9 +178,9 @@ class TaskStatus(Enum):
     def badge_color(self):
         """バッジ表示用の色を返す"""
         colors = {
-            self.TODO: "secondary",     # グレー
-            self.IN_PROGRESS: "primary", # 青
-            self.COMPLETED: "success"    # 緑
+            self.TODO: "secondary",
+            self.IN_PROGRESS: "primary",
+            self.DONE: "success"
         }
         return colors.get(self, "secondary")
 ```
@@ -342,18 +342,10 @@ class Task(db.Model):
 # ...既存のコード（class Task内）...
     
     # 日時管理
-    created_at = mapped_column(
-        DateTime, 
-        default=datetime.utcnow, 
-        nullable=False
-    )
-    updated_at = mapped_column(
-        DateTime, 
-        default=datetime.utcnow, 
-        onupdate=datetime.utcnow
-    )
-    completed_at = mapped_column(DateTime)
-    
+    created_at = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+  # 完了日時は保持しない（ステータスで 0/50/100% を派生表示）
+
     # 作成者（必須）
     created_by = mapped_column(
         Integer, 
@@ -405,15 +397,14 @@ class Task(db.Model):
         return self.created_at.strftime('%Y年%m月%d日 %H:%M')
 
     @property
-    def is_completed(self):
-        """完了済みかどうか"""
-        return self.status == TaskStatus.COMPLETED
+  def is_done(self):
+    """完了済みかどうか"""
+    return self.status == TaskStatus.DONE
 
-    def complete(self):
-        """タスクを完了状態にする"""
-        self.status = TaskStatus.COMPLETED
-        self.completed_at = datetime.utcnow()
-        self.updated_at = datetime.utcnow()
+  def complete(self):
+    """タスクを完了状態にする（日時保存は省略）"""
+    self.status = TaskStatus.DONE
+    self.updated_at = datetime.utcnow()
 
     def can_edit(self, user):
         """指定されたユーザーが編集可能かチェック"""
@@ -587,7 +578,7 @@ class TaskEditForm(TaskForm):
         choices=[
             (TaskStatus.TODO.value, TaskStatus.TODO.label),
             (TaskStatus.IN_PROGRESS.value, TaskStatus.IN_PROGRESS.label),
-            (TaskStatus.COMPLETED.value, TaskStatus.COMPLETED.label)
+            (TaskStatus.DONE.value, TaskStatus.DONE.label)
         ],
         validators=[DataRequired()]
     )
@@ -840,13 +831,9 @@ def edit(task_id):
         task.description = form.description.data
         task.priority = TaskPriority(form.priority.data)
         task.status = TaskStatus(form.status.data)
-        
-        # 完了状態の特別処理
-        if task.status == TaskStatus.COMPLETED and not task.completed_at:
-            task.complete()  # 完了日時を記録
-        elif task.status != TaskStatus.COMPLETED:
-            task.completed_at = None  # 完了日時をクリア
-        
+
+  # 完了状態は status のみで管理（完了日時は保持しない）
+
         db.session.commit()
         
         flash(f'タスク「{task.title}」を更新しました！', 'success')
@@ -948,18 +935,14 @@ def toggle_complete(task_id):
     
     if not task.can_edit(current_user):
         abort(403)
-    
-    # 現在の状態に応じて切り替え
-    if task.is_completed:
-        # 完了→未完了
-        task.status = TaskStatus.TODO
-        task.completed_at = None
-        message = f'タスク「{task.title}」を未完了に戻しました'
-    else:
-        # 未完了→完了
-        task.complete()
-        message = f'タスク「{task.title}」を完了しました！お疲れさまでした。'
-    
+
+  if task.is_done:
+    task.status = TaskStatus.TODO
+    message = f'タスク「{task.title}」を未完了に戻しました'
+  else:
+    task.complete()
+    message = f'タスク「{task.title}」を完了しました！'
+
     db.session.commit()
     flash(message, 'success')
     
@@ -1174,7 +1157,71 @@ mkdir -p app/templates/task
 
 {% if tasks %}
 <div class="row">
-  <!-- タスクがある場合の表示 -->
+  {% for task in tasks %}
+  <div class="col-md-6 col-lg-4 mb-4">
+    <div class="card h-100 {% if task.is_done %}border-success{% endif %}">
+      <div
+        class="card-header d-flex justify-content-between align-items-center"
+      >
+        <span class="badge bg-{{ task.priority.badge_color }}">
+          {% if task.priority.value == 'high' %}🔥{% elif task.priority.value ==
+          'medium' %}⚡{% else %}📋{% endif %} {{ task.priority.label }}
+        </span>
+        <span class="badge bg-{{ task.status.badge_color }}">
+          {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
+          %}🔄{% else %}📝{% endif %} {{ task.status.label }}
+        </span>
+      </div>
+      <div class="card-body">
+        <h5
+          class="card-title {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
+        >
+          {{ task.title }}
+        </h5>
+        {% if task.description %}
+        <p class="card-text text-muted">
+          {{ task.description[:100] }}{% if task.description|length > 100
+          %}...{% endif %}
+        </p>
+        {% endif %}
+        <small class="text-muted">
+          作成日：{{ task.created_at_formatted }}
+        </small>
+      </div>
+      <div class="card-footer">
+        <div class="btn-group w-100" role="group">
+          <a
+            href="{{ url_for('task.detail', task_id=task.id) }}"
+            class="btn btn-outline-info btn-sm"
+          >
+            👁️ 詳細
+          </a>
+          {% if not task.is_done %}
+          <form
+            method="POST"
+            action="{{ url_for('task.toggle_complete', task_id=task.id) }}"
+            class="d-inline"
+          >
+            <button type="submit" class="btn btn-outline-success btn-sm">
+              ✅ 完了
+            </button>
+          </form>
+          {% else %}
+          <form
+            method="POST"
+            action="{{ url_for('task.toggle_complete', task_id=task.id) }}"
+            class="d-inline"
+          >
+            <button type="submit" class="btn btn-outline-warning btn-sm">
+              🔄 未完了に戻す
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
 </div>
 {% else %}
 <!-- タスクがない場合の表示 -->
@@ -1350,9 +1397,12 @@ mkdir -p app/templates/task
 <div class="row">
   <div class="col-md-8">
     <div class="card">
-      <!-- カードヘッダー -->
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="mb-0 {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
+      <div
+        class="card-header d-flex justify-content-between align-items-center"
+      >
+        <h4
+          class="mb-0 {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
+        >
           {{ task.title }}
         </h4>
         <div>
@@ -1363,10 +1413,8 @@ mkdir -p app/templates/task
             {{ task.priority.label }}
           </span>
           <span class="badge bg-{{ task.status.badge_color }}">
-            {% if task.is_completed %}✅
-            {% elif task.status.value == 'in_progress' %}🔄
-            {% else %}📝{% endif %}
-            {{ task.status.label }}
+            {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
+            %}🔄{% else %}📝{% endif %} {{ task.status.label }}
           </span>
         </div>
       </div>
@@ -1385,12 +1433,7 @@ mkdir -p app/templates/task
             <h6>作成日時</h6>
             <p>{{ task.created_at_formatted }}</p>
           </div>
-          {% if task.completed_at %}
-          <div class="col-md-6">
-            <h6>完了日時</h6>
-            <p>{{ task.completed_at.strftime('%Y年%m月%d日 %H:%M') }}</p>
-          </div>
-          {% endif %}
+          {# 完了日時は保持しない設計のため表示なし #}
         </div>
       </div>
       
@@ -1401,10 +1444,12 @@ mkdir -p app/templates/task
              class="btn btn-outline-primary">
             ✏️ 編集
           </a>
-          {% if not task.is_completed %}
-          <form method="POST"
-                action="{{ url_for('task.toggle_complete', task_id=task.id) }}"
-                class="d-inline">
+          {% if not task.is_done %}
+          <form
+            method="POST"
+            action="{{ url_for('task.toggle_complete', task_id=task.id) }}"
+            class="d-inline"
+          >
             <button type="submit" class="btn btn-outline-success">
               ✅ 完了
             </button>

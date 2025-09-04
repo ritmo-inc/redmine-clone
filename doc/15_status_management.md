@@ -210,7 +210,7 @@ in_progress_tasks = Task.query.filter_by(
     status=TaskStatus.IN_PROGRESS
 ).count()
 
-completed_tasks = Task.query.filter_by(
+done_tasks = Task.query.filter_by(
     user_id=current_user.id,
     status=TaskStatus.DONE
 ).count()

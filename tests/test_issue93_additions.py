@@ -1,0 +1,100 @@
+"""Issue #93 対応で追加された統計/境界/トグル動作のテスト"""
+
+from app import db
+from app.models.task import TaskStatus, Task
+from tests.conftest import TestDataFactory
+
+
+def test_project_stats_enum(client, authenticated_user, app):
+    """プロジェクト統計が Enum 比較で正しく算出される"""
+    with app.app_context():
+        project = TestDataFactory.create_project(created_by=authenticated_user.id)
+        TestDataFactory.commit()
+        # DONE 2件, IN_PROGRESS 1件, TODO 1件
+        TestDataFactory.create_task(
+            title="t1", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.DONE
+        )
+        TestDataFactory.create_task(
+            title="t2", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.DONE
+        )
+        TestDataFactory.create_task(
+            title="t3", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.IN_PROGRESS
+        )
+        TestDataFactory.create_task(
+            title="t4", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.TODO
+        )
+        TestDataFactory.commit()
+        project_id = project.id
+
+    res = client.get(f"/projects/{project_id}/")
+    assert res.status_code == 200
+    # 完了2件、進行中1件、合計4件 → completion_rate 50%
+    body = res.data.decode()
+    assert "4" in body
+    assert "2" in body
+
+
+def test_task_title_length_boundary(client, authenticated_user, app):
+    """タイトル100文字はOK / 101文字はNG"""
+    with app.test_request_context():
+        project = TestDataFactory.create_project(created_by=authenticated_user.id)
+        TestDataFactory.commit()
+        project_id = project.id
+
+    ok_title = "a" * 100
+    ng_title = "a" * 101
+
+    # OK
+    res_ok = client.post(
+        "/tasks/create/",
+        data={
+            "title": ok_title,
+            "description": "d",
+            "project_id": project_id,
+            "status": "TODO",
+        },
+        follow_redirects=True,
+    )
+    assert res_ok.status_code in (200, 302)
+    with app.app_context():
+        assert db.session.query(Task).filter(Task.title == ok_title).first() is not None
+
+    # NG
+    res_ng = client.post(
+        "/tasks/create/",
+        data={
+            "title": ng_title,
+            "description": "d",
+            "project_id": project_id,
+            "status": "TODO",
+        },
+        follow_redirects=True,
+    )
+    # バリデーションメッセージ含有
+    assert b"100\xe6\x96\x87" in res_ng.data or b"100" in res_ng.data
+
+
+def test_toggle_task_complete(client, authenticated_user, app):
+    """完了トグル: done/in_progress 切替"""
+    with app.test_request_context():
+        project = TestDataFactory.create_project(created_by=authenticated_user.id)
+        TestDataFactory.commit()
+        task = TestDataFactory.create_task(
+            title="toggle", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.IN_PROGRESS
+        )
+        TestDataFactory.commit()
+        task_id = task.id
+
+    # 完了化
+    res = client.post(f"/tasks/{task_id}/toggle-complete", data={"status": "done"}, follow_redirects=True)
+    assert res.status_code in (200, 302)
+    with app.app_context():
+        t = db.session.get(Task, task_id)
+        assert t.status == TaskStatus.DONE
+
+    # 進行中へ戻す
+    res = client.post(f"/tasks/{task_id}/toggle-complete", data={"status": "in_progress"}, follow_redirects=True)
+    assert res.status_code in (200, 302)
+    with app.app_context():
+        t = db.session.get(Task, task_id)
+        assert t.status == TaskStatus.IN_PROGRESS

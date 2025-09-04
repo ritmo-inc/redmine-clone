@@ -60,7 +60,7 @@
         <div class="col-md-3">
           <div class="text-center">
             <div class="display-6 text-success">
-              {{ statistics.completed_tasks }}
+              {{ statistics.done_tasks }}
             </div>
             <small class="text-muted">完了タスク</small>
           </div>
@@ -133,7 +133,7 @@
                 </div>
               </td>
               <td class="text-center">{{ stat.total_tasks }}</td>
-              <td class="text-center">{{ stat.completed_tasks }}</td>
+              <td class="text-center">{{ stat.done_tasks }}</td>
               <td class="text-center">
                 <span
                   class="badge {% if stat.completion_rate >= 80 %}bg-success{% elif stat.completion_rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
@@ -181,7 +181,7 @@
             <div class="card-body text-center">
               <h6 class="card-title">{{ week_data.week }}</h6>
               <div class="display-6 text-success">
-                {{ week_data.completed_tasks }}
+                {{ week_data.done_tasks }}
               </div>
               <small class="text-muted">完了タスク</small>
             </div>

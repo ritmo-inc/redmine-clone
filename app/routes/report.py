@@ -31,12 +31,12 @@ def index():
 
     # 基本統計を計算
     total_tasks = len(my_tasks)
-    completed_tasks = len([t for t in my_tasks if t.status == TaskStatus.DONE])
+    done_tasks = len([t for t in my_tasks if t.status == TaskStatus.DONE])
 
     # 完了率を計算（0で割らないように注意）
     completion_rate = 0
     if total_tasks > 0:
-        completion_rate = round((completed_tasks / total_tasks) * 100, 1)
+        completion_rate = round((done_tasks / total_tasks) * 100, 1)
 
     # 今日の日付
     today = datetime.now().strftime("%Y年%m月%d日")
@@ -46,8 +46,8 @@ def index():
 
     return render_template(
         "report/dashboard.html",
-        total_tasks=total_tasks,
-        completed_tasks=completed_tasks,
+    total_tasks=total_tasks,
+    done_tasks=done_tasks,
         completion_rate=completion_rate,
         today=today,
         total_work_hours=total_work_hours,

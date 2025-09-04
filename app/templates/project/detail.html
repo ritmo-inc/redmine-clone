@@ -33,7 +33,7 @@ block content %}
       <h1 class="h4 mb-0">
         {{ project.name }}
         <span
-          class="badge bg-{% if project.is_completed %}success{% else %}primary{% endif %} ms-2"
+          class="badge bg-{% if project.is_done %}success{% else %}primary{% endif %} ms-2"
         >
           <i class="bi bi-record-circle"></i> {{ project.status }}
         </span>
@@ -85,7 +85,7 @@ block content %}
             <div class="card border-success">
               <div class="card-body text-center">
                 <h5 class="card-title text-success">
-                  {{ statistics.completed_tasks }}
+                  {{ statistics.done_tasks }}
                 </h5>
                 <p class="card-text small text-muted">完了タスク</p>
               </div>

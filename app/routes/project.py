@@ -15,7 +15,7 @@ from app import db
 from app.core.security import sanitize_input
 from app.forms.project import ProjectForm, ProjectMemberForm
 from app.models.project import Project
-from app.models.task import Task
+from app.models.task import Task, TaskStatus
 from app.models.user import User
 
 project_bp = Blueprint("project", __name__, url_prefix="/projects")
@@ -73,15 +73,18 @@ def detail(project_id):
 
     # 基本的な統計情報を計算
     total_tasks = len(tasks)
-    completed_tasks = sum(1 for task in tasks if task.status_id == 3)
-    in_progress_tasks = sum(1 for task in tasks if task.status_id == 2)
+    # Enum で厳密比較（数値マジックナンバー排除）
+    done_tasks = sum(1 for task in tasks if task.status == TaskStatus.DONE)
+    in_progress_tasks = sum(
+        1 for task in tasks if task.status == TaskStatus.IN_PROGRESS
+    )
 
     stats = {
         "total_tasks": total_tasks,
-        "completed_tasks": completed_tasks,
+        "done_tasks": done_tasks,
         "in_progress_tasks": in_progress_tasks,
         "completion_rate": (
-            (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+            (done_tasks / total_tasks * 100) if total_tasks > 0 else 0
         ),
     }
 

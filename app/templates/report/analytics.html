@@ -289,7 +289,7 @@ block content %}
           datasets: [
             {
               label: "完了タスク数",
-              data: data.map((item) => item.completed_tasks),
+              data: data.map((item) => item.done_tasks),
               borderColor: config.colors[0],
               backgroundColor: config.colors[0] + "20",
               fill: true,
@@ -433,7 +433,7 @@ block content %}
 
       case "velocity":
         headers = ["週", "完了タスク数"];
-        rows = data.map((item) => [item.week, item.completed_tasks]);
+        rows = data.map((item) => [item.week, item.done_tasks]);
         break;
 
       case "burndown":
