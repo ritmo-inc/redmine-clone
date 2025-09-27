@@ -40,7 +40,7 @@ class Project(db.Model):  # type: ignore[name-defined]
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False, index=True)
     description = db.Column(db.Text)
-    status = db.Column(db.String(20), default="active")
+    status = db.Column(db.String(20), default="not_started")
 
     # 日時フィールド
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -156,7 +156,7 @@ class Project(db.Model):  # type: ignore[name-defined]
 
     def update_status(self, new_status):
         """ステータスを更新"""
-        valid_statuses = ["active", "completed", "archived", "on_hold"]
+        valid_statuses = ["not_started", "active", "completed", "archived", "on_hold"]
         if new_status in valid_statuses:
             self.status = new_status
             self.updated_at = datetime.utcnow()
@@ -170,6 +170,10 @@ class Project(db.Model):  # type: ignore[name-defined]
     def complete(self):
         """プロジェクトを完了"""
         self.update_status("completed")
+
+    def start(self):
+        """プロジェクトを開始（未着手→進行中）"""
+        self.update_status("active")
 
     def reactivate(self):
         """プロジェクトを再アクティブ化"""

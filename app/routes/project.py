@@ -42,12 +42,19 @@ def check_project_access(project):
 @login_required
 def list_projects():
     """プロジェクト一覧を表示"""
-    # 現在のユーザーがアクセスできるプロジェクトを取得
-    projects = (
-        Project.query.filter(Project.members.any(id=current_user.id))
-        .order_by(Project.name)
-        .all()
-    )
+    # 現在のユーザーがアクセスできるすべてのプロジェクトを取得
+    if current_user.is_admin:
+        # 管理者はすべてのプロジェクトを表示
+        projects = Project.query.order_by(Project.name).all()
+    else:
+        # 一般ユーザーは自分が参加しているプロジェクトのみ表示
+        projects = (
+            Project.query.filter(
+                Project.members.any(id=current_user.id)
+            )
+            .order_by(Project.name)
+            .all()
+        )
 
     return render_template("project/list.html", projects=projects)
 

@@ -55,9 +55,9 @@
           <div class="stats-card">
             <div class="d-flex justify-content-between align-items-center">
               <div>
-                <div class="stats-number text-primary">{{ total_projects }}</div>
-                <h5 class="mb-0">プロジェクト</h5>
-                <small class="text-muted">進行中のプロジェクト</small>
+                <div class="stats-number text-primary">{{ stats.in_progress_projects }}</div>
+                <h5 class="mb-0">進行中のプロジェクト</h5>
+                <small class="text-muted">アクティブなプロジェクト</small>
               </div>
               <div class="text-primary">
                 <i class="fas fa-project-diagram fa-3x"></i>
@@ -70,7 +70,7 @@
           <div class="stats-card">
             <div class="d-flex justify-content-between align-items-center">
               <div>
-                <div class="stats-number text-success">{{ total_tasks }}</div>
+                <div class="stats-number text-success">{{ stats.total_tasks }}</div>
                 <h5 class="mb-0">総タスク数</h5>
                 <small class="text-muted">全体のタスク</small>
               </div>
@@ -96,7 +96,7 @@
             <div class="card-body">
               <div class="d-flex justify-content-between">
                 <div>
-                  <h4 class="card-title">{{ done_tasks }}</h4>
+                  <h4 class="card-title">{{ stats.done_tasks }}</h4>
                   <p class="card-text">完了タスク</p>
                 </div>
                 <div class="align-self-center">

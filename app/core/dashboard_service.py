@@ -3,8 +3,6 @@
 from collections import namedtuple
 from typing import Any, Dict, List
 
-from sqlalchemy import case, func
-
 from app import db
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
@@ -45,14 +43,11 @@ class DashboardService:
     def _get_general_stats(user_id: int) -> Dict[str, Any]:
         """基本的な統計情報を取得"""
 
-        # ユーザーが関与するプロジェクトIDを取得
-        project_ids = (
-            db.session.query(Task.project_id)
-            .filter(Task.assignee_id == user_id)
-            .distinct()
-        )
-
-        total_projects = Project.query.filter(Project.id.in_(project_ids)).count()
+        # ユーザーがメンバーとして参加している進行中のプロジェクトをカウント
+        in_progress_projects = Project.query.filter(
+            Project.members.any(id=user_id),
+            Project.status == "active"
+        ).count()
 
         total_tasks = Task.query.filter(Task.assignee_id == user_id).count()
 
@@ -63,7 +58,7 @@ class DashboardService:
         pending_tasks = total_tasks - done_tasks
 
         return {
-            "total_projects": total_projects,
+            "in_progress_projects": in_progress_projects,
             "total_tasks": total_tasks,
             "done_tasks": done_tasks,
             "pending_tasks": pending_tasks,
@@ -73,17 +68,21 @@ class DashboardService:
     def _get_project_progress(user_id: int) -> List[ProjectProgress]:
         """プロジェクト別の進捗状況を取得"""
 
-        # ユーザーが関与するプロジェクトのタスク統計を取得
+        # ユーザーがメンバーとして参加している進行中のプロジェクトのタスク統計を取得
         project_data = (
             db.session.query(
                 Project.name,
-                func.count(Task.id).label("total_tasks"),
-                func.sum(case((Task.status == TaskStatus.DONE, 1), else_=0)).label(
+                db.func.count(Task.id).label("total_tasks"),
+                db.func.sum(db.case((Task.status == TaskStatus.DONE, 1), else_=0)).label(
                     "done_tasks"
                 ),
             )
             .join(Task, Task.project_id == Project.id)
-            .filter(Task.assignee_id == user_id)
+            .filter(
+                Task.assignee_id == user_id,
+                Project.status == "active",
+                Project.members.any(id=user_id)
+            )
             .group_by(Project.id, Project.name)
             .order_by(Project.name)
             .all()

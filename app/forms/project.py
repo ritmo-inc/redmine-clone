@@ -22,10 +22,15 @@ class ProjectForm(FlaskForm):
     # プロジェクトの説明（任意項目、1000文字まで）
     description = TextAreaField("説明", validators=[Optional(), Length(max=1000)])
 
-    # プロジェクトの状態（進行中 or 完了）
+    # プロジェクトの状態
     status = SelectField(
         "ステータス",
-        choices=[("active", "進行中"), ("completed", "完了")],
+        choices=[
+            ("not_started", "未着手"),
+            ("active", "進行中"),
+            ("completed", "完了"),
+            ("on_hold", "保留中")
+        ],
         validators=[DataRequired()],
     )
 
