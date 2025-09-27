@@ -83,6 +83,13 @@ def seed_test_data() -> None:
     project2.created_by = user1.id
     db.session.add(project2)
 
+    project3 = Project()
+    project3.name = "完了プロジェクト3"
+    project3.description = "これは完了済みのテストプロジェクトです"
+    project3.status = "completed"
+    project3.created_by = admin.id
+    db.session.add(project3)
+
     # 一度コミットしてIDを取得
     db.session.commit()
 
@@ -91,6 +98,8 @@ def seed_test_data() -> None:
     project1.members.append(user1)
     project2.members.append(user1)
     project2.members.append(user2)
+    project3.members.append(admin)
+    project3.members.append(user1)
 
     # タスクの作成
     task1 = Task()

@@ -179,7 +179,7 @@ def logout():
 @login_required
 def profile():
     """ユーザープロフィール表示"""
-    return render_template("user/profile.html", user=current_user)
+    return render_template("profile/index.html", user=current_user)
 
 
 @user_bp.route("/profile/edit", methods=["GET", "POST"])

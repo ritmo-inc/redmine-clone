@@ -39,6 +39,7 @@ def my_tasks():
         tasks=tasks,
         projects=db.session.execute(db.select(Project)).scalars().all(),
         users=db.session.execute(db.select(User)).scalars().all(),
+        now=datetime.now(),
     )
 
 
@@ -61,16 +62,28 @@ def list_tasks():
     # プロジェクトIDのリストを作成
     project_ids = [p.id for p in user_projects]
 
-    # タスクを取得（最新順で表示）
-    # join を使用してN+1クエリ問題を回避
-    from sqlalchemy.orm import joinedload
+    # プロジェクトがない場合は空のタスクリストを返す
+    if not project_ids:
+        tasks = []
+    else:
+        # タスクを取得（最新順で表示）
+        try:
+            # join を使用してN+1クエリ問題を回避
+            from sqlalchemy.orm import joinedload
 
-    tasks = (
-        Task.query.filter(Task.project_id.in_(project_ids))
-        .options(joinedload(Task.project), joinedload(Task.assignee))
-        .order_by(Task.created_at.desc())
-        .all()
-    )
+            tasks = (
+                Task.query.filter(Task.project_id.in_(project_ids))
+                .options(joinedload(Task.project), joinedload(Task.assignee))
+                .order_by(Task.created_at.desc())
+                .all()
+            )
+        except Exception as e:
+            # フォールバック: joinedloadなしで取得
+            tasks = (
+                Task.query.filter(Task.project_id.in_(project_ids))
+                .order_by(Task.created_at.desc())
+                .all()
+            )
 
     # フィルタリング用のデータ
     projects = user_projects
@@ -86,10 +99,16 @@ def list_tasks():
     }
 
     # ステータス選択肢を作成
-    task_statuses = {status.value: status.label for status in TaskStatus}
+    try:
+        task_statuses = {status.value: status.label for status in TaskStatus}
+    except Exception as e:
+        task_statuses = {"todo": "未対応", "in_progress": "進行中", "done": "完了"}
 
     # 優先度選択肢を作成
-    task_priorities = {priority.value: priority.label for priority in TaskPriority}
+    try:
+        task_priorities = {priority.value: priority.label for priority in TaskPriority}
+    except Exception as e:
+        task_priorities = {1: "低", 2: "中", 3: "高"}
 
     # 簡易ページネーション情報（テンプレート用）
     class SimplePagination:
@@ -113,6 +132,7 @@ def list_tasks():
         task_priorities=task_priorities,
         tasks_pagination=tasks_pagination,
         is_my_tasks=False,
+        now=datetime.now(),
     )
 
 

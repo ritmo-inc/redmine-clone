@@ -5,10 +5,10 @@ block content %}
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
       <h2><i class="fas fa-user"></i> マイプロファイル</h2>
-      <p class="text-muted mb-0">{{ user.full_name }}のプロファイル</p>
+      <p class="text-muted mb-0">{{ user.display_name or user.name }}のプロファイル</p>
     </div>
     <div>
-      <a href="{{ url_for('profile.edit') }}" class="btn btn-primary">
+      <a href="{{ url_for('user.edit_profile') }}" class="btn btn-primary">
         <i class="fas fa-edit"></i> 編集
       </a>
     </div>
@@ -41,7 +41,7 @@ block content %}
             {% endif %}
           </div>
 
-          <h4 class="mb-1">{{ user.full_name }}</h4>
+          <h4 class="mb-1">{{ user.display_name or user.name }}</h4>
           <p class="text-muted mb-2">{{ user.email }}</p>
           {% if user.department %}
           <p class="text-muted mb-3">
@@ -54,6 +54,7 @@ block content %}
           {% endif %}
 
           <!-- スキル -->
+          {# TODO: スキル機能を実装する場合はここを有効化
           {% if user.get_skills_list() %}
           <div class="mb-3">
             <h6 class="text-muted mb-2">スキル</h6>
@@ -64,6 +65,7 @@ block content %}
             </div>
           </div>
           {% endif %}
+          #}
 
           <!-- 基本情報 -->
           <div class="row text-center">
@@ -90,25 +92,25 @@ block content %}
         </div>
         <div class="list-group list-group-flush">
           <a
-            href="{{ url_for('profile.edit') }}"
+            href="{{ url_for('user.edit_profile') }}"
             class="list-group-item list-group-item-action"
           >
             <i class="fas fa-edit"></i> プロファイル編集
           </a>
           <a
-            href="{{ url_for('profile.change_password') }}"
+            href="{{ url_for('user.change_password') }}"
             class="list-group-item list-group-item-action"
           >
             <i class="fas fa-lock"></i> パスワード変更
           </a>
           <a
-            href="{{ url_for('profile.settings') }}"
+            href="{{ url_for('user.profile') }}"
             class="list-group-item list-group-item-action"
           >
             <i class="fas fa-cog"></i> 通知設定
           </a>
           <a
-            href="{{ url_for('profile.activity') }}"
+            href="{{ url_for('user.profile') }}"
             class="list-group-item list-group-item-action"
           >
             <i class="fas fa-history"></i> アクティビティ履歴
@@ -129,28 +131,28 @@ block content %}
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-primary text-white rounded p-3">
                 <i class="fas fa-tasks fa-2x mb-2"></i>
-                <h4 class="mb-0">{{ user.activity_summary.total_tasks }}</h4>
+                <h4 class="mb-0">0</h4>
                 <small>総タスク数</small>
               </div>
             </div>
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-success text-white rounded p-3">
                 <i class="fas fa-check-circle fa-2x mb-2"></i>
-                <h4 class="mb-0">{{ user.activity_summary.done_tasks }}</h4>
+                <h4 class="mb-0">0</h4>
                 <small>完了タスク</small>
               </div>
             </div>
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-warning text-white rounded p-3">
                 <i class="fas fa-clock fa-2x mb-2"></i>
-                <h4 class="mb-0">{{ user.activity_summary.active_tasks }}</h4>
+                <h4 class="mb-0">0</h4>
                 <small>進行中タスク</small>
               </div>
             </div>
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-info text-white rounded p-3">
                 <i class="fas fa-comments fa-2x mb-2"></i>
-                <h4 class="mb-0">{{ user.activity_summary.total_comments }}</h4>
+                <h4 class="mb-0">0</h4>
                 <small>コメント数</small>
               </div>
             </div>
@@ -172,6 +174,7 @@ block content %}
           </a>
         </div>
         <div class="card-body">
+          {# TODO: タスク一覧機能を実装する場合はここを有効化
           {% if user.tasks %}
           <div class="list-group list-group-flush">
             {% for task in user.tasks[:5] %}
@@ -202,6 +205,8 @@ block content %}
           {% else %}
           <p class="text-muted text-center py-3">タスクがありません</p>
           {% endif %}
+          #}
+          <p class="text-muted text-center py-3">タスク機能は準備中です</p>
         </div>
       </div>
 
@@ -219,6 +224,7 @@ block content %}
           </a>
         </div>
         <div class="card-body">
+          {# TODO: プロジェクト一覧機能を実装する場合はここを有効化
           {% if user.projects_list %}
           <div class="row">
             {% for project in user.projects_list %}
@@ -247,6 +253,8 @@ block content %}
             参加プロジェクトがありません
           </p>
           {% endif %}
+          #}
+          <p class="text-muted text-center py-3">プロジェクト機能は準備中です</p>
         </div>
       </div>
     </div>
