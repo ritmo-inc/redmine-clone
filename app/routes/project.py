@@ -8,7 +8,7 @@
 - エラーハンドリングを統一化
 """
 
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -100,7 +100,7 @@ def detail(project_id):
     )
 
 
-@project_bp.route("/create/", methods=["GET", "POST"])
+@project_bp.route("/create", methods=["GET", "POST"])
 @login_required
 def create():
     """新規プロジェクト作成"""
@@ -140,7 +140,7 @@ def create():
     return render_template("project/new.html", form=form)
 
 
-@project_bp.route("/<int:project_id>/edit/", methods=["GET", "POST"])
+@project_bp.route("/<int:project_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit(project_id):
     """プロジェクトの編集"""
@@ -187,7 +187,7 @@ def edit(project_id):
     )
 
 
-@project_bp.route("/<int:project_id>/delete/", methods=["POST"])
+@project_bp.route("/<int:project_id>/delete", methods=["GET", "POST"])
 @login_required
 def delete(project_id):
     """プロジェクトの削除"""
@@ -198,17 +198,33 @@ def delete(project_id):
         flash("このプロジェクトを削除する権限がありません。", "error")
         return redirect(url_for("project.detail", project_id=project_id))
 
-    try:
-        # プロジェクトを削除
-        db.session.delete(project)
-        db.session.commit()
+    # GETリクエストの場合は削除確認画面を表示
+    if request.method == "GET":
+        # プロジェクトのタスク一覧を取得
+        tasks = (
+            Task.query.filter_by(project_id=project_id)
+            .order_by(Task.created_at.desc())
+            .all()
+        )
+        return render_template("project/delete_confirm.html", project=project, tasks=tasks)
 
-        flash("プロジェクトが削除されました。", "success")
-        return redirect(url_for("project.list_projects"))
+    # POSTリクエストで確認済みの場合のみ削除実行
+    if request.form.get("confirm") == "yes":
+        try:
+            # プロジェクトを削除
+            db.session.delete(project)
+            db.session.commit()
 
-    except Exception:
-        db.session.rollback()
-        flash("プロジェクトの削除に失敗しました。", "error")
+            flash("プロジェクトが削除されました。", "success")
+            return redirect(url_for("project.list_projects"))
+
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.error(f"プロジェクト削除エラー: {e}")
+            flash("プロジェクトの削除に失敗しました。", "error")
+            return redirect(url_for("project.detail", project_id=project_id))
+    else:
+        flash("削除がキャンセルされました。", "info")
         return redirect(url_for("project.detail", project_id=project_id))
 
 
@@ -234,7 +250,7 @@ def archive(project_id):
     return redirect(url_for("project.detail", project_id=project_id))
 
 
-@project_bp.route("/<int:project_id>/members/", methods=["GET"])
+@project_bp.route("/<int:project_id>/members", methods=["GET"])
 @login_required
 def members(project_id):
     """プロジェクトメンバー一覧表示"""
@@ -266,7 +282,7 @@ def members(project_id):
     )
 
 
-@project_bp.route("/<int:project_id>/members/add/", methods=["POST"])
+@project_bp.route("/<int:project_id>/members/add", methods=["POST"])
 @login_required
 def add_member(project_id):
     """プロジェクトメンバー追加"""
@@ -304,7 +320,7 @@ def add_member(project_id):
     return redirect(url_for("project.members", project_id=project_id))
 
 
-@project_bp.route("/<int:project_id>/members/<int:user_id>/remove/", methods=["POST"])
+@project_bp.route("/<int:project_id>/members/<int:user_id>/remove", methods=["POST"])
 @login_required
 def remove_member(project_id, user_id):
     """プロジェクトメンバー削除"""

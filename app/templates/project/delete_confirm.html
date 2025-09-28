@@ -1,0 +1,67 @@
+{% extends "base.html" %} {% block title %}プロジェクト削除の確認{% endblock %} {% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card shadow">
+        <div class="card-header bg-danger text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>プロジェクト削除の確認
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-danger">
+            <h5 class="alert-heading">
+              <i class="fas fa-trash me-2"></i>以下のプロジェクトを削除しようとしています
+            </h5>
+            <hr>
+            <h6 class="mb-2"><strong>{{ project.name }}</strong></h6>
+            {% if project.description %}
+            <p class="mb-2">説明: {{ project.description }}</p>
+            {% endif %}
+            <p class="mb-0">
+              <small class="text-muted">
+                作成日: {{ project.created_at.strftime('%Y年%m月%d日') }}
+              </small>
+            </p>
+          </div>
+
+          {% if tasks and tasks|length > 0 %}
+          <div class="alert alert-warning">
+            <h6 class="alert-heading">
+              <i class="fas fa-exclamation-triangle me-2"></i>注意
+            </h6>
+            <p class="mb-2">このプロジェクトには <strong>{{ tasks|length }}件のタスク</strong> が存在します。</p>
+            <p class="mb-0">プロジェクトを削除すると、関連するすべてのタスクも削除されます。</p>
+          </div>
+          {% endif %}
+
+          <div class="alert alert-info">
+            <h6 class="alert-heading">
+              <i class="fas fa-info-circle me-2"></i>削除について
+            </h6>
+            <p class="mb-0">
+              この操作は取り消すことができません。本当に削除してもよろしいですか？
+            </p>
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a
+              href="{{ url_for('project.detail', project_id=project.id) }}"
+              class="btn btn-secondary me-md-2 px-4 py-2"
+            >
+              <i class="fas fa-arrow-left me-1"></i>キャンセル
+            </a>
+            <form method="POST" style="display: inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="confirm" value="yes">
+              <button type="submit" class="btn btn-danger px-4 py-2">
+                <i class="fas fa-trash me-1"></i>削除する
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

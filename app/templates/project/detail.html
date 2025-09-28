@@ -45,13 +45,12 @@ block content %}
         >
           <i class="bi bi-pencil"></i> 編集
         </a>
-        <button
-          type="button"
+        <a
+          href="{{ url_for('project.delete', project_id=project.id) }}"
           class="btn btn-outline-danger btn-sm"
-          onclick="deleteProject()"
         >
           <i class="bi bi-trash"></i> 削除
-        </button>
+        </a>
       </div>
     </div>
     <div class="card-body">
