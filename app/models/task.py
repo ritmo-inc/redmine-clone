@@ -35,6 +35,11 @@ class TaskStatus(str, Enum):
             self.DONE: "success",
         }[self]
 
+    @property
+    def css_class(self) -> str:
+        """CSS class for backward compatibility"""
+        return self.badge_color
+
     def __str__(self) -> str:
         return self.value
 
@@ -61,6 +66,11 @@ class TaskPriority(int, Enum):
             self.MEDIUM: "warning",
             self.HIGH: "danger",
         }[self]
+
+    @property
+    def css_class(self) -> str:
+        """CSS class for backward compatibility"""
+        return self.badge_color
 
 
 class Task(db.Model):  # type: ignore
@@ -328,3 +338,13 @@ class Task(db.Model):  # type: ignore
         hours = int(self.time_spent // 60)
         minutes = int(self.time_spent % 60)
         return f"{hours:02d}:{minutes:02d}"
+
+    @property
+    def time_spent_minutes(self) -> float:
+        """作業時間を分単位で取得"""
+        return self.time_spent
+
+    @property
+    def has_active_timer(self) -> bool:
+        """アクティブなタイマーがあるかどうか"""
+        return self.start_at is not None

@@ -34,11 +34,40 @@ def my_tasks():
         .order_by(Task.created_at.desc())
         .all()
     )
+    # ステータス選択肢を作成
+    try:
+        task_statuses = {status.value: status.label for status in TaskStatus}
+    except Exception as e:
+        task_statuses = {"todo": "未対応", "in_progress": "進行中", "done": "完了"}
+
+    # 優先度選択肢を作成
+    try:
+        task_priorities = {priority.value: priority.label for priority in TaskPriority}
+    except Exception as e:
+        task_priorities = {1: "低", 2: "中", 3: "高"}
+
+    # 簡易ページネーション情報（テンプレート用）
+    class SimplePagination:
+        def __init__(self, tasks_list):
+            self.total = len(tasks_list)
+            self.page = 1
+            self.per_page = self.total
+            self.pages = 1
+            self.prev_num = None
+            self.next_num = None
+
+    tasks_pagination = SimplePagination(tasks)
+
     return render_template(
         "task/list.html",
         tasks=tasks,
         projects=db.session.execute(db.select(Project)).scalars().all(),
         users=db.session.execute(db.select(User)).scalars().all(),
+        task_statuses=task_statuses,
+        task_priorities=task_priorities,
+        tasks_pagination=tasks_pagination,
+        is_my_tasks=True,
+        filters={},
         now=datetime.now(),
     )
 
