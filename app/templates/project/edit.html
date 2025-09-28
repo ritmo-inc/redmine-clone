@@ -10,12 +10,12 @@ block content %}
           </h4>
         </div>
         <div class="card-body">
-          <form method="POST" class="needs-validation" novalidate>
+          <form method="POST" class="needs-validation">
             {{ form.hidden_tag() }}
 
             <div class="mb-3">
-              {{ form.name.label(class="form-label fw-bold") }} {{
-              form.name(class="form-control", required=True,
+              <label for="name" class="form-label fw-bold">プロジェクト名 <span class="text-danger">*</span></label>
+              {{ form.name(class="form-control", required=True, id="name",
               placeholder="プロジェクト名を入力してください") }}
               <div class="invalid-feedback">
                 プロジェクト名を入力してください。
@@ -29,8 +29,8 @@ block content %}
             </div>
 
             <div class="mb-4">
-              {{ form.status.label(class="form-label fw-bold") }} {{
-              form.status(class="form-select", required=True) }}
+              <label for="status" class="form-label fw-bold">ステータス <span class="text-danger">*</span></label>
+              {{ form.status(class="form-select", required=True, id="status") }}
               <div class="invalid-feedback">ステータスを選択してください。</div>
             </div>
 
@@ -51,4 +51,99 @@ block content %}
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.needs-validation');
+    const requiredFields = form.querySelectorAll('[required]');
+
+    // カスタムエラーメッセージを設定
+    const errorMessages = {
+        'name': 'プロジェクト名を入力してください。',
+        'status': 'ステータスを選択してください。'
+    };
+
+    // 各必須フィールドにバリデーション設定
+    requiredFields.forEach(field => {
+        if (errorMessages[field.id]) {
+            field.setCustomValidity('');
+
+            // 空の値の場合のカスタムメッセージ設定
+            field.addEventListener('invalid', function() {
+                if (this.value === '' || this.value === null) {
+                    this.setCustomValidity(errorMessages[this.id]);
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+
+            // 入力時にエラーメッセージをクリア
+            field.addEventListener('input', function() {
+                this.setCustomValidity('');
+                this.classList.remove('is-invalid');
+            });
+
+            field.addEventListener('change', function() {
+                this.setCustomValidity('');
+                this.classList.remove('is-invalid');
+            });
+        }
+    });
+
+    // Enterキーでの意図しないフォーム送信を防止
+    form.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            const activeElement = document.activeElement;
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            // フォーカスが送信ボタン以外の場合はEnterキーを無効化
+            if (activeElement && activeElement !== submitButton) {
+                // textareaの場合は改行を許可
+                if (activeElement.tagName === 'TEXTAREA') {
+                    return; // 通常の改行動作を許可
+                }
+                event.preventDefault();
+
+                // 次のフィールドに移動（Tab移動と同じ動作）
+                const formElements = Array.from(form.querySelectorAll('input, select, textarea, button'));
+                const currentIndex = formElements.indexOf(activeElement);
+                if (currentIndex < formElements.length - 1) {
+                    formElements[currentIndex + 1].focus();
+                }
+            }
+        }
+    });
+
+    // フォーム送信時のバリデーション
+    form.addEventListener('submit', function(event) {
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value || field.value.trim() === '') {
+                field.classList.add('is-invalid');
+                if (errorMessages[field.id]) {
+                    field.setCustomValidity(errorMessages[field.id]);
+                }
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+                field.setCustomValidity('');
+            }
+        });
+
+        if (!isValid) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // 最初のエラーフィールドにフォーカス
+            const firstInvalidField = form.querySelector('.is-invalid');
+            if (firstInvalidField) {
+                firstInvalidField.focus();
+            }
+        }
+
+        form.classList.add('was-validated');
+    });
+});
+</script>
 {% endblock %}
