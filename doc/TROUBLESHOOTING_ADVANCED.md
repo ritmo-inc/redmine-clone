@@ -3,9 +3,6 @@
 ## 🎯 このページについて
 
 30 日間の学習で遭遇する**より高度な問題**と解決方法をまとめました。基本的な FAQ で解決しない場合は、こちらを確認してください。
-
----
-
 ## 🏗️ **アーキテクチャ・設計に関する問題**
 
 ### ❓ A1: Blueprint 登録エラー
@@ -43,9 +40,6 @@ def user_list():
 def task_list():
     pass
 ```
-
----
-
 ### ❓ A2: データベース関連付けエラー
 
 **症状**:
@@ -72,9 +66,6 @@ def update_task(task_id, data):
     task.title = data['title']
     db.session.commit()  # addは不要
 ```
-
----
-
 ## 🔐 **セキュリティ関連の問題**
 
 ### ❓ A3: CSRF Token エラーが頻発する
@@ -119,9 +110,6 @@ fetch("/api/task", {
 <!-- base.html のheadセクション -->
 <meta name="csrf-token" content="{{ csrf_token() }}" />
 ```
-
----
-
 ### ❓ A4: ファイルアップロード時のセキュリティ問題
 
 **症状**: ファイルアップロード機能で危険なファイルがアップロードされる可能性
@@ -172,9 +160,6 @@ def upload_file():
     file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], unique_filename)
     file.save(file_path)
 ```
-
----
-
 ## ⚡ **パフォーマンス最適化**
 
 ### ❓ A5: データベースクエリが遅い
@@ -228,9 +213,6 @@ def get_urgent_tasks():
 def get_urgent_tasks():
     return Task.query.filter(Task.priority == 'high').all()
 ```
-
----
-
 ### ❓ A6: メモリ使用量が多い
 
 **症状**: アプリケーションのメモリ使用量が増え続ける
@@ -272,9 +254,6 @@ def bulk_import_tasks(data):
     finally:
         db.session.remove()  # セッションのクリーンアップ
 ```
-
----
-
 ## 🌐 **本番環境・デプロイメント問題**
 
 ### ❓ A7: 本番環境でスタイルが崩れる
@@ -319,9 +298,6 @@ server {
     }
 }
 ```
-
----
-
 ### ❓ A8: データベース接続エラー
 
 **症状**: 本番環境でデータベース接続が不安定
@@ -366,9 +342,6 @@ def retry_db_operation(max_retries=3, delay=1):
 def get_user_tasks(user_id):
     return Task.query.filter_by(user_id=user_id).all()
 ```
-
----
-
 ## 🧪 **テスト関連の問題**
 
 ### ❓ A9: テストの並行実行でエラー
@@ -418,9 +391,6 @@ def cleanup_test_data():
         db.session.execute(table.delete())
     db.session.commit()
 ```
-
----
-
 ## 📊 **監視・ログ管理**
 
 ### ❓ A10: ログが適切に記録されない
@@ -491,9 +461,6 @@ def monitor_performance(func):
 def complex_query():
     return Task.query.join(Project).filter(...).all()
 ```
-
----
-
 ## 🔄 **継続的改善**
 
 ### 📈 **パフォーマンス測定スクリプト**
@@ -541,9 +508,6 @@ if __name__ == '__main__':
         stats = measure_response_time(url)
         print(f"{url}: Average {stats['average']:.3f}s")
 ```
-
----
-
 ## 🎯 **まとめ**
 
 このトラブルシューティングガイドは、30 日間の学習を超えて、**実際の開発現場で遭遇する問題**にも対応できるよう設計されています。
@@ -557,9 +521,6 @@ if __name__ == '__main__':
 5. **テストの重要性を理解する**
 
 **💡 アドバイス**: 複雑な問題の解決策は意外とシンプルなものです。スポーツでも、難しい技術の基本は正しいフォームにあるように、プログラミングも基本に立ち返ることが大切です。
-
----
-
 **更新日**: 2025 年 7 月 25 日
 **バージョン**: v1.0
 **作成者**: 内田祐貴（うちだ ゆうき）

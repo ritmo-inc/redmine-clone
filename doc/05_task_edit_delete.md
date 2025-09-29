@@ -1,11 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
   .edit-hero {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
@@ -43,7 +38,6 @@ style: |
     border-radius: 8px;
     margin: 15px 0;
   }
----
 
 # Day 5: ✏️ タスク編集・削除機能
 
@@ -51,9 +45,6 @@ style: |
   <h2>🛠️ データの操作と管理</h2>
   <p>タスクの更新と削除を安全に実装しよう</p>
 </div>
-
----
-
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -74,9 +65,6 @@ style: |
 - **セキュリティ対策**（所有者チェック、削除確認）を実践で習得
 - **ユーザビリティ設計**（確認ダイアログ、フィードバック）のベストプラクティス
 - **エラーハンドリング**で堅牢なシステム構築スキルを身につける
-
----
-
 ## 今日のゴール 🎯
 
 **タスクの編集・削除機能を完成させ、完全な CRUD 操作（作成・読み取り・更新・削除）が可能なタスク管理システムを作る**
@@ -84,9 +72,6 @@ style: |
 <div class="highlight">
 作成したタスクを「修正・改善・削除」できる柔軟性のあるシステムの実現
 </div>
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 現実のタスク管理では、状況の変化に応じてタスクの内容を**修正**したり、不要になったタスクを**削除**したりする必要があります。
@@ -108,9 +93,6 @@ style: |
 - ⚡ 直感的な UX
 
 </div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 5 実装ステップ一覧
@@ -171,9 +153,6 @@ class TaskEditForm(FlaskForm):
 ```
 
 </div>
-
----
-
 ### 2. 編集ルートの実装
 
 <div class="code-block">
@@ -288,9 +267,6 @@ def quick_status_change(task_id):
 ```
 
 </div>
-
----
-
 ### 3. 編集テンプレートの作成
 
 <div class="code-block">
@@ -493,9 +469,6 @@ def quick_status_change(task_id):
 ```
 
 </div>
-
----
-
 ### 4. 詳細表示の編集・削除ボタン改良
 
 <div class="feature-card">
@@ -518,9 +491,6 @@ def quick_status_change(task_id):
 | CSRF保護 | FlaskForm | クロスサイト攻撃防止 | フォーム送信を拒否 |
 | 入力検証 | バリデーター | 不正データの防止 | エラーメッセージ表示 |
 | SQLインジェクション対策 | SQLAlchemy | DB攻撃防止 | 自動エスケープ |
-
----
-
 ### 5. セキュリティ対策
 
 <div class="code-block">
@@ -554,9 +524,6 @@ class Task(db.Model):
 ```
 
 </div>
-
----
-
 ## ポイント解説 💡
 
 <div class="columns">
@@ -582,9 +549,6 @@ class Task(db.Model):
 操作結果を明確にフラッシュメッセージで通知
 
 </div>
-
----
-
 ## 今日の成果 🎉
 
 <div class="success">
@@ -615,9 +579,6 @@ class Task(db.Model):
 | ステータス | `DataRequired` | 未選択 | 「ステータスを選択してください」 |
 | 優先度 | `DataRequired` | 未選択 | 「優先度を選択してください」 |
 | 期限日 | `Optional`, カスタム検証 | 過去の日付 | 「期限日は今日以降の日付を」 |
-
----
-
 ## エラーハンドリング 🛡️
 
 <div class="warning">
@@ -629,9 +590,6 @@ class Task(db.Model):
 - **フォームエラー**: バリデーション失敗 → 入力内容を見直し
 
 </div>
-
----
-
 ## まとめ ✨
 
 <div class="highlight">
@@ -647,9 +605,6 @@ class Task(db.Model):
 </div>
 
 **明日は基本ダッシュボードを作成し、全体の進捗状況を可視化します！**
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：
