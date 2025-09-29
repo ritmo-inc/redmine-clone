@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .deploy-hero {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 30px;
@@ -9,37 +8,28 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #10b981;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .warning {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
 
 # Day 19: 🚀 Render デプロイ準備
-
-<div class="deploy-hero">
   <h2>🌐 世界に公開する準備</h2>
   <p>本番環境での動作に必要な設定を整えよう</p>
-</div>
+
 ## 今日学ぶこと 🎯
 
 Render でのデプロイに必要なファイルと設定を準備し、本番環境で安全に動作するアプリケーションに仕上げます。
@@ -131,7 +121,6 @@ config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
     'default': DevelopmentConfig
-}
 ```
 
 ### ステップ 2: render.yaml 設定ファイルの作成

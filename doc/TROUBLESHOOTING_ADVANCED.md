@@ -91,16 +91,12 @@ function getCSRFToken() {
   return document
     .querySelector('meta[name="csrf-token"]')
     .getAttribute("content");
-}
 
 // Ajax送信時
 fetch("/api/task", {
-  method: "POST",
-  headers: {
     "Content-Type": "application/json",
     "X-CSRFToken": getCSRFToken(),
   },
-  body: JSON.stringify(data),
 });
 ```
 
@@ -296,7 +292,6 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
     }
-}
 ```
 ### ❓ A8: データベース接続エラー
 

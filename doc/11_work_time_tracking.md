@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .time-hero {
     background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
     color: white;
     padding: 30px;
@@ -9,37 +8,28 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #8b5cf6;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .productivity {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
 
 # Day 11: ⏱️ 時間計測機能
-
-<div class="time-hero">
   <h2>📊 生産性の可視化</h2>
   <p>作業時間を記録して効率的な働き方を実現しよう</p>
-</div>
+
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -193,8 +183,6 @@ class QuickTimeForm(FlaskForm):
 明日は検索・絞り込み機能で大量のタスクを効率管理します！
 
 ````
-<div class="concept-box">
-
 **⏰ 時間データの設計思想**
 
 **効率的な時間管理**:
@@ -204,8 +192,6 @@ class QuickTimeForm(FlaskForm):
 - `description`: 何をしたかの記録
 
 分単位で保存して、表示時に時間単位に変換！
-
-</div>
 ### ステップ 2: Task モデルの拡張
 
 タスクに作業時間の集計機能を追加します。
@@ -306,8 +292,6 @@ class WorkTimeForm(FlaskForm):
         """合計時間を分で返す"""
         return (self.hours.data or 0) * 60 + (self.minutes.data or 0)
 ```
-<div class="example-box">
-
 **💡 理解しやすい例え**
 
 時間計測は**勉強時間の記録**と同じです！
@@ -317,8 +301,6 @@ class WorkTimeForm(FlaskForm):
 - 「総勉強時間」= タスクの総作業時間
 
 毎日の学習を記録して成長を追跡する仕組みです！
-
-</div>
 ### ステップ 5: 時間記録ルートの実装
 
 ```python
@@ -370,64 +352,64 @@ def list_by_task(task_id):
 ```html
 <!-- app/templates/work_time/add.html -->
 {% extends "base.html" %} {% block content %}
-<div class="container mt-4">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card">
-        <div class="card-header">
+
+  
+    
+      
+        
           <h4>作業時間の記録</h4>
           <p class="mb-0 text-muted">{{ task.title }}</p>
-        </div>
-        <div class="card-body">
+        
+        
           <form method="POST">
             {{ form.hidden_tag() }}
 
-            <div class="mb-3">
+            
               <label class="form-label">作業時間</label>
-              <div class="row">
-                <div class="col-6">
+              
+                
                   {{ form.hours.label(class="form-label") }} {{
                   form.hours(class="form-control") }}
-                </div>
-                <div class="col-6">
+                
+                
                   {{ form.minutes.label(class="form-label") }} {{
                   form.minutes(class="form-control") }}
-                </div>
-              </div>
+                
+              
               {% if form.hours.errors or form.minutes.errors %}
-              <div class="text-danger mt-1">
+              
                 {% for error in form.hours.errors + form.minutes.errors %} {{
                 error }} {% endfor %}
-              </div>
+              
               {% endif %}
-            </div>
+            
 
-            <div class="mb-3">
+            
               {{ form.description.label(class="form-label") }} {{
               form.description(class="form-control", rows="4",
               placeholder="何を作業しましたか？") }} {% if
               form.description.errors %}
-              <div class="text-danger">
+              
                 {% for error in form.description.errors %}{{ error }}{% endfor
                 %}
-              </div>
+              
               {% endif %}
-            </div>
+            
 
-            <div class="d-grid gap-2">
+            
               {{ form.submit(class="btn btn-primary") }}
               <a
                 href="{{ url_for('task.detail', id=task.id) }}"
                 class="btn btn-outline-secondary"
                 >キャンセル</a
               >
-            </div>
+            
           </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+        
+      
+    
+  
+
 {% endblock %}
 ```
 ### ステップ 7: タスク詳細での時間表示
@@ -436,19 +418,19 @@ def list_by_task(task_id):
 
 ```html
 <!-- app/templates/task/detail.html の一部 -->
-<div class="row">
-  <div class="col-md-8">
+
+  
     <!-- 既存のタスク詳細 -->
-    <div class="card">
-      <div class="card-header">
+    
+      
         <h3>{{ task.title }}</h3>
-      </div>
-      <div class="card-body">
+      
+      
         <!-- 既存の内容 -->
 
         <!-- 作業時間セクション（新規追加） -->
         <hr />
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        
           <h5>作業時間記録</h5>
           <a
             href="{{ url_for('work_time.add', task_id=task.id) }}"
@@ -456,37 +438,37 @@ def list_by_task(task_id):
           >
             <i class="fas fa-plus"></i> 時間を記録
           </a>
-        </div>
+        
 
-        <div class="row mb-3">
-          <div class="col-6">
-            <div class="text-center p-3 bg-light rounded">
+        
+          
+            
               <h6 class="text-muted">総作業時間</h6>
               <h4 class="text-primary">{{ task.formatted_total_work_time }}</h4>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="text-center p-3 bg-light rounded">
+            
+          
+          
+            
               <h6 class="text-muted">記録回数</h6>
               <h4 class="text-info">{{ task.work_times|length }}回</h4>
-            </div>
-          </div>
-        </div>
+            
+          
+        
 
         {% if task.work_times %}
-        <div class="mb-3">
+        
           <h6>最近の作業記録</h6>
           {% for work_time in task.work_times[:3] %}
-          <div class="border rounded p-2 mb-2">
-            <div class="d-flex justify-content-between">
+          
+            
               <span class="fw-bold">{{ work_time.formatted_duration }}</span>
               <span class="text-muted"
                 >{{ work_time.created_at.strftime('%Y-%m-%d %H:%M') }}</span
               >
-            </div>
-            <div class="text-muted small">{{ work_time.user.username }}</div>
-            <div>{{ work_time.description }}</div>
-          </div>
+            
+            {{ work_time.user.username }}
+            <div>{{ work_time.description }}
+          
           {% endfor %} {% if task.work_times|length > 3 %}
           <a
             href="{{ url_for('work_time.list_by_task', task_id=task.id) }}"
@@ -495,20 +477,20 @@ def list_by_task(task_id):
             すべての作業記録を見る
           </a>
           {% endif %}
-        </div>
+        
         {% else %}
-        <div class="text-center text-muted py-3">
+        
           まだ作業時間が記録されていません
-        </div>
+        
         {% endif %}
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-4">
+  
     <!-- 既存のサイドバー -->
-  </div>
-</div>
+  
+
 ```
 ### ステップ 8: タスク一覧での作業時間表示
 
@@ -560,7 +542,7 @@ def list_by_task(task_id):
             class="btn btn-sm btn-outline-primary"
             >編集</a
           >
-        </div>
+        
       </td>
     </tr>
     {% endfor %}
@@ -611,47 +593,43 @@ def index():
 
 ```html
 <!-- app/templates/dashboard/index.html に作業時間統計カードを追加 -->
-<div class="row mb-4">
-  <div class="col-md-12">
-    <h4>作業時間統計</h4>
-  </div>
-</div>
 
-<div class="row">
-  <div class="col-md-4">
-    <div class="card text-white bg-success mb-3">
-      <div class="card-body">
+  
+    <h4>作業時間統計</h4>
+  
+
+  
+    
+      
         <h5 class="card-title">今日の作業時間</h5>
         <h2>{{ today_work_hours }}時間</h2>
         <small>頑張っていますね！</small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-4">
-    <div class="card text-white bg-info mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">今週の作業時間</h5>
         <h2>{{ week_work_hours }}時間</h2>
         <small>継続は力なり</small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-4">
-    <div class="card text-white bg-primary mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">総作業時間</h5>
         <h2>{{ total_work_hours }}時間</h2>
         <small>積み重ねた成果</small>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 ```
 ## ポイント解説
-
-<div class="concept-box">
 
 **⏱️ 時間管理システムの設計**
 
@@ -659,18 +637,12 @@ def index():
 2. **集計処理**: SQL の SUM 関数で効率的な時間計算
 3. **ユーザビリティ**: 時間・分の直感的入力
 4. **可視化**: ダッシュボードでの統計表示
-
-</div>
-<div class="checkpoint">
-
 **✅ 動作確認のチェックポイント**
 
 1. タスク詳細から作業時間を記録できるか
 2. 記録した時間がタスク一覧に反映されるか
 3. ダッシュボードで作業時間統計が表示されるか
 4. 時間の入力検証が正しく動作するか
-
-</div>
 ## 今日の成果
 
 ```bash

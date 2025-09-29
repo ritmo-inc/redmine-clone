@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .task-hero {
     background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
     color: white;
     padding: 30px;
@@ -9,44 +8,33 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(6, 182, 212, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #06b6d4;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .workflow {
     background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
-  .tip {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
 
 # Day 3: 📝 タスク作成機能
-
-<div class="task-hero">
   <h2>✨ タスク管理の始まり</h2>
   <p>アイデアを形にする最初のステップ</p>
-</div>
+
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -949,35 +937,35 @@ mkdir -p app/templates/task
 <!-- filepath: app/templates/task/create.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-8">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">📝 新しいタスクを作成</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           <!-- CSRFトークン（セキュリティ対策） -->
           {{ form.hidden_tag() }}
           
           <!-- タスク名入力 -->
-          <div class="mb-3">
+          
             {{ form.title.label(class="form-label") }}
             {{ form.title(class="form-control", 
                placeholder="例：プレゼン資料を作成する") }}
             {% if form.title.errors %}
-            <div class="text-danger">
+            
               {% for error in form.title.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
         </form>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1007,41 +995,41 @@ mkdir -p app/templates/task
 <!-- ...既存のコード（formタグ内）... -->
           
           <!-- 詳細説明入力 -->
-          <div class="mb-3">
+          
             {{ form.description.label(class="form-label") }}
             {{ form.description(class="form-control", rows="4",
                placeholder="タスクの詳細内容や注意点を記入してください（任意）") }}
             {% if form.description.errors %}
-            <div class="text-danger">
+            
               {% for error in form.description.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
           
           <!-- 優先度選択 -->
-          <div class="mb-3">
+          
             {{ form.priority.label(class="form-label") }}
             {{ form.priority(class="form-select") }}
             {% if form.priority.errors %}
-            <div class="text-danger">
+            
               {% for error in form.priority.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-            <div class="form-text">💡 優先度は後から変更できます</div>
-          </div>
+            💡 優先度は後から変更できます
+          
           
           <!-- ボタン -->
-          <div class="d-flex justify-content-between">
+          
             <a href="{{ url_for('task.index') }}" 
                class="btn btn-outline-secondary">
               ← キャンセル
             </a>
             {{ form.submit(class="btn btn-primary") }}
-          </div>
+          
 ```
 
 **確認方法**:
@@ -1070,18 +1058,16 @@ mkdir -p app/templates/task
 <!-- filepath: app/templates/task/index.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+
   <h1>📋 タスク一覧</h1>
   <a href="{{ url_for('task.create') }}" class="btn btn-primary">
     ➕ 新しいタスクを作成
   </a>
-</div>
-
 {% if tasks %}
-<div class="row">
+
   {% for task in tasks %}
-  <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100 {% if task.is_done %}border-success{% endif %}">
+  
+    
       <div
         class="card-header d-flex justify-content-between align-items-center"
       >
@@ -1093,8 +1079,8 @@ mkdir -p app/templates/task
           {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
           %}🔄{% else %}📝{% endif %} {{ task.status.label }}
         </span>
-      </div>
-      <div class="card-body">
+      
+      
         <h5
           class="card-title {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
         >
@@ -1109,8 +1095,8 @@ mkdir -p app/templates/task
         <small class="text-muted">
           作成日：{{ task.created_at_formatted }}
         </small>
-      </div>
-      <div class="card-footer">
+      
+      
         <div class="btn-group w-100" role="group">
           <a
             href="{{ url_for('task.detail', task_id=task.id) }}"
@@ -1139,24 +1125,24 @@ mkdir -p app/templates/task
             </button>
           </form>
           {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
+        
+      
+    
+  
   {% endfor %}
-</div>
+
 {% else %}
 <!-- タスクがない場合の表示 -->
-<div class="text-center py-5">
-  <div class="mb-4">
-    <div class="display-1">📝</div>
+
+  
+    📝
     <h3 class="text-muted">まだタスクがありません</h3>
     <p class="text-muted">最初のタスクを作成してみましょう！</p>
-  </div>
+  
   <a href="{{ url_for('task.create') }}" class="btn btn-primary btn-lg">
     ➕ 最初のタスクを作成
   </a>
-</div>
+
 {% endif %}
 {% endblock %}
 ```
@@ -1186,12 +1172,12 @@ mkdir -p app/templates/task
 ```html
 <!-- filepath: app/templates/task/index.html -->
 <!-- ...既存のコード（{% if tasks %}内）... -->
-<div class="row">
+
   {% for task in tasks %}
-  <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100 {% if task.is_completed %}border-success{% endif %}">
+  
+    
       <!-- カードヘッダー -->
-      <div class="card-header d-flex justify-content-between align-items-center">
+      
         <span class="badge bg-{{ task.priority.badge_color }}">
           {% if task.priority.value == 'high' %}🔥
           {% elif task.priority.value == 'medium' %}⚡
@@ -1204,10 +1190,10 @@ mkdir -p app/templates/task
           {% else %}📝{% endif %}
           {{ task.status.label }}
         </span>
-      </div>
+      
       
       <!-- カードボディ -->
-      <div class="card-body">
+      
         <h5 class="card-title {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
           {{ task.title }}
         </h5>
@@ -1219,11 +1205,11 @@ mkdir -p app/templates/task
         <small class="text-muted">
           作成日：{{ task.created_at_formatted }}
         </small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
   {% endfor %}
-</div>
+
 ```
 
 **確認方法**:
@@ -1253,7 +1239,7 @@ mkdir -p app/templates/task
 <!-- ...既存のコード（cardタグ内）... -->
       
       <!-- カードフッター -->
-      <div class="card-footer">
+      
         <div class="btn-group w-100" role="group">
           <a href="{{ url_for('task.detail', task_id=task.id) }}"
              class="btn btn-outline-info btn-sm">
@@ -1276,8 +1262,8 @@ mkdir -p app/templates/task
             </button>
           </form>
           {% endif %}
-        </div>
-      </div>
+        
+      
 ```
 
 **確認方法**:
@@ -1307,9 +1293,9 @@ mkdir -p app/templates/task
 <!-- filepath: app/templates/task/detail.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row">
-  <div class="col-md-8">
-    <div class="card">
+
+  
+    
       <div
         class="card-header d-flex justify-content-between align-items-center"
       >
@@ -1329,11 +1315,11 @@ mkdir -p app/templates/task
             {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
             %}🔄{% else %}📝{% endif %} {{ task.status.label }}
           </span>
-        </div>
-      </div>
+        
+      
       
       <!-- カードボディ -->
-      <div class="card-body">
+      
         {% if task.description %}
         <h6>詳細説明</h6>
         <p class="text-muted">{{ task.description|nl2br|safe }}</p>
@@ -1341,17 +1327,17 @@ mkdir -p app/templates/task
         
         <hr>
         
-        <div class="row">
-          <div class="col-md-6">
+        
+          
             <h6>作成日時</h6>
             <p>{{ task.created_at_formatted }}</p>
-          </div>
+          
           {# 完了日時は保持しない設計のため表示なし #}
-        </div>
-      </div>
+        
+      
       
       <!-- カードフッター -->
-      <div class="card-footer">
+      
         <div class="btn-group" role="group">
           <a href="{{ url_for('task.edit', task_id=task.id) }}"
              class="btn btn-outline-primary">
@@ -1384,15 +1370,15 @@ mkdir -p app/templates/task
               🗑️ 削除
             </button>
           </form>
-        </div>
+        
         <a href="{{ url_for('task.index') }}"
            class="btn btn-outline-secondary ms-3">
           ← タスク一覧に戻る
         </a>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 

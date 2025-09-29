@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .report-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 30px;
@@ -9,35 +8,26 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-  }
-  .highlight {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     color: white;
     padding: 20px;
     border-radius: 12px;
     margin: 20px 0;
     box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
-  }
-  .code-elegant {
     background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
     color: #f7fafc;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
     border-left: 4px solid #667eea;
-  }
-  .insight-box {
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
     box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
-  }
 
 # Day 17: 📊 作業レポート機能
-
-<div class="report-hero">
 
 ## 今日学ぶこと 🎯
 
@@ -68,11 +58,7 @@
 | **ゼロ除算対策** | `if total > 0` チェック | エラー回避 |
 | **数値丸め** | `round(value, 1)` | 小数点表示制御 |
 | **日付フォーマット** | `strftime('%Y年%m月%d日')` | 日本語表示 |
-
-</div>
 ## なぜこれを学ぶのか？ 🤔
-
-<div class="highlight">
 
 **🎮 ゲーム感覚のモチベーション**
 
@@ -82,13 +68,9 @@
 - 「完了率 70%」→ **もうちょっとで 8 割達成！**
 
 このように**進捗の見える化**は、モチベーション維持の基本テクニックです。
-
-</div>
 ## 実装内容 🛠️
 
 ### ステップ 1: レポート機能を作る
-
-<div class="code-elegant">
 
 シンプルなレポート機能を`app/routes/report.py`に実装：
 
@@ -127,67 +109,57 @@ def index():
     )
 ```
 
-</div>
-
 ### ステップ 2: 表示用のテンプレートを作る
 
 統計を Bootstrap カードできれいに表示：
 
-<div class="code-block">
-
 ```html
 <!-- app/templates/report/dashboard.html -->
 {% extends "base.html" %} {% block content %}
-<div class="container mt-4">
+
   <h1><i class="bi bi-graph-up"></i> 作業レポート</h1>
   <p class="text-muted mb-4">{{ today }} の作業状況</p>
 
   <!-- 基本統計カード -->
-  <div class="row mb-4">
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
+  
+    
+      
+        
           <h5 class="card-title">総タスク数</h5>
           <h2 class="text-primary">{{ total_tasks }}</h2>
           <p class="card-text">件</p>
-        </div>
-      </div>
-    </div>
+        
+      
+    
 
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
+    
+      
+        
           <h5 class="card-title">完了タスク</h5>
           <h2 class="text-success">{{ done_tasks }}</h2>
           <p class="card-text">件</p>
-        </div>
-      </div>
-    </div>
+        
+      
+    
 
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
+    
+      
+        
           <h5 class="card-title">完了率</h5>
           <h2 class="text-info">{{ completion_rate }}%</h2>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+        
+      
+    
+  
+
 {% endblock %}
 ```
-
-</div>
 
 ## <!-- 完了タスク数 -->
 
 ## ポイント解説 💡
 
-<div class="highlight">
-
 **今日学んだ重要な概念**
-
-</div>
 
 ### 1. **リスト内包表記を使った条件付きカウント**
 
@@ -238,8 +210,6 @@ today = datetime.now().strftime('%Y年%m月%d日')
 - 振り返りメッセージが条件によって変化
 ## 今日の振り返り 🎉
 
-<div class="success">
-
 **🎯 今日達成したこと**
 
 - 統計計算を理解
@@ -247,8 +217,6 @@ today = datetime.now().strftime('%Y年%m月%d日')
 - 条件分岐を使った動的メッセージ
 - 日付計算の基礎
 - テンプレートでの条件分岐
-
-</div>
 
 **今日のキーワード:**
 
