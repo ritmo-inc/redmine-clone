@@ -10,7 +10,7 @@ StatusやPriorityのenumは使わずに文字列で扱います。
 
 from datetime import datetime
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -18,6 +18,7 @@ from app.forms.task import QuickTimeForm, TaskForm, TimeTrackingForm
 from app.models.project import Project
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
+from app.routes.project import check_project_access
 
 # Blueprintの作成
 task_bp = Blueprint("task", __name__, url_prefix="/tasks")
@@ -318,10 +319,7 @@ def _can_access_project(project):
     Returns:
         bool: アクセス可能な場合True
     """
-    if current_user.is_admin:
-        return True
-
-    return project in current_user.member_projects
+    return check_project_access(project)
 
 
 def _can_access_task(task):
@@ -543,7 +541,7 @@ def toggle_task_complete(task_id):
     タスクの完了状態を切り替え
     """
     try:
-        task = Task.query.get_or_404(task_id)
+        task = db.get_or_404(Task, task_id)
 
         # アクセス権チェック
         if not _can_edit_task(task):
@@ -578,15 +576,23 @@ def time_tracking(task_id):
     """
     作業時間記録
     """
-    task = Task.query.get_or_404(task_id)
+    try:
+        task = db.get_or_404(Task, task_id)
+        current_app.logger.info(f"Time tracking access for task {task_id} by user {current_user.email}")
 
-    # アクセス権チェック
-    if not _can_edit_task(task):
-        flash("このタスクの作業時間を記録する権限がありません", "danger")
-        return redirect(url_for("task.detail", task_id=task_id))
+        # アクセス権チェック
+        if not _can_edit_task(task):
+            flash("このタスクの作業時間を記録する権限がありません", "danger")
+            return redirect(url_for("task.detail", task_id=task_id))
 
-    form = TimeTrackingForm()
-    quick_form = QuickTimeForm()
+        form = TimeTrackingForm()
+        quick_form = QuickTimeForm()
+        current_app.logger.info(f"Forms created successfully for task {task_id}")
+
+    except Exception as e:
+        current_app.logger.error(f"Error in time_tracking view: {e}")
+        flash("作業記録画面の表示中にエラーが発生しました。", "error")
+        return redirect(url_for("task.list_tasks"))
 
     if request.method == "POST":
         # どちらのフォームが送信されたかを判定
@@ -625,7 +631,7 @@ def quick_time_add(task_id):
     """
     クイック作業時間記録（AJAX用）
     """
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
     # アクセス権チェック
     if not _can_edit_task(task):

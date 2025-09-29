@@ -302,6 +302,15 @@ block content %}
                     </form>
                     {% endif %}
 
+                    <!-- 作業記録ボタン -->
+                    <a
+                      href="{{ url_for('task.time_tracking', task_id=task.id) }}"
+                      class="btn btn-outline-secondary btn-sm"
+                      title="作業記録"
+                    >
+                      <i class="bi bi-clock"></i> 作業記録
+                    </a>
+
                     <!-- 詳細ボタン -->
                     <a
                       href="{{ url_for('task.detail', task_id=task.id) }}"
