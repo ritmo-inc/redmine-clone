@@ -1,11 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
   .dashboard-hero {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
@@ -43,7 +38,6 @@ style: |
     border-radius: 10px;
     margin: 15px 0;
   }
----
 
 # Day 6: 🏠 基本ダッシュボード
 
@@ -51,9 +45,6 @@ style: |
   <h2>📈 情報の集約とビジュアライゼーション</h2>
   <p>ユーザーが一目で状況を把握できるダッシュボードを作ろう</p>
 </div>
-
----
-
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -74,9 +65,6 @@ style: |
 - **ユーザビリティ向上**（一画面で全体を把握）の設計手法
 - **データドリブン**な意思決定を支援するUI設計
 - **BIツール**や管理システムの基本パターンを習得
-
----
-
 padding: 1rem;
 }
 section {
@@ -116,9 +104,6 @@ padding: 1rem;
 border-radius: 0.5rem;
 text-align: center;
 }
-
----
-
 ## 今日のゴール 🎯
 
 **全体概要を表示するダッシュボードを作成し、タスクの総数・完了数・進捗率を一目で確認できるシステムを作る**
@@ -126,9 +111,6 @@ text-align: center;
 <div class="highlight">
 データに基づいた意思決定ができる、見やすく分かりやすいダッシュボードの実現
 </div>
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 これまでに作成・編集・削除ができるようになりましたが、**全体の状況**を把握するには個別のタスクを見るだけでは不十分です。
@@ -150,9 +132,6 @@ text-align: center;
 - 📅 期限管理の概要
 
 </div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 6 実装ステップ一覧
@@ -343,9 +322,6 @@ def get_today_tasks():
 ```
 
 </div>
-
----
-
 ### 2. ダッシュボードテンプレートの作成
 
 <div class="code-block">
@@ -678,9 +654,6 @@ def get_today_tasks():
 ```
 
 </div>
-
----
-
 ### 3. ナビゲーションの更新
 
 <div class="code-block">
@@ -752,9 +725,6 @@ def get_today_tasks():
 ```
 
 </div>
-
----
-
 ## ダッシュボードメトリクス 📊
 
 <div class="dashboard-grid">
@@ -780,9 +750,6 @@ def get_today_tasks():
 </div>
 
 </div>
-
----
-
 ## ポイント解説 💡
 
 <div class="columns">
@@ -808,9 +775,6 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 モバイルでも見やすいカードレイアウトとグリッドシステム
 
 </div>
-
----
-
 ## 今日の成果 🎉
 
 <div class="success">
@@ -833,9 +797,6 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
    - いくつかタスクを作成・完了して統計が更新されるか確認
 
 </div>
-
----
-
 ## まとめ ✨
 
 <div class="highlight">
@@ -851,9 +812,6 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 </div>
 
 **明日はレスポンシブデザインを改善し、スマートフォンでも快適に使える UI を完成させます！**
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

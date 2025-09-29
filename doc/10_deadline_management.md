@@ -1,11 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
   .deadline-hero {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
@@ -45,7 +40,6 @@ style: |
     border-radius: 8px;
     margin: 15px 0;
   }
----
 
 # Day 10: ⏰ 期限管理機能
 
@@ -53,9 +47,6 @@ style: |
   <h2>⏳ 時間の管理</h2>
   <p>期限を設定して効率的なタスク管理を実現しよう</p>
 </div>
-
----
-
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -76,37 +67,26 @@ style: |
 - **顧客満足度向上**（納期遵守）に直結する機能
 - **チーム生産性向上**のための可視化・アラート機能
 - **ビジネス分析**（遅延原因特定、改善提案）能力
-
----
-
 <div class="deadline-hero">
   <h2>⏳ 時間の管理</h2>
   <p>期限を設定して効率的なタスク管理を実現しよう</p>
 </div>
-
----
-
 padding: 20px;
 border-radius: 10px;
 margin: 20px 0;
 }
 .example-box {
 background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-color: white;
 padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
 }
 .checkpoint {
 background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-color: white;
 padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
 }
-
----
-
 ## 今日のゴール 🎯
 
 **タスクに期限を設定して、期限切れタスクを視覚的に管理できるようにする**
@@ -114,9 +94,6 @@ margin: 15px 0;
 <div class="highlight">
 プロジェクト成功の鍵は時間管理！期限を可視化して効率的な作業を実現
 </div>
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 <div class="concept-box">
@@ -130,9 +107,6 @@ margin: 15px 0;
 - チーム全体でスケジュール意識を共有
 
 </div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 10 実装ステップ一覧
@@ -265,9 +239,6 @@ class Task(db.Model):
         else:
             return 'normal'
 ```
-
----
-
 <div class="concept-box">
 
 **📅 Python の日付処理**
@@ -281,9 +252,6 @@ class Task(db.Model):
 期限管理では「日付のみ」で十分なので`Date`型を使用！
 
 </div>
-
----
-
 ### ステップ 2: データベースマイグレーション
 
 ```bash
@@ -301,9 +269,6 @@ def downgrade():
     # 元に戻す処理
     op.drop_column('task', 'due_date')
 ```
-
----
-
 ### ステップ 3: フォームの更新
 
 期限設定フィールドを追加します。
@@ -339,9 +304,6 @@ class TaskForm(FlaskForm):
             (u.id, u.username) for u in User.query.all()
         ]
 ```
-
----
-
 <div class="example-box">
 
 **💡 理解しやすい例え**
@@ -355,9 +317,6 @@ class TaskForm(FlaskForm):
 テストや宿題の締切を管理する感覚で理解できます！
 
 </div>
-
----
-
 ### ステップ 4: ルートの更新
 
 期限機能に対応したルートを実装します。
@@ -417,9 +376,6 @@ def list():
                          current_filter=assignee_filter,
                          urgency_filter=urgency_filter)
 ```
-
----
-
 ### ステップ 5: テンプレートの更新
 
 期限設定フィールドと期限表示を追加します。
@@ -448,9 +404,6 @@ def list():
   </div>
 </div>
 ```
-
----
-
 ### ステップ 6: タスク一覧での期限表示
 
 期限情報を視覚的に表示します。
@@ -531,9 +484,6 @@ def list():
     </tbody>
 </table>
 ```
-
----
-
 ### ステップ 7: 緊急度フィルタの追加
 
 ```html
@@ -589,9 +539,6 @@ def list():
   </div>
 </div>
 ```
-
----
-
 ### ステップ 8: ダッシュボードでの期限統計
 
 ダッシュボードに期限関連の統計を表示します。
@@ -639,9 +586,6 @@ def index():
              today_due_tasks=today_due_tasks,
              urgent_tasks=urgent_tasks)
 ```
-
----
-
 ### ステップ 9: ダッシュボードテンプレートの更新
 
 ```html
@@ -689,9 +633,6 @@ def index():
   </div>
 </div>
 ```
-
----
-
 ## ポイント解説
 
 <div class="concept-box">
@@ -704,9 +645,6 @@ def index():
 4. **SQL クエリ**: 日付条件での絞り込み
 
 </div>
-
----
-
 <div class="checkpoint">
 
 **✅ 動作確認のチェックポイント**
@@ -717,9 +655,6 @@ def index():
 4. ダッシュボードで期限統計が表示されるか
 
 </div>
-
----
-
 ## 今日の成果
 
 ```bash
@@ -736,9 +671,6 @@ task run
 2. タスク一覧で期限バッジが表示される
 3. 期限切れタスクが赤色で表示される
 4. ダッシュボードで期限統計が確認できる
-
----
-
 ## まとめ
 
 - **データベース設計**: Date 型での期限管理
@@ -747,9 +679,6 @@ task run
 - **統計機能**: ダッシュボードでの期限状況把握
 
 **明日**: 時間計測機能でさらに詳細な作業管理を実現！
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

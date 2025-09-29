@@ -1,11 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
   .comment-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
@@ -47,7 +42,6 @@ style: |
     margin: 15px 0;
     border-left: 4px solid #667eea;
   }
----
 
 # Day 13: 💬 コメント機能
 
@@ -58,9 +52,6 @@ style: |
 **タスクにコメント機能を追加して、チームでの情報共有と進捗報告ができるようにする**
 
 リアルタイムなコミュニケーションで、チーム協業を次のレベルへ！
-
----
-
 ### 📊 実装ステップ一覧
 
 | パート | 内容 | ステップ数 | 所要時間 |
@@ -72,9 +63,6 @@ style: |
 | **Part 5** | 編集・削除機能 | 3ステップ | 30分 |
 | **Part 6** | 権限制御 | 2ステップ | 15分 |
 | **合計** | - | **14ステップ** | **約125分** |
-
----
-
 ### 💬 コメント機能概要
 
 | 機能名 | 用途 | 実装方法 | 権限制御 |
@@ -83,9 +71,6 @@ style: |
 | **コメント表示** | 履歴確認 | 時系列表示 | 全ユーザー閲覧可 |
 | **コメント編集** | 内容修正 | インライン編集 | 投稿者のみ |
 | **コメント削除** | 不要コメント除去 | 削除確認付き | 投稿者のみ |
-
----
-
 ### 🔗 データベース設計
 
 | テーブル項目 | データ型 | 用途 | 備考 |
@@ -96,9 +81,6 @@ style: |
 | **user_id** | Integer (FK) | 投稿者 | userテーブル参照 |
 | **created_at** | DateTime | 作成日時 | 自動設定 |
 | **updated_at** | DateTime | 更新日時 | 編集時更新 |
-
----
-
 ### 🛡️ セキュリティ・権限管理
 
 | セキュリティ項目 | 実装方法 | 対象機能 |
@@ -109,9 +91,6 @@ style: |
 | **XSS対策** | HTMLエスケープ | 表示処理 |
 
 </div>
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 <div class="concept-box">
@@ -129,9 +108,6 @@ style: |
 チームメンバーが気軽にメッセージを残して、情報を共有できる仕組みです。
 
 </div>
-
----
-
 ## 実装内容 🛠️
 
 ### ステップ 1: コメントモデルの設計
@@ -176,9 +152,6 @@ class Comment(db.Model):
     def __repr__(self):
         return f'<Comment {self.id}: {self.content[:50]}...>'
 ```
-
----
-
 <div class="concept-box">
 
 **🔗 一対多のリレーション設計**
@@ -191,9 +164,6 @@ class Comment(db.Model):
 - 編集・削除権限の管理
 
 </div>
-
----
-
 ### ステップ 2: Task モデルの拡張
 
 タスクにコメント関連の機能を追加します。
@@ -221,9 +191,6 @@ class Task(db.Model):
             return self.latest_comment.is_recent
         return False
 ```
-
----
-
 ### ステップ 3: データベースマイグレーション
 
 ```bash
@@ -250,9 +217,6 @@ def upgrade():
 def downgrade():
     op.drop_table('comment')
 ```
-
----
-
 ### ステップ 4: コメントフォーム
 
 ```python
@@ -274,9 +238,6 @@ class EditCommentForm(FlaskForm):
                                     Length(max=1000, message='コメントは1000文字以内で入力してください')])
     submit = SubmitField('コメントを更新')
 ```
-
----
-
 <div class="example-box">
 
 **💡 理解しやすい例え**
@@ -290,9 +251,6 @@ class EditCommentForm(FlaskForm):
 チームメンバー間で情報共有する感覚です！
 
 </div>
-
----
-
 ### ステップ 5: コメントルートの実装
 
 ```python
@@ -375,9 +333,6 @@ def delete(comment_id):
     flash('コメントを削除しました', 'info')
     return redirect(url_for('task.detail', id=task_id))
 ```
-
----
-
 ### ステップ 6: タスク詳細でのコメント表示
 
 タスク詳細ページにコメントセクションを追加します。
@@ -490,9 +445,6 @@ def delete(comment_id):
   </div>
 </div>
 ```
-
----
-
 ### ステップ 7: コメント編集テンプレート
 
 ```html
@@ -536,9 +488,6 @@ def delete(comment_id):
 </div>
 {% endblock %}
 ```
-
----
-
 ### ステップ 8: タスク一覧でのコメント表示
 
 タスク一覧でコメント数を表示します。
@@ -577,9 +526,6 @@ def delete(comment_id):
   </div>
 </div>
 ```
-
----
-
 ### ステップ 9: Jinja2 フィルターの追加
 
 改行を正しく表示するためのフィルターを追加します。
@@ -603,9 +549,6 @@ def create_app():
 
     return app
 ```
-
----
-
 ### ステップ 10: ルートの更新（タスク詳細）
 
 タスク詳細ページでコメントフォームを渡すようにします。
@@ -627,9 +570,6 @@ def detail(id):
                          task=task,
                          comment_form=comment_form)
 ```
-
----
-
 ## ポイント解説
 
 <div class="concept-box">
@@ -642,9 +582,6 @@ def detail(id):
 4. **使いやすさ**: ドロップダウンメニューで操作簡素化
 
 </div>
-
----
-
 <div class="checkpoint">
 
 **✅ 動作確認のチェックポイント**
@@ -655,9 +592,6 @@ def detail(id):
 4. タスク一覧でコメント数が表示されるか
 
 </div>
-
----
-
 ## 今日の成果確認
 
 このステップで学んだ機能の動作確認：
@@ -678,9 +612,6 @@ task db-upgrade
 # サーバー起動
 task run
 ```
-
----
-
 ## まとめ
 
 - **データモデル**: コメントの一対多リレーション設計
@@ -689,7 +620,4 @@ task run
 - **情報共有**: チームでの非同期コミュニケーション基盤
 
 **明日**: 一括操作機能で複数タスクを効率的に管理！
-
----
-
 **💬 コメント機能完成！チームでの情報共有がスムーズになりました！**

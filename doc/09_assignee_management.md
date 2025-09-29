@@ -1,11 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
   .assignee-hero {
     background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
     color: white;
@@ -38,7 +33,6 @@ style: |
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
   }
----
 
 # Day 9: 🎯 担当者機能
 
@@ -46,9 +40,6 @@ style: |
   <h2>👥 責任の明確化</h2>
   <p>誰が何を担当するかを管理しよう</p>
 </div>
-
----
-
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -69,9 +60,6 @@ style: |
 - **リソース管理**（作業負荷の分散）スキルを習得
 - **通知システム**との連携でコミュニケーション効率化
 - **プロジェクト管理ツール**のコア機能を実装
-
----
-
 background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 color: white;
 padding: 15px;
@@ -85,9 +73,6 @@ padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
 }
-
----
-
 ## 今日のゴール 🎯
 
 **タスクに担当者を割り当てて、チームでプロジェクトを進められるようにする**
@@ -95,9 +80,6 @@ margin: 15px 0;
 <div class="highlight">
 個人のタスク管理から、チーム全体のプロジェクト管理へステップアップ！
 </div>
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 <div class="concept-box">
@@ -111,9 +93,6 @@ margin: 15px 0;
 - プロジェクトの進捗管理が効率的に
 
 </div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 9 実装ステップ一覧
@@ -201,9 +180,6 @@ class Task(db.Model):
     assignee = db.relationship('User', foreign_keys=[assignee_id], backref='assigned_tasks')
     project = db.relationship('Project', backref='tasks')
 ```
-
----
-
 <div class="concept-box">
 
 **🤔 理解のポイント**
@@ -216,9 +192,6 @@ class Task(db.Model):
 同じ User テーブルを 2 つの異なる役割で参照しています！
 
 </div>
-
----
-
 ### ステップ 2: データベースマイグレーション
 
 新しいカラムをデータベースに追加しましょう。
@@ -240,9 +213,6 @@ def downgrade():
     op.drop_constraint(None, 'task', type_='foreignkey')
     op.drop_column('task', 'assignee_id')
 ```
-
----
-
 ### ステップ 3: フォームの更新
 
 タスク作成・編集フォームに担当者選択を追加します。
@@ -278,9 +248,6 @@ class TaskForm(FlaskForm):
             (u.id, u.username) for u in User.query.all()
         ]
 ```
-
----
-
 <div class="example-box">
 
 **💡 理解しやすい例え**
@@ -294,9 +261,6 @@ class TaskForm(FlaskForm):
 先生が仕事を決めて、実際に作業する生徒を指名する感じです！
 
 </div>
-
----
-
 ### ステップ 4: ルートの実装
 
 タスク作成・編集ルートを担当者機能に対応させます。
@@ -331,9 +295,6 @@ def create():
 
     return render_template('task/create.html', form=form)
 ```
-
----
-
 ### ステップ 5: テンプレートの更新
 
 タスク作成フォームに担当者選択を追加します。
@@ -386,9 +347,6 @@ def create():
 </div>
 {% endblock %}
 ```
-
----
-
 ### ステップ 6: タスク一覧での担当者表示
 
 タスク一覧に担当者情報を表示します。
@@ -453,9 +411,6 @@ def create():
   </table>
 </div>
 ```
-
----
-
 ### ステップ 7: 担当者別フィルタリング
 
 担当者別にタスクを絞り込む機能を追加します。
@@ -483,9 +438,6 @@ def list():
 
     return render_template('task/list.html', tasks=tasks, current_filter=assignee_filter)
 ```
-
----
-
 ### ステップ 8: フィルタリング UI
 
 ```html
@@ -518,9 +470,6 @@ def list():
   </div>
 </div>
 ```
-
----
-
 ## ポイント解説
 
 <div class="concept-box">
@@ -534,9 +483,6 @@ def list():
 3. **フィルタリング**: 条件に応じたデータ取得
 
 </div>
-
----
-
 <div class="checkpoint">
 
 **✅ 動作確認のチェックポイント**
@@ -547,9 +493,6 @@ def list():
 4. 「未割り当て」フィルタが動作するか
 
 </div>
-
----
-
 ## 今日の成果
 
 ```bash
@@ -563,9 +506,6 @@ task run
 2. タスク一覧で担当者バッジが表示される
 3. フィルタボタンでタスクが絞り込まれる
 4. 担当者未指定のタスクも正常に表示される
-
----
-
 ## まとめ
 
 - **データベース設計**: 複数の外部キーで複雑な関係を表現
@@ -574,9 +514,6 @@ task run
 - **チーム機能**: 個人からチーム管理へステップアップ
 
 **明日**: 期限管理機能でさらにプロジェクト管理を強化！
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

@@ -1,11 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
   .project-hero {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     color: white;
@@ -43,7 +38,6 @@ style: |
     border-radius: 10px;
     margin: 15px 0;
   }
----
 
 # Day 8: 🏗️ プロジェクト管理とコラボレーション
 
@@ -51,9 +45,6 @@ style: |
   <h2>🤝 チームワークの力</h2>
   <p>複数人でのプロジェクト管理を実現しよう</p>
 </div>
-
----
-
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -74,9 +65,6 @@ style: |
 - **アジャイル開発**で求められるプロジェクト管理能力
 - **スケーラブルシステム**構築の理解と実装力
 - **リーダーシップ**スキルの実践的習得
-
----
-
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
 gap: 1rem;
@@ -132,9 +120,6 @@ border-radius: 0.5rem;
 padding: 1rem;
 margin: 1rem 0;
 }
-
----
-
 ## 今日のゴール 🎯
 
 **プロジェクト機能を追加して、タスクをグループ化・整理できるシステムを作る**
@@ -142,9 +127,6 @@ margin: 1rem 0;
 <div class="highlight">
 個人タスクから本格的なプロジェクト管理へのステップアップ！
 </div>
-
----
-
 ## なぜプロジェクト管理が必要なのか？ 🤔
 
 <div class="columns">
@@ -168,9 +150,6 @@ margin: 1rem 0;
 <strong>💡 学習ポイント</strong><br>
 今日は「データの構造化」と「リレーショナルデータベース」の考え方を実践的に学びます。これは、あらゆるWebアプリケーション開発の基礎となる重要なスキルです！
 </div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 8 実装ステップ一覧
@@ -236,9 +215,6 @@ margin: 1rem 0;
 2. **タスクとプロジェクトの関連付け**：外部キーとリレーションの実践
 3. **プロジェクト管理画面**：CRUD 操作の復習と応用
 4. **プロジェクト別タスク表示**：データの絞り込みとフィルタリング
-
----
-
 ## 1. プロジェクトモデルの作成 🏗️
 
 <div class="concept-box">
@@ -374,9 +350,6 @@ class Project(db.Model):
 ```
 
 </div>
-
----
-
 ## 2. タスクモデルの拡張 🔧
 
 <div class="concept-box">
@@ -422,9 +395,6 @@ class Task(db.Model):
 <strong>💼 実務での話</strong><br>
 「nullable=True」にしているのは、既存のタスクがプロジェクト機能追加前から存在する可能性があるためです。これは実際の開発でよくある「後方互換性」の配慮です。
 </div>
-
----
-
 ## 3. プロジェクト管理のルート作成 🛣️
 
 <div class="concept-box">
@@ -616,9 +586,6 @@ def edit(project_id):
 ```
 
 </div>
-
----
-
 ## 4. プロジェクトフォームの作成 📝
 
 <div class="concept-box">
@@ -697,9 +664,6 @@ class ProjectForm(FlaskForm):
 ```
 
 </div>
-
----
-
 ## 5. プロジェクト一覧テンプレート 🎨
 
 <div class="real-world">
@@ -1023,9 +987,6 @@ class ProjectForm(FlaskForm):
 ```
 
 </div>
-
----
-
 ## ポイント解説 💡
 
 <div class="columns">
@@ -1051,9 +1012,6 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 色分け、進捗バー、統計情報により、視覚的に分かりやすい UI を実現
 
 </div>
-
----
-
 ## 今日の成果 🎉
 
 <div class="success">
@@ -1074,9 +1032,6 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 4. 統計情報が正しく表示されるか確認
 
 </div>
-
----
-
 ## まとめ ✨
 
 <div class="highlight">
@@ -1092,9 +1047,6 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 </div>
 
 **明日はコメント機能を追加して、タスクでのコミュニケーションを可能にします！**
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：
