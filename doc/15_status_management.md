@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .status-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 30px;
@@ -9,35 +8,26 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-  }
-  .concept-box {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     color: white;
     padding: 20px;
     border-radius: 12px;
     margin: 20px 0;
     box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
-  }
-  .code-elegant {
     background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
     color: #f7fafc;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
     border-left: 4px solid #667eea;
-  }
-  .insight-box {
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
     box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
-  }
 
 # Day 15: ✅ ステータス管理の理解と活用
-
-<div class="status-hero">
 
 ## 今日学ぶこと 🎯
 
@@ -68,13 +58,9 @@
 | **ステータスフィルタ** | 絞り込み表示 | URLパラメータ | プロジェクト詳細 |
 | **統計表示** | 進捗可視化 | ダッシュボード | メイン画面 |
 | **バッジ表示** | 一目で状態把握 | Bootstrapバッジ | 一覧画面 |
-
-</div>
 ## なぜこれを学ぶのか？ 🤔
 
 実際のプロジェクト管理では、**ステータス管理**が成功の鍵を握ります。
-
-<div class="concept-box">
 
 **🎯 ステータス管理の魅力**
 
@@ -85,13 +71,9 @@
 - 🍽️ **完了** = 料理完成！
 
 プロジェクトでも、各タスクの状態を明確にすることで、チーム全体の進捗が見えるようになります。
-
-</div>
 ## 実装内容 🛠️
 
 ### ステップ 1: 既存ステータス機能の確認
-
-<div class="code-elegant">
 
 まずは、既に実装されているステータス機能を確認しましょう。
 
@@ -200,7 +182,6 @@ done_tasks = Task.query.filter_by(
   self.REVIEW: "info",
   self.TESTING: "light",
   self.REJECTED: "danger"
-  }
   return color_map.get(self, "secondary")
 
   @property
@@ -215,12 +196,9 @@ done_tasks = Task.query.filter_by(
   self.REVIEW: "fas fa-eye",
   self.TESTING: "fas fa-flask",
   self.REJECTED: "fas fa-times-circle"
-  }
   return icon_map.get(self, "fas fa-circle")
 
 ````
-<div class="concept-box">
-
 **🎯 ステータス設計の思想**
 
 **実務に即したステータス管理**:
@@ -229,8 +207,6 @@ done_tasks = Task.query.filter_by(
 - 詳細ステータス: 開発プロジェクト特有の状況
 - 視覚的識別: 色とアイコンで直感的理解
 - フィルタリング: ステータス別での絞り込み
-
-</div>
 ### ステップ 2: Task モデルの更新
 
 ステータス関連のメソッドを追加します。
@@ -282,18 +258,18 @@ class Task(db.Model):
 - **フィルタリング**: プロジェクト管理での効率的な作業
 
 明日はユーザー管理機能で、チームメンバーの情報管理を学びます！
-  </div>
+  
   {% endif %} {% if overdue_active_tasks %}
-  <div class="col-md-6">
-    <div class="card border-danger">
-      <div class="card-header bg-danger text-white">
+  
+    
+      
         <h6 class="mb-0">
           <i class="fas fa-exclamation-triangle"></i> 期限切れ（未完了）
         </h6>
-      </div>
-      <div class="list-group list-group-flush">
+      
+      
         {% for task in overdue_active_tasks[:5] %}
-        <div class="list-group-item">
+        
           <a
             href="{{ url_for('task.detail', id=task.id) }}"
             class="text-decoration-none"
@@ -303,18 +279,16 @@ class Task(db.Model):
           <small class="text-muted d-block">
             期限: {{ task.due_date.strftime('%Y-%m-%d') }}
           </small>
-        </div>
+        
         {% endfor %}
-      </div>
-    </div>
-  </div>
+      
+    
+  
   {% endif %}
-</div>
+
 {% endif %}
 ````
 ## ポイント解説
-
-<div class="concept-box">
 
 **📊 ステータス管理システムの設計**
 
@@ -322,18 +296,12 @@ class Task(db.Model):
 2. **履歴追跡**: 変更履歴で透明性確保
 3. **視覚的識別**: 色とアイコンでの直感的理解
 4. **アラート機能**: 長期未更新タスクの検出
-
-</div>
-<div class="checkpoint">
-
 **✅ 動作確認のチェックポイント**
 
 1. ステータス変更が正常に動作するか
 2. ステータス履歴が記録されるか
 3. ダッシュボードでステータス統計が表示されるか
 4. 長期未更新タスクが正しく検出されるか
-
-</div>
 ## 今日の成果
 
 ```bash

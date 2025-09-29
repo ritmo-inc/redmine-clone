@@ -69,13 +69,11 @@ def read_config():
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
-}
 
 @media (max-width: 768px) {
     .container {
         padding: 10px;
     }
-}
 ```
 
 **理解すべき概念**:
@@ -336,7 +334,6 @@ config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
     'default': DevelopmentConfig
-}
 ```
 
 #### 完全なアプリケーションファクトリー

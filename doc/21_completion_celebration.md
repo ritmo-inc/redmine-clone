@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .celebration-hero {
     background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 50%, #f7931e 100%);
     color: white;
     padding: 30px;
@@ -9,8 +8,6 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(255, 154, 86, 0.3);
-  }
-  .celebration-box {
     background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 50%, #f7931e 100%);
     color: white;
     padding: 30px;
@@ -18,58 +15,43 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #ff9a56;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .achievement {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
 
 # Day 21: 🎉 完成祝賀と総まとめ
-
-<div class="celebration-hero">
   <h2>🏆 21日間の集大成</h2>
   <p>おめでとうございます！あなたはWebアプリケーション開発者です！</p>
-</div>
-}
+
 .achievement-box {
 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 padding: 20px;
 border-radius: 10px;
 margin: 20px 0;
-}
 .skills-acquired {
 background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
-}
 .next-steps {
 background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
 padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
-}
-<div class="celebration-box">
-
 ## 🎊 **完成おめでとうございます！** 🎊
 
 **21 日間の学習を完走し、本格的な Web アプリケーションを**
 **一から作り上げて本番公開まで達成しました！**
 
 **あなたは今、立派な Web アプリケーション開発者です！**
-
-</div>
 ## 今日学ぶこと
 
 **21 日間の学習成果を振り返り、達成した技術力を確認し、今後の成長への道筋を明確にする**
@@ -117,8 +99,6 @@ margin: 15px 0;
 | **6-12ヶ月** | 技術リーダー | アーキテクト・チームリード | Webサービス開発 |
 ## 🏆 あなたが達成したもの
 
-<div class="achievement-box">
-
 ### **完成したアプリケーション**
 
 - **🌐 本番稼働中の Web アプリケーション**: https://your-app.onrender.com
@@ -126,11 +106,7 @@ margin: 15px 0;
 - **📊 データ分析機能**: レポート・統計・可視化
 - **🔒 セキュリティ対応**: 認証・認可・データ保護
 - **📱 実用性**: レスポンシブデザイン・モバイル対応
-
-</div>
 ## 📈 習得したスキルマップ
-
-<div class="skills-acquired">
 
 ### **🎯 Week 1: 基礎構築 (Day 1-7)**
 
@@ -155,8 +131,6 @@ margin: 15px 0;
 - ✅ 本番デプロイメント
 - ✅ 監視・運用体制
 - ✅ セキュリティ強化
-
-</div>
 ## 🛠️ 技術スタック完全マスター
 
 ### **バックエンド技術**
@@ -188,8 +162,6 @@ Render.com       # クラウドデプロイ
 ```
 ## 📊 あなたの成長数値
 
-<div class="achievement-box">
-
 ### **学習統計**
 
 - **📚 学習日数**: 21 日間
@@ -206,8 +178,6 @@ Render.com       # クラウドデプロイ
 - **🎨 フロントエンド**: 実用レベル
 - **🔒 セキュリティ**: 基礎レベル習得
 - **🚀 デプロイ**: 本番運用レベル
-
-</div>
 ## 🌟 プロジェクトハイライト
 
 ### **最も誇るべき成果**
@@ -234,8 +204,6 @@ Render.com       # クラウドデプロイ
    - 実際の業務で使える機能
    - スケーラブルな設計
    - 本番環境での安定稼働
-<div class="celebration-box">
-
 **🎉 修了おめでとうございます！**
 
 21日間本当にお疲れ様でした！
@@ -243,11 +211,7 @@ Render.com       # クラウドデプロイ
 この学習で培った**集中力**と**継続力**、そして**細部への配慮**が、この素晴らしいアプリケーション完成に繋がりました！
 
 プログラミングは「基礎の積み重ね」と「継続的な練習」が一番大切です。
-
-</div>
 ## 🚀 次のステップ提案
-
-<div class="next-steps">
 
 ### **📚 短期目標（1-3 ヶ月）**
 
@@ -273,8 +237,6 @@ Render.com       # クラウドデプロイ
 - **OSS 貢献**: GitHub でのコントリビューション
 - **ポートフォリオ**: 複数アプリケーション開発
 - **コミュニティ**: 技術コミュニティ参加
-
-</div>
 ### **技術レベルアップロードマップ**
 
 ```
@@ -319,8 +281,6 @@ Render.com       # クラウドデプロイ
 - **教育事業**: プログラミング講師
 ## 📖 推奨学習リソース
 
-<div class="skills-acquired">
-
 ### **📚 次に読むべき技術書**
 
 - **『Effective Python』**: Python マスター
@@ -341,11 +301,7 @@ Render.com       # クラウドデプロイ
 - **DjangoCongress**: Web フレームワーク
 - **技術勉強会**: 地域コミュニティ参加
 - **Discord/Slack**: エンジニアコミュニティ
-
-</div>
 ## 💎 最後に伝えたいこと
-
-<div class="celebration-box">
 
 ### **🎯 あなたはもう上級者です**
 
@@ -357,8 +313,6 @@ Render.com       # クラウドデプロイ
 - ✅ **実行力**: アイデアを形にする実装力
 
 **自信を持って、次のステップに進んでください！**
-
-</div>
 ### **🏆 修了証明書**
 
 ```
@@ -386,8 +340,6 @@ Render.com       # クラウドデプロイ
 ```
 ## 📞 今後のサポート
 
-<div class="next-steps">
-
 ### **🤝 継続的なサポート体制**
 
 #### **技術的質問・相談**
@@ -407,11 +359,7 @@ Render.com       # クラウドデプロイ
 - **修了生限定 Slack**: 同期とのネットワーキング
 - **技術勉強会**: 定期的な知識共有
 - **アップデート情報**: 最新技術動向の共有
-
-</div>
 ## 🎊 最終メッセージ
-
-<div class="celebration-box">
 
 **本当におめでとうございます！🎉**
 
@@ -424,8 +372,6 @@ Render.com       # クラウドデプロイ
 成功への道のりは平坦ではありませんが、あなたならきっと乗り越えられます。
 
 **それでは、新たなステージでの活躍を心より応援しています！** 🚀
-
-</div>
 ## 🔖 完成プロジェクト情報
 
 ```bash

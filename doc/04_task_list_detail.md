@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .list-hero {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     color: white;
     padding: 30px;
@@ -9,42 +8,31 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #f59e0b;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .ui-demo {
     background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
 
 # Day 4: 📋 タスク一覧・詳細表示
-
-<div class="list-hero">
   <h2>📊 データの可視化</h2>
   <p>作成したタスクを美しく表示しよう</p>
-</div>
+
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -68,15 +56,11 @@
 ## 今日のゴール 🎯
 
 **タスク一覧と詳細表示機能を完成させ、作成したタスクを美しく表示・管理できるシステムを作る**
-
-<div class="highlight">
 実用的なタスク管理の核となる「見る・探す・詳細確認」機能の実装
-</div>
+
 ## なぜこれを学ぶのか？ 🤔
 
 昨日タスクを作成できるようになりましたが、作ったタスクを**見やすく表示**し、**簡単に見つけられる**ようにしなければ実用的ではありません。
-
-<div class="columns">
 
 **例え話：図書館システム**
 
@@ -91,8 +75,6 @@
 - 🔍 詳細情報の確認
 - 🎨 直感的な UI/UX
 - ⚡ 素早いアクセス
-
-</div>
 ## 実装内容 🛠️
 
 ### 📊 Day 4 実装ステップ一覧
@@ -105,12 +87,8 @@
 | **詳細表示改善** | 見やすい詳細画面 | 25分 |
 | **UI/UX改善** | ユーザビリティ向上 | 40分 |
 | **合計** | - | **約170分** |
-
-<div class="concept-box">
 <strong>🎓 今日の学習の進め方</strong><br>
 大きな機能を一気に作るのではなく、「小さな改善を積み重ねる」方式で進めます。これは実際の開発現場でも使われる「インクリメンタル開発」の手法です！
-</div>
-
 ### 📋 ページネーション・フィルタリング パラメータ一覧
 
 | パラメータ | タイプ | デフォルト値 | 用途 | 例 |
@@ -122,15 +100,9 @@
 | `sort` | string | created_desc | 並び順 | `?sort=priority_desc` |
 
 ### ステップ 1: まずはページネーション機能を追加しよう 📄
-
-<div class="real-world">
 <strong>💼 なぜページネーションが必要？</strong><br>
 タスクが100個、1000個と増えた時、全部を一度に表示すると画面が重くなってしまいます。Gmailでも、Twitterでも、必ずページ分けされてますよね？これがページネーションです。
-</div>
-
 まずは既存の`index`関数にページネーション機能だけを追加してみましょう：
-
-<div class="code-block">
 
 ```python
 # app/routes/task.py の index関数を以下のように修正
@@ -152,18 +124,12 @@ def index():
                          title='タスク一覧',
                          tasks=tasks)
 ```
-
-</div>
-
-<div class="concept-box">
 <strong>💡 コードの解説</strong><br>
 <code>paginate()</code>は「魔法のメソッド」です！これ一つで「指定したページの分だけデータを取得」「総ページ数の計算」「前後ページの判定」を全部やってくれます。
-</div>
+
 ### ステップ 2: 統計情報を追加して達成感をアップ 📊
 
 次に、「どれだけ頑張ったか」が見える統計情報を追加しましょう：
-
-<div class="code-block">
 
 ```python
 # さっきの index関数に統計情報を追加
@@ -203,18 +169,12 @@ def index():
                          tasks=tasks,
                          stats=stats)  # ← 統計情報を追加
 ```
-
-</div>
-
-<div class="real-world">
 <strong>🌟 実務での活用例</strong><br>
 「今月は80%完了した！」という達成感は、ユーザーの継続利用につながります。GitHubのコントリビューション、LINEの歩数計など、成功するアプリには必ず「進捗の可視化」があります。
-</div>
+
 ### ステップ 3: フィルタリング機能で必要なタスクを素早く検索 🔍
 
 最後に、「完了済みだけ見たい」「高優先度だけ見たい」というニーズに応えるフィルタリング機能を追加：
-
-<div class="code-block">
 
 ```python
 # 最終版の index関数
@@ -271,118 +231,100 @@ def index():
                          current_status=status_filter,      # ← フィルタ状態を画面に渡す
                          current_priority=priority_filter)  # ← フィルタ状態を画面に渡す
 ```
-
-</div>
-
-<div class="concept-box">
 <strong>🎓 学習のポイント</strong><br>
 このように「段階的に機能を追加していく」のが、実際の開発スタイルです。いきなり完璧を目指さず、「動くものを作って→改善する」を繰り返します。
-</div>
+
 ### ステップ 4: 画面側の基本構造を作ろう 🎨
 
 ここまででバックエンド（Python 側）の機能は完成しました。次は画面側を作っていきます。
 
 まずは基本的なヘッダー部分から：
 
-<div class="code-block">
-
 ```html
 <!-- app/templates/task/index.html の基本構造 -->
 {% extends "base.html" %} {% block content %}
-<div class="container-fluid">
+
   <!-- ✨ ステップ4-1: ページのヘッダー -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
+  
     <div>
       <h1 class="mb-1">📋 タスク一覧</h1>
       <p class="text-muted mb-0">
         あなたの進捗状況：{{ stats.total }}個のタスク
       </p>
-    </div>
+    
     <a href="{{ url_for('task.create') }}" class="btn btn-primary btn-lg">
       <i class="fas fa-plus"></i> 新しいタスク
     </a>
-  </div>
+  
 
   <!-- 他の部分は次のステップで追加 -->
-</div>
+
 {% endblock %}
 ```
-
-</div>
-
-<div class="concept-box">
 <strong>💡 なぜヘッダーから作るの？</strong><br>
 Webページは「上から下に」見るものなので、最初に目に入るヘッダー部分から作ると、全体の印象が決まります。また、動作確認もしやすくなります。
-</div>
+
 ### ステップ 5: 統計情報のカードを追加 📊
 
 次に、さっき計算した統計情報を美しく表示するカードを追加：
-
-<div class="code-block">
 
 ```html
 <!-- さっきのHTMLの「他の部分は次のステップで追加」の部分に以下を追加 -->
 
 <!-- ✨ ステップ5: 統計情報カード -->
-<div class="row mb-4">
-  <div class="col-md-3">
-    <div class="card bg-primary text-white">
-      <div class="card-body text-center">
+
+  
+    
+      
         <h3 class="mb-1">{{ stats.total }}</h3>
         <small>総タスク数</small>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card bg-success text-white">
-      <div class="card-body text-center">
+      
+    
+  
+  
+    
+      
         <h3 class="mb-1">{{ stats.completed }}</h3>
         <small>完了済み</small>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card bg-warning text-dark">
-      <div class="card-body text-center">
+      
+    
+  
+  
+    
+      
         <h3 class="mb-1">{{ stats.remaining }}</h3>
         <small>未完了</small>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card bg-info text-white">
-      <div class="card-body text-center">
+      
+    
+  
+  
+    
+      
         <h3 class="mb-1">{{ stats.completion_rate }}%</h3>
         <small>完了率</small>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 ```
-
-</div>
-
-<div class="real-world">
 <strong>🌟 色の意味を考えよう</strong><br>
 青（primary）→ 情報、緑（success）→ 成功・完了、黄（warning）→ 注意・未完了、水色（info）→ 統計情報。色には「意味」があるので、適当に選ばず、ユーザーが直感的に理解できる色を選びましょう。
-</div>
+
 ### ステップ 6: フィルター機能の画面を作ろう 🔍
 
 続いて、フィルタリング機能の画面部分：
-
-<div class="code-block">
 
 ```html
 <!-- さらに追加 -->
 
     <!-- ✨ ステップ6: フィルターセクション -->
-    <div class="card mb-4">
-        <div class="card-header">
+    
+        
             <h6 class="mb-0">🔍 フィルター機能</h6>
-        </div>
-        <div class="card-body">
+        
+        
             <form method="GET" class="row g-3">
-                <div class="col-md-4">
+                
                     <label for="status" class="form-label">ステータス</label>
                     <select name="status" id="status" class="form-select">
                         <option value="">すべて</option>
@@ -396,8 +338,8 @@ Webページは「上から下に」見るものなので、最初に目に入�
                             ✅ 完了
                         </option>
                     </select>
-                </div>
-                <div class="col-md-4">
+                
+                
                     <label for="priority" class="form-label">優先度</label>
                     <select name="priority" id="priority" class="form-select">
                         <option value="">すべて</option>
@@ -411,8 +353,8 @@ Webページは「上から下に」見るものなので、最初に目に入�
                             📋 低
                         </option>
                     </select>
-                </div>
-                <div class="col-md-4">
+                
+                
                     <label class="form-label">&nbsp;</label>
                     <div>
                         <button type="submit" class="btn btn-outline-primary">
@@ -421,22 +363,16 @@ Webページは「上から下に」見るものなので、最初に目に入�
                         <a href="{{ url_for('task.index') }}" class="btn btn-outline-secondary">
                             <i class="fas fa-times"></i> クリア
                         </a>
-                    </div>
-                </div>
+                    
+                
             </form>
-        </div>
-    </div>
+        
+    
 ```
-
-</div>
-
-<div class="concept-box">
 <strong>🎓 フォームの仕組み</strong><br>
 <code>method="GET"</code>により、フォームの内容がURLの末尾に付きます（例：<code>?status=TODO&priority=HIGH</code>）。これをPython側で<code>request.args.get()</code>で受け取って処理しています。
-</div>
-### ここまでの動作確認をしよう！ ✅
 
-<div class="success">
+### ここまでの動作確認をしよう！ ✅
 
 まずはここまでの部分を保存して、動作確認してみましょう：
 
@@ -456,25 +392,21 @@ Webページは「上から下に」見るものなので、最初に目に入�
    - いくつかタスクを作成
    - フィルターで絞り込みテスト
    - 統計情報が正しく表示されるかチェック
-
-</div>
 ### ステップ 7: タスクカードの基本形を作ろう 🎴
 
 いよいよタスクを表示するカード部分を作ります。まずは 1 つのタスクを表示する基本形から：
-
-<div class="code-block">
 
 ```html
 <!-- タスク表示部分（シンプル版） -->
 
 <!-- ✨ ステップ7: タスクカード（基本版） -->
 {% if tasks.items %}
-<div class="row">
+
   {% for task in tasks.items %}
-  <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100 shadow-sm">
+  
+    
       <!-- カードヘッダー：優先度とステータス -->
-      <div class="card-header bg-light d-flex justify-content-between">
+      
         <span
           class="badge
                         {% if task.priority.value == 'HIGH' %}bg-danger{% elif task.priority.value == 'MEDIUM' %}bg-warning{% else %}bg-secondary{% endif %}"
@@ -487,10 +419,10 @@ Webページは「上から下に」見るものなので、最初に目に入�
         >
           {{ task.status.label }}
         </span>
-      </div>
+      
 
       <!-- カードボディ：タスクの内容 -->
-      <div class="card-body">
+      
         <h5 class="card-title">{{ task.title }}</h5>
         {% if task.description %}
         <p class="card-text text-muted">
@@ -501,10 +433,10 @@ Webページは「上から下に」見るものなので、最初に目に入�
         <small class="text-muted">
           作成日: {{ task.created_at.strftime('%m/%d') }}
         </small>
-      </div>
+      
 
       <!-- カードフッター：アクションボタン -->
-      <div class="card-footer bg-transparent">
+      
         <a
           href="{{ url_for('task.detail', task_id=task.id) }}"
           class="btn btn-outline-info btn-sm"
@@ -515,35 +447,29 @@ Webページは「上から下に」見るものなので、最初に目に入�
           class="btn btn-outline-primary btn-sm"
           >編集</a
         >
-      </div>
-    </div>
-  </div>
+      
+    
+  
   {% endfor %}
-</div>
+
 {% else %}
 <!-- タスクが無い場合の表示 -->
-<div class="text-center py-5">
-  <div class="display-1 mb-3">📝</div>
+
+  📝
   <h3 class="text-muted">まだタスクがありません</h3>
   <p class="text-muted">最初のタスクを作成してみましょう！</p>
   <a href="{{ url_for('task.create') }}" class="btn btn-primary btn-lg">
     <i class="fas fa-plus"></i> タスクを作成
   </a>
-</div>
+
 {% endif %}
 ```
-
-</div>
-
-<div class="concept-box">
 <strong>🎓 Jinjaテンプレートの基本</strong><br>
 <code>{% for task in tasks.items %}</code>でループ、<code>{{ task.title }}</code>で値の表示、<code>{% if task.description %}</code>で条件分岐。これがJinjaテンプレートの基本文法です！
-</div>
+
 ### ステップ 8: ページネーションを追加 📄
 
 最後に、ページ送り機能を追加します：
-
-<div class="code-block">
 
 ```html
 <!-- さっきのHTMLの最後に追加 -->
@@ -609,11 +535,7 @@ Webページは「上から下に」見るものなので、最初に目に入�
 </nav>
 {% endif %}
 ```
-
-</div>
 ### 4. タスク詳細表示の拡張
-
-<div class="feature-card">
 
 **詳細表示で追加する情報**
 
@@ -621,8 +543,6 @@ Webページは「上から下に」見るものなので、最初に目に入�
 - 📊 タスクの進捗状況
 - 🏷️ カテゴリ分けの準備
 - 🔗 関連タスクへのナビゲーション
-
-</div>
 
 ### 🎨 CSSクラスとBootstrapコンポーネント
 
@@ -637,51 +557,23 @@ Webページは「上から下に」見るものなので、最初に目に入�
 | `pagination` | ページネーション | 中央寄せで表示 |
 ### 5. おしゃれな CSS 追加
 
-<div class="code-block">
-
 ```css
 /* app/static/css/style.css */
 .task-card {
-  transition: all 0.3s ease;
-  border-radius: 12px;
-}
 
 .task-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
-}
 
 .completed-task {
-  opacity: 0.8;
-}
 
 .completed-task .card-title {
-  position: relative;
-}
 
 .completed-task .card-title::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #28a745;
-  border-radius: 2px;
-}
 
 .badge {
-  font-size: 0.75rem;
-  padding: 0.375rem 0.75rem;
-}
 
 /* 進捗円アニメーションは簡素化のため削除。ステータスバッジで進捗を把握します */
 ```
-
-</div>
 ## ポイント解説 💡
-
-<div class="columns">
 
 ### 1. **ページネーション**
 
@@ -691,10 +583,6 @@ Webページは「上から下に」見るものなので、最初に目に入�
 
 ステータスや優先度で絞り込むことで、必要なタスクをすぐに見つけられる
 
-</div>
-
-<div class="columns">
-
 ### 3. **統計情報表示**
 
 一目で進捗状況が分かる統計カードで、モチベーション向上をサポート
@@ -702,11 +590,7 @@ Webページは「上から下に」見るものなので、最初に目に入�
 ### 4. **レスポンシブデザイン**
 
 スマートフォンでも美しく表示される、モダンなカードレイアウト
-
-</div>
 ## 今日の成果 🎉
-
-<div class="success">
 
 以下の手順で動作確認をしてください：
 
@@ -725,11 +609,7 @@ Webページは「上から下に」見るものなので、最初に目に入�
    - フィルタリング機能の動作確認
    - ページネーションの動作確認
    - 統計情報の表示確認
-
-</div>
 ## まとめ ✨
-
-<div class="highlight">
 
 **今日実装した機能**
 
@@ -738,8 +618,6 @@ Webページは「上から下に」見るものなので、最初に目に入�
 - 📄 ページネーション機能
 - 🎨 美しいカードデザイン
 - 📱 レスポンシブ対応
-
-</div>
 
 **明日はタスクの編集・削除機能を実装し、完全な CRUD 操作を完成させます！**
 ### 🧠 理解度チェック（5分）
@@ -769,7 +647,4 @@ Webページは「上から下に」見るものなので、最初に目に入�
 - [ ] 明日のCRUD完成が楽しみになった
 
 **実務レベル到達度**: 今日の内容で、実用的な管理画面が作れるレベルに到達しました！
-
-<div class="info">
 お疲れさまでした！ワクワクするようなタスク一覧が完成しましたね 🚀
-</div>

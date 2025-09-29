@@ -887,27 +887,27 @@ def create_app():
 **なぜ必要？**: ただのテキストよりも、カード形式にすることで見た目が美しく、プロっぽいWebアプリに見えます。
 
 **コードの仕組み解説**:
-- `<div class="row justify-content-center">`: 画面中央に配置する仕組み
-- `<div class="col-md-6">`: 画面幅の半分（6/12）を使用
-- `<div class="card">`: Bootstrap のカード（四角い枠）
-- `<div class="card-header">`: カードの上部（タイトル部分）
+- ``: 画面中央に配置する仕組み
+- ``: 画面幅の半分（6/12）を使用
+- ``: Bootstrap のカード（四角い枠）
+- ``: カードの上部（タイトル部分）
 
 ```html
 <!-- filepath: app/templates/user/register.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 ユーザー登録</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <p>ここにフォームを作成します</p>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -935,21 +935,21 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 ユーザー登録</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           {{ form.hidden_tag() }}
           <p>ここに入力欄を追加します</p>
         </form>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -977,33 +977,33 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 ユーザー登録</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           {{ form.hidden_tag() }}
           
-          <div class="mb-3">
+          
             {{ form.username.label(class="form-label") }}
             {{ form.username(class="form-control") }}
             {% if form.username.errors %}
-            <div class="text-danger">
+            
               {% for error in form.username.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
           
         </form>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1021,29 +1021,29 @@ def create_app():
 ```html
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のコード... -->
-          <div class="mb-3">
+          
             {{ form.username.label(class="form-label") }}
             {{ form.username(class="form-control") }}
             {% if form.username.errors %}
-            <div class="text-danger">
+            
               {% for error in form.username.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
           
-          <div class="mb-3">
+          
+          
             {{ form.name.label(class="form-label") }}
             {{ form.name(class="form-control") }}
             {% if form.name.errors %}
-            <div class="text-danger">
+            
               {% for error in form.name.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 <!-- ...既存のコード... -->
 ```
 
@@ -1060,17 +1060,17 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のname欄の後に追加... -->
           
-          <div class="mb-3">
+          
             {{ form.email.label(class="form-label") }}
             {{ form.email(class="form-control") }}
             {% if form.email.errors %}
-            <div class="text-danger">
+            
               {% for error in form.email.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 ```
 
 **確認方法**:
@@ -1086,17 +1086,17 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のemail欄の後に追加... -->
           
-          <div class="mb-3">
+          
             {{ form.password.label(class="form-label") }}
             {{ form.password(class="form-control") }}
             {% if form.password.errors %}
-            <div class="text-danger">
+            
               {% for error in form.password.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 ```
 
 **確認方法**:
@@ -1112,17 +1112,17 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のpassword欄の後に追加... -->
           
-          <div class="mb-3">
+          
             {{ form.password2.label(class="form-label") }}
             {{ form.password2(class="form-control") }}
             {% if form.password2.errors %}
-            <div class="text-danger">
+            
               {% for error in form.password2.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 ```
 
 **確認方法**:
@@ -1142,9 +1142,9 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のpassword2欄の後に追加... -->
           
-          <div class="d-grid">
+          
             {{ form.submit(class="btn btn-primary") }}
-          </div>
+          
         </form>
 ```
 
@@ -1166,16 +1166,16 @@ def create_app():
 
 ```html
 <!-- filepath: app/templates/user/register.html -->
-<!-- ...既存の</form>の後、</div>の前に追加... -->
+<!-- ...既存の</form>の後、の前に追加... -->
         </form>
-      </div>
-      <div class="card-footer text-center">
+      
+      
         <small class="text-muted">
           既にアカウントをお持ちですか？
           <a href="{{ url_for('user.login') }}">ログイン</a>
         </small>
-      </div>
-    </div>
+      
+    
 <!-- ...既存のコード... -->
 ```
 
@@ -1205,54 +1205,54 @@ def create_app():
 <!-- filepath: app/templates/user/login.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">🔐 ログイン</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           {{ form.hidden_tag() }}
           
-          <div class="mb-3">
+          
             {{ form.username.label(class="form-label") }}
             {{ form.username(class="form-control") }}
             {% if form.username.errors %}
-            <div class="text-danger">
+            
               {% for error in form.username.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
           
-          <div class="mb-3">
+          
+          
             {{ form.password.label(class="form-label") }}
             {{ form.password(class="form-control") }}
             {% if form.password.errors %}
-            <div class="text-danger">
+            
               {% for error in form.password.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
           
-          <div class="d-grid">
+          
+          
             {{ form.submit(class="btn btn-primary") }}
-          </div>
+          
         </form>
-      </div>
-      <div class="card-footer text-center">
+      
+      
         <small class="text-muted">
           アカウントをお持ちでない方は
           <a href="{{ url_for('user.register') }}">ユーザー登録</a>
         </small>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1277,56 +1277,56 @@ def create_app():
 <!-- filepath: app/templates/user/profile.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-8">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 プロフィール</h4>
-      </div>
-      <div class="card-body">
-        <div class="row">
-          <div class="col-md-4">
+      
+      
+        
+          
             <strong>ユーザー名:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.username }}
-          </div>
-        </div>
+          
+        
         <hr>
-        <div class="row">
-          <div class="col-md-4">
+        
+          
             <strong>表示名:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.name }}
-          </div>
-        </div>
+          
+        
         <hr>
-        <div class="row">
-          <div class="col-md-4">
+        
+          
             <strong>メールアドレス:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.email }}
-          </div>
-        </div>
+          
+        
         <hr>
-        <div class="row">
-          <div class="col-md-4">
+        
+          
             <strong>登録日:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.created_at.strftime('%Y年%m月%d日') if current_user.created_at else '不明' }}
-          </div>
-        </div>
-      </div>
-      <div class="card-footer">
+          
+        
+      
+      
         <a href="{{ url_for('main.home') }}" class="btn btn-secondary">ホームに戻る</a>
         <a href="{{ url_for('user.logout') }}" class="btn btn-outline-danger">ログアウト</a>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1420,10 +1420,10 @@ def create_app():
     />
   </head>
   <body>
-    <div class="container">
+    
       <h1 class="text-center mt-4">🚀 TaskMaster Pro</h1>
       {% block content %}{% endblock %}
-    </div>
+    
   </body>
 </html>
 ```
@@ -1459,7 +1459,7 @@ def create_app():
   </head>
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-      <div class="container">
+      
         <a class="navbar-brand" href="{{ url_for('main.home') }}">
           🚀 TaskMaster Pro
         </a>
@@ -1468,7 +1468,7 @@ def create_app():
             <a class="nav-link" href="{{ url_for('main.home') }}">ホーム</a>
           </li>
         </ul>
-      </div>
+      
     </nav>
 
     <main class="container mt-4">
@@ -1503,7 +1503,7 @@ def create_app():
 <!-- filepath: app/templates/base.html -->
 <!-- ...既存のナビバー部分を更新... -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-      <div class="container">
+      
         <a class="navbar-brand" href="{{ url_for('main.home') }}">
           🚀 TaskMaster Pro
         </a>
@@ -1533,7 +1533,7 @@ def create_app():
           </li>
           {% endif %}
         </ul>
-      </div>
+      
     </nav>
 <!-- ...既存のコード... -->
 ```
@@ -1572,7 +1572,7 @@ def create_app():
             class="btn-close"
             data-bs-dismiss="alert"
           ></button>
-        </div>
+        
         {% endfor %}
       {% endif %}
       {% endwith %}

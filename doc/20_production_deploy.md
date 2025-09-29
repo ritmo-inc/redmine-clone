@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .production-hero {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
     color: white;
     padding: 30px;
@@ -9,37 +8,28 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #3b82f6;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .success {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
 
 # Day 20: 🌐 Render での本番デプロイ
-
-<div class="production-hero">
   <h2>🎯 ついに公開！</h2>
   <p>20日間の成果を世界に発信しよう</p>
-</div>
+
 ## 今日学ぶこと 🎯
 
 昨日準備したアプリケーションを実際に Render へデプロイし、世界中からアクセス可能な Web アプリケーションとして公開します。

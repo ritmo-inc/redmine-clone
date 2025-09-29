@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .project-hero {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     color: white;
     padding: 30px;
@@ -9,42 +8,31 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #f59e0b;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .collaboration {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
 
 # Day 8: 🏗️ プロジェクト管理とコラボレーション
-
-<div class="project-hero">
   <h2>🤝 チームワークの力</h2>
   <p>複数人でのプロジェクト管理を実現しよう</p>
-</div>
+
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -68,68 +56,52 @@
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
 gap: 1rem;
-}
 .highlight {
 background: linear-gradient(45deg, #f38ba8, #fab387);
 color: #1e1e2e;
 padding: 0.5rem 1rem;
 border-radius: 0.5rem;
 font-weight: bold;
-}
 .code-block {
 background: #313244;
 border: 1px solid #45475a;
 border-radius: 0.5rem;
 padding: 1rem;
-}
 section {
 background: linear-gradient(135deg, #1e1e2e 0%, #313244 100%);
-}
 h1, h2, h3 {
 color: #cba6f7;
-}
 .feature-card {
 background: #313244;
 border: 2px solid #45475a;
 border-radius: 1rem;
 padding: 1.5rem;
 margin: 1rem 0;
-}
 .success {
 color: #a6e3a1;
-}
 .warning {
 color: #f9e2af;
-}
 .danger {
 color: #f38ba8;
-}
 .info {
 color: #89b4fa;
-}
 .concept-box {
 background: #45475a;
 border-left: 4px solid #89b4fa;
 padding: 1rem;
 margin: 1rem 0;
-}
 .real-world {
 background: #313244;
 border: 2px solid #a6e3a1;
 border-radius: 0.5rem;
 padding: 1rem;
 margin: 1rem 0;
-}
 ## 今日のゴール 🎯
 
 **プロジェクト機能を追加して、タスクをグループ化・整理できるシステムを作る**
-
-<div class="highlight">
 個人タスクから本格的なプロジェクト管理へのステップアップ！
-</div>
-## なぜプロジェクト管理が必要なのか？ 🤔
 
-<div class="columns">
+## なぜプロジェクト管理が必要なのか？ 🤔
 
 **身近な例で考えてみましょう**
 
@@ -143,13 +115,9 @@ margin: 1rem 0;
 - 👥 チームメンバーとの協働
 - 📊 プロジェクト単位での進捗管理
 - 🗓️ 締切とリソースの調整
-
-</div>
-
-<div class="concept-box">
 <strong>💡 学習ポイント</strong><br>
 今日は「データの構造化」と「リレーショナルデータベース」の考え方を実践的に学びます。これは、あらゆるWebアプリケーション開発の基礎となる重要なスキルです！
-</div>
+
 ## 実装内容 🛠️
 
 ### 📊 Day 8 実装ステップ一覧
@@ -198,16 +166,12 @@ margin: 1rem 0;
 | **重複名エラー** | 同名プロジェクト作成 | 一意制約・警告表示 | カスタムバリデーション |
 
 ## 実装内容の全体像 🗺️
-
-<div class="real-world">
 <strong>🌟 実際の開発現場で起こること</strong><br>
 「個人用のタスク管理から始めたけど、チームで使いたくなった」
 「カテゴリごとに整理したい」
 「進捗をプロジェクト単位で把握したい」
 
 こんな要望は開発現場で日常茶飯事。今日の実装は、実際のビジネス要求に対応する練習でもあります！
-
-</div>
 
 ### このステップで学ぶこと
 
@@ -216,14 +180,8 @@ margin: 1rem 0;
 3. **プロジェクト管理画面**：CRUD 操作の復習と応用
 4. **プロジェクト別タスク表示**：データの絞り込みとフィルタリング
 ## 1. プロジェクトモデルの作成 🏗️
-
-<div class="concept-box">
 <strong>🎓 学習のポイント</strong><br>
 モデル設計は「現実世界のルールをコードで表現する」作業です。プロジェクトとタスクの関係を考えながら、データベースの設計思想を学びましょう。
-</div>
-
-<div class="code-block">
-
 ```python
 # app/models/project.py（新規作成）
 from datetime import datetime
@@ -348,17 +306,9 @@ class Project(db.Model):
             'updated_at': self.updated_at.isoformat()
         }
 ```
-
-</div>
 ## 2. タスクモデルの拡張 🔧
-
-<div class="concept-box">
 <strong>🎓 なぜ外部キーが重要なのか？</strong><br>
 外部キー（Foreign Key）は、テーブル同士の関係を定義する仕組み。これにより「データの整合性」が保たれ、「どのタスクがどのプロジェクトに属するか」を明確に管理できます。
-</div>
-
-<div class="code-block">
-
 ```python
 # app/models/task.py に追加する部分
 class Task(db.Model):
@@ -388,22 +338,12 @@ class Task(db.Model):
         """プロジェクトカラーを取得"""
         return self.project.color if self.project else "#6c757d"
 ```
-
-</div>
-
-<div class="real-world">
 <strong>💼 実務での話</strong><br>
 「nullable=True」にしているのは、既存のタスクがプロジェクト機能追加前から存在する可能性があるためです。これは実際の開発でよくある「後方互換性」の配慮です。
-</div>
-## 3. プロジェクト管理のルート作成 🛣️
 
-<div class="concept-box">
+## 3. プロジェクト管理のルート作成 🛣️
 <strong>🎓 RESTfulな設計を学ぼう</strong><br>
 今回のルート設計は「REST API」の考え方に基づいています。これは世界中のWebサービスで使われている標準的な設計手法です。
-</div>
-
-<div class="code-block">
-
 ```python
 # app/routes/project.py（新規作成）
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
@@ -584,17 +524,9 @@ def edit(project_id):
                          form=form,
                          project=project)
 ```
-
-</div>
 ## 4. プロジェクトフォームの作成 📝
-
-<div class="concept-box">
 <strong>🎓 フォームバリデーションの重要性</strong><br>
 ユーザーからの入力は「信頼してはいけない」のが鉄則。フォームバリデーションは、データの品質を保つ最初の防壁です。
-</div>
-
-<div class="code-block">
-
 ```python
 # app/forms/project.py（新規作成）
 from flask_wtf import FlaskForm
@@ -662,84 +594,76 @@ class ProjectForm(FlaskForm):
         if field.data and not field.data.strip():
             raise ValidationError('プロジェクト名に空白のみは使用できません')
 ```
-
-</div>
 ## 5. プロジェクト一覧テンプレート 🎨
-
-<div class="real-world">
 <strong>🌟 UIの目的</strong><br>
 美しいUIは見た目だけでなく、「使いやすさ」「情報の伝達」「ユーザーのモチベーション向上」という重要な役割があります。今回のデザインは、実際のプロダクトでも通用するレベルを目指しています。
-</div>
-
-<div class="code-block">
-
 ```html
 <!-- app/templates/project/index.html -->
 {% extends "base.html" %} {% block content %}
-<div class="container-fluid">
+
   <!-- ヘッダー -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
+  
     <div>
       <h1 class="mb-1">📁 プロジェクト管理</h1>
       <p class="text-muted mb-0">あなたのプロジェクトを整理・管理しましょう</p>
-    </div>
+    
     <a href="{{ url_for('project.create') }}" class="btn btn-primary btn-lg">
       <i class="fas fa-plus"></i> 新しいプロジェクト
     </a>
-  </div>
+  
 
   <!-- 統計情報 -->
-  <div class="row mb-4">
-    <div class="col-md-6 col-lg-3 mb-3">
-      <div class="card bg-primary text-white h-100">
-        <div class="card-body text-center">
-          <div class="display-6 mb-2">{{ total_projects }}</div>
-          <div class="small">総プロジェクト数</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6 col-lg-3 mb-3">
-      <div class="card bg-info text-white h-100">
-        <div class="card-body text-center">
-          <div class="display-6 mb-2">{{ total_tasks }}</div>
-          <div class="small">総タスク数</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6 col-lg-3 mb-3">
-      <div class="card bg-success text-white h-100">
-        <div class="card-body text-center">
-          <div class="display-6 mb-2">
+  
+    
+      
+        
+          {{ total_projects }}
+          総プロジェクト数
+        
+      
+    
+    
+      
+        
+          {{ total_tasks }}
+          総タスク数
+        
+      
+    
+    
+      
+        
+          
             {% set active_projects = projects_with_stats |
             selectattr('stats.total_tasks', '>', 0) | list | length %} {{
             active_projects }}
-          </div>
-          <div class="small">アクティブプロジェクト</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6 col-lg-3 mb-3">
-      <div class="card bg-warning text-dark h-100">
-        <div class="card-body text-center">
-          <div class="display-6 mb-2">
+          
+          アクティブプロジェクト
+        
+      
+    
+    
+      
+        
+          
             {% set total_completion = projects_with_stats |
             sum(attribute='stats.completion_rate') %} {% set avg_completion =
             (total_completion / projects_with_stats|length) if
             projects_with_stats|length > 0 else 0 %} {{
             "%.1f"|format(avg_completion) }}%
-          </div>
-          <div class="small">平均完了率</div>
-        </div>
-      </div>
-    </div>
-  </div>
+          
+          平均完了率
+        
+      
+    
+  
 
   <!-- プロジェクトカード -->
   {% if projects_with_stats %}
-  <div class="row">
+  
     {% for item in projects_with_stats %} {% set project = item.project %} {%
     set stats = item.stats %}
-    <div class="col-lg-4 col-md-6 mb-4">
+    
       <div
         class="card h-100 shadow-sm border-0"
         style="border-left: 4px solid {{ project.color }} !important;"
@@ -749,14 +673,14 @@ class ProjectForm(FlaskForm):
           class="card-header d-flex justify-content-between align-items-center"
           style="background: linear-gradient(135deg, {{ project.color }}15, {{ project.color }}25);"
         >
-          <div class="d-flex align-items-center">
+          
             <div
               class="rounded-circle me-2"
               style="width: 20px; height: 20px; background: {{ project.color }};"
-            ></div>
+            >
             <h6 class="mb-0 fw-bold">{{ project.name }}</h6>
-          </div>
-          <div class="dropdown">
+          
+          
             <button
               class="btn btn-sm btn-outline-secondary dropdown-toggle"
               data-bs-toggle="dropdown"
@@ -791,11 +715,11 @@ class ProjectForm(FlaskForm):
                 </a>
               </li>
             </ul>
-          </div>
-        </div>
+          
+        
 
         <!-- プロジェクト内容 -->
-        <div class="card-body">
+        
           {% if project.description %}
           <p class="card-text text-muted small mb-3">
             {{ project.description[:100] }} {% if project.description|length >
@@ -804,20 +728,20 @@ class ProjectForm(FlaskForm):
           {% endif %}
 
           <!-- 統計情報 -->
-          <div class="row text-center mb-3">
-            <div class="col-4">
-              <div class="h5 mb-1 text-primary">{{ stats.total_tasks }}</div>
+          
+            
+              {{ stats.total_tasks }}
               <small class="text-muted">総タスク</small>
-            </div>
-            <div class="col-4">
-              <div class="h5 mb-1 text-success">{{ stats.done_tasks }}</div>
+            
+            
+              {{ stats.done_tasks }}
               <small class="text-muted">完了</small>
-            </div>
-            <div class="col-4">
-              <div class="h5 mb-1 text-info">{{ stats.completion_rate }}%</div>
+            
+            
+              {{ stats.completion_rate }}%
               <small class="text-muted">進捗率</small>
-            </div>
-          </div>
+            
+          
 
           <!-- 進捗バー -->
           {% if stats.total_tasks > 0 %}
@@ -826,12 +750,12 @@ class ProjectForm(FlaskForm):
               class="progress-bar"
               style="width: {{ stats.completion_rate }}%; background: {{ project.color }};"
               role="progressbar"
-            ></div>
-          </div>
+            >
+          
           {% else %}
-          <div class="text-center py-2">
+          
             <small class="text-muted">まだタスクがありません</small>
-          </div>
+          
           {% endif %}
 
           <!-- 最終更新 -->
@@ -839,20 +763,20 @@ class ProjectForm(FlaskForm):
             <i class="far fa-clock"></i>
             {{ project.updated_at.strftime('%Y年%m月%d日 更新') }}
           </small>
-        </div>
+        
 
         <!-- アクション -->
-        <div class="card-footer bg-transparent">
-          <div class="row g-2">
-            <div class="col-6">
+        
+          
+            
               <a
                 href="{{ url_for('project.detail', project_id=project.id) }}"
                 class="btn btn-outline-primary btn-sm w-100"
               >
                 <i class="fas fa-eye"></i> 詳細
               </a>
-            </div>
-            <div class="col-6">
+            
+            
               <a
                 href="{{ url_for('task.create', project_id=project.id) }}"
                 class="btn btn-sm w-100"
@@ -860,13 +784,13 @@ class ProjectForm(FlaskForm):
               >
                 <i class="fas fa-plus"></i> タスク追加
               </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            
+          
+        
+      
+    
     {% endfor %}
-  </div>
+  
 
   <!-- ページネーション -->
   {% if projects.pages > 1 %}
@@ -910,8 +834,8 @@ class ProjectForm(FlaskForm):
   </nav>
   {% endif %} {% else %}
   <!-- 空の状態 -->
-  <div class="text-center py-5">
-    <div class="display-1 mb-4">📁</div>
+  
+    📁
     <h3 class="text-muted mb-3">まだプロジェクトがありません</h3>
     <p class="text-muted mb-4">
       最初のプロジェクトを作成して、タスクを整理しましょう！<br />
@@ -920,23 +844,21 @@ class ProjectForm(FlaskForm):
     <a href="{{ url_for('project.create') }}" class="btn btn-primary btn-lg">
       <i class="fas fa-plus"></i> 最初のプロジェクトを作成
     </a>
-  </div>
+  
   {% endif %}
-</div>
-
 <!-- 削除確認モーダル -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
+  
+    
+      
         <h5 class="modal-title">プロジェクト削除の確認</h5>
         <button
           type="button"
           class="btn-close"
           data-bs-dismiss="modal"
         ></button>
-      </div>
-      <div class="modal-body">
+      
+      
         <p class="mb-0">
           プロジェクト「<span id="deleteProjectName"></span>」を削除しますか？
         </p>
@@ -944,19 +866,17 @@ class ProjectForm(FlaskForm):
           >※
           プロジェクト内のすべてのタスクも削除されます。この操作は取り消せません。</small
         >
-      </div>
-      <div class="modal-footer">
+      
+      
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
           キャンセル
         </button>
         <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
           削除する
         </button>
-      </div>
-    </div>
-  </div>
-</div>
-
+      
+    
+  
 <script>
   // 削除確認の処理
   function confirmDelete(projectId, projectName) {
@@ -981,15 +901,10 @@ class ProjectForm(FlaskForm):
     };
 
     new bootstrap.Modal(document.getElementById("deleteModal")).show();
-  }
 </script>
 {% endblock %}
 ```
-
-</div>
 ## ポイント解説 💡
-
-<div class="columns">
 
 ### 1. **データベース設計の考え方**
 
@@ -999,10 +914,6 @@ class ProjectForm(FlaskForm):
 
 計算が必要な値はプロパティとして定義し、常に最新の値を取得。テンプレートでも使いやすい
 
-</div>
-
-<div class="columns">
-
 ### 3. **効率的なクエリ設計**
 
 N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能をフル活用
@@ -1010,11 +921,7 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 ### 4. **ユーザビリティの向上**
 
 色分け、進捗バー、統計情報により、視覚的に分かりやすい UI を実現
-
-</div>
 ## 今日の成果 🎉
-
-<div class="success">
 
 **実装完了した機能**
 
@@ -1030,11 +937,7 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 2. 新しいプロジェクトを作成してみる
 3. プロジェクトにタスクを追加してみる
 4. 統計情報が正しく表示されるか確認
-
-</div>
 ## まとめ ✨
-
-<div class="highlight">
 
 **今日学んだ重要な概念**
 
@@ -1043,8 +946,6 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 - 📊 効率的なデータ集計とクエリ最適化
 - 🎨 ユーザビリティを考慮した UI 設計
 - 🔄 RESTful なルート設計
-
-</div>
 
 **明日はコメント機能を追加して、タスクでのコミュニケーションを可能にします！**
 ### 🧠 理解度チェック（5分）
@@ -1074,7 +975,4 @@ N+1 問題を避け、必要な情報を一度で取得。SQLAlchemy の機能�
 - [ ] 明日の担当者機能が楽しみになった
 
 **実務レベル到達度**: 今日の内容で、チーム開発に対応したWebアプリが作れるレベルに到達しました！
-
-<div class="info">
 お疲れさまでした！プロジェクト管理でタスクがグッと整理しやすくなりましたね 🚀
-</div>

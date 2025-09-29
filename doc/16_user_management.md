@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .user-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 30px;
@@ -9,35 +8,26 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-  }
-  .management-box {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     color: white;
     padding: 20px;
     border-radius: 12px;
     margin: 20px 0;
     box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
-  }
-  .code-elegant {
     background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
     color: #f7fafc;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
     border-left: 4px solid #667eea;
-  }
-  .principle-box {
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
     box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
-  }
 
 # Day 16: 👥 シンプルユーザー管理
-
-<div class="user-hero">
 
 ## 今日学ぶこと 🎯
 
@@ -79,13 +69,9 @@
 | **詳細表示** | 全ユーザー | 不可 | 可能 |
 | **編集** | 全ユーザー | 不可 | 可能 |
 | **新規作成** | 可能 | 不可 | 不可 |
-
-</div>
 ## なぜこれを学ぶのか？ 🤔
 
 プロジェクト管理ツールでは、**チームメンバーの情報を適切に管理**することが重要です。
-
-<div class="management-box">
 
 **👥 ユーザー管理の重要性**
 
@@ -97,13 +83,9 @@
 - 🔐 適切な権限管理
 
 チームの調和と生産性向上の基盤となります！
-
-</div>
 ## 実装内容 🛠️
 
 ### ステップ 1: 現在のユーザー管理機能の確認
-
-<div class="code-elegant">
 
 既存のユーザーモデルを確認しましょう：
 

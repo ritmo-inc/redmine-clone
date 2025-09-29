@@ -1,7 +1,6 @@
   - lead
   - invert
 
-  .search-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 30px;
@@ -9,35 +8,26 @@
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-  }
-  .feature-box {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     color: white;
     padding: 20px;
     border-radius: 12px;
     margin: 20px 0;
     box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
-  }
-  .code-elegant {
     background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
     color: #f7fafc;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
     border-left: 4px solid #667eea;
-  }
-  .tip-box {
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
     box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
-  }
 
 # Day 12: 🔍 シンプル検索機能
-
-<div class="search-hero">
 
 ### 🎯 今日の学習目標
 
@@ -89,13 +79,9 @@
 | **OR条件** | db.or_() | 複数フィールド検索 |
 | **ワイルドカード** | %検索語% | 前後任意文字許可 |
 | **パラメータ取得** | request.args.get() | GETパラメータ処理 |
-
-</div>
 ## なぜこれを学ぶのか？ 🤔
 
 タスクが増えてくると、**特定のタスクを見つけるのが大変**になってきます。
-
-<div class="feature-box">
 
 💡 **検索機能の重要性**
 
@@ -103,13 +89,9 @@
 検索機能があることで、ユーザーの生産性が劇的に向上します。
 
 **例え話**: 巨大な図書館で本を探すとき、司書さん（検索機能）がいると一瞬で目当ての本が見つかるのと同じですね！
-
-</div>
 ## 実装内容 🛠️
 
 ### ステップ 1: タスク検索機能の追加
-
-<div class="code-elegant">
 
 まず、既存のタスク一覧に検索機能を追加しましょう：
 
@@ -147,17 +129,11 @@ def index():
         search_query=search_query
     )
 ```
-
-</div>
-<div class="tip-box">
-
 💡 **検索のコツ**
 
 - **contains()**: 部分一致検索（大文字小文字区別あり）
 - **ilike()**: 大文字小文字を区別しない検索
 - **|**: OR 条件（タイトルまたは説明に含まれる）
-
-</div>
         # タイトルまたは説明に検索語が含まれるタスクを検索
         search_pattern = f'%{search_query}%'
         query = query.filter(
@@ -190,14 +166,14 @@ def index():
 
 ```html
 <!-- app/templates/task/index.html の検索フォーム -->
-<div class="card mb-4">
-  <div class="card-header">
+
+  
     <h6 class="mb-0">🔍 タスク検索</h6>
-  </div>
-  <div class="card-body">
+  
+  
     <form method="GET" class="row g-3">
-      <div class="col-md-8">
-        <div class="input-group">
+      
+        
           <span class="input-group-text">
             <i class="fas fa-search"></i>
           </span>
@@ -208,26 +184,24 @@ def index():
             placeholder="タスクのタイトルや説明を検索..."
             value="{{ search_query }}"
           />
-        </div>
-      </div>
+        
+      
 
-      <div class="col-md-4">
+      
         <button type="submit" class="btn btn-primary">
           <i class="fas fa-search me-2"></i>検索
         </button>
         <a href="{{ url_for('task.index') }}" class="btn btn-outline-secondary ms-2">
           <i class="fas fa-times me-2"></i>クリア
         </a>
-      </div>
+      
     </form>
-  </div>
-</div>
-
+  
 <!-- 検索結果の表示 -->
 {% if search_query %}
-<div class="alert alert-info">
+
   「{{ search_query }}」の検索結果: {{ tasks.total }}件
-</div>
+
 {% endif %}
 ````
 
