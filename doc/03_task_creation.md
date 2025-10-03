@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .task-hero {
     background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
     color: white;
     padding: 30px;
@@ -14,47 +8,32 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(6, 182, 212, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #06b6d4;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .workflow {
     background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
-  .tip {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
----
 
 # Day 3: 📝 タスク作成機能
-
-<div class="task-hero">
   <h2>✨ タスク管理の始まり</h2>
   <p>アイデアを形にする最初のステップ</p>
-</div>
-
----
 
 ### 🎯 今日の学習目標
 
@@ -76,23 +55,14 @@ style: |
 - **データモデル設計**は大規模システム開発の要
 - **ステータス管理**は業務システムで必須のパターン
 - **リレーション設計**でスケーラブルなシステム構築力が身につく
-
----
-
 ## 今日のゴール 🎯
 
 基本的なタスク作成機能を完成させ、ログインユーザーが自分専用のタスクを作成・保存できるシステムを作る
-
----
-
 ## なぜこれを学ぶのか？
 
 タスク管理アプリの中核となる「タスクの作成」機能です。ユーザーが「やりたいこと」「やるべきこと」をアプリに記録できることで、初めて実用的なアプリとして機能し始めます。
 
 **例え話**: メモ帳に「買い物リスト」を書くように、デジタルのメモ帳（アプリ）に「やることリスト」を記録する機能です。頭の中にあることを外に出すことで、忘れずに管理できます。
-
----
-
 ## 実装内容
 
 ### 📊 実装ステップ一覧（全25ステップ）
@@ -137,9 +107,6 @@ from app import db
 **よくあるエラー**: `ModuleNotFoundError: No module named 'app'`
 - 原因: appモジュールが正しく設定されていない
 - 解決: プロジェクトのルートディレクトリから実行する
-
----
-
 ### Step 3.2: タスクステータスの定義（所要時間：3分）
 
 **このステップで学ぶこと**: タスクの状態（未着手、進行中、完了）を表すEnum（列挙型）を定義します
@@ -192,9 +159,6 @@ class TaskStatus(Enum):
 **よくあるエラー**: `NameError: name 'Enum' is not defined`
 - 原因: enumモジュールのインポート忘れ
 - 解決: `from enum import Enum` を追加
-
----
-
 ### Step 3.3: タスク優先度の定義（所要時間：3分）
 
 **このステップで学ぶこと**: タスクの優先度（低、中、高）を表すEnumを定義し、表示名や色を設定します
@@ -260,9 +224,6 @@ class TaskPriority(Enum):
 | `LOW` | 1 | 低 | success（緑） | 急がないタスク |
 | `MEDIUM` | 2 | 中 | warning（黄） | 通常のタスク |
 | `HIGH` | 3 | 高 | danger（赤） | 緊急のタスク |
-
----
-
 ### Step 3.4: タスクモデルの基本構造（所要時間：5分）
 
 **このステップで学ぶこと**: タスクのデータベーステーブル構造を定義します
@@ -319,9 +280,6 @@ class Task(db.Model):
 **よくあるエラー**: `NameError: name 'db' is not defined`
 - 原因: データベースインスタンスのインポート忘れ
 - 解決: `from app import db` を確認
-
----
-
 ### Step 3.5: 日時管理と作成者情報の追加（所要時間：5分）
 
 **このステップで学ぶこと**: タスクの作成日時、更新日時、完了日時と作成者情報を追加します
@@ -369,9 +327,6 @@ class Task(db.Model):
 **よくあるエラー**: `ForeignKeyConstraintError`
 - 原因: usersテーブルが存在しない
 - 解決: Day 2でユーザーモデルを先に作成しておく
-
----
-
 ### Step 3.6: 便利なプロパティとメソッドの追加（所要時間：5分）
 
 **このステップで学ぶこと**: タスクモデルに便利な機能（日時フォーマット、完了チェック、権限確認）を追加します
@@ -419,9 +374,6 @@ class Task(db.Model):
 **よくあるエラー**: `AttributeError: 'NoneType' object has no attribute 'strftime'`
 - 原因: created_atがNoneの場合
 - 解決: if文でNoneチェックを追加
-
----
-
 ### Step 3.7: タスクフォームファイルの作成（所要時間：2分）
 
 **このステップで学ぶこと**: タスク作成・編集用のフォームファイルを作成します
@@ -451,9 +403,6 @@ from app.models.task import TaskStatus, TaskPriority
 **よくあるエラー**: `ImportError: cannot import name 'TaskStatus'`
 - 原因: タスクモデルが正しく作成されていない
 - 解決: Step 3.1〜3.6を完了してから実行
-
----
-
 ### Step 3.8: タスク作成フォームの定義（所要時間：5分）
 
 **このステップで学ぶこと**: タスク作成時に使用するフォームクラスを定義し、バリデーションを設定します
@@ -502,9 +451,6 @@ class TaskForm(FlaskForm):
 **よくあるエラー**: `choices` が空のままだとエラー
 - 原因: SelectFieldのchoicesが未設定
 - 解決: 次のステップで選択肢を追加
-
----
-
 ### Step 3.9: 優先度の選択肢を設定（所要時間：3分）
 
 **このステップで学ぶこと**: 優先度フィールドに選択肢（低・中・高）を設定します
@@ -550,9 +496,6 @@ class TaskForm(FlaskForm):
 | `priority` | SelectField | ✓ | 選択肢から選択 | 「優先度を選択してください」 |
 | `status` | SelectField | × | 選択肢から選択 | - |
 | `submit` | SubmitField | - | - | - |
-
----
-
 ### Step 3.10: タスク編集フォームの作成（所要時間：3分）
 
 **このステップで学ぶこと**: タスク編集時に使用する専用フォームを作成し、ステータス変更機能を追加します
@@ -594,9 +537,6 @@ class TaskEditForm(TaskForm):
 **よくあるエラー**: `submit`ボタンが重複
 - 原因: 親クラスのsubmitを上書きしていない
 - 解決: submitフィールドを再定義して上書き
-
----
-
 ### Step 3.11: タスクルートファイルの作成（所要時間：2分）
 
 **このステップで学ぶこと**: タスク関連の処理を行うルートファイルを作成します
@@ -629,9 +569,6 @@ task_bp = Blueprint('task', __name__)
 **よくあるエラー**: `ImportError: cannot import name 'TaskForm'`
 - 原因: フォームファイルが作成されていない
 - 解決: Step 3.7〜3.10を完了してから実行
-
----
-
 ### Step 3.12: タスク一覧表示機能（所要時間：5分）
 
 **このステップで学ぶこと**: ログインユーザーのタスク一覧を表示する機能を実装します
@@ -676,9 +613,6 @@ def index():
 **よくあるエラー**: `TemplateNotFound`
 - 原因: テンプレートファイルが存在しない
 - 解決: 後のステップでテンプレートを作成
-
----
-
 ### Step 3.13: タスク作成機能（所要時間：7分）
 
 **このステップで学ぶこと**: 新しいタスクを作成してデータベースに保存する機能を実装します
@@ -743,9 +677,6 @@ def create():
 **よくあるエラー**: `IntegrityError`
 - 原因: 必須フィールドが未入力
 - 解決: フォームのバリデーションを確認
-
----
-
 ### Step 3.14: タスク詳細表示機能（所要時間：5分）
 
 **このステップで学ぶこと**: 個別のタスクの詳細情報を表示する機能を実装します
@@ -790,9 +721,6 @@ def detail(task_id):
 **よくあるエラー**: `404 Not Found`
 - 原因: 指定したIDのタスクが存在しない
 - 解決: 存在するタスクIDを指定
-
----
-
 ### Step 3.15: タスク編集機能（所要時間：7分）
 
 **このステップで学ぶこと**: 既存のタスクを編集して更新する機能を実装します
@@ -855,9 +783,6 @@ def edit(task_id):
 **よくあるエラー**: 完了日時が更新されない
 - 原因: complete()メソッドの呼び忘れ
 - 解決: ステータス変更時の処理を確認
-
----
-
 ### Step 3.16: タスク削除機能（所要時間：5分）
 
 **このステップで学ぶこと**: タスクをデータベースから削除する機能を実装します
@@ -906,9 +831,6 @@ def delete(task_id):
 **よくあるエラー**: `Method Not Allowed`
 - 原因: GETリクエストで削除しようとした
 - 解決: フォームのmethod="POST"を確認
-
----
-
 ### Step 3.17: タスク完了切り替え機能（所要時間：5分）
 
 **このステップで学ぶこと**: タスクの完了/未完了をワンクリックで切り替える機能を実装します
@@ -970,9 +892,6 @@ def toggle_complete(task_id):
 | `/tasks/<id>/edit` | POST | タスク更新処理 | ログイン | DB更新 |
 | `/tasks/<id>/delete` | POST | タスク削除処理 | ログイン | DB削除 |
 | `/tasks/<id>/toggle` | POST | 完了/未完了切替 | ログイン | ステータス更新 |
-
----
-
 ### Step 3.18: テンプレートフォルダの作成（所要時間：2分）
 
 **このステップで学ぶこと**: タスク関連のテンプレートを格納するフォルダを作成します
@@ -999,9 +918,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: `Permission denied`
 - 原因: フォルダ作成権限がない
 - 解決: プロジェクトフォルダの権限を確認
-
----
-
 ### Step 3.19: タスク作成フォームのHTML作成（所要時間：7分）
 
 **このステップで学ぶこと**: タスク作成用の入力フォーム画面をHTMLで作成します
@@ -1021,35 +937,35 @@ mkdir -p app/templates/task
 <!-- filepath: app/templates/task/create.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-8">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">📝 新しいタスクを作成</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           <!-- CSRFトークン（セキュリティ対策） -->
           {{ form.hidden_tag() }}
           
           <!-- タスク名入力 -->
-          <div class="mb-3">
+          
             {{ form.title.label(class="form-label") }}
             {{ form.title(class="form-control", 
                placeholder="例：プレゼン資料を作成する") }}
             {% if form.title.errors %}
-            <div class="text-danger">
+            
               {% for error in form.title.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
         </form>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1060,9 +976,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: `form.hidden_tag is not defined`
 - 原因: フォームオブジェクトが渡されていない
 - 解決: ルートでformをテンプレートに渡しているか確認
-
----
-
 ### Step 3.20: フォームの詳細説明と優先度フィールド追加（所要時間：5分）
 
 **このステップで学ぶこと**: タスク作成フォームに詳細説明と優先度の入力欄を追加します
@@ -1082,41 +995,41 @@ mkdir -p app/templates/task
 <!-- ...既存のコード（formタグ内）... -->
           
           <!-- 詳細説明入力 -->
-          <div class="mb-3">
+          
             {{ form.description.label(class="form-label") }}
             {{ form.description(class="form-control", rows="4",
                placeholder="タスクの詳細内容や注意点を記入してください（任意）") }}
             {% if form.description.errors %}
-            <div class="text-danger">
+            
               {% for error in form.description.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
           
           <!-- 優先度選択 -->
-          <div class="mb-3">
+          
             {{ form.priority.label(class="form-label") }}
             {{ form.priority(class="form-select") }}
             {% if form.priority.errors %}
-            <div class="text-danger">
+            
               {% for error in form.priority.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-            <div class="form-text">💡 優先度は後から変更できます</div>
-          </div>
+            💡 優先度は後から変更できます
+          
           
           <!-- ボタン -->
-          <div class="d-flex justify-content-between">
+          
             <a href="{{ url_for('task.index') }}" 
                class="btn btn-outline-secondary">
               ← キャンセル
             </a>
             {{ form.submit(class="btn btn-primary") }}
-          </div>
+          
 ```
 
 **確認方法**:
@@ -1127,9 +1040,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: ボタンが横に並ばない
 - 原因: Bootstrapのクラスが適用されていない
 - 解決: `d-flex justify-content-between`クラスを確認
-
----
-
 ### Step 3.21: タスク一覧画面の基本構造（所要時間：5分）
 
 **このステップで学ぶこと**: タスク一覧を表示するHTMLテンプレートの基本部分を作成します
@@ -1148,18 +1058,16 @@ mkdir -p app/templates/task
 <!-- filepath: app/templates/task/index.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+
   <h1>📋 タスク一覧</h1>
   <a href="{{ url_for('task.create') }}" class="btn btn-primary">
     ➕ 新しいタスクを作成
   </a>
-</div>
-
 {% if tasks %}
-<div class="row">
+
   {% for task in tasks %}
-  <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100 {% if task.is_done %}border-success{% endif %}">
+  
+    
       <div
         class="card-header d-flex justify-content-between align-items-center"
       >
@@ -1171,8 +1079,8 @@ mkdir -p app/templates/task
           {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
           %}🔄{% else %}📝{% endif %} {{ task.status.label }}
         </span>
-      </div>
-      <div class="card-body">
+      
+      
         <h5
           class="card-title {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
         >
@@ -1187,8 +1095,8 @@ mkdir -p app/templates/task
         <small class="text-muted">
           作成日：{{ task.created_at_formatted }}
         </small>
-      </div>
-      <div class="card-footer">
+      
+      
         <div class="btn-group w-100" role="group">
           <a
             href="{{ url_for('task.detail', task_id=task.id) }}"
@@ -1217,24 +1125,24 @@ mkdir -p app/templates/task
             </button>
           </form>
           {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
+        
+      
+    
+  
   {% endfor %}
-</div>
+
 {% else %}
 <!-- タスクがない場合の表示 -->
-<div class="text-center py-5">
-  <div class="mb-4">
-    <div class="display-1">📝</div>
+
+  
+    📝
     <h3 class="text-muted">まだタスクがありません</h3>
     <p class="text-muted">最初のタスクを作成してみましょう！</p>
-  </div>
+  
   <a href="{{ url_for('task.create') }}" class="btn btn-primary btn-lg">
     ➕ 最初のタスクを作成
   </a>
-</div>
+
 {% endif %}
 {% endblock %}
 ```
@@ -1247,9 +1155,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: `url_for` が定義されていない
 - 原因: Flaskのurl_for関数がインポートされていない
 - 解決: Jinja2テンプレートでは自動的に使用可能
-
----
-
 ### Step 3.22: タスクカードの表示（所要時間：7分）
 
 **このステップで学ぶこと**: 各タスクをカード形式で表示する部分を実装します
@@ -1267,12 +1172,12 @@ mkdir -p app/templates/task
 ```html
 <!-- filepath: app/templates/task/index.html -->
 <!-- ...既存のコード（{% if tasks %}内）... -->
-<div class="row">
+
   {% for task in tasks %}
-  <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100 {% if task.is_completed %}border-success{% endif %}">
+  
+    
       <!-- カードヘッダー -->
-      <div class="card-header d-flex justify-content-between align-items-center">
+      
         <span class="badge bg-{{ task.priority.badge_color }}">
           {% if task.priority.value == 'high' %}🔥
           {% elif task.priority.value == 'medium' %}⚡
@@ -1285,10 +1190,10 @@ mkdir -p app/templates/task
           {% else %}📝{% endif %}
           {{ task.status.label }}
         </span>
-      </div>
+      
       
       <!-- カードボディ -->
-      <div class="card-body">
+      
         <h5 class="card-title {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
           {{ task.title }}
         </h5>
@@ -1300,11 +1205,11 @@ mkdir -p app/templates/task
         <small class="text-muted">
           作成日：{{ task.created_at_formatted }}
         </small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
   {% endfor %}
-</div>
+
 ```
 
 **確認方法**:
@@ -1315,9 +1220,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: カードの高さが不揃い
 - 原因: 内容量が異なるため
 - 解決: `h-100`クラスで高さを揃える
-
----
-
 ### Step 3.23: カードのアクションボタン追加（所要時間：5分）
 
 **このステップで学ぶこと**: 各タスクカードにアクションボタン（詳細、完了切り替え）を追加します
@@ -1337,7 +1239,7 @@ mkdir -p app/templates/task
 <!-- ...既存のコード（cardタグ内）... -->
       
       <!-- カードフッター -->
-      <div class="card-footer">
+      
         <div class="btn-group w-100" role="group">
           <a href="{{ url_for('task.detail', task_id=task.id) }}"
              class="btn btn-outline-info btn-sm">
@@ -1360,8 +1262,8 @@ mkdir -p app/templates/task
             </button>
           </form>
           {% endif %}
-        </div>
-      </div>
+        
+      
 ```
 
 **確認方法**:
@@ -1372,9 +1274,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: ボタンが正しく配置されない
 - 原因: Bootstrapのボタングループが機能していない
 - 解決: `btn-group`と`role="group"`を確認
-
----
-
 ### Step 3.24: タスク詳細画面の作成（所要時間：7分）
 
 **このステップで学ぶこと**: タスクの詳細情報を表示するHTMLテンプレートを作成します
@@ -1394,9 +1293,9 @@ mkdir -p app/templates/task
 <!-- filepath: app/templates/task/detail.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row">
-  <div class="col-md-8">
-    <div class="card">
+
+  
+    
       <div
         class="card-header d-flex justify-content-between align-items-center"
       >
@@ -1416,11 +1315,11 @@ mkdir -p app/templates/task
             {% if task.is_done %}✅{% elif task.status.value == 'in_progress'
             %}🔄{% else %}📝{% endif %} {{ task.status.label }}
           </span>
-        </div>
-      </div>
+        
+      
       
       <!-- カードボディ -->
-      <div class="card-body">
+      
         {% if task.description %}
         <h6>詳細説明</h6>
         <p class="text-muted">{{ task.description|nl2br|safe }}</p>
@@ -1428,17 +1327,17 @@ mkdir -p app/templates/task
         
         <hr>
         
-        <div class="row">
-          <div class="col-md-6">
+        
+          
             <h6>作成日時</h6>
             <p>{{ task.created_at_formatted }}</p>
-          </div>
+          
           {# 完了日時は保持しない設計のため表示なし #}
-        </div>
-      </div>
+        
+      
       
       <!-- カードフッター -->
-      <div class="card-footer">
+      
         <div class="btn-group" role="group">
           <a href="{{ url_for('task.edit', task_id=task.id) }}"
              class="btn btn-outline-primary">
@@ -1471,15 +1370,15 @@ mkdir -p app/templates/task
               🗑️ 削除
             </button>
           </form>
-        </div>
+        
         <a href="{{ url_for('task.index') }}"
            class="btn btn-outline-secondary ms-3">
           ← タスク一覧に戻る
         </a>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1491,9 +1390,6 @@ mkdir -p app/templates/task
 **よくあるエラー**: `nl2br` フィルターが定義されていない
 - 原因: カスタムフィルターが未登録
 - 解決: Step 3.25でフィルターを登録
-
----
-
 ### Step 3.25: アプリケーション初期化の更新（所要時間：5分）
 
 **このステップで学ぶこと**: Flaskアプリケーションにタスク機能を統合します
@@ -1559,9 +1455,6 @@ def create_app():
 **よくあるエラー**: `ImportError: cannot import name 'task_bp'`
 - 原因: タスクルートファイルが存在しない
 - 解決: Step 3.11〜3.17を完了してから実行
-
----
-
 ## 🎆 完成！タスク管理機能のまとめ
 
 ### 🏁 25ステップで学んだこと
@@ -1603,9 +1496,6 @@ def create_app():
 
 #### 権限チェック
 **権限チェック**により、他人のタスクを勝手に編集できないようにしています。基本的なセキュリティ対策です。
-
----
-
 ## 🚀 動作確認手順
 
 ### Step 1: データベースの初期化
@@ -1662,9 +1552,6 @@ python run.py
 | **テンプレートエラー** | | | |
 | TemplateNotFound | `template not found` | テンプレートファイルがない | `templates/tasks/`フォルダを確認 |
 | UndefinedError | `'task' is undefined` | 変数が渡されていない | render_templateの引数を確認 |
-
----
-
 ## 🎉 まとめ
 
 ### 📚 今日学んだこと
@@ -1690,9 +1577,6 @@ Day 4: 🔜 一覧・詳細改善
 ...
 Day 21: 🎯 完成！
 ```
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

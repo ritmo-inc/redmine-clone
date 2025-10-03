@@ -111,77 +111,29 @@
 
 ```html
 <!-- app/templates/components/progress_tracker.html -->
-<div class="learning-progress-container">
-    <div class="progress-header">
+
+    
         <h4>📊 学習進捗状況</h4>
         <span class="progress-percentage">{{ progress_percentage }}%完了</span>
-    </div>
     
-    <div class="progress-bar-container">
-        <div class="progress-bar" style="width: {{ progress_percentage }}%"></div>
-    </div>
     
-    <div class="daily-progress">
+    
+        <div class="progress-bar" style="width: {{ progress_percentage }}%">
+    
+    
+    
         {% for day in range(1, 22) %}
-        <div class="day-item {% if day <= current_day %}completed{% elif day == current_day + 1 %}current{% endif %}">
-            <div class="day-number">{{ day }}</div>
-            <div class="day-title">{{ day_titles[day-1] }}</div>
+        
+            {{ day }}
+            {{ day_titles[day-1] }}
             {% if day <= current_day %}
                 <span class="completion-badge">✅</span>
             {% elif day == current_day + 1 %}
                 <span class="current-badge">🔄</span>
             {% endif %}
-        </div>
+        
         {% endfor %}
-    </div>
-</div>
-
-<style>
-.learning-progress-container {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 20px;
-    border-radius: 10px;
-    margin: 20px 0;
-}
-
-.progress-bar-container {
-    background: rgba(255,255,255,0.2);
-    height: 10px;
-    border-radius: 5px;
-    overflow: hidden;
-    margin: 10px 0;
-}
-
-.progress-bar {
-    background: #4CAF50;
-    height: 100%;
-    transition: width 0.3s ease;
-}
-
-.daily-progress {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.day-item {
-    background: rgba(255,255,255,0.1);
-    padding: 10px;
-    border-radius: 5px;
-    position: relative;
-}
-
-.day-item.completed {
-    background: rgba(76, 175, 80, 0.3);
-}
-
-.day-item.current {
-    background: rgba(255, 193, 7, 0.3);
-    border: 2px solid #FFC107;
-}
-</style>
+    
 ```
 
 ### 🎖️ 達成バッジシステム
@@ -307,36 +259,36 @@ def calculate_current_day(user):
 
 ```html
 <!-- app/templates/learning/daily_goal.html -->
-<div class="daily-goal-card">
-    <div class="goal-header">
+
+    
         <h5>🎯 今日の学習目標</h5>
         <span class="day-indicator">Day {{ current_day }}</span>
-    </div>
     
-    <div class="goal-content">
+    
+    
         <h6>{{ today_title }}</h6>
         <p>{{ today_description }}</p>
         
-        <div class="goal-checklist">
+        
             <h6>チェックリスト</h6>
             {% for task in today_tasks %}
-            <div class="form-check">
+            
                 <input type="checkbox" class="form-check-input" id="task{{ loop.index }}" 
                        {% if task.completed %}checked{% endif %}>
                 <label class="form-check-label" for="task{{ loop.index }}">
                     {{ task.description }}
                 </label>
-            </div>
+            
             {% endfor %}
-        </div>
         
-        <div class="motivation-message">
+        
+        
             <p class="text-muted">
                 {{ motivation_messages[current_day - 1] }}
             </p>
-        </div>
-    </div>
-</div>
+        
+    
+
 ```
 
 #### 2. 励ましメッセージシステム
@@ -399,32 +351,32 @@ class LearningPost(db.Model):
 
 ```html
 <!-- app/templates/learning/completion_celebration.html -->
-<div class="completion-celebration">
-    <div class="celebration-animation">
-        <div class="confetti"></div>
-        <div class="trophy-icon">🏆</div>
-    </div>
+
     
-    <div class="completion-message">
+        
+        🏆
+    
+    
+    
         <h1>🎉 おめでとうございます！</h1>
         <h3>Redmineクローン開発マスター認定</h3>
         
-        <div class="achievement-summary">
-            <div class="stat-item">
-                <div class="stat-number">21</div>
-                <div class="stat-label">日間完走</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">{{ total_features }}</div>
-                <div class="stat-label">機能実装</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">{{ code_lines }}</div>
-                <div class="stat-label">コード行数</div>
-            </div>
-        </div>
         
-        <div class="next-steps">
+            
+                21
+                日間完走
+            
+            
+                {{ total_features }}
+                機能実装
+            
+            
+                {{ code_lines }}
+                コード行数
+            
+        
+        
+        
             <h4>🚀 次のステップ</h4>
             <ul>
                 <li>🌐 作成したアプリをHerokuにデプロイ</li>
@@ -432,66 +384,14 @@ class LearningPost(db.Model):
                 <li>🤖 AI機能の追加</li>
                 <li>⚡ パフォーマンス最適化</li>
             </ul>
-        </div>
         
-        <div class="certificate-download">
+        
+        
             <button class="btn btn-success btn-lg">
                 📜 修了証明書をダウンロード
             </button>
-        </div>
-    </div>
-</div>
-
-<style>
-.completion-celebration {
-    text-align: center;
-    padding: 50px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.celebration-animation {
-    position: relative;
-    margin-bottom: 30px;
-}
-
-.trophy-icon {
-    font-size: 8rem;
-    animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-    40% { transform: translateY(-30px); }
-    60% { transform: translateY(-15px); }
-}
-
-.achievement-summary {
-    display: flex;
-    justify-content: center;
-    gap: 40px;
-    margin: 40px 0;
-}
-
-.stat-item {
-    text-align: center;
-}
-
-.stat-number {
-    font-size: 3rem;
-    font-weight: bold;
-    color: #FFD700;
-}
-
-.stat-label {
-    font-size: 1.1rem;
-    margin-top: 5px;
-}
-</style>
+        
+    
 ```
 
 <function_calls>

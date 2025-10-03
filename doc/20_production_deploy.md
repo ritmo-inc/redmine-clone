@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .production-hero {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
     color: white;
     padding: 30px;
@@ -14,47 +8,31 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #3b82f6;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .success {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
----
 
 # Day 20: 🌐 Render での本番デプロイ
-
-<div class="production-hero">
   <h2>🎯 ついに公開！</h2>
   <p>20日間の成果を世界に発信しよう</p>
-</div>
-
----
 
 ## 今日学ぶこと 🎯
 
 昨日準備したアプリケーションを実際に Render へデプロイし、世界中からアクセス可能な Web アプリケーションとして公開します。
-
----
-
 ### 📊 実装ステップ一覧
 
 | パート | 内容 | ステップ数 | 所要時間 |
@@ -67,9 +45,6 @@ style: |
 | **Part 6** | デプロイ実行 | 2ステップ | 15分 |
 | **Part 7** | 動作確認 | 2ステップ | 10分 |
 | **合計** | - | **15ステップ** | **約90分** |
-
----
-
 ### 🌍 デプロイプロセス概要
 
 | ステップ | 作業内容 | プラットフォーム | 時間 |
@@ -81,9 +56,6 @@ style: |
 | **5. 環境設定** | 環境変数設定 | Render | 10分 |
 | **6. デプロイ実行** | 自動ビルド | Render | 15分 |
 | **7. 動作確認** | アプリテスト | ブラウザ | 10分 |
-
----
-
 ### 📝 必須設定項目
 
 | 設定項目 | 値の例 | 用途 |
@@ -93,9 +65,6 @@ style: |
 | **DATABASE_URL** | 自動設定 | DB接続情報 |
 | **ADMIN_PASSWORD** | ユーザー指定 | 初期管理者PW |
 | **PYTHON_VERSION** | 3.11.0 | Pythonバージョン |
-
----
-
 ### 🔧 Renderサービス設定
 
 | 設定項目 | 値 | 理由 |
@@ -105,9 +74,6 @@ style: |
 | **Start Command** | gunicorn wsgi:app | WSGIサーバー |
 | **Plan** | Free | 無料プラン |
 | **Region** | Oregon (US West) | レイテンシ最適化 |
-
----
-
 ### 🚑 トラブルシューティング表
 
 | エラー内容 | 原因 | 解決方法 |
@@ -116,15 +82,9 @@ style: |
 | **Database connection error** | DB URL設定ミス | 環境変数確認 |
 | **Static files 表示エラー** | スタティックファイル配信エラー | ルート追加 |
 | **Adminログイン不可** | 初期ユーザー未作成 | シェルで確認 |
-
----
-
 ## なぜこれを学ぶのか？
 
 20 日間かけて作成したタスク管理アプリケーションを、**実際に使える形で世界に公開**するため。これが開発者としての大きな達成感となります！
-
----
-
 ## 実装内容
 
 ### ステップ 1: GitHub リポジトリの準備
@@ -379,9 +339,6 @@ git push origin main
 
 # Renderダッシュボードでデプロイ状況を確認
 ```
-
----
-
 ## トラブルシューティング
 
 ### よくある問題と解決方法
@@ -426,9 +383,6 @@ with app.app_context():
     print(f'Admin exists: {admin is not None}')
 "
 ```
-
----
-
 ## ポイント解説
 
 **Render デプロイの特徴**
@@ -439,9 +393,6 @@ with app.app_context():
 4. **GitHub 連携**: push すると自動デプロイ
 
 デプロイは大事な発表会と同じです。**十分な準備と適切な練習で、必ず良い結果が得られます**！
-
----
-
 ## 今日の成果確認
 
 🎉 **おめでとうございます！あなたのアプリケーションが世界中からアクセス可能になりました！**
@@ -457,9 +408,6 @@ with app.app_context():
 | **HTTPS接続** | https://... | SSL証明書が有効 |
 
 **デプロイURL例**: `https://redmine-clone-abc123.onrender.com`
-
----
-
 ## まとめ
 
 - **世界公開**: 21 日間の成果が実際に使えるアプリケーションに

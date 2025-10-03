@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .deadline-hero {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
     padding: 30px;
@@ -14,47 +8,32 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3);
-  }
-  .concept-box {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 20px 0;
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #ef4444;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .urgent {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
----
 
 # Day 10: ⏰ 期限管理機能
-
-<div class="deadline-hero">
   <h2>⏳ 時間の管理</h2>
   <p>期限を設定して効率的なタスク管理を実現しよう</p>
-</div>
-
----
 
 ### 🎯 今日の学習目標
 
@@ -77,49 +56,28 @@ style: |
 - **チーム生産性向上**のための可視化・アラート機能
 - **ビジネス分析**（遅延原因特定、改善提案）能力
 
----
-
-<div class="deadline-hero">
   <h2>⏳ 時間の管理</h2>
   <p>期限を設定して効率的なタスク管理を実現しよう</p>
-</div>
-
----
 
 padding: 20px;
 border-radius: 10px;
 margin: 20px 0;
-}
 .example-box {
 background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-color: white;
 padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
-}
 .checkpoint {
 background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-color: white;
 padding: 15px;
 border-radius: 8px;
 margin: 15px 0;
-}
-
----
-
 ## 今日のゴール 🎯
 
 **タスクに期限を設定して、期限切れタスクを視覚的に管理できるようにする**
-
-<div class="highlight">
 プロジェクト成功の鍵は時間管理！期限を可視化して効率的な作業を実現
-</div>
-
----
 
 ## なぜこれを学ぶのか？ 🤔
-
-<div class="concept-box">
 
 **⏰ 時間管理の重要性**
 
@@ -128,11 +86,6 @@ margin: 15px 0;
 - 期限を可視化して優先順位を明確に
 - 期限切れタスクを一目で把握
 - チーム全体でスケジュール意識を共有
-
-</div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 10 実装ステップ一覧
@@ -265,11 +218,6 @@ class Task(db.Model):
         else:
             return 'normal'
 ```
-
----
-
-<div class="concept-box">
-
 **📅 Python の日付処理**
 
 **重要な概念**:
@@ -279,11 +227,6 @@ class Task(db.Model):
 - `@property`: メソッドを属性のように使える
 
 期限管理では「日付のみ」で十分なので`Date`型を使用！
-
-</div>
-
----
-
 ### ステップ 2: データベースマイグレーション
 
 ```bash
@@ -301,9 +244,6 @@ def downgrade():
     # 元に戻す処理
     op.drop_column('task', 'due_date')
 ```
-
----
-
 ### ステップ 3: フォームの更新
 
 期限設定フィールドを追加します。
@@ -339,11 +279,6 @@ class TaskForm(FlaskForm):
             (u.id, u.username) for u in User.query.all()
         ]
 ```
-
----
-
-<div class="example-box">
-
 **💡 理解しやすい例え**
 
 期限管理は**学校の課題提出期限**と同じです！
@@ -353,11 +288,6 @@ class TaskForm(FlaskForm):
 - 「緊急度」= 提出までの切迫感
 
 テストや宿題の締切を管理する感覚で理解できます！
-
-</div>
-
----
-
 ### ステップ 4: ルートの更新
 
 期限機能に対応したルートを実装します。
@@ -417,40 +347,34 @@ def list():
                          current_filter=assignee_filter,
                          urgency_filter=urgency_filter)
 ```
-
----
-
 ### ステップ 5: テンプレートの更新
 
 期限設定フィールドと期限表示を追加します。
 
 ```html
 <!-- app/templates/task/create.html の一部 -->
-<div class="row">
-  <div class="col-md-4">
-    <div class="mb-3">
+
+  
+    
       {{ form.project_id.label(class="form-label") }} {{
       form.project_id(class="form-select") }}
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="mb-3">
+    
+  
+  
+    
       {{ form.assignee_id.label(class="form-label") }} {{
       form.assignee_id(class="form-select") }}
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="mb-3">
+    
+  
+  
+    
       {{ form.due_date.label(class="form-label") }} {{
       form.due_date(class="form-control", type="date") }}
-      <div class="form-text">期限を設定しない場合は空白にしてください</div>
-    </div>
-  </div>
-</div>
+      期限を設定しない場合は空白にしてください
+    
+  
+
 ```
-
----
-
 ### ステップ 6: タスク一覧での期限表示
 
 期限情報を視覚的に表示します。
@@ -495,7 +419,7 @@ def list():
             </td>
             <td>
                 {% if task.due_date %}
-                    <div class="d-flex align-items-center">
+                    
                         <span class="me-2">{{ task.due_date.strftime('%Y-%m-%d') }}</span>
                         {% if task.is_overdue %}
                             <span class="badge bg-danger">
@@ -514,7 +438,7 @@ def list():
                                 <i class="fas fa-calendar"></i> {{ task.days_until_due }}日
                             </span>
                         {% endif %}
-                    </div>
+                    
                 {% else %}
                     <span class="text-muted">期限なし</span>
                 {% endif %}
@@ -531,18 +455,15 @@ def list():
     </tbody>
 </table>
 ```
-
----
-
 ### ステップ 7: 緊急度フィルタの追加
 
 ```html
 <!-- app/templates/task/list.html のフィルタ部分 -->
-<div class="row mb-3">
-  <div class="col-md-8">
+
+  
     <h2>タスク一覧</h2>
-  </div>
-  <div class="col-md-4">
+  
+  
     <!-- 担当者フィルタ -->
     <div class="btn-group mb-2" role="group">
       <a
@@ -563,7 +484,7 @@ def list():
       >
         未割り当て
       </a>
-    </div>
+    
 
     <!-- 緊急度フィルタ -->
     <div class="btn-group" role="group">
@@ -585,13 +506,10 @@ def list():
       >
         緊急
       </a>
-    </div>
-  </div>
-</div>
+    
+  
+
 ```
-
----
-
 ### ステップ 8: ダッシュボードでの期限統計
 
 ダッシュボードに期限関連の統計を表示します。
@@ -639,62 +557,54 @@ def index():
              today_due_tasks=today_due_tasks,
              urgent_tasks=urgent_tasks)
 ```
-
----
-
 ### ステップ 9: ダッシュボードテンプレートの更新
 
 ```html
 <!-- app/templates/dashboard/index.html の一部 -->
-<div class="row">
+
   <!-- 既存の統計カード -->
-  <div class="col-md-3">
-    <div class="card text-white bg-primary mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">総タスク数</h5>
         <h2>{{ total_tasks }}</h2>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
   <!-- 期限関連の統計カード -->
-  <div class="col-md-3">
-    <div class="card text-white bg-danger mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">期限切れ</h5>
         <h2>{{ overdue_tasks }}</h2>
         <small>対応が必要です</small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-3">
-    <div class="card text-white bg-warning mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">今日期限</h5>
         <h2>{{ today_due_tasks }}</h2>
         <small>本日中に完了</small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-3">
-    <div class="card text-white bg-info mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">緊急(3日以内)</h5>
         <h2>{{ urgent_tasks }}</h2>
         <small>優先的に対応</small>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 ```
-
----
-
 ## ポイント解説
-
-<div class="concept-box">
 
 **📅 日付処理の重要ポイント**
 
@@ -702,24 +612,12 @@ def index():
 2. **@property**: 計算結果を属性のように使用
 3. **条件分岐**: 緊急度に応じた UI 表示
 4. **SQL クエリ**: 日付条件での絞り込み
-
-</div>
-
----
-
-<div class="checkpoint">
-
 **✅ 動作確認のチェックポイント**
 
 1. タスク作成時に期限日を設定できるか
 2. 期限切れタスクが赤色で表示されるか
 3. 緊急度フィルタが動作するか
 4. ダッシュボードで期限統計が表示されるか
-
-</div>
-
----
-
 ## 今日の成果
 
 ```bash
@@ -736,9 +634,6 @@ task run
 2. タスク一覧で期限バッジが表示される
 3. 期限切れタスクが赤色で表示される
 4. ダッシュボードで期限統計が確認できる
-
----
-
 ## まとめ
 
 - **データベース設計**: Date 型での期限管理
@@ -747,9 +642,6 @@ task run
 - **統計機能**: ダッシュボードでの期限状況把握
 
 **明日**: 時間計測機能でさらに詳細な作業管理を実現！
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .user-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 30px;
@@ -14,45 +8,32 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-  }
-  .management-box {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     color: white;
     padding: 20px;
     border-radius: 12px;
     margin: 20px 0;
     box-shadow: 0 8px 25px rgba(240, 147, 251, 0.25);
-  }
-  .code-elegant {
     background: linear-gradient(135deg, #2d3748 0%, #1a1a1a 100%);
     color: #f7fafc;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
     border-left: 4px solid #667eea;
-  }
-  .principle-box {
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
     box-shadow: 0 6px 20px rgba(79, 172, 254, 0.2);
-  }
----
 
 # Day 16: 👥 シンプルユーザー管理
-
-<div class="user-hero">
 
 ## 今日学ぶこと 🎯
 
 **既存のユーザー管理機能を理解し、チームメンバーの基本的な管理ができるようにする**
 
 チームワークの基盤となる、スマートなユーザー管理システムをマスター！
-
----
-
 ### 📊 実装ステップ一覧
 
 | パート | 内容 | ステップ数 | 所要時間 |
@@ -63,9 +44,6 @@ style: |
 | **Part 4** | ユーザー編集機能 | 2ステップ | 20分 |
 | **Part 5** | 新規ユーザー作成 | 1ステップ | 15分 |
 | **合計** | - | **9ステップ** | **約75分** |
-
----
-
 ### 👥 ユーザー管理機能概要
 
 | 機能名 | 用途 | 権限 | 実装方法 |
@@ -74,9 +52,6 @@ style: |
 | **ユーザー詳細** | 統計情報表示 | 本人・管理者 | タスク完了率表示 |
 | **ユーザー編集** | プロフィール更新 | 本人・管理者 | パスワード変更含む |
 | **新規作成** | アカウント登録 | 管理者のみ | 重複チェック付き |
-
----
-
 ### 📊 ユーザー情報項目
 
 | 情報項目 | データ型 | 必須 | 用途 |
@@ -86,9 +61,6 @@ style: |
 | **display_name** | String(100) | - | 表示名 |
 | **is_admin** | Boolean | - | 管理者権限 |
 | **is_active** | Boolean | - | アカウント有効状態 |
-
----
-
 ### 🔒 権限制御システム
 
 | 操作対象 | 管理者 | 一般ユーザー | 本人 |
@@ -97,16 +69,9 @@ style: |
 | **詳細表示** | 全ユーザー | 不可 | 可能 |
 | **編集** | 全ユーザー | 不可 | 可能 |
 | **新規作成** | 可能 | 不可 | 不可 |
-
-</div>
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 プロジェクト管理ツールでは、**チームメンバーの情報を適切に管理**することが重要です。
-
-<div class="management-box">
 
 **👥 ユーザー管理の重要性**
 
@@ -118,16 +83,9 @@ style: |
 - 🔐 適切な権限管理
 
 チームの調和と生産性向上の基盤となります！
-
-</div>
-
----
-
 ## 実装内容 🛠️
 
 ### ステップ 1: 現在のユーザー管理機能の確認
-
-<div class="code-elegant">
 
 既存のユーザーモデルを確認しましょう：
 
@@ -307,9 +265,6 @@ class UserForm(FlaskForm):
 
     submit = SubmitField('保存')
 ```
-
----
-
 ## ポイント解説
 
 **基本ユーザー管理の重要な概念**
@@ -320,9 +275,6 @@ class UserForm(FlaskForm):
 4. **統計情報**: タスクの完了率などの基本的な統計
 
 往々にして、ユーザー管理は厩舎の人員名簿と同じですな。**誰がどの役割で、どんな実績を持っているかを一目で把握できる**ことが重要というわけです。
-
----
-
 ## 今日の成果確認
 
 このステップで学んだ機能の動作確認：
@@ -334,9 +286,6 @@ class UserForm(FlaskForm):
 | **プロフィール編集** | 本人・管理者 | ユーザー情報を更新できる |
 | **新規ユーザー作成** | 管理者のみ | 新しいアカウントが作成できる |
 | **統計情報** | ユーザー詳細 | タスク完了率などが表示される |
-
----
-
 ## まとめ
 
 - **シンプルな権限モデル**: 管理者と一般ユーザーの 2 段階制御
