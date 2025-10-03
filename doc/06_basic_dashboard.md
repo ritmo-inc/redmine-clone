@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .dashboard-hero {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 30px;
@@ -14,45 +8,30 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #10b981;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .stats {
     background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
----
 
 # Day 6: 🏠 基本ダッシュボード
-
-<div class="dashboard-hero">
   <h2>📈 情報の集約とビジュアライゼーション</h2>
   <p>ユーザーが一目で状況を把握できるダッシュボードを作ろう</p>
-</div>
-
----
 
 ### 🎯 今日の学習目標
 
@@ -74,66 +53,43 @@ style: |
 - **ユーザビリティ向上**（一画面で全体を把握）の設計手法
 - **データドリブン**な意思決定を支援するUI設計
 - **BIツール**や管理システムの基本パターンを習得
-
----
-
 padding: 1rem;
-}
 section {
 background: linear-gradient(135deg, #1e1e2e 0%, #313244 100%);
-}
 h1, h2, h3 {
 color: #cba6f7;
-}
 .feature-card {
 background: #313244;
 border: 2px solid #45475a;
 border-radius: 1rem;
 padding: 1.5rem;
 margin: 1rem 0;
-}
 .success {
 color: #a6e3a1;
-}
 .warning {
 color: #f9e2af;
-}
 .danger {
 color: #f38ba8;
-}
 .info {
 color: #89b4fa;
-}
 .dashboard-grid {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 gap: 1rem;
 margin: 1rem 0;
-}
 .metric-card {
 background: #45475a;
 padding: 1rem;
 border-radius: 0.5rem;
 text-align: center;
-}
-
----
-
 ## 今日のゴール 🎯
 
 **全体概要を表示するダッシュボードを作成し、タスクの総数・完了数・進捗率を一目で確認できるシステムを作る**
-
-<div class="highlight">
 データに基づいた意思決定ができる、見やすく分かりやすいダッシュボードの実現
-</div>
-
----
 
 ## なぜこれを学ぶのか？ 🤔
 
 これまでに作成・編集・削除ができるようになりましたが、**全体の状況**を把握するには個別のタスクを見るだけでは不十分です。
-
-<div class="columns">
 
 **ダッシュボードの価値**
 
@@ -148,11 +104,6 @@ text-align: center;
 - 📊 進捗率の可視化
 - 🔥 優先度別の分析
 - 📅 期限管理の概要
-
-</div>
-
----
-
 ## 実装内容 🛠️
 
 ### 📊 Day 6 実装ステップ一覧
@@ -178,8 +129,6 @@ text-align: center;
 | **今日のタスク** | 本日期限のタスク | 強調表示 |
 
 ### 1. ダッシュボードルートの作成
-
-<div class="code-block">
 
 ```python
 # app/routes/dashboard.py（新規作成）
@@ -257,7 +206,6 @@ def get_basic_stats():
     'in_progress_tasks': in_progress_tasks,
     'todo_tasks': todo_tasks,
     'completion_rate': round(completion_rate, 1)
-  }
 
 def get_priority_stats():
     """優先度別統計を取得"""
@@ -341,127 +289,120 @@ def get_today_tasks():
         )
     ).order_by(Task.priority.desc()).all()
 ```
-
-</div>
-
----
-
 ### 2. ダッシュボードテンプレートの作成
-
-<div class="code-block">
 
 ```html
 <!-- app/templates/dashboard/index.html -->
 {% extends "base.html" %} {% block content %}
-<div class="container-fluid">
+
   <!-- ヘッダー -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
+  
     <div>
       <h1 class="mb-1">🏠 ダッシュボード</h1>
       <p class="text-muted mb-0">
         こんにちは、{{ current_user.name }}さん！今日の作業を始めましょう
       </p>
-    </div>
+    
     <div>
       <a href="{{ url_for('task.create') }}" class="btn btn-primary">
         <i class="fas fa-plus"></i> 新しいタスク
       </a>
-    </div>
-  </div>
+    
+  
 
   <!-- 統計カード -->
-  <div class="row mb-4">
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-start border-primary border-4 h-100 shadow">
-        <div class="card-body">
-          <div class="row gx-4 h-100 align-items-center">
-            <div class="col">
-              <div class="text-xs fw-bold text-primary text-uppercase mb-1">
+  
+    
+      
+        
+          
+            
+              
                 総タスク数
-              </div>
-              <div class="h5 mb-0 fw-bold text-gray-800">
+              
+              
                 {{ stats.total_tasks }}
-              </div>
-            </div>
-            <div class="col-auto">
+              
+            
+            
               <i class="fas fa-tasks fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            
+          
+        
+      
+    
 
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-start border-success border-4 h-100 shadow">
-        <div class="card-body">
-          <div class="row gx-4 h-100 align-items-center">
-            <div class="col">
-              <div class="text-xs fw-bold text-success text-uppercase mb-1">
+    
+      
+        
+          
+            
+              
                 完了済み
-              </div>
-              <div class="h5 mb-0 fw-bold text-gray-800">
+              
+              
                 {{ stats.done_tasks }}
-              </div>
-            </div>
-            <div class="col-auto">
+              
+            
+            
               <i class="fas fa-check-circle fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            
+          
+        
+      
+    
 
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-start border-info border-4 h-100 shadow">
-        <div class="card-body">
-          <div class="row gx-4 h-100 align-items-center">
-            <div class="col">
-              <div class="text-xs fw-bold text-info text-uppercase mb-1">
+    
+      
+        
+          
+            
+              
                 進行中
-              </div>
-              <div class="h5 mb-0 fw-bold text-gray-800">
+              
+              
                 {{ stats.in_progress_tasks }}
-              </div>
-            </div>
-            <div class="col-auto">
+              
+            
+            
               <i class="fas fa-spinner fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            
+          
+        
+      
+    
 
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-start border-warning border-4 h-100 shadow">
-        <div class="card-body">
-          <div class="row gx-4 h-100 align-items-center">
-            <div class="col">
-              <div class="text-xs fw-bold text-warning text-uppercase mb-1">
+    
+      
+        
+          
+            
+              
                 完了率
-              </div>
-              <div class="h5 mb-0 fw-bold text-gray-800">
+              
+              
                 {{ stats.completion_rate }}%
-              </div>
-            </div>
-            <div class="col-auto">
+              
+            
+            
               <i class="fas fa-percentage fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+            
+          
+        
+      
+    
+  
 
   <!-- 進捗バー -->
   {% if stats.total_tasks > 0 %}
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card shadow">
-        <div class="card-header py-3">
+  
+    
+      
+        
           <h6 class="m-0 fw-bold text-primary">📊 全体の進捗状況</h6>
-        </div>
-        <div class="card-body">
-          <div class="mb-3">
+        
+        
+          
             <div class="progress" style="height: 25px;">
               <div
                 class="progress-bar bg-success"
@@ -469,34 +410,34 @@ def get_today_tasks():
                 role="progressbar"
               >
                 {{ stats.done_tasks }} / {{ stats.total_tasks }} 完了
-              </div>
-            </div>
-          </div>
-          <div class="row text-center">
-            <div class="col-md-4">
-              <div class="h6 text-muted">未着手</div>
-              <div class="h5 text-secondary">{{ stats.todo_tasks }}</div>
-            </div>
-            <div class="col-md-4">
-              <div class="h6 text-muted">進行中</div>
-              <div class="h5 text-info">{{ stats.in_progress_tasks }}</div>
-            </div>
-            <div class="col-md-4">
-              <div class="h6 text-muted">完了</div>
-              <div class="h5 text-success">{{ stats.done_tasks }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+              
+            
+          
+          
+            
+              未着手
+              {{ stats.todo_tasks }}
+            
+            
+              進行中
+              {{ stats.in_progress_tasks }}
+            
+            
+              完了
+              {{ stats.done_tasks }}
+            
+          
+        
+      
+    
+  
   {% endif %}
 
   <!-- メインコンテンツエリア -->
-  <div class="row">
+  
     <!-- 今日のタスク -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow h-100">
+    
+      
         <div
           class="card-header py-3 d-flex align-items-center justify-content-between"
         >
@@ -507,11 +448,11 @@ def get_today_tasks():
           >
             すべて見る
           </a>
-        </div>
-        <div class="card-body">
+        
+        
           {% if today_tasks %} {% for task in today_tasks %}
-          <div class="d-flex align-items-center mb-3 p-3 border rounded">
-            <div class="me-3">
+          
+            
               {% if task.status == 'COMPLETED' %}
               <i class="fas fa-check-circle text-success fa-lg"></i>
               {% elif task.status == 'IN_PROGRESS' %}
@@ -519,14 +460,14 @@ def get_today_tasks():
               {% else %}
               <i class="far fa-circle text-muted fa-lg"></i>
               {% endif %}
-            </div>
-            <div class="flex-grow-1">
+            
+            
               <div
                 class="fw-bold
                                     {% if task.is_done %}text-decoration-line-through text-muted{% endif %}"
               >
                 {{ task.title }}
-              </div>
+              
               <small class="text-muted">
                 {% if task.due_date %} 期限: {{ task.due_date.strftime('%m/%d')
                 }} {% endif %}
@@ -534,36 +475,36 @@ def get_today_tasks():
                   {{ task.priority.label }}
                 </span>
               </small>
-            </div>
+            
             <div>
               <a
                 href="{{ url_for('task.detail', task_id=task.id) }}"
                 class="btn btn-sm btn-outline-info"
                 >詳細</a
               >
-            </div>
-          </div>
+            
+          
           {% endfor %} {% else %}
-          <div class="text-center py-4">
+          
             <i class="fas fa-coffee fa-2x text-muted mb-3"></i>
             <p class="text-muted">
               今日のタスクはありません。<br />ゆっくり休憩しましょう！
             </p>
-          </div>
+          
           {% endif %}
-        </div>
-      </div>
-    </div>
+        
+      
+    
 
     <!-- 期限管理 -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shadow h-100">
-        <div class="card-header py-3">
+    
+      
+        
           <h6 class="m-0 fw-bold text-primary">⏰ 期限管理</h6>
-        </div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-6 mb-3">
+        
+        
+          
+            
               <div
                 class="border rounded p-3 text-center
                                 {% if deadline_stats.overdue > 0 %}border-danger bg-light{% endif %}"
@@ -573,11 +514,11 @@ def get_today_tasks():
                                     {% if deadline_stats.overdue > 0 %}text-danger{% else %}text-muted{% endif %}"
                 >
                   {{ deadline_stats.overdue }}
-                </div>
+                
                 <small class="text-muted">期限切れ</small>
-              </div>
-            </div>
-            <div class="col-6 mb-3">
+              
+            
+            
               <div
                 class="border rounded p-3 text-center
                                 {% if deadline_stats.due_today > 0 %}border-warning bg-light{% endif %}"
@@ -587,36 +528,36 @@ def get_today_tasks():
                                     {% if deadline_stats.due_today > 0 %}text-warning{% else %}text-muted{% endif %}"
                 >
                   {{ deadline_stats.due_today }}
-                </div>
+                
                 <small class="text-muted">今日期限</small>
-              </div>
-            </div>
-            <div class="col-6 mb-3">
-              <div class="border rounded p-3 text-center">
-                <div class="h5 mb-1 text-info">
+              
+            
+            
+              
+                
                   {{ deadline_stats.due_tomorrow }}
-                </div>
+                
                 <small class="text-muted">明日期限</small>
-              </div>
-            </div>
-            <div class="col-6 mb-3">
-              <div class="border rounded p-3 text-center">
-                <div class="h5 mb-1 text-primary">
+              
+            
+            
+              
+                
                   {{ deadline_stats.due_this_week }}
-                </div>
+                
                 <small class="text-muted">今週期限</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+              
+            
+          
+        
+      
+    
+  
 
   <!-- 最近のタスク -->
-  <div class="row">
-    <div class="col-12">
-      <div class="card shadow">
+  
+    
+      
         <div
           class="card-header py-3 d-flex align-items-center justify-content-between"
         >
@@ -624,14 +565,14 @@ def get_today_tasks():
           <a href="{{ url_for('task.create') }}" class="btn btn-sm btn-primary">
             <i class="fas fa-plus"></i> 新規作成
           </a>
-        </div>
-        <div class="card-body">
+        
+        
           {% if recent_tasks %}
-          <div class="row">
+          
             {% for task in recent_tasks %}
-            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
-              <div class="card border-0 bg-light h-100">
-                <div class="card-body p-3">
+            
+              
+                
                   <div
                     class="d-flex justify-content-between align-items-start mb-2"
                   >
@@ -641,7 +582,7 @@ def get_today_tasks():
                     <span class="badge bg-{{ task.priority.badge_color }}">
                       {{ task.priority.label }}
                     </span>
-                  </div>
+                  
                   <h6 class="card-title small">{{ task.title }}</h6>
                   <p class="card-text">
                     <small class="text-muted">
@@ -653,13 +594,13 @@ def get_today_tasks():
                     class="btn btn-sm btn-outline-primary w-100"
                     >詳細</a
                   >
-                </div>
-              </div>
-            </div>
+                
+              
+            
             {% endfor %}
-          </div>
+          
           {% else %}
-          <div class="text-center py-4">
+          
             <i class="fas fa-clipboard-list fa-2x text-muted mb-3"></i>
             <p class="text-muted">
               まだタスクがありません。<br />最初のタスクを作成してみましょう！
@@ -667,28 +608,21 @@ def get_today_tasks():
             <a href="{{ url_for('task.create') }}" class="btn btn-primary">
               <i class="fas fa-plus"></i> タスクを作成
             </a>
-          </div>
+          
           {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+        
+      
+    
+  
+
 {% endblock %}
 ```
-
-</div>
-
----
-
 ### 3. ナビゲーションの更新
-
-<div class="code-block">
 
 ```html
 <!-- app/templates/base.html のナビゲーション部分を更新 -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-  <div class="container">
+  
     <a class="navbar-brand" href="{{ url_for('dashboard.index') }}">
       🚀 TaskMaster Pro
     </a>
@@ -746,46 +680,24 @@ def get_today_tasks():
         </li>
         {% endif %}
       </ul>
-    </div>
-  </div>
+    
+  
 </nav>
 ```
-
-</div>
-
----
-
 ## ダッシュボードメトリクス 📊
+✅ 完了率
+<div>全タスクに対する完了済みタスクの割合
 
-<div class="dashboard-grid">
+📋 総タスク数
+<div>作成されたすべてのタスクの数
 
-<div class="metric-card">
-<div class="success">✅ 完了率</div>
-<div>全タスクに対する完了済みタスクの割合</div>
-</div>
+⏰ 期限管理
+<div>期限切れ・今日期限・今週期限の分析
 
-<div class="metric-card">
-<div class="info">📋 総タスク数</div>
-<div>作成されたすべてのタスクの数</div>
-</div>
-
-<div class="metric-card">
-<div class="warning">⏰ 期限管理</div>
-<div>期限切れ・今日期限・今週期限の分析</div>
-</div>
-
-<div class="metric-card">
-<div class="info">🔥 優先度分析</div>
-<div>高・中・低優先度タスクの分布</div>
-</div>
-
-</div>
-
----
+🔥 優先度分析
+<div>高・中・低優先度タスクの分布
 
 ## ポイント解説 💡
-
-<div class="columns">
 
 ### 1. **統計データの活用**
 
@@ -795,10 +707,6 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 
 色分けとアイコンで情報を素早く理解できる UI 設計
 
-</div>
-
-<div class="columns">
-
 ### 3. **アクションとの連携**
 
 各統計から関連するページへのリンクを設置し、シームレスな操作を実現
@@ -806,14 +714,7 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 ### 4. **レスポンシブ対応**
 
 モバイルでも見やすいカードレイアウトとグリッドシステム
-
-</div>
-
----
-
 ## 今日の成果 🎉
-
-<div class="success">
 
 以下の手順で動作確認をしてください：
 
@@ -831,14 +732,7 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 
 3. **データ確認**
    - いくつかタスクを作成・完了して統計が更新されるか確認
-
-</div>
-
----
-
 ## まとめ ✨
-
-<div class="highlight">
 
 **今日実装した機能**
 
@@ -848,12 +742,7 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 - 🎯 今日のタスク表示
 - 📝 最近の活動概要
 
-</div>
-
 **明日はレスポンシブデザインを改善し、スマートフォンでも快適に使える UI を完成させます！**
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：
@@ -881,7 +770,4 @@ SQLAlchemy の func.count()を使った効率的な集計クエリで、パフ�
 - [ ] 明日のレスポンシブ対応が楽しみになった
 
 **実務レベル到達度**: 今日の内容で、情報整理と可視化スキルが大幅に向上しました！
-
-<div class="info">
 お疲れさまでした！これで全体状況を一目で把握できるダッシュボードが完成しました 🚀
-</div>

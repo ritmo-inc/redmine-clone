@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .time-hero {
     background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
     color: white;
     padding: 30px;
@@ -14,40 +8,27 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #8b5cf6;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .productivity {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 15px 0;
-  }
----
 
 # Day 11: ⏱️ 時間計測機能
-
-<div class="time-hero">
   <h2>📊 生産性の可視化</h2>
   <p>作業時間を記録して効率的な働き方を実現しよう</p>
-</div>
-
----
 
 ### 🎯 今日の学習目標
 
@@ -69,15 +50,9 @@ style: |
 - **プロジェクト管理**（実績と予算の管理）
 - **働き方改革**（ワークライフバランス改善）
 - **ビジネス分析**（時間当たりの収益性分析）
-
----
-
 ## 今日学ぶこと 🎯
 
 タスクの作業時間を記録して、生産性と工数管理ができるようにする
-
----
-
 ### 📊 実装ステップ一覧
 
 | パート | 内容 | ステップ数 | 所要時間 |
@@ -88,9 +63,6 @@ style: |
 | **Part 4** | データベース設計 | 2ステップ | 15分 |
 | **Part 5** | UI表示改善 | 3ステップ | 25分 |
 | **合計** | - | **12ステップ** | **約85分** |
-
----
-
 ### 🕐 時間計測機能概要
 
 | 機能名 | 用途 | 実装方法 | データ形式 |
@@ -99,9 +71,6 @@ style: |
 | **クイック記録** | 定型時間選択 | ドロップダウン | 選択式（30分〜4時間） |
 | **時間統計** | 総作業時間表示 | データベース集計 | 時間・分形式 |
 | **履歴表示** | 作業記録一覧 | テーブル表示 | 日時・時間・内容 |
-
----
-
 ### 📈 時間管理システム設計
 
 | 項目 | 詳細 | 備考 |
@@ -110,9 +79,6 @@ style: |
 | **入力方法** | 時間・分の分離入力 | ユーザビリティ重視 |
 | **表示形式** | 読みやすい時間表記 | 「2時間30分」形式 |
 | **集計方法** | SQL SUM関数活用 | パフォーマンス最適化 |
-
----
-
 ## なぜこれを学ぶのか？
 
 実際の仕事で最も重要な**工数管理**を学びます！
@@ -123,9 +89,6 @@ style: |
 - 見積もり精度の向上
 - 生産性の可視化
 - プロジェクトコスト管理の基礎
-
----
-
 ## 実装内容
 
 ### ステップ 1: 時間記録フォームの確認
@@ -155,9 +118,6 @@ class TimeTrackingForm(FlaskForm):
 
 - 時間は小数点で入力可能（例：1.5 時間）
 - 作業内容は任意ですが、後で見返せるよう具体的に記録
-
----
-
 ### ステップ 3: クイック時間記録の確認
 
 既に実装済みのクイック時間記録機能を確認します。
@@ -175,9 +135,6 @@ class QuickTimeForm(FlaskForm):
 
 - よく使う時間をワンクリックで記録
 - 30 分、1 時間、2 時間、4 時間から選択
-
----
-
 ### ステップ 4: 時間統計の確認
 
 記録した時間がどのように表示されるか確認します。
@@ -190,9 +147,6 @@ class QuickTimeForm(FlaskForm):
 **タスク一覧画面**：
 
 - 各タスクの作業時間バッジ表示
-
----
-
     def formatted_duration(self):
         """作業時間を読みやすい形式で返す"""
         if not self.duration_minutes:
@@ -209,9 +163,6 @@ class QuickTimeForm(FlaskForm):
 4. **生産性指標**: 時間当たりの成果物を測定可能に
 
 時間管理は勉強記録と似ています！毎日の学習時間を記録することで、プロジェクトの進捗が見えてきます。
-
----
-
 ## 今日の成果確認
 
 このステップで学んだ機能の動作確認：
@@ -222,9 +173,6 @@ class QuickTimeForm(FlaskForm):
 | **統計表示** | タスク詳細ページ | 作業時間統計が表示される |
 | **ダッシュボード** | http://localhost:5000/dashboard | 個人の作業時間が確認できる |
 | **入力検証** | 時間記録フォーム | 時間の入力検証が正しく動作する |
-
----
-
 ## まとめ
 
 - **時間記録**: 作業時間を簡単に記録できるフォーム機能
@@ -235,11 +183,6 @@ class QuickTimeForm(FlaskForm):
 明日は検索・絞り込み機能で大量のタスクを効率管理します！
 
 ````
-
----
-
-<div class="concept-box">
-
 **⏰ 時間データの設計思想**
 
 **効率的な時間管理**:
@@ -249,11 +192,6 @@ class QuickTimeForm(FlaskForm):
 - `description`: 何をしたかの記録
 
 分単位で保存して、表示時に時間単位に変換！
-
-</div>
-
----
-
 ### ステップ 2: Task モデルの拡張
 
 タスクに作業時間の集計機能を追加します。
@@ -293,9 +231,6 @@ class Task(db.Model):
         else:
             return f"{remaining_minutes}分"
 ````
-
----
-
 ### ステップ 3: データベースマイグレーション
 
 ```bash
@@ -324,9 +259,6 @@ def upgrade():
 def downgrade():
     op.drop_table('work_time')
 ```
-
----
-
 ### ステップ 4: 時間記録フォーム
 
 時間を記録するためのフォームを作成します。
@@ -360,11 +292,6 @@ class WorkTimeForm(FlaskForm):
         """合計時間を分で返す"""
         return (self.hours.data or 0) * 60 + (self.minutes.data or 0)
 ```
-
----
-
-<div class="example-box">
-
 **💡 理解しやすい例え**
 
 時間計測は**勉強時間の記録**と同じです！
@@ -374,11 +301,6 @@ class WorkTimeForm(FlaskForm):
 - 「総勉強時間」= タスクの総作業時間
 
 毎日の学習を記録して成長を追跡する仕組みです！
-
-</div>
-
----
-
 ### ステップ 5: 時間記録ルートの実装
 
 ```python
@@ -425,96 +347,90 @@ def list_by_task(task_id):
 
     return render_template('work_time/list.html', task=task, work_times=work_times)
 ```
-
----
-
 ### ステップ 6: 時間記録テンプレート
 
 ```html
 <!-- app/templates/work_time/add.html -->
 {% extends "base.html" %} {% block content %}
-<div class="container mt-4">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card">
-        <div class="card-header">
+
+  
+    
+      
+        
           <h4>作業時間の記録</h4>
           <p class="mb-0 text-muted">{{ task.title }}</p>
-        </div>
-        <div class="card-body">
+        
+        
           <form method="POST">
             {{ form.hidden_tag() }}
 
-            <div class="mb-3">
+            
               <label class="form-label">作業時間</label>
-              <div class="row">
-                <div class="col-6">
+              
+                
                   {{ form.hours.label(class="form-label") }} {{
                   form.hours(class="form-control") }}
-                </div>
-                <div class="col-6">
+                
+                
                   {{ form.minutes.label(class="form-label") }} {{
                   form.minutes(class="form-control") }}
-                </div>
-              </div>
+                
+              
               {% if form.hours.errors or form.minutes.errors %}
-              <div class="text-danger mt-1">
+              
                 {% for error in form.hours.errors + form.minutes.errors %} {{
                 error }} {% endfor %}
-              </div>
+              
               {% endif %}
-            </div>
+            
 
-            <div class="mb-3">
+            
               {{ form.description.label(class="form-label") }} {{
               form.description(class="form-control", rows="4",
               placeholder="何を作業しましたか？") }} {% if
               form.description.errors %}
-              <div class="text-danger">
+              
                 {% for error in form.description.errors %}{{ error }}{% endfor
                 %}
-              </div>
+              
               {% endif %}
-            </div>
+            
 
-            <div class="d-grid gap-2">
+            
               {{ form.submit(class="btn btn-primary") }}
               <a
                 href="{{ url_for('task.detail', id=task.id) }}"
                 class="btn btn-outline-secondary"
                 >キャンセル</a
               >
-            </div>
+            
           </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+        
+      
+    
+  
+
 {% endblock %}
 ```
-
----
-
 ### ステップ 7: タスク詳細での時間表示
 
 タスク詳細ページに作業時間情報を追加します。
 
 ```html
 <!-- app/templates/task/detail.html の一部 -->
-<div class="row">
-  <div class="col-md-8">
+
+  
     <!-- 既存のタスク詳細 -->
-    <div class="card">
-      <div class="card-header">
+    
+      
         <h3>{{ task.title }}</h3>
-      </div>
-      <div class="card-body">
+      
+      
         <!-- 既存の内容 -->
 
         <!-- 作業時間セクション（新規追加） -->
         <hr />
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        
           <h5>作業時間記録</h5>
           <a
             href="{{ url_for('work_time.add', task_id=task.id) }}"
@@ -522,37 +438,37 @@ def list_by_task(task_id):
           >
             <i class="fas fa-plus"></i> 時間を記録
           </a>
-        </div>
+        
 
-        <div class="row mb-3">
-          <div class="col-6">
-            <div class="text-center p-3 bg-light rounded">
+        
+          
+            
               <h6 class="text-muted">総作業時間</h6>
               <h4 class="text-primary">{{ task.formatted_total_work_time }}</h4>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="text-center p-3 bg-light rounded">
+            
+          
+          
+            
               <h6 class="text-muted">記録回数</h6>
               <h4 class="text-info">{{ task.work_times|length }}回</h4>
-            </div>
-          </div>
-        </div>
+            
+          
+        
 
         {% if task.work_times %}
-        <div class="mb-3">
+        
           <h6>最近の作業記録</h6>
           {% for work_time in task.work_times[:3] %}
-          <div class="border rounded p-2 mb-2">
-            <div class="d-flex justify-content-between">
+          
+            
               <span class="fw-bold">{{ work_time.formatted_duration }}</span>
               <span class="text-muted"
                 >{{ work_time.created_at.strftime('%Y-%m-%d %H:%M') }}</span
               >
-            </div>
-            <div class="text-muted small">{{ work_time.user.username }}</div>
-            <div>{{ work_time.description }}</div>
-          </div>
+            
+            {{ work_time.user.username }}
+            <div>{{ work_time.description }}
+          
           {% endfor %} {% if task.work_times|length > 3 %}
           <a
             href="{{ url_for('work_time.list_by_task', task_id=task.id) }}"
@@ -561,24 +477,21 @@ def list_by_task(task_id):
             すべての作業記録を見る
           </a>
           {% endif %}
-        </div>
+        
         {% else %}
-        <div class="text-center text-muted py-3">
+        
           まだ作業時間が記録されていません
-        </div>
+        
         {% endif %}
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-4">
+  
     <!-- 既存のサイドバー -->
-  </div>
-</div>
+  
+
 ```
-
----
-
 ### ステップ 8: タスク一覧での作業時間表示
 
 ```html
@@ -629,16 +542,13 @@ def list_by_task(task_id):
             class="btn btn-sm btn-outline-primary"
             >編集</a
           >
-        </div>
+        
       </td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 ```
-
----
-
 ### ステップ 9: ダッシュボードでの作業時間統計
 
 ```python
@@ -679,57 +589,47 @@ def index():
                          week_work_hours=round(week_work_minutes / 60, 1),
                          total_work_hours=round(total_work_minutes / 60, 1))
 ```
-
----
-
 ### ステップ 10: ダッシュボードテンプレートの更新
 
 ```html
 <!-- app/templates/dashboard/index.html に作業時間統計カードを追加 -->
-<div class="row mb-4">
-  <div class="col-md-12">
-    <h4>作業時間統計</h4>
-  </div>
-</div>
 
-<div class="row">
-  <div class="col-md-4">
-    <div class="card text-white bg-success mb-3">
-      <div class="card-body">
+  
+    <h4>作業時間統計</h4>
+  
+
+  
+    
+      
         <h5 class="card-title">今日の作業時間</h5>
         <h2>{{ today_work_hours }}時間</h2>
         <small>頑張っていますね！</small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-4">
-    <div class="card text-white bg-info mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">今週の作業時間</h5>
         <h2>{{ week_work_hours }}時間</h2>
         <small>継続は力なり</small>
-      </div>
-    </div>
-  </div>
+      
+    
+  
 
-  <div class="col-md-4">
-    <div class="card text-white bg-primary mb-3">
-      <div class="card-body">
+  
+    
+      
         <h5 class="card-title">総作業時間</h5>
         <h2>{{ total_work_hours }}時間</h2>
         <small>積み重ねた成果</small>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 ```
-
----
-
 ## ポイント解説
-
-<div class="concept-box">
 
 **⏱️ 時間管理システムの設計**
 
@@ -737,24 +637,12 @@ def index():
 2. **集計処理**: SQL の SUM 関数で効率的な時間計算
 3. **ユーザビリティ**: 時間・分の直感的入力
 4. **可視化**: ダッシュボードでの統計表示
-
-</div>
-
----
-
-<div class="checkpoint">
-
 **✅ 動作確認のチェックポイント**
 
 1. タスク詳細から作業時間を記録できるか
 2. 記録した時間がタスク一覧に反映されるか
 3. ダッシュボードで作業時間統計が表示されるか
 4. 時間の入力検証が正しく動作するか
-
-</div>
-
----
-
 ## 今日の成果
 
 ```bash
@@ -771,9 +659,6 @@ task run
 2. タスク詳細で作業時間統計が表示される
 3. ダッシュボードで個人の作業時間が確認できる
 4. 作業記録の一覧表示が動作する
-
----
-
 ## まとめ
 
 - **データモデル**: 作業時間記録のための正規化設計
@@ -782,9 +667,6 @@ task run
 - **統計表示**: 個人とプロジェクトの生産性可視化
 
 **明日**: 検索・絞り込み機能で大量のタスクを効率管理！
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

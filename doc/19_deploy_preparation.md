@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .deploy-hero {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     padding: 30px;
@@ -14,47 +8,31 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #10b981;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
-  .warning {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     color: white;
     padding: 15px;
     border-radius: 8px;
     margin: 15px 0;
-  }
----
 
 # Day 19: 🚀 Render デプロイ準備
-
-<div class="deploy-hero">
   <h2>🌐 世界に公開する準備</h2>
   <p>本番環境での動作に必要な設定を整えよう</p>
-</div>
-
----
 
 ## 今日学ぶこと 🎯
 
 Render でのデプロイに必要なファイルと設定を準備し、本番環境で安全に動作するアプリケーションに仕上げます。
-
----
-
 ### 📊 実装ステップ一覧
 
 | パート | 内容 | ステップ数 | 所要時間 |
@@ -65,18 +43,12 @@ Render でのデプロイに必要なファイルと設定を準備し、本番�
 | **Part 4** | 依存関係更新 | 1ステップ | 10分 |
 | **Part 5** | セキュリティ強化 | 3ステップ | 25分 |
 | **合計** | - | **10ステップ** | **約90分** |
-
----
-
 ### 🌍 デプロイ環境概要
 
 | 環境 | データベース | サーバー | セキュリティ |
 |------|------------|--------|------------|
 | **開発** | SQLite | Flask dev server | 簡易設定 |
 | **本番** | PostgreSQL | Gunicorn + Render | フルセキュリティ |
-
----
-
 ### 📁 デプロイ設定ファイル
 
 | ファイル名 | 用途 | 必須項目 |
@@ -86,9 +58,6 @@ Render でのデプロイに必要なファイルと設定を準備し、本番�
 | **requirements.txt** | Python依存 | 本番用ライブラリ |
 | **gunicorn.conf.py** | WSGI設定 | パフォーマンス最適化 |
 | **.env.example** | 環境変数例 | 必要な設定項目 |
-
----
-
 ### 🔒 セキュリティ強化項目
 
 | セキュリティ項目 | 実装方法 | 効果 |
@@ -97,9 +66,6 @@ Render でのデプロイに必要なファイルと設定を準備し、本番�
 | **XSS保護** | X-XSS-Protection | スクリプトインジェクション防止 |
 | **CSRF保護** | Flask-WTF | クロスサイト攻撃防止 |
 | **環境変数検証** | 必須項目チェック | 設定ミス防止 |
-
----
-
 ### ⚙️ パフォーマンス最適化
 
 | 最適化項目 | 設定値 | 効果 |
@@ -108,15 +74,9 @@ Render でのデプロイに必要なファイルと設定を準備し、本番�
 | **タイムアウト** | 30秒 | レスポンシブ性確保 |
 | **コネクション** | keep-alive | リソース効率化 |
 | **ログレベル** | INFO | 適切なログ出力 |
-
----
-
 ## なぜこれを学ぶのか？
 
 作成したアプリケーションを**世界中からアクセス可能**にするため、本番環境用の設定が必要です。開発環境とは異なり、セキュリティや性能を重視した設定に変更します。
-
----
-
 ## 実装内容
 
 ### ステップ 1: 本番用設定の追加
@@ -161,7 +121,6 @@ config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
     'default': DevelopmentConfig
-}
 ```
 
 ### ステップ 2: render.yaml 設定ファイルの作成
@@ -436,9 +395,6 @@ tasks:
       - curl http://127.0.0.1:8000 || echo "サーバー起動を確認してください"
       - pkill -f gunicorn
 ```
-
----
-
 ## ポイント解説
 
 **Render デプロイの重要な概念**
@@ -449,9 +405,6 @@ tasks:
 4. **セキュリティ**: HTTPS とセキュリティヘッダーが自動
 
 デプロイは引っ越しの準備と同じです。**適切な準備と設定により、安全でスムーズな移行**が実現できます。
-
----
-
 ## 今日の成果確認
 
 このステップで学んだ機能の動作確認：
@@ -472,9 +425,6 @@ task deploy-check
 # ローカル本番環境テスト
 task local-production
 ```
-
----
-
 ## まとめ
 
 - **Render 特化設定**: Docker ではなく Python ネイティブデプロイ

@@ -1,7 +1,4 @@
 # Day 2: ユーザー登録機能を作ろう
-
----
-
 ### 🎯 今日の学習目標
 
 この1日の学習を完了すると、以下のスキルが身につきます：
@@ -22,9 +19,6 @@
 - **セキュリティの基礎**を実践で身につけられる
 - **Flask開発の核心**（フォーム処理、セッション管理、テンプレート）を習得
 - **チーム開発**で即戦力になる技術力が身につく
-
----
-
 ## 今日のゴール 🎯
 
 **Web 画面からユーザー登録ができるようになる**
@@ -33,9 +27,6 @@
 - 入力チェックが働く
 - データベースに保存される
 - 成功メッセージが出る
-
----
-
 ## なぜユーザー登録が必要？
 
 タスク管理アプリは「誰のタスク」かを区別する必要があります。
@@ -54,9 +45,6 @@
 | **Part 7** | ベーステンプレート | 5ステップ | 25分 |
 | **Part 8** | データベース初期化 | 3ステップ | 15分 |
 | **合計** | - | **38ステップ** | **約215分** |
-
----
-
 ## Part 1: 最小限の登録画面を作る（15 分）
 
 ### Step 1.1: ルートを 1 つ作る（所要時間：5 分）
@@ -92,9 +80,6 @@ def register():
 
 - 「404 Not Found」→ Blueprint が登録されていない
 - 解決方法: 後で app/**init**.py に登録します
-
----
-
 ### Step 1.2: HTML を返すようにする（所要時間：3 分）
 
 **このステップで学ぶこと**: 文字列ではなく、きちんとした HTML ページを返すように変更します
@@ -122,9 +107,6 @@ def register():
 
 1. まだ HTML ファイルがないので、次の Step で作成します
 2. この時点では動作しませんが、コードの準備ができました
-
----
-
 ### Step 1.3: 最小限の HTML を作る（所要時間：4 分）
 
 **このステップで学ぶこと**: ユーザー登録ページの基本的な HTML ファイルを作成します
@@ -155,9 +137,6 @@ def register():
 
 1. ブラウザで `/register` にアクセス
 2. 「ユーザー登録」というページが表示されれば OK
-
----
-
 ## Part 2: フォームを作る（20 分）
 
 ### Step 2.1: 入力欄を 1 つ追加（所要時間：5 分）
@@ -202,9 +181,6 @@ def register():
 | メール入力 | `<input type="email">` | メールアドレス欄 | `required` |
 | パスワード | `<input type="password">` | パスワード欄 | `minlength="8"` |
 | 送信ボタン | `<button type="submit">` | フォーム送信 | `class="btn"` |
-
----
-
 ## Part 3: フォームクラスを作る（30分）
 
 ### Step 3.1: 最小限のフォームクラス作成（所要時間：3分）
@@ -240,9 +216,6 @@ class RegistrationForm(FlaskForm):
 **よくあるエラー**: ModuleNotFoundError: No module named 'flask_wtf'
 - 原因: Flask-WTFがインストールされていない
 - 解決: `pip install flask-wtf`を実行
-
----
-
 ### Step 3.2: ユーザー名の入力欄を追加（所要時間：5分）
 
 **このステップで学ぶこと**: フォームにユーザー名を入力する欄を追加します
@@ -278,9 +251,6 @@ class RegistrationForm(FlaskForm):
 **よくあるエラー**: NameError: name 'StringField' is not defined
 - 原因: importし忘れ
 - 解決: `from wtforms import StringField`を追加
-
----
-
 ### Step 3.3: 表示名とメールアドレス欄を追加（所要時間：5分）
 
 **このステップで学ぶこと**: 実名とメールアドレスの入力欄を追加します
@@ -322,9 +292,6 @@ class RegistrationForm(FlaskForm):
 **確認方法**:
 1. コードにエラーがないか確認
 2. 各フィールドが正しく定義されているか確認
-
----
-
 ### Step 3.4: パスワード欄を追加（所要時間：5分）
 
 **このステップで学ぶこと**: パスワードと確認用パスワードの入力欄を追加します
@@ -379,9 +346,6 @@ class RegistrationForm(FlaskForm):
 **よくあるエラー**: password2のEqualToが動作しない
 - 原因: 比較対象のフィールド名が間違っている
 - 解決: `EqualTo('password')`の'password'は上のフィールド名と完全一致させる
-
----
-
 ### Step 3.5: 重複チェック機能を追加（所要時間：7分）
 
 **このステップで学ぶこと**: ユーザー名とメールアドレスが既に使われていないかチェックする機能を追加
@@ -449,9 +413,6 @@ class RegistrationForm(FlaskForm):
 **よくあるエラー**: ImportError: cannot import name 'User'
 - 原因: Userモデルがまだ作成されていない
 - 解決: Day 1でUserモデルを作成済みか確認
-
----
-
 ### Step 3.6: ログインフォームを作成（所要時間：3分）
 
 **このステップで学ぶこと**: ログイン用の簡単なフォームクラスを追加
@@ -498,9 +459,6 @@ class LoginForm(FlaskForm):
 | `SelectField` | 選択肢から選ぶ | `DataRequired()` | `select` |
 | `BooleanField` | チェックボックス | - | `checkbox` |
 | `SubmitField` | 送信ボタン | - | `submit` |
-
----
-
 ## Part 4: 認証ルートの作成（35分）
 
 ### Step 4.1: 基本的な登録ルートを作る（所要時間：5分）
@@ -536,9 +494,6 @@ def register():
 **よくあるエラー**: TemplateNotFound
 - 原因: HTMLテンプレートがまだない
 - 解決: 次のPartでHTMLを作成します
-
----
-
 ### Step 4.2: ログイン判定を追加（所要時間：5分）
 
 **このステップで学ぶこと**: ログイン済みユーザーのチェック機能を追加
@@ -573,9 +528,6 @@ def register():
 **確認方法**:
 1. コードにエラーがないか確認
 2. import文が正しく追加されているか確認
-
----
-
 ### Step 4.3: フォーム送信処理を追加（所要時間：7分）
 
 **このステップで学ぶこと**: フォームが送信されたときの処理を追加
@@ -638,9 +590,6 @@ def register():
 **よくあるエラー**: OperationalError: no such table: user
 - 原因: データベーステーブルがまだ作成されていない
 - 解決: 後のステップでデータベースを初期化
-
----
-
 ### Step 4.4: ログイン機能を追加（所要時間：8分）
 
 **このステップで学ぶこと**: ログイン画面とログイン処理を実装
@@ -689,9 +638,6 @@ def login():
 **確認方法**:
 1. login関数が正しく定義されているか確認
 2. import文が更新されているか確認
-
----
-
 ### Step 4.5: ログアウト機能を追加（所要時間：5分）
 
 **このステップで学ぶこと**: ログアウト機能を実装
@@ -727,9 +673,6 @@ def logout():
 **よくあるエラー**: デコレータの位置が間違っている
 - 原因: `@login_required`はdefの直前に書く
 - 解決: デコレータとdefの間に空行を入れない
-
----
-
 ### Step 4.6: プロフィールページを追加（所要時間：5分）
 
 **このステップで学ぶこと**: ログインユーザーのプロフィールページを作成
@@ -761,9 +704,6 @@ def profile():
 | `/login` | POST | ログイン処理 | 不要 | `/profile` |
 | `/logout` | GET | ログアウト処理 | 必要 | `/login` |
 | `/profile` | GET | プロフィール表示 | 必要 | - |
-
----
-
 ## Part 5: Flask-Loginの設定（20分）
 
 ### Step 5.1: LoginManagerの基本設定（所要時間：5分）
@@ -810,9 +750,6 @@ def create_app():
 **よくあるエラー**: NameError: name 'LoginManager' is not defined
 - 原因: Flask-Loginがインストールされていない
 - 解決: `pip install flask-login`を実行
-
----
-
 ### Step 5.2: メッセージ設定を追加（所要時間：3分）
 
 **このステップで学ぶこと**: ログインが必要な時のメッセージを設定
@@ -837,9 +774,6 @@ def create_app():
 **確認方法**:
 1. メッセージが日本語になっているか確認
 2. categoryが'warning'に設定されているか確認
-
----
-
 ### Step 5.3: ユーザーローダー関数を追加（所要時間：7分）
 
 **このステップで学ぶこと**: ユーザーIDからユーザー情報を取得する関数を設定
@@ -877,9 +811,6 @@ def create_app():
 **よくあるエラー**: 循環インポートエラー
 - 原因: ファイル同士がお互いにimportし合っている
 - 解決: Userのimportを関数内に置く（上記の通り）
-
----
-
 ### Step 5.4: Blueprintを登録（所要時間：5分）
 
 **このステップで学ぶこと**: 作成したルートをアプリに登録
@@ -915,9 +846,6 @@ def create_app():
 **よくあるエラー**: ImportError: cannot import name 'main_bp'
 - 原因: main.pyファイルがまだ作成されていない
 - 解決: Day 1でmain.pyを作成済みか確認
-
----
-
 ## Part 6: 登録画面テンプレートの作成（50分）
 
 ### Step 6.1: 基本HTMLページ作成（所要時間：5分）
@@ -952,9 +880,6 @@ def create_app():
 **よくあるエラー**: TemplateNotFound: base.html
 - 原因: ベーステンプレートがまだ作成されていない
 - 解決: 後のStepでbase.htmlを作成します
-
----
-
 ### Step 6.2: カード形式の枠作成（所要時間：5分）
 
 **このステップで学ぶこと**: Bootstrapのカードコンポーネントで美しい枠を作る
@@ -962,27 +887,27 @@ def create_app():
 **なぜ必要？**: ただのテキストよりも、カード形式にすることで見た目が美しく、プロっぽいWebアプリに見えます。
 
 **コードの仕組み解説**:
-- `<div class="row justify-content-center">`: 画面中央に配置する仕組み
-- `<div class="col-md-6">`: 画面幅の半分（6/12）を使用
-- `<div class="card">`: Bootstrap のカード（四角い枠）
-- `<div class="card-header">`: カードの上部（タイトル部分）
+- ``: 画面中央に配置する仕組み
+- ``: 画面幅の半分（6/12）を使用
+- ``: Bootstrap のカード（四角い枠）
+- ``: カードの上部（タイトル部分）
 
 ```html
 <!-- filepath: app/templates/user/register.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 ユーザー登録</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <p>ここにフォームを作成します</p>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -990,9 +915,6 @@ def create_app():
 1. ページをリロード
 2. 中央に四角い枠が表示される
 3. 上部に「👤 ユーザー登録」が表示されればOK
-
----
-
 ### Step 6.3: フォーム開始タグ追加（所要時間：5分）
 
 **このステップで学ぶこと**: HTMLフォームの基本構造を作成する
@@ -1013,21 +935,21 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 ユーザー登録</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           {{ form.hidden_tag() }}
           <p>ここに入力欄を追加します</p>
         </form>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1039,9 +961,6 @@ def create_app():
 **よくあるエラー**: CSRF token missing
 - 原因: `{{ form.hidden_tag() }}`の記述忘れ
 - 解決: 必ずformタグ内の最初に記述する
-
----
-
 ### Step 6.4: 1つ目の入力欄（ユーザー名）追加（所要時間：8分）
 
 **このステップで学ぶこと**: ユーザー名の入力欄をエラー表示付きで作成
@@ -1058,33 +977,33 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 ユーザー登録</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           {{ form.hidden_tag() }}
           
-          <div class="mb-3">
+          
             {{ form.username.label(class="form-label") }}
             {{ form.username(class="form-control") }}
             {% if form.username.errors %}
-            <div class="text-danger">
+            
               {% for error in form.username.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
           
         </form>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1093,9 +1012,6 @@ def create_app():
 2. 「ユーザー名」のラベルと入力欄が表示される
 3. 入力欄に文字を入力できるか確認
 4. 空欄で送信してエラーが表示されるか後で確認
-
----
-
 ### Step 6.5: 表示名の入力欄追加（所要時間：4分）
 
 **このステップで学ぶこと**: 2つ目の入力欄（表示名）を追加
@@ -1105,38 +1021,35 @@ def create_app():
 ```html
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のコード... -->
-          <div class="mb-3">
+          
             {{ form.username.label(class="form-label") }}
             {{ form.username(class="form-control") }}
             {% if form.username.errors %}
-            <div class="text-danger">
+            
               {% for error in form.username.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
           
-          <div class="mb-3">
+          
+          
             {{ form.name.label(class="form-label") }}
             {{ form.name(class="form-control") }}
             {% if form.name.errors %}
-            <div class="text-danger">
+            
               {% for error in form.name.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 <!-- ...既存のコード... -->
 ```
 
 **確認方法**:
 1. ページリロードで2つの入力欄が表示される
 2. 両方に入力できるか確認
-
----
-
 ### Step 6.6: メールアドレス入力欄追加（所要時間：4分）
 
 **このステップで学ぶこと**: 3つ目の入力欄（メール）を追加
@@ -1147,25 +1060,22 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のname欄の後に追加... -->
           
-          <div class="mb-3">
+          
             {{ form.email.label(class="form-label") }}
             {{ form.email(class="form-control") }}
             {% if form.email.errors %}
-            <div class="text-danger">
+            
               {% for error in form.email.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 ```
 
 **確認方法**:
 1. 3つの入力欄が表示される
 2. メール欄に「@」マークを含まない文字を入力すると、ブラウザが自動で警告を出すか確認
-
----
-
 ### Step 6.7: パスワード入力欄追加（所要時間：4分）
 
 **このステップで学ぶこと**: 4つ目の入力欄（パスワード）を追加
@@ -1176,25 +1086,22 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のemail欄の後に追加... -->
           
-          <div class="mb-3">
+          
             {{ form.password.label(class="form-label") }}
             {{ form.password(class="form-control") }}
             {% if form.password.errors %}
-            <div class="text-danger">
+            
               {% for error in form.password.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 ```
 
 **確認方法**:
 1. パスワード欄に入力すると文字が●で隠される
 2. 6文字未満で送信するとエラーが表示される（後で確認）
-
----
-
 ### Step 6.8: パスワード確認欄追加（所要時間：4分）
 
 **このステップで学ぶこと**: 5つ目の入力欄（パスワード確認）を追加
@@ -1205,25 +1112,22 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のpassword欄の後に追加... -->
           
-          <div class="mb-3">
+          
             {{ form.password2.label(class="form-label") }}
             {{ form.password2(class="form-control") }}
             {% if form.password2.errors %}
-            <div class="text-danger">
+            
               {% for error in form.password2.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
+          
 ```
 
 **確認方法**:
 1. 5つの入力欄が全て表示される
 2. 2つのパスワード欄に異なる内容を入力して送信すると、エラーが出るか後で確認
-
----
-
 ### Step 6.9: 送信ボタン追加（所要時間：3分）
 
 **このステップで学ぶこと**: フォームを送信するボタンを追加
@@ -1238,9 +1142,9 @@ def create_app():
 <!-- filepath: app/templates/user/register.html -->
 <!-- ...既存のpassword2欄の後に追加... -->
           
-          <div class="d-grid">
+          
             {{ form.submit(class="btn btn-primary") }}
-          </div>
+          
         </form>
 ```
 
@@ -1248,9 +1152,6 @@ def create_app():
 1. 青色の「登録」ボタンが表示される
 2. ボタンが横幅いっぱいに表示される
 3. クリックするとフォームが送信される（エラーでもOK）
-
----
-
 ### Step 6.10: ログインリンク追加（所要時間：5分）
 
 **このステップで学ぶこと**: 既存ユーザー向けのログインページへのリンクを追加
@@ -1265,16 +1166,16 @@ def create_app():
 
 ```html
 <!-- filepath: app/templates/user/register.html -->
-<!-- ...既存の</form>の後、</div>の前に追加... -->
+<!-- ...既存の</form>の後、の前に追加... -->
         </form>
-      </div>
-      <div class="card-footer text-center">
+      
+      
         <small class="text-muted">
           既にアカウントをお持ちですか？
           <a href="{{ url_for('user.login') }}">ログイン</a>
         </small>
-      </div>
-    </div>
+      
+    
 <!-- ...既存のコード... -->
 ```
 
@@ -1286,13 +1187,7 @@ def create_app():
 **よくあるエラー**: BuildError: Could not build url for endpoint 'user.login'
 - 原因: ログインルートがまだ作成されていない
 - 解決: 前のPartでlogin関数を作成済みか確認
-
----
-
 **Part 6完成！** 次はPart 7でベーステンプレートを作成します。
-
----
-
 ## Part 7: ログインテンプレートの作成（20分）
 
 ### Step 7.1: 基本的なログインページ作成（所要時間：8分）
@@ -1310,54 +1205,54 @@ def create_app():
 <!-- filepath: app/templates/user/login.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">🔐 ログイン</h4>
-      </div>
-      <div class="card-body">
+      
+      
         <form method="POST">
           {{ form.hidden_tag() }}
           
-          <div class="mb-3">
+          
             {{ form.username.label(class="form-label") }}
             {{ form.username(class="form-control") }}
             {% if form.username.errors %}
-            <div class="text-danger">
+            
               {% for error in form.username.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
           
-          <div class="mb-3">
+          
+          
             {{ form.password.label(class="form-label") }}
             {{ form.password(class="form-control") }}
             {% if form.password.errors %}
-            <div class="text-danger">
+            
               {% for error in form.password.errors %}
               <small>{{ error }}</small>
               {% endfor %}
-            </div>
+            
             {% endif %}
-          </div>
           
-          <div class="d-grid">
+          
+          
             {{ form.submit(class="btn btn-primary") }}
-          </div>
+          
         </form>
-      </div>
-      <div class="card-footer text-center">
+      
+      
         <small class="text-muted">
           アカウントをお持ちでない方は
           <a href="{{ url_for('user.register') }}">ユーザー登録</a>
         </small>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1367,9 +1262,6 @@ def create_app():
 3. 「ユーザー登録」リンクで登録ページに移動できる
 
 **よくあるエラー**: 同じエラーパターンは登録ページと同様
-
----
-
 ### Step 7.2: プロフィールページ作成（所要時間：12分）
 
 **このステップで学ぶこと**: ログイン後にユーザー情報を表示するプロフィールページを作成
@@ -1385,56 +1277,56 @@ def create_app():
 <!-- filepath: app/templates/user/profile.html -->
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-8">
-    <div class="card">
-      <div class="card-header">
+
+  
+    
+      
         <h4 class="mb-0">👤 プロフィール</h4>
-      </div>
-      <div class="card-body">
-        <div class="row">
-          <div class="col-md-4">
+      
+      
+        
+          
             <strong>ユーザー名:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.username }}
-          </div>
-        </div>
+          
+        
         <hr>
-        <div class="row">
-          <div class="col-md-4">
+        
+          
             <strong>表示名:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.name }}
-          </div>
-        </div>
+          
+        
         <hr>
-        <div class="row">
-          <div class="col-md-4">
+        
+          
             <strong>メールアドレス:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.email }}
-          </div>
-        </div>
+          
+        
         <hr>
-        <div class="row">
-          <div class="col-md-4">
+        
+          
             <strong>登録日:</strong>
-          </div>
-          <div class="col-md-8">
+          
+          
             {{ current_user.created_at.strftime('%Y年%m月%d日') if current_user.created_at else '不明' }}
-          </div>
-        </div>
-      </div>
-      <div class="card-footer">
+          
+        
+      
+      
         <a href="{{ url_for('main.home') }}" class="btn btn-secondary">ホームに戻る</a>
         <a href="{{ url_for('user.logout') }}" class="btn btn-outline-danger">ログアウト</a>
-      </div>
-    </div>
-  </div>
-</div>
+      
+    
+  
+
 {% endblock %}
 ```
 
@@ -1446,8 +1338,6 @@ def create_app():
 **よくあるエラー**: AttributeError: 'AnonymousUserMixin' object has no attribute 'name'
 - 原因: ログインしていない状態でプロフィールページにアクセス
 - 解決: ルート関数に`@login_required`が設定されているか確認
-
-
 ### 🛠️ トラブルシューティング
 
 | エラー種別 | エラーメッセージ | 原因 | 解決方法 |
@@ -1467,9 +1357,6 @@ def create_app():
 | **テンプレートエラー** | | | |
 | TemplateNotFound | `template not found` | HTMLファイルがない | templates/フォルダを確認 |
 | UndefinedError | `'form' is undefined` | 変数未渡し | render_templateの引数確認 |
-
----
-
 ## Part 8: サイト全体レイアウトの作成（40分）
 
 ### Step 8.1: HTML5基本構造作成（所要時間：5分）
@@ -1504,9 +1391,6 @@ def create_app():
 1. 登録ページにアクセス
 2. ページタイトルが「TaskMaster Pro」になっているか確認
 3. 登録フォームの上に「TaskMaster Pro」のタイトルが表示される
-
----
-
 ### Step 8.2: Bootstrap CSSの読み込み（所要時間：5分）
 
 **このステップで学ぶこと**: Bootstrapフレームワークを読み込んで美しいデザインにする
@@ -1536,10 +1420,10 @@ def create_app():
     />
   </head>
   <body>
-    <div class="container">
+    
       <h1 class="text-center mt-4">🚀 TaskMaster Pro</h1>
       {% block content %}{% endblock %}
-    </div>
+    
   </body>
 </html>
 ```
@@ -1548,9 +1432,6 @@ def create_app():
 1. ページをリロード
 2. フォントやボタンのデザインがきれいになったか確認
 3. タイトルが中央寄せで表示される
-
----
-
 ### Step 8.3: ナビゲーションバーの基本構造（所要時間：8分）
 
 **このステップで学ぶこと**: サイト上部にナビゲーションメニューを作成
@@ -1578,7 +1459,7 @@ def create_app():
   </head>
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-      <div class="container">
+      
         <a class="navbar-brand" href="{{ url_for('main.home') }}">
           🚀 TaskMaster Pro
         </a>
@@ -1587,7 +1468,7 @@ def create_app():
             <a class="nav-link" href="{{ url_for('main.home') }}">ホーム</a>
           </li>
         </ul>
-      </div>
+      
     </nav>
 
     <main class="container mt-4">
@@ -1602,9 +1483,6 @@ def create_app():
 2. ロケットマークと「TaskMaster Pro」が左上に表示
 3. 「ホーム」リンクが右上に表示
 4. サイト名をクリックするとホームページに移動
-
----
-
 ### Step 8.4: ログイン状態に応じたメニュー（所要時間：12分）
 
 **このステップで学ぶこと**: ログインしているかどうかでメニューを変える
@@ -1625,7 +1503,7 @@ def create_app():
 <!-- filepath: app/templates/base.html -->
 <!-- ...既存のナビバー部分を更新... -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-      <div class="container">
+      
         <a class="navbar-brand" href="{{ url_for('main.home') }}">
           🚀 TaskMaster Pro
         </a>
@@ -1655,7 +1533,7 @@ def create_app():
           </li>
           {% endif %}
         </ul>
-      </div>
+      
     </nav>
 <!-- ...既存のコード... -->
 ```
@@ -1664,9 +1542,6 @@ def create_app():
 1. ログアウト状態でアクセス→「ログイン」「登録」ボタンが表示
 2. ユーザー登録してログイン→「名前さん」「ログアウト」ボタンが表示
 3. 各リンクが正しく動作する
-
----
-
 ### Step 8.5: フラッシュメッセージ表示（所要時間：7分）
 
 **このステップで学ぶこと**: 成功メッセージやエラーメッセージを表示する機能を追加
@@ -1697,7 +1572,7 @@ def create_app():
             class="btn-close"
             data-bs-dismiss="alert"
           ></button>
-        </div>
+        
         {% endfor %}
       {% endif %}
       {% endwith %}
@@ -1711,9 +1586,6 @@ def create_app():
 2. 成功時に緑色のメッセージが表示される
 3. ×ボタンでメッセージを消すことができる
 4. エラー時に赤色のメッセージが表示される
-
----
-
 ### Step 8.6: JavaScript読み込みと完成（所要時間：3分）
 
 **このステップで学ぶこと**: BootstrapのJavaScript機能（メッセージ閉じるなど）を有効化
@@ -1734,9 +1606,6 @@ def create_app():
 3. サイト全体のデザインが統一されている
 
 **Part 8完成！** 次はPart 9でデータベース初期化を改善します。
-
----
-
 ## Part 9: データベースの準備（20分）
 
 ### Step 9.1: 初期化スクリプトの理解（所要時間：8分）
@@ -1778,9 +1647,6 @@ with app.app_context():
 **よくあるエラー**: ImportError: cannot import name 'create_app'
 - 原因: app/__init__.pyのcreate_app関数がまだ作成されていない
 - 解決: 前のPartでcreate_app関数を作成済みか確認
-
----
-
 ### Step 9.2: スクリプト実行とテーブル確認（所要時間：7分）
 
 **このステップで学ぶこと**: 作成したスクリプトを実行して、データベースファイルが作成されることを確認
@@ -1807,9 +1673,6 @@ python init_db.py
 **よくあるエラー**: sqlite3.OperationalError: table user already exists
 - 原因: 既にテーブルが作成されている
 - 解決: `site.db`ファイルを削除してから再実行
-
----
-
 ### Step 9.3: アプリ起動と完全動作テスト（所要時間：5分）
 
 **このステップで学ぶこと**: サーバーを起動して、ユーザー登録からログインまでの全機能をテスト
@@ -1861,10 +1724,6 @@ python init_db.py
 
 お疑れ様でした！これでユーザー認証機能付きのWebアプリケーションが完成しました。明日からはいよいよタスク管理機能を実装していきます！
 
----
-
----
-
 ## 重要なポイント解説 💡
 
 ### 1. パスワードハッシュ化とは
@@ -1907,9 +1766,6 @@ python init_db.py
 - **カスタマイズ**: `{% block content %}`で必要な部分だけ変更
 
 日常例：年賀状テンプレート。基本デザインは同じで、メッセージ部分だけ変更
-
----
-
 ## 今日の成果確認 ✅
 
 ### 完成した機能一覧
@@ -1944,9 +1800,6 @@ python init_db.py
    - 登録したアカウントでログイン → ナビメニュー変化
    - プロフィールページで情報確認
    - ログアウト → 元のメニューに戻る
-
----
-
 ## トラブルシューティング 🔧
 
 ### よくあるエラーと解決法
@@ -1972,9 +1825,6 @@ python init_db.py
 2. 🔍 **インデント**: Pythonのインデント（スペース4つ）は正しいか
 3. 🔍 **タイポ**: 変数名やファイル名に誤字はないか
 4. 🔍 **パス**: ファイルパスは正しく指定されているか
-
----
-
 ## 次回予告：Day 3 🚀
 
 明日はいよいよ**タスク管理機能**を実装します！
@@ -1986,9 +1836,6 @@ python init_db.py
 - ✨ ユーザー専用タスク一覧
 
 今日作ったユーザー認証機能があるおかげで、各ユーザーが自分専用のタスクを管理できるようになります。
-
----
-
 ### 🧠 理解度チェック（5分）
 
 以下の質問に答えて、今日の学習内容を確認しましょう：

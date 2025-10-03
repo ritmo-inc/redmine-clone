@@ -1,12 +1,6 @@
----
-marp: true
-theme: default
-class:
   - lead
   - invert
 
-style: |
-  .setup-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 30px;
@@ -14,40 +8,27 @@ style: |
     margin: 20px 0;
     text-align: center;
     box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
-  }
-  .highlight {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     padding: 20px;
     border-radius: 10px;
     margin: 20px 0;
-  }
-  .feature-card {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border: 2px solid #667eea;
     border-radius: 12px;
     padding: 20px;
     margin: 15px 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-  .code-block {
     background: #0f172a;
     border: 1px solid #334155;
     border-radius: 8px;
     padding: 20px;
     margin: 15px 0;
     font-family: 'JetBrains Mono', monospace;
-  }
----
 
 # Day 1: 🚀 環境構築
-
-<div class="setup-hero">
   <h2>⚡ 開発環境のセットアップ</h2>
   <p>素晴らしいWebアプリケーション作成の第一歩！</p>
-</div>
-
----
 
 **既存プロジェクトの理解と動作確認**
 
@@ -72,9 +53,6 @@ style: |
 - **チーム開発**で即戦力として活躍できる技術力
 - **本番環境**へのデプロイまで一人で完結できる
 - **現場のベストプラクティス**を理解し実践できる
-
----
-
 ## なぜこれを学ぶのか？ 🤔
 
 Web アプリ開発の第一歩は、**完成品を理解すること**です。
@@ -82,9 +60,6 @@ Web アプリ開発の第一歩は、**完成品を理解すること**です。
 **例え話**: 料理を覚えるとき、まず完成した料理を食べて「これを作りたい！」と思うのと同じです。
 
 今日は「これから作るアプリがどんなものか」を体験しましょう！
-
----
-
 ## 実装内容
 
 ### 1. プロジェクトのクローン・セットアップ
@@ -110,9 +85,6 @@ task db:setup
 # アプリケーションの起動
 task start
 ```
-
----
-
 ## ポイント解説
 
 ### 🏗️ **Flask アプリケーションの構造**
@@ -135,9 +107,6 @@ app/
 | `forms/` | 入力フォームを定義 | `login_form.py` | 注文伝票 |
 
 **例え話**: 家の設計図と同じで、それぞれに役割があります。
-
----
-
 ## 今日の成果
 
 ### ✅ **環境構築チェックリスト**
@@ -155,17 +124,11 @@ app/
 ### 🌐 **動作確認**
 
 ブラウザで `http://127.0.0.1:5001` にアクセスして、タスク管理アプリが表示されることを確認します。
-
----
-
 ## まとめ
 
 - Flask アプリケーションの基本構造を理解しました
 - 開発環境の準備が完了しました
 - 21 日間で作る完成品のイメージを掴みました
-
----
-
 ## 🎊 今日の成果
 
 ### ✅ 完了した内容
@@ -198,12 +161,7 @@ app/
 | `sqlite3.OperationalError` | データベースが初期化されていない | `task db:setup` を実行 |
 | `TemplateNotFound` | テンプレートファイルが見つからない | ファイルパスとファイル名を確認 |
 | `ImportError` | Pythonパスの問題 | プロジェクトのルートディレクトリから実行 |
-
-<div class="warning-box">
 💾 **重要**: 今日の環境は明日も使用します。仮想環境を無効化する場合は、明日 `task install` を実行して再度有効化してください。
-</div>
-
----
 
 ## まとめ
 
