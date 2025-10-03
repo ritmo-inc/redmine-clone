@@ -6,6 +6,7 @@ from typing import Any, Dict, List
 from app import db
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
+from app.models.user import User
 
 # プロジェクト進捗用の名前付きタプル
 ProjectProgress = namedtuple(
@@ -27,7 +28,7 @@ class DashboardService:
         stats["project_progress"] = DashboardService._get_project_progress(user_id)
 
         # 自分のタスク
-        my_tasks = (
+        assigned_tasks = (
             Task.query.filter_by(assignee_id=user_id)
             .order_by(Task.due_date.asc())
             .limit(10)
@@ -36,7 +37,7 @@ class DashboardService:
 
         return {
             "stats": stats,
-            "my_tasks": my_tasks,
+            "assigned_tasks": assigned_tasks,
         }
 
     @staticmethod
@@ -68,7 +69,21 @@ class DashboardService:
     def _get_project_progress(user_id: int) -> List[ProjectProgress]:
         """プロジェクト別の進捗状況を取得"""
 
-        # ユーザーがメンバーとして参加している進行中のプロジェクトのタスク統計を取得
+        # ユーザー情報を取得
+        user = User.query.get(user_id)
+
+        # プロジェクトフィルター設定
+        if user and user.is_admin:
+            # 管理者はすべてのアクティブプロジェクトを表示
+            project_filter = Project.status == "active"
+        else:
+            # 一般ユーザーは参加プロジェクトのみ表示
+            project_filter = db.and_(
+                Project.status == "active",
+                Project.members.any(id=user_id)
+            )
+
+        # プロジェクトの全タスク統計を取得
         project_data = (
             db.session.query(
                 Project.name,
@@ -77,12 +92,8 @@ class DashboardService:
                     "done_tasks"
                 ),
             )
-            .join(Task, Task.project_id == Project.id)
-            .filter(
-                Task.assignee_id == user_id,
-                Project.status == "active",
-                Project.members.any(id=user_id)
-            )
+            .outerjoin(Task, Task.project_id == Project.id)
+            .filter(project_filter)
             .group_by(Project.id, Project.name)
             .order_by(Project.name)
             .all()
@@ -91,7 +102,7 @@ class DashboardService:
         return [
             ProjectProgress(
                 project_name=row.name,
-                total_tasks=int(row.total_tasks),
+                total_tasks=int(row.total_tasks or 0),
                 done_tasks=int(row.done_tasks or 0),
             )
             for row in project_data
