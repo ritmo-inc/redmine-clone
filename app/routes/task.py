@@ -87,7 +87,7 @@ def list_tasks():
         user_projects = db.session.execute(db.select(Project)).scalars().all()
     else:
         # 一般ユーザーは自分がメンバーのプロジェクトのみ
-        user_projects = current_user.member_projects
+        user_projects = list(current_user.member_projects)
 
     # プロジェクトIDのリストを作成
     project_ids = [p.id for p in user_projects]
