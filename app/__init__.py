@@ -148,6 +148,7 @@ def create_app(config_object=None):
         """分数を時間:分の形式にフォーマット"""
         if not minutes or minutes == 0:
             return "0:00"
+        minutes = float(minutes) if minutes else 0
         hours = int(minutes) // 60
         mins = int(minutes) % 60
         return f"{hours}:{mins:02d}"
