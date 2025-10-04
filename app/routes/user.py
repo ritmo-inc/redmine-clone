@@ -194,6 +194,9 @@ def edit_profile():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
+        display_name = request.form.get("display_name", "").strip()
+        department = request.form.get("department", "").strip()
+        bio = request.form.get("bio", "").strip()
 
         # 必須フィールドの検証
         validation_error = validate_required_fields({"name": name, "email": email})
@@ -213,6 +216,9 @@ def edit_profile():
             # ユーザー情報を更新
             current_user.name = name
             current_user.email = email
+            current_user.display_name = display_name if display_name else None
+            current_user.department = department if department else None
+            current_user.profile_bio = bio if bio else None
             db.session.commit()
 
             flash("プロフィールを更新しました。", "success")
