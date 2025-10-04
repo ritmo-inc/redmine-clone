@@ -117,7 +117,8 @@ content %}
             ></span>
           </button>
           <a
-            href="{{ url_for('task.detail', task_id=task.id) }}"
+            href="#"
+            onclick="history.back(); return false;"
             class="btn btn-secondary"
           >
             <i class="fas fa-times"></i> キャンセル
