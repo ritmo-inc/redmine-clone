@@ -89,31 +89,116 @@ def list_tasks():
         # 一般ユーザーは自分がメンバーのプロジェクトのみ
         user_projects = list(current_user.member_projects)
 
+
     # プロジェクトIDのリストを作成
     project_ids = [p.id for p in user_projects]
 
     # プロジェクトがない場合は空のタスクリストを返す
     if not project_ids:
+        current_app.logger.warning(f"User {current_user.email} has no accessible projects")
         tasks = []
     else:
-        # タスクを取得（最新順で表示）
+        # ベースクエリを作成
         try:
             # join を使用してN+1クエリ問題を回避
             from sqlalchemy.orm import joinedload
 
-            tasks = (
+            query = (
                 Task.query.filter(Task.project_id.in_(project_ids))
                 .options(joinedload(Task.project), joinedload(Task.assignee))
-                .order_by(Task.created_at.desc())
-                .all()
             )
         except Exception as e:
             # フォールバック: joinedloadなしで取得
-            tasks = (
-                Task.query.filter(Task.project_id.in_(project_ids))
-                .order_by(Task.created_at.desc())
-                .all()
+            query = Task.query.filter(Task.project_id.in_(project_ids))
+
+        # フィルタリングパラメーターを取得
+        keyword = request.args.get("keyword", "").strip()
+        project_id = request.args.get("project_id", "")
+        assignee_id = request.args.get("assignee_id", "")
+        status = request.args.get("status", "")
+        priority = request.args.get("priority", "")
+        due_date_start = request.args.get("due_date_start", "")
+        due_date_end = request.args.get("due_date_end", "")
+        sort_by = request.args.get("sort_by", "created_at")
+        sort_order = request.args.get("sort_order", "desc")
+
+        # キーワード検索
+        if keyword:
+            query = query.filter(
+                db.or_(
+                    Task.title.contains(keyword),
+                    Task.description.contains(keyword)
+                )
             )
+
+        # プロジェクトフィルター
+        if project_id:
+            try:
+                project_id_int = int(project_id)
+                query = query.filter(Task.project_id == project_id_int)
+            except ValueError:
+                pass
+
+        # 担当者フィルター
+        if assignee_id:
+            try:
+                assignee_id_int = int(assignee_id)
+                query = query.filter(Task.assignee_id == assignee_id_int)
+            except ValueError:
+                pass
+
+        # ステータスフィルター
+        if status:
+            try:
+                status_enum = TaskStatus(status)
+                query = query.filter(Task.status == status_enum)
+            except ValueError:
+                pass
+
+        # 優先度フィルター
+        if priority:
+            try:
+                priority_int = int(priority)
+                priority_enum = TaskPriority(priority_int)
+                query = query.filter(Task.priority == priority_enum)
+            except ValueError:
+                pass
+
+        # 期限日フィルター
+        if due_date_start:
+            try:
+                start_date = datetime.strptime(due_date_start, "%Y-%m-%d").date()
+                query = query.filter(Task.due_date >= start_date)
+            except ValueError:
+                pass
+
+        if due_date_end:
+            try:
+                end_date = datetime.strptime(due_date_end, "%Y-%m-%d").date()
+                query = query.filter(Task.due_date <= end_date)
+            except ValueError:
+                pass
+
+        # ソート
+        if sort_by == "title":
+            order_col = Task.title
+        elif sort_by == "due_date":
+            order_col = Task.due_date
+        elif sort_by == "priority":
+            order_col = Task.priority
+        elif sort_by == "status":
+            order_col = Task.status
+        elif sort_by == "updated_at":
+            order_col = Task.updated_at
+        else:  # default: created_at
+            order_col = Task.created_at
+
+        if sort_order == "asc":
+            query = query.order_by(order_col.asc())
+        else:
+            query = query.order_by(order_col.desc())
+
+        tasks = query.all()
 
     # フィルタリング用のデータ
     projects = user_projects
@@ -126,6 +211,10 @@ def list_tasks():
         "assignee_id": request.args.get("assignee_id", ""),
         "status": request.args.get("status", ""),
         "priority": request.args.get("priority", ""),
+        "due_date_start": request.args.get("due_date_start", ""),
+        "due_date_end": request.args.get("due_date_end", ""),
+        "sort_by": request.args.get("sort_by", "created_at"),
+        "sort_order": request.args.get("sort_order", "desc"),
     }
 
     # ステータス選択肢を作成
@@ -163,6 +252,7 @@ def list_tasks():
         tasks_pagination=tasks_pagination,
         is_my_tasks=False,
         now=datetime.now(),
+        today=datetime.now().date(),
     )
 
 
@@ -578,7 +668,6 @@ def time_tracking(task_id):
     """
     try:
         task = db.get_or_404(Task, task_id)
-        current_app.logger.info(f"Time tracking access for task {task_id} by user {current_user.email}")
 
         # アクセス権チェック
         if not _can_edit_task(task):
@@ -587,7 +676,6 @@ def time_tracking(task_id):
 
         form = TimeTrackingForm()
         quick_form = QuickTimeForm()
-        current_app.logger.info(f"Forms created successfully for task {task_id}")
 
     except Exception as e:
         current_app.logger.error(f"Error in time_tracking view: {e}")
