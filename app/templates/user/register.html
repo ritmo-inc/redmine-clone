@@ -1,56 +1,76 @@
-{% extends "base.html" %} {% block title %}登録{% endblock %} {% block content
-%}
-<div class="container-fluid px-4 py-4">
-  <h1 class="mb-4">登録</h1>
+{% extends "base.html" %}
+{% block title %}ユーザー登録{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
   <div class="row justify-content-center">
-    <div class="col-lg-6">
+    <div class="col-md-6 col-lg-5">
       <div class="card shadow">
+        <div class="card-header bg-light">
+          <h4 class="mb-0 text-center">
+            <i class="fas fa-user-plus"></i> ユーザー登録
+          </h4>
+        </div>
         <div class="card-body">
           <form method="POST" action="{{ url_for('user.register') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
             <div class="mb-3">
-              <label for="name" class="form-label">ユーザー名</label>
+              <label for="name" class="form-label">ユーザー名 <span class="text-danger">*</span></label>
               <input
                 type="text"
                 id="name"
                 name="name"
                 class="form-control"
                 required
+                placeholder="ユーザー名を入力"
               />
             </div>
+
             <div class="mb-3">
-              <label for="email" class="form-label">メールアドレス</label>
+              <label for="email" class="form-label">メールアドレス <span class="text-danger">*</span></label>
               <input
                 type="email"
                 id="email"
                 name="email"
                 class="form-control"
                 required
+                placeholder="メールアドレスを入力"
               />
             </div>
+
             <div class="mb-3">
-              <label for="password" class="form-label">パスワード</label>
+              <label for="password" class="form-label">パスワード <span class="text-danger">*</span></label>
               <input
                 type="password"
                 id="password"
                 name="password"
                 class="form-control"
                 required
+                placeholder="パスワードを入力"
               />
             </div>
-            <div class="mb-3">
-              <label for="password_confirm" class="form-label"
-                >パスワード（確認）</label
-              >
+
+            <div class="mb-4">
+              <label for="password_confirm" class="form-label">パスワード（確認） <span class="text-danger">*</span></label>
               <input
                 type="password"
                 id="password_confirm"
                 name="password_confirm"
                 class="form-control"
                 required
+                placeholder="パスワードを再入力"
               />
             </div>
-            <button type="submit" class="btn btn-primary">登録</button>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> 登録
+              </button>
+              <a href="{{ url_for('user.login') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-sign-in-alt"></i> ログイン画面に戻る
+              </a>
+            </div>
           </form>
         </div>
       </div>
