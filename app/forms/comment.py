@@ -9,6 +9,7 @@
 """
 
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed
 from wtforms import HiddenField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length
 
@@ -28,6 +29,17 @@ class CommentForm(FlaskForm):
             "rows": 4,
             "placeholder": "コメントを入力してください...\n\n例：\n・進捗報告\n・質問や相談\n・完了報告\n・参考情報",
         },
+    )
+
+    attachment = FileField(
+        "ファイル添付",
+        validators=[
+            FileAllowed(['jpg', 'jpeg', 'png', 'gif', 'webp'], '画像ファイルのみアップロード可能です')
+        ],
+        render_kw={
+            "accept": "image/*",
+            "class": "form-control"
+        }
     )
 
     submit = SubmitField("💬 コメント投稿")

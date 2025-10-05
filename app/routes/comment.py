@@ -8,18 +8,65 @@ Day 13: コメント機能のルート
 例：/comments/add → コメント追加ページ
 """
 
+import os
+import uuid
 from datetime import datetime, timedelta
+from werkzeug.utils import secure_filename
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import and_
 
 from app import db
 from app.forms.comment import CommentEditForm, CommentForm
+from app.models.attachment import Attachment
 from app.models.comment import Comment
 from app.models.task import Task
 
 comment_bp = Blueprint("comment", __name__, url_prefix="/comments")
+
+
+def save_attachment_file(file, comment_id):
+    """添付ファイルを保存し、Attachmentレコードを作成"""
+    if not file or file.filename == '':
+        return None
+
+    # ファイル名を安全化
+    filename = secure_filename(file.filename)
+    file_ext = os.path.splitext(filename)[1].lower()
+
+    # 一意なファイル名を生成
+    unique_filename = f"{uuid.uuid4().hex}{file_ext}"
+
+    # アップロードディレクトリを確保
+    upload_dir = os.path.join(current_app.static_folder, 'uploads', 'attachments')
+    os.makedirs(upload_dir, exist_ok=True)
+
+    # ファイルパス
+    file_path = os.path.join(upload_dir, unique_filename)
+
+    try:
+        # ファイルを保存
+        file.save(file_path)
+
+        # Attachmentレコードを作成
+        attachment = Attachment()
+        attachment.filename = unique_filename
+        attachment.original_filename = filename
+        attachment.content_type = file.content_type
+        attachment.file_size = os.path.getsize(file_path)
+        attachment.file_path = file_path
+        attachment.comment_id = comment_id
+        attachment.user_id = current_user.id
+
+        db.session.add(attachment)
+        return attachment
+
+    except Exception as e:
+        # エラーの場合、保存したファイルを削除
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        raise e
 
 
 @comment_bp.route("/add", methods=["POST"])
@@ -48,10 +95,21 @@ def add_comment():
         comment.user_id = current_user.id
 
         db.session.add(comment)
-        db.session.commit()
+        db.session.flush()  # IDを取得するためにflush
 
-        flash("💬 コメントを投稿しました！", "success")
-        return redirect(url_for("task.detail", task_id=task.id))
+        try:
+            # 添付ファイルがある場合は保存
+            if form.attachment.data:
+                save_attachment_file(form.attachment.data, comment.id)
+
+            db.session.commit()
+            flash("💬 コメントを投稿しました！", "success")
+            return redirect(url_for("task.detail", task_id=task.id))
+
+        except Exception as e:
+            db.session.rollback()
+            flash(f"❌ ファイルの保存に失敗しました: {str(e)}", "error")
+            return redirect(url_for("task.detail", task_id=task.id))
 
     # バリデーションエラーの場合
     for field, errors in form.errors.items():
