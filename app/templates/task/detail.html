@@ -283,20 +283,38 @@ block content %}
               </div>
               {% if comment.attachments %}
               <div class="comment-attachments mt-2">
-                <small class="text-muted">添付ファイル:</small>
                 {% for attachment in comment.attachments %}
-                <div class="d-inline-block me-3">
-                  <a
-                    href="{{ url_for('task.download_attachment', attachment_id=attachment.id) }}"
-                    class="text-decoration-none"
-                  >
-                    <i class="fas fa-paperclip"></i> {{
-                    attachment.original_filename }}
-                    <small class="text-muted"
-                      >({{ attachment.file_size_human }})</small
-                    >
-                  </a>
-                </div>
+                  {% if attachment.is_image %}
+                    <!-- 画像の場合は画像として表示 -->
+                    <div class="mb-2">
+                      <img
+                        src="{{ attachment.url }}"
+                        alt="{{ attachment.original_filename }}"
+                        class="img-fluid rounded shadow-sm"
+                        style="max-width: 400px; max-height: 300px; cursor: pointer;"
+                        onclick="window.open('{{ attachment.url }}', '_blank')"
+                        title="クリックで拡大表示"
+                      />
+                      <div class="small text-muted mt-1">
+                        {{ attachment.original_filename }} ({{ attachment.file_size_mb }}MB)
+                      </div>
+                    </div>
+                  {% else %}
+                    <!-- 画像以外はファイルリンクとして表示 -->
+                    <div class="d-inline-block me-3">
+                      <a
+                        href="{{ attachment.url }}"
+                        class="text-decoration-none"
+                        target="_blank"
+                      >
+                        <i class="fas fa-paperclip"></i> {{
+                        attachment.original_filename }}
+                        <small class="text-muted"
+                          >({{ attachment.file_size_mb }}MB)</small
+                        >
+                      </a>
+                    </div>
+                  {% endif %}
                 {% endfor %}
               </div>
               {% endif %}
@@ -348,6 +366,7 @@ block content %}
             action="{{ url_for('comment.add_comment') }}"
             method="post"
             class="comment-form"
+            enctype="multipart/form-data"
           >
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="task_id" value="{{ task.id }}" />
@@ -366,17 +385,17 @@ block content %}
 
             <div class="mb-3">
               <label for="attachment" class="form-label">
-                <i class="fas fa-paperclip"></i> ファイルを添付（任意）
+                <i class="fas fa-image"></i> 画像を添付（任意）
               </label>
               <input
                 type="file"
                 name="attachment"
                 id="attachment"
                 class="form-control"
-                accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.xlsx,.xls"
+                accept="image/*"
               />
               <div class="form-text">
-                対応形式: PDF, Word, テキスト, 画像, ZIP, Excel (最大10MB)
+                対応形式: JPG, PNG, GIF, WebP (最大5MB)
               </div>
             </div>
 

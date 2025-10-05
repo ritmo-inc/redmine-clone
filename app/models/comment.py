@@ -49,6 +49,7 @@ class Comment(db.Model):  # type: ignore[name-defined]
     # === リレーション ===
     task = relationship("Task", back_populates="comments")
     user = relationship("User", back_populates="comments")
+    attachments = relationship("Attachment", back_populates="comment", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Comment {self.id}: {self.content[:30]}...>"
