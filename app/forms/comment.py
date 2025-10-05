@@ -42,7 +42,7 @@ class CommentForm(FlaskForm):
         }
     )
 
-    submit = SubmitField("💬 コメント投稿")
+    submit = SubmitField("コメント投稿")
 
 
 class CommentEditForm(FlaskForm):
@@ -57,8 +57,8 @@ class CommentEditForm(FlaskForm):
         render_kw={"rows": 4},
     )
 
-    submit = SubmitField("✅ 更新")
-    cancel = SubmitField("❌ キャンセル")
+    submit = SubmitField("更新")
+    cancel = SubmitField("キャンセル")
 
 
 class QuickCommentForm(FlaskForm):

@@ -54,7 +54,7 @@ block content %}
               {{ task.status.label if task.status else '未設定' }}
             </span>
           </h1>
-          <div class="btn-group">
+          <div class="d-flex gap-2">
             {% if task.user_id == current_user.id or current_user.is_admin %}
             <a
               href="{{ url_for('task.edit', task_id=task.id) }}"

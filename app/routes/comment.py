@@ -85,7 +85,7 @@ def add_comment():
 
         # アクセス権限チェック（プロジェクトメンバーのみ）
         if not task.project.is_member(current_user):
-            flash("❌ このタスクにコメントする権限がありません", "error")
+            flash("このタスクにコメントする権限がありません", "error")
             return redirect(url_for("task.detail", task_id=task.id))
 
         # コメントの作成
@@ -103,18 +103,18 @@ def add_comment():
                 save_attachment_file(form.attachment.data, comment.id)
 
             db.session.commit()
-            flash("💬 コメントを投稿しました！", "success")
+            flash("コメントを投稿しました！", "success")
             return redirect(url_for("task.detail", task_id=task.id))
 
         except Exception as e:
             db.session.rollback()
-            flash(f"❌ ファイルの保存に失敗しました: {str(e)}", "error")
+            flash(f"ファイルの保存に失敗しました: {str(e)}", "error")
             return redirect(url_for("task.detail", task_id=task.id))
 
     # バリデーションエラーの場合
     for field, errors in form.errors.items():
         for error in errors:
-            flash(f"❌ {error}", "error")
+            flash(f"{error}", "error")
 
     # エラーがある場合はタスク詳細ページに戻る
     task_id = request.form.get("task_id", request.referrer)
@@ -136,7 +136,7 @@ def edit_comment(comment_id):
 
     # 編集権限チェック
     if not comment.can_edit(current_user):
-        flash("❌ このコメントを編集する権限がありません", "error")
+        flash("このコメントを編集する権限がありません", "error")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     form = CommentEditForm(obj=comment)
@@ -145,7 +145,7 @@ def edit_comment(comment_id):
         comment.content = form.content.data
         db.session.commit()
 
-        flash("✅ コメントを更新しました！", "success")
+        flash("コメントを更新しました！", "success")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     return render_template("comment/edit.html", form=form, comment=comment)
@@ -163,7 +163,7 @@ def delete_comment(comment_id):
 
     # 削除権限チェック
     if not comment.can_delete(current_user):
-        flash("❌ このコメントを削除する権限がありません", "error")
+        flash("このコメントを削除する権限がありません", "error")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     task_id = comment.task_id
@@ -171,7 +171,7 @@ def delete_comment(comment_id):
     db.session.delete(comment)
     db.session.commit()
 
-    flash("🗑️ コメントを削除しました", "success")
+    flash("コメントを削除しました", "success")
     return redirect(url_for("task.detail", task_id=task_id))
 
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}💬 コメント編集{% endblock %}
+{% block title %}コメント編集{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -8,12 +8,12 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
-                    <h4>💬 コメント編集</h4>
+                    <h4>コメント編集</h4>
                 </div>
                 <div class="card-body">
                     <!-- 元のコメント情報 -->
                     <div class="alert alert-info">
-                        <h6>📝 元のコメント</h6>
+                        <h6>元のコメント</h6>
                         <p class="mb-1">{{ comment.content }}</p>
                         <small class="text-muted">
                             投稿者: {{ comment.user.name }} |
@@ -36,7 +36,7 @@
                         <div class="d-flex gap-2">
                             {{ form.submit(class="btn btn-primary") }}
                             <a href="{{ url_for('task.detail', task_id=comment.task_id) }}"
-                               class="btn btn-secondary">❌ キャンセル</a>
+                               class="btn btn-secondary">キャンセル</a>
                         </div>
                     </form>
                 </div>

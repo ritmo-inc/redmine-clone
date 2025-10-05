@@ -8,7 +8,7 @@ block content %}
       </h1>
       <p class="card-text">メールアドレス: {{ user.email }}</p>
       <div class="d-flex justify-content-between align-items-center">
-        <div class="btn-group">
+        <div class="d-flex gap-2">
           {% if current_user.is_admin or current_user.id == user.id %}
           <a
             href="{{ url_for('user.edit_user', user_id=user.id) }}"
