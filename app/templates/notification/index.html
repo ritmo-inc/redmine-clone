@@ -82,24 +82,26 @@ content %}
           </div>
 
           <div class="notification-actions ml-3">
-            {% if notification.task_id %}
-            <a
-              href="{{ url_for('task.detail', task_id=notification.task_id) }}"
-              class="btn btn-sm btn-outline-primary mb-1"
-            >
-              タスクを見る
-            </a>
-            {% endif %} {% if not notification.is_read %}
-            <form
-              method="POST"
-              action="{{ url_for('notification.mark_read', notification_id=notification.id) }}"
-              class="d-inline"
-            >
-              <button type="submit" class="btn btn-sm btn-secondary">
-                既読にする
-              </button>
-            </form>
-            {% endif %}
+            <div class="d-flex gap-2">
+              {% if notification.task_id %}
+              <a
+                href="{{ url_for('task.detail', task_id=notification.task_id) }}"
+                class="btn btn-sm btn-outline-primary mb-1"
+              >
+                タスクを見る
+              </a>
+              {% endif %} {% if not notification.is_read %}
+              <form
+                method="POST"
+                action="{{ url_for('notification.mark_read', notification_id=notification.id) }}"
+                class="d-inline"
+              >
+                <button type="submit" class="btn btn-sm btn-secondary">
+                  既読にする
+                </button>
+              </form>
+              {% endif %}
+            </div>
           </div>
         </div>
       </div>

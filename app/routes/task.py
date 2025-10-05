@@ -641,7 +641,7 @@ def toggle_task_complete(task_id):
         # フォームからのステータスを取得
         new_status = request.form.get("status", "done")
 
-        if new_status == "done":
+        if new_status in ["done", "completed"]:
             task.status = TaskStatus.DONE
             flash("タスクを完了にしました", "success")
         else:

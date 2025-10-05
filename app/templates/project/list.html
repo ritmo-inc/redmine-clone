@@ -43,18 +43,20 @@ block content %}
               </td>
               <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
               <td>
-                <a
-                  href="{{ url_for('project.edit', project_id=project.id) }}"
-                  class="btn btn-sm btn-outline-primary"
-                >
-                  <i class="fas fa-edit"></i>
-                </a>
-                <a
-                  href="{{ url_for('project.delete', project_id=project.id) }}"
-                  class="btn btn-sm btn-outline-danger"
-                >
-                  <i class="fas fa-trash"></i>
-                </a>
+                <div class="d-flex gap-2">
+                  <a
+                    href="{{ url_for('project.edit', project_id=project.id) }}"
+                    class="btn btn-sm btn-outline-primary"
+                  >
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <a
+                    href="{{ url_for('project.delete', project_id=project.id) }}"
+                    class="btn btn-sm btn-outline-danger"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </div>
               </td>
             </tr>
             {% endfor %}

@@ -38,7 +38,7 @@ block content %}
           <i class="bi bi-record-circle"></i> {{ project.status }}
         </span>
       </h1>
-      <div class="btn-group">
+      <div class="d-flex gap-2">
         <a
           href="{{ url_for('project.edit', project_id=project.id) }}"
           class="btn btn-outline-primary btn-sm"
@@ -220,10 +220,9 @@ block content %}
                   {% endif %}
                 </td>
                 <td class="text-center">
-                  {% if task.assignee %}
+                  {% if task.assignee and task.assignee.username %}
                   <span class="badge bg-info">
-                    <i class="bi bi-person-check"></i> {{ task.assignee.username
-                    }}
+                    <i class="bi bi-person-check"></i> {{ task.assignee.username }}
                   </span>
                   {% else %}
                   <span class="text-muted">
@@ -258,7 +257,7 @@ block content %}
                   {% endif %}
                 </td>
                 <td class="text-end">
-                  <div class="btn-group btn-group-sm">
+                  <div class="d-flex gap-2">
                     <!-- ステータス変更 -->
                     {% if task.status != 'completed' %}
                     <form
