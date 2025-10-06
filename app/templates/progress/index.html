@@ -31,10 +31,10 @@ content %}
           <div class="text-success mb-2">
             <i class="fas fa-check-circle fa-2x"></i>
           </div>
-          <h3 class="text-success">{{ personal_stats.monthly_completed }}</h3>
+          <h3 class="text-success">{{ personal_stats.monthly_done }}</h3>
           <p class="card-text">今月の完了タスク</p>
           <small class="text-muted">
-            目標まで残り{{ 20 - personal_stats.monthly_completed }}件
+            目標まで残り{{ 20 - personal_stats.monthly_done }}件
           </small>
         </div>
       </div>
@@ -61,7 +61,7 @@ content %}
           <div class="text-warning mb-2">
             <i class="fas fa-fire fa-2x"></i>
           </div>
-          <h3 class="text-warning">{{ personal_stats.weekly_completed }}</h3>
+          <h3 class="text-warning">{{ personal_stats.weekly_done }}</h3>
           <p class="card-text">今週の完了タスク</p>
           <small class="text-muted"> 良いペースです！ </small>
         </div>
@@ -79,7 +79,7 @@ content %}
           </h3>
           <p class="card-text">全体完了率</p>
           <small class="text-muted">
-            総計: {{ personal_stats.total_completed }}/{{
+            総計: {{ personal_stats.total_done }}/{{
             personal_stats.total_tasks }}
           </small>
         </div>
@@ -114,7 +114,7 @@ content %}
                     style="height: 100px; width: 100%"
                   >
                     {% set max_height = 80 %} {% set bar_height =
-                    (week.completed * max_height / 10) if week.completed <= 10
+                    (week.done * max_height / 10) if week.done <= 10
                     else max_height %}
                     <div
                       class="bg-{% if week.is_current %}primary{% else %}info{% endif %} rounded-bottom"
@@ -126,7 +126,7 @@ content %}
                   <span
                     class="badge bg-{% if week.is_current %}primary{% else %}secondary{% endif %}"
                   >
-                    {{ week.completed }}件
+                    {{ week.done }}件
                   </span>
                 </div>
               </div>
@@ -242,7 +242,7 @@ content %}
     <div class="col-12">
       <div class="card border-0 bg-light">
         <div class="card-body text-center">
-          {% if personal_stats.monthly_completed >= 15 %}
+          {% if personal_stats.monthly_done >= 15 %}
           <div class="text-warning">
             <i class="fas fa-crown fa-2x mb-2"></i>
             <h5>🏆 エクセレント！</h5>
@@ -250,13 +250,13 @@ content %}
               素晴らしい成果です。この調子で頑張りましょう！
             </p>
           </div>
-          {% elif personal_stats.monthly_completed >= 10 %}
+          {% elif personal_stats.monthly_done >= 10 %}
           <div class="text-success">
             <i class="fas fa-thumbs-up fa-2x mb-2"></i>
             <h5>👍 グレート！</h5>
             <p class="text-muted">順調に進んでいます。目標達成まであと少し！</p>
           </div>
-          {% elif personal_stats.monthly_completed >= 5 %}
+          {% elif personal_stats.monthly_done >= 5 %}
           <div class="text-info">
             <i class="fas fa-rocket fa-2x mb-2"></i>
             <h5>🚀 スタートダッシュ！</h5>

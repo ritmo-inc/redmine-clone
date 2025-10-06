@@ -31,7 +31,7 @@
         <div class="col-md-4 mb-3">
             <div class="card text-center h-100 border-success">
                 <div class="card-body">
-                    <h1 class="text-success">{{ yearly_stats.total_completed }}</h1>
+                    <h1 class="text-success">{{ yearly_stats.total_done }}</h1>
                     <h5 class="card-title">完了タスク数</h5>
                     <p class="text-muted">年間目標達成度</p>
                 </div>
@@ -44,7 +44,7 @@
                     <h1 class="text-primary">{{ yearly_stats.total_created }}</h1>
                     <h5 class="card-title">作成タスク数</h5>
                     <p class="text-muted">
-                        完了率: {{ "%.1f"|format((yearly_stats.total_completed / yearly_stats.total_created * 100) if yearly_stats.total_created > 0 else 0) }}%
+                        完了率: {{ "%.1f"|format((yearly_stats.total_done / yearly_stats.total_created * 100) if yearly_stats.total_created > 0 else 0) }}%
                     </p>
                 </div>
             </div>
@@ -105,10 +105,10 @@
                                     </td>
                                     <td>{{ month_data.created }}</td>
                                     <td>
-                                        <span class="badge bg-success">{{ month_data.completed }}</span>
+                                        <span class="badge bg-success">{{ month_data.done }}</span>
                                     </td>
                                     <td>
-                                        {% set completion_rate = (month_data.completed / month_data.created * 100) if month_data.created > 0 else 0 %}
+                                        {% set completion_rate = (month_data.done / month_data.created * 100) if month_data.created > 0 else 0 %}
                                         <div class="progress" style="height: 20px; min-width: 100px;">
                                             <div class="progress-bar
                                                 {% if completion_rate >= 80 %}bg-success
@@ -148,13 +148,13 @@
                     <h5 class="mb-0">🏆 年間ハイライト</h5>
                 </div>
                 <div class="card-body">
-                    {% set best_month = monthly_breakdown|selectattr('completed')|max(attribute='completed') if monthly_breakdown else none %}
+                    {% set best_month = monthly_breakdown|selectattr('done')|max(attribute='done') if monthly_breakdown else none %}
                     {% set most_productive = monthly_breakdown|selectattr('work_time')|max(attribute='work_time') if monthly_breakdown else none %}
 
                     {% if best_month %}
                     <div class="highlight-item mb-3">
                         <h6 class="text-success">🎯 最高の月</h6>
-                        <p class="mb-1">{{ best_month.month }}月: {{ best_month.completed }}件完了</p>
+                        <p class="mb-1">{{ best_month.month }}月: {{ best_month.done }}件完了</p>
                         <small class="text-muted">この調子で頑張りましょう！</small>
                     </div>
                     {% endif %}
@@ -169,8 +169,8 @@
 
                     <div class="highlight-item mb-3">
                         <h6 class="text-warning">📊 年間成長率</h6>
-                        {% set first_half = monthly_breakdown[:6]|sum(attribute='completed') %}
-                        {% set second_half = monthly_breakdown[6:]|sum(attribute='completed') %}
+                        {% set first_half = monthly_breakdown[:6]|sum(attribute='done') %}
+                        {% set second_half = monthly_breakdown[6:]|sum(attribute='done') %}
                         {% set growth_rate = ((second_half - first_half) / first_half * 100) if first_half > 0 else 0 %}
                         <p class="mb-1">
                             {% if growth_rate > 0 %}
@@ -193,7 +193,7 @@
                 </div>
                 <div class="card-body">
                     <div class="achievement-grid">
-                        {% if yearly_stats.total_completed >= 100 %}
+                        {% if yearly_stats.total_done >= 100 %}
                         <div class="achievement-badge mb-2">
                             <span class="badge bg-warning text-dark me-2">🏆</span>
                             <small>センチュリー達成 (100件完了)</small>
@@ -207,7 +207,7 @@
                         </div>
                         {% endif %}
 
-                        {% set consistent_months = monthly_breakdown|selectattr('completed', 'gt', 0)|list|length %}
+                        {% set consistent_months = monthly_breakdown|selectattr('done', 'gt', 0)|list|length %}
                         {% if consistent_months >= 10 %}
                         <div class="achievement-badge mb-2">
                             <span class="badge bg-success me-2">📅</span>
@@ -215,7 +215,7 @@
                         </div>
                         {% endif %}
 
-                        {% set high_rate_months = monthly_breakdown|selectattr('created', 'gt', 0)|list|select('lambda x: x.completed/x.created >= 0.8')|list|length %}
+                        {% set high_rate_months = monthly_breakdown|selectattr('created', 'gt', 0)|list|select('lambda x: x.done/x.created >= 0.8')|list|length %}
                         {% if high_rate_months >= 6 %}
                         <div class="achievement-badge mb-2">
                             <span class="badge bg-primary me-2">✨</span>
@@ -232,7 +232,7 @@
                     <h5 class="mb-0">🎯 {{ current_year + 1 }}年への目標</h5>
                 </div>
                 <div class="card-body">
-                    {% set next_year_target = (yearly_stats.total_completed * 1.2)|round|int %}
+                    {% set next_year_target = (yearly_stats.total_done * 1.2)|round|int %}
                     {% set monthly_target = (next_year_target / 12)|round|int %}
 
                     <div class="target-item mb-3">
@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const months = ['1月', '2月', '3月', '4月', '5月', '6月',
                    '7月', '8月', '9月', '10月', '11月', '12月'];
 
-    const completedData = monthlyData.map(month => month.completed);
+    const doneData = monthlyData.map(month => month.done);
     const createdData = monthlyData.map(month => month.created);
 
     new Chart(ctx, {
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 {
                     label: '完了タスク',
-                    data: completedData,
+                    data: doneData,
                     backgroundColor: 'rgba(75, 192, 192, 0.5)',
                     borderColor: 'rgba(75, 192, 192, 1)',
                     borderWidth: 1
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // 来年の目標設定
 function setNextYearGoals() {
     const nextYear = {{ current_year + 1 }};
-    const targetTasks = {{ (yearly_stats.total_completed * 1.2)|round|int }};
+    const targetTasks = {{ (yearly_stats.total_done * 1.2)|round|int }};
 
     if (confirm(`${nextYear}年の目標を${targetTasks}件完了に設定しますか？`)) {
         // ここで目標設定のAPIを呼び出す（将来の拡張）

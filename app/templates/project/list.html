@@ -33,7 +33,7 @@ block content %}
               </td>
               <td>{{ project.description|truncate(50) }}</td>
               <td>
-                {% if project.status == 'completed' %}
+                {% if project.status == 'done' %}
                 <span class="badge bg-success">完了</span>
                 {% elif project.status == 'active' %}
                 <span class="badge bg-primary">アクティブ</span>

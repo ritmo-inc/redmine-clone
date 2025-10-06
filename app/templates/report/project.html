@@ -135,9 +135,9 @@ project.name }}{% endblock %} {% block content %}
                 <tr>
                   <td>{{ stat[0] }}</td>
                   <td>{{ stat.total }}</td>
-                  <td>{{ stat.completed or 0 }}</td>
+                  <td>{{ stat.done or 0 }}</td>
                   <td>
-                    {% set rate = ((stat.completed or 0) / stat.total * 100) if
+                    {% set rate = ((stat.done or 0) / stat.total * 100) if
                     stat.total > 0 else 0 %}
                     <span
                       class="badge bg-{% if rate >= 80 %}success{% elif rate >= 60 %}warning{% else %}danger{% endif %}"

@@ -156,7 +156,7 @@ class Project(db.Model):  # type: ignore[name-defined]
 
     def update_status(self, new_status):
         """ステータスを更新"""
-        valid_statuses = ["not_started", "active", "completed", "archived", "on_hold"]
+        valid_statuses = ["not_started", "active", "done", "archived", "on_hold"]
         if new_status in valid_statuses:
             self.status = new_status
             self.updated_at = datetime.utcnow()
@@ -169,7 +169,7 @@ class Project(db.Model):  # type: ignore[name-defined]
 
     def complete(self):
         """プロジェクトを完了"""
-        self.update_status("completed")
+        self.update_status("done")
 
     def start(self):
         """プロジェクトを開始（未着手→進行中）"""
