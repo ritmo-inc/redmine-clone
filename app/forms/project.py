@@ -28,7 +28,7 @@ class ProjectForm(FlaskForm):
         choices=[
             ("not_started", "未着手"),
             ("active", "進行中"),
-            ("completed", "完了"),
+            ("done", "完了"),
             ("on_hold", "保留中")
         ],
         validators=[DataRequired()],

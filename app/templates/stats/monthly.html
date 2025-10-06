@@ -39,7 +39,7 @@
                 <div class="text-success mb-3">
                     <i class="fas fa-check-circle fa-3x"></i>
                 </div>
-                <div class="stats-number text-success">{{ monthly_stats.total_completed }}</div>
+                <div class="stats-number text-success">{{ monthly_stats.total_done }}</div>
                 <h5 class="card-title">完了タスク</h5>
                 <div class="progress mt-3" style="height: 8px;">
                     <div class="progress-bar bg-success"
@@ -128,14 +128,14 @@
                                         {{ week.week_end.strftime('%m/%d') }}
                                     </td>
                                     <td>
-                                        <span class="badge bg-success">{{ week.completed }}件</span>
+                                        <span class="badge bg-success">{{ week.done }}件</span>
                                     </td>
                                     <td>
                                         <div class="progress" style="height: 20px;">
-                                            {% set max_weekly = weekly_stats|map(attribute='completed')|max %}
-                                            {% set width = (week.completed / max_weekly * 100) if max_weekly > 0 else 0 %}
+                                            {% set max_weekly = weekly_stats|map(attribute='done')|max %}
+                                            {% set width = (week.done / max_weekly * 100) if max_weekly > 0 else 0 %}
                                             <div class="progress-bar" style="width: {{ width }}%">
-                                                {{ week.completed }}
+                                                {{ week.done }}
                                             </div>
                                         </div>
                                     </td>
@@ -162,7 +162,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <h6 class="mb-0">{{ project.name }}</h6>
                                 <small class="text-muted">
-                                    {{ project.completed }}/{{ project.total }}
+                                    {{ project.done }}/{{ project.total }}
                                 </small>
                             </div>
                             <div class="progress mb-1">
@@ -191,7 +191,7 @@
                 </div>
                 <div class="card-body">
                     <div class="achievement-list">
-                        {% if stats.completed_this_month >= 20 %}
+                        {% if stats.done_this_month >= 20 %}
                         <div class="achievement-item mb-2">
                             <span class="badge bg-gold me-2">🏆</span>
                             <small>ヘビーワーカー (20件以上完了)</small>
@@ -226,7 +226,7 @@
                         </div>
                         {% endif %}
 
-                        {% if not (stats.completed_this_month >= 20 or stats.completion_rate >= 80 or stats.overdue_tasks == 0 or stats.total_work_time >= 40 or stats.avg_completion_time <= 0) %}
+                        {% if not (stats.done_this_month >= 20 or stats.completion_rate >= 80 or stats.overdue_tasks == 0 or stats.total_work_time >= 40 or stats.avg_completion_time <= 0) %}
                         <div class="text-center text-muted">
                             <i class="fas fa-medal fa-2x mb-2"></i>
                             <p class="small">来月はもっと頑張りましょう！</p>

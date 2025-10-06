@@ -86,7 +86,7 @@ def seed_test_data() -> None:
     project3 = Project()
     project3.name = "完了プロジェクト3"
     project3.description = "これは完了済みのテストプロジェクトです"
-    project3.status = "completed"
+    project3.status = "done"
     project3.created_by = admin.id
     db.session.add(project3)
 

@@ -177,10 +177,10 @@ block content %}
           </button>
           <button
             class="btn btn-outline-success btn-sm"
-            onclick="filterTasks('completed')"
+            onclick="filterTasks('done')"
           >
             ✅ 完了 ({{ tasks|selectattr('status', 'equalto',
-            'completed')|list|length }})
+            'done')|list|length }})
           </button>
         </div>
 
@@ -259,7 +259,7 @@ block content %}
                 <td class="text-end">
                   <div class="d-flex gap-2">
                     <!-- ステータス変更 -->
-                    {% if task.status != 'completed' %}
+                    {% if task.status != 'done' %}
                     <form
                       method="POST"
                       action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}"
@@ -270,7 +270,7 @@ block content %}
                         name="csrf_token"
                         value="{{ csrf_token() }}"
                       />
-                      <input type="hidden" name="status" value="completed" />
+                      <input type="hidden" name="status" value="done" />
                       <button
                         type="submit"
                         class="btn btn-outline-success btn-sm"
@@ -422,7 +422,7 @@ block content %}
       .forEach((form) => {
         form.addEventListener("submit", function (e) {
           const status = this.querySelector('input[name="status"]').value;
-          const action = status === "completed" ? "完了" : "再開";
+          const action = status === "done" ? "完了" : "再開";
 
           if (!confirm(`タスクを「${action}」してもよろしいですか？`)) {
             e.preventDefault();

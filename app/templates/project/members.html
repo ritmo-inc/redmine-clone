@@ -168,7 +168,7 @@ endblock %} {% block content %}
           <p>
             <strong>ステータス:</strong>
             <span
-              class="badge bg-{{ 'success' if project.status == 'completed' else 'primary' }}"
+              class="badge bg-{{ 'success' if project.status == 'done' else 'primary' }}"
             >
               {{ project.status }}
             </span>
