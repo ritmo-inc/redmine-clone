@@ -14,6 +14,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.core.security import sanitize_input
 from app.forms.project import ProjectForm, ProjectMemberForm
+from app.forms.search import ProjectTaskFilterForm
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
 from app.models.user import User
@@ -95,8 +96,22 @@ def detail(project_id):
         ),
     }
 
+    # フィルターフォームを初期化
+    filter_form = ProjectTaskFilterForm()
+
+    # プロジェクトメンバーの選択肢を設定
+    project_users = [
+        (user.id, user.name) for user in project.members
+    ]
+    filter_form.assignee_id.choices = [("", "すべて")] + project_users
+
     return render_template(
-        "project/detail.html", project=project, tasks=tasks, statistics=stats
+        "project/detail.html",
+        project=project,
+        tasks=tasks,
+        statistics=stats,
+        filter_form=filter_form,
+        project_users=project_users
     )
 
 
@@ -267,7 +282,7 @@ def members(project_id):
     # 追加可能なユーザー一覧（まだメンバーでないユーザー）
     eligible_users = []
     if can_manage:
-        current_member_ids = [member.id for member in project.members.all()]
+        current_member_ids = [member.id for member in project.members]
         eligible_users = User.query.filter(
             User.is_active.is_(True), User.id.notin_(current_member_ids)
         ).all()
@@ -296,7 +311,7 @@ def add_member(project_id):
     form = ProjectMemberForm()
 
     # 追加可能なユーザー一覧を設定
-    current_member_ids = [member.id for member in project.members.all()]
+    current_member_ids = [member.id for member in project.members]
     eligible_users = User.query.filter(
         User.is_active.is_(True), User.id.notin_(current_member_ids)
     ).all()

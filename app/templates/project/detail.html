@@ -153,35 +153,136 @@ block content %}
           </div>
         </div>
 
-        <!-- タスクフィルター -->
-        <div class="d-flex gap-2 mb-3">
-          <button
-            class="btn btn-outline-secondary btn-sm active"
-            onclick="filterTasks('all')"
-          >
-            すべて ({{ tasks|length }})
-          </button>
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            onclick="filterTasks('todo')"
-          >
-            📋 未着手 ({{ tasks|selectattr('status', 'equalto',
-            'todo')|list|length }})
-          </button>
-          <button
-            class="btn btn-outline-warning btn-sm"
-            onclick="filterTasks('in_progress')"
-          >
-            ⚡ 進行中 ({{ tasks|selectattr('status', 'equalto',
-            'in_progress')|list|length }})
-          </button>
-          <button
-            class="btn btn-outline-success btn-sm"
-            onclick="filterTasks('done')"
-          >
-            ✅ 完了 ({{ tasks|selectattr('status', 'equalto',
-            'done')|list|length }})
-          </button>
+        <!-- 高度な絞り込みフィルター -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="bi bi-funnel"></i> タスク絞り込み
+              </h6>
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#filterCollapse"
+                aria-expanded="false"
+                aria-controls="filterCollapse"
+              >
+                <i class="bi bi-chevron-down"></i> フィルター詳細
+              </button>
+            </div>
+          </div>
+
+          <!-- クイックフィルターボタン -->
+          <div class="card-body py-2">
+            <div class="d-flex gap-2 mb-2">
+              <button
+                class="btn btn-outline-secondary btn-sm active"
+                onclick="quickFilter('all')"
+                id="filter-all"
+              >
+                すべて (<span id="count-all">{{ tasks|length }}</span>)
+              </button>
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                onclick="quickFilter('todo')"
+                id="filter-todo"
+              >
+                📋 未着手 (<span id="count-todo">{{ tasks|selectattr('status', 'equalto', 'todo')|list|length }}</span>)
+              </button>
+              <button
+                class="btn btn-outline-warning btn-sm"
+                onclick="quickFilter('in_progress')"
+                id="filter-in_progress"
+              >
+                ⚡ 進行中 (<span id="count-in_progress">{{ tasks|selectattr('status', 'equalto', 'in_progress')|list|length }}</span>)
+              </button>
+              <button
+                class="btn btn-outline-success btn-sm"
+                onclick="quickFilter('done')"
+                id="filter-done"
+              >
+                ✅ 完了 (<span id="count-done">{{ tasks|selectattr('status', 'equalto', 'done')|list|length }}</span>)
+              </button>
+              <button
+                class="btn btn-outline-danger btn-sm"
+                onclick="quickFilter('overdue')"
+                id="filter-overdue"
+              >
+                ⚠️ 期限切れ (<span id="count-overdue">{{ tasks|selectattr('is_overdue')|list|length }}</span>)
+              </button>
+              <button
+                class="btn btn-outline-info btn-sm ms-auto"
+                onclick="clearAllFilters()"
+                title="すべてのフィルターをクリア"
+              >
+                <i class="bi bi-arrow-clockwise"></i> リセット
+              </button>
+            </div>
+
+            <!-- 詳細フィルターフォーム（折りたたみ） -->
+            <div class="collapse" id="filterCollapse">
+              <hr class="my-2">
+              <form id="advancedFilterForm">
+                <div class="row g-2">
+                  <div class="col-md-3">
+                    <label class="form-label small">キーワード検索</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="filter-keyword"
+                      name="keyword"
+                      placeholder="タスク名、説明で検索..."
+                    >
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">ステータス</label>
+                    <select class="form-select form-select-sm" id="filter-status" name="status">
+                      <option value="">すべて</option>
+                      <option value="todo">未対応</option>
+                      <option value="in_progress">進行中</option>
+                      <option value="done">完了</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">優先度</label>
+                    <select class="form-select form-select-sm" id="filter-priority" name="priority">
+                      <option value="">すべて</option>
+                      <option value="3">高い</option>
+                      <option value="2">普通</option>
+                      <option value="1">低い</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">担当者</label>
+                    <select class="form-select form-select-sm" id="filter-assignee" name="assignee_id">
+                      <option value="">すべて</option>
+                      <option value="unassigned">未割り当て</option>
+                      {% for user in project_users %}
+                      <option value="{{ user.id }}">{{ user.username }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small">期限</label>
+                    <select class="form-select form-select-sm" id="filter-due" name="due_filter">
+                      <option value="">すべて</option>
+                      <option value="overdue">期限切れ</option>
+                      <option value="today">今日まで</option>
+                      <option value="this_week">今週まで</option>
+                      <option value="this_month">今月まで</option>
+                      <option value="no_due">期限なし</option>
+                    </select>
+                  </div>
+                  <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-primary btn-sm w-100" onclick="applyAdvancedFilters()">
+                      <i class="bi bi-search"></i> 検索
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
 
         <div class="table-responsive">
@@ -200,8 +301,16 @@ block content %}
               {% for task in tasks %}
               <tr
                 class="task-row"
+                data-task-id="{{ task.id }}"
                 data-status="{{ task.status }}"
+                data-priority="{{ task.priority }}"
+                data-assignee-id="{% if task.assignee_id %}{{ task.assignee_id }}{% else %}unassigned{% endif %}"
+                data-assignee-name="{% if task.assignee %}{{ task.assignee.username }}{% else %}未割り当て{% endif %}"
                 data-overdue="{% if task.is_overdue %}true{% else %}false{% endif %}"
+                data-has-due="{% if task.due_date %}true{% else %}false{% endif %}"
+                data-due-date="{% if task.due_date %}{{ task.due_date.strftime('%Y-%m-%d') }}{% endif %}"
+                data-title="{{ task.title|lower }}"
+                data-description="{% if task.description %}{{ task.description|lower }}{% endif %}"
               >
                 <td>
                   <div>
@@ -392,24 +501,264 @@ block content %}
       deleteModal.show();
     };
 
-    // タスクフィルター機能
-    window.filterTasks = function (status) {
-      const rows = document.querySelectorAll(".task-row");
-      const buttons = document.querySelectorAll(".btn-outline-secondary");
+    // 高度なタスクフィルター機能
+    let currentFilters = {
+      keyword: '',
+      status: '',
+      priority: '',
+      assignee: '',
+      due: '',
+      quickFilter: 'all'
+    };
 
-      // ボタンのアクティブ状態を更新
-      buttons.forEach((btn) => btn.classList.remove("active"));
-      event.target.classList.add("active");
+    // クイックフィルター機能
+    window.quickFilter = function (filterType) {
+      // 詳細フィルターをリセット
+      document.getElementById('filter-keyword').value = '';
+      document.getElementById('filter-status').value = '';
+      document.getElementById('filter-priority').value = '';
+      document.getElementById('filter-assignee').value = '';
+      document.getElementById('filter-due').value = '';
 
-      // タスク行の表示/非表示を切り替え
-      rows.forEach((row) => {
-        if (status === "all") {
-          row.style.display = "";
-        } else {
-          row.style.display = row.dataset.status === status ? "" : "none";
+      // ボタンの状態を更新
+      document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(`filter-${filterType}`).classList.add('active');
+
+      currentFilters = {
+        keyword: '',
+        status: '',
+        priority: '',
+        assignee: '',
+        due: '',
+        quickFilter: filterType
+      };
+
+      applyFilters();
+    };
+
+    // 高度なフィルター適用
+    window.applyAdvancedFilters = function () {
+      // クイックフィルターをリセット
+      document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      currentFilters = {
+        keyword: document.getElementById('filter-keyword').value.toLowerCase().trim(),
+        status: document.getElementById('filter-status').value,
+        priority: document.getElementById('filter-priority').value,
+        assignee: document.getElementById('filter-assignee').value,
+        due: document.getElementById('filter-due').value,
+        quickFilter: ''
+      };
+
+      applyFilters();
+    };
+
+    // すべてのフィルターをクリア
+    window.clearAllFilters = function () {
+      // フォームをリセット
+      document.getElementById('filter-keyword').value = '';
+      document.getElementById('filter-status').value = '';
+      document.getElementById('filter-priority').value = '';
+      document.getElementById('filter-assignee').value = '';
+      document.getElementById('filter-due').value = '';
+
+      // クイックフィルターをリセット
+      document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById('filter-all').classList.add('active');
+
+      currentFilters = {
+        keyword: '',
+        status: '',
+        priority: '',
+        assignee: '',
+        due: '',
+        quickFilter: 'all'
+      };
+
+      applyFilters();
+    };
+
+    // フィルター適用のメイン関数
+    function applyFilters() {
+      const rows = document.querySelectorAll('.task-row');
+      let visibleCount = 0;
+      let statusCounts = { all: 0, todo: 0, in_progress: 0, done: 0, overdue: 0 };
+
+      rows.forEach(row => {
+        let visible = true;
+
+        // クイックフィルター
+        if (currentFilters.quickFilter && currentFilters.quickFilter !== 'all') {
+          if (currentFilters.quickFilter === 'overdue') {
+            visible = row.dataset.overdue === 'true';
+          } else {
+            visible = row.dataset.status === currentFilters.quickFilter;
+          }
+        }
+
+        // キーワードフィルター
+        if (visible && currentFilters.keyword) {
+          const title = row.dataset.title || '';
+          const description = row.dataset.description || '';
+          visible = title.includes(currentFilters.keyword) || description.includes(currentFilters.keyword);
+        }
+
+        // ステータスフィルター
+        if (visible && currentFilters.status) {
+          visible = row.dataset.status === currentFilters.status;
+        }
+
+        // 優先度フィルター
+        if (visible && currentFilters.priority) {
+          visible = row.dataset.priority === currentFilters.priority;
+        }
+
+        // 担当者フィルター
+        if (visible && currentFilters.assignee) {
+          if (currentFilters.assignee === 'unassigned') {
+            visible = row.dataset.assigneeId === 'unassigned';
+          } else {
+            visible = row.dataset.assigneeId === currentFilters.assignee;
+          }
+        }
+
+        // 期限フィルター
+        if (visible && currentFilters.due) {
+          const today = new Date();
+          const dueDate = row.dataset.dueDate ? new Date(row.dataset.dueDate) : null;
+
+          switch (currentFilters.due) {
+            case 'overdue':
+              visible = row.dataset.overdue === 'true';
+              break;
+            case 'today':
+              visible = dueDate && dueDate <= today;
+              break;
+            case 'this_week':
+              const weekEnd = new Date(today);
+              weekEnd.setDate(today.getDate() + (7 - today.getDay()));
+              visible = dueDate && dueDate <= weekEnd;
+              break;
+            case 'this_month':
+              const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+              visible = dueDate && dueDate <= monthEnd;
+              break;
+            case 'no_due':
+              visible = row.dataset.hasDue === 'false';
+              break;
+          }
+        }
+
+        // 表示/非表示を設定
+        row.style.display = visible ? '' : 'none';
+
+        // カウントを更新
+        if (visible) {
+          visibleCount++;
+          statusCounts.all++;
+
+          const status = row.dataset.status;
+          if (statusCounts[status] !== undefined) {
+            statusCounts[status]++;
+          }
+
+          if (row.dataset.overdue === 'true') {
+            statusCounts.overdue++;
+          }
         }
       });
-    };
+
+      // カウント表示を更新
+      updateCounters(statusCounts);
+
+      // フィルター状態を保存
+      saveFilterState();
+    }
+
+    // カウンター更新
+    function updateCounters(counts) {
+      Object.keys(counts).forEach(key => {
+        const element = document.getElementById(`count-${key}`);
+        if (element) {
+          element.textContent = counts[key];
+        }
+      });
+    }
+
+    // フィルター状態の保存
+    function saveFilterState() {
+      localStorage.setItem('taskFilters', JSON.stringify(currentFilters));
+    }
+
+    // フィルター状態の復元
+    function restoreFilterState() {
+      const saved = localStorage.getItem('taskFilters');
+      if (saved) {
+        try {
+          const filters = JSON.parse(saved);
+
+          // フォームに値を復元
+          document.getElementById('filter-keyword').value = filters.keyword || '';
+          document.getElementById('filter-status').value = filters.status || '';
+          document.getElementById('filter-priority').value = filters.priority || '';
+          document.getElementById('filter-assignee').value = filters.assignee || '';
+          document.getElementById('filter-due').value = filters.due || '';
+
+          // クイックフィルターボタンの状態を復元
+          if (filters.quickFilter) {
+            document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+              btn.classList.remove('active');
+            });
+            const quickBtn = document.getElementById(`filter-${filters.quickFilter}`);
+            if (quickBtn) {
+              quickBtn.classList.add('active');
+            }
+          }
+
+          currentFilters = filters;
+          applyFilters();
+        } catch (e) {
+          console.warn('フィルター状態の復元に失敗しました:', e);
+        }
+      }
+    }
+
+    // リアルタイム検索（キーワード入力時）
+    document.getElementById('filter-keyword').addEventListener('input', function() {
+      if (currentFilters.quickFilter) {
+        // クイックフィルターがアクティブな場合はリセット
+        document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        currentFilters.quickFilter = '';
+      }
+
+      currentFilters.keyword = this.value.toLowerCase().trim();
+      applyFilters();
+    });
+
+    // フィルター変更時の自動適用
+    ['filter-status', 'filter-priority', 'filter-assignee', 'filter-due'].forEach(id => {
+      document.getElementById(id).addEventListener('change', function() {
+        if (currentFilters.quickFilter) {
+          // クイックフィルターがアクティブな場合はリセット
+          document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+            btn.classList.remove('active');
+          });
+          currentFilters.quickFilter = '';
+        }
+        applyAdvancedFilters();
+      });
+    });
+
+    // ページ読み込み時にフィルター状態を復元
+    restoreFilterState();
 
     // 期限切れタスクのハイライト
     document.querySelectorAll('[data-overdue="true"]').forEach((row) => {

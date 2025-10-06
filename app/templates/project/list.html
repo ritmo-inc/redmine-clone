@@ -10,22 +10,27 @@ block content %}
     </a>
   </div>
 
+
   <div class="card shadow">
     <div class="card-body">
       <div class="table-responsive">
-        <table class="table table-hover">
+        <table id="projectTable" class="table table-hover">
           <thead class="table-light">
             <tr>
-              <th>プロジェクト名</th>
-              <th>説明</th>
-              <th>ステータス</th>
-              <th>作成日</th>
+              <th data-filter-column="プロジェクト名">プロジェクト名</th>
+              <th data-filter-column="説明">説明</th>
+              <th data-filter-column="ステータス">ステータス</th>
+              <th data-filter-column="作成日">作成日</th>
               <th>アクション</th>
             </tr>
           </thead>
           <tbody>
             {% for project in projects %}
-            <tr>
+            <tr
+              data-project-id="{{ project.id }}"
+              data-status="{{ project.status }}"
+              data-created-date="{{ project.created_at.strftime('%Y-%m-%d') }}"
+            >
               <td>
                 <a href="{{ url_for('project.detail', project_id=project.id) }}"
                   >{{ project.name }}</a
@@ -66,4 +71,18 @@ block content %}
     </div>
   </div>
 </div>
+
+<script src="{{ url_for('static', filename='js/table-filter.js') }}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // プロジェクト一覧テーブルフィルターを初期化（ヘッダーフィルター有効）
+    window.projectFilter = new TableFilter('projectTable', {
+      storageKey: 'projectListFilters',
+      enableSearch: false,
+      enableCounters: false,
+      enableHeaderFilters: true,
+      filters: {}
+    });
+  });
+</script>
 {% endblock %}
