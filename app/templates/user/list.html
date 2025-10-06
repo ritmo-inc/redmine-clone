@@ -3,11 +3,11 @@
 {% block content %}
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-users"></i> ユーザー一覧</h2>
-    <div class="d-flex gap-2">
-      <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
-        <i class="fas fa-filter"></i> フィルター
-      </button>
+    <h1 class="h2">
+      <i class="fas fa-users"></i>
+      ユーザー一覧
+    </h1>
+    <div class="btn-group">
       {% if current_user.is_admin %}
       <a href="{{ url_for('user.add_user') }}" class="btn btn-primary">
         <i class="fas fa-user-plus"></i> 新規ユーザー
@@ -16,121 +16,114 @@
     </div>
   </div>
 
-  <!-- フィルター -->
-  <div class="collapse mb-4 filter-section" id="filterCollapse">
-    <div class="card shadow-sm">
-      <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-filter"></i> 検索フィルター</span>
-        <button type="button" class="btn btn-link btn-sm text-decoration-none" id="clearFilters">
-          <i class="fas fa-times"></i> クリア
-        </button>
-      </div>
-      <div class="card-body">
-        <form class="row g-3" method="GET" id="filterForm">
-          <div class="col-md-4">
-            <div class="input-group">
-              <span class="input-group-text"><i class="fas fa-search"></i></span>
-              <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"
-                value="{{ request.args.get('keyword', '') }}">
-            </div>
-          </div>
-          <div class="col-md-4">
-            <select name="role" class="form-select">
-              <option value="">全ての役割</option>
-              <option value="admin" {% if request.args.get('role')=='admin' %}selected{% endif %}>管理者</option>
-              <option value="user" {% if request.args.get('role')=='user' %}selected{% endif %}>一般ユーザー</option>
-            </select>
-          </div>
-          <div class="col-md-4">
-            <select name="status" class="form-select">
-              <option value="">全てのステータス</option>
-              <option value="active" {% if request.args.get('status')=='active' %}selected{% endif %}>アクティブ</option>
-              <option value="inactive" {% if request.args.get('status')=='inactive' %}selected{% endif %}>非アクティブ</option>
-            </select>
-          </div>
-        </form>
+
+  <!-- ユーザー一覧カード -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">ユーザー一覧</h5>
+        <span class="text-muted small">{{ users|length }} 件表示</span>
       </div>
     </div>
-  </div>
 
-  <!-- ユーザー一覧 -->
-  <div class="row g-4">
-    {% for user in users %}
-    <div class="col-md-6 col-lg-4">
-      <div class="card user-card fade-in">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-          <div class="d-flex align-items-center">
-            <div class="avatar-container me-2">
-              {% if user.avatar_url %}
-              <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="rounded-circle" width="40" height="40">
-              {% else %}
-              <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center bg-{{ user.avatar_color }}">
-                {{ user.name[:1].upper() }}
-              </div>
-              {% endif %}
-            </div>
-            <div>
-              <h6 class="mb-0">{{ user.name }}</h6>
-              <small class="text-muted">{{ user.email }}</small>
-            </div>
-          </div>
-          {% if user.is_active %}
-          <span class="badge bg-success rounded-pill">アクティブ</span>
+    <div class="table-responsive">
+      <table id="userTable" class="table table-hover table-striped mb-0">
+        <thead class="table-light">
+          <tr>
+            <th data-filter-column="ユーザー">ユーザー</th>
+            <th data-filter-column="メール">メール</th>
+            <th data-filter-column="役割">役割</th>
+            <th data-filter-column="ステータス">ステータス</th>
+            <th data-filter-column="担当タスク">担当タスク</th>
+            <th data-filter-column="参加プロジェクト">参加プロジェクト</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if users %}
+            {% for user in users %}
+            <tr
+              data-user-id="{{ user.id }}"
+              data-role="{{ 'admin' if user.is_admin else 'user' }}"
+              data-status="{{ 'active' if user.is_active else 'inactive' }}"
+            >
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="avatar-container me-2">
+                    {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="rounded-circle" width="32" height="32">
+                    {% else %}
+                    <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center bg-{{ user.avatar_color }}" style="width: 32px; height: 32px; font-size: 14px;">
+                      {{ user.name[:1].upper() }}
+                    </div>
+                    {% endif %}
+                  </div>
+                  <div>
+                    <span class="fw-bold">{{ user.name }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                {% if user.is_admin %}
+                <span class="badge bg-danger">
+                  <i class="fas fa-user-shield"></i> 管理者
+                </span>
+                {% else %}
+                <span class="badge bg-info">
+                  <i class="fas fa-user"></i> 一般ユーザー
+                </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if user.is_active %}
+                <span class="badge bg-success">アクティブ</span>
+                {% else %}
+                <span class="badge bg-secondary">非アクティブ</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge bg-primary rounded-pill">{{ user.assigned_tasks|length }}</span>
+              </td>
+              <td>
+                <span class="badge bg-info rounded-pill">{{ user.projects_list|length }}</span>
+              </td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  {% if current_user.is_admin %}
+                  <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-warning">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteUser('{{ user.id }}')">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
           {% else %}
-          <span class="badge bg-secondary rounded-pill">非アクティブ</span>
+            <tr>
+              <td colspan="7" class="text-center py-4">
+                <div class="text-muted">
+                  <i class="fas fa-users fa-3x mb-3"></i>
+                  <h5>ユーザーが見つかりません</h5>
+                  <p>ユーザーがありません。</p>
+                  {% if current_user.is_admin %}
+                  <a href="{{ url_for('user.add_user') }}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> 新しいユーザーを作成
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
           {% endif %}
-        </div>
-        <div class="card-body">
-          <div class="mb-3">
-            <h6 class="mb-2">役割</h6>
-            {% if user.is_admin %}
-            <span class="badge bg-danger"><i class="fas fa-user-shield"></i> 管理者</span>
-            {% else %}
-            <span class="badge bg-info"><i class="fas fa-user"></i> 一般ユーザー</span>
-            {% endif %}
-          </div>
-
-          <div class="mb-3">
-            <h6 class="mb-2">アクティビティ</h6>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">担当タスク</span>
-              <span class="badge bg-primary rounded-pill">{{ user.assigned_tasks|length }}</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">完了タスク</span>
-              <span class="badge bg-success rounded-pill">{{ user.done_tasks|length }}</span>
-            </div>
-            <div class="d-flex justify-content-between">
-              <span class="text-muted">参加プロジェクト</span>
-              <span class="badge bg-info rounded-pill">{{ user.projects_list|length }}</span>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <h6 class="mb-2">最近の活動</h6>
-            <div class="activity-timeline">
-              <p class="text-muted mb-0"><small>最近の活動はありません</small></p>
-            </div>
-          </div>
-        </div>
-        <div class="card-footer">
-          <div class="btn-group w-100">
-            <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-outline-primary">
-              <i class="fas fa-eye"></i> 詳細
-            </a>
-            {% if current_user.is_admin %}
-            <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-outline-warning">
-              <i class="fas fa-edit"></i> 編集
-            </a>
-            <button type="button" class="btn btn-outline-danger" onclick="confirmDeleteUser('{{ user.id }}')">
-              <i class="fas fa-trash"></i> 削除
-            </button>
-            {% endif %}
-          </div>
-        </div>
-      </div>
+        </tbody>
+      </table>
     </div>
-    {% endfor %}
   </div>
 </div>
 
@@ -157,35 +150,24 @@
   </div>
 </div>
 
+<script src="{{ url_for('static', filename='js/table-filter.js') }}"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // フィルターフォームの自動送信
-  const filterInputs = document.querySelectorAll('#filterForm select, #filterForm input[type="text"]');
-  filterInputs.forEach(input => {
-    input.addEventListener('change', function() {
-      filterForm.submit();
+  document.addEventListener('DOMContentLoaded', function() {
+    // ユーザー一覧テーブルフィルターを初期化（ヘッダーフィルター有効）
+    window.userFilter = new TableFilter('userTable', {
+      storageKey: 'userListFilters',
+      enableSearch: false,
+      enableCounters: false,
+      enableHeaderFilters: true,
+      filters: {}
     });
   });
 
-  // フィルタークリア
-  document.getElementById('clearFilters').addEventListener('click', function() {
-    const inputs = filterForm.querySelectorAll('input, select');
-    inputs.forEach(input => {
-      if (input.type === 'text') {
-        input.value = '';
-      } else if (input.tagName === 'SELECT') {
-        input.selectedIndex = 0;
-      }
-    });
-    filterForm.submit();
-  });
-});
-
-function confirmDeleteUser(userId) {
-  const deleteUserForm = document.getElementById('deleteUserForm');
-  deleteUserForm.action = `{{ url_for('user.admin_delete_user', user_id=0) }}`.replace('0', userId);
-  const deleteUserModal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
-  deleteUserModal.show();
-}
+  function confirmDeleteUser(userId) {
+    const deleteUserForm = document.getElementById('deleteUserForm');
+    deleteUserForm.action = `{{ url_for('user.admin_delete_user', user_id=0) }}`.replace('0', userId);
+    const deleteUserModal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
+    deleteUserModal.show();
+  }
 </script>
 {% endblock %}

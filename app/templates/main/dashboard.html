@@ -160,41 +160,73 @@
         <div class="col-md-6 mb-4">
           <div class="card">
             <div class="card-header">
-              <h5 class="card-title mb-0">
-                <i class="bi bi-clock-history"></i>
-                最近の更新
-              </h5>
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                  <i class="bi bi-clock-history"></i>
+                  最近の更新
+                </h5>
+              </div>
             </div>
             <div class="card-body">
+              <div class="mb-3">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="タスク検索..."
+                  data-table-search="recentTasksTable"
+                />
+              </div>
               {% if recent_tasks %}
-              <div class="list-group list-group-flush">
-                {% for task in recent_tasks %}
-                <div class="list-group-item border-0 px-0">
-                  <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                      <h6 class="mb-1">
-                        <a
-                          href="{{ url_for('task.detail', task_id=task.id) }}"
-                          class="text-decoration-none"
-                        >
-                          {{ task.title }}
-                        </a>
-                      </h6>
-                      <p class="mb-1 text-muted small">
-                        プロジェクト: {{ task.project.name }}
-                      </p>
-                      <small class="text-muted">
-                        {{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}
-                      </small>
-                    </div>
-                    <span
-                      class="badge bg-{% if task.status == '完了' %}success{% elif task.status == '進行中' %}warning{% else %}secondary{% endif %}"
+              <div class="table-responsive">
+                <table id="recentTasksTable" class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th data-filter-column="タスク">タスク</th>
+                      <th data-filter-column="ステータス">ステータス</th>
+                      <th data-filter-column="更新日">更新日</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for task in recent_tasks %}
+                    <tr
+                      data-task-id="{{ task.id }}"
+                      data-status="{{ task.status.value if task.status else 'unknown' }}"
+                      data-project="{{ task.project.name if task.project else 'プロジェクトなし' }}"
                     >
-                      {{ task.status }}
-                    </span>
-                  </div>
-                </div>
-                {% endfor %}
+                      <td>
+                        <div>
+                          <a
+                            href="{{ url_for('task.detail', task_id=task.id) }}"
+                            class="text-decoration-none fw-bold"
+                          >
+                            {{ task.title }}
+                          </a>
+                          <br>
+                          <small class="text-muted">{{ task.project.name if task.project else 'プロジェクトなし' }}</small>
+                        </div>
+                      </td>
+                      <td>
+                        {% if task.status %}
+                          {% if task.status.value == 'todo' %}
+                          <span class="badge bg-secondary">未対応</span>
+                          {% elif task.status.value == 'in_progress' %}
+                          <span class="badge bg-warning">進行中</span>
+                          {% elif task.status.value == 'done' %}
+                          <span class="badge bg-success">完了</span>
+                          {% else %}
+                          <span class="badge bg-secondary">{{ task.status.label }}</span>
+                          {% endif %}
+                        {% else %}
+                        <span class="text-muted">ステータスなし</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <small>{{ task.updated_at.strftime('%m-%d %H:%M') if task.updated_at else '' }}</small>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
               </div>
               {% else %}
               <p class="text-muted mb-0">最近の更新はありません。</p>
@@ -207,44 +239,77 @@
         <div class="col-md-6 mb-4">
           <div class="card">
             <div class="card-header">
-              <h5 class="card-title mb-0">
-                <i class="bi bi-exclamation-triangle"></i>
-                期限が近いタスク
-              </h5>
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  期限が近いタスク
+                </h5>
+              </div>
             </div>
             <div class="card-body">
+              <div class="mb-3">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="タスク検索..."
+                  data-table-search="upcomingTasksTable"
+                />
+              </div>
               {% if upcoming_tasks %}
-              <div class="list-group list-group-flush">
-                {% for task in upcoming_tasks %}
-                <div class="list-group-item border-0 px-0">
-                  <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                      <h6 class="mb-1">
-                        <a
-                          href="{{ url_for('task.detail', task_id=task.id) }}"
-                          class="text-decoration-none"
-                        >
-                          {{ task.title }}
-                        </a>
-                      </h6>
-                      <p class="mb-1 text-muted small">
-                        プロジェクト: {{ task.project.name }}
-                      </p>
-                      <small
-                        class="{% if task.due_at and task.due_at.date() <= (datetime.now().date() + timedelta(days=1)) %}text-danger{% else %}text-warning{% endif %}"
-                      >
-                        期限: {{ task.due_at.strftime('%Y-%m-%d') if task.due_at
-                        else 'なし' }}
-                      </small>
-                    </div>
-                    <span
-                      class="badge bg-{% if task.status == '完了' %}success{% elif task.status == '進行中' %}warning{% else %}secondary{% endif %}"
+              <div class="table-responsive">
+                <table id="upcomingTasksTable" class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th data-filter-column="タスク">タスク</th>
+                      <th data-filter-column="ステータス">ステータス</th>
+                      <th data-filter-column="期限">期限</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for task in upcoming_tasks %}
+                    <tr
+                      data-task-id="{{ task.id }}"
+                      data-status="{{ task.status.value if task.status else 'unknown' }}"
+                      data-project="{{ task.project.name if task.project else 'プロジェクトなし' }}"
                     >
-                      {{ task.status }}
-                    </span>
-                  </div>
-                </div>
-                {% endfor %}
+                      <td>
+                        <div>
+                          <a
+                            href="{{ url_for('task.detail', task_id=task.id) }}"
+                            class="text-decoration-none fw-bold"
+                          >
+                            {{ task.title }}
+                          </a>
+                          <br>
+                          <small class="text-muted">{{ task.project.name if task.project else 'プロジェクトなし' }}</small>
+                        </div>
+                      </td>
+                      <td>
+                        {% if task.status %}
+                          {% if task.status.value == 'todo' %}
+                          <span class="badge bg-secondary">未対応</span>
+                          {% elif task.status.value == 'in_progress' %}
+                          <span class="badge bg-warning">進行中</span>
+                          {% elif task.status.value == 'done' %}
+                          <span class="badge bg-success">完了</span>
+                          {% else %}
+                          <span class="badge bg-secondary">{{ task.status.label }}</span>
+                          {% endif %}
+                        {% else %}
+                        <span class="text-muted">ステータスなし</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <small
+                          class="{% if task.due_date and task.due_date <= (datetime.now().date() + timedelta(days=1)) %}text-danger{% else %}text-warning{% endif %}"
+                        >
+                          {{ task.due_date.strftime('%m-%d') if task.due_date else 'なし' }}
+                        </small>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
               </div>
               {% else %}
               <p class="text-muted mb-0">期限が近いタスクはありません。</p>
@@ -258,46 +323,84 @@
       <div class="row">
         <div class="col-12">
           <div class="card">
-            <div
-              class="card-header d-flex justify-content-between align-items-center"
-            >
-              <h5 class="card-title mb-0">
-                <i class="bi bi-folder"></i>
-                プロジェクト一覧
-              </h5>
-              <a
-                href="{{ url_for('project.list_projects') }}"
-                class="btn btn-sm btn-outline-primary"
-              >
-                すべて表示
-              </a>
+            <div class="card-header">
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                  <i class="bi bi-folder"></i>
+                  プロジェクト一覧
+                </h5>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge bg-light text-dark" data-result-count="dashboardProjectsTable">
+                    {{ user_projects|length if user_projects else 0 }}件
+                  </span>
+                  <button class="btn btn-outline-secondary btn-sm" onclick="dashboardProjectsFilter.clearAllFilters()">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                  <a
+                    href="{{ url_for('project.list_projects') }}"
+                    class="btn btn-sm btn-outline-primary"
+                  >
+                    すべて表示
+                  </a>
+                </div>
+              </div>
             </div>
             <div class="card-body">
+              <div class="mb-3">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="プロジェクト検索..."
+                  data-table-search="dashboardProjectsTable"
+                />
+              </div>
               {% if user_projects %}
-              <div class="row">
-                {% for project in user_projects %}
-                <div class="col-md-4 mb-3">
-                  <div class="card">
-                    <div class="card-body">
-                      <h6 class="card-title">
+              <div class="table-responsive">
+                <table id="dashboardProjectsTable" class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th data-filter-column="プロジェクト名">プロジェクト名</th>
+                      <th data-filter-column="説明">説明</th>
+                      <th data-filter-column="ステータス">ステータス</th>
+                      <th data-filter-column="作成日">作成日</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for project in user_projects %}
+                    <tr
+                      data-project-id="{{ project.id }}"
+                      data-status="{{ project.status }}"
+                      data-created-date="{{ project.created_at.strftime('%Y-%m-%d') }}"
+                    >
+                      <td>
                         <a
                           href="{{ url_for('project.detail', project_id=project.id) }}"
-                          class="text-decoration-none"
+                          class="text-decoration-none fw-bold"
                         >
                           {{ project.name }}
                         </a>
-                      </h6>
-                      <p class="card-text text-muted small">
-                        {{ project.description[:100] }}{% if
-                        project.description|length > 100 %}...{% endif %}
-                      </p>
-                      <small class="text-muted">
-                        作成日: {{ project.created_at.strftime('%Y-%m-%d') }}
-                      </small>
-                    </div>
-                  </div>
-                </div>
-                {% endfor %}
+                      </td>
+                      <td>
+                        <small class="text-muted">
+                          {{ project.description[:80] }}{% if project.description|length > 80 %}...{% endif %}
+                        </small>
+                      </td>
+                      <td>
+                        {% if project.status == 'done' %}
+                        <span class="badge bg-success">完了</span>
+                        {% elif project.status == 'active' %}
+                        <span class="badge bg-primary">アクティブ</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ project.status }}</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <small>{{ project.created_at.strftime('%m-%d') }}</small>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
               </div>
               {% else %}
               <p class="text-muted mb-0">参加中のプロジェクトはありません。</p>
@@ -309,8 +412,9 @@
     </div>
     {% endblock %}
 
-    <!-- Day 17: 現在時刻表示機能 -->
+    <!-- Day 17: 現在時刻表示機能とテーブルフィルター -->
     {% block extra_scripts %}
+    <script src="{{ url_for('static', filename='js/table-filter.js') }}"></script>
     <script>
       // 現在時刻をリアルタイム表示
       function updateTime() {
@@ -343,6 +447,37 @@
             }, index * 200);
           }
         });
+
+        // ダッシュボードの各テーブルフィルターを初期化（ヘッダーフィルター有効）
+        {% if recent_tasks %}
+        window.recentTasksFilter = new TableFilter('recentTasksTable', {
+          storageKey: 'dashboardRecentTasksFilters',
+          enableSearch: true,
+          enableCounters: false,
+          enableHeaderFilters: true,
+          filters: {}
+        });
+        {% endif %}
+
+        {% if upcoming_tasks %}
+        window.upcomingTasksFilter = new TableFilter('upcomingTasksTable', {
+          storageKey: 'dashboardUpcomingTasksFilters',
+          enableSearch: true,
+          enableCounters: false,
+          enableHeaderFilters: true,
+          filters: {}
+        });
+        {% endif %}
+
+        {% if user_projects %}
+        window.dashboardProjectsFilter = new TableFilter('dashboardProjectsTable', {
+          storageKey: 'dashboardProjectsFilters',
+          enableSearch: true,
+          enableCounters: false,
+          enableHeaderFilters: true,
+          filters: {}
+        });
+        {% endif %}
       });
 
       function animateCounter(element, start, end, duration) {
