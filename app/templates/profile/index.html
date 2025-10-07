@@ -16,7 +16,7 @@ block content %}
 
   <div class="row">
     <!-- 左カラム -->
-    <div class="col-lg-4">
+    <div class="col-lg-4 mb-4">
       <!-- プロファイルカード -->
       <div class="card shadow-sm mb-4">
         <div class="card-body text-center">
@@ -67,21 +67,6 @@ block content %}
           {% endif %}
           #}
 
-          <!-- 基本情報 -->
-          <div class="row text-center">
-            <div class="col-6">
-              <small class="text-muted d-block">最終ログイン</small>
-              <strong>
-                {% if user.last_login_at %} {{
-                user.last_login_at.strftime('%Y-%m-%d') }} {% else %} 未記録 {%
-                endif %}
-              </strong>
-            </div>
-            <div class="col-6">
-              <small class="text-muted d-block">ログイン回数</small>
-              <strong>{{ user.login_count }}回</strong>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -103,18 +88,12 @@ block content %}
           >
             <i class="fas fa-lock"></i> パスワード変更
           </a>
-          <a
-            href="{{ url_for('user.profile') }}"
-            class="list-group-item list-group-item-action"
-          >
-            <i class="fas fa-cog"></i> 通知設定
-          </a>
-          <a
-            href="{{ url_for('user.profile') }}"
-            class="list-group-item list-group-item-action"
-          >
-            <i class="fas fa-history"></i> アクティビティ履歴
-          </a>
+          <div class="list-group-item text-muted">
+            <i class="fas fa-cog"></i> 通知設定 <small>(準備中)</small>
+          </div>
+          <div class="list-group-item text-muted">
+            <i class="fas fa-history"></i> アクティビティ履歴 <small>(準備中)</small>
+          </div>
         </div>
       </div>
     </div>
