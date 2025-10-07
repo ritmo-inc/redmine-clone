@@ -329,20 +329,12 @@
                   <i class="bi bi-folder"></i>
                   プロジェクト一覧
                 </h5>
-                <div class="d-flex align-items-center gap-2">
-                  <span class="badge bg-light text-dark" data-result-count="dashboardProjectsTable">
-                    {{ user_projects|length if user_projects else 0 }}件
-                  </span>
-                  <button class="btn btn-outline-secondary btn-sm" onclick="dashboardProjectsFilter.clearAllFilters()">
-                    <i class="bi bi-x-lg"></i>
-                  </button>
-                  <a
-                    href="{{ url_for('project.list_projects') }}"
-                    class="btn btn-sm btn-outline-primary"
-                  >
-                    すべて表示
-                  </a>
-                </div>
+                <a
+                  href="{{ url_for('project.list_projects') }}"
+                  class="btn btn-sm btn-outline-primary"
+                >
+                  すべて表示
+                </a>
               </div>
             </div>
             <div class="card-body">
