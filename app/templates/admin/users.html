@@ -27,7 +27,6 @@
                   <th>部署</th>
                   <th>管理者</th>
                   <th>アクティブ</th>
-                  <th>最終ログイン</th>
                   <th>操作</th>
                 </tr>
               </thead>
@@ -59,12 +58,6 @@
                     <span class="badge bg-success">有効</span>
                     {% else %}
                     <span class="badge bg-warning">無効</span>
-                    {% endif %}
-                  </td>
-                  <td>
-                    {% if user.last_login_at %} {{
-                    user.last_login_at.strftime('%Y-%m-%d %H:%M') }} {% else %}
-                    <span class="text-muted">未ログイン</span>
                     {% endif %}
                   </td>
                   <td>

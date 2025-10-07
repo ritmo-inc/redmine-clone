@@ -24,14 +24,6 @@ content %}
               {{ "管理者" if current_user.is_admin else "一般ユーザー" }}
             </div>
           </div>
-          <div class="row mb-3">
-            <div class="col-md-4 fw-bold">最終ログイン:</div>
-            <div class="col-md-8">
-              {% if current_user.last_login %} {{
-              current_user.last_login.strftime('%Y-%m-%d %H:%M') }} {% else %}
-              情報なし {% endif %}
-            </div>
-          </div>
         </div>
       </div>
 
