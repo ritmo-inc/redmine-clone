@@ -19,6 +19,7 @@ class TableFilter {
         this.currentFilters = {};
         this.columnData = {};
         this.activeDropdowns = [];
+        this.sortState = { column: null, direction: 'asc' };
         this.init();
     }
 
@@ -32,6 +33,7 @@ class TableFilter {
         if (this.options.enableHeaderFilters) {
             this.setupHeaderFilters();
         }
+        this.setupSorting();
         this.loadFilterState();
         this.bindEvents();
         this.applyFilters();
@@ -337,19 +339,50 @@ class TableFilter {
         // 既存のフィルターアイコンがあるかチェック
         if (header.querySelector('.filter-icon')) return;
 
+        // ヘッダーコンテナを作成
+        const headerContainer = document.createElement('div');
+        headerContainer.className = 'd-flex align-items-center justify-content-between w-100';
+        headerContainer.style.cursor = 'pointer';
+
+        // 元のテキストを移動
+        const originalText = header.innerHTML;
+        header.innerHTML = '';
+
+        const textSpan = document.createElement('span');
+        textSpan.innerHTML = originalText;
+        headerContainer.appendChild(textSpan);
+
+        // アイコンコンテナ
+        const iconsContainer = document.createElement('span');
+        iconsContainer.className = 'd-flex align-items-center ms-2';
+
+        // ソートインジケーター
+        const sortIcon = document.createElement('span');
+        sortIcon.className = 'sort-icon';
+        sortIcon.innerHTML = '<i class="bi bi-arrow-down-up" style="font-size: 12px; color: #6c757d;"></i>';
+        sortIcon.setAttribute('data-column', columnName);
+        sortIcon.setAttribute('data-column-index', columnIndex);
+        iconsContainer.appendChild(sortIcon);
+
         // フィルターアイコンを作成
         const filterIcon = document.createElement('span');
-        filterIcon.className = 'filter-icon ms-2';
+        filterIcon.className = 'filter-icon ms-1';
         filterIcon.innerHTML = '<i class="bi bi-funnel" style="font-size: 12px; cursor: pointer; color: #6c757d;"></i>';
-        filterIcon.style.position = 'relative';
         filterIcon.setAttribute('data-column', columnName);
         filterIcon.setAttribute('data-column-index', columnIndex);
+        iconsContainer.appendChild(filterIcon);
 
-        // ヘッダーにアイコンを追加
-        header.style.position = 'relative';
-        header.appendChild(filterIcon);
+        headerContainer.appendChild(iconsContainer);
+        header.appendChild(headerContainer);
 
-        // クリックイベントを追加
+        // ヘッダー全体にソートのクリックイベントを追加
+        header.addEventListener('click', (e) => {
+            if (!e.target.closest('.filter-icon')) {
+                this.sortTable(columnName, columnIndex);
+            }
+        });
+
+        // フィルターアイコンのクリックイベント
         filterIcon.addEventListener('click', (e) => {
             e.stopPropagation();
             this.toggleFilterDropdown(filterIcon, columnName, columnIndex);
@@ -483,6 +516,13 @@ class TableFilter {
         selectAll.addEventListener('change', (e) => {
             const checkboxes = dropdown.querySelectorAll(`input[name="filter_${columnName}"]`);
             checkboxes.forEach(checkbox => checkbox.checked = e.target.checked);
+
+            // すべて選択された場合は自動的にフィルターを適用してアイコンをリセット
+            if (e.target.checked) {
+                this.currentFilters[columnName.toLowerCase()] = '';
+                this.applyFilters();
+                this.updateHeaderFilterIcons();
+            }
         });
 
         // 個別選択
@@ -508,8 +548,15 @@ class TableFilter {
         applyBtn.addEventListener('click', () => {
             const selectedCheckboxes = dropdown.querySelectorAll(`input[name="filter_${columnName}"]:checked`);
             const filterValues = Array.from(selectedCheckboxes).map(cb => cb.value);
+            const allValues = this.columnData[columnName] || [];
 
-            this.currentFilters[columnName.toLowerCase()] = filterValues.length > 0 ? filterValues : '';
+            // すべての値が選択されている場合はフィルターなしとして扱う
+            if (filterValues.length === 0 || filterValues.length === allValues.length) {
+                this.currentFilters[columnName.toLowerCase()] = '';
+            } else {
+                this.currentFilters[columnName.toLowerCase()] = filterValues;
+            }
+
             this.applyFilters();
             this.updateHeaderFilterIcons();
             this.closeAllDropdowns();
@@ -538,10 +585,15 @@ class TableFilter {
         const filterIcons = this.table.querySelectorAll('.filter-icon');
         filterIcons.forEach(icon => {
             const columnName = icon.getAttribute('data-column');
-            const hasFilter = this.currentFilters[columnName.toLowerCase()];
+            const filterValue = this.currentFilters[columnName.toLowerCase()];
             const iconElement = icon.querySelector('i');
 
-            if (hasFilter) {
+            // フィルターが設定されているかチェック（空の配列や空文字列は「フィルターなし」として扱う）
+            const hasActiveFilter = filterValue &&
+                ((Array.isArray(filterValue) && filterValue.length > 0 && filterValue.length < (this.columnData[columnName] || []).length) ||
+                 (!Array.isArray(filterValue) && filterValue !== ''));
+
+            if (hasActiveFilter) {
                 iconElement.style.color = '#0d6efd';
                 iconElement.className = 'bi bi-funnel-fill';
             } else {
@@ -549,6 +601,123 @@ class TableFilter {
                 iconElement.className = 'bi bi-funnel';
             }
         });
+    }
+
+    setupSorting() {
+        // ソート機能は addHeaderFilter で個別に設定される
+    }
+
+    sortTable(columnName, columnIndex) {
+        // ソート方向を更新
+        if (this.sortState.column === columnName) {
+            this.sortState.direction = this.sortState.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            this.sortState.column = columnName;
+            this.sortState.direction = 'asc';
+        }
+
+        // テーブルの行を取得
+        const tbody = this.table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+
+        // ソートを実行
+        rows.sort((a, b) => {
+            const aCell = a.querySelectorAll('td')[columnIndex];
+            const bCell = b.querySelectorAll('td')[columnIndex];
+
+            if (!aCell || !bCell) return 0;
+
+            const aValue = this.getSortValue(aCell, columnName);
+            const bValue = this.getSortValue(bCell, columnName);
+
+            let comparison = 0;
+
+            // データ型に応じたソート処理
+            if (this.isNumeric(aValue) && this.isNumeric(bValue)) {
+                comparison = parseFloat(aValue) - parseFloat(bValue);
+            } else if (this.isDate(aValue) && this.isDate(bValue)) {
+                comparison = new Date(aValue) - new Date(bValue);
+            } else {
+                // 文字列として比較
+                comparison = aValue.toString().localeCompare(bValue.toString(), 'ja');
+            }
+
+            return this.sortState.direction === 'asc' ? comparison : -comparison;
+        });
+
+        // ソート結果をテーブルに適用
+        rows.forEach(row => tbody.appendChild(row));
+
+        // ソートインジケーターを更新
+        this.updateSortIndicators();
+    }
+
+    getSortValue(cell, columnName) {
+        // data属性がある場合はそれを使用
+        const row = cell.closest('tr');
+        const dataValue = row.getAttribute(`data-${columnName.toLowerCase()}`);
+        if (dataValue) return dataValue;
+
+        // セルのテキスト内容を使用
+        let value = cell.textContent.trim();
+
+        // 特定のパターンを処理
+        // 日付パターン (YYYY-MM-DD, MM-DD, YYYY年MM月DD日など)
+        const datePattern = /(\d{4}-\d{2}-\d{2}|\d{2}-\d{2}|\d{4}年\d{1,2}月\d{1,2}日)/;
+        const dateMatch = value.match(datePattern);
+        if (dateMatch) return dateMatch[0];
+
+        // 数値パターン (3件、#0001など)
+        const numberPattern = /(\d+)/;
+        const numberMatch = value.match(numberPattern);
+        if (numberMatch && value.includes('件')) {
+            return numberMatch[0];
+        }
+
+        // タスクIDパターン (#0001)
+        if (value.startsWith('#')) {
+            const idMatch = value.match(/#(\d+)/);
+            if (idMatch) return idMatch[1].padStart(10, '0');
+        }
+
+        return value;
+    }
+
+    isNumeric(value) {
+        return !isNaN(parseFloat(value)) && isFinite(value);
+    }
+
+    isDate(value) {
+        // 日付パターンをチェック
+        const datePatterns = [
+            /^\d{4}-\d{2}-\d{2}$/,
+            /^\d{2}-\d{2}$/,
+            /^\d{4}年\d{1,2}月\d{1,2}日$/
+        ];
+
+        return datePatterns.some(pattern => pattern.test(value)) && !isNaN(Date.parse(value));
+    }
+
+    updateSortIndicators() {
+        // 全てのソートアイコンをリセット
+        const sortIcons = this.table.querySelectorAll('.sort-icon i');
+        sortIcons.forEach(icon => {
+            icon.className = 'bi bi-arrow-down-up';
+            icon.style.color = '#6c757d';
+        });
+
+        // アクティブなソートアイコンを更新
+        if (this.sortState.column) {
+            const activeSortIcon = this.table.querySelector(`.sort-icon[data-column="${this.sortState.column}"] i`);
+            if (activeSortIcon) {
+                activeSortIcon.style.color = '#0d6efd';
+                if (this.sortState.direction === 'asc') {
+                    activeSortIcon.className = 'bi bi-arrow-up';
+                } else {
+                    activeSortIcon.className = 'bi bi-arrow-down';
+                }
+            }
+        }
     }
 }
 
