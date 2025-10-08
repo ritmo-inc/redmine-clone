@@ -94,7 +94,7 @@
                     <i class="fas fa-eye"></i>
                   </a>
                   {% if current_user.is_admin %}
-                  <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-warning">
+                  <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
                     <i class="fas fa-edit"></i>
                   </a>
                   <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteUser('{{ user.id }}')">

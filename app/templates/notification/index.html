@@ -52,7 +52,7 @@ content %}
           <div class="notification-content flex-grow-1">
             <div class="d-flex align-items-center mb-2">
               <span
-                class="notification-type badge badge-{{ 'primary' if notification.type == 'task_created' else 'info' if notification.type == 'task_updated' else 'success' }} mr-2"
+                class="notification-type badge bg-{{ 'primary' if notification.type == 'task_created' else 'info' if notification.type == 'task_updated' else 'success' }} me-2"
               >
                 {{ '新規作成' if notification.type == 'task_created' else
                 'タスク更新' if notification.type == 'task_updated' else
@@ -60,7 +60,7 @@ content %}
               </span>
 
               {% if not notification.is_read %}
-              <span class="badge badge-danger">未読</span>
+              <span class="badge bg-danger">未読</span>
               {% endif %}
             </div>
 
