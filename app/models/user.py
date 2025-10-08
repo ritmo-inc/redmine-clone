@@ -61,6 +61,17 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
         lazy=True,
         back_populates="creator",
     )
+    notifications = relationship(
+        "Notification",
+        back_populates="user",
+        lazy=True,
+        order_by="desc(Notification.created_at)"
+    )
+    notification_settings = relationship(
+        "NotificationSettings",
+        back_populates="user",
+        uselist=False
+    )
 
     # コメント関連のリレーションシップ
     comments = relationship("Comment", back_populates="user", lazy="dynamic")

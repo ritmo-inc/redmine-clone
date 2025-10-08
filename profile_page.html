@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>おっと！問題が発生しました</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css"
+    />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/"
+          >Redmine Clone</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            
+            <li class="nav-item">
+              <a class="nav-link" href="/dashboard/"
+                >ダッシュボード</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/projects/"
+                >プロジェクト</a
+              >
+            </li>
+            
+          </ul>
+          <ul class="navbar-nav">
+            
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="navbarDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                admin
+              </a>
+              <ul
+                class="dropdown-menu dropdown-menu-end"
+                aria-labelledby="navbarDropdown"
+              >
+                <li>
+                  <a class="dropdown-item" href="/profile"
+                    >プロフィール</a
+                  >
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a class="dropdown-item" href="/logout"
+                    >ログアウト</a
+                  >
+                </li>
+              </ul>
+            </li>
+            
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+         
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+      <div class="card border-0 shadow-lg">
+        <div class="card-body p-5">
+          <div class="mb-4">
+            
+            <i
+              class="fas fa-exclamation-triangle text-warning"
+              style="font-size: 4rem"
+            ></i>
+            
+          </div>
+
+          <h2 class="text-primary mb-3">
+            おっと！問題が発生しました
+          </h2>
+
+          <p class="lead text-muted mb-4">
+            申し訳ございません。<br>一時的な問題が発生している可能性があります。
+          </p>
+
+          <div class="d-grid gap-2 d-md-block">
+            <a
+              href="/dashboard/"
+              class="btn btn-primary btn-lg me-2"
+            >
+              <i class="fas fa-home me-1"></i>ホームに戻る
+            </a>
+            
+            <button
+              onclick="history.back()"
+              class="btn btn-outline-secondary btn-lg"
+            >
+              <i class="fas fa-arrow-left me-1"></i>前のページに戻る
+            </button>
+            
+          </div>
+
+          <hr class="my-4" />
+
+          <small class="text-muted">
+            
+            問題が続く場合は、しばらく時間をおいてから再度お試しください。 
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div>
+
+    <footer class="footer mt-auto py-3 bg-light">
+      <div class="container text-center">
+        <span class="text-muted">© 2024 Redmine Clone by Yuki Uchida</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Enhanced flash message styling -->
+    <style>
+      .flash-message-enhanced.alert-danger,
+      .flash-message-enhanced.alert-error {
+        background-color: #f8d7da !important;
+        border: 2px solid #dc3545 !important;
+        opacity: 0.98 !important;
+      }
+
+      .flash-message-enhanced.alert-warning {
+        background-color: #fff3cd !important;
+        border: 2px solid #ffc107 !important;
+        opacity: 0.98 !important;
+      }
+
+      .flash-message-enhanced.alert-info {
+        background-color: #d1ecf1 !important;
+        border: 2px solid #17a2b8 !important;
+        opacity: 0.98 !important;
+      }
+
+      .flash-message-enhanced.alert-success {
+        background-color: #d4edda !important;
+        border: 2px solid #28a745 !important;
+        opacity: 0.98 !important;
+      }
+    </style>
+
+    <!-- Auto-hide flash messages after 5 seconds (except important ones) -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+          // 重要なメッセージ（danger, warning, error, info）は自動非表示にしない
+          const isImportant = alert.classList.contains('alert-danger') ||
+                             alert.classList.contains('alert-warning') ||
+                             alert.classList.contains('alert-error') ||
+                             alert.classList.contains('alert-info');
+
+          if (!isImportant) {
+            // 一般的なメッセージ（success）のみ5秒後に自動非表示
+            setTimeout(function() {
+              alert.style.transition = 'opacity 0.5s ease-out';
+              alert.style.opacity = '0';
+              setTimeout(function() {
+                alert.remove();
+              }, 500);
+            }, 5000); // 5秒後に自動で非表示
+          } else {
+            // 重要なメッセージには閉じるボタンのイベントを設定
+            const closeButton = alert.querySelector('.btn-close');
+            if (closeButton) {
+              closeButton.addEventListener('click', function() {
+                alert.style.transition = 'opacity 0.5s ease-out';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                  alert.remove();
+                }, 500);
+              });
+            }
+          }
+        });
+      });
+    </script>
+
+    
+  </body>
+</html>

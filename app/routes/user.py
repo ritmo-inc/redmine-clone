@@ -179,7 +179,76 @@ def logout():
 @login_required
 def profile():
     """ユーザープロフィール表示"""
-    return render_template("profile/index.html", user=current_user)
+    from app.models.project import Project
+    from app.models.task import Task
+    from app.models.comment import Comment
+
+    # ユーザーが作成したプロジェクトを取得
+    projects = db.session.execute(
+        db.select(Project)
+        .filter(Project.created_by == current_user.id)
+        .order_by(Project.created_at.desc())
+        .limit(6)  # 最大6件表示
+    ).scalars().all()
+
+    # アクティビティサマリーのデータを取得
+    # 総タスク数（作成者または担当者として）
+    total_tasks = db.session.execute(
+        db.select(db.func.count(Task.id))
+        .filter(
+            db.or_(
+                Task.created_by == current_user.id,
+                Task.assignee_id == current_user.id
+            )
+        )
+    ).scalar() or 0
+
+    # 完了タスク数
+    done_tasks = db.session.execute(
+        db.select(db.func.count(Task.id))
+        .filter(
+            db.and_(
+                Task.status == "done",
+                db.or_(
+                    Task.created_by == current_user.id,
+                    Task.assignee_id == current_user.id
+                )
+            )
+        )
+    ).scalar() or 0
+
+    # 進行中タスク数
+    in_progress_tasks = db.session.execute(
+        db.select(db.func.count(Task.id))
+        .filter(
+            db.and_(
+                Task.status == "in_progress",
+                db.or_(
+                    Task.created_by == current_user.id,
+                    Task.assignee_id == current_user.id
+                )
+            )
+        )
+    ).scalar() or 0
+
+    # コメント数（ユーザーが投稿したコメント）
+    comment_count = db.session.execute(
+        db.select(db.func.count(Comment.id))
+        .filter(Comment.user_id == current_user.id)
+    ).scalar() or 0
+
+    # 統計データをまとめる
+    activity_stats = {
+        'total_tasks': total_tasks,
+        'done_tasks': done_tasks,
+        'in_progress_tasks': in_progress_tasks,
+        'comment_count': comment_count
+    }
+
+    return render_template("profile/index.html",
+                         user=current_user,
+                         projects=projects,
+                         activity_stats=activity_stats)
 
 
 @user_bp.route("/profile/edit", methods=["GET", "POST"])
@@ -320,6 +389,133 @@ def edit_user(user_id):
             return handle_database_error(e, "ユーザー情報の更新に失敗しました。")
 
     return render_template("user/edit_user.html", user=user)
+
+
+@user_bp.route("/profile/activity")
+@login_required
+def activity_history():
+    """ユーザーのアクティビティ履歴表示"""
+    from app.models.project import Project
+    from app.models.task import Task
+    from app.models.comment import Comment
+    from datetime import datetime, timedelta
+
+    # ページネーション設定
+    page = request.args.get("page", 1, type=int)
+    per_page = 20
+
+    # 日付フィルター
+    days = request.args.get("days", 30, type=int)
+    start_date = datetime.now() - timedelta(days=days)
+
+    activities = []
+
+    # コメント投稿履歴
+    comments = db.session.execute(
+        db.select(Comment, Task.title.label('task_title'))
+        .join(Task, Comment.task_id == Task.id)
+        .filter(Comment.user_id == current_user.id)
+        .filter(Comment.created_at >= start_date)
+    ).all()
+
+    for comment_data in comments:
+        comment = comment_data[0]
+        task_title = comment_data[1]
+        activities.append({
+            'date': comment.created_at,
+            'type': 'comment',
+            'icon': 'fas fa-comment',
+            'color': 'info',
+            'description': f'タスク「{task_title}」にコメントを投稿しました',
+            'detail': comment.content[:100] + ('...' if len(comment.content) > 100 else ''),
+            'url': f'/task/detail/{comment.task_id}'
+        })
+
+    # タスク作成履歴
+    tasks_created = db.session.execute(
+        db.select(Task)
+        .filter(Task.created_by == current_user.id)
+        .filter(Task.created_at >= start_date)
+    ).scalars().all()
+
+    for task in tasks_created:
+        activities.append({
+            'date': task.created_at,
+            'type': 'task_created',
+            'icon': 'fas fa-plus-circle',
+            'color': 'success',
+            'description': f'新しいタスク「{task.title}」を作成しました',
+            'detail': task.description[:100] + ('...' if task.description and len(task.description) > 100 else '') if task.description else '',
+            'url': f'/task/detail/{task.id}'
+        })
+
+    # タスク更新履歴（updated_atが作成日時と異なる場合）
+    tasks_updated = db.session.execute(
+        db.select(Task)
+        .filter(
+            db.or_(
+                Task.created_by == current_user.id,
+                Task.assignee_id == current_user.id
+            )
+        )
+        .filter(Task.updated_at >= start_date)
+        .filter(Task.updated_at > Task.created_at)
+    ).scalars().all()
+
+    for task in tasks_updated:
+        activities.append({
+            'date': task.updated_at,
+            'type': 'task_updated',
+            'icon': 'fas fa-edit',
+            'color': 'warning',
+            'description': f'タスク「{task.title}」を更新しました',
+            'detail': f'ステータス: {task.status}',
+            'url': f'/task/detail/{task.id}'
+        })
+
+    # プロジェクト作成履歴
+    projects_created = db.session.execute(
+        db.select(Project)
+        .filter(Project.created_by == current_user.id)
+        .filter(Project.created_at >= start_date)
+    ).scalars().all()
+
+    for project in projects_created:
+        activities.append({
+            'date': project.created_at,
+            'type': 'project_created',
+            'icon': 'fas fa-folder-plus',
+            'color': 'primary',
+            'description': f'新しいプロジェクト「{project.name}」を作成しました',
+            'detail': project.description[:100] + ('...' if project.description and len(project.description) > 100 else '') if project.description else '',
+            'url': f'/project/detail/{project.id}'
+        })
+
+    # 時系列でソート（新しい順）
+    activities.sort(key=lambda x: x['date'], reverse=True)
+
+    # ページネーション
+    total = len(activities)
+    start = (page - 1) * per_page
+    end = start + per_page
+    activities_page = activities[start:end]
+
+    # ページネーション情報
+    has_prev = page > 1
+    has_next = end < total
+    prev_num = page - 1 if has_prev else None
+    next_num = page + 1 if has_next else None
+
+    return render_template("profile/activity.html",
+                         activities=activities_page,
+                         user=current_user,
+                         page=page,
+                         has_prev=has_prev,
+                         has_next=has_next,
+                         prev_num=prev_num,
+                         next_num=next_num,
+                         total=total,
+                         days=days)
 
 
 @user_bp.route("/change_password", methods=["GET", "POST"])

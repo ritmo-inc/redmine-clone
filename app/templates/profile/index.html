@@ -88,12 +88,18 @@ block content %}
           >
             <i class="fas fa-lock"></i> パスワード変更
           </a>
-          <div class="list-group-item text-muted">
-            <i class="fas fa-cog"></i> 通知設定 <small>(準備中)</small>
-          </div>
-          <div class="list-group-item text-muted">
-            <i class="fas fa-history"></i> アクティビティ履歴 <small>(準備中)</small>
-          </div>
+          <a
+            href="{{ url_for('notification.settings') }}"
+            class="list-group-item list-group-item-action"
+          >
+            <i class="fas fa-cog"></i> 通知設定
+          </a>
+          <a
+            href="{{ url_for('user.activity_history') }}"
+            class="list-group-item list-group-item-action"
+          >
+            <i class="fas fa-history"></i> アクティビティ履歴
+          </a>
         </div>
       </div>
     </div>
@@ -110,28 +116,28 @@ block content %}
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-primary text-white rounded p-3">
                 <i class="fas fa-tasks fa-2x mb-2"></i>
-                <h4 class="mb-0">0</h4>
+                <h4 class="mb-0">{{ activity_stats.total_tasks }}</h4>
                 <small>総タスク数</small>
               </div>
             </div>
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-success text-white rounded p-3">
                 <i class="fas fa-check-circle fa-2x mb-2"></i>
-                <h4 class="mb-0">0</h4>
+                <h4 class="mb-0">{{ activity_stats.done_tasks }}</h4>
                 <small>完了タスク</small>
               </div>
             </div>
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-warning text-white rounded p-3">
                 <i class="fas fa-clock fa-2x mb-2"></i>
-                <h4 class="mb-0">0</h4>
+                <h4 class="mb-0">{{ activity_stats.in_progress_tasks }}</h4>
                 <small>進行中タスク</small>
               </div>
             </div>
             <div class="col-md-3 col-6 text-center mb-3">
               <div class="bg-info text-white rounded p-3">
                 <i class="fas fa-comments fa-2x mb-2"></i>
-                <h4 class="mb-0">0</h4>
+                <h4 class="mb-0">{{ activity_stats.comment_count }}</h4>
                 <small>コメント数</small>
               </div>
             </div>
@@ -139,55 +145,6 @@ block content %}
         </div>
       </div>
 
-      <!-- 最近のタスク -->
-      <div class="card shadow-sm mb-4">
-        <div
-          class="card-header d-flex justify-content-between align-items-center"
-        >
-          <h5 class="mb-0">最近のタスク</h5>
-          <a
-            href="{{ url_for('task.list_tasks') }}"
-            class="btn btn-outline-primary btn-sm"
-          >
-            すべて表示
-          </a>
-        </div>
-        <div class="card-body">
-          {# TODO: タスク一覧機能を実装する場合はここを有効化
-          {% if user.tasks %}
-          <div class="list-group list-group-flush">
-            {% for task in user.tasks[:5] %}
-            <div class="list-group-item border-0 px-0">
-              <div class="d-flex justify-content-between align-items-center">
-                <div>
-                  <a
-                    href="{{ url_for('task.detail', task_id=task.id) }}"
-                    class="text-decoration-none"
-                  >
-                    {{ task.title }}
-                  </a>
-                  <br />
-                  <small class="text-muted">
-                    {{ task.project.title if task.project else '不明' }} - {{
-                    task.created_at.strftime('%Y-%m-%d') }}
-                  </small>
-                </div>
-                <span
-                  class="badge bg-{{ 'success' if task.is_done else 'primary' }}"
-                >
-                  {{ task.status }}
-                </span>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-          {% else %}
-          <p class="text-muted text-center py-3">タスクがありません</p>
-          {% endif %}
-          #}
-          <p class="text-muted text-center py-3">タスク機能は準備中です</p>
-        </div>
-      </div>
 
       <!-- 参加プロジェクト -->
       <div class="card shadow-sm">
@@ -203,10 +160,9 @@ block content %}
           </a>
         </div>
         <div class="card-body">
-          {# TODO: プロジェクト一覧機能を実装する場合はここを有効化
-          {% if user.projects_list %}
+          {% if projects %}
           <div class="row">
-            {% for project in user.projects_list %}
+            {% for project in projects %}
             <div class="col-md-6 mb-3">
               <div class="card border">
                 <div class="card-body p-3">
@@ -215,13 +171,22 @@ block content %}
                       href="{{ url_for('project.detail', project_id=project.id) }}"
                       class="text-decoration-none"
                     >
-                      {{ project.title }}
+                      {{ project.name }}
                     </a>
                   </h6>
                   <p class="card-text small text-muted mb-0">
-                    {{ project.description[:50] }}{% if
-                    project.description|length > 50 %}...{% endif %}
+                    {{ project.description[:50] if project.description }}{% if
+                    project.description and project.description|length > 50 %}...{% endif %}
                   </p>
+                  <div class="mt-2">
+                    {% if project.status == 'done' %}
+                    <span class="badge bg-success">完了</span>
+                    {% elif project.status == 'active' %}
+                    <span class="badge bg-primary">アクティブ</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ project.status }}</span>
+                    {% endif %}
+                  </div>
                 </div>
               </div>
             </div>
@@ -232,8 +197,6 @@ block content %}
             参加プロジェクトがありません
           </p>
           {% endif %}
-          #}
-          <p class="text-muted text-center py-3">プロジェクト機能は準備中です</p>
         </div>
       </div>
     </div>
