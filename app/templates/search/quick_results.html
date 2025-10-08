@@ -92,7 +92,7 @@
         <!-- プロジェクト結果 -->
         {% if projects %}
         <div class="result-section mb-4">
-            <h6 class="text-primary mb-3">📁 プロジェクト ({{ projects|length }}件)</h6>
+            <h6 class="text-dark mb-3">📁 プロジェクト ({{ projects|length }}件)</h6>
             {% for project in projects %}
             <div class="quick-result-item project-quick-result">
                 <a href="{{ url_for('project.detail', project_id=project.id) }}"

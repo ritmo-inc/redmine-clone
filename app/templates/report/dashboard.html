@@ -16,7 +16,7 @@ endblock %} {% block content %}
           <div class="card text-center">
             <div class="card-body">
               <h5 class="card-title">総タスク数</h5>
-              <h2 class="text-primary">{{ total_tasks }}</h2>
+              <h2 class="text-dark">{{ total_tasks }}</h2>
               <p class="card-text">件</p>
             </div>
           </div>
@@ -36,7 +36,7 @@ endblock %} {% block content %}
           <div class="card text-center">
             <div class="card-body">
               <h5 class="card-title">完了率</h5>
-              <h2 class="text-info">{{ completion_rate }}%</h2>
+              <h2 class="text-dark">{{ completion_rate }}%</h2>
               <p class="card-text">
                 {% if completion_rate >= 80 %}
                 <span class="badge bg-success">順調</span>
