@@ -33,6 +33,9 @@ instance/
 *.db
 *.sqlite3
 
+# Temporary files
+cookies.txt
+
 # IDE
 .idea/
 .vscode/
