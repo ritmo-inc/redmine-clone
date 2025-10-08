@@ -167,12 +167,13 @@ block content %}
 
             <!-- 送信ボタン -->
             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-              <a
-                href="{{ url_for('profile.index') }}"
+              <button
+                type="button"
+                onclick="history.back()"
                 class="btn btn-outline-secondary me-md-2"
               >
                 キャンセル
-              </a>
+              </button>
               {{ form.submit(class="btn btn-primary") }}
             </div>
           </form>

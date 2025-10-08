@@ -35,8 +35,8 @@
 
                         <div class="d-flex gap-2">
                             {{ form.submit(class="btn btn-primary") }}
-                            <a href="{{ url_for('task.detail', task_id=comment.task_id) }}"
-                               class="btn btn-secondary">キャンセル</a>
+                            <button type="button" onclick="history.back()"
+                               class="btn btn-secondary">キャンセル</button>
                         </div>
                     </form>
                 </div>
