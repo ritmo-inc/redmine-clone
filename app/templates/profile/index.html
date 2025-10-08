@@ -226,5 +226,91 @@ block content %}
   .card-body .bg-info {
     color: #ffffff !important;
   }
+
+  /* スマートフォン対応 */
+  @media (max-width: 768px) {
+    /* ページヘッダー */
+    .d-flex.justify-content-between.align-items-center {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 1rem;
+    }
+
+    .d-flex.justify-content-between.align-items-center > div {
+      width: 100%;
+    }
+
+    .d-flex.justify-content-between.align-items-center .btn {
+      width: 100%;
+    }
+
+    /* アバター */
+    .rounded-circle {
+      width: 80px !important;
+      height: 80px !important;
+      font-size: 32px !important;
+    }
+
+    .rounded-circle img {
+      width: 80px !important;
+      height: 80px !important;
+    }
+
+    /* カードのパディング調整 */
+    .card-body {
+      padding: 1rem !important;
+    }
+
+    /* 統計情報のボックス */
+    .col-md-3.col-6 {
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+
+    .col-md-3.col-6 .rounded {
+      padding: 0.75rem !important;
+    }
+
+    .col-md-3.col-6 .rounded i {
+      font-size: 1.5rem !important;
+      margin-bottom: 0.5rem !important;
+    }
+
+    .col-md-3.col-6 .rounded h4 {
+      font-size: 1.25rem !important;
+    }
+
+    .col-md-3.col-6 .rounded small {
+      font-size: 0.7rem !important;
+    }
+
+    /* プロジェクトカード */
+    .col-md-6 {
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+    }
+
+    /* ページタイトル */
+    h2 {
+      font-size: 1.5rem !important;
+    }
+
+    h4 {
+      font-size: 1.1rem;
+    }
+
+    h5 {
+      font-size: 1rem;
+    }
+
+    /* 余白調整 */
+    .mb-4 {
+      margin-bottom: 1rem !important;
+    }
+
+    .mt-4 {
+      margin-top: 1rem !important;
+    }
+  }
 </style>
 {% endblock %}
