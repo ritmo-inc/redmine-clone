@@ -503,7 +503,13 @@ def edit(task_id):
             form.due_date.data = None
 
     return render_template(
-        "task/edit.html", task=task, form=form, projects=projects, users=users
+        "task/edit.html",
+        task=task,
+        form=form,
+        projects=projects,
+        users=users,
+        title="タスクを編集",
+        button_text="更新"
     )
 
 
