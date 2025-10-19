@@ -66,7 +66,7 @@ project.name }}{% endblock %} {% block content %}
           <div class="d-flex justify-content-between">
             <div>
               <h4 class="card-title">{{ pending_tasks }}</h4>
-              <p class="card-text">未着手タスク</p>
+              <p class="card-text">未対応タスク</p>
             </div>
             <div class="align-self-center">
               <i class="bi bi-clock fs-2"></i>
@@ -186,9 +186,9 @@ project.name }}{% endblock %} {% block content %}
                   </small>
                 </div>
                 <span
-                  class="badge bg-{% if task.status == '完了' %}success{% elif task.status == '進行中' %}warning{% else %}secondary{% endif %}"
+                  class="badge bg-{% if task.status.value == 'done' %}success{% elif task.status.value == 'in_progress' %}warning{% else %}secondary{% endif %}"
                 >
-                  {{ task.status }}
+                  {{ task.status.label if task.status else '不明' }}
                 </span>
               </div>
             </div>

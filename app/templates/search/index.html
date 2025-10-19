@@ -254,11 +254,11 @@ endblock %} {% block extra_css %}
           <div class="text-end">
             <div class="mb-1">
               <span
-                class="badge badge-status {% if task.status == 'todo' %}bg-secondary {% elif task.status == 'in_progress' %}bg-primary {% elif task.status == 'done' %}bg-success{% endif %}"
+                class="badge badge-status {% if task.status.value == 'todo' %}bg-secondary {% elif task.status.value == 'in_progress' %}bg-primary {% elif task.status.value == 'done' %}bg-success{% endif %}"
               >
-                {% if task.status == 'todo' %}📋 未対応 {% elif task.status ==
-                'in_progress' %}🔄 進行中 {% elif task.status == 'done' %}✅
-                完了{% endif %}
+                {% if task.status.value == 'todo' %}📋 {{ task.status.label }} {% elif task.status.value ==
+                'in_progress' %}🔄 {{ task.status.label }} {% elif task.status.value == 'done' %}✅
+                {{ task.status.label }}{% endif %}
               </span>
             </div>
             <div>

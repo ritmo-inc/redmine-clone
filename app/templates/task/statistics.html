@@ -196,7 +196,7 @@ styles %}
     new Chart(statusCtx, {
       type: 'doughnut',
       data: {
-        labels: ['完了済み', '進行中', '未着手', '期限超過'],
+        labels: ['完了済み', '進行中', '未対応', '期限超過'],
         datasets: [{
           data: [
             {{ done_tasks }},

@@ -18,11 +18,11 @@
       {% for task in tasks %}
       <tr>
         <td>{{ task.title }}</td>
-        <td>{{ task.get_status_label() }}</td>
-        <td>{{ task.get_priority_label() }}</td>
-        <td>{{ task.due_at.strftime('%Y-%m-%d') if task.due_at }}</td>
-        <td>{{ task.project.title if task.project }}</td>
-        <td>{{ task.time }}分</td>
+        <td>{{ task.status_label if task.status else '不明' }}</td>
+        <td>{{ task.priority_label if task.priority else '不明' }}</td>
+        <td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date }}</td>
+        <td>{{ task.project.name if task.project }}</td>
+        <td>{{ task.time }}時間</td>
         <td>
           <a
             href="{{ url_for('task.update_task', task_id=task.id) }}"

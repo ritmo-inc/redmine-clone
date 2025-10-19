@@ -8,9 +8,18 @@
 StatusやPriorityのenumは使わずに文字列で扱います。
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 
-from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required
 
 from app import db
@@ -38,13 +47,13 @@ def my_tasks():
     # ステータス選択肢を作成
     try:
         task_statuses = {status.value: status.label for status in TaskStatus}
-    except Exception as e:
+    except Exception:
         task_statuses = {"todo": "未対応", "in_progress": "進行中", "done": "完了"}
 
     # 優先度選択肢を作成
     try:
         task_priorities = {priority.value: priority.label for priority in TaskPriority}
-    except Exception as e:
+    except Exception:
         task_priorities = {1: "低", 2: "中", 3: "高"}
 
     # 簡易ページネーション情報（テンプレート用）
@@ -89,13 +98,14 @@ def list_tasks():
         # 一般ユーザーは自分がメンバーのプロジェクトのみ
         user_projects = list(current_user.member_projects)
 
-
     # プロジェクトIDのリストを作成
     project_ids = [p.id for p in user_projects]
 
     # プロジェクトがない場合は空のタスクリストを返す
     if not project_ids:
-        current_app.logger.warning(f"User {current_user.email} has no accessible projects")
+        current_app.logger.warning(
+            f"User {current_user.email} has no accessible projects"
+        )
         tasks = []
     else:
         # ベースクエリを作成
@@ -107,7 +117,7 @@ def list_tasks():
                 Task.query.filter(Task.project_id.in_(project_ids))
                 .options(joinedload(Task.project), joinedload(Task.assignee))
             )
-        except Exception as e:
+        except Exception:
             # フォールバック: joinedloadなしで取得
             query = Task.query.filter(Task.project_id.in_(project_ids))
 
@@ -220,13 +230,13 @@ def list_tasks():
     # ステータス選択肢を作成
     try:
         task_statuses = {status.value: status.label for status in TaskStatus}
-    except Exception as e:
+    except Exception:
         task_statuses = {"todo": "未対応", "in_progress": "進行中", "done": "完了"}
 
     # 優先度選択肢を作成
     try:
         task_priorities = {priority.value: priority.label for priority in TaskPriority}
-    except Exception as e:
+    except Exception:
         task_priorities = {1: "低", 2: "中", 3: "高"}
 
     # 簡易ページネーション情報（テンプレート用）
@@ -654,7 +664,7 @@ def toggle_task_complete(task_id):
             task.status = TaskStatus.IN_PROGRESS
             flash("タスクを進行中に変更しました", "success")
 
-        task.updated_at = datetime.utcnow()
+        task.updated_at = datetime.now(timezone.utc)
         db.session.commit()
 
         # プロジェクト詳細ページにリダイレクト
@@ -695,7 +705,7 @@ def time_tracking(task_id):
             hours_to_add = form.hours.data or 0
             current_time = task.time_spent or 0
             task.time_spent = current_time + hours_to_add
-            task.updated_at = datetime.utcnow()
+            task.updated_at = datetime.now(timezone.utc)
 
             db.session.commit()
 
@@ -707,7 +717,7 @@ def time_tracking(task_id):
             hours = float(quick_form.quick_time.data or 0)
             current_time = task.time_spent or 0
             task.time_spent = current_time + hours
-            task.updated_at = datetime.utcnow()
+            task.updated_at = datetime.now(timezone.utc)
 
             db.session.commit()
 
@@ -742,7 +752,7 @@ def quick_time_add(task_id):
 
         current_time = task.time_spent or 0
         task.time_spent = current_time + hours
-        task.updated_at = datetime.utcnow()
+        task.updated_at = datetime.now(timezone.utc)
 
         db.session.commit()
 
@@ -796,7 +806,7 @@ def bulk_complete():
         for task in tasks:
             if task.status != TaskStatus.DONE:  # 既に完了していないもののみ
                 task.status = TaskStatus.DONE
-                task.updated_at = datetime.utcnow()
+                task.updated_at = datetime.now(timezone.utc)
                 done_count += 1
 
         # データベースに保存

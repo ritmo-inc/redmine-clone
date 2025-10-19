@@ -245,10 +245,12 @@ def profile():
         'comment_count': comment_count
     }
 
-    return render_template("profile/index.html",
-                         user=current_user,
-                         projects=projects,
-                         activity_stats=activity_stats)
+    return render_template(
+        "profile/index.html",
+        user=current_user,
+        projects=projects,
+        activity_stats=activity_stats
+    )
 
 
 @user_bp.route("/profile/edit", methods=["GET", "POST"])
@@ -427,7 +429,10 @@ def activity_history():
             'icon': 'fas fa-comment',
             'color': 'info',
             'description': f'タスク「{task_title}」にコメントを投稿しました',
-            'detail': comment.content[:100] + ('...' if len(comment.content) > 100 else ''),
+            'detail': (
+                comment.content[:100] +
+                ('...' if len(comment.content) > 100 else '')
+            ),
             'url': f'/task/detail/{comment.task_id}'
         })
 
@@ -445,7 +450,11 @@ def activity_history():
             'icon': 'fas fa-plus-circle',
             'color': 'success',
             'description': f'新しいタスク「{task.title}」を作成しました',
-            'detail': task.description[:100] + ('...' if task.description and len(task.description) > 100 else '') if task.description else '',
+            'detail': (
+                (task.description[:100] +
+                 ('...' if len(task.description) > 100 else ''))
+                if task.description else ''
+            ),
             'url': f'/task/detail/{task.id}'
         })
 
@@ -487,7 +496,11 @@ def activity_history():
             'icon': 'fas fa-folder-plus',
             'color': 'primary',
             'description': f'新しいプロジェクト「{project.name}」を作成しました',
-            'detail': project.description[:100] + ('...' if project.description and len(project.description) > 100 else '') if project.description else '',
+            'detail': (
+                (project.description[:100] +
+                 ('...' if len(project.description) > 100 else ''))
+                if project.description else ''
+            ),
             'url': f'/project/detail/{project.id}'
         })
 
@@ -506,16 +519,18 @@ def activity_history():
     prev_num = page - 1 if has_prev else None
     next_num = page + 1 if has_next else None
 
-    return render_template("profile/activity.html",
-                         activities=activities_page,
-                         user=current_user,
-                         page=page,
-                         has_prev=has_prev,
-                         has_next=has_next,
-                         prev_num=prev_num,
-                         next_num=next_num,
-                         total=total,
-                         days=days)
+    return render_template(
+        "profile/activity.html",
+        activities=activities_page,
+        user=current_user,
+        page=page,
+        has_prev=has_prev,
+        has_next=has_next,
+        prev_num=prev_num,
+        next_num=next_num,
+        total=total,
+        days=days
+    )
 
 
 @user_bp.route("/change_password", methods=["GET", "POST"])

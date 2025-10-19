@@ -86,11 +86,17 @@ def detail(project_id):
     in_progress_tasks = sum(
         1 for task in tasks if task.status == TaskStatus.IN_PROGRESS
     )
+    todo_tasks = sum(1 for task in tasks if task.status == TaskStatus.TODO)
+
+    # 総作業時間を計算
+    total_hours = sum(task.time_spent or 0 for task in tasks)
 
     stats = {
         "total_tasks": total_tasks,
         "done_tasks": done_tasks,
         "in_progress_tasks": in_progress_tasks,
+        "todo_tasks": todo_tasks,
+        "total_hours": total_hours,
         "completion_rate": (
             (done_tasks / total_tasks * 100) if total_tasks > 0 else 0
         ),
@@ -226,6 +232,9 @@ def delete(project_id):
     # POSTリクエストで確認済みの場合のみ削除実行
     if request.form.get("confirm") == "yes":
         try:
+            # 関連するタスクを先に削除
+            Task.query.filter_by(project_id=project_id).delete()
+
             # プロジェクトを削除
             db.session.delete(project)
             db.session.commit()

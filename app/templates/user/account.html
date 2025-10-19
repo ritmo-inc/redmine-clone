@@ -78,8 +78,8 @@ content %}
                 >{{ task.title }}</a
               >
               <span
-                class="badge bg-{{ 'success' if task.status == '完了' else 'primary' }}"
-                >{{ task.status }}</span
+                class="badge bg-{{ 'success' if task.status.value == 'done' else 'primary' }}"
+                >{{ task.status.label if task.status else '不明' }}</span
               >
             </li>
             {% endfor %}

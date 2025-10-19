@@ -26,7 +26,7 @@ class ProjectForm(FlaskForm):
     status = SelectField(
         "ステータス",
         choices=[
-            ("not_started", "未着手"),
+            ("not_started", "未対応"),
             ("active", "進行中"),
             ("done", "完了"),
             ("on_hold", "保留中")

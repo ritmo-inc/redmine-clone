@@ -3,6 +3,20 @@ block content %}
 <!-- CSRF Token for JavaScript -->
 <meta name="csrf-token" content="{{ csrf_token() }}" />
 
+{# タスク数のカウント #}
+{% set todo_count = namespace(value=0) %}
+{% set in_progress_count = namespace(value=0) %}
+{% set done_count = namespace(value=0) %}
+{% for task in tasks %}
+  {% if task.status.value == 'todo' %}
+    {% set todo_count.value = todo_count.value + 1 %}
+  {% elif task.status.value == 'in_progress' %}
+    {% set in_progress_count.value = in_progress_count.value + 1 %}
+  {% elif task.status.value == 'done' %}
+    {% set done_count.value = done_count.value + 1 %}
+  {% endif %}
+{% endfor %}
+
 <div class="container mt-4">
   <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
@@ -35,7 +49,7 @@ block content %}
         <span
           class="badge bg-{% if project.is_done %}success{% else %}primary{% endif %} ms-2"
         >
-          <i class="bi bi-record-circle"></i> {{ project.status }}
+          <i class="bi bi-record-circle"></i> {{ project.status_label }}
         </span>
       </h1>
       <div class="d-flex gap-2">
@@ -97,6 +111,16 @@ block content %}
                   {{ statistics.in_progress_tasks }}
                 </h5>
                 <p class="card-text small text-muted">進行中タスク</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-secondary">
+              <div class="card-body text-center">
+                <h5 class="card-title text-secondary">
+                  {{ statistics.todo_tasks }}
+                </h5>
+                <p class="card-text small text-muted">未対応タスク</p>
               </div>
             </div>
           </div>
@@ -188,21 +212,21 @@ block content %}
                 onclick="quickFilter('todo')"
                 id="filter-todo"
               >
-                📋 未着手 (<span id="count-todo">{{ tasks|selectattr('status', 'equalto', 'todo')|list|length }}</span>)
+                📋 未対応 (<span id="count-todo">{{ todo_count.value }}</span>)
               </button>
               <button
                 class="btn btn-outline-warning btn-sm"
                 onclick="quickFilter('in_progress')"
                 id="filter-in_progress"
               >
-                ⚡ 進行中 (<span id="count-in_progress">{{ tasks|selectattr('status', 'equalto', 'in_progress')|list|length }}</span>)
+                ⚡ 進行中 (<span id="count-in_progress">{{ in_progress_count.value }}</span>)
               </button>
               <button
                 class="btn btn-outline-success btn-sm"
                 onclick="quickFilter('done')"
                 id="filter-done"
               >
-                ✅ 完了 (<span id="count-done">{{ tasks|selectattr('status', 'equalto', 'done')|list|length }}</span>)
+                ✅ 完了 (<span id="count-done">{{ done_count.value }}</span>)
               </button>
               <button
                 class="btn btn-outline-danger btn-sm"
@@ -302,7 +326,7 @@ block content %}
               <tr
                 class="task-row"
                 data-task-id="{{ task.id }}"
-                data-status="{{ task.status }}"
+                data-status="{{ task.status.label if task.status else '不明' }}"
                 data-priority="{{ task.priority }}"
                 data-assignee-id="{% if task.assignee_id %}{{ task.assignee_id }}{% else %}unassigned{% endif %}"
                 data-assignee-name="{% if task.assignee %}{{ task.assignee.username }}{% else %}未割り当て{% endif %}"
@@ -590,6 +614,27 @@ block content %}
       let visibleCount = 0;
       let statusCounts = { all: 0, todo: 0, in_progress: 0, done: 0, overdue: 0 };
 
+      // まず全体のカウントを計算（フィルターに関わらず）
+      rows.forEach(row => {
+        statusCounts.all++;
+
+        // 日本語ステータスを英語キーにマッピング
+        const status = row.dataset.status;
+        const reverseStatusMap = {
+          '未対応': 'todo',
+          '進行中': 'in_progress',
+          '完了': 'done'
+        };
+        const statusKey = reverseStatusMap[status] || status;
+        if (statusCounts[statusKey] !== undefined) {
+          statusCounts[statusKey]++;
+        }
+
+        if (row.dataset.overdue === 'true') {
+          statusCounts.overdue++;
+        }
+      });
+
       rows.forEach(row => {
         let visible = true;
 
@@ -598,7 +643,14 @@ block content %}
           if (currentFilters.quickFilter === 'overdue') {
             visible = row.dataset.overdue === 'true';
           } else {
-            visible = row.dataset.status === currentFilters.quickFilter;
+            // ステータスの英語値を日本語ラベルにマッピング
+            const statusMap = {
+              'todo': '未対応',
+              'in_progress': '進行中',
+              'done': '完了'
+            };
+            const expectedStatus = statusMap[currentFilters.quickFilter] || currentFilters.quickFilter;
+            visible = row.dataset.status === expectedStatus;
           }
         }
 
@@ -611,7 +663,13 @@ block content %}
 
         // ステータスフィルター
         if (visible && currentFilters.status) {
-          visible = row.dataset.status === currentFilters.status;
+          const statusMap = {
+            'todo': '未対応',
+            'in_progress': '進行中',
+            'done': '完了'
+          };
+          const expectedStatus = statusMap[currentFilters.status] || currentFilters.status;
+          visible = row.dataset.status === expectedStatus;
         }
 
         // 優先度フィルター
@@ -658,19 +716,9 @@ block content %}
         // 表示/非表示を設定
         row.style.display = visible ? '' : 'none';
 
-        // カウントを更新
+        // 表示されている行だけカウント（現在は使用していない）
         if (visible) {
           visibleCount++;
-          statusCounts.all++;
-
-          const status = row.dataset.status;
-          if (statusCounts[status] !== undefined) {
-            statusCounts[status]++;
-          }
-
-          if (row.dataset.overdue === 'true') {
-            statusCounts.overdue++;
-          }
         }
       });
 

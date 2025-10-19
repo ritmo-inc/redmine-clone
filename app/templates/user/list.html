@@ -44,8 +44,8 @@
             {% for user in users %}
             <tr
               data-user-id="{{ user.id }}"
-              data-role="{{ 'admin' if user.is_admin else 'user' }}"
-              data-status="{{ 'active' if user.is_active else 'inactive' }}"
+              data-role="{{ '管理者' if user.is_admin else '一般ユーザー' }}"
+              data-status="{{ 'アクティブ' if user.is_active else '非アクティブ' }}"
             >
               <td>
                 <div class="d-flex align-items-center">
@@ -90,9 +90,6 @@
               </td>
               <td>
                 <div class="d-flex gap-1">
-                  <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
-                    <i class="fas fa-eye"></i>
-                  </a>
                   {% if current_user.is_admin %}
                   <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
                     <i class="fas fa-edit"></i>
