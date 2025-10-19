@@ -145,11 +145,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (errorMessages[field.id]) {
             field.setCustomValidity('');
 
-            // 初期状態でselectフィールドの値が0の場合はinvalidクラスを付与
-            if (field.tagName === 'SELECT' && field.value === '0') {
-                field.classList.add('is-invalid');
-            }
-
             // 空の値の場合のカスタムメッセージ設定
             field.addEventListener('invalid', function() {
                 if (this.value === '' || this.value === null || this.value === '0') {

@@ -170,7 +170,7 @@ endblock %} {% block content %}
             <span
               class="badge bg-{{ 'success' if project.status == 'done' else 'primary' }}"
             >
-              {{ project.status }}
+              {{ project.status_label }}
             </span>
           </p>
           <p>

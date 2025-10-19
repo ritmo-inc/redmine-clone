@@ -108,6 +108,19 @@ class Project(db.Model):  # type: ignore[name-defined]
             return 0
 
     @property
+    def status_label(self):
+        """ステータスの日本語ラベルを返す"""
+        status_labels = {
+            "not_started": "未対応",
+            "active": "アクティブ",
+            "done": "完了",
+            "completed": "完了",
+            "archived": "アーカイブ済み",
+            "on_hold": "保留中",
+        }
+        return status_labels.get(self.status, self.status)
+
+    @property
     def is_active(self):
         """プロジェクトがアクティブかどうか"""
         return self.status == "active"
@@ -172,7 +185,7 @@ class Project(db.Model):  # type: ignore[name-defined]
         self.update_status("done")
 
     def start(self):
-        """プロジェクトを開始（未着手→進行中）"""
+        """プロジェクトを開始（未対応→進行中）"""
         self.update_status("active")
 
     def reactivate(self):

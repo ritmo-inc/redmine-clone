@@ -508,7 +508,7 @@ block content %}
         this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 記録中...';
 
         // AJAX リクエスト
-        fetch(`/task/${taskId}/quick-time`, {
+        fetch(`/tasks/${taskId}/quick-time`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
