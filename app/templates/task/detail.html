@@ -44,7 +44,7 @@ block content %}
       <!-- タスク詳細 -->
       <div class="card shadow-sm mb-4">
         <div
-          class="card-header bg-light d-flex justify-content-between align-items-center py-3"
+          class="card-header bg-light d-flex justify-content-between align-items-center gap-2 flex-wrap py-3"
         >
           <h1 class="h4 mb-0">
             {{ task.title }}
@@ -54,7 +54,7 @@ block content %}
               {{ task.status.label if task.status else '未設定' }}
             </span>
           </h1>
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
             {% if task.user_id == current_user.id or current_user.is_admin %}
             <a
               href="{{ url_for('task.edit', task_id=task.id) }}"
@@ -168,7 +168,7 @@ block content %}
           <h5 class="mb-0"><i class="fas fa-clock"></i> 作業時間</h5>
         </div>
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
             <div>
               {% if task.start_at %}
               <span class="text-success">
@@ -235,7 +235,7 @@ block content %}
             {% for comment in task.comments %}
             <div class="comment-item border-bottom pb-3 mb-3">
               <div
-                class="d-flex justify-content-between align-items-start mb-2"
+                class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2"
               >
                 <div class="d-flex align-items-center">
                   <i class="fas fa-user-circle me-2 text-muted"></i>
@@ -336,7 +336,7 @@ block content %}
               <div class="col-md-6 mb-2">
                 <div class="card card-body p-2">
                   <div
-                    class="d-flex justify-content-between align-items-center"
+                    class="d-flex justify-content-between align-items-center gap-2 flex-wrap"
                   >
                     <div>
                       <a

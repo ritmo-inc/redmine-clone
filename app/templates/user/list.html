@@ -2,7 +2,7 @@
 {% block title %}ユーザー一覧{% endblock %}
 {% block content %}
 <div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-4">
     <h1 class="h2">
       <i class="fas fa-users"></i>
       ユーザー一覧
@@ -20,7 +20,7 @@
   <!-- ユーザー一覧カード -->
   <div class="card shadow-sm">
     <div class="card-header bg-light">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <h5 class="mb-0">ユーザー一覧</h5>
         <span class="text-muted small">{{ users|length }} 件表示</span>
       </div>
@@ -89,7 +89,7 @@
                 <span class="badge bg-info rounded-pill">{{ user.projects_list|length }}</span>
               </td>
               <td>
-                <div class="d-flex gap-1">
+                <div class="d-flex flex-wrap gap-2">
                   {% if current_user.is_admin %}
                   <a href="{{ url_for('user.admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
                     <i class="fas fa-edit"></i>
