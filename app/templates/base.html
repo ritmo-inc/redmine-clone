@@ -20,16 +20,31 @@
       /* グローバル カードスタイル */
       .card-header {
         padding: 1rem 1.25rem !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
       .card-body {
         padding: 1.5rem !important;
       }
 
+      /* カードヘッダー内のフレックスコンテナは最小幅を確保 */
+      .card-header > .d-flex {
+        min-width: max-content;
+        white-space: nowrap;
+      }
+
       /* グローバル テーブルスタイル */
       table th,
       table td {
         vertical-align: middle !important;
+      }
+
+      /* フィルターボタンのスマホ対応 */
+      @media (max-width: 768px) {
+        .d-flex.gap-2 > * {
+          margin-bottom: 0.5rem !important;
+        }
       }
 
       /* グローバル スマートフォン対応 テーブル */
@@ -49,13 +64,27 @@
         table th,
         table td {
           padding: 0.5rem !important;
-          white-space: nowrap;
           vertical-align: middle !important;
         }
 
-        /* 長いテキストを省略 */
-        table td {
-          max-width: 150px;
+        /* タイトル列は折り返しを許可 */
+        table td:first-child {
+          white-space: normal;
+          word-break: break-word;
+          min-width: 120px;
+        }
+
+        /* タイトル列内のリンクも折り返しを許可 */
+        table td:first-child a {
+          white-space: normal;
+          word-break: break-word;
+          display: inline;
+        }
+
+        /* プロジェクト名など、その他の列は省略表示 */
+        table td:not(:first-child) {
+          white-space: nowrap;
+          max-width: 120px;
           overflow: hidden;
           text-overflow: ellipsis;
         }

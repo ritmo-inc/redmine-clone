@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}ユーザー管理 - 管理者画面{% endblock
 %} {% block content %}
 <div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-4">
     <h1 class="h2">
       <i class="fas fa-users-cog"></i> ユーザー管理
     </h1>
@@ -15,7 +15,7 @@
   <!-- ユーザー管理カード -->
   <div class="card shadow-sm">
     <div class="card-header bg-light">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <h5 class="mb-0">ユーザー一覧</h5>
         <span class="text-muted small">{{ users|length }} 件表示</span>
       </div>
