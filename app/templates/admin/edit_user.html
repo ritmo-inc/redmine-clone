@@ -1,0 +1,145 @@
+{% extends "layout.html" %} {% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h4>
+            <i class="fas fa-user-edit text-primary"></i>
+            ユーザー編集
+          </h4>
+        </div>
+        <div class="card-body">
+          <form method="POST">
+            <div class="mb-3">
+              <label for="name" class="form-label"
+                >名前 <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                name="name"
+                value="{{ user.name }}"
+                required
+                maxlength="120"
+              />
+              <div class="form-text">ユーザーの表示名</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label"
+                >メールアドレス <span class="text-danger">*</span></label
+              >
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                value="{{ user.email }}"
+                required
+                maxlength="120"
+              />
+              <div class="form-text">ログイン用のメールアドレス（重複不可）</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="department" class="form-label">部署</label>
+              <input
+                type="text"
+                class="form-control"
+                id="department"
+                name="department"
+                value="{{ user.department or '' }}"
+                placeholder="開発部"
+                maxlength="120"
+              />
+              <div class="form-text">所属部署（任意）</div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="is_admin"
+                    name="is_admin"
+                    {% if user.is_admin %}checked{% endif %}
+                  />
+                  <label class="form-check-label" for="is_admin">
+                    <i class="fas fa-user-shield text-warning"></i> 管理者権限
+                  </label>
+                  <div class="form-text">システム管理者として設定</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="is_active"
+                    name="is_active"
+                    {% if user.is_active %}checked{% endif %}
+                  />
+                  <label class="form-check-label" for="is_active">
+                    <i class="fas fa-user-check text-success"></i> アクティブ
+                  </label>
+                  <div class="form-text">ログイン可能な状態</div>
+                </div>
+              </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between">
+              <a
+                href="{{ url_for('admin.list_users') }}"
+                class="btn btn-outline-secondary"
+              >
+                <i class="fas fa-arrow-left"></i> ユーザー一覧に戻る
+              </a>
+              <div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i> 更新
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ユーザー情報 -->
+      <div class="alert alert-info mt-4">
+        <h6><i class="fas fa-info-circle"></i> ユーザー情報</h6>
+        <ul class="mb-0">
+          <li><strong>登録日時</strong>: {{ user.created_at.strftime('%Y/%m/%d %H:%M') }}</li>
+          <li><strong>最終更新</strong>: {{ user.updated_at.strftime('%Y/%m/%d %H:%M') if user.updated_at else '-' }}</li>
+          <li><strong>ユーザーID</strong>: {{ user.id }}</li>
+        </ul>
+      </div>
+
+      {% if current_user.id != user.id %}
+      <!-- 危険な操作 -->
+      <div class="card border-danger mt-4">
+        <div class="card-header bg-danger text-white">
+          <h6 class="mb-0">
+            <i class="fas fa-exclamation-triangle"></i> 危険な操作
+          </h6>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">
+            以下の操作は取り消すことができません。慎重に実行してください。
+          </p>
+          <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" onsubmit="return confirm('本当にこのユーザーを削除しますか？この操作は取り消せません。');">
+            <button type="submit" class="btn btn-danger">
+              <i class="fas fa-trash"></i> ユーザーを削除
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
