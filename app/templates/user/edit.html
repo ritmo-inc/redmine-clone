@@ -36,4 +36,30 @@ content %}
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+
+    // Enterキーでの意図しないフォーム送信を防止
+    form.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            const activeElement = document.activeElement;
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            // フォーカスが送信ボタン以外の場合はEnterキーを無効化
+            if (activeElement && activeElement !== submitButton) {
+                event.preventDefault();
+
+                // 次のフィールドに移動（Tab移動と同じ動作）
+                const formElements = Array.from(form.querySelectorAll('input, button'));
+                const currentIndex = formElements.indexOf(activeElement);
+                if (currentIndex < formElements.length - 1) {
+                    formElements[currentIndex + 1].focus();
+                }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -48,7 +48,7 @@
             >
               <i class="fas fa-arrow-left me-1"></i>キャンセル
             </a>
-            <form method="POST" style="display: inline;">
+            <form method="POST" style="display: inline;" id="deleteForm">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="confirm" value="yes">
               <button type="submit" class="btn btn-danger px-4 py-2">
@@ -61,4 +61,23 @@
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('deleteForm');
+
+    // Enterキーでの意図しないフォーム送信を防止
+    form.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            const activeElement = document.activeElement;
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            // フォーカスが送信ボタン以外の場合はEnterキーを無効化
+            if (activeElement && activeElement !== submitButton) {
+                event.preventDefault();
+            }
+        }
+    });
+});
+</script>
 {% endblock %}
