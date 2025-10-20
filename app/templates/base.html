@@ -164,6 +164,13 @@
                 >プロジェクト</a
               >
             </li>
+            {% if current_user.is_admin %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                <i class="fas fa-user-shield"></i> 管理者
+              </a>
+            </li>
+            {% endif %}
             {% endif %}
           </ul>
           <ul class="navbar-nav">

@@ -51,10 +51,13 @@ def handle_database_error(
                 or f"{operation}に失敗しました。データの整合性に問題があります。"
             )
     else:
-        message = (
-            custom_message
-            or f"{operation}に失敗しました。しばらく時間をおいてから再度お試しください。"
-        )
+        # operationに「〜に失敗しました」が含まれている場合はそのまま使用
+        if custom_message:
+            message = custom_message
+        elif "失敗" in operation or "エラー" in operation:
+            message = f"{operation}。しばらく時間をおいてから再度お試しください。"
+        else:
+            message = f"{operation}に失敗しました。しばらく時間をおいてから再度お試しください。"
 
     flash(message, "error")
     return redirect(url_for(redirect_endpoint))

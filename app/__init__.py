@@ -178,7 +178,7 @@ def create_app(config_object=None):
         return format_hours_filter(minutes)
 
     # Blueprint登録 - シンプル版（routesディレクトリ統一）
-    # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
+    from app.routes.admin import admin_bp
     from app.routes.comment import comment_bp  # Day 13: コメント機能
     from app.routes.dashboard import dashboard_bp
     from app.routes.main import main_bp
@@ -194,6 +194,7 @@ def create_app(config_object=None):
     app.register_blueprint(main_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(user_bp)
+    app.register_blueprint(admin_bp)  # 管理者機能
     app.register_blueprint(comment_bp)  # Day 13: コメント機能
     app.register_blueprint(notification_bp)  # 通知機能
     app.register_blueprint(project_bp)
