@@ -57,9 +57,10 @@
                 required
                 minlength="8"
               />
-              <div class="form-text">
-                8文字以上で、英字・数字・記号を組み合わせてください
+              <div id="password-requirements" class="small mt-1 text-muted">
+                8文字以上、大文字・小文字・数字を含む
               </div>
+              <div id="password-feedback" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">
@@ -157,6 +158,68 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.querySelector('form');
+    const passwordInput = document.getElementById('password');
+    const passwordFeedback = document.getElementById('password-feedback');
+
+    // パスワード強度チェック関数
+    function checkPasswordStrength(password) {
+        const requirements = {
+            length: password.length >= 8,
+            uppercase: /[A-Z]/.test(password),
+            lowercase: /[a-z]/.test(password),
+            number: /[0-9]/.test(password)
+        };
+
+        const allValid = Object.values(requirements).every(val => val);
+
+        // 不足している要件をリストアップ
+        const missing = [];
+        if (!requirements.length) missing.push('8文字以上');
+        if (!requirements.uppercase) missing.push('大文字');
+        if (!requirements.lowercase) missing.push('小文字');
+        if (!requirements.number) missing.push('数字');
+
+        return { requirements, allValid, missing };
+    }
+
+    // パスワード入力イベント
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const { allValid, missing } = checkPasswordStrength(password);
+
+            if (password.length === 0) {
+                passwordFeedback.textContent = '';
+                passwordFeedback.className = 'small mt-1';
+                passwordInput.classList.remove('is-valid', 'is-invalid');
+            } else if (allValid) {
+                passwordFeedback.innerHTML = '<i class="fas fa-check-circle"></i> 強力なパスワードです';
+                passwordFeedback.className = 'small mt-1 text-success';
+                passwordInput.classList.remove('is-invalid');
+                passwordInput.classList.add('is-valid');
+            } else {
+                passwordFeedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + missing.join('、') + 'が不足しています';
+                passwordFeedback.className = 'small mt-1 text-danger';
+                passwordInput.classList.remove('is-valid');
+                passwordInput.classList.add('is-invalid');
+            }
+        });
+
+        // フォーム送信時のバリデーション
+        form.addEventListener('submit', function(event) {
+            const password = passwordInput.value;
+            const { allValid, missing } = checkPasswordStrength(password);
+
+            if (password && !allValid) {
+                event.preventDefault();
+                passwordFeedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + missing.join('、') + 'が不足しています';
+                passwordFeedback.className = 'small mt-1 text-danger';
+                passwordInput.classList.add('is-invalid');
+                passwordInput.focus();
+                return false;
+            }
+        });
+    }
 
     // Enterキーでの意図しないフォーム送信を防止
     form.addEventListener('keydown', function(event) {
