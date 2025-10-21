@@ -55,7 +55,11 @@ def handle_database_error(
         if custom_message:
             message = custom_message
         elif "失敗" in operation or "エラー" in operation:
-            message = f"{operation}。しばらく時間をおいてから再度お試しください。"
+            # operationが「。」で終わっている場合は追加しない
+            if operation.endswith("。"):
+                message = f"{operation}しばらく時間をおいてから再度お試しください。"
+            else:
+                message = f"{operation}。しばらく時間をおいてから再度お試しください。"
         else:
             message = f"{operation}に失敗しました。しばらく時間をおいてから再度お試しください。"
 

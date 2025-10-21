@@ -66,11 +66,18 @@
                     id="is_admin"
                     name="is_admin"
                     {% if user.is_admin %}checked{% endif %}
+                    {% if user.is_admin and admin_count <= 1 %}disabled{% endif %}
                   />
                   <label class="form-check-label" for="is_admin">
                     <i class="fas fa-user-shield text-warning"></i> 管理者権限
                   </label>
-                  <div class="form-text">システム管理者として設定</div>
+                  <div class="form-text">
+                    {% if user.is_admin and admin_count <= 1 %}
+                    管理者が1人のため権限を解除できません
+                    {% else %}
+                    システム管理者として設定
+                    {% endif %}
+                  </div>
                 </div>
               </div>
               <div class="col-md-6">
@@ -81,11 +88,18 @@
                     id="is_active"
                     name="is_active"
                     {% if user.is_active %}checked{% endif %}
+                    {% if user.is_admin and admin_count <= 1 %}disabled{% endif %}
                   />
                   <label class="form-check-label" for="is_active">
                     <i class="fas fa-user-check text-success"></i> アクティブ
                   </label>
-                  <div class="form-text">ログイン可能な状態</div>
+                  <div class="form-text">
+                    {% if user.is_admin and admin_count <= 1 %}
+                    管理者が1人のため無効化できません
+                    {% else %}
+                    ログイン可能な状態
+                    {% endif %}
+                  </div>
                 </div>
               </div>
             </div>

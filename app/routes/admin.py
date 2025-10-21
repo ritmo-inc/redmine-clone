@@ -102,6 +102,10 @@ def list_users():
         return render_template("admin/users.html", users=users)
 
     except Exception as e:
+        import traceback
+        from flask import current_app
+        current_app.logger.error(f"ユーザー一覧エラー: {type(e).__name__}: {str(e)}")
+        current_app.logger.error(traceback.format_exc())
         return handle_database_error(e, "ユーザー一覧の取得")
 
 
@@ -184,6 +188,11 @@ def edit_user(user_id):
     """
     user = db.get_or_404(User, user_id)
 
+    # 管理者の総数を取得
+    admin_count = db.session.execute(
+        db.select(db.func.count(User.id)).filter(User.is_admin == True)
+    ).scalar() or 0
+
     if request.method == "POST":
         name = sanitize_input(request.form.get("name", ""))
         email = sanitize_input(request.form.get("email", "")).lower()
@@ -195,12 +204,12 @@ def edit_user(user_id):
         validation_error = validate_required_fields({"name": name, "email": email})
         if validation_error:
             flash(validation_error, "error")
-            return render_template("admin/edit_user.html", user=user)
+            return render_template("admin/edit_user.html", user=user, admin_count=admin_count)
 
         # メールアドレスの形式チェック
         if not validate_email(email):
             flash("有効なメールアドレスを入力してください。", "error")
-            return render_template("admin/edit_user.html", user=user)
+            return render_template("admin/edit_user.html", user=user, admin_count=admin_count)
 
         # メールアドレスの重複チェック（自分以外）
         existing_user = db.session.execute(
@@ -208,7 +217,17 @@ def edit_user(user_id):
         ).scalar_one_or_none()
         if existing_user:
             flash("このメールアドレスは既に使用されています。", "error")
-            return render_template("admin/edit_user.html", user=user)
+            return render_template("admin/edit_user.html", user=user, admin_count=admin_count)
+
+        # 最後の管理者の権限を解除しようとしている場合
+        if user.is_admin and not is_admin and admin_count <= 1:
+            flash("管理者が1人のため権限を解除できません。", "error")
+            return render_template("admin/edit_user.html", user=user, admin_count=admin_count)
+
+        # 最後の管理者を無効化しようとしている場合
+        if user.is_admin and not is_active and admin_count <= 1:
+            flash("管理者が1人のため無効化できません。", "error")
+            return render_template("admin/edit_user.html", user=user, admin_count=admin_count)
 
         try:
             # ユーザー情報を更新
@@ -226,7 +245,7 @@ def edit_user(user_id):
         except Exception as e:
             return handle_database_error(e, "ユーザー情報の更新")
 
-    return render_template("admin/edit_user.html", user=user)
+    return render_template("admin/edit_user.html", user=user, admin_count=admin_count)
 
 
 @admin_bp.route("/users/<int:user_id>/toggle-status", methods=["POST"])
@@ -243,6 +262,16 @@ def toggle_user_status(user_id):
     # 自分自身の状態は変更できない
     if user.id == current_user.id:
         flash("自分自身のアカウント状態は変更できません。", "error")
+        return redirect(url_for("admin.list_users"))
+
+    # 管理者の総数を取得
+    admin_count = db.session.execute(
+        db.select(db.func.count(User.id)).filter(User.is_admin == True)
+    ).scalar() or 0
+
+    # 最後の管理者を無効化しようとしている場合
+    if user.is_admin and user.is_active and admin_count <= 1:
+        flash("管理者が1人のため無効化できません。", "error")
         return redirect(url_for("admin.list_users"))
 
     try:

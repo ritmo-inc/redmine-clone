@@ -1,5 +1,8 @@
-{% extends "base.html" %} {% block title %}ユーザー管理 - 管理者画面{% endblock
-%} {% block content %}
+{% extends "base.html" %}
+
+{% block title %}ユーザー管理 - 管理者画面{% endblock %}
+
+{% block content %}
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-4">
     <h1 class="h2">
@@ -22,85 +25,76 @@
     </div>
 
     <div class="table-responsive">
+      {% if users %}
       <table class="table table-hover table-striped mb-0">
         <thead class="table-light">
-                <tr>
-                  <th>ID</th>
-                  <th>ユーザー名</th>
-                  <th>メールアドレス</th>
-                  <th>部署</th>
-                  <th>管理者</th>
-                  <th>アクティブ</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for user in users %}
-                <tr>
-                  <td>{{ user.id }}</td>
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <div
-                        class="avatar-circle bg-{{ user.avatar_color }} text-white me-2"
-                      >
-                        {{ user.name[0].upper() }}
-                      </div>
-                      <strong>{{ user.name }}</strong>
-                    </div>
-                  </td>
-                  <td>{{ user.email }}</td>
-                  <td>{{ user.department or '-' }}</td>
-                  <td>
-                    {% if user.is_admin %}
-                    <span class="badge bg-danger">管理者</span>
-                    {% else %}
-                    <span class="badge bg-secondary">一般</span>
-                    {% endif %}
-                  </td>
-                  <td>
-                    {% if user.is_active %}
-                    <span class="badge bg-success">有効</span>
-                    {% else %}
-                    <span class="badge bg-warning">無効</span>
-                    {% endif %}
-                  </td>
-                  <td>
-                    <div class="btn-group" role="group">
-                      <a
-                        href="{{ url_for('admin.edit_user', user_id=user.id) }}"
-                        class="btn btn-sm btn-outline-primary"
-                      >
-                        <i class="bi bi-pencil"></i> 編集
-                      </a>
-                      {% if user.id != current_user.id %}
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-danger"
-                        onclick="toggleUserStatus({{ user.id }}, '{{ user.name }}', {{ user.is_active|lower }})"
-                      >
-                        {% if user.is_active %}
-                        <i class="bi bi-lock"></i> 無効化 {% else %}
-                        <i class="bi bi-unlock"></i> 有効化 {% endif %}
-                      </button>
-                      {% endif %}
-                    </div>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          {% else %}
-          <div class="text-center py-5">
-            <i class="bi bi-people-fill text-muted" style="font-size: 3rem"></i>
-            <p class="text-muted mt-3">ユーザーが登録されていません。</p>
-            <a
-              href="{{ url_for('admin.create_user') }}"
-              class="btn btn-primary"
-            >
-              最初のユーザーを作成
-            </a>
-          </div>
-          {% endif %}
+          <tr>
+            <th>ID</th>
+            <th>ユーザー名</th>
+            <th>メールアドレス</th>
+            <th>部署</th>
+            <th>管理者</th>
+            <th>アクティブ</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="avatar-circle text-white me-2" style="background-color: {{ user.avatar_color }}; border-radius: 50%; width: 32px; height: 32px; min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: bold; font-size: 0.9rem;">
+                  {{ user.name[0].upper() }}
+                </div>
+                <strong>{{ user.name }}</strong>
+              </div>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.department or '-' }}</td>
+            <td>
+              {% if user.is_admin %}
+              <span class="badge bg-danger">管理者</span>
+              {% else %}
+              <span class="badge bg-secondary">一般</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if user.is_active %}
+              <span class="badge bg-success">有効</span>
+              {% else %}
+              <span class="badge bg-warning">無効</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="btn-group" role="group">
+                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil"></i> 編集
+                </a>
+                {% if user.id != current_user.id %}
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="toggleUserStatus({{ user.id }}, '{{ user.name }}', {{ user.is_active|lower }})">
+                  {% if user.is_active %}
+                  <i class="bi bi-lock"></i> 無効化
+                  {% else %}
+                  <i class="bi bi-unlock"></i> 有効化
+                  {% endif %}
+                </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-people-fill text-muted" style="font-size: 3rem"></i>
+        <p class="text-muted mt-3">ユーザーが登録されていません。</p>
+        <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">
+          最初のユーザーを作成
+        </a>
+      </div>
+      {% endif %}
     </div>
   </div>
 </div>
@@ -111,27 +105,21 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">ユーザー状態変更</h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-        ></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         <p id="statusChangeMessage"></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          キャンセル
-        </button>
-        <button type="button" class="btn btn-danger" id="confirmStatusChange">
-          実行
-        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+        <button type="button" class="btn btn-danger" id="confirmStatusChange">実行</button>
       </div>
     </div>
   </div>
 </div>
-{% endblock %} {% block extra_js %}
+{% endblock %}
+
+{% block extra_js %}
 <script>
   let targetUserId = null;
   let targetAction = null;
@@ -145,37 +133,33 @@
 
     document.getElementById("statusChangeMessage").textContent = message;
 
-    const modal = new bootstrap.Modal(
-      document.getElementById("userStatusModal")
-    );
+    const modal = new bootstrap.Modal(document.getElementById("userStatusModal"));
     modal.show();
   }
 
-  document
-    .getElementById("confirmStatusChange")
-    .addEventListener("click", function () {
-      if (targetUserId && targetAction) {
-        // フォームを動的に作成して送信
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = `/admin/users/${targetUserId}/toggle-status`;
+  document.getElementById("confirmStatusChange").addEventListener("click", function () {
+    if (targetUserId && targetAction) {
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = `/admin/users/${targetUserId}/toggle-status`;
 
-        // CSRFトークンを追加
-        const csrfToken = document.querySelector("meta[name=csrf-token]");
-        if (csrfToken) {
-          const tokenInput = document.createElement("input");
-          tokenInput.type = "hidden";
-          tokenInput.name = "csrf_token";
-          tokenInput.value = csrfToken.getAttribute("content");
-          form.appendChild(tokenInput);
-        }
-
-        document.body.appendChild(form);
-        form.submit();
+      const csrfToken = document.querySelector("meta[name=csrf-token]");
+      if (csrfToken) {
+        const tokenInput = document.createElement("input");
+        tokenInput.type = "hidden";
+        tokenInput.name = "csrf_token";
+        tokenInput.value = csrfToken.getAttribute("content");
+        form.appendChild(tokenInput);
       }
-    });
+
+      document.body.appendChild(form);
+      form.submit();
+    }
+  });
 </script>
-{% endblock %} {% block extra_css %}
+{% endblock %}
+
+{% block extra_css %}
 <style>
   .avatar-circle {
     width: 32px;
