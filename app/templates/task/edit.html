@@ -77,7 +77,7 @@ content %}
           <div class="col-md-6">
             <div class="form-group mb-3">
               {{ form.assignee_id.label(class="form-label") }} {{
-              form.assignee_id(class="form-select") }} {% if
+              form.assignee_id(class="form-select", id="assignee_id") }} {% if
               form.assignee_id.errors %}
               <div class="invalid-feedback d-block">
                 {% for error in form.assignee_id.errors %} {{ error }} {% endfor
@@ -249,6 +249,86 @@ content %}
         // スピナーを表示
         spinner.classList.remove("d-none");
       });
+    }
+
+    // プロジェクト選択時に担当者リストを更新
+    const projectSelect = document.getElementById('project_id');
+    const assigneeSelect = document.getElementById('assignee_id');
+
+    if (projectSelect && assigneeSelect) {
+        // 全ユーザーのオプションを保存
+        const allAssignees = Array.from(assigneeSelect.options).map(option => ({
+            value: option.value,
+            text: option.text
+        }));
+
+        // 現在の担当者IDを保存
+        const currentAssigneeId = assigneeSelect.value;
+
+        projectSelect.addEventListener('change', function() {
+            const projectId = this.value;
+
+            if (!projectId || projectId === '0') {
+                // プロジェクトが選択されていない場合は全ユーザーを表示
+                assigneeSelect.innerHTML = '';
+                allAssignees.forEach(assignee => {
+                    const option = document.createElement('option');
+                    option.value = assignee.value;
+                    option.text = assignee.text;
+                    assigneeSelect.appendChild(option);
+                });
+                return;
+            }
+
+            // プロジェクトメンバーを取得
+            fetch(`/projects/${projectId}/members/api`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('メンバー情報の取得に失敗しました');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 現在選択されている担当者IDを保存
+                    const selectedAssigneeId = assigneeSelect.value;
+
+                    // 担当者リストをクリア
+                    assigneeSelect.innerHTML = '';
+
+                    // 「担当者を選択」オプションを追加
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '0';
+                    defaultOption.text = '担当者を選択';
+                    assigneeSelect.appendChild(defaultOption);
+
+                    // プロジェクトメンバーのみを追加
+                    data.members.forEach(member => {
+                        const option = document.createElement('option');
+                        option.value = member.id;
+                        option.text = member.name;
+                        assigneeSelect.appendChild(option);
+                    });
+
+                    // 以前選択されていた担当者がプロジェクトメンバーに含まれる場合は再選択
+                    if (selectedAssigneeId && selectedAssigneeId !== '0') {
+                        const memberIds = data.members.map(m => m.id.toString());
+                        if (memberIds.includes(selectedAssigneeId)) {
+                            assigneeSelect.value = selectedAssigneeId;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // エラー時は全ユーザーを表示
+                    assigneeSelect.innerHTML = '';
+                    allAssignees.forEach(assignee => {
+                        const option = document.createElement('option');
+                        option.value = assignee.value;
+                        option.text = assignee.text;
+                        assigneeSelect.appendChild(option);
+                    });
+                });
+        });
     }
   });
 </script>

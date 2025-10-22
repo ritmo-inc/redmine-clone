@@ -300,6 +300,9 @@ def create():
     GET: 作成フォームを表示
     POST: タスクを作成してデータベースに保存
     """
+    # URLパラメータからproject_idを取得
+    default_project_id = request.args.get("project_id", type=int)
+
     # ユーザーがアクセス可能なプロジェクトを取得
     if current_user.is_admin:
         projects = db.session.execute(db.select(Project)).scalars().all()
@@ -385,9 +388,13 @@ def create():
         (p.id, p.name) for p in projects
     ]
 
+    # デフォルトのプロジェクトを設定（URLパラメータから）
+    if default_project_id and not request.form:
+        form.project_id.data = default_project_id
+
     # 担当者選択肢を設定
     form.assignee_id.choices = [(0, "担当者を選択")] + [
-        (u.id, u.display_name or u.name or u.email) for u in users
+        (u.id, u.display_name_or_name) for u in users
     ]
 
     # ステータス選択肢を作成
@@ -403,6 +410,7 @@ def create():
         users=users,
         task_statuses=task_statuses,
         task_priorities=task_priorities,
+        default_project_id=default_project_id,
     )
 
 
@@ -469,7 +477,7 @@ def edit(task_id):
         (p.id, p.name) for p in projects
     ]
     form.assignee_id.choices = [(0, "担当者を選択")] + [
-        (u.id, u.display_name or u.name or u.email) for u in users
+        (u.id, u.display_name_or_name) for u in users
     ]
 
     if form.validate_on_submit():

@@ -219,7 +219,7 @@ def notify_task_updated(task, updated_by_user):
         create_notification(
             user_id=task.assignee_id,
             title="担当タスクが更新されました",
-            message=f"タスク「{task.title}」が{updated_by_user.display_name or updated_by_user.name}によって更新されました。",
+            message=f"タスク「{task.title}」が{updated_by_user.display_name_or_name}によって更新されました。",
             notification_type="task_updated",
             task_id=task.id,
             priority="normal"
@@ -252,7 +252,7 @@ def notify_comment_added(comment, task):
         create_notification(
             user_id=task.user_id,
             title="タスクにコメントが追加されました",
-            message=f"タスク「{task.title}」に{comment.user.display_name or comment.user.name}がコメントしました。",
+            message=f"タスク「{task.title}」に{comment.user.display_name_or_name}がコメントしました。",
             notification_type="comment_added",
             task_id=task.id,
             comment_id=comment.id,
@@ -269,7 +269,7 @@ def notify_comment_added(comment, task):
         create_notification(
             user_id=task.assignee_id,
             title="担当タスクにコメントが追加されました",
-            message=f"担当タスク「{task.title}」に{comment.user.display_name or comment.user.name}がコメントしました。",
+            message=f"担当タスク「{task.title}」に{comment.user.display_name_or_name}がコメントしました。",
             notification_type="comment_added",
             task_id=task.id,
             comment_id=comment.id,

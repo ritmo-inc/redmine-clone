@@ -98,6 +98,11 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
         pass
 
     @property
+    def display_name_or_name(self) -> str:
+        """表示名を返す。display_nameがあればそれを、なければnameを返す"""
+        return self.display_name or self.name
+
+    @property
     def avatar_color(self) -> str:
         """アバターの背景色"""
         colors = [

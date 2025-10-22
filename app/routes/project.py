@@ -8,7 +8,7 @@
 - エラーハンドリングを統一化
 """
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -278,32 +278,44 @@ def archive(project_id):
 @login_required
 def members(project_id):
     """プロジェクトメンバー一覧表示"""
-    project = db.get_or_404(Project, project_id)
+    try:
+        project = db.get_or_404(Project, project_id)
 
-    # アクセス権限をチェック
-    if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
+        # アクセス権限をチェック
+        if not check_project_access(project):
+            flash("このプロジェクトにアクセスする権限がありません。", "error")
+            return redirect(url_for("project.list_projects"))
+
+        # メンバー管理権限をチェック
+        # 管理者: 常に権限あり
+        # 作成者: メンバーである場合のみ権限あり
+        can_manage = current_user.is_admin or (
+            project.created_by == current_user.id and current_user in project.members
+        )
+
+        # 追加可能なユーザー一覧（まだメンバーでないユーザー）
+        eligible_users = []
+        if can_manage:
+            current_member_ids = [member.id for member in project.members]
+            eligible_users = User.query.filter(
+                User.is_active.is_(True), User.id.notin_(current_member_ids)
+            ).all()
+
+        form = ProjectMemberForm()
+        form.user_id.choices = [
+            (user.id, f"{user.name} ({user.email})") for user in eligible_users
+        ]
+
+        return render_template(
+            "project/members.html", project=project, form=form, can_manage=can_manage
+        )
+    except Exception as e:
+        import traceback
+        from flask import current_app
+        current_app.logger.error(f"メンバー管理ページエラー: {type(e).__name__}: {str(e)}")
+        current_app.logger.error(traceback.format_exc())
+        flash("メンバー管理ページの表示中にエラーが発生しました。", "error")
         return redirect(url_for("project.list_projects"))
-
-    # メンバー管理権限をチェック（作成者または管理者のみ）
-    can_manage = current_user.is_admin or project.created_by == current_user.id
-
-    # 追加可能なユーザー一覧（まだメンバーでないユーザー）
-    eligible_users = []
-    if can_manage:
-        current_member_ids = [member.id for member in project.members]
-        eligible_users = User.query.filter(
-            User.is_active.is_(True), User.id.notin_(current_member_ids)
-        ).all()
-
-    form = ProjectMemberForm()
-    form.user_id.choices = [
-        (user.id, f"{user.name} ({user.email})") for user in eligible_users
-    ]
-
-    return render_template(
-        "project/members.html", project=project, form=form, can_manage=can_manage
-    )
 
 
 @project_bp.route("/<int:project_id>/members/add", methods=["POST"])
@@ -313,7 +325,9 @@ def add_member(project_id):
     project = db.get_or_404(Project, project_id)
 
     # メンバー管理権限をチェック
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    # 管理者: 常に権限あり
+    # 作成者: メンバーである場合のみ権限あり
+    if not (current_user.is_admin or (project.created_by == current_user.id and current_user in project.members)):
         flash("メンバーを追加する権限がありません。", "error")
         return redirect(url_for("project.members", project_id=project_id))
 
@@ -352,21 +366,46 @@ def remove_member(project_id, user_id):
     user = db.get_or_404(User, user_id)
 
     # メンバー管理権限をチェック
-    if not (current_user.is_admin or project.created_by == current_user.id):
+    # 管理者: 常に権限あり
+    # 作成者: メンバーである場合のみ権限あり
+    if not (current_user.is_admin or (project.created_by == current_user.id and current_user in project.members)):
         flash("メンバーを削除する権限がありません。", "error")
-        return redirect(url_for("project.members", project_id=project_id))
-
-    # プロジェクト作成者は削除できない
-    if user.id == project.created_by:
-        flash("プロジェクト作成者をメンバーから削除することはできません。", "error")
         return redirect(url_for("project.members", project_id=project_id))
 
     try:
         project.members.remove(user)
         db.session.commit()
-        flash(f"{user.name}をプロジェクトメンバーから削除しました。", "success")
+        flash(f"{user.display_name_or_name}をプロジェクトメンバーから削除しました。", "success")
     except Exception:
         db.session.rollback()
         flash("メンバー削除中にエラーが発生しました。", "error")
 
     return redirect(url_for("project.members", project_id=project_id))
+
+
+@project_bp.route("/<int:project_id>/members/api", methods=["GET"])
+@login_required
+def get_project_members(project_id):
+    """プロジェクトメンバーをJSON形式で取得するAPIエンドポイント"""
+    try:
+        project = db.get_or_404(Project, project_id)
+
+        # アクセス権限チェック
+        if not check_project_access(project):
+            return jsonify({"error": "アクセス権限がありません"}), 403
+
+        # プロジェクトメンバーの情報を取得
+        members = [
+            {
+                "id": member.id,
+                "name": member.display_name_or_name,
+                "email": member.email
+            }
+            for member in project.members
+            if member.is_active
+        ]
+
+        return jsonify({"members": members})
+    except Exception as e:
+        current_app.logger.error(f"プロジェクトメンバー取得エラー: {str(e)}")
+        return jsonify({"error": "メンバー情報の取得に失敗しました"}), 500

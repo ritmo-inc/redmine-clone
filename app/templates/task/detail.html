@@ -130,7 +130,7 @@ block content %}
                 <i class="fas fa-user"></i> 担当者
               </h6>
               {% if task.assignee %}
-              <span>{{ task.assignee.name }}</span>
+              <span>{{ task.assignee.display_name_or_name }}</span>
               {% else %}
               <span class="text-muted">未割当</span>
               {% endif %}
@@ -239,7 +239,7 @@ block content %}
               >
                 <div class="d-flex align-items-center">
                   <i class="fas fa-user-circle me-2 text-muted"></i>
-                  <strong>{{ comment.user.name }}</strong>
+                  <strong>{{ comment.user.display_name_or_name }}</strong>
                   <small class="text-muted ms-2">
                     {{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}
                   </small>
@@ -349,7 +349,7 @@ block content %}
                       <br />
                       <small class="text-muted">
                         {{ attachment.file_size_human }} - {{
-                        attachment.user.name }} - {{
+                        attachment.user.display_name_or_name }} - {{
                         attachment.created_at.strftime('%Y-%m-%d') }}
                       </small>
                     </div>
@@ -418,7 +418,7 @@ block content %}
             <small class="text-muted d-block mb-2">作成者</small>
             <span>
               <i class="fas fa-user-edit"></i>
-              {{ task.creator.name if task.creator else '不明' }}
+              {{ task.creator.display_name_or_name if task.creator else '不明' }}
             </span>
           </div>
           <div class="mb-3">
