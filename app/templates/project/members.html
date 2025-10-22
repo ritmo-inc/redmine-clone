@@ -1,4 +1,4 @@
-{% extends "base.html" %} {% block title %}{{ project.title }} - メンバー管理{%
+{% extends "base.html" %} {% block title %}{{ project.name }} - メンバー管理{%
 endblock %} {% block content %}
 <div class="container mt-4">
   <!-- パンくずリスト -->
@@ -22,7 +22,7 @@ endblock %} {% block content %}
           href="{{ url_for('project.detail', project_id=project.id) }}"
           class="text-decoration-none"
         >
-          {{ project.title }}
+          {{ project.name }}
         </a>
       </li>
       <li class="breadcrumb-item active" aria-current="page">メンバー管理</li>
@@ -41,7 +41,7 @@ endblock %} {% block content %}
           </h5>
         </div>
         <div class="card-body">
-          {% if project.members.count() > 0 %}
+          {% if project.members|length > 0 %}
           <div class="table-responsive">
             <table class="table table-hover align-middle">
               <thead class="table-light">
@@ -58,16 +58,16 @@ endblock %} {% block content %}
                   <td>
                     <div class="d-flex align-items-center">
                       <div class="avatar-circle bg-primary text-white me-3">
-                        {{ member.name[0] }}
+                        {{ member.display_name_or_name[0] }}
                       </div>
                       <div>
-                        <div class="fw-bold">{{ member.name }}</div>
+                        <div class="fw-bold">{{ member.display_name_or_name }}</div>
                         <small class="text-muted">{{ member.email }}</small>
                       </div>
                     </div>
                   </td>
                   <td class="text-center">
-                    {% set member_tasks = member.assigned_tasks.filter_by(project_id=project.id).count() %}
+                    {% set member_tasks = member.assigned_tasks | selectattr('project_id', 'equalto', project.id) | list | length %}
                     <span class="badge bg-info">{{ member_tasks }}</span>
                   </td>
                   <td>
@@ -78,11 +78,11 @@ endblock %} {% block content %}
                     {% endif %}
                   </td>
                   <td class="text-end">
-                    {% if can_manage and project.created_by != member.id %}
+                    {% if can_manage %}
                     <form
                       action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}"
                       method="POST"
-                      onsubmit="return confirm('{{ member.name }}をプロジェクトから削除してもよろしいですか？');"
+                      onsubmit="return confirm('{{ member.display_name_or_name }}をプロジェクトから削除してもよろしいですか？{% if project.created_by == member.id %}\n\n注意: このユーザーはプロジェクトの作成者です。{% endif %}');"
                     >
                       <input
                         type="hidden"
@@ -164,7 +164,7 @@ endblock %} {% block content %}
           </h5>
         </div>
         <div class="card-body">
-          <p><strong>プロジェクト名:</strong> {{ project.title }}</p>
+          <p><strong>プロジェクト名:</strong> {{ project.name }}</p>
           <p>
             <strong>ステータス:</strong>
             <span
@@ -175,11 +175,16 @@ endblock %} {% block content %}
           </p>
           <p>
             <strong>作成者:</strong>
-            {% set creator =
-            project.members.filter_by(id=project.created_by).first() %} {% if
-            creator %}{{ creator.name }}{% else %}不明{% endif %}
+            {% if project.creator %}
+              {{ project.creator.display_name_or_name }}
+              {% if project.creator not in project.members %}
+                <span class="badge bg-warning text-dark ms-1">退出済み</span>
+              {% endif %}
+            {% else %}
+              不明
+            {% endif %}
           </p>
-          <p><strong>メンバー数:</strong> {{ project.members.count() }}</p>
+          <p><strong>メンバー数:</strong> {{ project.members|length }}</p>
           <p>
             <strong>作成日:</strong> {{ project.created_at.strftime('%Y-%m-%d')
             }}
@@ -201,16 +206,4 @@ endblock %} {% block content %}
   font-weight: bold;
 }
 </style>
-{% endblock %}
-          <a
-            href="{{ url_for('project.detail', project_id=project.id) }}"
-            class="btn btn-outline-primary btn-sm"
-          >
-            <i class="bi bi-arrow-left"></i> プロジェクト詳細に戻る
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 {% endblock %}

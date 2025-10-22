@@ -110,7 +110,7 @@ def setup_form_choices(form):
     # 担当者選択肢
     users = get_project_members()
     form.assigned_to.choices = [("", "すべての担当者")] + [
-        (u.id, u.display_name or u.username) for u in users
+        (u.id, u.display_name_or_name) for u in users
     ]
 
 
@@ -197,7 +197,7 @@ def get_project_members():
                 users.append(member)
                 user_ids.add(member.id)
 
-    return sorted(users, key=lambda u: u.display_name or u.name)
+    return sorted(users, key=lambda u: u.display_name_or_name)
 
 
 def search_tasks(form):
