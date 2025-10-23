@@ -107,7 +107,7 @@ def detail(project_id):
 
     # プロジェクトメンバーの選択肢を設定
     project_users = [
-        (user.id, user.name) for user in project.members
+        (user.id, user.display_name_or_name) for user in project.members
     ]
     filter_form.assignee_id.choices = [("", "すべて")] + project_users
 
@@ -303,7 +303,7 @@ def members(project_id):
 
         form = ProjectMemberForm()
         form.user_id.choices = [
-            (user.id, f"{user.name} ({user.email})") for user in eligible_users
+            (user.id, f"{user.display_name_or_name} ({user.email})") for user in eligible_users
         ]
 
         return render_template(
@@ -339,7 +339,7 @@ def add_member(project_id):
         User.is_active.is_(True), User.id.notin_(current_member_ids)
     ).all()
     form.user_id.choices = [
-        (user.id, f"{user.name} ({user.email})") for user in eligible_users
+        (user.id, f"{user.display_name_or_name} ({user.email})") for user in eligible_users
     ]
 
     if form.validate_on_submit():
@@ -348,7 +348,7 @@ def add_member(project_id):
             if user:
                 project.members.append(user)
                 db.session.commit()
-                flash(f"{user.name}をプロジェクトメンバーに追加しました。", "success")
+                flash(f"{user.display_name_or_name}をプロジェクトメンバーに追加しました。", "success")
             else:
                 flash("指定されたユーザーが見つかりません。", "error")
         except Exception:
