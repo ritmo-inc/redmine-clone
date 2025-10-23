@@ -102,3 +102,9 @@ class PasswordChangeForm(FlaskForm):
         ],
     )
     submit = SubmitField("パスワードを変更")
+
+    def validate_new_password(self, new_password: PasswordField) -> None:
+        """新しいパスワードのバリデーション"""
+        if new_password.data and self.current_password.data:
+            if new_password.data == self.current_password.data:
+                raise ValidationError("新しいパスワードは現在のパスワードと異なるものを設定してください。")
