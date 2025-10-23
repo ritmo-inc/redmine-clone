@@ -82,7 +82,7 @@ class TaskForm(FlaskForm):
 
         # ユーザーの選択肢を設定
         self.assignee_id.choices = [(0, "担当者を選択")] + [  # type: ignore
-            (u.id, u.name or u.email) for u in User.query.order_by(User.name).all()
+            (u.id, u.display_name_or_name) for u in User.query.filter_by(is_active=True).order_by(User.name).all()
         ]
 
     def validate_due_date(self, due_date: DateTimeLocalField) -> None:
