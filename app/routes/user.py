@@ -129,12 +129,12 @@ def login():
         )
         if validation_error:
             flash(validation_error, "error")
-            return render_template("user/login.html")
+            return redirect(url_for("user.login"))
 
         # メールアドレスの形式チェック
         if not validate_email(email):
             flash("有効なメールアドレスを入力してください。", "error")
-            return render_template("user/login.html")
+            return redirect(url_for("user.login"))
 
         # ユーザー検索
         user = db.session.execute(
@@ -148,6 +148,7 @@ def login():
                     "アカウントが無効化されています。アクティブなアカウントでログインしてください。Account is inactive.",
                     "error",
                 )
+                return redirect(url_for("user.login"))
             else:
                 login_user(user, remember=remember)
                 flash(f"おかえりなさい、{user.name}さん！", "success")
@@ -162,6 +163,7 @@ def login():
                 "メールアドレスまたはパスワードが正しくありません。Invalid credentials.",
                 "error",
             )
+            return redirect(url_for("user.login"))
 
     return render_template("user/login.html")
 
@@ -356,9 +358,7 @@ def edit_user(user_id):
     # 自分のプロフィールまたは管理者のみ編集可能
     if user.id != current_user.id and not current_user.is_admin:
         flash("他のユーザーのプロフィールは編集できません。", "error")
-        from flask import abort
-
-        abort(403)
+        return redirect(url_for("user.profile", user_id=current_user.id))
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()

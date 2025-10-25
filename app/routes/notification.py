@@ -53,7 +53,14 @@ def mark_read(notification_id):
         flash("通知が見つかりません。", "error")
         return redirect(url_for("notification.index"))
 
-    notification.mark_as_read()
+    try:
+        notification.mark_as_read()
+    except Exception as e:
+        db.session.rollback()
+        flash("通知の既読処理に失敗しました。もう一度お試しください。", "error")
+        from flask import current_app
+        current_app.logger.error(f"Mark read error: {str(e)}")
+
     return redirect(url_for("notification.index"))
 
 
@@ -67,10 +74,16 @@ def mark_all_read():
         .all()
     )
 
-    for notification in notifications:
-        notification.mark_as_read()
+    try:
+        for notification in notifications:
+            notification.mark_as_read()
+        flash(f"{len(notifications)}件の通知を既読にしました。", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("通知の一括既読処理に失敗しました。もう一度お試しください。", "error")
+        from flask import current_app
+        current_app.logger.error(f"Mark all read error: {str(e)}")
 
-    flash(f"{len(notifications)}件の通知を既読にしました。", "success")
     return redirect(url_for("notification.index"))
 
 
@@ -84,10 +97,16 @@ def delete(notification_id):
         flash("通知が見つかりません。", "error")
         return redirect(url_for("notification.index"))
 
-    db.session.delete(notification)
-    db.session.commit()
+    try:
+        db.session.delete(notification)
+        db.session.commit()
+        flash("通知を削除しました。", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("通知の削除に失敗しました。もう一度お試しください。", "error")
+        from flask import current_app
+        current_app.logger.error(f"Notification delete error: {str(e)}")
 
-    flash("通知を削除しました。", "success")
     return redirect(url_for("notification.index"))
 
 
@@ -191,9 +210,15 @@ def create_notification(user_id, title, message, notification_type, **kwargs):
         priority=kwargs.get("priority", "normal")
     )
 
-    db.session.add(notification)
-    db.session.commit()
-    return notification
+    try:
+        db.session.add(notification)
+        db.session.commit()
+        return notification
+    except Exception as e:
+        db.session.rollback()
+        from flask import current_app
+        current_app.logger.error(f"Create notification error: {str(e)}")
+        return None
 
 
 def notify_task_assigned(task, assigned_user):
