@@ -91,29 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Enterキーでの意図しないフォーム送信を防止
-    form.addEventListener('keydown', function(event) {
-        if (event.key === 'Enter') {
-            const activeElement = document.activeElement;
-            const submitButton = form.querySelector('button[type="submit"]');
-
-            // フォーカスが送信ボタン以外の場合はEnterキーを無効化
-            if (activeElement && activeElement !== submitButton) {
-                // textareaの場合は改行を許可
-                if (activeElement.tagName === 'TEXTAREA') {
-                    return; // 通常の改行動作を許可
-                }
-                event.preventDefault();
-
-                // 次のフィールドに移動（Tab移動と同じ動作）
-                const formElements = Array.from(form.querySelectorAll('input, select, textarea, button'));
-                const currentIndex = formElements.indexOf(activeElement);
-                if (currentIndex < formElements.length - 1) {
-                    formElements[currentIndex + 1].focus();
-                }
-            }
-        }
-    });
+    // このスクリプトは不要です。base.htmlでグローバルに処理されます。
 
     // フォーム送信時のバリデーション
     form.addEventListener('submit', function(event) {

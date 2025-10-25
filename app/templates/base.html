@@ -311,6 +311,42 @@
       });
     </script>
 
+    <!-- Enterキーの挙動を制御: inputフィールドでEnterを押しても次の項目に移動しない -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // すべてのフォームを取得
+        const forms = document.querySelectorAll('form');
+
+        forms.forEach(function(form) {
+          // 検索フォームは除外（検索フォームではEnterキーで検索実行が望ましい）
+          const isSearchForm = form.id === 'search-form' ||
+                               (form.action && form.action.includes('/search')) ||
+                               form.classList.contains('search-form');
+
+          if (!isSearchForm) {
+            // フォーム全体でEnterキーによる送信を無効化
+            form.addEventListener('keydown', function(event) {
+              // Enterキーが押された場合
+              if (event.key === 'Enter' || event.keyCode === 13) {
+                const target = event.target;
+                // textareaではEnterキーを許可（改行のため）
+                // submitボタンやbuttonでもEnterキーを許可
+                if (target.tagName === 'TEXTAREA' ||
+                    target.type === 'submit' ||
+                    target.type === 'button') {
+                  return true;
+                }
+                // それ以外の要素（input等）ではEnterキーをブロック
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+              }
+            });
+          }
+        });
+      });
+    </script>
+
     {% block scripts %}{% endblock %}
   </body>
 </html>
