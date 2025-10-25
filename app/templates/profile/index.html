@@ -1,23 +1,16 @@
-{% extends "base.html" %} {% block title %}マイプロファイル{% endblock %} {%
+{% extends "base.html" %} {% block title %}マイプロフィール{% endblock %} {%
 block content %}
 <div class="container mt-4">
   <!-- ページヘッダー -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h2><i class="fas fa-user"></i> マイプロファイル</h2>
-      <p class="text-muted mb-0">{{ user.display_name or user.name }}のプロファイル</p>
-    </div>
-    <div>
-      <a href="{{ url_for('user.edit_profile') }}" class="btn btn-primary">
-        <i class="fas fa-edit"></i> 編集
-      </a>
-    </div>
+  <div class="mb-4">
+    <h2><i class="fas fa-user"></i> マイプロフィール</h2>
+    <p class="text-muted mb-0">{{ user.display_name or user.name }}のプロフィール</p>
   </div>
 
   <div class="row">
     <!-- 左カラム -->
     <div class="col-lg-4 mb-4">
-      <!-- プロファイルカード -->
+      <!-- プロフィールカード -->
       <div class="card shadow-sm mb-4">
         <div class="card-body text-center">
           <!-- アバター -->
@@ -80,7 +73,7 @@ block content %}
             href="{{ url_for('user.edit_profile') }}"
             class="list-group-item list-group-item-action"
           >
-            <i class="fas fa-edit"></i> プロファイル編集
+            <i class="fas fa-edit"></i> プロフィール編集
           </a>
           <a
             href="{{ url_for('user.change_password') }}"

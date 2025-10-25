@@ -21,7 +21,7 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
     email: Mapped[str] = mapped_column(db.String(120), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
-    # プロファイル情報
+    # プロフィール情報
     display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     department: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     profile_bio: Mapped[Optional[str]] = mapped_column(db.Text, nullable=True)
