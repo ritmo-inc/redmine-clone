@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """検索機能のルート - Day 11: 検索機能"""
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, redirect, render_template, request, url_for, flash, current_app
 from flask_login import current_user, login_required
 from sqlalchemy import and_, or_
 
@@ -19,38 +19,43 @@ def index():
     """検索画面メイン"""
     form = SearchForm()
 
-    # フォーム選択肢の設定
-    setup_form_choices(form)
-
     # 検索結果
     tasks = []
     projects = []
     total_count = 0
 
-    # URLパラメータから検索条件を取得
-    keyword = request.args.get("keyword", "").strip()
-    project_id = request.args.get("project_id", type=int)
-    status = request.args.get("status", "all")
-    priority = request.args.get("priority", "all")
-    assigned_to = request.args.get("assigned_to", type=int)
+    try:
+        # フォーム選択肢の設定
+        setup_form_choices(form)
 
-    # 検索条件が指定されている場合は検索実行
-    if keyword or project_id or (status != "all") or (priority != "all") or assigned_to:
-        # フォームに検索条件を設定
-        form.keyword.data = keyword
-        form.project_id.data = project_id
-        form.status.data = status
-        form.priority.data = priority
-        form.assigned_to.data = assigned_to
+        # URLパラメータから検索条件を取得
+        keyword = request.args.get("keyword", "").strip()
+        project_id = request.args.get("project_id", type=int)
+        status = request.args.get("status", "all")
+        priority = request.args.get("priority", "all")
+        assigned_to = request.args.get("assigned_to", type=int)
 
-        # タスク検索
-        tasks = search_tasks(form)
+        # 検索条件が指定されている場合は検索実行
+        if keyword or project_id or (status != "all") or (priority != "all") or assigned_to:
+            # フォームに検索条件を設定
+            form.keyword.data = keyword
+            form.project_id.data = project_id
+            form.status.data = status
+            form.priority.data = priority
+            form.assigned_to.data = assigned_to
 
-        # プロジェクト検索（キーワードがある場合のみ）
-        if keyword:
-            projects = search_projects(keyword)
+            # タスク検索
+            tasks = search_tasks(form)
 
-        total_count = len(tasks) + len(projects)
+            # プロジェクト検索（キーワードがある場合のみ）
+            if keyword:
+                projects = search_projects(keyword)
+
+            total_count = len(tasks) + len(projects)
+
+    except Exception as e:
+        current_app.logger.error(f"Search error: {str(e)}")
+        flash("検索中にエラーが発生しました。もう一度お試しください。", "error")
 
     return render_template(
         "search/index.html",
@@ -70,25 +75,33 @@ def quick_search():
     if not keyword:
         return redirect(url_for("search.index"))
 
-    # 簡易検索実行
-    tasks = (
-        Task.query.filter(
-            and_(
-                # 自分が関わるタスクのみ
-                or_(
-                    Task.assignee_id == current_user.id,
-                    Task.created_by == current_user.id,
-                ),
-                # キーワード検索
-                or_(Task.title.contains(keyword), Task.description.contains(keyword)),
-            )
-        )
-        .order_by(Task.updated_at.desc())
-        .limit(20)
-        .all()
-    )
+    tasks = []
+    projects = []
 
-    projects = get_user_projects_with_keyword(keyword)
+    try:
+        # 簡易検索実行
+        tasks = (
+            Task.query.filter(
+                and_(
+                    # 自分が関わるタスクのみ
+                    or_(
+                        Task.assignee_id == current_user.id,
+                        Task.created_by == current_user.id,
+                    ),
+                    # キーワード検索
+                    or_(Task.title.contains(keyword), Task.description.contains(keyword)),
+                )
+            )
+            .order_by(Task.updated_at.desc())
+            .limit(20)
+            .all()
+        )
+
+        projects = get_user_projects_with_keyword(keyword)
+
+    except Exception as e:
+        current_app.logger.error(f"Quick search error: {str(e)}")
+        flash("検索中にエラーが発生しました。もう一度お試しください。", "error")
 
     return render_template(
         "search/quick_results.html",

@@ -142,10 +142,15 @@ def edit_comment(comment_id):
     form = CommentEditForm(obj=comment)
 
     if form.validate_on_submit():
-        comment.content = form.content.data
-        db.session.commit()
+        try:
+            comment.content = form.content.data
+            db.session.commit()
+            flash("コメントを更新しました！", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("コメントの更新に失敗しました。もう一度お試しください。", "error")
+            current_app.logger.error(f"Comment edit error: {str(e)}")
 
-        flash("コメントを更新しました！", "success")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     return render_template("comment/edit.html", form=form, comment=comment)
@@ -168,10 +173,15 @@ def delete_comment(comment_id):
 
     task_id = comment.task_id
 
-    db.session.delete(comment)
-    db.session.commit()
+    try:
+        db.session.delete(comment)
+        db.session.commit()
+        flash("コメントを削除しました", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("コメントの削除に失敗しました。もう一度お試しください。", "error")
+        current_app.logger.error(f"Comment delete error: {str(e)}")
 
-    flash("コメントを削除しました", "success")
     return redirect(url_for("task.detail", task_id=task_id))
 
 
@@ -246,18 +256,23 @@ def quick_comment(task_id):
     comment.task_id = task.id
     comment.user_id = current_user.id
 
-    db.session.add(comment)
-    db.session.commit()
+    try:
+        db.session.add(comment)
+        db.session.commit()
 
-    return jsonify(
-        {
-            "success": True,
-            "message": "コメントを投稿しました",
-            "comment": {
-                "id": comment.id,
-                "content": comment.content,
-                "user_name": comment.user.name,
-                "created_at": comment.created_at.strftime("%Y-%m-%d %H:%M"),
-            },
-        }
-    )
+        return jsonify(
+            {
+                "success": True,
+                "message": "コメントを投稿しました",
+                "comment": {
+                    "id": comment.id,
+                    "content": comment.content,
+                    "user_name": comment.user.name,
+                    "created_at": comment.created_at.strftime("%Y-%m-%d %H:%M"),
+                },
+            }
+        )
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f"Quick comment error: {str(e)}")
+        return jsonify({"error": "コメントの投稿に失敗しました。もう一度お試しください。"}), 500

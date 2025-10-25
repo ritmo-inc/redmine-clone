@@ -153,7 +153,7 @@ class ErrorHandler:
             render_template(
                 "errors/error.html",
                 error_code="500",
-                error_title="おっと！問題が発生しました",
+                error_title="サーバーエラーが発生しました",
                 error_message="申し訳ございません。<br>一時的な問題が発生している可能性があります。",
             ),
             500,
@@ -182,7 +182,7 @@ class ErrorHandler:
             render_template(
                 "errors/error.html",
                 error_code="500",
-                error_title="おっと！問題が発生しました",
+                error_title="サーバーエラーが発生しました",
                 error_message="申し訳ございません。<br>一時的な問題が発生している可能性があります。",
             ),
             500,

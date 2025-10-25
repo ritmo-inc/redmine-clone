@@ -35,7 +35,7 @@ class TestAuthRoutes:
     def test_invalid_login(self, client, app):
         """無効なログイン情報でログインできない"""
         response = client.post(
-            "/login", data={"email": "nonexistent@example.com", "password": "wrongpass"}
+            "/login", data={"email": "nonexistent@example.com", "password": "wrongpass"}, follow_redirects=True
         )
         assert response.status_code == 200
         assert b"error" in response.data.lower() or b"invalid" in response.data.lower()
