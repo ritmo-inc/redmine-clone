@@ -24,6 +24,7 @@ class User(UserMixin, db.Model):  # type: ignore[name-defined]
     # プロファイル情報
     display_name: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
     department: Mapped[Optional[str]] = mapped_column(db.String(120), nullable=True)
+    profile_bio: Mapped[Optional[str]] = mapped_column(db.Text, nullable=True)
 
     # 権限・状態
     is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
