@@ -68,13 +68,13 @@ class TestProjectRoutes:
 
     def test_create_project_get(self, client, authenticated_user):
         """プロジェクト作成ページにアクセスできる"""
-        response = client.get("/projects/create/")
+        response = client.get("/projects/create")
         assert response.status_code == 200
 
     def test_create_project_post(self, client, authenticated_user, app):
         """プロジェクトを作成できる"""
         client.post(
-            "/projects/create/",
+            "/projects/create",
             data={
                 "name": "New Project",
                 "description": "New project description",
