@@ -33,52 +33,66 @@ block content %}
             </tr>
           </thead>
           <tbody>
-            {% for project in projects %}
-            <tr
-              data-project-id="{{ project.id }}"
-              data-status="{{ project.status_label }}"
-              data-created-date="{{ project.created_at.strftime('%Y-%m-%d') }}"
-            >
-              <td>
-                <a href="{{ url_for('project.detail', project_id=project.id) }}"
-                  >{{ project.name }}</a
-                >
-              </td>
-              <td>{{ project.description|truncate(50) }}</td>
-              <td>
-                {% if project.status == 'done' or project.status == 'completed' %}
-                <span class="badge bg-success">{{ project.status_label }}</span>
-                {% elif project.status == 'active' %}
-                <span class="badge bg-primary">{{ project.status_label }}</span>
-                {% elif project.status == 'on_hold' %}
-                <span class="badge bg-warning">{{ project.status_label }}</span>
-                {% elif project.status == 'archived' %}
-                <span class="badge bg-secondary">{{ project.status_label }}</span>
-                {% elif project.status == 'not_started' %}
-                <span class="badge bg-info">{{ project.status_label }}</span>
-                {% else %}
-                <span class="badge bg-secondary">{{ project.status_label }}</span>
-                {% endif %}
-              </td>
-              <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
-              <td>
-                <div class="d-flex gap-2">
-                  <a
-                    href="{{ url_for('project.edit', project_id=project.id) }}"
-                    class="btn btn-sm btn-outline-primary"
+            {% if projects %}
+              {% for project in projects %}
+              <tr
+                data-project-id="{{ project.id }}"
+                data-status="{{ project.status_label }}"
+                data-created-date="{{ project.created_at.strftime('%Y-%m-%d') }}"
+              >
+                <td>
+                  <a href="{{ url_for('project.detail', project_id=project.id) }}"
+                    >{{ project.name }}</a
                   >
-                    <i class="fas fa-edit"></i>
-                  </a>
-                  <a
-                    href="{{ url_for('project.delete', project_id=project.id) }}"
-                    class="btn btn-sm btn-outline-danger"
-                  >
-                    <i class="fas fa-trash"></i>
-                  </a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
+                </td>
+                <td>{{ project.description|truncate(50) }}</td>
+                <td>
+                  {% if project.status == 'done' or project.status == 'completed' %}
+                  <span class="badge bg-success">{{ project.status_label }}</span>
+                  {% elif project.status == 'active' %}
+                  <span class="badge bg-primary">{{ project.status_label }}</span>
+                  {% elif project.status == 'on_hold' %}
+                  <span class="badge bg-warning">{{ project.status_label }}</span>
+                  {% elif project.status == 'archived' %}
+                  <span class="badge bg-secondary">{{ project.status_label }}</span>
+                  {% elif project.status == 'not_started' %}
+                  <span class="badge bg-info">{{ project.status_label }}</span>
+                  {% else %}
+                  <span class="badge bg-secondary">{{ project.status_label }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <a
+                      href="{{ url_for('project.edit', project_id=project.id) }}"
+                      class="btn btn-sm btn-outline-primary"
+                    >
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <a
+                      href="{{ url_for('project.delete', project_id=project.id) }}"
+                      class="btn btn-sm btn-outline-danger"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4">
+                  <div class="text-muted">
+                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                    <p>プロジェクトがありません。</p>
+                    <a href="{{ url_for('project.create') }}" class="btn btn-primary">
+                      <i class="fas fa-plus"></i> 新規プロジェクトを作成
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
           </tbody>
         </table>
       </div>
