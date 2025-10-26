@@ -133,6 +133,13 @@ def create():
             name = sanitize_input(form.name.data or "")
             description = sanitize_input(form.description.data or "")
 
+            # 重複名チェック：同じ名前のプロジェクトが存在する場合は連番を付与
+            original_name = name
+            counter = 2
+            while Project.query.filter_by(name=name).first() is not None:
+                name = f"{original_name} ({counter})"
+                counter += 1
+
             # 新しいプロジェクトを作成
             project = Project()
             project.name = name
@@ -147,7 +154,11 @@ def create():
             db.session.add(project)
             db.session.commit()
 
-            flash("プロジェクトが作成されました。", "success")
+            # 名前が変更された場合はメッセージを表示
+            if name != original_name:
+                flash(f"同じ名前のプロジェクトが存在するため、「{name}」として作成されました。", "info")
+            else:
+                flash("プロジェクトが作成されました。", "success")
             return redirect(url_for("project.detail", project_id=project.id))
 
         except Exception as e:

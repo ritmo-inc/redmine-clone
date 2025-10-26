@@ -146,6 +146,7 @@
             以下の操作は取り消すことができません。慎重に実行してください。
           </p>
           <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" onsubmit="return confirm('本当にこのユーザーを削除しますか？この操作は取り消せません。');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             <button type="submit" class="btn btn-danger">
               <i class="fas fa-trash"></i> ユーザーを削除
             </button>
