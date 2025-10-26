@@ -357,6 +357,13 @@ def create():
                 return render_template("task/new.html", projects=projects)
 
         try:
+            # 重複名チェック：同じプロジェクト内で同じ名前のタスクが存在する場合は連番を付与
+            original_title = title
+            counter = 2
+            while Task.query.filter_by(project_id=project_id, title=title).first() is not None:
+                title = f"{original_title} ({counter})"
+                counter += 1
+
             # 新しいタスクを作成
             new_task = Task()
             new_task.title = title
@@ -370,7 +377,11 @@ def create():
             db.session.add(new_task)
             db.session.commit()
 
-            flash("タスクが作成されました。", "success")
+            # タイトルが変更された場合はメッセージを表示
+            if title != original_title:
+                flash(f"同じ名前のタスクが存在するため、「{title}」として作成されました。", "info")
+            else:
+                flash("タスクが作成されました。", "success")
             return redirect(url_for("task.detail", task_id=new_task.id))
 
         except Exception:
