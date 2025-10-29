@@ -115,6 +115,11 @@ content %}
             {{ p.project_name }}
             <span class="float-end">{{ percentage | int }}%</span>
           </h4>
+          <div class="mb-2">
+            <small class="text-muted">
+              未着手: {{ p.todo_tasks }} / 進行中: {{ p.in_progress_tasks }} / 完了: {{ p.done_tasks }} (合計: {{ p.total_tasks }})
+            </small>
+          </div>
           <div class="progress mb-4">
             <div
               class="progress-bar bg-success"

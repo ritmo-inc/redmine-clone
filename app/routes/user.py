@@ -277,6 +277,11 @@ def edit_profile():
             flash(validation_error, "error")
             return render_template("user/edit_profile.html", user=current_user)
 
+        # メールアドレスの形式チェック
+        if not validate_email(email):
+            flash("有効なメールアドレスを入力してください。", "error")
+            return render_template("user/edit_profile.html", user=current_user)
+
         # メールアドレスの重複チェック（自分以外）
         existing_user = db.session.execute(
             db.select(User).filter(User.email == email, User.id != current_user.id)

@@ -67,20 +67,9 @@
               {% endif %}
             </td>
             <td>
-              <div class="btn-group" role="group">
-                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
-                  <i class="bi bi-pencil"></i> 編集
-                </a>
-                {% if user.id != current_user.id %}
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="toggleUserStatus({{ user.id }}, '{{ user.name }}', {{ user.is_active|lower }})">
-                  {% if user.is_active %}
-                  <i class="bi bi-lock"></i> 無効化
-                  {% else %}
-                  <i class="bi bi-unlock"></i> 有効化
-                  {% endif %}
-                </button>
-                {% endif %}
-              </div>
+              <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil"></i> 編集
+              </a>
             </td>
           </tr>
           {% endfor %}
@@ -99,64 +88,6 @@
   </div>
 </div>
 
-<!-- ユーザー状態変更確認モーダル -->
-<div class="modal fade" id="userStatusModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">ユーザー状態変更</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <p id="statusChangeMessage"></p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
-        <button type="button" class="btn btn-danger" id="confirmStatusChange">実行</button>
-      </div>
-    </div>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  let targetUserId = null;
-  let targetAction = null;
-
-  function toggleUserStatus(userId, userName, isActive) {
-    targetUserId = userId;
-    targetAction = isActive ? "deactivate" : "activate";
-
-    const action = isActive ? "無効化" : "有効化";
-    const message = `ユーザー「${userName}」を${action}しますか？`;
-
-    document.getElementById("statusChangeMessage").textContent = message;
-
-    const modal = new bootstrap.Modal(document.getElementById("userStatusModal"));
-    modal.show();
-  }
-
-  document.getElementById("confirmStatusChange").addEventListener("click", function () {
-    if (targetUserId && targetAction) {
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = `/admin/users/${targetUserId}/toggle-status`;
-
-      const csrfToken = document.querySelector("meta[name=csrf-token]");
-      if (csrfToken) {
-        const tokenInput = document.createElement("input");
-        tokenInput.type = "hidden";
-        tokenInput.name = "csrf_token";
-        tokenInput.value = csrfToken.getAttribute("content");
-        form.appendChild(tokenInput);
-      }
-
-      document.body.appendChild(form);
-      form.submit();
-    }
-  });
-</script>
 {% endblock %}
 
 {% block extra_css %}
