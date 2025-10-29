@@ -256,25 +256,25 @@ block content %}
                   >
                     <i class="fas fa-edit"></i>
                   </a>
-                  <form
-                    method="post"
-                    action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}"
-                    class="d-inline"
-                    onsubmit="return confirm('本当にこのコメントを削除しますか？')"
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    title="削除"
+                    onclick="if(confirm('本当にこのコメントを削除しますか？')) {
+                      const form = document.createElement('form');
+                      form.method = 'post';
+                      form.action = '{{ url_for('comment.delete_comment', comment_id=comment.id) }}';
+                      const csrf = document.createElement('input');
+                      csrf.type = 'hidden';
+                      csrf.name = 'csrf_token';
+                      csrf.value = '{{ csrf_token() }}';
+                      form.appendChild(csrf);
+                      document.body.appendChild(form);
+                      form.submit();
+                    }"
                   >
-                    <input
-                      type="hidden"
-                      name="csrf_token"
-                      value="{{ csrf_token() }}"
-                    />
-                    <button
-                      type="submit"
-                      class="btn btn-outline-danger btn-sm"
-                      title="削除"
-                    >
-                      <i class="fas fa-trash"></i>
-                    </button>
-                  </form>
+                    <i class="fas fa-trash"></i>
+                  </button>
                 </div>
                 {% endif %}
               </div>
@@ -295,9 +295,6 @@ block content %}
                         onclick="window.open('{{ attachment.url }}', '_blank')"
                         title="クリックで拡大表示"
                       />
-                      <div class="small text-muted mt-1">
-                        {{ attachment.original_filename }} ({{ attachment.file_size_mb }}MB)
-                      </div>
                     </div>
                   {% else %}
                     <!-- 画像以外はファイルリンクとして表示 -->
@@ -309,9 +306,6 @@ block content %}
                       >
                         <i class="fas fa-paperclip"></i> {{
                         attachment.original_filename }}
-                        <small class="text-muted"
-                          >({{ attachment.file_size_mb }}MB)</small
-                        >
                       </a>
                     </div>
                   {% endif %}
@@ -348,8 +342,7 @@ block content %}
                       </a>
                       <br />
                       <small class="text-muted">
-                        {{ attachment.file_size_human }} - {{
-                        attachment.user.display_name_or_name }} - {{
+                        {{ attachment.user.display_name_or_name }} - {{
                         attachment.created_at.strftime('%Y-%m-%d') }}
                       </small>
                     </div>

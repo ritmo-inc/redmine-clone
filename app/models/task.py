@@ -325,7 +325,12 @@ class Task(db.Model):  # type: ignore
         """期日を過ぎているかどうか"""
         if self.due_date is None:
             return False
-        return datetime.utcnow() > self.due_date and self.status != TaskStatus.DONE
+        # 今日の日付を取得（時刻は考慮しない）
+        today = datetime.utcnow().date()
+        # due_dateがdatetimeオブジェクトの場合は日付部分のみ取得
+        due_date_only = self.due_date.date() if isinstance(self.due_date, datetime) else self.due_date
+        # 期限が過ぎた（今日より前）かつ未完了の場合に期限切れ
+        return today > due_date_only and self.status != TaskStatus.DONE
 
     def get_priority_display(self) -> str:
         """優先度の表示名を取得"""

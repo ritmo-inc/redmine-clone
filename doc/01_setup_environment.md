@@ -87,7 +87,120 @@ Web アプリ開発の第一歩は、**完成品を理解すること**です。
 
 ## 実装内容
 
-### 1. プロジェクトのクローン・セットアップ
+### 1. 事前準備：必要なツールの確認とインストール
+
+開発を始める前に、以下のツールがインストールされているか確認します。
+
+#### 🔍 **Python のインストール確認**
+
+```bash
+# Pythonのバージョン確認（3.9以上が必要）
+python --version
+# または
+python3 --version
+```
+
+**期待される出力例:**
+```
+Python 3.11.0
+```
+
+**Pythonがインストールされていない場合:**
+
+<details>
+<summary>📦 macOS の場合</summary>
+
+```bash
+# Homebrewを使用してインストール
+brew install python@3.11
+```
+</details>
+
+<details>
+<summary>📦 Ubuntu/Debian の場合</summary>
+
+```bash
+sudo apt update
+sudo apt install python3.11 python3.11-venv python3-pip
+```
+</details>
+
+<details>
+<summary>📦 Windows の場合</summary>
+
+1. [Python公式サイト](https://www.python.org/downloads/)からインストーラーをダウンロード
+2. インストール時に「Add Python to PATH」にチェックを入れる
+3. コマンドプロンプトで `python --version` を実行して確認
+</details>
+
+---
+
+#### 🔍 **Poetry のインストール確認**
+
+Poetry は Python の依存関係管理ツールです。このプロジェクトでは Poetry を使用して依存パッケージを管理します。
+
+```bash
+# Poetryのバージョン確認
+poetry --version
+```
+
+**期待される出力例:**
+```
+Poetry (version 1.7.0)
+```
+
+**Poetryがインストールされていない場合:**
+
+<details>
+<summary>📦 公式インストールスクリプトを使用（推奨）</summary>
+
+```bash
+# macOS / Linux / WSL
+curl -sSL https://install.python-poetry.org | python3 -
+
+# インストール後、PATHを通す
+export PATH="$HOME/.local/bin:$PATH"
+
+# .bashrc または .zshrc に追記して永続化
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+# または zsh を使用している場合
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+</details>
+
+<details>
+<summary>📦 pipx を使用（代替方法）</summary>
+
+```bash
+# pipxのインストール
+python3 -m pip install --user pipx
+python3 -m pipx ensurepath
+
+# Poetryのインストール
+pipx install poetry
+```
+</details>
+
+<details>
+<summary>📦 Homebrew を使用（macOS）</summary>
+
+```bash
+brew install poetry
+```
+</details>
+
+**インストール後の確認:**
+```bash
+# シェルを再起動するか、設定を再読み込み
+source ~/.bashrc  # または source ~/.zshrc
+
+# バージョン確認
+poetry --version
+```
+
+---
+
+### 2. プロジェクトのクローン・セットアップ
 
 現在のプロジェクトを理解し、動作させてみます。
 
@@ -101,6 +214,22 @@ Web アプリ開発の第一歩は、**完成品を理解すること**です。
 | `task stop` | アプリケーションを停止 | 終了時 | 即座 |
 
 ```bash
+# 依存関係のインストール（Poetryを使用）
+poetry install
+
+# データベースのマイグレーション実行
+poetry run flask db upgrade
+
+# 初期ユーザーデータの投入
+poetry run python seed_data.py
+
+# アプリケーションの起動
+poetry run python wsgi.py
+```
+
+**または、Taskfileを使用する場合:**
+
+```bash
 # 依存関係のインストール
 task install
 
@@ -110,6 +239,15 @@ task db:setup
 # アプリケーションの起動
 task start
 ```
+
+### 🔑 **デフォルトログイン情報**
+
+初期セットアップ後、以下のアカウントでログインできます：
+
+| 役割 | メールアドレス | パスワード |
+|------|---------------|-----------|
+| 管理者 | `admin@example.com` | `Admin123!` |
+| テストユーザー | `test@example.com` | `Test123!` |
 
 ---
 
@@ -193,11 +331,14 @@ app/
 
 | エラーメッセージ | 原因 | 解決方法 |
 |----------------|------|----------|
-| `ModuleNotFoundError: No module named 'flask'` | ライブラリがインストールされていない | `task install` を実行 |
-| `Address already in use` | ポート5001が使用中 | 既存のプロセスを停止するか、`task stop` を実行 |
-| `sqlite3.OperationalError` | データベースが初期化されていない | `task db:setup` を実行 |
+| `ModuleNotFoundError: No module named 'flask'` | ライブラリがインストールされていない | `poetry install` または `task install` を実行 |
+| `Address already in use` | ポート5001が使用中 | `lsof -i:5001` で確認後、`kill -9 [PID]` または `task stop` を実行 |
+| `sqlite3.OperationalError: no such table` | データベースが初期化されていない | `poetry run flask db upgrade` を実行 |
 | `TemplateNotFound` | テンプレートファイルが見つからない | ファイルパスとファイル名を確認 |
 | `ImportError` | Pythonパスの問題 | プロジェクトのルートディレクトリから実行 |
+| `CSRF token is missing` | CSRFトークンが欠落 | ブラウザのハードリフレッシュ（Command+Shift+R） |
+| `No module named 'app'` | 仮想環境が有効化されていない | `poetry shell` または `poetry run` を使用 |
+| `FileNotFoundError: uploads/` | アップロードディレクトリが存在しない | `mkdir -p app/static/uploads/attachments` を実行 |
 
 <div class="warning-box">
 💾 **重要**: 今日の環境は明日も使用します。仮想環境を無効化する場合は、明日 `task install` を実行して再度有効化してください。

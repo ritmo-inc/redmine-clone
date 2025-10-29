@@ -92,11 +92,11 @@
               <td>
                 {% if task.priority %}
                   {% if task.priority == 3 %}
-                  <span class="badge bg-danger">高い</span>
+                  <span class="badge bg-danger">高</span>
                   {% elif task.priority == 2 %}
-                  <span class="badge bg-warning">普通</span>
+                  <span class="badge bg-warning">中</span>
                   {% elif task.priority == 1 %}
-                  <span class="badge bg-info">低い</span>
+                  <span class="badge bg-info">低</span>
                   {% else %}
                   <span class="badge bg-secondary">{{ task.priority }}</span>
                   {% endif %}
