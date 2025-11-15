@@ -39,6 +39,7 @@ instance/
 *.swp
 *.swo
 .DS_Store
+.serena/
 
 # Testing
 .coverage
