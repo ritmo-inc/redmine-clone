@@ -20,10 +20,13 @@ wheels/
 *.egg
 
 # Virtual Environment
-.env
 .venv
 venv/
 ENV/
+
+# Environment
+*.env*
+!.env.example
 
 # Flask
 instance/
