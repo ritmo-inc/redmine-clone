@@ -16,7 +16,8 @@ zip-export:
 		-x "render.yaml" \
 		-x "dist/*" \
 		-x "Makefile" \
-		-x "Taskfile.yml"
+		-x "Taskfile.yml" \
+		-x "renovate.json"
 	@echo ""
 	@echo "============================================"
 	@echo "dist/redmine-clone.zip を作成しました"

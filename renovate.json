@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:base"],
+  "dependencyDashboard": false,
+  "rebaseWhen": "never",
+  "schedule": ["after 8pm on Friday"],
+  "prHourlyLimit": 10,
+  "prConcurrentLimit": 10,
+  "labels": ["renovate"],
+  "rangeStrategy": "bump",
+  "requiredStatusChecks": ["ci"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "labels": ["renovate", "github-actions"],
+      "automerge": true
+    }
+  ],
+  "pip_requirements": {
+    "enabled": true
+  },
+  "github-actions": {
+    "enabled": true
+  }
+}
