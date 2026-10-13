@@ -5,6 +5,19 @@ vars:
   FLASK: poetry run flask
 
 tasks:
+  ci:fast:
+    desc: "GitHub CI と同じ静的検査"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: lint
+
+  ci:
+    desc: "静的検査と既存テスト"
+    dir: "{{.TASKFILE_DIR}}"
+    cmds:
+      - task: ci:fast
+      - task: test
+
   # � 初期化 & 起動
   init:
     desc: "【初回 or 更新時】開発環境のセットアップをすべて行います（冪等性あり）"
@@ -35,10 +48,7 @@ tasks:
   lint:
     desc: "リンターを実行します"
     cmds:
-      - poetry run black . --check
-      - poetry run isort . --check
-      - poetry run flake8 .
-      - poetry run mypy .
+      - bash script/ci-fast.sh
     silent: false
 
   format:
