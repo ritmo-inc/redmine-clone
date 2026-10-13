@@ -5,9 +5,15 @@ on:
     branches:
       - main
 
+# デプロイは途中で打ち切ると中途半端になるため直列化のみ
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
