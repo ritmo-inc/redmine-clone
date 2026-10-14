@@ -28,4 +28,15 @@ export FAIL_TOOL=none
 : > "$COMMAND_LOG"
 task --taskfile "$fixture/Taskfile.yml" ci:fast > "$fixture/output" 2>&1
 test "$(tr '\n' ' ' < "$COMMAND_LOG")" = 'black isort flake8 mypy '
-echo "OK shared lint entry executes every check and preserves failures"
+export FAIL_TOOL=pytest
+: > "$COMMAND_LOG"
+if task --taskfile "$fixture/Taskfile.yml" ci > "$fixture/output" 2>&1; then
+  echo "FAIL ci accepted a failed pytest"
+  exit 1
+fi
+test "$(tr '\n' ' ' < "$COMMAND_LOG")" = 'black isort flake8 mypy pytest '
+export FAIL_TOOL=none
+: > "$COMMAND_LOG"
+task --taskfile "$fixture/Taskfile.yml" ci > "$fixture/output" 2>&1
+test "$(tr '\n' ' ' < "$COMMAND_LOG")" = 'black isort flake8 mypy pytest '
+echo "OK shared lint/full CI entries execute every check and preserve failures"
