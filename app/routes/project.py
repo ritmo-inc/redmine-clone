@@ -83,9 +83,7 @@ def detail(project_id):
         "total_tasks": total_tasks,
         "done_tasks": done_tasks,
         "in_progress_tasks": in_progress_tasks,
-        "completion_rate": (
-            (done_tasks / total_tasks * 100) if total_tasks > 0 else 0
-        ),
+        "completion_rate": ((done_tasks / total_tasks * 100) if total_tasks > 0 else 0),
     }
 
     return render_template(
