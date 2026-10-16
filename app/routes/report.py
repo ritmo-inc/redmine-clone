@@ -46,8 +46,8 @@ def index():
 
     return render_template(
         "report/dashboard.html",
-    total_tasks=total_tasks,
-    done_tasks=done_tasks,
+        total_tasks=total_tasks,
+        done_tasks=done_tasks,
         completion_rate=completion_rate,
         today=today,
         total_work_hours=total_work_hours,

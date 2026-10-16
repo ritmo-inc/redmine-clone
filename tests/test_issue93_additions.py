@@ -1,7 +1,7 @@
 """Issue #93 対応で追加された統計/境界/トグル動作のテスト"""
 
 from app import db
-from app.models.task import TaskStatus, Task
+from app.models.task import Task, TaskStatus
 from tests.conftest import TestDataFactory
 
 
@@ -12,16 +12,28 @@ def test_project_stats_enum(client, authenticated_user, app):
         TestDataFactory.commit()
         # DONE 2件, IN_PROGRESS 1件, TODO 1件
         TestDataFactory.create_task(
-            title="t1", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.DONE
+            title="t1",
+            project_id=project.id,
+            created_by=authenticated_user.id,
+            status=TaskStatus.DONE,
         )
         TestDataFactory.create_task(
-            title="t2", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.DONE
+            title="t2",
+            project_id=project.id,
+            created_by=authenticated_user.id,
+            status=TaskStatus.DONE,
         )
         TestDataFactory.create_task(
-            title="t3", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.IN_PROGRESS
+            title="t3",
+            project_id=project.id,
+            created_by=authenticated_user.id,
+            status=TaskStatus.IN_PROGRESS,
         )
         TestDataFactory.create_task(
-            title="t4", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.TODO
+            title="t4",
+            project_id=project.id,
+            created_by=authenticated_user.id,
+            status=TaskStatus.TODO,
         )
         TestDataFactory.commit()
         project_id = project.id
@@ -80,20 +92,31 @@ def test_toggle_task_complete(client, authenticated_user, app):
         project = TestDataFactory.create_project(created_by=authenticated_user.id)
         TestDataFactory.commit()
         task = TestDataFactory.create_task(
-            title="toggle", project_id=project.id, created_by=authenticated_user.id, status=TaskStatus.IN_PROGRESS
+            title="toggle",
+            project_id=project.id,
+            created_by=authenticated_user.id,
+            status=TaskStatus.IN_PROGRESS,
         )
         TestDataFactory.commit()
         task_id = task.id
 
     # 完了化
-    res = client.post(f"/tasks/{task_id}/toggle-complete", data={"status": "done"}, follow_redirects=True)
+    res = client.post(
+        f"/tasks/{task_id}/toggle-complete",
+        data={"status": "done"},
+        follow_redirects=True,
+    )
     assert res.status_code in (200, 302)
     with app.app_context():
         t = db.session.get(Task, task_id)
         assert t.status == TaskStatus.DONE
 
     # 進行中へ戻す
-    res = client.post(f"/tasks/{task_id}/toggle-complete", data={"status": "in_progress"}, follow_redirects=True)
+    res = client.post(
+        f"/tasks/{task_id}/toggle-complete",
+        data={"status": "in_progress"},
+        follow_redirects=True,
+    )
     assert res.status_code in (200, 302)
     with app.app_context():
         t = db.session.get(Task, task_id)
