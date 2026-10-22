@@ -1,4 +1,4 @@
-FROM node:24
+FROM node:24.22.1
 
 ARG TZ
 ENV TZ="$TZ"
