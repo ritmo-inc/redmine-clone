@@ -11,7 +11,7 @@ permissions:
 jobs:
   semgrep:
     name: Semgrep コード品質スキャン
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-2vcpu-ubuntu-2404' }}
     container:
       image: semgrep/semgrep
     if: (github.actor != 'dependabot[bot]')
