@@ -1,5 +1,6 @@
 {
   "permissions": {
     "default": "bypassPermission"
-  }
+  },
+  "outputStyle": "Concise"
 }
