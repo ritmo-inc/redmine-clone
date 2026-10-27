@@ -11,7 +11,7 @@ permissions:
 jobs:
   assign-author:
     name: PR作成者を自動アサイン
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-2vcpu-ubuntu-2404' }}
     steps:
       - name: Add Author as Assignee
         uses: actions/github-script@v7
@@ -28,7 +28,7 @@ jobs:
 
   assign-labels:
     name: ブランチ名に基づきラベル付与
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-2vcpu-ubuntu-2404' }}
     steps:
       - name: Add Labels Based on Branch Name
         uses: actions/github-script@v7
