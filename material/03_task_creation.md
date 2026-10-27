@@ -242,7 +242,6 @@ class TaskPriority(Enum):
 | `priority` | Enum | ✓ | MEDIUM | 優先度（低/中/高） |
 | `created_at` | DateTime | ✓ | 現在時刻 | 作成日時 |
 | `updated_at` | DateTime | ✓ | 現在時刻 | 更新日時 |
-| `completed_at` | DateTime | × | NULL | 完了日時 |
 | `created_by` | Integer | ✓ | - | 作成者ID（外部キー） |
 
 **例え話**: 図書館の本の管理カードのようなもの。「書名」「著者」「分類」などの項目があるように、タスクも決まった項目で管理します。
@@ -290,7 +289,6 @@ class Task(db.Model):
 **日時フィールドの説明**:
 - `created_at`: 作成日時（自動設定）
 - `updated_at`: 更新日時（自動更新）
-- `completed_at`: 完了日時（完了時に設定）
 - `created_by`: 作成者のユーザーID
 
 **例え話**: 日記を書くときに日付を書くのと同じ。後から「いつやったか」を振り返れるように記録します。

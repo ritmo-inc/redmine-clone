@@ -176,7 +176,7 @@ done_tasks = Task.query.filter_by(
   color_map = {
   self.NOT_STARTED: "secondary",
   self.IN_PROGRESS: "primary",
-  self.COMPLETED: "success",
+  self.DONE: "success",
   self.ON_HOLD: "warning",
   self.BLOCKED: "danger",
   self.REVIEW: "info",
@@ -190,7 +190,7 @@ done_tasks = Task.query.filter_by(
   icon_map = {
   self.NOT_STARTED: "fas fa-circle",
   self.IN_PROGRESS: "fas fa-play-circle",
-  self.COMPLETED: "fas fa-check-circle",
+  self.DONE: "fas fa-check-circle",
   self.ON_HOLD: "fas fa-pause-circle",
   self.BLOCKED: "fas fa-stop-circle",
   self.REVIEW: "fas fa-eye",
