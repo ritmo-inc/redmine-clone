@@ -142,7 +142,7 @@ margin: 15px 0;
 | **今日期限** | due_date = today | WHERE due_date = CURDATE() | 本日作業予定 |
 | **今週期限** | today <= due_date <= +7days | WHERE due_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY) | 週間計画 |
 | **期限なし** | due_date IS NULL | WHERE due_date IS NULL | バックログ管理 |
-| **完了済み除外** | status != '完了' | AND status != 'COMPLETED' | アクティブタスクのみ |
+| **完了済み除外** | status != '完了' | AND status != 'DONE' | アクティブタスクのみ |
 
 ### ⚠️ エラーハンドリング・トラブルシューティング
 

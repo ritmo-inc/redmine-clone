@@ -266,7 +266,7 @@ class Project(db.Model):
         {
             'TODO': 5,
             'IN_PROGRESS': 2,
-            'COMPLETED': 3
+            'DONE': 3
         }
         """
         from app.models.task import TaskStatus
