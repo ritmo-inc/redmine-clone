@@ -453,7 +453,7 @@ def get_today_tasks():
           {% if today_tasks %} {% for task in today_tasks %}
           
             
-              {% if task.status == 'COMPLETED' %}
+              {% if task.status == 'done' %}
               <i class="fas fa-check-circle text-success fa-lg"></i>
               {% elif task.status == 'IN_PROGRESS' %}
               <i class="fas fa-play-circle text-info fa-lg"></i>

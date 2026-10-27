@@ -230,7 +230,7 @@ def intermediate_exercise():
     - ユーザー別完了率の比較
     """
     weekly_stats = db.session.query(
-        func.strftime('%W', Task.completed_at).label('week'),
+        func.strftime('%W', Task.created_at).label('week'),
         func.count(Task.id).label('count')
     ).filter(
         Task.status == TaskStatus.DONE,

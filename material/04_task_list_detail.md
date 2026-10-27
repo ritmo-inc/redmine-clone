@@ -334,7 +334,7 @@ Webページは「上から下に」見るものなので、最初に目に入�
                         <option value="IN_PROGRESS" {% if current_status == 'IN_PROGRESS' %}selected{% endif %}>
                             🔄 進行中
                         </option>
-                        <option value="COMPLETED" {% if current_status == 'COMPLETED' %}selected{% endif %}>
+                        <option value="done" {% if current_status == 'done' %}selected{% endif %}>
                             ✅ 完了
                         </option>
                     </select>
@@ -415,7 +415,7 @@ Webページは「上から下に」見るものなので、最初に目に入�
         </span>
         <span
           class="badge
-                        {% if task.status.value == 'COMPLETED' %}bg-success{% elif task.status.value == 'IN_PROGRESS' %}bg-info{% else %}bg-light text-dark{% endif %}"
+                        {% if task.status.value == 'done' %}bg-success{% elif task.status.value == 'IN_PROGRESS' %}bg-info{% else %}bg-light text-dark{% endif %}"
         >
           {{ task.status.label }}
         </span>
