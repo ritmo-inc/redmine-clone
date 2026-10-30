@@ -1,4 +1,5 @@
 import os
+import re
 from typing import Any
 
 from dotenv import load_dotenv
@@ -38,6 +39,7 @@ csrf: CSRFProtect = CSRFProtect()
 
 # PostgreSQL に使うドライバ（pyproject.toml の psycopg[binary]）
 POSTGRES_DRIVER = "psycopg"
+_URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*")
 
 
 def normalize_database_url(database_url: str, project_root: str) -> str:
@@ -62,8 +64,15 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
         return f"postgresql+{POSTGRES_DRIVER}://{rest}"
     if separator and scheme == f"postgresql+{POSTGRES_DRIVER}":
         return database_url
+    # "://" が無い URL では partition が URL 全体を scheme に返し、パスワードも含まれる。
+    # スキームとして読める形（RFC 3986 の ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )）の
+    # ときだけ文面に入れる
+    if separator and _URL_SCHEME.fullmatch(scheme):
+        shown = f"スキーム {scheme!r} "
+    else:
+        shown = "値（スキームを読み取れない形）"
     raise ValueError(
-        f"DATABASE_URL のスキーム {scheme!r} には対応していません。"
+        f"DATABASE_URL の{shown}には対応していません。"
         f"sqlite:/// か postgresql:// で始まる URL を設定してください。"
     )
 

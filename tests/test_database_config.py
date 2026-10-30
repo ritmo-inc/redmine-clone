@@ -106,9 +106,21 @@ def test_unsupported_url_fails_loudly(prod_like: MakeApp, database_url: str) -> 
         prod_like(database_url)
 
 
-def test_unsupported_url_error_hides_password() -> None:
-    with pytest.raises(ValueError) as excinfo:
-        normalize_database_url("mysql://user:secret@localhost/db", "/project")
+@pytest.mark.parametrize(
+    "database_url",
+    [
+        "mysql://user:secret@localhost/db",
+        # "://" が無い形。scheme を切り出せず、URL 全体が文面に入りうる
+        "postgres:/user:secret@localhost/db",
+        "user:secret@localhost/db",
+        "postgres//user:secret@localhost/db",
+        # "://" の前にパスワードがある形
+        "user:secret@localhost://db",
+    ],
+)
+def test_unsupported_url_error_hides_password(database_url: str) -> None:
+    with pytest.raises(ValueError, match="DATABASE_URL") as excinfo:
+        normalize_database_url(database_url, "/project")
     assert "secret" not in str(excinfo.value)
 
 
