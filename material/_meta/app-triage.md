@@ -63,7 +63,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | 対象 | 処置 | 理由 | Workdock との差 | 教材の Day | 量予算への影響 | 配布の区分 |
 |---|---|---|---|---|---|---|
 | `app/__init__.py` の DB 設定ブロック | 実装（上の規則） | 上記 | なし | 設定を教える Day（Phase 3.6 で確定） | `normalize_database_url` が約25行増える。教材で全部を写経させるか、Postgres の分岐を配布に回すかは Phase 3.6 で決める | 写経 |
-| `init_db.py` | seed 専用に書き直し（create_all・SQLite の強制・空ファイル作成を削除） | テーブルは `flask db upgrade` だけが作る。中身は `flask seed` と同じ `seed_test_data()` で二重になっている。ルート直下の仕分け（survey-root-files）は削除を提案しており、render.yaml の build 6行目の置き換えと一緒に、残すか消すかをルート直下の表で決める | なし | — | — | ルート直下の表で決める |
+| `init_db.py` | seed 専用に書き直し（create_all・SQLite の強制・空ファイル作成を削除） | テーブルは `flask db upgrade` だけが作る。中身は `flask seed` と同じ `seed_test_data()` で二重になっている。扱いは下の「ルート直下」表（暫定で残し、render.yaml を直す C-PROD で削除） | なし | — | — | 除外 |
 
 根拠（取得日はすべて 2026-10-30）:
 - https://docs.sqlalchemy.org/en/20/core/engines.html （「The PostgreSQL dialect uses psycopg2 as the default DBAPI.」）
@@ -89,3 +89,171 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `Migrate()` | `Migrate(render_as_batch=True)` | SQLite は ALTER TABLE でできることが少ないので、列の変更を「作り直してコピー」の形で生成させる（`migrations/env.py` の configure_args 経由で効く） | なし | モデルを初めて作る Day | 1行 | 写経 |
 | `.gitignore` の `migrations/*` | `!migrations/versions/` を足す | versions/ が除外され、migration が1本も commit されていなかった | なし | — | — | — |
 | `migrations/versions/a746d6870e5f_…` | 作業用の初回 migration を追加（Phase 4 で Day ごとの連鎖に置き換える） | autogenerate のままだと、モデルの `ForeignKey(use_alter=True)` を `op.create_table` が作らず、PostgreSQL で外部キーが6本抜けた（`flask db check` rc=1、psql で4本）。参照先を先に作る順に並べ、user ↔ task の輪の `user.run_task_id` だけ後から `batch_alter_table` で足した（10本） | なし | — | Day ごとの連鎖にするとき、use_alter をモデルから外すか（輪は user ↔ task の1か所だけ）を決める | 写経（Day ごとの連鎖になった後） |
+
+## 壊れの仕分け（U3、Phase 3.5 で実施）
+
+調べ方: url_for と route の突き合わせ（ast）、render_template と templates/ の突き合わせ、全 GET ルートを3人の立場で開く
+（`tests/test_pages.py`。Jinja の未定義の変数・属性も記録して0件を見る）。調査の記録は scratchpad の `p35/survey-app-breakage.md`。
+
+列の約束:
+- **Workdock との差**: Workdock のリポジトリは 403 で読めないので、どの行も「不明」。仕様の根拠には使わない（AGENTS.md「正本と歴史的経緯」）。
+  以下の表ではこの列を省き、ここにまとめて書く。
+- **教材の Day**: 暫定値。Phase 3.6 の日割りで確定する（テストの `@pytest.mark.day(N)` も同じ値で、確定時に直す）。
+- **量予算への影響**: 写経の候補になる行数の増減。§4 の数え方（使用中テンプレ＋Python）で、修正前 40ddd31 は Python 4,202行・テンプレ 58本 10,398行（うち使用中 27本 4,799行）、
+  修正後 a5b73f2 は Python 3,779行・テンプレ 26本 3,330行（すべて使用中）。
+- **配布の区分**: 写経（教材で読者が書く）・配布（scaffold に最初から入れる）・除外（ZIP にも scaffold にも入れない）・削除。Phase 3.7 の scaffold-manifest.json はこの列から作る。
+
+### 未定義のエンドポイントと欠落テンプレ
+
+| 対象 | 実装 or 削除 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| `user.admin_edit_user`（user/list.html） | 付け替え（詳細→`user.view_user`、編集→`user.edit_user`） | 管理者のユーザー一覧が BuildError で一度も表示されていなかった | 4 | ±0 | 写経 |
+| `user.add_user`・`user.admin_delete_user`（一覧のボタンと削除モーダル）・`admin.delete_user`（詳細） | 削除 | 新規作成は `user.register` で足りる。ユーザー削除は `Task.created_by` の CASCADE でタスクごと消えるか整合性エラーになる。無効化は `is_active` で教えられる | — | 一覧の JS と モーダル 約50行減 | — |
+| `task.start_task` / `task.stop_task` | 実装（POST 2本、`Task.start_timer` / `stop_timer`） | 自分のタスクの詳細画面が必ず 500 だった。モデルは既にタイマーの列とメソッドを持っていた。`start_timer` は他人の実行中タイマーまで記録せずに消していたので、同じ担当者の実行中タスクを `stop_timer` で止めて記録する形に直した | 14 | +約35行 | 写経 |
+| `project.list`（task/time_tracking.html） | 付け替え（`project.list_projects`） | 作業時間の画面が 500 | 14 | ±0 | 写経 |
+| `main.dashboard`（search/quick_results.html） | 付け替え（`dashboard.index`） | クイック検索の結果画面のリンク切れ | 11 | ±0 | 写経 |
+| `task.index`（comment.py） | 付け替え（`task.list_tasks`）。あわせて `task_id` を int で受け、`request.referrer` を task_id に使うのをやめた | 異常系で BuildError | 13 | ±0 | 写経 |
+| `task.download_attachment`（添付ブロック2か所とファイル欄） | 削除 | 添付のモデルも保存処理も無い。フォームも multipart ではなかった | — | 約80行減 | — |
+| `/about`・`/help` | 削除（ルート2本） | テンプレが無く 500。リンク元は未使用テンプレだけ | — | 12行減 | — |
+| `/profile`・`/profile/edit` | 実装（`user/profile.html`・`user/edit_profile.html` を新規） | ナビから全員が踏む。POST の処理はできていた | 4 | +約50行 | 写経 |
+| 直書き URL の fetch（task/list.html の `/task/<id>/start` ほか4種、detail.html の `/task/<id>/quick-time`） | task/list.html を書き直し、quick-time は POST フォームにした | どれも 404。AGENTS.md「技術の範囲」で AJAX・Fetch API は使わない | 12・14 | list.html 1,154行→約120行、timer_modal.html 147行を削除、detail.html の JS 60行を削除 | 写経 |
+
+### 実行時の壊れと動作の誤り
+
+| 対象 | 実装 or 削除 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| `/search/`・`/search/quick` | 直す（`Project.title`→`name`、`User.username`→`name`、`Task.due_at`（プロパティ）→`due_date`、選択肢の空文字を 0 に） | 引数なしでも 500 | 11 | ±0 | 写経 |
+| `/projects/<id>/members/` | 直す（`.all()`・`.count()`・`.filter_by()` を list 用に、テンプレ末尾の壊れた endblock を削除） | `members` は `lazy="subquery"` の list。テンプレも構文エラーだった | 9 | 約12行減 | 写経 |
+| `/tasks/my_tasks/` | 直す（`list_tasks` と同じ `_render_task_list` で担当者を自分に固定） | `filters` 未定義で 500 | 12 | ±0 | 写経 |
+| タスク一覧の絞り込み | 実装（keyword・project・assignee・status・priority をサーバー側で SQL に足す） | フォームはあったが、どの条件も効いていなかった（テンプレのキー名もずれていた） | 12 | +約25行 | 写経 |
+| 一括完了（`task.bulk_complete`） | 生かす（一覧のフォームを向ける。id を int で受ける） | UI から呼ばれていなかった。PostgreSQL では文字列の id で `integer = varchar` になって必ず失敗した（手元の PostgreSQL 16 で再現、078b346） | 12 | +約10行 | 写経 |
+| `/comments/api/recent` | 削除 | `Task.project.has(lambda …)` で必ず例外。呼び出し元0件 | — | 38行減 | — |
+| コメント投稿の権限 | 直す（管理者も可） | タスク詳細は管理者に見せるのに、コメントはメンバーだけだった | 13 | ±0 | 写経 |
+| 二重エスケープ（`sanitize_input`） | 削除（保存時の `html.escape` をやめ、表示時の自動エスケープだけ） | `A&B` が画面に `A&amp;B` と出ていた。XSS 対策は出力時と教えられる | 4・8 | 約20行減 | 写経 |
+| `nl2br` フィルター | 直す（escape してから `<br>` を足す） | escape せずに `Markup` にしていたので、コメントとタスク説明の `<script>` がそのまま出た（`|safe` も外した） | 13 | +2行 | 写経 |
+| 作業時間の単位 | 分にそろえる（時間入力は ×60 して保存、表示は `format_time`） | タイマーは分、時間入力とクイック記録は時間を足し、表示は「時間」と書いていた | 14 | ±0 | 写経 |
+| 週次レポートの「今週作成」 | 直す（`created_by` で数える） | 作成時に `user_id` は入らないので常に0件 | 15 | ±0 | 写経 |
+| `user/edit_user.html` の csrf_token | 足す | CSRFProtect が有効なので、本番の設定では POST が 400 になっていた（テストは CSRF を切っているので見えなかった） | 4 | +1行 | 写経 |
+| ユーザー一覧の絞り込み | 実装（keyword・role・status） | フォームはあったが一覧が絞られていなかった | 4 | +約12行 | 写経 |
+| タスク詳細のボタンの出し分け | 直す（編集・タイマー・作業時間は `_can_edit_task`、削除は `_can_delete_task` をルートから渡す） | 作成時に入らない `task.user_id` で判定していたので、作成者にも出なかった | 12 | +4行 | 写経 |
+| ナビ | タスク・検索・レポート・（管理者）ユーザーを足す | 入口が無く、一覧・検索・レポートにナビから行けなかった | 3 | +14行 | 写経 |
+| フッターの「by Yuki Uchida」 | 削除 | AI 人格名。教材に実在の個人名・人格名を書かない（AGENTS.md「表現」） | 3 | ±0 | 写経 |
+| ErrorHandler と `create_app` の 404/500 の二重登録 | ErrorHandler に寄せ、`create_app` 側と `errors/404.html`・`500.html` を削除 | 後から登録した `create_app` 側が上書きし、ErrorHandler の 404/500 は到達しなかった | 18 | 約20行減 | 写経 |
+| 429 ハンドラ・`errors/429.html` | 削除 | flask-limiter が入っていない（依存も削除）ので発生しない | — | 24行減 | — |
+| `Project` の `add_member` ほか3メソッドの `except Exception: pass` | 直す（try を外す） | エラーの握りつぶし（AGENTS.md の禁止事項） | 9 | 約10行減 | 写経 |
+
+### 未使用のテンプレ・コード
+
+| 対象 | 実装 or 削除 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| 未使用テンプレ31本（admin/ 3、errors/400・401・403・429、main/dashboard・hello_world、notification/、profile/ 2、progress/ 2、project/analytics・confirm_delete、report/ 7、stats/ 2、task/statistics、timelog/new、user/account・create・edit・tasks） | 削除 | render_template の参照先から extends/include でたどって届かない。動いている機能を失うものは無い。調査表は survey-app-breakage.md §4 | — | 5,600行減（§4 の 9,000行には入っていない。ZIP と scaffold から消える） | — |
+| `app/core/security_simple.py`（0バイト）・`app/core/types.py`（import 元0件） | 削除 | 中身が無い・使われていない | — | 18行減 | — |
+| `LogManager` の未使用メソッド・`safe_execute`・`validate_and_sanitize`・`DatabaseErrorHandler`・`clean_html_simple` | 削除 | 呼び出し元0件 | — | 約120行減 | — |
+| `comment.quick_comment`・`task.add_comment`・`user.user_list`・`project.archive`・`create_app` の `root` | 削除 | 呼び出し元0件、または `main.index` と同じ rule で到達しない。コメント投稿は `comment.add_comment` が現役 | — | 約110行減 | — |
+| `Task.start_work`/`stop_work`・`get_tasks_by_status`、`Project.get_by_status` ほかの classmethod・`update_status` ほか | 削除 | 呼び出し元0件。`start_timer`/`stop_timer` と役割が重複 | — | 約80行減 | — |
+| `format_hours` フィルターと `format_time`・`format_hours` のグローバル登録 | 削除 | テンプレの書き直し後は使う所が無い（`format_time` はフィルターとして残す） | — | 約25行減 | — |
+| `app/routes/__init__.py`（5つの Blueprint の re-export） | 残す（変更なし） | どこからも import されていないが、壊れてはいない。消すかは日割りで決める（提案） | — | — | 配布 |
+| モデルの未使用プロパティ（`User.avatar_color`・`total_hours_logged`、`Task.to_dict`・`is_assignee` ほか） | 残す（変更なし） | 壊れてはいない。教材に写すかは Phase 3.6 の日割りで決める | — | — | 写経（日割り次第） |
+
+### `/health`（C-PROD、366686f）
+
+| 対象 | 実装 or 削除 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| `main.health`（`/health`） | 実装（ログイン不要、`SELECT 1` が通れば 200、例外なら 503） | `render.yaml` の healthCheckPath が 404 を返していた。Render は 4xx・5xx を異常とし、新しいデプロイは全インスタンスが正常を返すまで切り替えず、15分で取り消す（https://render.com/docs/health-checks 、2026-10-30 取得）。手元の PostgreSQL 16 で 200 を確認 | 19 | +15行 | 写経 |
+
+### `# type: ignore`（9か所）
+
+| 対象 | 実装 or 削除 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| モデル4本の `class X(db.Model)  # type: ignore` | 根本から直す: `class Base(DeclarativeBase)` を `app/__init__.py` に置き、`SQLAlchemy(model_class=Base)`、モデルは `Base` を継承 | `db.Model` は実行時に作られるクラスで、mypy は「変数を親クラスにしている」と name-defined を出す。`Base` を直接継承すると mypy が通り、`create_all`・Flask-Migrate は同じ `Base.metadata` を使う（mypy・pytest・PostgreSQL の flask db upgrade で確認）。mypy.ini で name-defined を止める案はエラー隠蔽なので採らない | モデルを初めて作る Day | `Base` の約10行が増える | 写経 |
+| `Model.query`（35か所） | `db.select` / `db.session.execute` / `db.session.scalar` / `db.get_or_404` に書き換え | `Base` を直接継承すると `.query` が無くなる。Flask-SQLAlchemy 自身が query は legacy と書いており、問い合わせの書き方が1通りになる | 各機能の Day | ±約30行 | 写経 |
+| `app/__init__.py:20,220,221`・`forms/task.py:79,84` | 削除 | `--warn-unused-ignores` で不要と出た5か所 | — | ±0 | 写経 |
+
+確認: `git grep "type: ignore" -- app tests config.py init_db.py` 0件、`bash script/ci-fast.sh` rc=0（mypy 43ファイル）。
+
+### 未使用の依存（C-PROD、a5b73f2）
+
+| 対象 | 実装 or 削除 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| main: pytz・bleach・flask-caching・flask-limiter・psutil | 削除 | import 0件（app・tests・config・init_db・gunicorn.conf・script・scripts）。設定・CLI・プラグインとしての使われ方も無い（flask-caching の CACHE_* と 429 ハンドラは 294379f で削除） | — | — | — |
+| dev: pytest-cov・selenium・pre-commit・pytest-flask・factory-boy・types-bleach | 削除 | 同上。pytest-flask は自動で読み込まれるプラグインなので、外した venv で pytest 94 passed を確かめてから外した | — | — | — |
+| email-validator・gunicorn・werkzeug | 残す | WTForms の `Email()` が実行時に import する・startCommand が使う・直接 import している | 4・19 | — | 配布 |
+
+## テストの追加（Phase 3.5 で実施）
+
+| ファイル | 見ていること | `@pytest.mark.day`（暫定） |
+|---|---|---|
+| `tests/test_pages.py` | 全 GET ルートを admin・member・outsider で開き、500 とテンプレの未定義参照が0件 | 20 |
+| `tests/test_comments.py` | 投稿（メンバー・管理者・部外者）、空のコメント、task_id 無し、表示のエスケープと改行、編集・削除の権限 | 13 |
+| `tests/test_search.py` | 条件なしの画面、キーワード（タスク・プロジェクト）、ステータス、部外者に見えないこと、クイック検索 | 11 |
+| `tests/test_time_tracking.py` | タイマーの開始・停止で分が足されること、別の実行中タイマーを止めて記録すること、部外者は操作できないこと、クイック記録、時間入力の分換算 | 14 |
+| `tests/test_bulk.py` | 一覧の一括完了フォーム、一括完了（自分のタスクだけ）、絞り込み、マイタスク | 12 |
+| `tests/test_users.py` | 管理者のユーザー一覧と絞り込み、一般ユーザーの締め出し、詳細、プロフィールの表示と編集、メールの重複、保存時に二重エスケープしないこと | 4 |
+| `tests/test_health.py` | 200 と、DB が落ちたときの 503 | 19 |
+
+修正前の app（40ddd31 の git archive）に health 以外の新しいテストを当てると 41件中25件が失敗する（scratchpad の `p35/w2/head-tests.log`）。
+
+## ルート直下の tracked ファイル（Phase 3.5 で実施）
+
+`git ls-files | grep -v /` の全件と、削除したファイルを1行ずつ載せる。表と実物の突き合わせは `scripts/check-root-triage.sh`（検証5）で行い、
+ログは `material/_meta/root-triage-check.txt` に残す。件数は固定値として書かない（実行のたびに数える）。
+
+<!-- root-triage:begin -->
+| 対象 | 処置 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
+|---|---|---|---|---|---|
+| `.editorconfig` | 残す | エディタが暗黙に読む。害なし | — | — | 配布 |
+| `.env.example` | 書き直した | アプリが読む環境変数は SECRET_KEY と DATABASE_URL だけ。`FLASK_APP=app.py`（実在しない名前）を `app` に、読まれない FLASK_ENV・LOG_LEVEL・ITEMS_PER_PAGE を削除。Makefile の `-x@.gitignore` で今の ZIP に入らない問題は Phase 3.7 | 1 | 7行 | 配布 |
+| `.flake8` | 残す | ci-fast.sh が使う | — | — | 配布 |
+| `.gitignore` | 残す | Makefile が除外一覧として流用している（zip の一致規則の問題は Phase 3.7） | — | — | 配布 |
+| `.markdownlint.json` | 残す | package.json の lint:markdown が読む教材道具 | — | — | 除外 |
+| `.node-version` | 残す | textlint 用の Node 22。学習者は使わない | — | — | 除外 |
+| `.textlintrc.json` | 残す | 教材道具 | — | — | 除外 |
+| `.tool-versions` | 書き直した（1562e41） | python 3.14.6・poetry 2.5.1。Render の PYTHON_VERSION を決めたら合わせる | — | — | 除外 |
+| `AGENTS.md` | 残す | 指示の正本 | — | — | 除外 |
+| `Makefile` | 書き直した | Taskfile.yml を消したので `-x "Taskfile.yml"` を削除。除外の追加は Phase 3.7 | — | — | 除外 |
+| `README.md` | 一部を直した | seed のコマンド（`python -m app.seed` は何もしない→`flask seed`）、既定パスワード（Admin123!）、Python・Poetry の版、pre-commit の案内（依存ごと削除）。LICENSE のリンク切れ・clone URL・Render の PYTHON_VERSION（書き手3）・Day1 と同じ手順への全面書き直しは Phase 3.7 | 1 | — | 配布 |
+| `config.py` | 書き直した | `create_app("testing")` を呼ぶ所が無く、一度も効いていなかった。`create_app` が最初に `config.Config` を読む形にし、変わらない設定値（Cookie・セッション・上限）だけを置く。DB の URL と SECRET_KEY は環境で決まるので `create_app` 側（`.env` を読んだ後）。死んでいた CACHE_*・init_app・UPLOAD_FOLDER・TestConfig は削除 | 設定を教える Day | 約20行 | 写経 |
+| `gunicorn.conf.py` | 残す（内容の見直しは C-PROD の書き手3） | render.yaml の startCommand が使う。`worker_connections` は sync では効かない | 19 | 約20行 | 写経 |
+| `init_db.py` | 残す（暫定。seed 専用、bad6865） | render.yaml の build 6行目が呼ぶ本番の経路なので、この書き手は消さない。中身は `flask seed` と同じなので、render.yaml の build から外す C-PROD（書き手3）と同じ commit で削除する。教材では `flask seed` を教え、写経にはしない（REAL_ROOT_FILES から外した） | — | — | 除外 |
+| `mypy.ini` | 書き直した（1562e41） | python_version 3.14 | — | — | 配布 |
+| `package-lock.json` | 残す | 教材道具 | — | — | 除外 |
+| `package.json` | 残す | 教材道具 | — | — | 除外 |
+| `poetry.lock` | 作り直した（bad6865・a5b73f2） | Python 3.14・psycopg、未使用の依存の削除 | — | — | 配布 |
+| `poetry.toml` | 書き直す（C-PROD の書き手3） | `[build-system]` と廃止された `modern-installation` を消し、render.yaml の POETRY_VIRTUALENVS_CREATE と一緒に直す | — | — | 配布 |
+| `pyproject.toml` | 書き直した | Python・SQLAlchemy・psycopg（bad6865）、未使用の依存の削除（a5b73f2）、pytest の死に設定の削除（441471a） | 1 | — | 写経 |
+| `pytest.ini` | 書き直した（441471a） | `[pytest]`・pythonpath・day マーカー | — | — | 除外 |
+| `render.yaml` | 書き直す（C-PROD の書き手3） | `--no-dev`、Poetry の版、build での `python init_db.py`、PYTHON_VERSION | — | — | 除外 |
+| `renovate.json` | 残す（変更しない） | 今は動いていない見込み。有効にすると minor/patch の automerge が develop→Render の autoDeploy になる（PR 本文に書く） | — | — | 除外 |
+| `setup.py` | 削除（294379f） | setuptools のビルド定義の慣習名なのに、中身は空の instance/site.db と .env を作るだけ。DB は `flask db upgrade`、`instance/` は `create_app` が作る（tests/test_database_config.py で固定）。labeler.yml・dependency-review.yml の paths からも外した | — | — | 削除 |
+| `Taskfile.yml` | 削除（294379f） | go-task を別に入れる必要があり、完全未経験者の道具が1つ増える。中身は setup.py と何もしない `python -m app.seed` を呼んでいた。教材では `poetry run flask …` を直接教える。Makefile の `-x` と、script/test-ci-fast.sh（ci-fast.sh を直接叩く形に書き直した）も直した | — | — | 削除 |
+| `TUTORIAL_SYSTEM.md` | 削除（294379f） | 「30日間」、削除済みの scripts/check_*.py・.claude/instructions.md・旧教材を前提にしていた。品質ゲートのコマンドは AGENTS.md「品質ゲート」にある。stale-allowlist の4件も削除 | — | — | 削除 |
+| `wsgi.py` | 削除（294379f） | startCommand は `app:create_app()` を直接指し、参照は Taskfile.yml だけだった。SECRET_KEY が無いと固定値を入れる・`app.run(debug=True)` と、教材に写したくない中身だった | — | — | 削除 |
+<!-- root-triage:end -->
+
+`scripts/curriculum-qa/curriculum_blocks.py` の REAL_ROOT_FILES は、上の表で配布の区分が「写経」のもの（`config.py`・`gunicorn.conf.py`・`pyproject.toml`）にした。
+`fence_roles.SAFE_ROOT_FILES` はこれに `.env.example` を足したものを自動で使う。
+
+未決（Phase 3.6・3.7 で決める）: `gunicorn.conf.py`・`pyproject.toml` を写経にするか配布にするか（デプロイの Day・Day1 の設計次第）、
+「material/sample の形式を踏襲」（旧 TUTORIAL_SYSTEM.md 由来、AGENTS.md に無い）を残すか、dependency-review の paths に
+`poetry.lock` が元から無いこと（足すなら別の変更として提案）。
+
+## 検証（壊れの仕分け、2026-10-30）
+
+Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）で、a5b73f2 以降の作業ツリーに対して実行した。作業ツリーに `instance/` は作られていない（ls）。
+
+| コマンド | 結果 |
+|---|---|
+| `poetry run pytest` | 94 passed（修正前 51） |
+| `bash script/ci-fast.sh` | rc=0（black・isort・flake8・mypy 43ファイル） |
+| `bash script/test-ci-fast.sh` | rc=0（ci-fast.sh が4つの道具の失敗をそれぞれ伝えること） |
+| `bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/` | rc=0 |
+| `bash scripts/check-stale-refs.sh` | 古い記述・参照切れ 0件（許可はすべて使用中） |
+| `bash scripts/check-root-triage.sh` | 検証5。差集合 0・削除したファイルへの参照 0件（ログ: `root-triage-check.txt`） |
+| `bash scripts/sync-ai-rules.sh --check` | rc=0 |
+| `git grep "type: ignore" -- app tests config.py init_db.py` | 0件 |
+| PostgreSQL 16 での確認 | `smoke/p35-triage-postgres.md` |
+
+まだ確かめていないこと:
+- ブラウザでの表示（Playwright の DOM アサーション、プランの検証2）。この書き手は test client と Jinja の未定義参照の記録までで、JS と見た目は見ていない
+- CSRF を有効にした設定での POST（テストは `WTF_CSRF_ENABLED=False`）。csrf_token の有無はテンプレの静的な走査で全 POST フォームに入っていることだけを確かめた
+- 本番と同じ buildCommand・envVars でのスモーク（render.yaml を直す C-PROD の書き手3の範囲）
