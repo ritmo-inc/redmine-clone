@@ -1,14 +1,8 @@
-"""アプリ全体で変わらない設定値
-
-create_app() が最初にこの Config を読み込み、そのあと環境変数で決まる値（SECRET_KEY・DB の URL）と、
-create_app(config_object=...) で渡された値で上書きする。
-"""
-
+# create_app() が最初に読み込み、そのあと環境変数と create_app(config_object=...) の値で上書きする
 from datetime import timedelta
 
 
 class Config:
-    """アプリの基本設定"""
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # ログインの有効期限

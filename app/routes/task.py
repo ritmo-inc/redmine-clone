@@ -1,13 +1,3 @@
-"""
-簡単化されたタスク管理ルート
-
-学習向けに複雑な型注釈や高度な機能を削除し、
-理解しやすいコードにしています。
-
-注意：この簡略化版では、Taskモデルの基本的なフィールドのみを使用し、
-StatusやPriorityのenumは使わずに文字列で扱います。
-"""
-
 from datetime import datetime
 
 from flask import (
@@ -32,14 +22,12 @@ task_bp = Blueprint("task", __name__, url_prefix="/tasks")
 
 
 def _accessible_projects():
-    """ログイン中のユーザーが見られるプロジェクト（管理者は全部、一般ユーザーはメンバーのものだけ）"""
     if current_user.is_admin:
         return db.session.execute(db.select(Project)).scalars().all()
     return current_user.member_projects.all()
 
 
 def _render_task_list(is_my_tasks):
-    """タスク一覧を絞り込んで表示する（list_tasks と my_tasks で共通）"""
     projects = _accessible_projects()
     filters = {
         "keyword": request.args.get("keyword", "").strip(),
@@ -85,26 +73,18 @@ def _render_task_list(is_my_tasks):
 @task_bp.route("/")
 @login_required
 def list_tasks():
-    """タスク一覧（見られるプロジェクトのタスクを、検索条件で絞り込む）"""
     return _render_task_list(is_my_tasks=False)
 
 
 @task_bp.route("/my_tasks/")
 @login_required
 def my_tasks():
-    """自分が担当しているタスクの一覧"""
     return _render_task_list(is_my_tasks=True)
 
 
 @task_bp.route("/<int:task_id>/")
 @login_required
 def detail(task_id):
-    """
-    タスク詳細表示
-
-    Args:
-        task_id: 表示するタスクのID
-    """
     # タスクを取得
     task = db.get_or_404(Task, task_id)
 
@@ -128,7 +108,6 @@ def detail(task_id):
 
 
 def _task_form(projects):
-    """TaskForm に、見られるプロジェクトと有効なユーザーを選択肢として入れる"""
     users = (
         db.session.execute(db.select(User).filter_by(is_active=True)).scalars().all()
     )
@@ -145,12 +124,6 @@ def _task_form(projects):
 @task_bp.route("/create/", methods=["GET", "POST"])
 @login_required
 def create():
-    """
-    新しいタスクの作成
-
-    GET: 作成フォームを表示
-    POST: タスクを作成してデータベースに保存
-    """
     # ユーザーがアクセス可能なプロジェクトを取得
     projects = _accessible_projects()
 
@@ -184,15 +157,6 @@ def create():
 
 
 def _can_access_project(project):
-    """
-    ユーザーがプロジェクトにアクセス可能かチェック
-
-    Args:
-        project: プロジェクトオブジェクト
-
-    Returns:
-        bool: アクセス可能な場合True
-    """
     if current_user.is_admin:
         return True
 
@@ -200,27 +164,12 @@ def _can_access_project(project):
 
 
 def _can_access_task(task):
-    """
-    ユーザーがタスクにアクセス可能かチェック
-
-    Args:
-        task: タスクオブジェクト
-
-    Returns:
-        bool: アクセス可能な場合True
-    """
     return _can_access_project(task.project)
 
 
 @task_bp.route("/<int:task_id>/edit/", methods=["GET", "POST"])
 @login_required
 def edit(task_id):
-    """
-    タスクの編集
-
-    Args:
-        task_id: 編集するタスクのID
-    """
     # タスクを取得
     task = db.get_or_404(Task, task_id)
 
@@ -277,12 +226,6 @@ def edit(task_id):
 @task_bp.route("/<int:task_id>/delete/", methods=["POST"])
 @login_required
 def delete(task_id):
-    """
-    タスクの削除
-
-    Args:
-        task_id: 削除するタスクのID
-    """
     # タスクを取得
     task = db.get_or_404(Task, task_id)
 
@@ -306,15 +249,6 @@ def delete(task_id):
 
 
 def _can_edit_task(task):
-    """
-    ユーザーがタスクを編集可能かチェック
-
-    Args:
-        task: タスクオブジェクト
-
-    Returns:
-        bool: 編集可能な場合True
-    """
     # アクセス権がない場合は編集不可
     if not _can_access_task(task):
         return False
@@ -328,15 +262,6 @@ def _can_edit_task(task):
 
 
 def _can_delete_task(task):
-    """
-    ユーザーがタスクを削除可能かチェック
-
-    Args:
-        task: タスクオブジェクト
-
-    Returns:
-        bool: 削除可能な場合True
-    """
     # 管理者は全て削除可能
     if current_user.is_admin:
         return True
@@ -348,9 +273,6 @@ def _can_delete_task(task):
 @task_bp.route("/<int:task_id>/toggle-complete", methods=["POST"])
 @login_required
 def toggle_task_complete(task_id):
-    """
-    タスクの完了状態を切り替え
-    """
     try:
         task = db.get_or_404(Task, task_id)
 
@@ -384,9 +306,6 @@ def toggle_task_complete(task_id):
 @task_bp.route("/<int:task_id>/time-tracking", methods=["GET", "POST"])
 @login_required
 def time_tracking(task_id):
-    """
-    作業時間記録
-    """
     task = db.get_or_404(Task, task_id)
 
     # アクセス権チェック
@@ -430,9 +349,6 @@ def time_tracking(task_id):
 @task_bp.route("/<int:task_id>/quick-time", methods=["POST"])
 @login_required
 def quick_time_add(task_id):
-    """
-    詳細画面のボタン（+30分・+1時間・+2時間）から作業時間を足す
-    """
     task = db.get_or_404(Task, task_id)
 
     if not _can_edit_task(task):
@@ -455,7 +371,6 @@ def quick_time_add(task_id):
 @task_bp.route("/<int:task_id>/start", methods=["POST"])
 @login_required
 def start_task(task_id):
-    """タイマーを開始する（開始時刻を task.start_at に記録する）"""
     task = db.get_or_404(Task, task_id)
     if not _can_edit_task(task):
         flash("このタスクのタイマーを操作する権限がありません", "danger")
@@ -470,7 +385,6 @@ def start_task(task_id):
 @task_bp.route("/<int:task_id>/stop", methods=["POST"])
 @login_required
 def stop_task(task_id):
-    """タイマーを止め、経過した分を time_spent に足す"""
     task = db.get_or_404(Task, task_id)
     if not _can_edit_task(task):
         flash("このタスクのタイマーを操作する権限がありません", "danger")
@@ -485,14 +399,6 @@ def stop_task(task_id):
 @task_bp.route("/bulk-complete", methods=["POST"])
 @login_required
 def bulk_complete():
-    """
-    選択したタスクを一括で完了にする
-
-    学習ポイント：
-    - フォームから複数の値を取得する方法
-    - データベースの一括更新
-    - フラッシュメッセージでの結果通知
-    """
     # フォームから選択されたタスクIDを取得
     # PostgreSQL は integer の列と文字列を比べられないので、int にしてから使う
     task_ids = request.form.getlist("task_ids", type=int)

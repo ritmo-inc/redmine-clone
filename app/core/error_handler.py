@@ -1,5 +1,3 @@
-"""403・404・500 のエラーページ"""
-
 from flask import render_template
 
 ERROR_PAGES = {
@@ -10,7 +8,6 @@ ERROR_PAGES = {
 
 
 def register_error_handlers(app):
-    """ERROR_PAGES のステータスごとに、errors/error.html を返すハンドラを登録する"""
 
     def render_error(error):
         # 500 のときの例外の記録は Flask が行う（app.logger に traceback が出る）

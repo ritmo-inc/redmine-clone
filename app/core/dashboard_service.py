@@ -1,5 +1,3 @@
-"""ダッシュボード用のデータ取得・集計"""
-
 from collections import namedtuple
 from typing import Any, Dict, List
 
@@ -16,7 +14,6 @@ ProjectProgress = namedtuple(
 
 
 def get_user_dashboard_data(user_id: int) -> Dict[str, Any]:
-    """ユーザー向けダッシュボードデータを取得"""
 
     # 統計情報
     stats = _get_general_stats(user_id)
@@ -43,7 +40,6 @@ def get_user_dashboard_data(user_id: int) -> Dict[str, Any]:
 
 
 def _get_general_stats(user_id: int) -> Dict[str, Any]:
-    """基本的な統計情報を取得"""
 
     # ユーザーが関与するプロジェクトIDを取得
     project_ids = (
@@ -73,7 +69,6 @@ def _get_general_stats(user_id: int) -> Dict[str, Any]:
 
 
 def _get_project_progress(user_id: int) -> List[ProjectProgress]:
-    """プロジェクト別の進捗状況を取得"""
 
     # ユーザーが関与するプロジェクトのタスク統計を取得
     project_data = db.session.execute(

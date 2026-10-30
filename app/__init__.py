@@ -16,14 +16,10 @@ from app.core.error_handler import register_error_handlers
 from app.logging_config import setup_logging
 
 
+# db.Model は実行時に作られるクラスで、mypy が親クラスとして扱えない。
+# DeclarativeBase を継承した Base を SQLAlchemy(model_class=Base) に渡し、モデルは Base を継承する
 class Base(DeclarativeBase):
-    """全モデルの親クラス
-
-    モデルは db.Model ではなくこのクラスを継承する。db.Model は実行時に作られるクラスなので、
-    mypy は「変数を親クラスにしている」と判断して name-defined のエラーを出す。
-    DeclarativeBase を継承したクラスを SQLAlchemy(model_class=Base) に渡すと、
-    db.create_all() や Flask-Migrate はこの Base.metadata を使う。
-    """
+    pass
 
 
 # データベースとログインマネージャーの初期化
@@ -43,11 +39,7 @@ _URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*")
 
 
 def normalize_database_url(database_url: str, project_root: str) -> str:
-    """DATABASE_URL を SQLAlchemy が engine を作れる形にそろえる
-
-    - sqlite:/// の相対パスは、プロジェクト直下を起点にした絶対パスにする
-    - それ以外は _postgres_url に任せる
-    """
+    # sqlite:/// の相対パスは、起動した場所ではなくプロジェクト直下を起点にする
     if database_url in ("sqlite://", "sqlite:///:memory:"):
         return database_url
     if database_url.startswith("sqlite:///"):
@@ -59,13 +51,8 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
 
 
 def _postgres_url(database_url: str) -> str:
-    """PostgreSQL の URL を postgresql+psycopg:// にそろえる
-
-    - postgres:// と postgresql:// は postgresql+psycopg:// に書き換える
-      （postgres:// は SQLAlchemy 1.4 で削除され、ドライバ名の無い postgresql:// は
-      SQLAlchemy 2.0 では入れていない psycopg2 を選ぶため）
-    - それ以外のスキームは、黙って SQLite に切り替えずにエラーにする
-    """
+    # postgres:// は SQLAlchemy 1.4 で削除され、ドライバ名の無い postgresql:// は SQLAlchemy 2.0 では
+    # 入れていない psycopg2 を選ぶ。どちらも postgresql+psycopg:// に書き換え、それ以外はエラーにする
     scheme, separator, rest = database_url.partition("://")
     if separator and scheme in ("postgres", "postgresql"):
         return f"postgresql+{POSTGRES_DRIVER}://{rest}"
@@ -85,22 +72,6 @@ def _postgres_url(database_url: str) -> str:
 
 
 def create_app(config_object=None, instance_path=None):
-    """
-    Flaskアプリケーションを作成・設定する関数（アプリケーションファクトリパターン）
-
-    【解説】
-    - この関数は「アプリケーションファクトリパターン」を使用
-    - テスト時と本番時で異なる設定を適用可能
-    - データベース、認証、セキュリティ機能を初期化
-    - Blueprint（機能ごとのモジュール）を登録
-
-    Args:
-        config_object: テスト用設定オブジェクト（任意）
-        instance_path: instance フォルダの絶対パス（任意。省略するとプロジェクト直下の instance/）
-
-    Returns:
-        Flask: 設定済みのFlaskアプリケーション
-    """
     # .envファイルを読み込む
     load_dotenv()
 
@@ -165,7 +136,6 @@ def create_app(config_object=None, instance_path=None):
     # 時間フォーマット用フィルター
     @app.template_filter("format_time")
     def format_time_filter(minutes):
-        """分数を時間:分の形式にフォーマット"""
         if not minutes:
             return "0:00"
         minutes = int(
@@ -201,7 +171,6 @@ def create_app(config_object=None, instance_path=None):
     # CLIコマンドの登録
     @app.cli.command()
     def seed() -> None:
-        """シードデータを作成する"""
         from app.seed import seed_test_data
 
         seed_test_data()
@@ -213,7 +182,6 @@ def create_app(config_object=None, instance_path=None):
 # ユーザーローダーの設定
 @login_manager.user_loader
 def load_user(user_id):
-    """ユーザーローダー - ログイン情報を更新"""
     from app.models.user import User
 
     try:

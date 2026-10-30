@@ -1,8 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-プロジェクトモデル - シンプル実装
-データベースのテーブル構造を定義
-"""
 
 from datetime import datetime
 
@@ -29,10 +25,6 @@ project_members = db.Table(
 
 
 class Project(Base):
-    """
-    プロジェクトモデル
-    プロジェクトの基本情報を管理するテーブル
-    """
 
     __tablename__ = "project"
 
@@ -70,12 +62,10 @@ class Project(Base):
     tasks = db.relationship("Task", back_populates="project", lazy=True)
 
     def __repr__(self):
-        """オブジェクトの文字列表現"""
         return f"<Project {self.name}>"
 
     @property
     def progress(self):
-        """プロジェクトの進捗率（完了したタスクの割合、0〜100）"""
         total_tasks = len(self.tasks)
         if total_tasks == 0:
             return 0
@@ -83,15 +73,12 @@ class Project(Base):
         return int((done_tasks / total_tasks) * 100)
 
     def add_member(self, user):
-        """メンバーを追加する（既にメンバーなら何もしない）"""
         if user not in self.members:
             self.members.append(user)
 
     def remove_member(self, user):
-        """メンバーから外す（メンバーでなければ何もしない）"""
         if user in self.members:
             self.members.remove(user)
 
     def is_member(self, user):
-        """ユーザーがメンバーかどうか"""
         return user in self.members

@@ -1,15 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-ユーザー認証ルート（修正版）
-セキュアなユーザー認証、登録、プロフィール管理機能を提供
-
-このファイルは教材用にシンプル化されています。
-本番環境では以下の追加対策を検討してください：
-- レート制限（ブルートフォース攻撃対策）
-- 2段階認証
-- アカウントロック機能
-- より詳細なログ記録
-"""
 
 from flask import (
     Blueprint,
@@ -33,12 +22,6 @@ user_bp = Blueprint("user", __name__)
 
 @user_bp.route("/register", methods=["GET", "POST"])
 def register():
-    """
-    ユーザー登録機能
-
-    GET: 登録フォームを表示
-    POST: 登録データを処理してユーザーアカウントを作成
-    """
     # 必須・メールの形式・パスワードの長さと一致・重複は RegistrationForm の検証で見る
     form = RegistrationForm()
     if form.validate_on_submit():
@@ -58,12 +41,6 @@ def register():
 
 @user_bp.route("/login", methods=["GET", "POST"])
 def login():
-    """
-    ユーザーログイン機能
-
-    GET: ログインフォームを表示
-    POST: 認証情報を確認してログイン
-    """
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
@@ -99,7 +76,6 @@ def login():
 @user_bp.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
-    """ユーザーログアウト機能"""
     logout_user()
     flash("ログアウトしました。", "info")
     return redirect(url_for("user.login"))
@@ -108,19 +84,12 @@ def logout():
 @user_bp.route("/profile")
 @login_required
 def profile():
-    """ユーザープロフィール表示"""
     return render_template("user/profile.html", user=current_user)
 
 
 @user_bp.route("/profile/edit", methods=["GET", "POST"])
 @login_required
 def edit_profile():
-    """
-    プロフィール編集機能
-
-    GET: 編集フォームを表示
-    POST: 変更を保存
-    """
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
@@ -151,11 +120,6 @@ def edit_profile():
 @user_bp.route("/users")
 @login_required
 def list_users():
-    """
-    ユーザー一覧表示（管理者用）
-
-    管理者のみアクセス可能
-    """
     if not current_user.is_admin:
         flash("管理者権限が必要です。", "error")
         return redirect(url_for("main.index"))
@@ -188,7 +152,6 @@ def list_users():
 @user_bp.route("/user/<int:user_id>")
 @login_required
 def view_user(user_id):
-    """ユーザー詳細表示"""
     user = db.get_or_404(User, user_id)
     return render_template("user/detail.html", user=user)
 
@@ -197,7 +160,6 @@ def view_user(user_id):
 @user_bp.route("/users/<int:user_id>/edit", methods=["GET", "POST"])  # テスト互換性
 @login_required
 def edit_user(user_id):
-    """ユーザー編集"""
     user = db.get_or_404(User, user_id)
 
     # 自分のプロフィールまたは管理者のみ編集可能
@@ -236,7 +198,6 @@ def edit_user(user_id):
 @user_bp.route("/user/change_password", methods=["GET", "POST"])  # テスト用エイリアス
 @login_required
 def change_password():
-    """パスワード変更"""
     form = PasswordChangeForm()
 
     if form.validate_on_submit():

@@ -1,13 +1,3 @@
-"""
-Day 13: コメントモデル
-
-【解説】
-このファイルでは、タスクに対するコメント機能を定義します。
-
-コメント = タスクに対する「一言メモ」や「進捗報告」
-例：「このタスク、明日までに完了予定です！」
-"""
-
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Integer, Text
@@ -17,7 +7,6 @@ from app import Base
 
 
 class Comment(Base):
-    """コメントモデル - タスクに対するコメント"""
 
     # テーブル名
     __tablename__ = "comments"
@@ -54,12 +43,10 @@ class Comment(Base):
         return f"<Comment {self.id}: {self.content[:30]}...>"
 
     def can_edit(self, user):
-        """編集権限があるかチェック"""
         # 投稿者本人または管理者のみ編集可能
         return self.user_id == user.id or user.is_admin
 
     def can_delete(self, user):
-        """削除権限があるかチェック"""
         # 投稿者本人、タスク作成者、または管理者のみ削除可能
         return (
             self.user_id == user.id or self.task.created_by == user.id or user.is_admin

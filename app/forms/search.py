@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""検索フォーム - Day 11: 検索機能"""
 
 from flask_wtf import FlaskForm
 from wtforms import DateField, SelectField, StringField
@@ -7,7 +6,6 @@ from wtforms.validators import Length, Optional
 
 
 class SearchForm(FlaskForm):
-    """詳細検索フォーム"""
 
     # キーワード検索
     keyword = StringField(

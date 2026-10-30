@@ -1,13 +1,3 @@
-"""
-プロジェクト管理機能 - シンプル実装
-プロジェクトの作成、表示、編集、削除機能
-
-教材用の特徴：
-- 複雑な権限管理は簡略化
-- 基本的なCRUD操作に焦点
-- エラーハンドリングを統一化
-"""
-
 from flask import Blueprint, current_app, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
@@ -21,7 +11,6 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 
 def check_project_access(project):
-    """プロジェクトアクセス権限をチェック"""
     if not current_user.is_authenticated:
         return False
 
@@ -40,7 +29,6 @@ def check_project_access(project):
 @project_bp.route("/")
 @login_required
 def list_projects():
-    """プロジェクト一覧を表示"""
     # 現在のユーザーがアクセスできるプロジェクトを取得
     query = db.select(Project).filter(Project.members.any(id=current_user.id))
     projects = db.session.execute(query.order_by(Project.name)).scalars().all()
@@ -52,7 +40,6 @@ def list_projects():
 @project_bp.route("/<int:project_id>/")
 @login_required
 def detail(project_id):
-    """プロジェクト詳細を表示"""
     project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック
@@ -89,7 +76,6 @@ def detail(project_id):
 @project_bp.route("/create/", methods=["GET", "POST"])
 @login_required
 def create():
-    """新規プロジェクト作成"""
     form = ProjectForm()
 
     if form.validate_on_submit():
@@ -129,7 +115,6 @@ def create():
 @project_bp.route("/<int:project_id>/edit/", methods=["GET", "POST"])
 @login_required
 def edit(project_id):
-    """プロジェクトの編集"""
     project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック（作成者または管理者のみ編集可能）
@@ -176,7 +161,6 @@ def edit(project_id):
 @project_bp.route("/<int:project_id>/delete/", methods=["POST"])
 @login_required
 def delete(project_id):
-    """プロジェクトの削除"""
     project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック（作成者または管理者のみ削除可能）
@@ -201,7 +185,6 @@ def delete(project_id):
 @project_bp.route("/<int:project_id>/members/", methods=["GET"])
 @login_required
 def members(project_id):
-    """プロジェクトメンバー一覧表示"""
     project = db.get_or_404(Project, project_id)
 
     # アクセス権限をチェック
@@ -239,7 +222,6 @@ def members(project_id):
 @project_bp.route("/<int:project_id>/members/add/", methods=["POST"])
 @login_required
 def add_member(project_id):
-    """プロジェクトメンバー追加"""
     project = db.get_or_404(Project, project_id)
 
     # メンバー管理権限をチェック
@@ -283,7 +265,6 @@ def add_member(project_id):
 @project_bp.route("/<int:project_id>/members/<int:user_id>/remove/", methods=["POST"])
 @login_required
 def remove_member(project_id, user_id):
-    """プロジェクトメンバー削除"""
     project = db.get_or_404(Project, project_id)
     user = db.get_or_404(User, user_id)
 

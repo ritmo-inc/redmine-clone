@@ -1,5 +1,3 @@
-"""Models package initialization."""
-
 from app import db
 from app.models.project import Project
 from app.models.task import Task, TaskPriority, TaskStatus

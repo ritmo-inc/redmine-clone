@@ -1,9 +1,3 @@
-"""
-作業レポート機能
-
-タスクの進捗状況や統計情報を表示する機能を提供します。
-"""
-
 from datetime import datetime, timedelta
 
 from flask import Blueprint, render_template
@@ -20,11 +14,6 @@ report_bp = Blueprint("report", __name__, url_prefix="/report")
 @report_bp.route("/")
 @login_required
 def index():
-    """
-    作業レポート画面
-
-    自分のタスク統計を計算して表示
-    """
 
     # === 基本統計の計算 ===
 
@@ -63,11 +52,6 @@ def index():
 @report_bp.route("/weekly")
 @login_required
 def weekly_report():
-    """
-    今週の統計
-
-    今週作成・完了したタスクの統計を表示
-    """
 
     # 今週の開始日を計算
     today = datetime.now()

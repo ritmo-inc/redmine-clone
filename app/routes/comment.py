@@ -1,13 +1,3 @@
-"""
-Day 13: コメント機能のルート
-
-【解説】
-このファイルでは、コメント機能のURL（ルート）を定義します。
-
-ルート = ユーザーがアクセスするページのアドレス
-例：/comments/add → コメント追加ページ
-"""
-
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
@@ -22,11 +12,6 @@ comment_bp = Blueprint("comment", __name__, url_prefix="/comments")
 @comment_bp.route("/add", methods=["POST"])
 @login_required
 def add_comment():
-    """
-    Day 13: コメントの追加
-
-    タスクに新しいコメントを追加する機能
-    """
     form = CommentForm()
 
     if form.validate_on_submit():
@@ -66,11 +51,6 @@ def add_comment():
 @comment_bp.route("/<int:comment_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_comment(comment_id):
-    """
-    Day 13: コメントの編集
-
-    投稿済みのコメントを編集する機能
-    """
     comment = db.get_or_404(Comment, comment_id)
 
     # 編集権限チェック
@@ -93,11 +73,6 @@ def edit_comment(comment_id):
 @comment_bp.route("/<int:comment_id>/delete", methods=["POST"])
 @login_required
 def delete_comment(comment_id):
-    """
-    Day 13: コメントの削除
-
-    不要になったコメントを削除する機能
-    """
     comment = db.get_or_404(Comment, comment_id)
 
     # 削除権限チェック

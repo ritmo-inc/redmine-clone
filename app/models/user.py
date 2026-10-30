@@ -1,5 +1,3 @@
-"""User model for authentication and user management."""
-
 from datetime import datetime
 from typing import Optional
 
@@ -11,7 +9,6 @@ from app import Base, db
 
 
 class User(UserMixin, Base):
-    """ユーザーモデル - 認証とプロフィール管理"""
 
     __tablename__ = "user"
 
@@ -63,11 +60,9 @@ class User(UserMixin, Base):
     )
 
     def set_password(self, password: str) -> None:
-        """パスワードをハッシュ化して設定"""
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password: str) -> bool:
-        """パスワードが正しいかチェック"""
         return check_password_hash(self.password_hash, password)
 
     def __repr__(self) -> str:

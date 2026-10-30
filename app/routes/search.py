@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""検索機能のルート - Day 11: 検索機能"""
 
 from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
@@ -17,7 +16,6 @@ search_bp = Blueprint("search", __name__, url_prefix="/search")
 @search_bp.route("/")
 @login_required
 def index():
-    """検索画面メイン"""
     form = SearchForm()
 
     # フォーム選択肢の設定
@@ -63,7 +61,6 @@ def index():
 
 
 def setup_form_choices(form):
-    """フォームの選択肢を設定（見られるプロジェクトと、そのメンバー）"""
     projects = sorted(_accessible_projects(), key=lambda p: p.name)
     form.project_id.choices = [(0, "すべてのプロジェクト")] + [
         (p.id, p.name) for p in projects
@@ -77,7 +74,6 @@ def setup_form_choices(form):
 
 
 def search_tasks(form):
-    """タスク検索の実行"""
     query = db.select(Task)
 
     # 自分が関わるタスクのみ
@@ -119,7 +115,6 @@ def search_tasks(form):
 
 
 def search_projects(keyword):
-    """見られるプロジェクトから、名前か説明にキーワードを含むものを新しい順に10件"""
     search_term = f"%{keyword}%"
     project_ids = [p.id for p in _accessible_projects()]
     query = (

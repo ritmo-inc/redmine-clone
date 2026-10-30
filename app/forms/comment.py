@@ -1,20 +1,9 @@
-"""
-コメント機能用のフォーム
-
-【解説】
-このファイルでは、コメントを投稿するためのフォームを定義します。
-
-フォーム = ユーザーが情報を入力するための「入力欄」
-例：コメント内容を入力するテキストエリア
-"""
-
 from flask_wtf import FlaskForm
 from wtforms import HiddenField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length
 
 
 class CommentForm(FlaskForm):
-    """コメント投稿フォーム"""
 
     task_id = HiddenField(
         "タスクID", validators=[DataRequired(message="コメントするタスクがありません")]
@@ -36,7 +25,6 @@ class CommentForm(FlaskForm):
 
 
 class CommentEditForm(FlaskForm):
-    """コメント編集フォーム"""
 
     content = TextAreaField(
         "コメント",

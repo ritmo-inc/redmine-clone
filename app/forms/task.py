@@ -1,5 +1,3 @@
-"""タスク関連のフォーム"""
-
 from datetime import date
 
 from flask_wtf import FlaskForm
@@ -24,7 +22,6 @@ from app.models.task import TaskPriority, TaskStatus
 
 
 class TaskForm(FlaskForm):
-    """タスクの作成・編集フォーム"""
 
     title = StringField(
         "タイトル",
@@ -63,13 +60,11 @@ class TaskForm(FlaskForm):
     submit = SubmitField("保存")
 
     def validate_due_date(self, due_date: DateField) -> None:
-        """期限日のバリデーション"""
         if due_date.data and due_date.data < date.today():
             raise ValidationError("期限は現在日付より後に設定してください")
 
 
 class TimeTrackingForm(FlaskForm):
-    """作業時間記録フォーム"""
 
     hours = FloatField(
         "作業時間（時間）",
@@ -85,7 +80,6 @@ class TimeTrackingForm(FlaskForm):
 
 
 class QuickTimeForm(FlaskForm):
-    """クイック作業時間記録フォーム（よく使う時間での簡単入力）"""
 
     quick_time = SelectField(
         "時間を選択",

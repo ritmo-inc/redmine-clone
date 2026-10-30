@@ -1,5 +1,3 @@
-"""Task and TaskStatus models for the application."""
-
 from datetime import datetime
 from enum import Enum
 from typing import Optional
@@ -12,7 +10,6 @@ from app.core.exceptions import ValidationError
 
 
 class TaskStatus(str, Enum):
-    """Task status enum class"""
 
     TODO = "todo"
     IN_PROGRESS = "in_progress"
@@ -40,7 +37,6 @@ class TaskStatus(str, Enum):
 
 
 class TaskPriority(int, Enum):
-    """タスク優先度の列挙型クラス"""
 
     LOW = 1
     MEDIUM = 2
@@ -64,7 +60,6 @@ class TaskPriority(int, Enum):
 
 
 class Task(Base):
-    """Task model definition"""
 
     __tablename__ = "task"
 
@@ -116,7 +111,6 @@ class Task(Base):
 
     @validates("title")
     def validate_title(self, key: str, value: str) -> str:
-        """タイトルの長さを検証する"""
         if len(value.strip()) == 0:
             raise ValidationError("タイトルは必須です")
         if len(value) > 100:
@@ -125,7 +119,6 @@ class Task(Base):
 
     @validates("description")
     def validate_description(self, key: str, value: Optional[str]) -> Optional[str]:
-        """説明の長さを検証する"""
         if value and len(value) > 1000:
             raise ValidationError("説明は1000文字以内で入力してください")
         return value
@@ -134,7 +127,6 @@ class Task(Base):
     def validate_estimated_hours(
         self, key: str, value: Optional[float]
     ) -> Optional[float]:
-        """見積もり時間を検証する"""
         if value is not None and value < 0:
             raise ValidationError("見積もり時間は0以上の値を入力してください")
         if value is not None and value > 1000:
@@ -143,30 +135,22 @@ class Task(Base):
 
     @property
     def status_label(self) -> str:
-        """ステータスのラベルを取得"""
         return TaskStatus(self.status).label
 
     @property
     def status_badge_color(self) -> str:
-        """ステータスに対応するバッジの色を取得"""
         return TaskStatus(self.status).badge_color
 
     @property
     def priority_label(self) -> str:
-        """優先度のラベルを取得"""
         return TaskPriority(self.priority).label
 
     @property
     def priority_badge_color(self) -> str:
-        """優先度に対応するバッジの色を取得"""
         return TaskPriority(self.priority).badge_color
 
     def start_timer(self, user_id: int) -> None:
-        """タイマーを開始する
-
-        同じユーザーが担当している別のタスクでタイマーが動いていれば、先にそちらを止めて
-        経過時間を記録する（1人が同時に動かせるタイマーは1つ）。
-        """
+        # 1人が同時に動かせるタイマーは1つ。同じ担当者の別タスクのタイマーは止めて記録する
         if self.start_at is not None:
             return
         running_tasks = db.session.execute(
@@ -182,7 +166,7 @@ class Task(Base):
         self.status = TaskStatus.IN_PROGRESS
 
     def stop_timer(self) -> int:
-        """タイマーを止め、経過した分を time_spent（分）に足す。足した分を返す"""
+        # time_spent は分で持つ（手入力の作業時間も分に直して足す）
         if self.start_at is not None:
             elapsed = datetime.utcnow() - self.start_at
             minutes = int(elapsed.total_seconds() / 60)
@@ -193,12 +177,10 @@ class Task(Base):
 
     @property
     def is_doing(self) -> bool:
-        """現在実行中かどうか"""
         return self.start_at is not None
 
     @property
     def is_overdue(self) -> bool:
-        """期日を過ぎているかどうか"""
         if self.due_date is None:
             return False
         return datetime.utcnow() > self.due_date and self.status != TaskStatus.DONE

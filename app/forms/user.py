@@ -1,5 +1,3 @@
-"""User forms."""
-
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, SubmitField
 from wtforms.validators import (
@@ -15,7 +13,6 @@ from app.models.user import User
 
 
 class LoginForm(FlaskForm):
-    """ログインフォーム"""
 
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
     password = PasswordField("パスワード", validators=[DataRequired()])
@@ -23,7 +20,6 @@ class LoginForm(FlaskForm):
 
 
 class RegistrationForm(FlaskForm):
-    """ユーザー登録フォーム"""
 
     name = StringField(
         "ユーザー名",
@@ -54,7 +50,6 @@ class RegistrationForm(FlaskForm):
     submit = SubmitField("登録")
 
     def validate_email(self, email: StringField) -> None:
-        """メールアドレスのバリデーション"""
         if email.data:
             user = db.session.execute(
                 db.select(User).filter_by(email=email.data.strip().lower())
@@ -63,7 +58,6 @@ class RegistrationForm(FlaskForm):
                 raise ValidationError("このメールアドレスは既に登録されています。")
 
     def validate_name(self, name: StringField) -> None:
-        """ユーザー名のバリデーション"""
         if name.data:
             user = db.session.execute(
                 db.select(User).filter_by(name=name.data)
@@ -73,7 +67,6 @@ class RegistrationForm(FlaskForm):
 
 
 class PasswordChangeForm(FlaskForm):
-    """パスワード変更フォーム"""
 
     current_password = PasswordField("現在のパスワード", validators=[DataRequired()])
     new_password = PasswordField(
