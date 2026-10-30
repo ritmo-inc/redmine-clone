@@ -7,21 +7,11 @@ from wtforms.validators import (
     Email,
     EqualTo,
     Length,
-    Optional,
     ValidationError,
 )
 
 from app import db
 from app.models.user import User
-
-
-class UserForm(FlaskForm):
-    """ユーザー編集フォーム"""
-
-    name = StringField("名前", validators=[DataRequired(), Length(max=120)])
-    email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
-    password = PasswordField("パスワード", validators=[Optional(), Length(min=8)])
-    is_admin = BooleanField("管理者権限")
 
 
 class LoginForm(FlaskForm):

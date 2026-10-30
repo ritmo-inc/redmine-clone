@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Dict, Optional
+from typing import Optional
 
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
@@ -165,88 +165,6 @@ class Task(Base):
         """優先度に対応するバッジの色を取得"""
         return TaskPriority(self.priority).badge_color
 
-    @property
-    def due_at(self) -> Optional[datetime]:
-        """due_date の別名（後方互換性のため）"""
-        return self.due_date
-
-    @due_at.setter
-    def due_at(self, value: Optional[datetime]) -> None:
-        """due_date の別名セッター（後方互換性のため）"""
-        self.due_date = value
-
-    @property
-    def total_logged_hours(self) -> float:
-        """タスクの合計作業時間を取得（簡素化版）"""
-        # 学習向けに簡素化：時間ログ機能は除外
-        return 0.0
-
-    def is_assignee(self, user_id: int) -> bool:
-        """指定されたユーザーが担当者かどうかを判定"""
-        return self.assignee_id == user_id
-
-    def is_creator(self, user_id: int) -> bool:
-        """指定されたユーザーが作成者かどうかを判定"""
-        return self.created_by == user_id
-
-    def to_dict(self) -> Dict:
-        """Convert task to dictionary"""
-        return {
-            "id": self.id,
-            "title": self.title,
-            "description": self.description,
-            "status": self.status,
-            "status_label": self.status_label,
-            "priority": self.priority,
-            "estimated_hours": self.estimated_hours,
-            "total_logged_hours": self.total_logged_hours,
-            "assignee_id": self.assignee_id,
-            "assignee": self.assignee.to_dict() if self.assignee else None,
-            "project_id": self.project_id,
-            "created_by": self.created_by,
-            "creator": self.creator.to_dict() if self.creator else None,
-            "created_at": self.created_at.isoformat(),
-            "updated_at": self.updated_at.isoformat(),
-        }
-
-    @property
-    def status_id(self) -> str:
-        """タスクのステータスIDを取得する"""
-        return self.status.value
-
-    @status_id.setter
-    def status_id(self, id_value: str) -> None:
-        """タスクのステータスをIDで設定する"""
-        if isinstance(id_value, str):
-            for status in TaskStatus:
-                if status.value == id_value:
-                    self.status = status
-                    return
-            valid_values = [status.value for status in TaskStatus]
-            raise ValueError(
-                f"Invalid status value: {id_value}. "
-                f"Valid values are: {valid_values}"
-            )
-        else:
-            raise TypeError(
-                f"status_id must be a string, got {type(id_value).__name__}"
-            )
-
-    def complete(self) -> bool:
-        """タスクを完了としてマークする"""
-        self.status = TaskStatus.DONE
-        return True
-
-    @property
-    def is_done(self) -> bool:
-        """タスクが完了しているかどうか"""
-        return self.status == TaskStatus.DONE
-
-    @property
-    def status_display(self) -> str:
-        """ステータスの表示用ラベルを取得（ダッシュボード用）"""
-        return self.status_label
-
     def start_timer(self, user_id: int) -> None:
         """タイマーを開始する
 
@@ -288,15 +206,3 @@ class Task(Base):
         if self.due_date is None:
             return False
         return datetime.utcnow() > self.due_date and self.status != TaskStatus.DONE
-
-    def get_priority_display(self) -> str:
-        """優先度の表示名を取得"""
-        priority_map = {1: "低", 2: "中", 3: "高"}
-        return priority_map.get(self.priority, "中")
-
-    @property
-    def time_spent_format(self) -> str:
-        """作業時間をフォーマット（HH:MM形式）"""
-        hours = int(self.time_spent // 60)
-        minutes = int(self.time_spent % 60)
-        return f"{hours:02d}:{minutes:02d}"

@@ -144,8 +144,8 @@ block content %}
               <h6 class="text-muted mb-2">
                 <i class="fas fa-calendar"></i> 期限
               </h6>
-              {% if task.due_at %}
-              <span>{{ task.due_at.strftime('%Y-%m-%d') }}</span>
+              {% if task.due_date %}
+              <span>{{ task.due_date.strftime('%Y-%m-%d') }}</span>
               {% else %}
               <span class="text-muted">未設定</span>
               {% endif %}

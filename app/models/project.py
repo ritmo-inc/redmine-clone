@@ -73,21 +73,6 @@ class Project(Base):
         """オブジェクトの文字列表現"""
         return f"<Project {self.name}>"
 
-    def to_dict(self):
-        """
-        プロジェクト情報を辞書形式で返す
-        JSONレスポンス等で使用
-        """
-        return {
-            "id": self.id,
-            "name": self.name,
-            "description": self.description,
-            "status": self.status,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
-            "created_by": self.created_by,
-        }
-
     @property
     def progress(self):
         """プロジェクトの進捗率（完了したタスクの割合、0〜100）"""
@@ -96,11 +81,6 @@ class Project(Base):
             return 0
         done_tasks = len([task for task in self.tasks if task.status == "done"])
         return int((done_tasks / total_tasks) * 100)
-
-    @property
-    def is_active(self):
-        """プロジェクトがアクティブかどうか"""
-        return self.status == "active"
 
     def add_member(self, user):
         """メンバーを追加する（既にメンバーなら何もしない）"""

@@ -134,13 +134,13 @@ class TestTaskModel:
             overdue_task = TestDataFactory.create_task(
                 project_id=project.id, created_by=user.id
             )
-            overdue_task.due_at = datetime.now() - timedelta(days=1)
+            overdue_task.due_date = datetime.now() - timedelta(days=1)
 
             # 期限内タスク
             task_on_time = TestDataFactory.create_task(
                 project_id=project.id, created_by=user.id
             )
-            task_on_time.due_at = datetime.now() + timedelta(days=1)
+            task_on_time.due_date = datetime.now() + timedelta(days=1)
 
             assert overdue_task.is_overdue
             assert not task_on_time.is_overdue

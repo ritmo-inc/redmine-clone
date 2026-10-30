@@ -245,8 +245,8 @@ endblock %} {% block extra_css %}
             <div class="result-meta">
               📁 {{ task.project.name }} | 👤 {{ task.assignee.display_name or
               task.assignee.name if task.assignee else '未割り当て' }} | {%
-              if task.due_at %}📅 期限: {{ task.due_at.strftime('%Y/%m/%d') }}{%
-              endif %} {% if task.due_at and task.is_overdue %}
+              if task.due_date %}📅 期限: {{ task.due_date.strftime('%Y/%m/%d') }}{%
+              endif %} {% if task.due_date and task.is_overdue %}
               <span class="text-danger">⚠️ 期限切れ</span>
               {% endif %}
             </div>

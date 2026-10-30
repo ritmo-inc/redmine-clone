@@ -49,22 +49,3 @@ class CommentEditForm(FlaskForm):
 
     submit = SubmitField("✅ 更新")
     cancel = SubmitField("❌ キャンセル")
-
-
-class QuickCommentForm(FlaskForm):
-    """クイックコメントフォーム（簡易版）"""
-
-    task_id = HiddenField(
-        "タスクID", validators=[DataRequired(message="コメントするタスクがありません")]
-    )
-
-    content = TextAreaField(
-        "コメント",
-        validators=[
-            DataRequired(message="コメントを入力してください"),
-            Length(min=1, max=500, message="コメントは500文字以内で入力してください"),
-        ],
-        render_kw={"rows": 2, "placeholder": "簡単なコメントを入力..."},
-    )
-
-    submit = SubmitField("投稿")

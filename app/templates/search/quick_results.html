@@ -137,8 +137,8 @@
                     <span>
                         📁 {{ task.project.name }} |
                         👤 {{ task.assignee.display_name or task.assignee.name if task.assignee else '未割り当て' }}
-                        {% if task.due_at %}
-                        | 📅 {{ task.due_at.strftime('%m/%d') }}
+                        {% if task.due_date %}
+                        | 📅 {{ task.due_date.strftime('%m/%d') }}
                         {% if task.is_overdue %}
                         <span class="text-danger">⚠️</span>
                         {% endif %}

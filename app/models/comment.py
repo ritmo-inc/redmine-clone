@@ -53,20 +53,6 @@ class Comment(Base):
     def __repr__(self):
         return f"<Comment {self.id}: {self.content[:30]}...>"
 
-    @property
-    def content_preview(self):
-        """コメント内容のプレビュー（50文字まで）"""
-        if len(self.content) <= 50:
-            return self.content
-        return self.content[:50] + "..."
-
-    @property
-    def is_recent(self):
-        """最近のコメントかどうか（24時間以内）"""
-        from datetime import timedelta
-
-        return datetime.now() - self.created_at <= timedelta(hours=24)
-
     def can_edit(self, user):
         """編集権限があるかチェック"""
         # 投稿者本人または管理者のみ編集可能

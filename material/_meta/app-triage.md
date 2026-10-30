@@ -316,7 +316,7 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | S | 対象 | したこと | 振る舞い | 行（見積もり → 実測） | 配布の区分 |
 |---|---|---|---|---|---|
 | S1 | 写経する .py の docstring | 未 | 変わらない | -355 → 未 | 写経 |
-| S2 | 未使用のモデルのメンバーとフォーム | 未 | 変わらない | -146 → 未 | 写経 |
+| S2 | 未使用のモデルのメンバーとフォーム | 削除: `User.avatar_color`・`active_tasks`・`total_hours_logged`・`to_dict`・`update_login_info`、`Task.to_dict`・`status_id`（プロパティ）・`due_at`・`is_assignee`・`is_creator`・`complete`・`is_done`・`status_display`・`get_priority_display`・`time_spent_format`・`total_logged_hours`、`Project.to_dict`・`is_active`、`Comment.content_preview`・`is_recent`、`UserForm`・`QuickCommentForm`。`load_user` は中身が `pass` の `update_login_info()` と毎リクエストの `commit` をやめて `db.session.get` を返すだけにした。`due_at` は別名だったので、使っていたテンプレ3本（search/index・search/quick_results・task/detail）を `due_date` に直し、`tests/test_models.py` の期限超過のテストも代入先を `due_date` にした（アサーションは同じ） | 変わらない | -146 → -179 | 写経 |
 | S3 | user と task の外部キーの輪 | 未 | 一括完了の権限 | -7 → 未 | 写経 |
 | S4 | `app/core`・`app/forms`・`app/routes` の `__init__.py` | 削除。3つとも再エクスポートだけで、import する所が無かった（`git grep` 0件）。名前空間パッケージとして `app.core.error_handler` などは今までどおり import でき、mypy も同じモジュール名で見つける（`mypy -v` の BuildSource で確認） | 変わらない | -25 → -25 | 削除 |
 | S5 | エラー処理 | 未 | 変わらない | -245 → 未 | 写経 |

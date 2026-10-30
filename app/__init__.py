@@ -212,12 +212,7 @@ def load_user(user_id):
     from app.models.user import User
 
     try:
-        user = db.session.get(User, int(user_id))
-        if user:
-            # ログイン時に情報を更新
-            user.update_login_info()
-            db.session.commit()
-        return user
+        return db.session.get(User, int(user_id))
     except (ValueError, TypeError) as e:
         # ユーザーIDが不正な形式の場合
         current_app.logger.warning(f"Invalid user_id format: {user_id}, error: {e}")
