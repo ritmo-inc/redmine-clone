@@ -1,10 +1,6 @@
 {% extends "base.html" %} {% block title %}{{ project.name }}{% endblock %} {%
 block content %}
-<!-- CSRF Token for JavaScript -->
-<meta name="csrf-token" content="{{ csrf_token() }}" />
-
 <div class="container mt-4">
-  <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
       <li class="breadcrumb-item">
@@ -25,7 +21,6 @@ block content %}
     </ol>
   </nav>
 
-  <!-- プロジェクト詳細 -->
   <div class="card shadow-sm mb-4">
     <div
       class="card-header bg-light d-flex justify-content-between align-items-center py-2"
@@ -45,17 +40,17 @@ block content %}
         >
           <i class="bi bi-pencil"></i> 編集
         </a>
-        <button
-          type="button"
-          class="btn btn-outline-danger btn-sm"
-          onclick="deleteProject()"
+        <form
+          action="{{ url_for('project.delete', project_id=project.id) }}"
+          method="POST"
+          onsubmit="return confirm('このプロジェクトを削除します。取り消せません。タスクがあるプロジェクトは削除できません。')"
         >
-          <i class="bi bi-trash"></i> 削除
-        </button>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-outline-danger btn-sm">削除</button>
+        </form>
       </div>
     </div>
     <div class="card-body">
-      <!-- プロジェクトの説明 -->
       <div class="mb-4">
         <h6 class="text-muted mb-3">
           <i class="bi bi-file-text"></i> プロジェクトの説明
@@ -65,7 +60,6 @@ block content %}
         </div>
       </div>
 
-      <!-- プロジェクト統計 -->
       <div class="mb-4">
         <h6 class="text-muted mb-3">
           <i class="bi bi-bar-chart"></i> プロジェクト統計
@@ -114,7 +108,6 @@ block content %}
         </div>
       </div>
 
-      <!-- 進捗状況 -->
       <div class="mb-4">
         <h6 class="text-muted mb-3"><i class="bi bi-graph-up"></i> 進捗状況</h6>
         <div class="progress" style="height: 25px">
@@ -132,7 +125,6 @@ block content %}
         </div>
       </div>
 
-      <!-- タスク一覧 -->
       <div>
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="text-muted mb-0">
@@ -154,37 +146,6 @@ block content %}
           </div>
         </div>
 
-        <!-- タスクフィルター -->
-        <div class="d-flex gap-2 mb-3">
-          <button
-            class="btn btn-outline-secondary btn-sm active"
-            onclick="filterTasks('all')"
-          >
-            すべて ({{ tasks|length }})
-          </button>
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            onclick="filterTasks('todo')"
-          >
-            📋 未着手 ({{ tasks|selectattr('status', 'equalto',
-            'todo')|list|length }})
-          </button>
-          <button
-            class="btn btn-outline-warning btn-sm"
-            onclick="filterTasks('in_progress')"
-          >
-            ⚡ 進行中 ({{ tasks|selectattr('status', 'equalto',
-            'in_progress')|list|length }})
-          </button>
-          <button
-            class="btn btn-outline-success btn-sm"
-            onclick="filterTasks('completed')"
-          >
-            ✅ 完了 ({{ tasks|selectattr('status', 'equalto',
-            'completed')|list|length }})
-          </button>
-        </div>
-
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -200,10 +161,7 @@ block content %}
             <tbody>
               {% for task in tasks %}
               <tr
-                class="task-row"
-                data-status="{{ task.status }}"
-                data-overdue="{% if task.is_overdue %}true{% else %}false{% endif %}"
-              >
+                             >
                 <td>
                   <div>
                     <strong>{{ task.title }}</strong>
@@ -259,7 +217,6 @@ block content %}
                 </td>
                 <td class="text-end">
                   <div class="btn-group btn-group-sm">
-                    <!-- ステータス変更 -->
                     {% if task.status != 'completed' %}
                     <form
                       method="POST"
@@ -302,7 +259,6 @@ block content %}
                     </form>
                     {% endif %}
 
-                    <!-- 詳細ボタン -->
                     <a
                       href="{{ url_for('task.detail', task_id=task.id) }}"
                       class="btn btn-outline-primary btn-sm"
@@ -336,99 +292,4 @@ block content %}
   </div>
 </div>
 
-<!-- 削除確認モーダル -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
-  <div class="modal-dialog modal-sm">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">削除の確認</h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-1">このプロジェクトを削除してもよろしいですか？</p>
-        <small class="text-danger">
-          <i class="bi bi-exclamation-triangle"></i> この操作は取り消せません
-        </small>
-        {% if tasks %}
-        <div class="alert alert-warning mt-3 mb-0">
-          <i class="bi bi-exclamation-triangle-fill"></i> このプロジェクトには{{
-          tasks|length }}件のタスクが存在します。
-          <br />タスクが存在するプロジェクトは削除できません。先にタスクを削除してください。
-        </div>
-        {% endif %}
-      </div>
-      <div class="modal-footer">
-        <button
-          type="button"
-          class="btn btn-sm btn-secondary"
-          data-bs-dismiss="modal"
-        >
-          キャンセル
-        </button>
-        <form
-          action="{{ url_for('project.delete', project_id=project.id) }}"
-          method="POST"
-        >
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <button type="submit" class="btn btn-sm btn-danger">削除</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // 削除確認モーダル
-    const deleteModal = new bootstrap.Modal(
-      document.getElementById("deleteModal")
-    );
-
-    window.deleteProject = function () {
-      deleteModal.show();
-    };
-
-    // タスクフィルター機能
-    window.filterTasks = function (status) {
-      const rows = document.querySelectorAll(".task-row");
-      const buttons = document.querySelectorAll(".btn-outline-secondary");
-
-      // ボタンのアクティブ状態を更新
-      buttons.forEach((btn) => btn.classList.remove("active"));
-      event.target.classList.add("active");
-
-      // タスク行の表示/非表示を切り替え
-      rows.forEach((row) => {
-        if (status === "all") {
-          row.style.display = "";
-        } else {
-          row.style.display = row.dataset.status === status ? "" : "none";
-        }
-      });
-    };
-
-    // 期限切れタスクのハイライト
-    document.querySelectorAll('[data-overdue="true"]').forEach((row) => {
-      row.classList.add("table-danger");
-    });
-
-    // ステータス変更時の確認は残しておく
-    document
-      .querySelectorAll('form[action*="toggle_task_complete"]')
-      .forEach((form) => {
-        form.addEventListener("submit", function (e) {
-          const status = this.querySelector('input[name="status"]').value;
-          const action = status === "completed" ? "完了" : "再開";
-
-          if (!confirm(`タスクを「${action}」してもよろしいですか？`)) {
-            e.preventDefault();
-          }
-        });
-      });
-  });
-</script>
 {% endblock %}

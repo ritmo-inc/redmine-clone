@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- 作業時間記録画面 - Day 15 -->
 <div class="container mt-4">
     <div class="row">
         <div class="col-md-8">
-            <!-- パンくずナビ -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
@@ -25,7 +23,6 @@
                 </ol>
             </nav>
 
-            <!-- タスク情報 -->
             <div class="card mb-4">
                 <div class="card-header">
                     <h5 class="mb-0">
@@ -49,7 +46,6 @@
                 </div>
             </div>
 
-            <!-- 作業時間記録フォーム -->
             <div class="card">
                 <div class="card-header">
                     <h5 class="mb-0">
@@ -58,7 +54,6 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <!-- 詳細フォーム -->
                     <form method="POST" class="mb-4">
                         {{ form.hidden_tag() }}
 
@@ -74,17 +69,6 @@
                                             {% endfor %}
                                         </div>
                                     {% endif %}
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label class="form-label">クイック入力</label>
-                                    <div class="btn-group d-flex" role="group">
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="0.5">30分</button>
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="1">1時間</button>
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="2">2時間</button>
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="4">4時間</button>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -116,9 +100,7 @@
             </div>
         </div>
 
-        <!-- サイドバー -->
         <div class="col-md-4">
-            <!-- クイック作業時間記録 -->
             <div class="card mb-4">
                 <div class="card-header">
                     <h6 class="mb-0">
@@ -143,7 +125,6 @@
                 </div>
             </div>
 
-            <!-- 最近の作業時間記録 -->
             <div class="card">
                 <div class="card-header">
                     <h6 class="mb-0">
@@ -162,23 +143,4 @@
     </div>
 </div>
 
-<!-- JavaScript for Quick Time Buttons -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // クイックタイムボタンの処理
-    const quickTimeBtns = document.querySelectorAll('.quick-time-btn');
-    const hoursInput = document.getElementById('hours');
-
-    quickTimeBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const hours = this.dataset.hours;
-            hoursInput.value = hours;
-
-            // アクティブ状態の管理
-            quickTimeBtns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-        });
-    });
-});
-</script>
 {% endblock %}

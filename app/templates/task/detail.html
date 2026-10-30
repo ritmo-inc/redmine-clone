@@ -1,7 +1,6 @@
 {% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %} {%
 block content %}
 <div class="container mt-4">
-  <!-- パンくずリスト -->
   <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb">
       <li class="breadcrumb-item">
@@ -41,7 +40,6 @@ block content %}
 
   <div class="row">
     <div class="col-md-8">
-      <!-- タスク詳細 -->
       <div class="card shadow-sm mb-4">
         <div
           class="card-header bg-light d-flex justify-content-between align-items-center py-3"
@@ -68,17 +66,14 @@ block content %}
               action="{{ url_for('task.delete', task_id=task.id) }}"
               method="post"
               class="d-inline"
+              onsubmit="return confirm('このタスクを削除してもよろしいですか？')"
             >
               <input
                 type="hidden"
                 name="csrf_token"
                 value="{{ csrf_token() }}"
               />
-              <button
-                type="submit"
-                class="btn btn-outline-danger btn-sm"
-                onclick="return confirm('このタスクを削除してもよろしいですか？');"
-              >
+              <button type="submit" class="btn btn-outline-danger btn-sm">
                 <i class="fas fa-trash"></i> 削除
               </button>
             </form>
@@ -86,7 +81,6 @@ block content %}
           </div>
         </div>
         <div class="card-body">
-          <!-- タスクの内容 -->
           <div class="mb-4">
             <h6 class="text-muted mb-3">
               <i class="fas fa-align-left"></i> タスクの内容
@@ -96,9 +90,7 @@ block content %}
             </div>
           </div>
 
-          <!-- メタ情報 -->
           <div class="row g-3">
-            <!-- プロジェクト -->
             <div class="col-md-6">
               <h6 class="text-muted mb-2">
                 <i class="fas fa-project-diagram"></i> プロジェクト
@@ -115,7 +107,6 @@ block content %}
               {% endif %}
             </div>
 
-            <!-- 優先度 -->
             <div class="col-md-6">
               <h6 class="text-muted mb-2">
                 <i class="fas fa-flag"></i> 優先度
@@ -127,7 +118,6 @@ block content %}
               </span>
             </div>
 
-            <!-- 担当者 -->
             <div class="col-md-6">
               <h6 class="text-muted mb-2">
                 <i class="fas fa-user"></i> 担当者
@@ -139,7 +129,6 @@ block content %}
               {% endif %}
             </div>
 
-            <!-- 期限 -->
             <div class="col-md-6">
               <h6 class="text-muted mb-2">
                 <i class="fas fa-calendar"></i> 期限
@@ -151,7 +140,6 @@ block content %}
               {% endif %}
             </div>
 
-            <!-- 作業時間 -->
             <div class="col-md-6">
               <h6 class="text-muted mb-2">
                 <i class="fas fa-clock"></i> 作業時間
@@ -159,12 +147,10 @@ block content %}
               <span class="fw-bold">{{ task.time_spent|format_time }}</span>
             </div>
 
-            <!-- 進捗セクションをYAGNIの法則に従って削除 -->
           </div>
         </div>
       </div>
 
-      <!-- タイマー（編集できる人＝作成者・担当者・管理者だけに出す） -->
       {% if can_edit %}
       <div class="card shadow-sm mb-4">
         <div class="card-header bg-light py-3">
@@ -224,7 +210,6 @@ block content %}
       </div>
       {% endif %}
 
-      <!-- コメントセクション -->
       <div class="card shadow-sm mb-4">
         <div class="card-header bg-light py-3">
           <h5 class="mb-0">
@@ -232,7 +217,6 @@ block content %}
           </h5>
         </div>
         <div class="card-body">
-          <!-- 既存のコメント一覧 -->
           {% if task.comments %}
           <div class="comment-list mb-4">
             {% for comment in task.comments %}
@@ -248,7 +232,6 @@ block content %}
                   </small>
                 </div>
 
-                <!-- コメント編集・削除ボタン -->
                 {% if comment.user_id == current_user.id or
                 current_user.is_admin %}
                 <div class="btn-group btn-group-sm" role="group">
@@ -291,7 +274,6 @@ block content %}
           <p class="text-muted mb-4">まだコメントはありません。</p>
           {% endif %}
 
-          <!-- コメント投稿フォーム -->
           <form
             action="{{ url_for('comment.add_comment') }}"
             method="post"
@@ -323,7 +305,6 @@ block content %}
     </div>
 
     <div class="col-md-4">
-      <!-- タスクメタデータ -->
       <div class="card shadow-sm sticky-top" style="top: 1rem">
         <div class="card-body">
           <h5 class="h6 mb-4"><i class="fas fa-info-circle"></i> タスク情報</h5>
@@ -349,7 +330,6 @@ block content %}
             </span>
           </div>
 
-          <!-- 作業時間記録 -->
           {% if can_edit %}
           <hr />
           <h6 class="mb-3">
@@ -371,7 +351,6 @@ block content %}
               作業時間を記録
             </a>
 
-            <!-- クイック記録ボタン（POST で quick_time_add に分を送る） -->
             <div class="btn-group" role="group">
               {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
               <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">

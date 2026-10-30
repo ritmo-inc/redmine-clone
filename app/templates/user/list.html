@@ -4,7 +4,6 @@
 <div class="container mt-4">
   <h2 class="mb-4"><i class="fas fa-users"></i> ユーザー一覧</h2>
 
-  <!-- 絞り込み（GET で送り、list_users が users を絞る） -->
   <form class="row g-3 mb-4" method="GET" action="{{ url_for('user.list_users') }}">
     <div class="col-md-4">
       <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"

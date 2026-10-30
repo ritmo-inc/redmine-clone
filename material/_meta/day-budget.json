@@ -1496,7 +1496,8 @@
         "tests/test_routes.py::TestProjectRoutes::test_create_project_get",
         "tests/test_routes.py::TestProjectRoutes::test_create_project_post",
         "tests/test_users.py::test_project_name_is_escaped_once",
-        "tests/test_security.py::test_unauthorized_access"
+        "tests/test_security.py::test_unauthorized_access",
+        "tests/test_routes.py::test_project_delete_is_post_form_with_confirm"
       ],
       "steps": [
         {

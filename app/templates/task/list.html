@@ -17,7 +17,6 @@
     </div>
   </div>
 
-  <!-- 絞り込み（GET で送り、_render_task_list が条件を SQL に足す） -->
   <form method="get" action="{{ url_for('task.my_tasks') if is_my_tasks else url_for('task.list_tasks') }}" class="row g-3 mb-4">
     <div class="col-md-3">
       <input type="text" class="form-control" name="keyword" value="{{ filters.keyword }}" placeholder="タイトルまたは説明">
@@ -61,7 +60,6 @@
     </div>
   </form>
 
-  <!-- 一括完了（チェックしたタスクの id を task_ids として bulk_complete に送る） -->
   <form method="post" action="{{ url_for('task.bulk_complete') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="card shadow-sm">

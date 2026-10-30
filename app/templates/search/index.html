@@ -1,81 +1,6 @@
 {% extends "base.html" %} {% block title %}🔍 検索 - タスク・プロジェクト検索{%
-endblock %} {% block extra_css %}
-<style>
-  .search-container {
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .search-filters {
-    background: #f8f9fa;
-    border-radius: 10px;
-    padding: 1.5rem;
-    margin-bottom: 2rem;
-  }
-
-  .filter-row {
-    margin-bottom: 1rem;
-  }
-
-  .filter-row:last-child {
-    margin-bottom: 0;
-  }
-
-  .search-result-item {
-    border-left: 4px solid #007bff;
-    background: white;
-    border-radius: 6px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  }
-
-  .search-result-item:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  .task-result {
-    border-left-color: #28a745;
-  }
-
-  .project-result {
-    border-left-color: #007bff;
-  }
-
-  .result-meta {
-    color: #6c757d;
-    font-size: 0.9rem;
-  }
-
-  .search-stats {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 10px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .no-results {
-    text-align: center;
-    padding: 3rem;
-    color: #6c757d;
-  }
-
-  .quick-actions {
-    text-align: center;
-    margin: 2rem 0;
-  }
-
-  .badge-status {
-    font-size: 0.75rem;
-    padding: 0.25em 0.5em;
-  }
-</style>
-{% endblock %} {% block content %}
+endblock %} {% block content %}
 <div class="search-container">
-  <!-- ページヘッダー -->
   <div class="row mb-4">
     <div class="col-12">
       <h2>🔍 検索</h2>
@@ -83,14 +8,12 @@ endblock %} {% block extra_css %}
     </div>
   </div>
 
-  <!-- 検索フィルター -->
   <div class="search-filters">
     <form
       method="GET"
       action="{{ url_for('search.index') }}"
       class="no-loading"
     >
-      <!-- メインキーワード検索 -->
       <div class="filter-row">
         <div class="row">
           <div class="col-md-8">
@@ -106,7 +29,6 @@ endblock %} {% block extra_css %}
         </div>
       </div>
 
-      <!-- 詳細フィルター -->
       <div class="filter-row">
         <div class="row">
           <div class="col-md-3">
@@ -128,7 +50,6 @@ endblock %} {% block extra_css %}
         </div>
       </div>
 
-      <!-- 期限フィルター -->
       <div class="filter-row">
         <div class="row">
           <div class="col-md-4">
@@ -152,7 +73,6 @@ endblock %} {% block extra_css %}
     </form>
   </div>
 
-  <!-- 検索結果統計 -->
   {% if total_count > 0 %}
   <div class="search-stats">
     <div class="row align-items-center">
@@ -181,11 +101,9 @@ endblock %} {% block extra_css %}
   </div>
   {% endif %}
 
-  <!-- 検索結果 -->
   {% if tasks or projects %}
   <div class="row">
     <div class="col-12">
-      <!-- プロジェクト結果 -->
       {% if projects %}
       <h6 class="mb-3">📁 プロジェクト ({{ projects|length }}件)</h6>
       {% for project in projects %}
@@ -219,7 +137,6 @@ endblock %} {% block extra_css %}
       </div>
       {% endfor %} {% endif %}
 
-      <!-- タスク結果 -->
       {% if tasks %}
       <h6 class="mb-3 {% if projects %}mt-4{% endif %}">
         📋 タスク ({{ tasks|length }}件)
@@ -276,7 +193,6 @@ endblock %} {% block extra_css %}
     </div>
   </div>
   {% elif request.args.get('keyword') or request.args.get('project_id') %}
-  <!-- 検索したが結果がない場合 -->
   <div class="no-results">
     <h4>🤔 検索結果が見つかりませんでした</h4>
     <p>検索条件を変更して再度お試しください</p>
@@ -293,7 +209,6 @@ endblock %} {% block extra_css %}
     </div>
   </div>
   {% else %}
-  <!-- 初期状態 -->
   <div class="no-results">
     <h4>🔍 タスクやプロジェクトを検索しましょう</h4>
     <p>上のフィルターを使って、必要な情報を素早く見つけることができます</p>

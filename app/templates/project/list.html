@@ -49,13 +49,17 @@ block content %}
                 >
                   <i class="fas fa-edit"></i>
                 </a>
-                <a
-                  href="{{ url_for('project.delete', project_id=project.id) }}"
-                  class="btn btn-sm btn-outline-danger"
-                  onclick="return confirm('本当に削除しますか？');"
+                <form
+                  action="{{ url_for('project.delete', project_id=project.id) }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('本当に削除しますか？')"
                 >
-                  <i class="fas fa-trash"></i>
-                </a>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
               </td>
             </tr>
             {% endfor %}

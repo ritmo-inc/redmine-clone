@@ -9,7 +9,6 @@ content %}
         action="{{ url_for('task.edit', task_id=task.id) }}"
         class="needs-validation"
         novalidate
-        id="taskEditForm"
       >
         {{ form.csrf_token }}
         <div class="form-group mb-3">
@@ -105,16 +104,9 @@ content %}
             </div>
           </div>
         </div>
-        <!-- 進捗フィールドをYAGNIの法則に従って削除 -->
         <div class="mt-4">
-          <button type="submit" class="btn btn-primary" id="submitButton">
-            <i class="fas fa-save"></i>
-            <span class="button-text">{{ button_text }}</span>
-            <span
-              class="spinner-border spinner-border-sm d-none"
-              role="status"
-              aria-hidden="true"
-            ></span>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> {{ button_text }}
           </button>
           <a
             href="{{ url_for('task.detail', task_id=task.id) }}"
@@ -128,32 +120,4 @@ content %}
   </div>
 </div>
 
-<!-- フォーム送信時の処理 -->
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("taskEditForm");
-    const submitButton = document.getElementById("submitButton");
-
-    if (form && submitButton) {
-      form.addEventListener("submit", function (e) {
-        const buttonText = submitButton.querySelector(".button-text");
-        const spinner = submitButton.querySelector(".spinner-border");
-
-        // フォームのバリデーションチェック
-        if (!form.checkValidity()) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-
-        // ボタンを無効化
-        submitButton.disabled = true;
-        // テキストを「更新中...」に変更
-        buttonText.textContent = "更新中...";
-        // スピナーを表示
-        spinner.classList.remove("d-none");
-      });
-    }
-  });
-</script>
 {% endblock %}

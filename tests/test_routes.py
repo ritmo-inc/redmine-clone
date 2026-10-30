@@ -305,3 +305,17 @@ def test_create_task_rejects_project_outside_membership(client, scenario):
         ).scalar_one_or_none()
         is None
     )
+
+
+def test_project_delete_is_post_form_with_confirm(client, scenario):
+    # 削除はモーダルと JS ではなく、confirm 付きの POST フォーム（S13）。一覧の削除も POST で送る
+    empty = TestDataFactory.create_project(name="Empty", created_by=scenario.member_id)
+    scenario.login(client, "member")
+    html = client.get(f"/projects/{empty.id}/").get_data(as_text=True)
+    assert f'action="/projects/{empty.id}/delete/"' in html
+    assert 'onsubmit="return confirm(' in html and "deleteModal" not in html
+    listing = client.get("/projects/").get_data(as_text=True)
+    assert f'<a\n                  href="/projects/{empty.id}/delete/"' not in listing
+    assert f'action="/projects/{empty.id}/delete/"' in listing
+    assert client.post(f"/projects/{empty.id}/delete/").status_code == 302
+    assert db.session.get(Project, empty.id) is None
