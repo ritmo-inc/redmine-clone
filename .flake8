@@ -10,6 +10,10 @@ exclude =
     .venv,
     .eggs,
     *.egg,
-    migrations
+    migrations,
+    .claude,
+    scripts/curriculum-qa,
+    scripts/loop-runner,
+    node_modules
 per-file-ignores =
     __init__.py:F401,F403

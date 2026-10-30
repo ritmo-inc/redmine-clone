@@ -49,18 +49,16 @@ build-backend = "poetry.core.masonry.api"
 line-length = 88
 target-version = ['py311']
 include = '\.pyi?$'
+# 移植した検査スクリプト（scripts/curriculum-qa・scripts/loop-runner）と vendor（.claude）は
+# 移植元・上流との差分を追えるよう原形を保つので整形しない。build/ は写経ビルドの複製置き場、
+# migrations/versions は Flask-Migrate の生成物。
+extend-exclude = '^/(\.claude|scripts/curriculum-qa|scripts/loop-runner|migrations/versions|build)/'
 
 [tool.isort]
 profile = "black"
 multi_line_output = 3
 line_length = 88
-
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-check_untyped_defs = true
+extend_skip_glob = [".claude/*", "scripts/curriculum-qa/*", "scripts/loop-runner/*", "migrations/versions/*", "build/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

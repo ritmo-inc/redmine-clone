@@ -1,5 +1,5 @@
 ---
-description: redmine-clone の AI 指示システム（task-app の構成を Flask 向けに移植）
+description: redmine-clone の AI 指示システム（姉妹教材の prompt/ 構成を Flask 向けに移植）
 ---
 
 # ⚡ redmine-clone AI 指示システム

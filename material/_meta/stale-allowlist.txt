@@ -1,0 +1,19 @@
+# 古い記述の機械ゲート（scripts/check-stale-refs.sh）の許可リスト。
+# 書式: パス<TAB>行の中身に含まれる文字列<TAB>理由
+# 1行が1件。行の中身は「その行に含まれる部分文字列」で照合する（行番号はずれるので使わない）。
+# どの一致にも当たらなくなった項目は「使われていない許可」として失敗にする（直した後に許可だけ残すと、
+# 次に同じ古い記述を書いたとき黙って通るため）。
+AGENTS.md	npm run lint:text	教材の textlint は npm で動かす（package.json の lint:text）。古い記述ではなく現行のコマンド
+prompt/prompt.md	`npm run lint:text`	同上（技術スタック表の教材 lint の行）
+prompt/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	同上（Gate 1 のコマンド）
+.claude/skills/material-writing/SKILL.md	npm run lint:text	同上（このリポジトリの値の節のゲートのコマンド）
+.claude/skills/material-writing/SKILL.md	task-app の30日分に writing-lint を当てたヒット561件	共通節（正本は姉妹教材、sync-skill-common.sh が写す）。精度表の出典としての記述で、このリポジトリでは直せない
+.claude/skills/material-writing/SKILL.md	### writing-lint の精度表（2026-10-30、task-app の day01〜30）	同上（共通節の見出し）
+.claude/skills/material-writing/SKILL.md	task-app の30本すべてで rc=1 になった	同上（共通節の ai-smell-lint の記録）
+scripts/curriculum-qa/run_writing_lint.py	task-app と redmine-clone で使う	姉妹教材の run_writing_lint.py をそのまま移した（プラン Phase 3 の指示）。モードの説明で、古い記述ではない
+prompt/instructions/no-obvious-comments.md	退会猶予期間（30日）	コメント例の仕様値。教材の日数ではない（プラン Phase 3 の例示どおり）
+TUTORIAL_SYSTEM.md	30日間学習教材	Phase 3.5 のルート直下の仕分けで削除か書き直しを決める（削除済みの scripts/check_*.py・.claude/instructions.md も参照している）
+TUTORIAL_SYSTEM.md	npm run lint:markdown	同上
+TUTORIAL_SYSTEM.md	npm run lint:text	同上
+TUTORIAL_SYSTEM.md	npm run fix:text	同上
+.claude/skills/material-writing/SKILL.md	B-6・B-12・B-14 は30日分でヒットが0件	共通節（正本は姉妹教材）。精度表の母集団（姉妹教材の30日分）の記述で、このリポジトリでは直せない
