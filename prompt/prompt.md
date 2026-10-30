@@ -85,10 +85,10 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 
 | 区分 | 使うもの |
 |---|---|
-| 言語 | Python 3.11（`pyproject.toml` の `python`） |
-| Web | Flask 3.1.0、Jinja2、Flask-Login 0.6.3、Flask-WTF 1.2.2 |
-| DB | SQLAlchemy 2.0.40、Flask-SQLAlchemy 3.1.1、Flask-Migrate 4.1.0。手元は SQLite |
+| 言語 | Python 3.14（`pyproject.toml` の `python`） |
+| Web | Flask 3.1.3、Jinja2 3.1.6、Flask-Login 0.6.3、Flask-WTF 1.3.0 |
+| DB | SQLAlchemy 2.0.55、Flask-SQLAlchemy 3.1.1、Flask-Migrate 4.1.0。手元は SQLite、本番は PostgreSQL（psycopg 3.3.6） |
 | 本番 | gunicorn 21.2.0（`render.yaml`） |
-| 品質 | pytest 8.3.5、black 24.10.0、isort 6.0.1、flake8 7.2.0、mypy 1.15.0（`bash script/ci-fast.sh`） |
-| 依存管理 | Poetry（`poetry.toml` で `.venv` をリポジトリ内に作る） |
+| 品質 | pytest 8.4.2、black 24.10.0、isort 6.1.0、flake8 7.5.0、mypy 1.20.2（`bash script/ci-fast.sh`） |
+| 依存管理 | Poetry 2.5.1（`poetry.toml` で `.venv` をリポジトリ内に作る） |
 | 教材の lint | textlint（`package.json`、`npm run lint:text`） |
