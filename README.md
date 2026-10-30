@@ -125,14 +125,6 @@ poetry run flake8 .
 poetry run mypy .
 ```
 
-### プリコミットフック
-
-プリコミットフックのインストール:
-
-```bash
-poetry run pre-commit install
-```
-
 ## データベースマイグレーション
 
 マイグレーションの作成:
