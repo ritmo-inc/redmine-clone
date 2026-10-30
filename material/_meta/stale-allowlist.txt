@@ -13,3 +13,15 @@ prompt/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	�
 scripts/curriculum-qa/run_writing_lint.py	task-app と redmine-clone で使う	姉妹教材の run_writing_lint.py をそのまま移した（プラン Phase 3 の指示）。モードの説明で、古い記述ではない
 prompt/instructions/no-obvious-comments.md	退会猶予期間（30日）	コメント例の仕様値。教材の日数ではない（プラン Phase 3 の例示どおり）
 .claude/skills/material-writing/SKILL.md	B-6・B-12・B-14 は30日分でヒットが0件	共通節（正本は姉妹教材）。精度表の母集団（姉妹教材の30日分）の記述で、このリポジトリでは直せない
+# --- 参照切れ（CLAUDE.md・doc/）。Phase 1・2 レビューの確定12（rg "CLAUDE\.md|doc/" が0件にならない）への対応 ---
+# 旧教材（material/ 直下の *.md）は今の app/ と合っておらず、Phase 4 の終わりに material/ 直下ごと削除する
+# （AGENTS.md「置き場と形式」）。消すファイルの古いパスを直しても読者に届かないので直さず、ここで許可する。
+# 削除したときにこの4項目は「使われていない許可」になってゲートが赤になるので、そのとき一緒に消す。
+material/00_NEW_21_DAY_PLAN.md	`doc/XX_*.md`	旧教材（Phase 4 末に削除）。doc/ は Phase 2 で material/21days-curriculum に移った。消すファイルなので直さない
+material/BEGINNER_GUIDE_NEW.md	├── doc/	同上
+material/BEGINNER_GUIDE_NEW.md	`doc/` フォルダの教材	同上
+material/personal_expression_fixes.md	doc/*.md	同上（234・237行目の sed の例）
+# 作業記録（material/_meta/）は、過去にあったファイル名を説明として挙げているだけで、参照ではない
+material/_meta/agents-canary.md	CLAUDE.md	Phase 2 のカナリアの記録。CLAUDE.md と AGENTS.md のどちらが読まれるかを比べた表と結論
+material/_meta/prompt-port-triage.md	CLAUDE.md を AGENTS.md	Phase 3 の移植の記録（pre-mortem の例を CLAUDE.md から AGENTS.md に置き換えた、という説明）
+material/_meta/prompt-port-triage.md	`doc/plans/`	Phase 3 の移植の記録（doc/plans/ を material/_meta/plans/ に置き換えた、という説明）

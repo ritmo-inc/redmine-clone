@@ -15,8 +15,10 @@
 # redmine-clone
 
 > **起動条件:** redmine-clone の作業は、必ず cwd=/home/user/redmine-clone で起動したセッションで行う。
-> 親ディレクトリから起動したセッションや `--add-dir` で足したセッションでは、このファイルが読み込まれない
-> （`material/_meta/agents-canary.md` の実測）。読み込まれないまま書くと、教材のルールとフックを外れる。
+> 親ディレクトリから起動したセッションや `--add-dir` で足したセッションでは、このファイルは**セッション開始時には**
+> 読み込まれない（`material/_meta/agents-canary.md` の実測。測ったのは開始時の読み込みだけ）。親ディレクトリから
+> 起動した場合は、redmine-clone のファイルを Read した時点で遅れて読み込まれる経路があるが、それより前の作業には
+> このファイルのルールが効かない。読み込まれないまま書くと、教材のルールとフックを外れる。
 
 - 常に日本語で会話する
 - 常に[prompt](prompt/prompt.md) に従うこと
@@ -182,6 +184,11 @@ Gate 3（事前知識の無いエージェントによる通し読み）の手�
 
 ## pytest の実行条件
 
-`tests/conftest.py` は、エンジンを作った後で memory DB の設定を上書きし、最後に `drop_all()` を呼ぶ。
-Flask-SQLAlchemy 3.1 ではこの上書きが効かず、`instance/site.db` の実データを消すおそれがある。
-conftest を直し、使っている `engine.url` が memory DB であることを assert で確かめるまでは、`pytest` を実行しない。
+`tests/conftest.py` は、テスト用の設定（memory DB）と tmp の instance フォルダを `create_app()` に渡し、
+`db.create_all()` の前に `assert str(db.engine.url) == "sqlite:///:memory:"` で実際の engine の向き先を確かめる。
+Flask-SQLAlchemy 3.1 は `init_app` の時点で engine を作るので、`create_app()` の後で `app.config` を書き換える形に戻さない
+（戻すと `create_all()`・`drop_all()` が `instance/site.db` や `DATABASE_URL` の DB に走る）。
+
+```bash
+poetry run pytest
+```

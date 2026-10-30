@@ -2,6 +2,8 @@
 # 古い記述（姉妹教材の30日版・Next.js/npm 前提）が指示体系と検査道具に残っていないかを見る機械ゲート。
 #
 # 対象: AGENTS.md・prompt/・.claude/・scripts/curriculum-qa/ と、ルート直下の tracked な .md。
+# あわせて、tracked な全ファイルで、無くなったファイル・ディレクトリへの参照（CLAUDE.md と doc/。
+# Phase 2 で CLAUDE.md を AGENTS.md に統合し、doc/ は material/21days-curriculum に移った）を見る。
 # 一致した行のうち material/_meta/stale-allowlist.txt に理由付きで載ったものだけを許す。
 # 許可リストの項目がどの一致にも当たらなくなったら、それも失敗にする（stale-allowlist）。
 #
@@ -15,6 +17,10 @@ PATTERN='30days|30日|Day ?30|day30|npm run|npx |tsx|prisma|shadcn|task-app'
 
 mapfile -t root_md < <(git ls-files -- '*.md' ':!:material/**' ':!:prompt/**' ':!:.claude/**' | grep -v /)
 hits=$(rg -n --no-heading "$PATTERN" AGENTS.md prompt .claude scripts/curriculum-qa "${root_md[@]}" || true)
+# 参照切れ。許可リストとこのスクリプト自身はパターンの文字列を含むので外す
+REF_PATTERN='CLAUDE\.md|(^|[^A-Za-z0-9_./-])doc/'
+ref_hits=$(git grep -nE "$REF_PATTERN" -- . ":!:$ALLOW" ':!:scripts/check-stale-refs.sh' || true)
+hits=$(printf '%s\n%s\n' "$hits" "$ref_hits")
 
 python3 - "$ALLOW" <<'PY' "$hits"
 import sys
