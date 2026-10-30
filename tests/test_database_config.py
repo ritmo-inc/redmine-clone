@@ -52,6 +52,7 @@ def prod_like(
 
 
 # instance/ を作るのは create_app だけ（debug の有無で変わらない）
+@pytest.mark.day(6)
 @pytest.mark.parametrize("debug", [False, True])
 def test_default_sqlite_creates_instance_and_db_file(
     prod_like: MakeApp, debug: bool
@@ -68,6 +69,7 @@ def test_default_sqlite_creates_instance_and_db_file(
     assert (instance / "site.db").is_file()
 
 
+@pytest.mark.day(19)
 @pytest.mark.parametrize(
     "database_url",
     [
@@ -92,6 +94,7 @@ def test_postgres_url_is_normalized_and_engine_builds(
         assert db.engine.url.render_as_string(hide_password=False) == NORMALIZED
 
 
+@pytest.mark.day(19)
 @pytest.mark.parametrize(
     "database_url",
     [
@@ -106,6 +109,7 @@ def test_unsupported_url_fails_loudly(prod_like: MakeApp, database_url: str) -> 
         prod_like(database_url)
 
 
+@pytest.mark.day(19)
 @pytest.mark.parametrize(
     "database_url",
     [
@@ -124,6 +128,7 @@ def test_unsupported_url_error_hides_password(database_url: str) -> None:
     assert "secret" not in str(excinfo.value)
 
 
+@pytest.mark.day(6)
 def test_sqlite_absolute_path_is_kept(prod_like: MakeApp, tmp_path: Path) -> None:
     db_file = tmp_path / "other.db"
     app, _ = prod_like(f"sqlite:///{db_file}")
@@ -131,6 +136,7 @@ def test_sqlite_absolute_path_is_kept(prod_like: MakeApp, tmp_path: Path) -> Non
         assert db.engine.url.database == str(db_file)
 
 
+@pytest.mark.day(6)
 def test_sqlite_relative_path_starts_from_project_root() -> None:
     """.env.example の sqlite:///instance/site.db は、プロジェクト直下からの相対パスとして読む"""
     assert (
@@ -139,6 +145,7 @@ def test_sqlite_relative_path_starts_from_project_root() -> None:
     )
 
 
+@pytest.mark.day(6)
 def test_sqlite_memory_is_kept() -> None:
     assert normalize_database_url("sqlite:///:memory:", "/project") == (
         "sqlite:///:memory:"

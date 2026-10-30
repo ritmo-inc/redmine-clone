@@ -10,8 +10,6 @@ import logging
 import pytest
 from jinja2 import make_logging_undefined
 
-pytestmark = pytest.mark.day(20)  # 暫定（Phase 3.6 で確定）
-
 SKIP_ENDPOINTS = {"static", "user.logout"}
 # テストでは WTF_CSRF_ENABLED=False にしているので、FlaskForm に csrf_token 属性が無い。
 # 本番の設定では存在するので、この1件だけは数えない。
@@ -46,6 +44,7 @@ def _get_urls(app, scenario):
     return urls + ["/search/?keyword=report"]
 
 
+@pytest.mark.day(20)
 @pytest.mark.parametrize("who", ["admin", "member", "outsider"])
 def test_every_get_page_renders(app, client, scenario, who):
     from app import db

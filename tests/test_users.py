@@ -3,12 +3,9 @@
 import pytest
 
 from app import db
-from app.models.project import Project
-from app.models.user import User
-
-pytestmark = pytest.mark.day(4)  # 暫定（Phase 3.6 で確定）
 
 
+@pytest.mark.day(17)
 def test_admin_sees_user_list_with_links(client, scenario):
     # 修正前は未定義の user.admin_edit_user で例外になり、一覧が一度も表示されなかった
     scenario.login(client, "admin")
@@ -20,6 +17,7 @@ def test_admin_sees_user_list_with_links(client, scenario):
     assert f"/{scenario.member_id}/edit" in html
 
 
+@pytest.mark.day(17)
 def test_user_list_filters(client, scenario):
     scenario.login(client, "admin")
     html = client.get("/users?role=admin").get_data(as_text=True)
@@ -28,6 +26,7 @@ def test_user_list_filters(client, scenario):
     assert "outsider@example.com" in html and "member@example.com" not in html
 
 
+@pytest.mark.day(17)
 def test_non_admin_is_redirected_from_user_list(client, scenario):
     scenario.login(client, "member")
     response = client.get("/users")
@@ -36,6 +35,7 @@ def test_non_admin_is_redirected_from_user_list(client, scenario):
     assert response.headers["Location"] == "/"
 
 
+@pytest.mark.day(17)
 def test_user_detail_page(client, scenario):
     scenario.login(client, "admin")
     response = client.get(f"/user/{scenario.member_id}")
@@ -43,8 +43,11 @@ def test_user_detail_page(client, scenario):
     assert "member@example.com" in response.get_data(as_text=True)
 
 
+@pytest.mark.day(11)
 def test_profile_and_edit_profile(client, scenario):
     # 修正前は user/profile.html・user/edit_profile.html が無く 500
+    from app.models.user import User
+
     scenario.login(client, "member")
     assert client.get("/profile").status_code == 200
     assert client.get("/profile/edit").status_code == 200
@@ -57,7 +60,10 @@ def test_profile_and_edit_profile(client, scenario):
     assert (user.name, user.email) == ("member2", "member2@example.com")
 
 
+@pytest.mark.day(11)
 def test_edit_profile_rejects_duplicate_email(client, scenario):
+    from app.models.user import User
+
     scenario.login(client, "member")
     response = client.post(
         "/profile/edit", data={"name": "member", "email": "admin@example.com"}
@@ -67,8 +73,11 @@ def test_edit_profile_rejects_duplicate_email(client, scenario):
     assert db.session.get(User, scenario.member_id).email == "member@example.com"
 
 
+@pytest.mark.day(8)
 def test_register_stores_name_without_html_escape(client):
     # 保存時にエスケープすると、表示時の自動エスケープと二重になって &amp; が画面に出る
+    from app.models.user import User
+
     client.post(
         "/register",
         data={
@@ -84,7 +93,10 @@ def test_register_stores_name_without_html_escape(client):
     assert user.name == "A&B"
 
 
+@pytest.mark.day(12)
 def test_project_name_is_escaped_once(client, scenario):
+    from app.models.project import Project
+
     scenario.login(client, "member")
     client.post(
         "/projects/create/",
@@ -99,6 +111,7 @@ def test_project_name_is_escaped_once(client, scenario):
     assert "&amp;amp;" not in html
 
 
+@pytest.mark.day(8)
 @pytest.mark.parametrize(
     "data",
     [
@@ -110,6 +123,8 @@ def test_project_name_is_escaped_once(client, scenario):
 )
 def test_register_rejects_invalid_input(client, scenario, data):
     # RegistrationForm の検証（形式・長さ・重複）で弾き、ユーザーは増えない（S11・S5）
+    from app.models.user import User
+
     before = db.session.scalar(db.select(db.func.count(User.id)))
     response = client.post(
         "/register", data={**data, "password_confirm": data["password"]}
@@ -118,6 +133,7 @@ def test_register_rejects_invalid_input(client, scenario, data):
     assert db.session.scalar(db.select(db.func.count(User.id))) == before
 
 
+@pytest.mark.day(8)
 def test_register_rejects_mismatched_password_confirm(client):
     response = client.post(
         "/register",
@@ -132,6 +148,7 @@ def test_register_rejects_mismatched_password_confirm(client):
     assert "パスワードが一致しません" in response.get_data(as_text=True)
 
 
+@pytest.mark.day(10)
 def test_login_with_malformed_email_does_not_log_in(client, scenario):
     response = client.post("/login", data={"email": "member", "password": "testpass"})
     assert response.status_code == 200

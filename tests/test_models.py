@@ -2,13 +2,15 @@
 モデルのテスト
 """
 
-from app.models.task import TaskPriority, TaskStatus
+import pytest
+
 from tests.conftest import TestDataFactory
 
 
 class TestUserModel:
     """ユーザーモデルのテスト"""
 
+    @pytest.mark.day(6)
     def test_user_creation(self, app):
         """ユーザー作成のテスト"""
         with app.app_context():
@@ -23,6 +25,7 @@ class TestUserModel:
             assert user.check_password("testpass")
             assert not user.check_password("wrongpassword")
 
+    @pytest.mark.day(8)
     def test_user_password_hashing(self, app):
         """パスワードハッシュ化のテスト"""
         with app.app_context():
@@ -36,6 +39,7 @@ class TestUserModel:
             assert user.password_hash != "testpass"
             assert user.check_password("testpass")
 
+    @pytest.mark.day(6)
     def test_user_admin_property(self, app):
         """管理者プロパティのテスト"""
         with app.app_context():
@@ -49,6 +53,7 @@ class TestUserModel:
 class TestProjectModel:
     """プロジェクトモデルのテスト"""
 
+    @pytest.mark.day(12)
     def test_project_creation(self, app):
         """プロジェクト作成のテスト"""
         with app.app_context():
@@ -60,6 +65,7 @@ class TestProjectModel:
             assert project.name == "Test Project"
             assert project.created_by == user.id
 
+    @pytest.mark.day(14)
     def test_project_tasks_relationship(self, app):
         """プロジェクトとタスクの関係のテスト"""
         with app.app_context():
@@ -78,6 +84,7 @@ class TestProjectModel:
 class TestTaskModel:
     """タスクモデルのテスト"""
 
+    @pytest.mark.day(14)
     def test_task_creation(self, app):
         """タスク作成のテスト"""
         with app.app_context():
@@ -94,8 +101,11 @@ class TestTaskModel:
             assert task.creator.id == user.id
             assert not hasattr(task, "user_id")
 
+    @pytest.mark.day(14)
     def test_task_status_enum(self, app):
         """タスクステータス列挙型のテスト"""
+        from app.models.task import TaskStatus
+
         with app.app_context():
             user = TestDataFactory.create_user()
             factory = TestDataFactory()
@@ -107,8 +117,11 @@ class TestTaskModel:
             assert task.status == TaskStatus.IN_PROGRESS
             assert task.status.label == "進行中"
 
+    @pytest.mark.day(14)
     def test_task_priority_enum(self, app):
         """タスク優先度列挙型のテスト"""
+        from app.models.task import TaskPriority
+
         with app.app_context():
             user = TestDataFactory.create_user()
             factory = TestDataFactory()
@@ -122,6 +135,7 @@ class TestTaskModel:
             assert task.priority == TaskPriority.HIGH.value
             assert TaskPriority(task.priority).label == "高"
 
+    @pytest.mark.day(14)
     def test_task_is_overdue_property(self, app):
         """タスクの期限超過プロパティのテスト"""
         from datetime import datetime, timedelta
@@ -147,6 +161,7 @@ class TestTaskModel:
             assert not task_on_time.is_overdue
 
 
+@pytest.mark.day(14)
 def test_user_and_task_tables_do_not_reference_each_other(app):
     # user.run_task_id と task.user_id を消したので、user と task の外部キーは
     # task → user の向きだけになる（輪が無いので use_alter が要らない）（S3）

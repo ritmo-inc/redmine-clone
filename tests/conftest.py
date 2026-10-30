@@ -2,16 +2,20 @@
 
 import time
 from pathlib import Path
-from typing import Generator, Optional
+from typing import TYPE_CHECKING, Generator, Optional
 
 import pytest
 from flask import Flask
 from flask.testing import FlaskClient
 
 from app import create_app, db
-from app.models.project import Project
-from app.models.task import Task, TaskStatus
-from app.models.user import User
+
+# モデルは関数の中で import する。マーカーで Day を絞っても、先頭の import は収集のときに走るので、
+# 後の Day に書くモデル（project・task）を先頭で読むと、その前の Day のテストが ImportError になる
+if TYPE_CHECKING:
+    from app.models.project import Project
+    from app.models.task import Task, TaskStatus
+    from app.models.user import User
 
 # テスト用の設定は create_app() に渡す。Flask-SQLAlchemy 3.1 は init_app の時点で engine を作るので、
 # create_app() の後で app.config を書き換えても engine の向き先は変わらない。
@@ -105,6 +109,8 @@ class TestDataFactory:
         is_admin: bool = False,
     ) -> User:
         """テストユーザーを作成"""
+        from app.models.user import User
+
         # 一意のユーザー名を生成
         if name is None:
             name = f"testuser_{int(time.time() * 1000000)}"
@@ -134,6 +140,7 @@ class TestDataFactory:
         created_by: Optional[int] = None,
     ) -> Project:
         """テストプロジェクトを作成"""
+        from app.models.project import Project
         from app.models.user import User
 
         project = Project()
@@ -158,16 +165,18 @@ class TestDataFactory:
         description: str = "Test task description",
         project_id: int = 1,
         created_by: int = 1,
-        status: TaskStatus = TaskStatus.TODO,
+        status: Optional[TaskStatus] = None,
         priority: Optional[int] = None,
     ) -> Task:
         """テストタスクを作成"""
+        from app.models.task import Task, TaskStatus
+
         task = Task()
         task.title = title
         task.description = description
         task.project_id = project_id
         task.created_by = created_by
-        task.status = status
+        task.status = status or TaskStatus.TODO
         if priority is not None:
             task.priority = priority
         db.session.add(task)

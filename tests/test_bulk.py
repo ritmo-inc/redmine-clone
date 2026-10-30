@@ -3,18 +3,17 @@
 import pytest
 
 from app import db
-from app.models.project import Project
-from app.models.task import Task, TaskStatus
 from tests.conftest import TestDataFactory
-
-pytestmark = pytest.mark.day(12)  # 暫定（Phase 3.6 で確定）
 
 
 def _status(task_id):
+    from app.models.task import Task
+
     db.session.expire_all()
     return db.session.get(Task, task_id).status
 
 
+@pytest.mark.day(16)
 def test_task_list_has_bulk_complete_form(client, scenario):
     scenario.login(client, "member")
     html = client.get("/tasks/").get_data(as_text=True)
@@ -22,7 +21,10 @@ def test_task_list_has_bulk_complete_form(client, scenario):
     assert f'name="task_ids" value="{scenario.task_id}"' in html
 
 
+@pytest.mark.day(16)
 def test_bulk_complete_marks_selected_tasks_done(client, scenario):
+    from app.models.task import TaskStatus
+
     second = TestDataFactory.create_task(
         title="Second", project_id=scenario.project_id, created_by=scenario.member_id
     )
@@ -38,14 +40,20 @@ def test_bulk_complete_marks_selected_tasks_done(client, scenario):
     assert _status(second.id) == TaskStatus.DONE
 
 
+@pytest.mark.day(16)
 def test_bulk_complete_ignores_tasks_of_other_people(client, scenario):
+    from app.models.task import TaskStatus
+
     scenario.login(client, "outsider")
     client.post("/tasks/bulk-complete", data={"task_ids": [scenario.task_id]})
     assert _status(scenario.task_id) == TaskStatus.TODO
 
 
+@pytest.mark.day(16)
 def test_bulk_complete_by_creator_of_unassigned_task(client, scenario):
     # 一括完了できるのは担当者か作成者（S3）。担当者のいないタスクも作成者なら完了にできる
+    from app.models.task import TaskStatus
+
     unassigned = TestDataFactory.create_task(
         title="Unassigned",
         project_id=scenario.project_id,
@@ -56,8 +64,12 @@ def test_bulk_complete_by_creator_of_unassigned_task(client, scenario):
     assert _status(unassigned.id) == TaskStatus.DONE
 
 
+@pytest.mark.day(16)
 def test_bulk_complete_ignores_task_of_other_member_in_same_project(client, scenario):
     # 同じプロジェクトのメンバーでも、担当者でも作成者でもなければ完了にできない
+    from app.models.project import Project
+    from app.models.task import TaskStatus
+
     other = TestDataFactory.create_user(name="other", email="other@example.com")
     project = db.session.get(Project, scenario.project_id)
     project.members.append(other)
@@ -68,14 +80,20 @@ def test_bulk_complete_ignores_task_of_other_member_in_same_project(client, scen
     assert _status(scenario.task_id) == TaskStatus.TODO
 
 
+@pytest.mark.day(16)
 def test_bulk_complete_without_selection(client, scenario):
+    from app.models.task import TaskStatus
+
     scenario.login(client, "member")
     response = client.post("/tasks/bulk-complete", data={})
     assert response.status_code == 302
     assert _status(scenario.task_id) == TaskStatus.TODO
 
 
+@pytest.mark.day(16)
 def test_task_list_filters_by_status_and_keyword(client, scenario):
+    from app.models.task import TaskStatus
+
     TestDataFactory.create_task(
         title="Finished one",
         project_id=scenario.project_id,
@@ -89,6 +107,7 @@ def test_task_list_filters_by_status_and_keyword(client, scenario):
     assert "Write report" in html and "Finished one" not in html
 
 
+@pytest.mark.day(16)
 def test_my_tasks_shows_only_assigned(client, scenario):
     TestDataFactory.create_task(
         title="Nobody's", project_id=scenario.project_id, created_by=scenario.member_id

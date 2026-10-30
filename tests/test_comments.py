@@ -3,13 +3,13 @@
 import pytest
 
 from app import db
-from app.models.comment import Comment
 
 # Day の番号は暫定（Phase 3.6 の日割りで確定する。material/_meta/app-triage.md）
-pytestmark = pytest.mark.day(13)
 
 
 def _comments(task_id):
+    from app.models.comment import Comment
+
     return (
         db.session.execute(db.select(Comment).filter_by(task_id=task_id))
         .scalars()
@@ -17,6 +17,7 @@ def _comments(task_id):
     )
 
 
+@pytest.mark.day(17)
 def test_member_can_post_comment(client, scenario):
     scenario.login(client, "member")
     response = client.post(
@@ -27,6 +28,7 @@ def test_member_can_post_comment(client, scenario):
     assert [c.content for c in _comments(scenario.task_id)] == ["進めています"]
 
 
+@pytest.mark.day(17)
 def test_admin_who_is_not_member_can_post_comment(client, scenario):
     # タスク詳細を見られる人（管理者）はコメントもできる
     scenario.login(client, "admin")
@@ -36,12 +38,14 @@ def test_admin_who_is_not_member_can_post_comment(client, scenario):
     assert [c.content for c in _comments(scenario.task_id)] == ["確認しました"]
 
 
+@pytest.mark.day(17)
 def test_outsider_cannot_post_comment(client, scenario):
     scenario.login(client, "outsider")
     client.post("/comments/add", data={"task_id": scenario.task_id, "content": "x"})
     assert _comments(scenario.task_id) == []
 
 
+@pytest.mark.day(17)
 def test_empty_comment_returns_to_task_without_saving(client, scenario):
     scenario.login(client, "member")
     response = client.post(
@@ -52,6 +56,7 @@ def test_empty_comment_returns_to_task_without_saving(client, scenario):
     assert _comments(scenario.task_id) == []
 
 
+@pytest.mark.day(17)
 def test_comment_without_task_id_goes_to_task_list(client, scenario):
     scenario.login(client, "member")
     response = client.post("/comments/add", data={"content": "x"})
@@ -59,6 +64,7 @@ def test_comment_without_task_id_goes_to_task_list(client, scenario):
     assert response.headers["Location"].endswith("/tasks/")
 
 
+@pytest.mark.day(17)
 def test_comment_html_is_escaped_and_newlines_become_br(client, scenario):
     scenario.login(client, "member")
     client.post(
@@ -72,6 +78,7 @@ def test_comment_html_is_escaped_and_newlines_become_br(client, scenario):
     assert "<script>x</script>" not in html
 
 
+@pytest.mark.day(17)
 def test_author_can_edit_and_delete_comment(client, scenario):
     scenario.login(client, "member")
     client.post("/comments/add", data={"task_id": scenario.task_id, "content": "a"})
@@ -85,7 +92,10 @@ def test_author_can_edit_and_delete_comment(client, scenario):
     assert _comments(scenario.task_id) == []
 
 
+@pytest.mark.day(17)
 def test_other_user_cannot_edit_or_delete_comment(client, scenario):
+    from app.models.comment import Comment
+
     comment = Comment()
     comment.task_id = scenario.task_id
     comment.user_id = scenario.member_id
