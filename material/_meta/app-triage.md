@@ -328,7 +328,7 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | S11 | register・login・task.create の `request.form` 直読み | 未 | 変わらない | -70 → 未 | 写経 |
 | S12 | 作成・編集のフォームとタスクの表 | 未 | 変わらない | -139 → 未 | 写経 |
 | S13 | プロジェクト削除のモーダル | 未 | 変わらない | -30 → 未 | 写経 |
-| S14 | `core/dashboard_service.py` | 未 | 変わらない | -15 → 未 | 写経 |
+| S14 | `core/dashboard_service.py` | `DashboardService`（`@staticmethod` だけのクラス）を関数3つ（`get_user_dashboard_data`・`_get_general_stats`・`_get_project_progress`）にした。呼び出し元は `routes/dashboard.py` の1か所。減ったのは `class` 行・docstring・`@staticmethod` 3行で、見積もりより少ない | 変わらない | -15 → -5 | 写経 |
 | S15 | `gunicorn.conf.py` | 未 | 本番の worker 数 | -21 → 未 | 写経 |
 | S16 | `main.index` | 未 | トップが案内ページ | +12 → 未 | 写経 |
 | S17 | `task.create` の重複した route | 未 | 変わらない | -1 → 未 | 写経 |
