@@ -1,0 +1,92 @@
+# ROLLBACK: material-writing-gate
+
+教材ファイルへの書き込みが止まって進めなくなったときの戻し方。上から順に、
+軽いものから並べてある。
+
+## 1. その場で1回だけ通したい
+
+Skill ツールで `material-writing` を読み込む。これが本来の逃げ道で、
+読み込んだセッションでは以後の教材編集が通る。
+
+## 2. このチェックアウトで、ゲートごと切りたい
+
+リポジトリ直下に空ファイルを置く。
+
+```bash
+touch .claude/disable-material-writing-gate
+```
+
+置いてある間、ゲートは何も判定せずに通す。消せば元に戻る。
+このファイルは `.gitignore` に入れてあるのでコミットされない。
+
+**これはセッション単位ではなくチェックアウト単位で効く。** 同じチェックアウトで
+動いている他のセッションや、あとから始まるセッションも一緒に素通りする。
+用が済んだらすぐ消すこと。1セッションだけ通したいなら手段1を使う。
+
+## 3. ゲート自体を外したい
+
+`.claude/settings.json` の `hooks.PreToolUse` から、`matcher` が `Write|Edit|MultiEdit` と `Bash` の
+それぞれについて、次の1行を含む要素を消す。`Bash` は要素ごと消してよい。
+
+```json
+{"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/material-writing-gate.sh"}
+```
+
+同じファイルの `hooks.PostToolUse` から、`matcher` が `Skill` のブロックごと消す。
+
+```json
+{"matcher": "Skill", "hooks": [{"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/material-writing-skill-marker.sh"}]}
+```
+
+Claude Code を再起動する。
+
+## 4. スクリプトも消したい
+
+```bash
+rm .claude/hooks/material-writing-gate.sh .claude/hooks/material-writing-skill-marker.sh .claude/hooks/material_filepath_frame.py
+```
+
+同じディレクトリの `material-writing-reminder.sh` は別物なので残してよい。
+あちらは書いたあとに手順を注入する安全網で、書き込みを止めない。
+
+## 何が起きるとゲートが発動するか
+
+3つが同時に成り立ったときだけ拒否する。
+
+1. 書き込み先がこのリポジトリの `material/` 配下の `.md`
+   （`Write` / `Edit` / `MultiEdit` のパス、または `Bash` の書き込みコマンドの中に現れるパス）
+   ここでの「このリポジトリ」は `material/21days-curriculum` を持つ `$CLAUDE_PROJECT_DIR`
+2. そのセッションで `material-writing` を一度も読み込んでいない
+3. `.claude/disable-material-writing-gate` が置かれていない
+
+1つでも外れれば素通りする。判定に必要な材料が取れないとき
+（`jq` が無い、payload が壊れている、セッションIDが取れない）も素通りする。
+復旧手段まで塞がないためである。
+
+## 印の置き場所
+
+`${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-<uid>/<セッションID>` に空ファイルを置く。
+`<uid>` は `id -u` の値で、共有ホストで他の利用者と衝突しないよう分けてある。
+リポジトリの中には何も書かない。手で印を置いてゲートを通すこともできる。
+
+```bash
+mkdir -p "${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)"
+touch "${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)/<セッションID>"
+```
+
+## filepath 一致検査の枠（material_filepath_frame.py）
+
+ゲートが印を確かめて通した Write / Edit / MultiEdit のうち、書き込み先が
+`material/21days-curriculum/dayNN_*.md` のものだけ、`material_filepath_frame.py` を起動する。
+枠がやるのは次の4つまで。
+
+1. 入力の解析（Write は `content` 全体、Edit / MultiEdit は現ファイルに置換を当てて適用後の内容を組み立て直す）
+2. filepath 付きブロックの抽出（Edit / MultiEdit は変わった行に触れるブロックだけ）
+3. 対象 Day の特定（ファイル名の `dayNN_`）
+4. 照合先の解決（`build/reader-tree` の tag `day-NN-end`、無ければ reader-tree の HEAD）
+
+包含判定（ブロックが照合先ファイルと一致するか）はまだしない。fence-spec（Phase 3.8）が決まるまで、
+結果を additionalContext の warn と `${TMPDIR:-/tmp}/redmine-clone-filepath-frame-<uid>.log`（JSON Lines）に出すだけで、
+書き込みは止めない。枠が例外で落ちても書き込みは止めない（ゲートが `|| true` で呼ぶ）。
+
+枠だけを外すには `material_filepath_frame.py` を消す。ゲートはファイルが無ければ呼ばない。

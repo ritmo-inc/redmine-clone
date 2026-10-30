@@ -81,3 +81,6 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# material-writing ゲートの緊急停止（.claude/hooks/rollback-material-writing-gate.md）
+.claude/disable-material-writing-gate
