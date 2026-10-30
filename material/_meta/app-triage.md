@@ -152,8 +152,8 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `comment.quick_comment`・`task.add_comment`・`user.user_list`・`project.archive`・`create_app` の `root` | 削除 | 呼び出し元0件、または `main.index` と同じ rule で到達しない。コメント投稿は `comment.add_comment` が現役 | — | 約110行減 | — |
 | `Task.start_work`/`stop_work`・`get_tasks_by_status`、`Project.get_by_status` ほかの classmethod・`update_status` ほか | 削除 | 呼び出し元0件。`start_timer`/`stop_timer` と役割が重複 | — | 約80行減 | — |
 | `format_hours` フィルターと `format_time`・`format_hours` のグローバル登録 | 削除 | テンプレの書き直し後は使う所が無い（`format_time` はフィルターとして残す） | — | 約25行減 | — |
-| `app/routes/__init__.py`（5つの Blueprint の re-export） | 残す（変更なし） | どこからも import されていないが、壊れてはいない。消すかは日割りで決める（提案） | — | — | 配布 |
-| モデルの未使用プロパティ（`User.avatar_color`・`total_hours_logged`、`Task.to_dict`・`is_assignee` ほか） | 残す（変更なし） | 壊れてはいない。教材に写すかは Phase 3.6 の日割りで決める | — | — | 写経（日割り次第） |
+| `app/routes/__init__.py`（5つの Blueprint の re-export） | 残す（変更なし）→ Phase 3.6 の S4 で削除 | どこからも import されていないが、壊れてはいない。消すかは日割りで決める（提案） | — | — | 削除 |
+| モデルの未使用プロパティ（`User.avatar_color`・`total_hours_logged`、`Task.to_dict`・`is_assignee` ほか） | 残す（変更なし）→ Phase 3.6 の S2 で削除 | 壊れてはいない。教材に写すかは Phase 3.6 の日割りで決める | — | — | 削除 |
 
 ### `/health`（C-PROD、366686f）
 
@@ -331,8 +331,17 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | S14 | `core/dashboard_service.py` | `DashboardService`（`@staticmethod` だけのクラス）を関数3つ（`get_user_dashboard_data`・`_get_general_stats`・`_get_project_progress`）にした。呼び出し元は `routes/dashboard.py` の1か所。減ったのは `class` 行・docstring・`@staticmethod` 3行で、見積もりより少ない | 変わらない | -15 → -5 | 写経 |
 | S15 | `gunicorn.conf.py` | `bind`・`workers`・`timeout`・`accesslog` の4項目にし、`workers` を `cpu_count()*2+1` から固定の 2 にした（Render の 512MB で足りるかを確かめていない式だったため。2 で足りるかも未計測）。消した `forwarded_allow_ips = "*"` は、Render が Python のサービスに既定で `FORWARDED_ALLOW_IPS=*` を入れるので本番では同じ（https://render.com/docs/environment-variables 、2026-10-30 取得。`GUNICORN_CMD_ARGS` の既定 `--preload --access-logfile - --bind=0.0.0.0:10000` も入り、bind はそちらが優先）。`gunicorn --check-config` rc=0 | 本番の worker 数が 2 になる | -21 → -20 | 写経 |
 | S16 | `main.index` | `dashboard.index`・`user.login` への redirect をやめ、静的な案内ページ `main/index.html`（新規、6行）を返す。案内ページは後の Day のエンドポイントを url_for で指さない（ログイン・登録の入口はナビ）。テストを先に直した: `tests/test_main.py`（新規。トップが 200 で案内を返す・エラーページの戻り先）と、`/` をダッシュボードとして開いていた `test_routes.py::TestDashboardRoutes` の2件を `/dashboard/` に向けた（この2件は変更前の app でも緑） | トップが案内ページ（今までは未ログインでログイン画面、ログイン済みでダッシュボードへ redirect） | +12 → +4 | 写経 |
-| S17 | `task.create` の重複した route | 未 | 変わらない | -1 → 未 | 写経 |
+| S17 | `task.create` の重複した route | 入れる物が無かった。c49c494 の `app/routes/task.py` に `@task_bp.route("/create/"` は1行だけで、40ddd31・294379f・b7e597d でも1行（`git show <commit>:app/routes/task.py \| grep -c`）。見積もり（F12）の誤り | 変わらない | -1 → 0 | 写経 |
 | S18 | 後の Day の Blueprint を指す url_for | `dashboard.index` を指していた5か所（`user.login` のログイン後・`user.list_users` の権限なし・errors/error.html の「ホームに戻る」・project/detail.html と task/detail.html のパンくず）を `main.index` にした。ナビ（base.html）と report の画面のダッシュボードへのリンクは、ダッシュボードと同じ Day 以降に書くので残した。テストを先に直して赤を確かめた（`test_non_admin_is_redirected_from_user_list` の行き先を `/` に、`test_login_redirects_to_top_page` を新規。scratchpad `p36b/s16-s18-red.log` で S16 と合わせて 5 failed）。`check_day_budget` の endpoint は 6件→0件 | ログイン後と権限なしの戻り先がトップ | 0 → 0 | 写経 |
 | S19 | tests/ の先頭の import とマーカー | テストファイルの先頭の `from app.models... import` を、使うテスト関数・補助関数の中へ移した（使う名前だけを import。scratchpad `p36b/s19.py`）。conftest.py は型注釈用に `if TYPE_CHECKING:` で読み、`TestDataFactory` の各メソッドの中で import する（`create_task` の既定値 `TaskStatus.TODO` は関数の中で入れる）。ファイル単位の `pytestmark` をやめ、全テスト関数 100 個（パラメータ込みで 116 件）に `@pytest.mark.day(N)` を付けた。N は今の day-budget.json（21日の下書き）の test_markers。`check_day_budget` の marker は 81件→0件、test-import は 6件→0件、tests は 0件。30日への組み直しで Day の番号が変わったら、test_markers とこのマーカーを一緒に直す（ずれは marker が出す） | 変わらない | 0 → 0（tests/ は写経しない） | 配らない |
 | S20 | `normalize_database_url` の Postgres 分岐 | `postgres://`・`postgresql://` の書き換えと、対応しないスキームのエラー（パスワードを文面に出さない処理を含む）を `_postgres_url()` に分けた。`normalize_database_url` は SQLite の2分岐と `return _postgres_url(database_url)` になった。テスト（`test_database_config.py` 13件）は変えずに緑。残る点: Day6 で SQLite だけの `normalize_database_url` を書くと、最後の行（今は `return _postgres_url(...)`）を Day19 で書き換えることになる。Day6 の時点の最後の行をどう書くか（エラーにするか）は Phase 3.8 の差し込みの決まりで決める | 変わらない | +2 → +5 | 写経 |
 | S21 | `create_app` のモデルの import | `try/except ImportError` を外し、`from app.models import project, task, user` の1行にした。except の中でも同じ import をしていたので、失敗はどちらでも同じ例外になっていた | 変わらない | -7 → -7 | 写経 |
+
+合計: `app/` の .py・.html と `gunicorn.conf.py` は 6,278 行 → 2,795 行（-3,483。見積もり -2,213 の合計より 1,270 多く減った。主な差は S7 の -1,434 と S12 の -403。どちらも「半分」「共有」の見積もりより書き直しが深い）。行の数え直しと day-budget.json の `lines`（sync 87件）への反映は次の段（数え直し）で行う。
+
+確かめたこと（scratchpad `p36b/final/`・`p36b/ui/`）:
+- pytest 116 passed（Python 3.14.6 の隔離 venv）、`bash script/ci-fast.sh` rc=0、`script/test-ci-fast.sh` rc=0、`scripts/check-stale-refs.sh` rc=0、`check_quality.sh material/21days-curriculum/` rc=0、`sync-ai-rules.sh --check` rc=0
+- `check_day_budget`（ゲート）: endpoint・marker・test-import・tests・assign は 0件。残りは over 34・sync 87・totals-now 2（21日の下書きの数のままなので、30日への組み直しと数え直しで直す）
+- SQLite と PostgreSQL 16 で `flask db upgrade`・`db check`（差分なし）・`downgrade base`・`seed`（`p36b/final/db_check.log`。Postgres は停止して消滅を確認）
+- 本番と同じ gunicorn（CSRF 有効・Secure Cookie）を scratch の写しで起動し、Playwright で 30項目（ログイン → トップ、15画面の GET、プロジェクト作成、期限つきタスク作成、コメントのエスケープ、タイマー開始・停止、一括完了、ナビの検索欄、タスクのあるプロジェクトの削除が失敗のフラッシュになる、404、ログアウト、5xx 0件）が全部通った（`p36b/ui/ui-result.json`・スクリーンショット3枚）。起動したプロセスグループは0件になったことを確認
+- `scripts/check-root-triage.sh` は rc=1。原因は c49c494 で足された `scripts/curriculum-qa/test_check_day_budget.py:873` の `with_file("wsgi.py", ...)`（削除したファイル名への参照として数えられる）。この段の変更とは関係なく、直していない
