@@ -31,6 +31,8 @@ MAIN = (
 )
 BASE = "<html>\n<body>\n{% block content %}\n<p>x</p>\n{% endblock %}\n</body>\n</html>\n"
 
+TEST_X = "import pytest\n\nfrom app.routes.main import index\n\n\n@pytest.mark.day(1)\ndef test_a():\n    assert index\n"
+
 FILES = {
     "app/__init__.py": APP_INIT,  # 空行を除いて4行
     "app/routes/main.py": MAIN,  # 空行を除いて7行
@@ -38,7 +40,9 @@ FILES = {
     "app/seed.py": "x = 1\n",
     "app/templates/errors/404.html": "<p>404</p>\n",
     "app/__pycache__/junk.py": "x = 1\n",  # 数えない
-    "app/static/style.css": "p {}\n",  # Python でもテンプレでもないので数えない
+    "app/static/style.css": "p {}\n",  # 配布（app/static/*）
+    "tests/test_x.py": TEST_X,
+    "README.md": "# x\n",  # assign_scope の外
 }
 
 
@@ -46,23 +50,68 @@ def entry(path: str, lines: int, mode: str = "whole", **extra: Any) -> dict[str,
     return {"path": path, "mode": mode, "anchor": None, "lines": lines, **extra}
 
 
+def concept(level: str = "teach", *prereq: str, **extra: Any) -> dict[str, Any]:
+    return {"level": level, "prereq": list(prereq), **extra}
+
+
 def base_budget() -> dict[str, Any]:
     budget: dict[str, Any] = {
-        "meta": {"limits": {"copy_lines": 200, "concepts": 3, "files": 5, "minutes": 120}},
+        "meta": {
+            "limits": {"copy_lines": 200, "concepts": 3, "files": 5, "minutes": 120},
+            "counting": {"minutes_overhead": {"per_teach": 1, "per_other": 1, "per_day": 1}},
+            "totals": {"nonblank_now": 0, "physical_now": 0, "nonblank_planned": 0},
+            "policy": {
+                "celebration_day": 3,
+                "required_concepts": ["a", "b"],
+                "migrate_concept": "a",
+                "models_glob": "app/models/*.py",
+                "commit_from_concept": "b",
+                "push_from_concept": "b",
+                "assign_scope": [
+                    "app/**",
+                    "tests/**",
+                    "migrations/**",
+                    "*.py",
+                    "*.yaml",
+                ],
+            },
+        },
+        "concepts": {
+            "a": concept(),
+            "b": concept("teach", "a"),
+            "u": concept("use", "a"),
+            "p": concept("prework"),
+            "x": concept("backstage"),
+            "gone": concept("use", dropped_by="S1"),
+        },
         "days": [
             {
                 "day": 1,
                 "concepts": ["a"],
+                "use": [],
                 "early_use": [],
+                "prework": ["p"],
                 "files": [entry("app/__init__.py", 4), entry("app/routes/main.py", 7)],
-                "steps": [{"title": "s1", "minutes": 10}, {"title": "s2", "minutes": 10}],
+                "test_markers": ["tests/test_x.py::test_a"],
+                "steps": [
+                    {"title": "s1", "minutes": 10},
+                    {"title": "s2", "minutes": 10, "kind": "migrate"},
+                ],
             },
             {
                 "day": 2,
                 "concepts": ["b"],
+                "use": ["u"],
                 "early_use": [],
                 "files": [entry("app/templates/base.html", 3, "anchor", unit="block content")],
-                "steps": [{"title": "s3", "minutes": 5}],
+                "steps": [{"title": "s3", "minutes": 5, "kind": "push"}],
+            },
+            {
+                "day": 3,
+                "concepts": [],
+                "features": [],
+                "files": [],
+                "steps": [{"title": "祝う", "minutes": 30}],
             },
         ],
         "distributed": [
@@ -73,16 +122,50 @@ def base_budget() -> dict[str, Any]:
                 "typed_lines": 3,
                 "kind": "配布（骨組み）",
             },
+            {"path": "app/static/*", "kind": "配布"},
+            {"path": "tests/", "kind": "除外"},
         ],
         "over": [],
     }
     return fix_totals(budget)
 
 
-def fix_totals(budget: dict[str, Any]) -> dict[str, Any]:
+def now_totals(budget: dict[str, Any], files: dict[str, str]) -> tuple[int, int]:
+    """check_day_budget の数え直しと同じ範囲（写経のファイルと、未割り当ての app/ の .py・.html）を数える。"""
+    patterns = check_day_budget.distributed_patterns(budget)
+    typed = {f["path"] for d in budget["days"] for f in d["files"]}
+    pending = {
+        p
+        for p in files
+        if p.startswith("app/")
+        and p.endswith((".py", ".html"))
+        and "__pycache__" not in p
+        and p not in typed
+        and check_day_budget.match_distributed(p, patterns) is None
+    }
+    nb = ph = 0
+    for p in typed | pending:
+        if p in files:
+            lines = files[p].splitlines()
+            nb += check_day_budget.nonblank(lines)
+            ph += len(lines)
+    return nb, ph
+
+
+def fix_totals(budget: dict[str, Any], files: dict[str, str] | None = None) -> dict[str, Any]:
+    meta = budget.get("meta", {})
+    overhead = meta.get("counting", {}).get("minutes_overhead")
     for d in budget["days"]:
-        v = check_day_budget.day_values(d)
-        d["copy_lines"], d["file_count"], d["minutes_total"] = v["copy_lines"], v["files"], v["minutes"]
+        v = check_day_budget.day_values(d, overhead)
+        d["copy_lines"], d["file_count"], d["minutes_total"] = (
+            v["copy_lines"],
+            v["files"],
+            v["minutes"],
+        )
+    if "totals" in meta:
+        nb, ph = now_totals(budget, FILES if files is None else files)
+        planned = sum(f["lines"] for d in budget["days"] for f in d["files"])
+        meta["totals"].update(nonblank_now=nb, physical_now=ph, nonblank_planned=planned)
     return budget
 
 
@@ -99,7 +182,8 @@ def run(
             p.write_text(body, encoding="utf-8")
         bpath = root / "day-budget.json"
         bpath.write_text(
-            budget if isinstance(budget, str) else json.dumps(budget, ensure_ascii=False), encoding="utf-8"
+            (budget if isinstance(budget, str) else json.dumps(budget, ensure_ascii=False)),
+            encoding="utf-8",
         )
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -115,10 +199,14 @@ def run(
         return rc, kinds, out.getvalue() + err.getvalue()
 
 
-def mutate(fn: Callable[[dict[str, Any]], None], totals: bool = True) -> dict[str, Any]:
+def mutate(
+    fn: Callable[[dict[str, Any]], None],
+    totals: bool = True,
+    files: dict[str, str] | None = None,
+) -> dict[str, Any]:
     b = copy.deepcopy(base_budget())
     fn(b)
-    return fix_totals(b) if totals else b
+    return fix_totals(b, files) if totals else b
 
 
 def set_limit(item: str, value: int) -> Callable[[dict[str, Any]], None]:
@@ -185,6 +273,36 @@ def with_file(rel: str, body: str) -> dict[str, str]:
     return {**FILES, rel: body}
 
 
+def add_file(n: int, e: dict[str, Any]) -> Callable[[dict[str, Any]], None]:
+    def f(b: dict[str, Any]) -> None:
+        day(b, n)["files"].append(e)
+
+    return f
+
+
+def set_concept(cid: str, **kv: Any) -> Callable[[dict[str, Any]], None]:
+    def f(b: dict[str, Any]) -> None:
+        b["concepts"].setdefault(cid, concept()).update(kv)
+
+    return f
+
+
+def drop_step_key(n: int, i: int, key: str) -> Callable[[dict[str, Any]], None]:
+    def f(b: dict[str, Any]) -> None:
+        day(b, n)["steps"][i].pop(key, None)
+
+    return f
+
+
+MODEL_FILES = {**FILES, "app/models/m.py": "x = 1\n"}
+LATE_FILES = {
+    **FILES,
+    "app/seed.py": "url_for('late.x')\n",
+    "app/routes/late.py": "late_bp = Blueprint('late', __name__)\n",
+}
+MIG_FILES = {**FILES, "migrations/env.py": "x = 1\n", "migrations/alembic.ini": "[a]\n"}
+
+
 OVER11 = {"day": 1, "item": "copy_lines", "value": 11, "limit": 10, "excess": 1}
 
 # (名前, budget, files, 追加の引数, 期待する rc, 期待する種類（None なら見ない）)
@@ -233,7 +351,12 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     ),
     (
         "最上位の limits も読む",
-        mutate(chain(lambda b: b.pop("meta"), lambda b: b.__setitem__("limits", {"copy_lines": 11}))),
+        mutate(
+            chain(
+                lambda b: b["meta"].pop("limits"),
+                lambda b: b.__setitem__("limits", {"copy_lines": 11}),
+            )
+        ),
         None,
         [],
         0,
@@ -250,7 +373,12 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     ),
     (
         "limits が無ければ既定の 200 で数える",
-        mutate(chain(lambda b: b.pop("meta"), lambda b: day(b, 1)["files"][0].update(lines=201))),
+        mutate(
+            chain(
+                lambda b: b["meta"].pop("limits"),
+                lambda b: day(b, 1)["files"][0].update(lines=201),
+            )
+        ),
         None,
         [],
         1,
@@ -258,7 +386,12 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     ),
     (
         "概念が4つで FATAL",
-        mutate(lambda b: day(b, 1)["concepts"].extend(["c", "d", "e"])),
+        mutate(
+            chain(
+                lambda b: day(b, 1)["concepts"].extend(["c", "d", "e"]),
+                lambda b: b["concepts"].update(c=concept(), d=concept(), e=concept()),
+            )
+        ),
         None,
         [],
         1,
@@ -294,7 +427,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         None,
         [],
         1,
-        {"over", "over-unrecorded"},
+        {"over", "over-unrecorded", "concept"},
     ),
     # over の記録
     (
@@ -363,7 +496,14 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         {"total"},
     ),
     # app/ との突き合わせ
-    ("lines の合計が実ファイルと違えば FATAL", mutate(set_entry(1, 0, lines=5)), None, [], 1, {"sync"}),
+    (
+        "lines の合計が実ファイルと違えば FATAL",
+        mutate(set_entry(1, 0, lines=5)),
+        None,
+        [],
+        1,
+        {"sync"},
+    ),
     (
         "lines の合計の違いはレポートでは 0（ゲートでは FATAL と出す）",
         mutate(set_entry(1, 0, lines=5)),
@@ -378,15 +518,15 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         with_file("app/__init__.py", APP_INIT + "x = 1\n"),
         [],
         1,
-        {"sync"},
+        {"sync", "totals-now"},
     ),
     (
-        "空行だけ増えても数は変わらない",
+        "空行だけ増えても写経の数は変わらない（物理行の合計 physical_now だけが変わる）",
         base_budget(),
         with_file("app/__init__.py", APP_INIT + "\n\n   \n"),
         [],
-        0,
-        set(),
+        1,
+        {"totals-now"},
     ),
     (
         "app/ に無いファイルを書いたら FATAL",
@@ -396,8 +536,22 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         1,
         {"sync"},
     ),
-    ("合計が同じでも unit の行の数が違えば FATAL", mutate(split_main(3, 4)), None, [], 1, {"sync"}),
-    ("unit が実ファイルに無ければ FATAL", mutate(set_entry(2, 0, unit="block nope")), None, [], 1, {"sync"}),
+    (
+        "合計が同じでも unit の行の数が違えば FATAL",
+        mutate(split_main(3, 4)),
+        None,
+        [],
+        1,
+        {"sync"},
+    ),
+    (
+        "unit が実ファイルに無ければ FATAL",
+        mutate(set_entry(2, 0, unit="block nope")),
+        None,
+        [],
+        1,
+        {"sync"},
+    ),
     (
         "range の行の数が違えば FATAL",
         mutate(chain(drop_key(2, 0, "unit"), set_entry(2, 0, range=[3, 4]))),
@@ -445,7 +599,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         with_file("app/core/helper.py", "y = 2\n"),
         [],
         1,
-        {"assign"},
+        {"assign", "totals-now"},
     ),
     (
         "どこにも入っていないテンプレートも FATAL",
@@ -453,7 +607,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         with_file("app/templates/x/a.html", "<p></p>\n"),
         [],
         1,
-        {"assign"},
+        {"assign", "totals-now"},
     ),
     (
         "割り当て漏れはレポートでは 0（ゲートでは FATAL と出す）",
@@ -461,7 +615,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         with_file("app/core/helper.py", "y = 2\n"),
         ["--report"],
         0,
-        {"assign"},
+        {"assign", "totals-now"},
     ),
     (
         "「・」で並べた2つ目と glob も配布として読む（外すと 404.html が漏れる）",
@@ -478,6 +632,327 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         [],
         1,
         {"dual", "sync"},
+    ),
+    # over の limit・excess
+    (
+        "over の excess が古ければレポートでも 1",
+        mutate(chain(set_limit("copy_lines", 10), record({**OVER11, "excess": 5}))),
+        None,
+        ["--report"],
+        1,
+        {"over", "over-stale"},
+    ),
+    # 欄の型
+    (
+        "Step に minutes が無ければ 2",
+        mutate(drop_step_key(1, 0, "minutes"), totals=False),
+        None,
+        [],
+        2,
+        None,
+    ),
+    (
+        "lines が負なら 2",
+        mutate(set_entry(1, 0, lines=-100), totals=False),
+        None,
+        [],
+        2,
+        None,
+    ),
+    (
+        "lines が True なら 2",
+        mutate(set_entry(1, 0, lines=True), totals=False),
+        None,
+        [],
+        2,
+        None,
+    ),
+    (
+        "meta.policy が無ければ 2",
+        mutate(lambda b: b["meta"].pop("policy"), totals=False),
+        None,
+        [],
+        2,
+        None,
+    ),
+    (
+        "concepts が無ければ 2",
+        mutate(lambda b: b.pop("concepts"), totals=False),
+        None,
+        [],
+        2,
+        None,
+    ),
+    # meta.totals
+    (
+        "nonblank_planned が days の合計と違えばレポートでも 1",
+        mutate(lambda b: b["meta"]["totals"].update(nonblank_planned=1), totals=False),
+        None,
+        ["--report"],
+        1,
+        {"total"},
+    ),
+    (
+        "nonblank_now が作業ツリーと違えばゲートで FATAL",
+        mutate(lambda b: b["meta"]["totals"].update(nonblank_now=1), totals=False),
+        None,
+        [],
+        1,
+        {"totals-now"},
+    ),
+    # 概念の順番
+    (
+        "前提を後の Day に教えたら FATAL",
+        mutate(set_concept("a", prereq=["b"])),
+        None,
+        ["--report"],
+        1,
+        {"prereq"},
+    ),
+    (
+        "前提を early_use に書けば prereq にはならない（超過として数える）",
+        mutate(
+            chain(
+                set_concept("a", prereq=["b"]),
+                lambda b: day(b, 1)["early_use"].append("b"),
+                record({"day": 1, "item": "early_use", "value": ["b"]}),
+            )
+        ),
+        None,
+        ["--report"],
+        0,
+        {"over"},
+    ),
+    (
+        "同じ Day の後ろに置いた前提は FATAL",
+        mutate(
+            chain(
+                lambda b: day(b, 2)["concepts"].insert(0, "c"),
+                set_concept("c", prereq=["d"]),
+                set_concept("d"),
+                lambda b: day(b, 2)["concepts"].append("d"),
+            )
+        ),
+        None,
+        [],
+        1,
+        {"prereq"},
+    ),
+    (
+        "use をどの Day にも置かなければ FATAL",
+        mutate(lambda b: day(b, 2).update(use=[])),
+        None,
+        [],
+        1,
+        {"concept"},
+    ),
+    (
+        "use の前提がその Day までに無ければ FATAL",
+        mutate(set_concept("u", level="use", prereq=["zz"]), files=None),
+        None,
+        [],
+        1,
+        {"concept", "prereq"},
+    ),
+    (
+        "teach を2回置いたら FATAL",
+        mutate(lambda b: day(b, 2)["concepts"].append("a")),
+        None,
+        [],
+        1,
+        {"concept"},
+    ),
+    (
+        "backstage を置いたら FATAL",
+        mutate(lambda b: day(b, 2)["use"].append("x")),
+        None,
+        [],
+        1,
+        {"concept"},
+    ),
+    (
+        "simplify で消える概念を置いたら FATAL",
+        mutate(lambda b: day(b, 2)["use"].append("gone")),
+        None,
+        [],
+        1,
+        {"concept"},
+    ),
+    (
+        "一覧に無い概念は FATAL",
+        mutate(lambda b: day(b, 2)["concepts"].append("nope")),
+        None,
+        [],
+        1,
+        {"concept"},
+    ),
+    # 決まり
+    (
+        "祝賀の Day に機能と概念を入れたら FATAL",
+        mutate(chain(lambda b: day(b, 3).update(features=["search"], use=["u"]))),
+        None,
+        ["--report"],
+        1,
+        {"policy"},
+    ),
+    (
+        "必須の概念を消したら FATAL",
+        mutate(lambda b: b["meta"]["policy"]["required_concepts"].append("git")),
+        None,
+        ["--report"],
+        1,
+        {"policy"},
+    ),
+    (
+        "Day が重なったら FATAL",
+        mutate(lambda b: day(b, 2).update(day=1)),
+        None,
+        [],
+        1,
+        None,
+    ),
+    (
+        "祝賀の Day の後ろに Day があれば FATAL",
+        mutate(lambda b: b["days"].append({"day": 4, "concepts": [], "files": [], "steps": []})),
+        None,
+        [],
+        1,
+        {"policy"},
+    ),
+    # Step の抜け
+    (
+        "migrate を教える Day に migrate の Step が無ければ FATAL",
+        mutate(drop_step_key(1, 1, "kind")),
+        None,
+        [],
+        1,
+        {"migrate"},
+    ),
+    (
+        "既存モデルへのアンカーに schema が無ければ FATAL",
+        mutate(add_file(2, entry("app/models/m.py", 1, "anchor")), files=MODEL_FILES),
+        MODEL_FILES,
+        [],
+        1,
+        {"migrate"},
+    ),
+    (
+        "表が変わる Day に migrate の Step が無ければ FATAL",
+        mutate(
+            add_file(2, entry("app/models/m.py", 1, "anchor", schema=True)),
+            files=MODEL_FILES,
+        ),
+        MODEL_FILES,
+        [],
+        1,
+        {"migrate"},
+    ),
+    (
+        "表が変わらないアンカーなら migrate の Step は要らない",
+        mutate(
+            add_file(2, entry("app/models/m.py", 1, "anchor", schema=False)),
+            files=MODEL_FILES,
+        ),
+        MODEL_FILES,
+        [],
+        0,
+        set(),
+    ),
+    (
+        "公開を教えた Day に push が無ければ FATAL",
+        mutate(drop_step_key(2, 0, "kind")),
+        None,
+        ["--report"],
+        1,
+        {"git"},
+    ),
+    # 割り当ての範囲
+    (
+        "ルート直下の .py が漏れたら FATAL",
+        base_budget(),
+        with_file("wsgi.py", "x = 1\n"),
+        [],
+        1,
+        {"assign"},
+    ),
+    (
+        "app/ の .js が漏れたら FATAL",
+        base_budget(),
+        with_file("app/js/app.js", "x\n"),
+        [],
+        1,
+        {"assign"},
+    ),
+    (
+        "「・」の2つ目は1つ目のディレクトリを補って読む",
+        mutate(
+            lambda b: b["distributed"].append({"path": "migrations/env.py・alembic.ini"}),
+            files=MIG_FILES,
+        ),
+        MIG_FILES,
+        [],
+        0,
+        set(),
+    ),
+    # テスト
+    (
+        "日割りに無いテストは FATAL",
+        base_budget(),
+        with_file("tests/test_y.py", "def test_b():\n    pass\n"),
+        ["--report"],
+        1,
+        {"tests"},
+    ),
+    (
+        "tests/ に無いテストを日割りに書いたら FATAL",
+        mutate(lambda b: day(b, 2).update(test_markers=["tests/test_x.py::test_nope"])),
+        None,
+        ["--report"],
+        1,
+        {"tests"},
+    ),
+    (
+        "tests/ のマーカーが日割りと違えばゲートで FATAL",
+        base_budget(),
+        with_file("tests/test_x.py", TEST_X.replace("day(1)", "day(2)")),
+        [],
+        1,
+        {"marker"},
+    ),
+    (
+        "テストの先頭の import が後の Day のモジュールを読めば FATAL",
+        mutate(add_file(2, entry("app/routes/late.py", 1)), files=LATE_FILES),
+        {
+            **LATE_FILES,
+            "app/seed.py": "x = 1\n",
+            "tests/test_x.py": "import app.routes.late\n" + TEST_X,
+        },
+        [],
+        1,
+        {"test-import"},
+    ),
+    # url_for の向き先
+    (
+        "配布物が後の Day の Blueprint を url_for で指せば FATAL",
+        mutate(add_file(2, entry("app/routes/late.py", 1)), files=LATE_FILES),
+        LATE_FILES,
+        [],
+        1,
+        {"endpoint"},
+    ),
+    (
+        "used_from_day より前に作る Blueprint なら通る",
+        mutate(
+            chain(
+                add_file(2, entry("app/routes/late.py", 1)),
+                lambda b: b["distributed"].insert(0, {"path": "app/seed.py", "used_from_day": 2}),
+            ),
+            files=LATE_FILES,
+        ),
+        LATE_FILES,
+        [],
+        0,
+        set(),
     ),
     # 入口
     (

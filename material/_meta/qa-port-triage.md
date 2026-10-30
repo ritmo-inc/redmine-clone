@@ -15,7 +15,7 @@ redmine-clone では check_quality.sh から呼ぶ）。
 
 Phase 3.6 で足したもの: `check_day_budget.py`（日割りの下書き `material/_meta/day-budget.json` を1日の上限と `app/` の行数に当てる。
 移植元に無い）と、その自己テスト `test_check_day_budget.py`。自己テストは SELF_TESTS に入れたので、下の基準値の表の
-移植後 SELF_TESTS は今 25 本になる。検査本体は日割りの了承前は超過が残るので、check_quality.sh からは呼ばない。
+移植後 SELF_TESTS は今 25 本になる。検査本体は、check_quality.sh から `--report` で呼ぶ（超過は over に書いてあれば通し、over の記録漏れ・合計・概念の前提の順番・migrate と commit・push の Step の抜け・テストの割り当て漏れで落とす）。app/・tests/ との突き合わせ（sync・assign・marker・test-import・endpoint）は簡素化を入れる前は合わないので、ゲート（引数なし）でだけ FATAL にする。
 
 ## check_quality.sh の顔ぶれ（基準値）
 

@@ -283,6 +283,22 @@ run_corpus_checks() {
     fi
   done
 
+  # 日割りの下書きの中の食い違い（over の記録漏れ・合計・概念の前提の順番・migrate や push の Step の抜け）は
+  # 了承の前でも直せるので、--report で毎回見る。app/ との突き合わせはゲート（引数なし）でしか落とさない。
+  if [ -f "$SCRIPT_DIR/../../material/_meta/day-budget.json" ]; then
+    echo ""
+    echo "📅 日割りの下書き（check_day_budget --report）"
+    local budget_out budget_rc=0
+    budget_out=$(python3 "$SCRIPT_DIR/check_day_budget.py" --report 2>&1) || budget_rc=$?
+    if [ $budget_rc -ne 0 ]; then
+      echo "$budget_out" | tail -n 40
+      echo "❌ check_day_budget --report FAIL (rc=$budget_rc)"
+      corpus_failed=1
+    else
+      echo "$budget_out" | tail -n 1
+    fi
+  fi
+
   # 同じディレクトリを2回渡されても1回だけ走らせる。
   local seen=()
   for root in "${ROOTS[@]}"; do

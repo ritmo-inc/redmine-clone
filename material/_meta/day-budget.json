@@ -1,6 +1,6 @@
 {
   "meta": {
-    "status": "下書き（Phase 3.6）。ユーザーの了承前。上限と app/ との突き合わせは scripts/curriculum-qa/check_day_budget.py で見る（了承前は --report）",
+    "status": "下書き（Phase 3.6）。ユーザーの了承前。上限・概念の順番・Step の抜けは scripts/curriculum-qa/check_day_budget.py --report で、app/・tests/ との突き合わせはゲート（引数なし）で見る",
     "repo_head": "c4a5647",
     "measured_on": "2026-10-30",
     "limits": {
@@ -20,7 +20,12 @@
         "physical_with_blank": "書式で数が揺れる。§4 の 4,000 行はこの数え方だったので、比べるときは meta.totals.physical_now を見る",
         "sloc": "打つ行を数え落とす（コメント・docstring 463 行ほか）"
       },
-      "minutes_model": "Step ごとに 8 分＋1行 0.4 分（200行・5 Step で 120 分になるよう置いた仮定。実測ではない）。Day1〜3・21 は作業ごとの見積もり"
+      "minutes_model": "Step ごとに 8 分＋1行 0.4 分で打つ時間を見積もり、写経のある Day にだけ minutes_overhead を足す（teach 1つ 10 分・early_use と use 1つ 5 分・Day ごとに 10 分。説明を読む時間、エラーを直す時間、Windows と macOS の差を吸収する時間の分）。どちらも実測ではない。Day01〜03 の試作で測って置き換える。Day1〜3・21 は作業ごとの見積もりに説明を含めている",
+      "minutes_overhead": {
+        "per_teach": 10,
+        "per_other": 5,
+        "per_day": 10
+      }
     },
     "totals": {
       "nonblank_now": 6143,
@@ -28,16 +33,7 @@
       "nonblank_planned": 3921,
       "capacity_day1_20": 4000,
       "capacity_day4_20": 3400,
-      "note": "now は簡素化前（HEAD）の、写経の候補にしているファイルの合計。planned は simplify をすべて入れた見積もり。配布物（distributed）はどちらにも入れていない"
-    },
-    "checks": {
-      "teach_concepts_placed": 52,
-      "teach_concepts_total": 52,
-      "prereq_order_violations": [],
-      "tests_total": 84,
-      "tests_assigned": 84,
-      "tests_unassigned": [],
-      "tests_unknown": []
+      "note": "now は作業ツリーの数え直し。写経（days）に入れたファイル（base.html は配布の骨組み 101 行も含めた全体）と、まだどこにも割り当てていない app/ の .py・.html（simplify で消す予定の6本）の合計。planned は days の lines の合計（simplify をすべて入れた見積もり。base.html は写経の 30 行だけ）。check_day_budget.py が nonblank_planned を --report で、now をゲートで数え直す"
     },
     "file_mode": {
       "whole": "ファイル全体（新規作成）。fence-spec の (a)",
@@ -58,6 +54,560 @@
       "template_lines_day12_20": 1681,
       "template_lines_all": 1875,
       "note": "Day4〜11 は1日3概念の上限で進みが決まり（認証まわりの概念が12個ある）、行の枠が余る。Day12〜20 は概念が少なく行が多い。合計だけ見ても planned は Day4〜20 の枠（3,400）を超える"
+    },
+    "checks_note": "teach の配置・前提の順番・テストの割り当ての数は手で書かない。check_day_budget.py --report が数え直す",
+    "policy": {
+      "celebration_day": 21,
+      "required_concepts": [
+        "env.python_install",
+        "py.values",
+        "py.control",
+        "py.functions",
+        "env.git_basics",
+        "env.github",
+        "deploy.render"
+      ],
+      "migrate_concept": "db.migrate",
+      "models_glob": "app/models/*.py",
+      "commit_from_concept": "env.git_basics",
+      "push_from_concept": "deploy.render",
+      "assign_scope": [
+        "app/**",
+        "tests/**",
+        "migrations/**",
+        "*.py",
+        "*.yaml",
+        "*.yml",
+        "*.toml",
+        "*.ini",
+        "*.lock",
+        ".env.example",
+        ".gitignore",
+        ".editorconfig",
+        ".flake8"
+      ],
+      "why": "§4 の『Day21 は祝賀で新機能なし』『Python 入門・Git・デプロイは Day1〜20』と、初心者が詰まる抜け（migrate の Step、commit・push の Step）を、下書きを動かすたびに機械で見るため",
+      "one_day_per_function": {
+        "rule": "関数は1日で書き切り、書いた行を後の Day で書き換えない（後戻り禁止）",
+        "exceptions": {
+          "create_app": "拡張・Blueprint・フィルター・CLI の登録を足していく組み立ての関数。Day4〜20 の13回に分けて書き足すが、足すのは新しい行だけで、前の Day に書いた行は変えない（Phase 3.8 の fence-spec でアンカーを決める）"
+        },
+        "pending": {
+          "normalize_database_url": "今は Day6（SQLite の分岐）と Day19（Postgres の分岐）に分かれて規則に反する。simplify の S20 で Postgres 分岐を別の関数に分ければ、どちらも1日で書き切れる"
+        }
+      }
+    }
+  },
+  "concepts": {
+    "env.editor": {
+      "name": "エディタ（VS Code）でフォルダを開き、ファイルを作って保存する",
+      "level": "prework",
+      "prereq": []
+    },
+    "env.terminal": {
+      "name": "ターミナルの基本（開き方・cd・ls/dir・カレントディレクトリ・コマンドの止め方 Ctrl+C）",
+      "level": "teach",
+      "prereq": []
+    },
+    "env.python_install": {
+      "name": "Python 3.14 のインストール（python.org のインストーラ、Windows の PATH、版の確かめ方）",
+      "level": "teach",
+      "prereq": [
+        "env.terminal"
+      ]
+    },
+    "env.poetry_install": {
+      "name": "Poetry 2.5.1 そのもののインストール",
+      "level": "prework",
+      "prereq": [
+        "env.python_install"
+      ]
+    },
+    "env.poetry": {
+      "name": "Poetry と仮想環境（pyproject.toml・poetry.lock・poetry install・poetry add・poetry run・.venv）",
+      "level": "teach",
+      "prereq": [
+        "env.poetry_install"
+      ]
+    },
+    "env.git_basics": {
+      "name": "Git の基本（git init・add・commit・status・log・.gitignore、user.name/email の設定）",
+      "level": "teach",
+      "prereq": [
+        "env.terminal",
+        "env.git_install"
+      ]
+    },
+    "env.github": {
+      "name": "GitHub にリポジトリを作って push する（remote・push・認証）",
+      "level": "teach",
+      "prereq": [
+        "env.git_basics"
+      ]
+    },
+    "env.accounts": {
+      "name": "GitHub と Render のアカウント作成",
+      "level": "prework",
+      "prereq": []
+    },
+    "env.dotenv": {
+      "name": "環境変数と .env（SECRET_KEY・DATABASE_URL、python-dotenv、.env を Git に入れない理由）",
+      "level": "teach",
+      "prereq": [
+        "flask.config",
+        "env.git_basics"
+      ]
+    },
+    "py.values": {
+      "name": "値・変数・型（str・int・float・bool・None）と print、f 文字列",
+      "level": "teach",
+      "prereq": [
+        "env.python_install"
+      ]
+    },
+    "py.collections": {
+      "name": "リストと辞書（[]・{}・内包表記は読むだけ）",
+      "level": "teach",
+      "prereq": [
+        "py.values"
+      ]
+    },
+    "py.control": {
+      "name": "if と for（インデントの意味を含む）",
+      "level": "teach",
+      "prereq": [
+        "py.values"
+      ]
+    },
+    "py.functions": {
+      "name": "関数（def・引数・戻り値・既定値・キーワード引数）",
+      "level": "teach",
+      "prereq": [
+        "py.control"
+      ]
+    },
+    "py.modules": {
+      "name": "モジュールとパッケージ（import・from…import・__init__.py・app パッケージ）",
+      "level": "teach",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "py.decorators": {
+      "name": "デコレータの使い方（@app.route・@login_required・@property を『関数に印を付ける』として）",
+      "level": "use",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "py.classes": {
+      "name": "クラス（class・インスタンス・属性・メソッド・self・継承）",
+      "level": "teach",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "py.property": {
+      "name": "@property（メソッドを属性のように読む）",
+      "level": "use",
+      "prereq": [
+        "py.classes",
+        "py.decorators"
+      ]
+    },
+    "py.exceptions": {
+      "name": "例外（try/except・raise・rollback と組で使う）",
+      "level": "teach",
+      "prereq": [
+        "py.control"
+      ]
+    },
+    "py.enum": {
+      "name": "Enum（選べる値を固定する）",
+      "level": "use",
+      "prereq": [
+        "py.classes"
+      ]
+    },
+    "py.datetime": {
+      "name": "datetime と timedelta（今の時刻・差・strftime・strptime）",
+      "level": "use",
+      "prereq": [
+        "py.values"
+      ]
+    },
+    "py.type_hints": {
+      "name": "型ヒント（Mapped[int]・Optional[str]・-> bool）を読む",
+      "level": "use",
+      "prereq": [
+        "py.classes"
+      ]
+    },
+    "web.http": {
+      "name": "HTTP の基本（URL・リクエストとレスポンス・GET と POST・ステータスコード 200/302/403/404/500）",
+      "level": "teach",
+      "prereq": [
+        "env.terminal"
+      ]
+    },
+    "web.html": {
+      "name": "HTML の基本（タグ・見出し・リンク・表・一覧）",
+      "level": "teach",
+      "prereq": []
+    },
+    "web.html_form": {
+      "name": "HTML のフォーム（form・input・select・textarea・method・name 属性）",
+      "level": "teach",
+      "prereq": [
+        "web.html",
+        "web.http"
+      ]
+    },
+    "web.bootstrap": {
+      "name": "Bootstrap 5 を CDN で読み込み、class でレイアウトする",
+      "level": "use",
+      "prereq": [
+        "web.html"
+      ]
+    },
+    "web.cookie_session": {
+      "name": "Cookie とセッション（ログイン状態をどう覚えるか）",
+      "level": "teach",
+      "prereq": [
+        "web.http"
+      ]
+    },
+    "flask.app_route": {
+      "name": "Flask の最小構成（Flask()・ルート・ビュー関数・flask run・--debug・http://127.0.0.1:5000）",
+      "level": "teach",
+      "prereq": [
+        "py.decorators",
+        "py.modules",
+        "web.http",
+        "env.poetry"
+      ]
+    },
+    "flask.factory": {
+      "name": "アプリケーションファクトリ（create_app・拡張機能の init_app）",
+      "level": "teach",
+      "prereq": [
+        "flask.app_route",
+        "py.functions"
+      ]
+    },
+    "flask.blueprint": {
+      "name": "Blueprint（機能ごとにルートを分ける・url_prefix・register_blueprint）",
+      "level": "teach",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "flask.config": {
+      "name": "設定（config.py の Config・app.config・from_object・SECRET_KEY）",
+      "level": "teach",
+      "prereq": [
+        "flask.factory",
+        "py.classes"
+      ]
+    },
+    "flask.templates": {
+      "name": "テンプレート（render_template・templates/ の置き場・{{ 値 }} の出力）",
+      "level": "teach",
+      "prereq": [
+        "flask.app_route",
+        "web.html"
+      ]
+    },
+    "jinja.control": {
+      "name": "Jinja の {% if %} と {% for %}",
+      "level": "teach",
+      "prereq": [
+        "flask.templates",
+        "py.control"
+      ]
+    },
+    "jinja.inheritance": {
+      "name": "テンプレートの継承（base.html・{% extends %}・{% block %}）",
+      "level": "teach",
+      "prereq": [
+        "flask.templates"
+      ]
+    },
+    "flask.url_for_redirect": {
+      "name": "url_for と redirect（エンドポイント名から URL を作る・POST の後に別の画面へ送る）",
+      "level": "teach",
+      "prereq": [
+        "flask.blueprint"
+      ]
+    },
+    "flask.request": {
+      "name": "request（request.form・request.args・type=int・getlist）",
+      "level": "teach",
+      "prereq": [
+        "web.html_form",
+        "flask.app_route",
+        "py.collections"
+      ]
+    },
+    "flask.flash": {
+      "name": "flash メッセージ（get_flashed_messages を base.html で出す）",
+      "level": "use",
+      "prereq": [
+        "jinja.inheritance",
+        "flask.url_for_redirect"
+      ]
+    },
+    "flask.errors": {
+      "name": "エラーの扱い（abort・db.get_or_404・errorhandler・エラーページ）",
+      "level": "teach",
+      "prereq": [
+        "web.http",
+        "jinja.inheritance"
+      ]
+    },
+    "flask.template_filter": {
+      "name": "テンプレートフィルター（{{ x|length }} と自作の nl2br・format_time）",
+      "level": "teach",
+      "prereq": [
+        "flask.templates",
+        "py.functions"
+      ]
+    },
+    "flask.cli": {
+      "name": "Flask の CLI コマンド（flask seed を作る・flask db を使う）",
+      "level": "use",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "db.concepts": {
+      "name": "データベースの考え方（テーブル・行・列・主キー・SQLite のファイル instance/site.db）",
+      "level": "teach",
+      "prereq": []
+    },
+    "db.model": {
+      "name": "SQLAlchemy のモデル（Base・__tablename__・mapped_column / db.Column・列の型・nullable・unique・default）",
+      "level": "teach",
+      "prereq": [
+        "db.concepts",
+        "py.classes",
+        "flask.factory"
+      ]
+    },
+    "db.migrate": {
+      "name": "Flask-Migrate（flask db init・migrate・upgrade、migrations/ を Git に入れる）",
+      "level": "teach",
+      "prereq": [
+        "db.model",
+        "flask.cli"
+      ]
+    },
+    "db.session_crud": {
+      "name": "保存・更新・削除（db.session.add・commit・delete・rollback）",
+      "level": "teach",
+      "prereq": [
+        "db.model"
+      ]
+    },
+    "db.select": {
+      "name": "取り出し（db.select・filter_by・filter・order_by・scalars().all()・scalar_one_or_none・db.session.get・db.get_or_404）",
+      "level": "teach",
+      "prereq": [
+        "db.session_crud"
+      ]
+    },
+    "db.fk_one_to_many": {
+      "name": "外部キーと一対多（ForeignKey・relationship・back_populates・ondelete）",
+      "level": "teach",
+      "prereq": [
+        "db.select"
+      ]
+    },
+    "db.multiple_fk": {
+      "name": "同じテーブルへの複数の外部キー（foreign_keys= で作成者と担当者を区別）",
+      "level": "teach",
+      "prereq": [
+        "db.fk_one_to_many"
+      ]
+    },
+    "db.many_to_many": {
+      "name": "多対多と中間テーブル（project_members・secondary）",
+      "level": "teach",
+      "prereq": [
+        "db.fk_one_to_many"
+      ]
+    },
+    "db.enum_column": {
+      "name": "選択肢の固定（Enum 列・TaskStatus・TaskPriority・label と badge_color）",
+      "level": "teach",
+      "prereq": [
+        "db.model",
+        "py.classes"
+      ]
+    },
+    "db.validates": {
+      "name": "モデルでの入力チェック（@validates・独自の例外 ValidationError）",
+      "level": "teach",
+      "prereq": [
+        "db.model",
+        "py.exceptions"
+      ]
+    },
+    "db.search_query": {
+      "name": "条件を組み立てる検索（like/ilike・or_・and_・in_）",
+      "level": "teach",
+      "prereq": [
+        "db.select"
+      ]
+    },
+    "db.aggregate": {
+      "name": "集計（func.count・sum と case・group_by・join）",
+      "level": "teach",
+      "prereq": [
+        "db.search_query"
+      ]
+    },
+    "db.fk_cycle": {
+      "name": "外部キーの循環と use_alter",
+      "level": "use",
+      "prereq": [
+        "db.multiple_fk"
+      ],
+      "dropped_by": "S3"
+    },
+    "form.wtforms": {
+      "name": "Flask-WTF のフォームクラス（FlaskForm・各 Field・validators・validate_on_submit・choices・coerce・テンプレでの描画とエラー表示）",
+      "level": "teach",
+      "prereq": [
+        "py.classes",
+        "web.html_form",
+        "flask.request"
+      ]
+    },
+    "sec.csrf": {
+      "name": "CSRF と対策（CSRFProtect・csrf_token・テストでは切っている理由）",
+      "level": "teach",
+      "prereq": [
+        "web.cookie_session",
+        "web.html_form"
+      ]
+    },
+    "sec.password_hash": {
+      "name": "パスワードのハッシュ化（generate_password_hash・check_password_hash）",
+      "level": "teach",
+      "prereq": [
+        "db.model"
+      ]
+    },
+    "auth.flask_login": {
+      "name": "Flask-Login（LoginManager・user_loader・UserMixin・login_user・logout_user・current_user）",
+      "level": "teach",
+      "prereq": [
+        "web.cookie_session",
+        "db.select",
+        "sec.password_hash"
+      ]
+    },
+    "auth.login_required": {
+      "name": "ログイン必須（@login_required・login_view・next）",
+      "level": "teach",
+      "prereq": [
+        "auth.flask_login",
+        "py.decorators"
+      ]
+    },
+    "authz.ownership": {
+      "name": "権限（作成者・担当者・メンバーかで操作を許す、判定をヘルパー関数にまとめる）",
+      "level": "teach",
+      "prereq": [
+        "auth.flask_login",
+        "db.fk_one_to_many"
+      ]
+    },
+    "authz.admin": {
+      "name": "管理者（is_admin で管理者だけの画面とボタンを出す）",
+      "level": "teach",
+      "prereq": [
+        "authz.ownership"
+      ]
+    },
+    "sec.xss": {
+      "name": "XSS と自動エスケープ（Jinja が < を &lt; にする・Markup・escape・|safe を使わない理由）",
+      "level": "teach",
+      "prereq": [
+        "flask.templates"
+      ]
+    },
+    "app.service": {
+      "name": "処理をまとめる関数・クラス（DashboardService に集計を切り出す）",
+      "level": "use",
+      "prereq": [
+        "py.classes",
+        "db.aggregate"
+      ]
+    },
+    "app.logging": {
+      "name": "ログ（logging・setup_logging・logs/）",
+      "level": "use",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "test.pytest": {
+      "name": "pytest（テスト関数・assert・fixture・テスト用の設定）",
+      "level": "backstage",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "deploy.prod_config": {
+      "name": "開発と本番の違い（debug を切る・SECRET_KEY を環境変数で・SESSION_COOKIE_SECURE）",
+      "level": "teach",
+      "prereq": [
+        "env.dotenv",
+        "web.cookie_session"
+      ]
+    },
+    "deploy.postgres": {
+      "name": "PostgreSQL と DATABASE_URL（ドライバ psycopg・postgres:// の書き換え・SQLite との違い）",
+      "level": "teach",
+      "prereq": [
+        "db.concepts",
+        "env.dotenv"
+      ]
+    },
+    "deploy.gunicorn": {
+      "name": "本番用の Web サーバー（gunicorn・gunicorn.conf.py・flask run を本番で使わない理由）",
+      "level": "teach",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "deploy.render": {
+      "name": "Render へのデプロイ（render.yaml・buildCommand・startCommand・envVars・fromDatabase・generateValue・PYTHON_VERSION・POETRY_VERSION・POETRY_VIRTUALENVS_CREATE・ログの読み方）",
+      "level": "teach",
+      "prereq": [
+        "env.github",
+        "deploy.gunicorn",
+        "deploy.postgres",
+        "db.migrate"
+      ]
+    },
+    "deploy.health": {
+      "name": "ヘルスチェック（/health・SELECT 1・200 と 503）",
+      "level": "use",
+      "prereq": [
+        "flask.blueprint",
+        "db.select",
+        "deploy.render"
+      ]
+    },
+    "env.git_install": {
+      "name": "Git のインストール（Windows は Git for Windows、macOS は Xcode Command Line Tools）と git --version",
+      "level": "prework",
+      "prereq": [
+        "env.terminal"
+      ]
     }
   },
   "days": [
@@ -70,6 +620,7 @@
         "env.python_install",
         "py.values"
       ],
+      "use": [],
       "early_use": [],
       "prework": [
         "env.editor"
@@ -92,6 +643,7 @@
           "minutes": 40
         }
       ],
+      "minutes_overhead": 0,
       "minutes_total": 105
     },
     {
@@ -103,6 +655,7 @@
         "py.functions",
         "py.modules"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [],
@@ -123,6 +676,7 @@
           "minutes": 30
         }
       ],
+      "minutes_overhead": 0,
       "minutes_total": 100
     },
     {
@@ -135,6 +689,9 @@
         "env.poetry",
         "web.http",
         "web.html"
+      ],
+      "use": [
+        "web.bootstrap"
       ],
       "early_use": [],
       "prework": [
@@ -158,6 +715,7 @@
           "minutes": 30
         }
       ],
+      "minutes_overhead": 0,
       "minutes_total": 105
     },
     {
@@ -170,6 +728,9 @@
         "flask.app_route",
         "flask.factory",
         "flask.templates"
+      ],
+      "use": [
+        "py.decorators"
       ],
       "early_use": [
         "flask.blueprint",
@@ -221,11 +782,12 @@
           "minutes": 13
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
         }
       ],
-      "minutes_total": 59
+      "minutes_overhead": 55,
+      "minutes_total": 114
     },
     {
       "day": 5,
@@ -238,8 +800,13 @@
         "py.classes",
         "flask.config"
       ],
-      "early_use": [],
-      "prework": [],
+      "use": [],
+      "early_use": [
+        "env.dotenv"
+      ],
+      "prework": [
+        "env.git_install"
+      ],
       "files": [
         {
           "path": "config.py",
@@ -263,8 +830,13 @@
       "test_markers": [],
       "steps": [
         {
-          "title": "git init と最初の commit",
-          "minutes": 30
+          "title": "Git を入れて git --version で版を確かめる（prework の確認）",
+          "minutes": 15
+        },
+        {
+          "title": "git init・配布の .gitignore を読む・最初の commit",
+          "minutes": 30,
+          "kind": "commit"
         },
         {
           "title": "Config クラスを書く",
@@ -275,11 +847,12 @@
           "minutes": 11
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
         }
       ],
-      "minutes_total": 63
+      "minutes_overhead": 45,
+      "minutes_total": 123
     },
     {
       "day": 6,
@@ -292,6 +865,10 @@
         "py.collections",
         "db.concepts",
         "db.model"
+      ],
+      "use": [
+        "py.type_hints",
+        "py.datetime"
       ],
       "early_use": [],
       "prework": [],
@@ -345,11 +922,17 @@
           "minutes": 10
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 62
+      "minutes_overhead": 50,
+      "minutes_total": 115
     },
     {
       "day": 7,
@@ -362,6 +945,9 @@
         "db.migrate",
         "flask.blueprint",
         "jinja.inheritance"
+      ],
+      "use": [
+        "flask.cli"
       ],
       "early_use": [],
       "prework": [],
@@ -389,7 +975,8 @@
       "steps": [
         {
           "title": "flask db init・migrate・upgrade を実行する（migrations/ はコマンドが作る）",
-          "minutes": 25
+          "minutes": 25,
+          "kind": "migrate"
         },
         {
           "title": "Migrate を create_app に足す",
@@ -400,11 +987,17 @@
           "minutes": 11
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 59
+      "minutes_overhead": 45,
+      "minutes_total": 107
     },
     {
       "day": 8,
@@ -417,11 +1010,15 @@
         "flask.request",
         "form.wtforms"
       ],
+      "use": [
+        "flask.flash"
+      ],
       "early_use": [
         "db.session_crud",
         "sec.password_hash",
         "flask.url_for_redirect",
-        "sec.csrf"
+        "sec.csrf",
+        "py.exceptions"
       ],
       "prework": [],
       "files": [
@@ -455,7 +1052,8 @@
           "anchor": "User.set_password・check_password",
           "lines": 6,
           "file_lines_now": 111,
-          "file_lines_planned": 61
+          "file_lines_planned": 61,
+          "schema": false
         },
         {
           "path": "app/__init__.py",
@@ -497,11 +1095,17 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 108
+      "minutes_overhead": 70,
+      "minutes_total": 181
     },
     {
       "day": 9,
@@ -514,6 +1118,9 @@
         "db.session_crud",
         "sec.password_hash",
         "flask.errors"
+      ],
+      "use": [
+        "app.logging"
       ],
       "early_use": [],
       "prework": [],
@@ -560,11 +1167,17 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 52
+      "minutes_overhead": 45,
+      "minutes_total": 100
     },
     {
       "day": 10,
@@ -577,8 +1190,10 @@
         "db.select",
         "auth.flask_login"
       ],
+      "use": [],
       "early_use": [
-        "flask.url_for_redirect"
+        "flask.url_for_redirect",
+        "py.exceptions"
       ],
       "prework": [],
       "files": [
@@ -654,11 +1269,17 @@
           "minutes": 10
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 94
+      "minutes_overhead": 50,
+      "minutes_total": 147
     },
     {
       "day": 11,
@@ -671,6 +1292,7 @@
         "sec.csrf",
         "flask.url_for_redirect"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [
@@ -726,7 +1348,6 @@
       "copy_lines": 151,
       "file_count": 6,
       "test_markers": [
-        "tests/test_security.py::test_unauthorized_access",
         "tests/test_users.py::test_profile_and_edit_profile",
         "tests/test_users.py::test_edit_profile_rejects_duplicate_email"
       ],
@@ -756,11 +1377,17 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 118
+      "minutes_overhead": 40,
+      "minutes_total": 161
     },
     {
       "day": 12,
@@ -773,6 +1400,7 @@
         "jinja.control",
         "authz.ownership"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [
@@ -857,7 +1485,8 @@
         "tests/test_routes.py::TestProjectRoutes::test_projects_list_authenticated",
         "tests/test_routes.py::TestProjectRoutes::test_create_project_get",
         "tests/test_routes.py::TestProjectRoutes::test_create_project_post",
-        "tests/test_users.py::test_project_name_is_escaped_once"
+        "tests/test_users.py::test_project_name_is_escaped_once",
+        "tests/test_security.py::test_unauthorized_access"
       ],
       "steps": [
         {
@@ -897,11 +1526,22 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask db migrate・upgrade で表を足す（migrations/versions に1本増える。F2 が決まるまで app/ との diff 0 の対象外）",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 194
+      "minutes_overhead": 40,
+      "minutes_total": 249
     },
     {
       "day": 13,
@@ -913,6 +1553,7 @@
       "concepts": [
         "db.many_to_many"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [
@@ -938,7 +1579,8 @@
           "anchor": "project_members・add_member・remove_member・is_member",
           "lines": 17,
           "file_lines_now": 98,
-          "file_lines_planned": 67
+          "file_lines_planned": 67,
+          "schema": true
         },
         {
           "path": "app/models/user.py",
@@ -946,7 +1588,8 @@
           "anchor": "User.member_projects",
           "lines": 4,
           "file_lines_now": 111,
-          "file_lines_planned": 61
+          "file_lines_planned": 61,
+          "schema": false
         },
         {
           "path": "app/forms/project.py",
@@ -997,11 +1640,22 @@
           "minutes": 68
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask db migrate・upgrade で表を足す（migrations/versions に1本増える。F2 が決まるまで app/ との diff 0 の対象外）",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 224
+      "minutes_overhead": 20,
+      "minutes_total": 259
     },
     {
       "day": 14,
@@ -1013,6 +1667,10 @@
         "db.multiple_fk",
         "db.enum_column",
         "py.exceptions"
+      ],
+      "use": [
+        "py.enum",
+        "py.property"
       ],
       "early_use": [],
       "prework": [],
@@ -1047,7 +1705,8 @@
           "anchor": "User.assigned_tasks・created_tasks",
           "lines": 6,
           "file_lines_now": 111,
-          "file_lines_planned": 61
+          "file_lines_planned": 61,
+          "schema": false
         },
         {
           "path": "app/forms/task.py",
@@ -1128,11 +1787,22 @@
           "minutes": 11
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask db migrate・upgrade で表を足す（migrations/versions に1本増える。F2 が決まるまで app/ との diff 0 の対象外）",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 224
+      "minutes_overhead": 50,
+      "minutes_total": 289
     },
     {
       "day": 15,
@@ -1143,6 +1813,7 @@
       "concepts": [
         "db.validates"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [
@@ -1152,7 +1823,8 @@
           "anchor": "validate_title・validate_description・validate_estimated_hours",
           "lines": 24,
           "file_lines_now": 256,
-          "file_lines_planned": 153
+          "file_lines_planned": 153,
+          "schema": false
         },
         {
           "path": "app/routes/task.py",
@@ -1205,11 +1877,17 @@
           "minutes": 13
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 176
+      "minutes_overhead": 20,
+      "minutes_total": 199
     },
     {
       "day": 16,
@@ -1222,6 +1900,7 @@
       "concepts": [
         "db.search_query"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [
@@ -1300,11 +1979,17 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 172
+      "minutes_overhead": 20,
+      "minutes_total": 195
     },
     {
       "day": 17,
@@ -1318,6 +2003,7 @@
         "flask.template_filter",
         "authz.admin"
       ],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [
@@ -1484,11 +2170,22 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask db migrate・upgrade で表を足す（migrations/versions に1本増える。F2 が決まるまで app/ との diff 0 の対象外）",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
         }
       ],
-      "minutes_total": 283
+      "minutes_overhead": 40,
+      "minutes_total": 338
     },
     {
       "day": 18,
@@ -1499,9 +2196,10 @@
       ],
       "concepts": [
         "env.github",
-        "deploy.prod_config",
-        "env.dotenv"
+        "env.dotenv",
+        "deploy.prod_config"
       ],
+      "use": [],
       "early_use": [],
       "prework": [
         "env.accounts"
@@ -1513,7 +2211,8 @@
           "anchor": "start_timer・stop_timer・is_doing",
           "lines": 25,
           "file_lines_now": 256,
-          "file_lines_planned": 153
+          "file_lines_planned": 153,
+          "schema": false
         },
         {
           "path": "app/forms/task.py",
@@ -1570,7 +2269,8 @@
       "steps": [
         {
           "title": "GitHub にリポジトリを作って push する",
-          "minutes": 25
+          "minutes": 25,
+          "kind": "push"
         },
         {
           "title": "タイマーのメソッドを足す",
@@ -1593,15 +2293,24 @@
           "minutes": 36
         },
         {
-          "title": "フィルターと本番設定を足す",
-          "minutes": 14
+          "title": "作業時間を表示するフィルター format_time を足す",
+          "minutes": 10
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": ".env と load_dotenv で、コードに書かない設定を分ける（Day5 で先に使った分の説明）",
+          "minutes": 12
+        },
+        {
+          "title": "本番用の設定（SECRET_KEY・SESSION_COOKIE_SECURE）を足す",
+          "minutes": 10
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
         }
       ],
-      "minutes_total": 212
+      "minutes_overhead": 40,
+      "minutes_total": 270
     },
     {
       "day": 19,
@@ -1614,6 +2323,9 @@
         "deploy.postgres",
         "deploy.gunicorn",
         "deploy.render"
+      ],
+      "use": [
+        "deploy.health"
       ],
       "early_use": [],
       "prework": [],
@@ -1732,11 +2444,17 @@
           "minutes": 9
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "commit・push し、Render の Blueprint で初回デプロイして /health を開く",
+          "minutes": 20,
+          "kind": "push"
         }
       ],
-      "minutes_total": 240
+      "minutes_overhead": 45,
+      "minutes_total": 305
     },
     {
       "day": 20,
@@ -1748,6 +2466,9 @@
       ],
       "concepts": [
         "db.aggregate"
+      ],
+      "use": [
+        "app.service"
       ],
       "early_use": [],
       "prework": [],
@@ -1861,17 +2582,24 @@
           "minutes": 10
         },
         {
-          "title": "動かして確かめる（flask run・画面・pytest のマーカー）",
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
           "minutes": 10
+        },
+        {
+          "title": "commit・push して自動デプロイを待ち、本番でダッシュボードを開く",
+          "minutes": 8,
+          "kind": "push"
         }
       ],
-      "minutes_total": 236
+      "minutes_overhead": 25,
+      "minutes_total": 269
     },
     {
       "day": 21,
       "title": "祝賀と総まとめ（新機能なし）",
       "features": [],
       "concepts": [],
+      "use": [],
       "early_use": [],
       "prework": [],
       "files": [],
@@ -1892,6 +2620,7 @@
           "minutes": 20
         }
       ],
+      "minutes_overhead": 0,
       "minutes_total": 90
     }
   ],
@@ -1914,7 +2643,8 @@
       "path": "app/templates/errors/error.html",
       "lines_now": 71,
       "kind": "配布",
-      "reason": "表示だけの画面。Day9 で読者が書くのはハンドラ（core/error_handler.py）の側"
+      "reason": "表示だけの画面。Day9 で読者が書くのはハンドラ（core/error_handler.py）の側。画面に出るのはハンドラを登録する Day9 から（used_from_day）",
+      "used_from_day": 9
     },
     {
       "path": "app/logging_config.py",
@@ -1938,10 +2668,15 @@
       "path": ".env.example",
       "lines_now": 7,
       "kind": "配布",
-      "reason": "Day6 で .env に写して値を入れる。ファイル自体は打たない"
+      "reason": "Day5（設定を config.py にまとめる日）で .env に写して値を入れる。ファイル自体は打たない。load_dotenv の説明は Day18（Day5 は early_use）"
     },
     {
-      "path": "migrations/env.py・alembic.ini・script.py.mako・README",
+      "path": [
+        "migrations/env.py",
+        "migrations/alembic.ini",
+        "migrations/script.py.mako",
+        "migrations/README"
+      ],
       "lines_now": 134,
       "kind": "コマンドで生成（写経しない）",
       "reason": "flask db init が作る生成物"
@@ -1953,10 +2688,22 @@
       "reason": "flask db migrate が作る。ただし今の app/ は1本（a746d6870e5f）で、Day ごとに migrate すると読者の手元は4〜5本になる。app/ 側を Day 単位の revision に分け直すか、diff 0 の対象から外すかは未決（concepts の F2）"
     },
     {
-      "path": ".gitignore・.editorconfig・.flake8・mypy.ini・pytest.ini・README.md・tests/",
+      "path": ".editorconfig・.flake8・mypy.ini・pytest.ini・README.md",
       "lines_now": null,
       "kind": "配布か除外（Phase 3.7 で決める）",
       "reason": "教材には載せない（AGENTS.md「テストコードと lint の設定は教材に載せない」）。scaffold に入れるかどうかは scaffold-manifest.json で決める"
+    },
+    {
+      "path": ".gitignore",
+      "lines_now": null,
+      "kind": "配布",
+      "reason": "Day5 の最初の commit で .venv・instance/・.env を Git に入れないために、最初から手元に要る。Day5 で中身を読んで理由を説明する（打たない）"
+    },
+    {
+      "path": "tests/",
+      "lines_now": null,
+      "kind": "除外（読者に配らない。作者の verify_day だけが使う）",
+      "reason": "test.pytest は backstage（AGENTS.md「テストコードは教材に載せない」）。各 Day の最後の確認は flask run と画面で行い、test_markers は Phase 3.8 の verify_day が Day の時点のツリーで回す。今の tests/ は先頭の import が後の Day のモデルを読むので、Day ごとには収集できない（check_day_budget の test-import、simplify の S19）"
     }
   ],
   "simplify": [
@@ -1965,119 +2712,168 @@
       "target": "写経する Python ファイルの docstring（config.py を含む）",
       "change": "削除し、説明は教材の本文に書く。理由のコメント（なぜ）は残す",
       "saved": 355,
-      "why": "AGENTS.md のコメント規約は『なぜ』だけ。今の docstring はほぼ関数名の言い換えで、写経の行だけを増やしている"
+      "why": "AGENTS.md のコメント規約は『なぜ』だけ。今の docstring はほぼ関数名の言い換えで、写経の行だけを増やしている",
+      "applied_to_days": true
     },
     {
       "id": "S2",
       "target": "未使用のモデルのメンバーとフォーム",
       "change": "User.avatar_color・active_tasks・total_hours_logged・to_dict・update_login_info、Task.to_dict・status_id・due_at・is_assignee・is_creator・complete・is_done・status_display・get_priority_display・time_spent_format・total_logged_hours、Project.to_dict・is_active、Comment.content_preview・is_recent、UserForm・QuickCommentForm を削除",
       "saved": 146,
-      "why": "app/・tests/ を grep して参照0件（concepts の reduction_candidates）。update_login_info は中身が pass なのに load_user が毎リクエスト commit している（F12）"
+      "why": "app/・tests/ を grep して参照0件（concepts の reduction_candidates）。update_login_info は中身が pass なのに load_user が毎リクエスト commit している（F12）",
+      "applied_to_days": true
     },
     {
       "id": "S3",
       "target": "User.run_task_id・running_task、Task.user_id・User.tasks",
       "change": "削除。bulk_complete の権限判定を担当者か作成者に直す（テストを足す）",
       "saved": 7,
-      "why": "user と task の外部キーの循環（use_alter）の原因で、どこからも使われていない（F5）。消すと db.fk_cycle を教えずに済む。権限判定の変更は振る舞いの変更なので、テストで固定する"
+      "why": "user と task の外部キーの循環（use_alter）の原因で、どこからも使われていない（F5）。消すと db.fk_cycle を教えずに済む。権限判定の変更は振る舞いの変更なので、テストで固定する",
+      "applied_to_days": true
     },
     {
       "id": "S4",
       "target": "app/core/__init__.py・app/forms/__init__.py・app/routes/__init__.py",
       "change": "削除",
       "saved": 25,
-      "why": "再エクスポートだけで、どこからも import されていない（measure-code の所見）"
+      "why": "再エクスポートだけで、どこからも import されていない（measure-code の所見）",
+      "applied_to_days": true
     },
     {
       "id": "S5",
       "target": "エラー処理（core/error_handler.py・error_helpers.py・security.py）",
       "change": "error_handler.py を 403・404・500 のハンドラ3つにする（173→40行）。error_helpers.py・security.py は削除し、パスワード長とメール形式は WTForms の Length・Email に寄せる",
       "saved": 245,
-      "why": "request.is_json の分岐は AJAX を使わない方針では到達しない。error_helpers と security を使うのは user.py だけ"
+      "why": "request.is_json の分岐は AJAX を使わない方針では到達しない。error_helpers と security を使うのは user.py だけ",
+      "applied_to_days": true
     },
     {
       "id": "S6",
       "target": "テンプレのインライン JS/CSS（5本）",
       "change": "削除。確認ダイアログが要る所は form の onsubmit に confirm を1行で書く",
       "saved": 145,
-      "why": "AGENTS.md「技術の範囲」は50行を超える独自 JS を使わないとしている。search/index だけで59行ある"
+      "why": "AGENTS.md「技術の範囲」は50行を超える独自 JS を使わないとしている。search/index だけで59行ある",
+      "applied_to_days": true
     },
     {
       "id": "S7",
       "target": "テンプレの装飾（class 付きの div の入れ子・アイコン・属性だけの行）",
       "change": "Bootstrap のカードとグリッドの入れ子を浅くし、装飾の行を半分にする",
       "saved": 581,
-      "why": "装飾は全テンプレで1,162行（base.html を除く）あり、教える概念が無い。見た目は少し素朴になる。半分は見積もりで、実際の削減量は書き直してから数える"
+      "why": "装飾は全テンプレで1,162行（base.html を除く）あり、教える概念が無い。見た目は少し素朴になる。半分は見積もりで、実際の削減量は書き直してから数える",
+      "applied_to_days": true
     },
     {
       "id": "S8",
       "target": "テンプレのコメント行",
       "change": "削除",
       "saved": 71,
-      "why": "S1 と同じ"
+      "why": "S1 と同じ",
+      "applied_to_days": true
     },
     {
       "id": "S9",
       "target": "クイック検索（search/quick_results.html・quick_search・QuickSearchForm）",
       "change": "ナビの検索欄から search.index に送り、結果は詳細検索の画面で出す",
       "saved": 229,
-      "why": "同じ検索結果を出す画面が2つある。ナビから検索する操作は残る。テスト2本（test_quick_search ほか）は送り先を変えて残す"
+      "why": "同じ検索結果を出す画面が2つある。ナビから検索する操作は残る。テスト2本（test_quick_search ほか）は送り先を変えて残す",
+      "applied_to_days": true
     },
     {
       "id": "S10",
       "target": "routes/search.py の補助関数3つ",
       "change": "task.py の _accessible_projects を使い回す",
       "saved": 59,
-      "why": "見られるプロジェクトの絞り方が task.py と search.py に別々にある"
+      "why": "見られるプロジェクトの絞り方が task.py と search.py に別々にある",
+      "applied_to_days": true
     },
     {
       "id": "S11",
       "target": "register・login・task.create の request.form 直読み",
       "change": "RegistrationForm・LoginForm・TaskForm に寄せる",
       "saved": 70,
-      "why": "フォームの扱いが2通りある（F6）。1通りにすると form.wtforms だけ教えれば済み、ビューの手書きの検証が消える"
+      "why": "フォームの扱いが2通りある（F6）。1通りにすると form.wtforms だけ教えれば済み、ビューの手書きの検証が消える",
+      "applied_to_days": true
     },
     {
       "id": "S12",
       "target": "task/new・edit、project/new・edit、タスクの表",
       "change": "task/_form.html・project/_form.html・task/_table.html を {% include %} で共有する（新規3ファイル）",
       "saved": 139,
-      "why": "作成と編集の画面がほぼ同じ内容を2回持っている。タスクの表は task/list と project/detail に2つある"
+      "why": "作成と編集の画面がほぼ同じ内容を2回持っている。タスクの表は task/list と project/detail に2つある",
+      "applied_to_days": true
     },
     {
       "id": "S13",
       "target": "project/detail.html の削除モーダル",
       "change": "confirm 付きの POST フォームにする",
       "saved": 30,
-      "why": "モーダルの装飾と JS が要らなくなる"
+      "why": "モーダルの装飾と JS が要らなくなる",
+      "applied_to_days": true
     },
     {
       "id": "S14",
       "target": "core/dashboard_service.py",
       "change": "staticmethod だけのクラスを関数3つにする",
       "saved": 15,
-      "why": "AGENTS.md は高度な設計パターンを使わないとしている。クラスにする理由が無い"
+      "why": "AGENTS.md は高度な設計パターンを使わないとしている。クラスにする理由が無い",
+      "applied_to_days": true
     },
     {
       "id": "S15",
       "target": "gunicorn.conf.py",
       "change": "bind・workers・timeout・accesslog の4項目にし、workers は固定値にする",
       "saved": 21,
-      "why": "workers=cpu*2+1 は Render の 512MB でメモリが足りるか確かめていない（HANDOFF の残り）"
+      "why": "workers=cpu*2+1 は Render の 512MB でメモリが足りるか確かめていない（HANDOFF の残り）",
+      "applied_to_days": true
     },
     {
       "id": "S16",
       "target": "main.index",
       "change": "dashboard.index と user.login へ redirect するのをやめ、静的な案内ページ main/index.html（新規）を返す",
       "saved": -12,
-      "why": "今の形は後の Day のエンドポイントを参照するので、Day4 に最終形で書けない（F3）。後戻り禁止のまま最初の画面を出すため"
+      "why": "今の形は後の Day のエンドポイントを参照するので、Day4 に最終形で書けない（F3）。後戻り禁止のまま最初の画面を出すため",
+      "applied_to_days": true
     },
     {
       "id": "S17",
       "target": "task.create の重複した @task_bp.route",
       "change": "1行削除",
       "saved": 1,
-      "why": "F12"
+      "why": "F12",
+      "applied_to_days": true
+    },
+    {
+      "id": "S18",
+      "target": "後の Day の Blueprint を指す url_for（user.py:159 login 後・user.py:237 list_users の権限なし・errors/error.html:37・project/detail.html:11・task/detail.html:8）",
+      "change": "どれも url_for('main.index')（S16 の静的な案内ページ）に向ける",
+      "saved": 0,
+      "why": "dashboard_bp は Day20 に作るので、Day10〜19 のログイン・エラーページ・パンくずが BuildError で落ちる（F3 と同じ問題で、S16 は main.index しか直していなかった）。check_day_budget の endpoint が6か所を出す",
+      "applied_to_days": false
+    },
+    {
+      "id": "S19",
+      "target": "tests/conftest.py と test_models・test_routes・test_users の先頭の import",
+      "change": "後の Day のモデル（project・task）を読む import を、使うフィクスチャとテストの関数の中へ移すか、Day ごとの conftest に分ける。test_users.py の pytestmark をテスト関数ごとのマーカーにし、tests/ のマーカーを日割りに合わせる",
+      "saved": 0,
+      "why": "マーカーで絞っても import は収集のときに走るので、Day4〜13 の verify_day が ImportError で回らない。テストは写経しないので行の予算は変わらない",
+      "applied_to_days": false
+    },
+    {
+      "id": "S20",
+      "target": "app/__init__.py の normalize_database_url",
+      "change": "Postgres 側の分岐を別の関数（例: _postgres_url）に分け、Day19 で関数ごと足す",
+      "saved": -2,
+      "why": "1つの関数を Day6 と Day19 に分けて書くと『関数は1日で書き切る』に反する。分ければ Day6 は SQLite だけの関数を書き切れる",
+      "applied_to_days": false
+    },
+    {
+      "id": "S21",
+      "target": "create_app のモデルの import（try/except ImportError で同じ import を2回書いている）",
+      "change": "from app.models import project, task, user の1行にする（Day ごとに import するモデルを足す）",
+      "saved": 7,
+      "why": "except の中でも同じ import をしていて、失敗を拾う意味が無い。残すと py.exceptions を Day4〜6 に先に使うことになる",
+      "applied_to_days": false
     }
   ],
   "over": [
@@ -2093,26 +2889,59 @@
       "note": "関数は1日で書き切る（後戻り禁止）ので、その関数が使う概念を翌日以降に教える形になっている。Phase 3.8 の試作で、説明を当日の Step に入れるか、関数の並びを変えるかを決める"
     },
     {
+      "day": 5,
+      "item": "minutes",
+      "value": 123,
+      "limit": 120,
+      "excess": 3
+    },
+    {
+      "day": 5,
+      "item": "early_use",
+      "value": [
+        "env.dotenv"
+      ],
+      "limit": "その日以前に teach 済みであること",
+      "excess": 1,
+      "note": "関数は1日で書き切る（後戻り禁止）ので、その関数が使う概念を翌日以降に教える形になっている。Phase 3.8 の試作で、説明を当日の Step に入れるか、関数の並びを変えるかを決める"
+    },
+    {
+      "day": 8,
+      "item": "minutes",
+      "value": 181,
+      "limit": 120,
+      "excess": 61
+    },
+    {
       "day": 8,
       "item": "early_use",
       "value": [
         "db.session_crud",
-        "sec.password_hash",
         "flask.url_for_redirect",
-        "sec.csrf"
+        "py.exceptions",
+        "sec.csrf",
+        "sec.password_hash"
       ],
       "limit": "その日以前に teach 済みであること",
-      "excess": 4,
+      "excess": 5,
       "note": "関数は1日で書き切る（後戻り禁止）ので、その関数が使う概念を翌日以降に教える形になっている。Phase 3.8 の試作で、説明を当日の Step に入れるか、関数の並びを変えるかを決める"
+    },
+    {
+      "day": 10,
+      "item": "minutes",
+      "value": 147,
+      "limit": 120,
+      "excess": 27
     },
     {
       "day": 10,
       "item": "early_use",
       "value": [
-        "flask.url_for_redirect"
+        "flask.url_for_redirect",
+        "py.exceptions"
       ],
       "limit": "その日以前に teach 済みであること",
-      "excess": 1,
+      "excess": 2,
       "note": "関数は1日で書き切る（後戻り禁止）ので、その関数が使う概念を翌日以降に教える形になっている。Phase 3.8 の試作で、説明を当日の Step に入れるか、関数の並びを変えるかを決める"
     },
     {
@@ -2121,6 +2950,13 @@
       "value": 6,
       "limit": 5,
       "excess": 1
+    },
+    {
+      "day": 11,
+      "item": "minutes",
+      "value": 161,
+      "limit": 120,
+      "excess": 41
     },
     {
       "day": 12,
@@ -2139,9 +2975,9 @@
     {
       "day": 12,
       "item": "minutes",
-      "value": 194,
+      "value": 249,
       "limit": 120,
-      "excess": 74
+      "excess": 129
     },
     {
       "day": 13,
@@ -2160,9 +2996,9 @@
     {
       "day": 13,
       "item": "minutes",
-      "value": 224,
+      "value": 259,
       "limit": 120,
-      "excess": 104
+      "excess": 139
     },
     {
       "day": 14,
@@ -2181,9 +3017,9 @@
     {
       "day": 14,
       "item": "minutes",
-      "value": 224,
+      "value": 289,
       "limit": 120,
-      "excess": 104
+      "excess": 169
     },
     {
       "day": 15,
@@ -2195,9 +3031,9 @@
     {
       "day": 15,
       "item": "minutes",
-      "value": 176,
+      "value": 199,
       "limit": 120,
-      "excess": 56
+      "excess": 79
     },
     {
       "day": 16,
@@ -2209,9 +3045,9 @@
     {
       "day": 16,
       "item": "minutes",
-      "value": 172,
+      "value": 195,
       "limit": 120,
-      "excess": 52
+      "excess": 75
     },
     {
       "day": 17,
@@ -2230,9 +3066,9 @@
     {
       "day": 17,
       "item": "minutes",
-      "value": 283,
+      "value": 338,
       "limit": 120,
-      "excess": 163
+      "excess": 218
     },
     {
       "day": 18,
@@ -2251,9 +3087,9 @@
     {
       "day": 18,
       "item": "minutes",
-      "value": 212,
+      "value": 270,
       "limit": 120,
-      "excess": 92
+      "excess": 150
     },
     {
       "day": 19,
@@ -2272,9 +3108,9 @@
     {
       "day": 19,
       "item": "minutes",
-      "value": 240,
+      "value": 305,
       "limit": 120,
-      "excess": 120
+      "excess": 185
     },
     {
       "day": 20,
@@ -2293,9 +3129,9 @@
     {
       "day": 20,
       "item": "minutes",
-      "value": 236,
+      "value": 269,
       "limit": 120,
-      "excess": 116
+      "excess": 149
     }
   ],
   "options": [

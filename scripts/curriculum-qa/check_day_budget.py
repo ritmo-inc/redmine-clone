@@ -5,36 +5,47 @@
 Step の見積もり合計 120 分を上限にしている。これを超えた日は、初心者が2時間では終わらない。
 数字は日割りを動かすたびにずれるので、人の目では守れない。
 
-見るのは次の5つ。
+見るのは次のとおり。
 
 1. 上限: JSON の limits（meta.limits か最上位の limits）、無ければ既定値 200/3/5/120 を超えた Day。
    関数の中で、後の Day に教える概念を先に使っている Day（early_use）も数える。
-2. over の記録: 1 で見つけた超過が over に同じ値で書いてあるか。書いていない超過と、
-   もう超えていないのに残っている over は、下書きのほうが古い。
-3. 合計: 各 Day の copy_lines・file_count・minutes_total が、files と steps の合計と合うか。
-   同じファイルのどの行にも同じ file_lines_planned が入っていて、日ごとの行の合計と合うか。
-4. app/ との突き合わせ: files に書いた行数を、作業ツリーの実ファイルの行数と比べる。
-   - 行の数え方は meta.counting と同じ「空行を除いた物理行」。
-   - 1つのファイルは何日かに分けて書くので、ファイル単位では「全 Day の lines の合計」と
-     「実ファイルの行数」を比べる。骨組みを配布するファイル（distributed の typed_lines）は、
-     配布する行（distributed_lines）を引いた残りと比べる。
-   - files の1行に unit（Python の関数・クラス名、"Class.method"、テンプレの "block 名"）か
-     range（[開始行, 終了行]、1始まりで両端を含む）があれば、その範囲の行数と lines を比べる。
-     アンカーの印の書式は Phase 3.8 の fence-spec で決めるので、今の下書きにはまだ無い。
-   - file_lines_now が実ファイルの行数と合うか。
-5. 割り当て: app/ の Python とテンプレートが、days（写経）か distributed（配布）のどちらかに入っているか。
-   両方に入っていたら、同じ行を2回数えるか1回も数えないかのどちらかになる。例外は、
-   distributed 側が typed_lines を持つ骨組み配布（base.html のナビだけを Day ごとに足す形）で、
-   このときは配布と写経の行数の和が実ファイルの行数と合うことを 4 で確かめる。
+   見積もり分は Step の minutes の合計に、写経のある Day だけ概念の説明と詰まりの分
+   （meta.counting.minutes_overhead）を足したもの。打つ時間だけでは2時間に収まるように見えてしまう。
+2. over の記録: 1 で見つけた超過が over に同じ値（value・limit・excess）で書いてあるか。
+3. 合計: 各 Day の copy_lines・file_count・minutes_total が files と steps の合計と合うか。
+   file_lines_planned と meta.totals も数え直す。
+4. 概念の順番: 最上位の concepts（概念の一覧と前提 prereq）を使い、
+   - teach は concepts に1回だけ、prework は prework に1回だけ、use は use に1回以上置く
+     （simplify で消える概念は dropped_by を書く）。backstage は置かない。
+   - Day の概念を使う時点で、その前提が「前の Day まで」か「同じ Day の前の位置・prework・use・
+     early_use」に置いてあるか。early_use に書けば先に使うことは認めるが、1 で超過として数える。
+5. 決まり（meta.policy）: 祝賀の Day（新機能・概念・ファイルなし）が最後にあり、
+   必須の概念（Python 入門・Git・デプロイ）がそれより前に教えてあるか。Day の番号が 1 から連続しているか。
+6. Step の抜け: migrate を教えた Day からは、モデルの表が変わる Day に flask db migrate・upgrade の Step
+   （kind: migrate）があるか。Git を教えた Day からは写経のある Day に commit の Step、
+   公開を教えた Day からは push の Step（kind: commit / push）があるか。
+   既存モデルへのアンカーは schema（表が変わるか）を必ず書く。
+7. app/ との突き合わせ（sync）: files の行数と作業ツリーの実ファイルの行数（空行を除く物理行）。
+   unit（関数・クラス・{% block %}）か range があればその範囲でも比べる。
+8. 割り当て（assign / dual）: meta.policy.assign_scope に当たる作業ツリーのファイルが、
+   days（写経）か distributed（配布）のどちらか1つに入っているか。
+9. テスト: tests/ のテスト関数を ast で数え、test_markers に1回ずつ入っているか（tests）。
+   tests/ の @pytest.mark.day が日割りと合うか（marker）。テストファイルの先頭の import が、
+   そのファイルの一番早い Day より後に書くモジュールを読んでいないか（test-import）。
+10. url_for の向き先（endpoint）: ファイルを最後に書く Day より後に作る Blueprint を url_for で
+    指していないか。その間の Day は BuildError で画面が落ちる。
 
 モード:
-- 既定（ゲート）: 1〜5 のどれか1件でもあれば exit 1。Phase 3.6 の了承後と Phase 4 で使う。
+- 既定（ゲート）: どれか1件でもあれば exit 1。Phase 3.6 の了承後と Phase 4 で使う。
 - --report: 超過のある Day を一覧にする。超過が over に書いてあれば exit 0（了承前の下書きでは
-  超過が残るのが想定内）。over の記録漏れ・古い over・合計のずれは、下書きそのものの誤りなので
-  exit 1。app/ との突き合わせと割り当ては、簡素化（simplify）を app/ に入れる前は合わないので、
-  件数と中身を出すだけにする（ゲートでは FATAL）。
+  超過が残るのが想定内）。下書きの中で食い違っているもの（REPORT_FATAL）は exit 1。
+  app/ や tests/ を直さないと合わないもの（sync・assign・marker・endpoint など）は件数と中身だけ出す。
 - --material DIR: 本文のコードブロックの行数を数えて同じ上限に当てる入口。Phase 4 で中身を書く。
   今は未実装と出して exit 2 にする（黙って緑にしない）。
+
+まだ見ていないもの: unit・range の無いアンカーは、Day の間で行を付け替えても合計が同じなら通る。
+アンカーの書式は Phase 3.8 の fence-spec で決める。url_for の検査はファイルの最後の Day で見るので、
+途中の Day に足す行の向き先は、unit が入るまで見られない。
 """
 
 from __future__ import annotations
@@ -59,13 +70,50 @@ REPO = Path(__file__).resolve().parents[2]
 DEFAULT_BUDGET = REPO / "material/_meta/day-budget.json"
 
 # --report でも exit 1 にする種類。下書きの中で数が食い違っているもので、了承の前でも直せる。
-REPORT_FATAL = {"over-unrecorded", "over-stale", "total"}
+REPORT_FATAL = {
+    "over-unrecorded",
+    "over-stale",
+    "total",
+    "concept",
+    "prereq",
+    "policy",
+    "migrate",
+    "git",
+    "tests",
+}
+
+LEVELS = ("teach", "use", "prework", "backstage")
+STEP_KINDS = ("migrate", "commit", "push")
+POLICY_KEYS = (
+    "celebration_day",
+    "required_concepts",
+    "migrate_concept",
+    "models_glob",
+    "commit_from_concept",
+    "push_from_concept",
+    "assign_scope",
+)
+OVERHEAD_KEYS = ("per_teach", "per_other", "per_day")
+TOTALS_KEYS = ("nonblank_now", "physical_now", "nonblank_planned")
 
 # distributed の path は「a・b・c」のように1行に複数を並べることがある。
 PATH_SEP = "・"
+SKIP_DIRS = {
+    "__pycache__",
+    ".venv",
+    "node_modules",
+    ".git",
+    "instance",
+    ".mypy_cache",
+    ".pytest_cache",
+}
 
 BLOCK = re.compile(r"{%-?\s*block\s+(\w+)")
 ENDBLOCK = re.compile(r"{%-?\s*endblock")
+URL_FOR = re.compile(r"url_for\(\s*['\"](\w+)\.(\w+)['\"]")
+BLUEPRINT = re.compile(r"Blueprint\(\s*['\"](\w+)['\"]")
+
+Finding = tuple[str, Any, str]
 
 
 class BudgetError(Exception):
@@ -79,7 +127,7 @@ def nonblank(lines: list[str]) -> int:
 def read_lines(path: Path) -> list[str] | None:
     try:
         return path.read_text(encoding="utf-8").splitlines()
-    except FileNotFoundError:
+    except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError):
         return None
 
 
@@ -133,6 +181,11 @@ def unit_range(path: Path, lines: list[str], unit: str) -> tuple[int, int] | Non
     return None
 
 
+def _count(v: Any) -> bool:
+    # True は int の仲間なので、isinstance だけだと lines=True が 1 行として通る。
+    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
 def load(path: Path) -> dict[str, Any]:
     try:
         budget = json.loads(path.read_text(encoding="utf-8"))
@@ -142,13 +195,44 @@ def load(path: Path) -> dict[str, Any]:
         raise BudgetError(f"JSON として読めません: {path}: {e}") from e
     if not isinstance(budget, dict) or not isinstance(budget.get("days"), list):
         raise BudgetError(f"days の配列がありません: {path}")
+    meta = budget.get("meta")
+    if not isinstance(meta, dict):
+        raise BudgetError("meta がありません")
+    policy = meta.get("policy")
+    if not isinstance(policy, dict) or any(k not in policy for k in POLICY_KEYS):
+        raise BudgetError(f"meta.policy に {', '.join(POLICY_KEYS)} が要ります")
+    overhead = meta.get("counting", {}).get("minutes_overhead")
+    if not isinstance(overhead, dict) or not all(_count(overhead.get(k)) for k in OVERHEAD_KEYS):
+        raise BudgetError(
+            f"meta.counting.minutes_overhead に {', '.join(OVERHEAD_KEYS)}（0 以上の整数）が要ります"
+        )
+    totals = meta.get("totals")
+    if not isinstance(totals, dict) or not all(_count(totals.get(k)) for k in TOTALS_KEYS):
+        raise BudgetError(f"meta.totals に {', '.join(TOTALS_KEYS)}（0 以上の整数）が要ります")
+    if not isinstance(budget.get("concepts"), dict):
+        raise BudgetError("最上位の concepts（概念の一覧と前提）がありません")
+    for cid, c in budget["concepts"].items():
+        if not isinstance(c, dict) or c.get("level") not in LEVELS or not isinstance(c.get("prereq"), list):
+            raise BudgetError(f"concepts の {cid} に level（{'/'.join(LEVELS)}）か prereq がありません")
     for d in budget["days"]:
         for key in ("day", "concepts", "files", "steps"):
             if key not in d:
                 raise BudgetError(f"Day {d.get('day', '?')} に {key} がありません")
+        if not _count(d["day"]):
+            raise BudgetError(f"Day の番号が整数ではありません: {d['day']!r}")
         for f in d["files"]:
-            if "path" not in f or not isinstance(f.get("lines"), int):
-                raise BudgetError(f"Day {d['day']} の files に path か lines がありません")
+            if not isinstance(f.get("path"), str) or not _count(f.get("lines")):
+                raise BudgetError(f"Day {d['day']} の files に path か lines（0 以上の整数）がありません")
+        for s in d["steps"]:
+            # minutes が欠けた Step を 0 分として数えると、見積もりが黙って減る。
+            if not _count(s.get("minutes")):
+                raise BudgetError(
+                    f"Day {d['day']} の Step「{s.get('title', '?')}」に minutes（0 以上の整数）がありません"
+                )
+            if s.get("kind") is not None and s["kind"] not in STEP_KINDS:
+                raise BudgetError(
+                    f"Day {d['day']} の Step の kind は {'/'.join(STEP_KINDS)} のどれかです: {s['kind']}"
+                )
     return budget
 
 
@@ -161,12 +245,25 @@ def unique_paths(day: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(f["path"] for f in day["files"]))
 
 
-def day_values(day: dict[str, Any]) -> dict[str, int]:
+def overhead_of(budget: dict[str, Any]) -> dict[str, int]:
+    return dict(budget["meta"]["counting"]["minutes_overhead"])
+
+
+def overhead_minutes(day: dict[str, Any], overhead: dict[str, int]) -> int:
+    """写経のある Day に足す、説明を読む時間と詰まりの分。Day1〜3・21 は Step ごとの見積もりに含める。"""
+    if not day["files"]:
+        return 0
+    others = len(day.get("early_use", [])) + len(day.get("use", []))
+    return overhead["per_teach"] * len(day["concepts"]) + overhead["per_other"] * others + overhead["per_day"]
+
+
+def day_values(day: dict[str, Any], overhead: dict[str, int] | None = None) -> dict[str, int]:
+    extra = overhead_minutes(day, overhead) if overhead else 0
     return {
         "copy_lines": sum(f["lines"] for f in day["files"]),
         "concepts": len(day["concepts"]),
         "files": len(unique_paths(day)),
-        "minutes": sum(int(s.get("minutes", 0)) for s in day["steps"]),
+        "minutes": sum(int(s["minutes"]) for s in day["steps"]) + extra,
     }
 
 
@@ -176,9 +273,10 @@ def compute_excess(budget: dict[str, Any], limits: dict[str, int]) -> list[dict[
     for d in budget["days"]:
         for c in d["concepts"]:
             taught.setdefault(c, d["day"])
+    overhead = overhead_of(budget)
     out: list[dict[str, Any]] = []
     for d in budget["days"]:
-        for item, value in day_values(d).items():
+        for item, value in day_values(d, overhead).items():
             if value > limits[item]:
                 out.append(
                     {
@@ -205,46 +303,91 @@ def _same_value(a: Any, b: Any) -> bool:
     return bool(a == b)
 
 
-def check_over(budget: dict[str, Any], computed: list[dict[str, Any]]) -> list[tuple[str, Any, str]]:
+def check_over(budget: dict[str, Any], computed: list[dict[str, Any]]) -> list[Finding]:
     recorded = {_key(e): e for e in budget.get("over", [])}
     found = {_key(e): e for e in computed}
-    out: list[tuple[str, Any, str]] = []
+    out: list[Finding] = []
     for k, e in found.items():
         r = recorded.get(k)
         if r is None:
             out.append(
-                ("over-unrecorded", e["day"], f"{e['item']}={e['value']} の超過が over に書いてありません")
+                (
+                    "over-unrecorded",
+                    e["day"],
+                    f"{e['item']}={e['value']} の超過が over に書いてありません",
+                )
             )
-        elif not _same_value(r.get("value"), e["value"]):
+            continue
+        if not _same_value(r.get("value"), e["value"]):
             out.append(
-                ("over-stale", e["day"], f"{e['item']}: over は {r.get('value')}、数え直すと {e['value']}")
+                (
+                    "over-stale",
+                    e["day"],
+                    f"{e['item']}: over は {r.get('value')}、数え直すと {e['value']}",
+                )
             )
+        for field in ("limit", "excess"):
+            if field in e and r.get(field) != e[field]:
+                out.append(
+                    (
+                        "over-stale",
+                        e["day"],
+                        f"{e['item']}: over の {field} は {r.get(field)}、数え直すと {e[field]}",
+                    )
+                )
     for k, r in recorded.items():
         if k not in found:
-            out.append(("over-stale", r["day"], f"{r['item']}: over にあるが、数え直すと超えていません"))
+            out.append(
+                (
+                    "over-stale",
+                    r["day"],
+                    f"{r['item']}: over にあるが、数え直すと超えていません",
+                )
+            )
     return out
 
 
-def check_totals(budget: dict[str, Any]) -> list[tuple[str, Any, str]]:
-    out: list[tuple[str, Any, str]] = []
+def check_totals(budget: dict[str, Any]) -> list[Finding]:
+    out: list[Finding] = []
     planned: dict[str, set[int]] = {}
     sums: dict[str, int] = {}
+    overhead = overhead_of(budget)
     for d in budget["days"]:
-        v = day_values(d)
+        v = day_values(d, overhead)
         for field, item in (
             ("copy_lines", "copy_lines"),
             ("file_count", "files"),
             ("minutes_total", "minutes"),
         ):
             if field in d and d[field] != v[item]:
-                out.append(("total", d["day"], f"{field} は {d[field]}、files・steps の合計は {v[item]}"))
+                out.append(
+                    (
+                        "total",
+                        d["day"],
+                        f"{field} は {d[field]}、files・steps の合計は {v[item]}",
+                    )
+                )
+        if "minutes_overhead" in d and d["minutes_overhead"] != overhead_minutes(d, overhead):
+            out.append(
+                (
+                    "total",
+                    d["day"],
+                    f"minutes_overhead は {d['minutes_overhead']}、数え直すと {overhead_minutes(d, overhead)}",
+                )
+            )
         for f in d["files"]:
             sums[f["path"]] = sums.get(f["path"], 0) + f["lines"]
             if f.get("file_lines_planned") is not None:
                 planned.setdefault(f["path"], set()).add(f["file_lines_planned"])
     for p, vals in sorted(planned.items()):
         if len(vals) > 1:
-            out.append(("total", None, f"{p}: file_lines_planned が行ごとに違います {sorted(vals)}"))
+            out.append(
+                (
+                    "total",
+                    None,
+                    f"{p}: file_lines_planned が行ごとに違います {sorted(vals)}",
+                )
+            )
         elif sums[p] != next(iter(vals)):
             out.append(
                 (
@@ -253,16 +396,245 @@ def check_totals(budget: dict[str, Any]) -> list[tuple[str, Any, str]]:
                     f"{p}: 日ごとの lines の合計 {sums[p]} と file_lines_planned {next(iter(vals))} が違います",
                 )
             )
+    planned_total = sum(sums.values())
+    if budget["meta"]["totals"]["nonblank_planned"] != planned_total:
+        out.append(
+            (
+                "total",
+                None,
+                f"meta.totals.nonblank_planned は {budget['meta']['totals']['nonblank_planned']}、"
+                f"days の lines の合計は {planned_total}",
+            )
+        )
     return out
 
 
+# --- 概念・決まり・Step ---------------------------------------------------------
+
+
+def taught_day(budget: dict[str, Any], cid: str) -> int | None:
+    for d in budget["days"]:
+        if cid in d["concepts"]:
+            return int(d["day"])
+    return None
+
+
+def check_concepts(budget: dict[str, Any]) -> list[Finding]:
+    reg: dict[str, dict[str, Any]] = budget["concepts"]
+    out: list[Finding] = []
+    for cid, c in reg.items():
+        for p in c["prereq"]:
+            if p not in reg:
+                out.append(("concept", None, f"{cid} の前提 {p} が concepts にありません"))
+
+    field_level = {
+        "concepts": "teach",
+        "use": "use",
+        "prework": "prework",
+        "early_use": "teach",
+    }
+    placed: dict[str, list[tuple[str, int]]] = {}
+    for d in budget["days"]:
+        for field, level in field_level.items():
+            for cid in d.get(field, []):
+                if cid not in reg:
+                    out.append(
+                        (
+                            "concept",
+                            d["day"],
+                            f"{field} の {cid} が concepts にありません",
+                        )
+                    )
+                    continue
+                if reg[cid]["level"] != level:
+                    out.append(
+                        (
+                            "concept",
+                            d["day"],
+                            f"{cid} は {reg[cid]['level']} なのに {field} に置いてあります",
+                        )
+                    )
+                if field != "early_use":
+                    placed.setdefault(cid, []).append((field, int(d["day"])))
+    for cid, c in reg.items():
+        where = placed.get(cid, [])
+        lv = c["level"]
+        if c.get("dropped_by"):
+            if where:
+                out.append(
+                    (
+                        "concept",
+                        None,
+                        f"{cid} は {c['dropped_by']} で消える概念なのに Day に置いてあります",
+                    )
+                )
+            continue
+        if lv in ("teach", "prework") and len(where) != 1:
+            days = [w[1] for w in where]
+            out.append(
+                (
+                    "concept",
+                    None,
+                    f"{cid}（{lv}）はちょうど1回置きます（今は Day {days or 'なし'}）",
+                )
+            )
+        elif lv == "use" and not where:
+            out.append(
+                (
+                    "concept",
+                    None,
+                    f"{cid}（use）をどの Day で説明するかが use に書いてありません",
+                )
+            )
+        elif lv == "backstage" and where:
+            out.append(
+                (
+                    "concept",
+                    None,
+                    f"{cid} は backstage（教材に載せない）なのに Day に置いてあります",
+                )
+            )
+
+    # 前提の順番。使う時点で前提が手に入っているか。
+    available: set[str] = set()
+    for d in sorted(budget["days"], key=lambda x: x["day"]):
+        today = set(d.get("prework", [])) | set(d.get("use", [])) | set(d.get("early_use", []))
+        have = available | today
+        for i, cid in enumerate(d["concepts"]):
+            for p in reg.get(cid, {}).get("prereq", []):
+                if p not in have and p not in d["concepts"][:i]:
+                    later = taught_day(budget, p)
+                    when = f"Day {later} で教える" if later is not None else "teach としてはどの Day にも無い"
+                    out.append(
+                        (
+                            "prereq",
+                            d["day"],
+                            f"{cid} の前提 {p} が使う時点で手に入っていません（{when}。先に使うなら early_use に書く）",
+                        )
+                    )
+        end = have | set(d["concepts"])
+        for cid in d.get("use", []):
+            for p in reg.get(cid, {}).get("prereq", []):
+                if p not in end:
+                    out.append(
+                        (
+                            "prereq",
+                            d["day"],
+                            f"use の {cid} の前提 {p} がこの Day までにありません",
+                        )
+                    )
+        available = end
+    return out
+
+
+def check_policy(budget: dict[str, Any]) -> list[Finding]:
+    policy = budget["meta"]["policy"]
+    out: list[Finding] = []
+    nums = [int(d["day"]) for d in budget["days"]]
+    if sorted(nums) != list(range(1, len(nums) + 1)):
+        out.append(("policy", None, f"Day の番号が 1 から重ならずに続いていません: {nums}"))
+    cel = int(policy["celebration_day"])
+    cday = next((d for d in budget["days"] if d["day"] == cel), None)
+    if cday is None:
+        out.append(("policy", cel, "祝賀の Day がありません"))
+    else:
+        if nums and cel != max(nums):
+            out.append(("policy", cel, f"祝賀の Day の後ろに Day {max(nums)} があります"))
+        for field in ("features", "concepts", "early_use", "use", "files"):
+            if cday.get(field):
+                out.append(
+                    (
+                        "policy",
+                        cel,
+                        f"祝賀の Day に {field} があります（新機能を入れない）: {cday[field]}",
+                    )
+                )
+    for cid in policy["required_concepts"]:
+        t = taught_day(budget, cid)
+        if t is None:
+            out.append(("policy", None, f"必須の概念 {cid} がどの Day にも教えてありません"))
+        elif t >= cel:
+            out.append(("policy", t, f"必須の概念 {cid} が祝賀の Day 以降にあります"))
+    return out
+
+
+def _is_model(path: str, glob: str) -> bool:
+    return fnmatch.fnmatchcase(path, glob) and not path.endswith("__init__.py")
+
+
+def check_steps(budget: dict[str, Any]) -> list[Finding]:
+    policy = budget["meta"]["policy"]
+    out: list[Finding] = []
+    kinds = {d["day"]: {s.get("kind") for s in d["steps"]} for d in budget["days"]}
+
+    mday = taught_day(budget, policy["migrate_concept"])
+    for d in budget["days"]:
+        schema = False
+        for f in d["files"]:
+            if not _is_model(f["path"], policy["models_glob"]):
+                continue
+            if f.get("mode") == "whole":
+                schema = True
+            elif "schema" not in f:
+                out.append(
+                    (
+                        "migrate",
+                        d["day"],
+                        f"{f['path']}: 既存モデルへのアンカーに schema（表が変わるか）がありません",
+                    )
+                )
+            elif f["schema"]:
+                schema = True
+        need = mday is not None and (d["day"] == mday or (schema and d["day"] > mday))
+        if need and "migrate" not in kinds[d["day"]]:
+            out.append(
+                (
+                    "migrate",
+                    d["day"],
+                    "モデルの表が変わるのに flask db migrate・upgrade の Step（kind: migrate）がありません",
+                )
+            )
+
+    for concept, want, ok in (
+        (policy["commit_from_concept"], "commit", {"commit", "push"}),
+        (policy["push_from_concept"], "push", {"push"}),
+    ):
+        start = taught_day(budget, concept)
+        if start is None:
+            continue
+        for d in budget["days"]:
+            if d["day"] < start or (d["day"] > start and not d["files"]):
+                continue
+            if not (kinds[d["day"]] & ok):
+                out.append(
+                    (
+                        "git",
+                        d["day"],
+                        f"{concept} を教えた後なのに {want} の Step（kind: {want}）がありません",
+                    )
+                )
+    return out
+
+
+# --- 作業ツリーとの突き合わせ ---------------------------------------------------
+
+
 def distributed_patterns(budget: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """distributed の path を1つずつに分ける。
+
+    「migrations/env.py・alembic.ini」のように2つ目以降がディレクトリを省いていたら、1つ目の
+    ディレクトリを補う。補わないと alembic.ini がルート直下のファイルとして読まれ、どこにも当たらない。
+    """
     out = []
     for e in budget.get("distributed", []):
-        for part in str(e.get("path", "")).split(PATH_SEP):
-            part = part.strip()
-            if part:
-                out.append((part, e))
+        raw = e.get("path", "")
+        parts = [str(p).strip() for p in raw] if isinstance(raw, list) else str(raw).split(PATH_SEP)
+        parts = [p.strip() for p in parts if p.strip()]
+        prefix = parts[0].rsplit("/", 1)[0] + "/" if parts and "/" in parts[0].rstrip("/") else ""
+        for i, part in enumerate(parts):
+            if i > 0 and prefix and "/" not in part:
+                part = prefix + part
+            out.append((part, e))
     return out
 
 
@@ -275,9 +647,9 @@ def match_distributed(path: str, patterns: list[tuple[str, dict[str, Any]]]) -> 
     return None
 
 
-def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[tuple[str, Any, str]], int]:
+def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[Finding], int]:
     """files の行数を作業ツリーの実ファイルと比べる。2つ目の値は範囲指定の無いアンカーの数。"""
-    out: list[tuple[str, Any, str]] = []
+    out: list[Finding] = []
     patterns = distributed_patterns(budget)
     sums: dict[str, int] = {}
     now: dict[str, set[Any]] = {}
@@ -309,12 +681,22 @@ def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[tuple[str, Any,
             actual = nonblank(lines[span[0] - 1 : span[1]])
             if actual != f["lines"]:
                 out.append(
-                    ("sync", d["day"], f"{p}: {label} は実ファイルで {actual} 行、lines は {f['lines']}")
+                    (
+                        "sync",
+                        d["day"],
+                        f"{p}: {label} は実ファイルで {actual} 行、lines は {f['lines']}",
+                    )
                 )
     for p, total in sorted(sums.items()):
         lines = read_lines(repo / p)
         if lines is None:
-            out.append(("sync", None, f"{p}: app/ に実ファイルがありません（lines の合計 {total}）"))
+            out.append(
+                (
+                    "sync",
+                    None,
+                    f"{p}: app/ に実ファイルがありません（lines の合計 {total}）",
+                )
+            )
             continue
         actual = nonblank(lines)
         dist = match_distributed(p, patterns)
@@ -334,43 +716,283 @@ def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[tuple[str, Any,
             out.append(("sync", None, f"{p}: {what}は {expected} 行、lines の合計は {total}"))
         for v in sorted(now.get(p, set()), key=str):
             if v is not None and v != actual:
-                out.append(("sync", None, f"{p}: file_lines_now は {v}、実ファイルは {actual} 行"))
+                out.append(
+                    (
+                        "sync",
+                        None,
+                        f"{p}: file_lines_now は {v}、実ファイルは {actual} 行",
+                    )
+                )
     return out, no_range
 
 
-def app_sources(repo: Path) -> list[str]:
-    app = repo / "app"
-    if not app.is_dir():
-        return []
-    found = [
-        p
-        for p in app.rglob("*")
-        if p.is_file() and p.suffix in (".py", ".html") and "__pycache__" not in p.parts
-    ]
-    return sorted(p.relative_to(repo).as_posix() for p in found)
+def tree_files(repo: Path) -> list[str]:
+    """作業ツリーのファイルを相対パスで返す（キャッシュと仮想環境は除く）。"""
+    found: list[str] = []
+    for p in repo.rglob("*"):
+        rel = p.relative_to(repo)
+        if any(part in SKIP_DIRS for part in rel.parts) or not p.is_file() or p.suffix == ".pyc":
+            continue
+        found.append(rel.as_posix())
+    return sorted(found)
 
 
-def check_assign(budget: dict[str, Any], repo: Path) -> list[tuple[str, Any, str]]:
-    out: list[tuple[str, Any, str]] = []
+def in_scope(path: str, scope: list[str]) -> bool:
+    for pat in scope:
+        if pat.endswith("/**"):
+            if path.startswith(pat[:-2]):
+                return True
+        elif "/" not in pat:
+            if "/" not in path and fnmatch.fnmatchcase(path, pat):
+                return True
+        elif fnmatch.fnmatchcase(path, pat):
+            return True
+    return False
+
+
+def scope_files(budget: dict[str, Any], repo: Path) -> list[str]:
+    scope = [str(s) for s in budget["meta"]["policy"]["assign_scope"]]
+    return [p for p in tree_files(repo) if in_scope(p, scope)]
+
+
+def check_assign(budget: dict[str, Any], repo: Path) -> list[Finding]:
+    out: list[Finding] = []
     patterns = distributed_patterns(budget)
     typed = {f["path"] for d in budget["days"] for f in d["files"]}
-    for p in app_sources(repo):
+    for p in scope_files(budget, repo):
         if p not in typed and match_distributed(p, patterns) is None:
-            out.append(("assign", None, f"{p}: 写経（days）にも配布（distributed）にも入っていません"))
+            out.append(
+                (
+                    "assign",
+                    None,
+                    f"{p}: 写経（days）にも配布（distributed）にも入っていません",
+                )
+            )
     for p in sorted(typed):
         dist = match_distributed(p, patterns)
         if dist is not None and dist.get("typed_lines") is None:
-            out.append(("dual", None, f"{p}: distributed と days の両方に入っています（{dist.get('path')}）"))
+            out.append(
+                (
+                    "dual",
+                    None,
+                    f"{p}: distributed と days の両方に入っています（{dist.get('path')}）",
+                )
+            )
     return out
 
 
-def run(
-    budget_path: Path, repo: Path
-) -> tuple[list[dict[str, Any]], list[tuple[str, Any, str]], dict[str, Any]]:
+def check_totals_now(budget: dict[str, Any], repo: Path) -> list[Finding]:
+    """meta.totals の now を数え直す。写経に入れたファイル（骨組み配布は全体）と、
+    まだどこにも割り当てていない app/ の .py・.html の合計。"""
+    patterns = distributed_patterns(budget)
+    typed = {f["path"] for d in budget["days"] for f in d["files"]}
+    pending = {
+        p
+        for p in scope_files(budget, repo)
+        if p.startswith("app/")
+        and p.endswith((".py", ".html"))
+        and p not in typed
+        and match_distributed(p, patterns) is None
+    }
+    nb = ph = 0
+    for p in sorted(typed | pending):
+        lines = read_lines(repo / p)
+        if lines is None:
+            continue
+        nb += nonblank(lines)
+        ph += len(lines)
+    out: list[Finding] = []
+    t = budget["meta"]["totals"]
+    for key, val in (("nonblank_now", nb), ("physical_now", ph)):
+        if t[key] != val:
+            out.append(
+                (
+                    "totals-now",
+                    None,
+                    f"meta.totals.{key} は {t[key]}、作業ツリーで数え直すと {val}",
+                )
+            )
+    return out
+
+
+def first_days(budget: dict[str, Any]) -> tuple[dict[str, int], dict[str, int]]:
+    first: dict[str, int] = {}
+    last: dict[str, int] = {}
+    for d in budget["days"]:
+        for f in d["files"]:
+            first.setdefault(f["path"], int(d["day"]))
+            last[f["path"]] = max(last.get(f["path"], 0), int(d["day"]))
+    return first, last
+
+
+def check_endpoints(budget: dict[str, Any], repo: Path) -> list[Finding]:
+    patterns = distributed_patterns(budget)
+    first, last = first_days(budget)
+    bp_day: dict[str, int] = {}
+    for p in first:
+        if p.endswith(".py"):
+            for m in BLUEPRINT.finditer("\n".join(read_lines(repo / p) or [])):
+                bp_day.setdefault(m.group(1), first[p])
+    candidates = set(first) | {
+        p for p in scope_files(budget, repo) if match_distributed(p, patterns) is not None
+    }
+    out: list[Finding] = []
+    for p in sorted(candidates):
+        lines = read_lines(repo / p)
+        if lines is None:
+            continue
+        dist = match_distributed(p, patterns) if p not in last else None
+        # 配布物は Day0 から手元にあるが、画面に出るのはそれを使う Day から（used_from_day）。
+        written = last.get(p, int((dist or {}).get("used_from_day") or 0))
+        for no, line in enumerate(lines, 1):
+            for m in URL_FOR.finditer(line):
+                bp = m.group(1)
+                if bp in bp_day and bp_day[bp] > written:
+                    when = f"Day {written} " if written else "配布（Day0）"
+                    out.append(
+                        (
+                            "endpoint",
+                            written or None,
+                            f"{p}:{no}: url_for('{bp}.{m.group(2)}') は Day {bp_day[bp]} に作る Blueprint。"
+                            f"{when}から Day {bp_day[bp] - 1} まで BuildError になります",
+                        )
+                    )
+    return out
+
+
+# --- テスト ---------------------------------------------------------------------
+
+
+def _day_mark(node: ast.expr) -> int | None:
+    """pytest.mark.day(N) なら N を返す。リストなら中から探す。"""
+    if isinstance(node, (ast.List, ast.Tuple)):
+        for e in node.elts:
+            n = _day_mark(e)
+            if n is not None:
+                return n
+        return None
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "day"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, int)
+    ):
+        return int(node.args[0].value)
+    return None
+
+
+def _decorated_day(
+    node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
+) -> int | None:
+    for dec in node.decorator_list:
+        n = _day_mark(dec)
+        if n is not None:
+            return n
+    return None
+
+
+def collect_tests(repo: Path) -> tuple[dict[str, int | None], dict[str, list[str]]]:
+    """tests/ のテスト ID と、一番近い day マーカーを返す。2つ目は各ファイルの先頭の app の import。"""
+    tests: dict[str, int | None] = {}
+    imports: dict[str, list[str]] = {}
+    root = repo / "tests"
+    if not root.is_dir():
+        return tests, imports
+    for path in sorted(root.rglob("*.py")):
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        rel = path.relative_to(repo).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        mods: list[str] = []
+        module_day: int | None = None
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "app":
+                mods.append(node.module)
+            elif isinstance(node, ast.Import):
+                mods += [a.name for a in node.names if a.name.split(".")[0] == "app"]
+            elif isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "pytestmark" for t in node.targets
+            ):
+                module_day = _day_mark(node.value)
+        imports[rel] = mods
+        name = path.name
+        if not (name.startswith("test_") or name.endswith("_test.py")):
+            continue
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test"):
+                tests[f"{rel}::{node.name}"] = _decorated_day(node) or module_day
+            elif isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+                cls_day = _decorated_day(node) or module_day
+                for sub in node.body:
+                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name.startswith(
+                        "test"
+                    ):
+                        tests[f"{rel}::{node.name}::{sub.name}"] = _decorated_day(sub) or cls_day
+    return tests, imports
+
+
+def module_path(mod: str, repo: Path) -> str:
+    base = mod.replace(".", "/")
+    return f"{base}/__init__.py" if (repo / base).is_dir() else f"{base}.py"
+
+
+def check_tests(budget: dict[str, Any], repo: Path) -> list[Finding]:
+    tests, imports = collect_tests(repo)
+    out: list[Finding] = []
+    assigned: dict[str, int] = {}
+    for d in budget["days"]:
+        for tid in d.get("test_markers", []):
+            if tid in assigned:
+                out.append(("tests", d["day"], f"{tid} は Day {assigned[tid]} にもあります"))
+                continue
+            assigned[tid] = int(d["day"])
+            if tid not in tests:
+                out.append(("tests", d["day"], f"{tid} が tests/ にありません"))
+    for tid in sorted(tests):
+        if tid not in assigned:
+            out.append(("tests", None, f"{tid} がどの Day の test_markers にも入っていません"))
+    for tid, day in sorted(assigned.items()):
+        if tid in tests and tests[tid] != day:
+            out.append(
+                (
+                    "marker",
+                    day,
+                    f"{tid}: tests/ のマーカーは day({tests[tid]})、日割りは Day {day}",
+                )
+            )
+
+    patterns = distributed_patterns(budget)
+    first, _ = first_days(budget)
+    for rel, mods in sorted(imports.items()):
+        if rel.endswith("conftest.py"):
+            scope_dir = rel.rsplit("/", 1)[0] + "/"
+            days = [d for t, d in assigned.items() if t.startswith(scope_dir)]
+        else:
+            days = [d for t, d in assigned.items() if t.startswith(rel + "::")]
+        if not days:
+            continue
+        earliest = min(days)
+        for mod in mods:
+            mp = module_path(mod, repo)
+            mday = 0 if match_distributed(mp, patterns) is not None else first.get(mp)
+            if mday is not None and mday > earliest:
+                out.append(
+                    (
+                        "test-import",
+                        earliest,
+                        f"{rel}: 先頭で {mod}（Day {mday} に書く）を import するので、Day {earliest} の時点で収集できません",
+                    )
+                )
+    return out
+
+
+def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Finding], dict[str, Any]]:
     budget = load(budget_path)
     limits = limits_of(budget)
     excess = compute_excess(budget, limits)
-    findings: list[tuple[str, Any, str]] = []
+    findings: list[Finding] = []
     for e in excess:
         if e["item"] == "early_use":
             msg = f"後の Day に教える概念を先に使う: {', '.join(e['value'])}"
@@ -379,9 +1001,15 @@ def run(
         findings.append(("over", e["day"], msg))
     findings += check_over(budget, excess)
     findings += check_totals(budget)
+    findings += check_concepts(budget)
+    findings += check_policy(budget)
+    findings += check_steps(budget)
     sync, no_range = check_sync(budget, repo)
     findings += sync
     findings += check_assign(budget, repo)
+    findings += check_totals_now(budget, repo)
+    findings += check_tests(budget, repo)
+    findings += check_endpoints(budget, repo)
     return excess, findings, {"budget": budget, "limits": limits, "no_range": no_range}
 
 
@@ -389,13 +1017,15 @@ def print_days(budget: dict[str, Any], limits: dict[str, int], excess: list[dict
     over_items: dict[int, set[str]] = {}
     for e in excess:
         over_items.setdefault(e["day"], set()).add(e["item"])
-    print("Day | 写経 | 概念 | ファイル | 分 | 超過")
+    overhead = overhead_of(budget)
+    print("Day | 写経 | 概念 | ファイル | 分 | 先に使う | 超過")
     for d in budget["days"]:
-        v = day_values(d)
+        v = day_values(d, overhead)
         cells = [f"{v[k]}{'*' if k in over_items.get(d['day'], set()) else ''}" for k in DEFAULT_LIMITS]
         marks = ", ".join(sorted(over_items.get(d["day"], set())))
-        print(f"{d['day']:>3} | " + " | ".join(cells) + f" | {marks}")
-    print(f"上限: {limits}（* が超過）")
+        early = len(d.get("early_use", []))
+        print(f"{d['day']:>3} | " + " | ".join(cells) + f" | {early} | {marks}")
+    print(f"上限: {limits}（* が超過。分は Step の合計＋写経のある Day の説明と詰まりの分 {overhead}）")
 
 
 def main(argv: list[str]) -> int:
@@ -403,9 +1033,15 @@ def main(argv: list[str]) -> int:
     ap.add_argument("budget", nargs="?", default=str(DEFAULT_BUDGET))
     ap.add_argument("--repo", default=str(REPO), help="app/ を数えるリポジトリのルート")
     ap.add_argument(
-        "--report", action="store_true", help="超過のある Day を一覧にする（over に書いた超過では落とさない）"
+        "--report",
+        action="store_true",
+        help="超過のある Day を一覧にする（over に書いた超過では落とさない）",
     )
-    ap.add_argument("--material", metavar="DIR", help="本文のコードブロックの行数を数える（Phase 4 で実装）")
+    ap.add_argument(
+        "--material",
+        metavar="DIR",
+        help="本文のコードブロックの行数を数える（Phase 4 で実装）",
+    )
     args = ap.parse_args(argv[1:])
 
     if args.material is not None:
@@ -450,12 +1086,14 @@ def main(argv: list[str]) -> int:
         if bad:
             print(f"❌ check_day_budget --report: 下書きの数が食い違っています（{len(bad)} 件）")
             return 1
-        print(f"✅ check_day_budget --report: over の記録と合計は一致（ゲートでは FATAL {len(findings)} 件）")
+        print(
+            f"✅ check_day_budget --report: over の記録・合計・概念の順番・Step の抜けは一致（ゲートでは FATAL {len(findings)} 件）"
+        )
         return 0
     if findings:
         print(f"❌ check_day_budget: FATAL {len(findings)} 件")
         return 1
-    print("✅ check_day_budget: 上限内で、app/ とも一致")
+    print("✅ check_day_budget: 上限内で、app/・tests/ とも一致")
     return 0
 
 
