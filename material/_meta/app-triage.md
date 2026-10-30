@@ -30,7 +30,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `mypy.ini` の `python_version` | 3.11 → 3.14 | mypy 1.20.2 で ci-fast rc=0 | なし | — | なし | 除外（lint の設定は教材に載せない） |
 | `.github/workflows/ci.yml` | matrix を `"3.14"`、Poetry を `--version 2.5.1` で固定 | 公式インストーラ（install.python-poetry.org）は `--version` か環境変数 `POETRY_VERSION` を読む（スクリプトの :876,:922 を確認） | なし | — | なし | 除外 |
 | `.tool-versions` | `python 3.14.6` / `poetry 2.5.1` | 手元で検証した版。Render の `PYTHON_VERSION`（パッチまで必須）を決めたら同じ値に合わせる | なし | — | なし | 除外 |
-| `render.yaml` の `PYTHON_VERSION`・`POETRY_VERSION` | **この書き手は触らない**（C-PROD の書き手3） | Render は `POETRY_VERSION` で版を変えられ、既定はサービスの作成日で 2.1.3 / 1.7.1 / 1.x と変わる。既存サービスの作成日は見えないので、2.5.1 を明示する | — | — | — | — |
+| `render.yaml` の `PYTHON_VERSION`・`POETRY_VERSION` | `3.11.11` → `3.14.6`、`POETRY_VERSION=2.5.1` を追加（C-PROD） | Render は `POETRY_VERSION` で版を変えられ、既定はサービスの作成日で 2.1.3 / 1.7.1 / 1.x と変わる。既存サービスの作成日は見えないので 2.5.1 を明示する。`PYTHON_VERSION` はパッチ版まで必須で「any released version from 3.7.3 onward」を受け付ける。手元で同じ版を再現できる 3.14 の最新が uv の 3.14.6 なのでこれにした（詳細は下の「render.yaml」節） | — | — | — | 除外 |
 | `pyproject.toml` の black `target-version` | `py311` のまま | black 24.10.0 は py313 までしか知らない。py314 にするには black を 25 系以降へ上げる判断（整形結果が変わる）が要る | — | — | — | — |
 
 根拠（取得日はすべて 2026-10-30）:
@@ -63,7 +63,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | 対象 | 処置 | 理由 | Workdock との差 | 教材の Day | 量予算への影響 | 配布の区分 |
 |---|---|---|---|---|---|---|
 | `app/__init__.py` の DB 設定ブロック | 実装（上の規則） | 上記 | なし | 設定を教える Day（Phase 3.6 で確定） | `normalize_database_url` が約25行増える。教材で全部を写経させるか、Postgres の分岐を配布に回すかは Phase 3.6 で決める | 写経 |
-| `init_db.py` | seed 専用に書き直し（create_all・SQLite の強制・空ファイル作成を削除） | テーブルは `flask db upgrade` だけが作る。中身は `flask seed` と同じ `seed_test_data()` で二重になっている。扱いは下の「ルート直下」表（暫定で残し、render.yaml を直す C-PROD で削除） | なし | — | — | 除外 |
+| `init_db.py` | seed 専用に書き直し（bad6865）→ 削除（render.yaml を直した C-PROD） | テーブルは `flask db upgrade` だけが作る。中身は `flask seed` と同じ `seed_test_data()` で二重になっていた。呼び元の render.yaml の build 6行目を消したので削除した（下の「ルート直下」表） | なし | — | — | 削除 |
 
 根拠（取得日はすべて 2026-10-30）:
 - https://docs.sqlalchemy.org/en/20/core/engines.html （「The PostgreSQL dialect uses psycopg2 as the default DBAPI.」）
@@ -193,6 +193,34 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 
 修正前の app（40ddd31 の git archive）に health 以外の新しいテストを当てると 41件中25件が失敗する（scratchpad の `p35/w2/head-tests.log`）。
 
+## render.yaml と poetry.toml（Phase 3.5 で実施。C-PROD）
+
+決定: **Poetry の版は envVars の `POETRY_VERSION=2.5.1` の1か所で決める。** buildCommand の `pip install --upgrade pip` と `pip install poetry` は消し、1行目の `poetry --version` で実際に動いた版をビルドログに出す。
+依存の入れ先は envVars の `POETRY_VIRTUALENVS_CREATE=false` で決め、buildCommand の `poetry config virtualenvs.create false` は消す。テーブルの作成は startCommand の前段の `flask db upgrade` に置き、build では DB に触れない。
+
+| 対象 | 修正前 | 修正後 | 理由 |
+|---|---|---|---|
+| buildCommand の `pip install --upgrade pip`・`pip install poetry` | あり（版の指定なし） | 削除 | Render の Python ランタイムには Poetry が入っていて、`POETRY_VERSION` で版を選べる（render.com/docs/poetry-version）。`pip install poetry` を残すと、版を決める場所が2か所になり、PATH の順番（docs に記載なし）でどちらが動くかが変わる |
+| buildCommand の1行目 | — | `poetry --version` | PATH の順番は一次ドキュメントで確かめられないので、Render のビルドログで実際の版を読めるようにする |
+| `poetry config virtualenvs.create false` | buildCommand の3行目 | 削除し、envVars に `POETRY_VIRTUALENVS_CREATE="false"` | `poetry config`（`--local` なし）はグローバル設定に書くが、tracked の poetry.toml（create = true、in-project = true）のほうが優先されて効かない。環境変数はファイルより優先される（python-poetry.org/docs/configuration/ の Configuration sources: 「1. Environment variables … 2. The local poetry.toml file 3. The global config.toml file」）。`poetry config` を実行しないので、設定ファイルへの書き込みも起きない |
+| `poetry install --no-dev` | buildCommand の4行目 | `poetry install --only main --no-interaction` | `--no-dev` は Poetry 2.0.0 で削除され、2.1.3（Render の既定）でも 2.5.1 でも「The option "--no-dev" does not exist」で失敗する。`--only main` は dev group を入れない |
+| `python init_db.py` | buildCommand の6行目 | 削除（init_db.py も削除） | build で DB に触れない。テーブルは `flask db upgrade` だけが作る |
+| `flask db upgrade` | 無し | startCommand の前段（`flask db upgrade && gunicorn …`） | preDeployCommand は「available for paid web services」だけ（render.com/docs/deploys）。web service の plan は render.yaml に無く、ダッシュボードの plan は見えないので、どの plan でも動く形にした。upgrade が失敗すると gunicorn は起動せず、ヘルスチェックが通らないので新しいデプロイに切り替わらない（render.com/docs/health-checks）。有料 plan と確かめられたら preDeployCommand へ移す。インスタンスを2つ以上にすると upgrade が並んで走る（今は既定の1つ） |
+| seed | build の `python init_db.py` で毎回 | 自動では行わない | seed の管理者は README に既定パスワード（Admin123!）が載っている。修正前は本番が SQLite（デプロイのたびに消える）で動いていたが、修正後は消えない Postgres に入るので、公開された既定パスワードの管理者が残り続ける。デモ用の利用者が要るかは磯貝さんの判断に残す。要るなら、有料 plan は Render の Shell で `flask seed`、Free の web service は Shell が無い（render.com/docs/ssh の表で「Free web service ❌」）ので、DB の External URL を `DATABASE_URL` に入れて手元から `flask seed` |
+| `PYTHON_VERSION` | `3.11.11` | `3.14.6` | `pyproject.toml` の `>=3.14,<3.15` に合わせる。Render は「fully qualified」なパッチ版が必須で、3.7.3 以降の「any released version」を受け付ける（render.com/docs/python-version）。手元のスモークで同じ版を再現できるのが uv の 3.14.6 までなので、この版にした。`.tool-versions`・README も同じ値 |
+| `mkdir -p instance logs uploads` | あり | 残す | DB に触れない。`instance/` は `create_app` も作る。`logs`・`uploads` を app が使うかは今回は確かめていない（範囲外） |
+| `FLASK_ENV` | `production` | 変更しない | Flask 2.3 で廃止された変数で、何も効かない見込み（確かめていない。範囲外） |
+| `.github/workflows/deploy.yml` | python 3.11・版なしの `pip install poetry`・`--no-dev` | python 3.14・`poetry==2.5.1`・`--only main` | 同じ種類の誤り。トリガーは存在しない main への push なので今は動かない |
+
+根拠（取得日はすべて 2026-10-30）:
+- https://render.com/docs/poetry-version （「It's automatically included in Render's native Python runtime. To specify a Poetry version, set your service's POETRY_VERSION environment variable」、既定 2.1.3）
+- https://render.com/docs/python-version （「You must specify a fully qualified version」「You can specify any released version from 3.7.3 onward」）
+- https://render.com/docs/deploys （「The pre-deploy command is available for paid web services, private services, and background workers.」）
+- https://render.com/docs/health-checks （「If this condition is not met within 15 minutes, Render cancels the deploy and continues routing traffic to your service's existing instances.」）
+- https://render.com/docs/ssh 、https://render.com/docs/free （Free の web service は Shell と one-off job が使えない）
+- https://python-poetry.org/docs/configuration/ （Configuration sources、`installer.no-binary` の型 `string | boolean`）
+- https://github.com/python-poetry/poetry/blob/main/CHANGELOG.md （2.0.0 で非推奨の CLI オプションと `installer.modern-installation = false` を削除）
+
 ## ルート直下の tracked ファイル（Phase 3.5 で実施）
 
 `git ls-files | grep -v /` の全件と、削除したファイルを1行ずつ載せる。表と実物の突き合わせは `scripts/check-root-triage.sh`（検証5）で行い、
@@ -208,21 +236,21 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `.markdownlint.json` | 残す | package.json の lint:markdown が読む教材道具 | — | — | 除外 |
 | `.node-version` | 残す | textlint 用の Node 22。学習者は使わない | — | — | 除外 |
 | `.textlintrc.json` | 残す | 教材道具 | — | — | 除外 |
-| `.tool-versions` | 書き直した（1562e41） | python 3.14.6・poetry 2.5.1。Render の PYTHON_VERSION を決めたら合わせる | — | — | 除外 |
+| `.tool-versions` | 書き直した（1562e41） | python 3.14.6・poetry 2.5.1。render.yaml の `PYTHON_VERSION`・`POETRY_VERSION` と同じ値（手元で検証できる 3.14 の最新が uv の 3.14.6 なので、Render もこの版にそろえた） | — | — | 除外 |
 | `AGENTS.md` | 残す | 指示の正本 | — | — | 除外 |
 | `Makefile` | 書き直した | Taskfile.yml を消したので `-x "Taskfile.yml"` を削除。除外の追加は Phase 3.7 | — | — | 除外 |
-| `README.md` | 一部を直した | seed のコマンド（`python -m app.seed` は何もしない→`flask seed`）、既定パスワード（Admin123!）、Python・Poetry の版、pre-commit の案内（依存ごと削除）。LICENSE のリンク切れ・clone URL・Render の PYTHON_VERSION（書き手3）・Day1 と同じ手順への全面書き直しは Phase 3.7 | 1 | — | 配布 |
+| `README.md` | 一部を直した | seed のコマンド（`python -m app.seed` は何もしない→`flask seed`）、既定パスワード（Admin123!）、Python・Poetry の版、pre-commit の案内（依存ごと削除）、Render の環境変数（`PYTHON_VERSION` 3.14.6・`POETRY_VERSION` 2.5.1・`POETRY_VIRTUALENVS_CREATE` false。render.yaml と同じ値）。LICENSE のリンク切れ・clone URL・Day1 と同じ手順への全面書き直しは Phase 3.7 | 1 | — | 配布 |
 | `config.py` | 書き直した | `create_app("testing")` を呼ぶ所が無く、一度も効いていなかった。`create_app` が最初に `config.Config` を読む形にし、変わらない設定値（Cookie・セッション・上限）だけを置く。DB の URL と SECRET_KEY は環境で決まるので `create_app` 側（`.env` を読んだ後）。死んでいた CACHE_*・init_app・UPLOAD_FOLDER・TestConfig は削除 | 設定を教える Day | 約20行 | 写経 |
-| `gunicorn.conf.py` | 残す（内容の見直しは C-PROD の書き手3） | render.yaml の startCommand が使う。`worker_connections` は sync では効かない | 19 | 約20行 | 写経 |
-| `init_db.py` | 残す（暫定。seed 専用、bad6865） | render.yaml の build 6行目が呼ぶ本番の経路なので、この書き手は消さない。中身は `flask seed` と同じなので、render.yaml の build から外す C-PROD（書き手3）と同じ commit で削除する。教材では `flask seed` を教え、写経にはしない（REAL_ROOT_FILES から外した） | — | — | 除外 |
+| `gunicorn.conf.py` | 残す（変更しない） | render.yaml の startCommand が使う。`worker_connections` は sync では効かない。`workers = cpu*2+1` が 512MB の plan でメモリ不足になるかは未検証（今回の範囲外として記録だけ） | 19 | 約20行 | 写経 |
+| `init_db.py` | 削除（render.yaml を直した C-PROD） | 中身は `flask seed` と同じ `seed_test_data()` で、呼んでいたのは render.yaml の build 6行目だけだった。build で DB に触れないようにしたので呼び元が無くなった。本番の seed は自動では行わない（既定パスワードが README に載った管理者を、消えない Postgres に入れないため）。教材では `flask seed` を教える | — | — | 削除 |
 | `mypy.ini` | 書き直した（1562e41） | python_version 3.14 | — | — | 配布 |
 | `package-lock.json` | 残す | 教材道具 | — | — | 除外 |
 | `package.json` | 残す | 教材道具 | — | — | 除外 |
 | `poetry.lock` | 作り直した（bad6865・a5b73f2） | Python 3.14・psycopg、未使用の依存の削除 | — | — | 配布 |
-| `poetry.toml` | 書き直す（C-PROD の書き手3） | `[build-system]` と廃止された `modern-installation` を消し、render.yaml の POETRY_VIRTUALENVS_CREATE と一緒に直す | — | — | 配布 |
+| `poetry.toml` | 書き直した（C-PROD） | pyproject と重複し poetry.toml の設定項目でもない `[build-system]`、2.0.0 で廃止された `installer.modern-installation`、型が違う（docs は string か boolean、ここは配列）`installer.no-binary = []` を削除。`[virtualenvs]` の in-project は Day1 で `.venv` をフォルダの中に見せるため残す。Render では envVars の `POETRY_VIRTUALENVS_CREATE=false` がこれより優先される。`[repositories.pypi]` は publish 先の設定で install には効かない（`poetry source show` は「No sources configured」）が、今回の範囲外として残した | 1 | — | 配布 |
 | `pyproject.toml` | 書き直した | Python・SQLAlchemy・psycopg（bad6865）、未使用の依存の削除（a5b73f2）、pytest の死に設定の削除（441471a） | 1 | — | 写経 |
 | `pytest.ini` | 書き直した（441471a） | `[pytest]`・pythonpath・day マーカー | — | — | 除外 |
-| `render.yaml` | 書き直す（C-PROD の書き手3） | `--no-dev`、Poetry の版、build での `python init_db.py`、PYTHON_VERSION | — | — | 除外 |
+| `render.yaml` | 書き直した（C-PROD） | 下の「render.yaml」節 | — | — | 除外 |
 | `renovate.json` | 残す（変更しない） | 今は動いていない見込み。有効にすると minor/patch の automerge が develop→Render の autoDeploy になる（PR 本文に書く） | — | — | 除外 |
 | `setup.py` | 削除（294379f） | setuptools のビルド定義の慣習名なのに、中身は空の instance/site.db と .env を作るだけ。DB は `flask db upgrade`、`instance/` は `create_app` が作る（tests/test_database_config.py で固定）。labeler.yml・dependency-review.yml の paths からも外した | — | — | 削除 |
 | `Taskfile.yml` | 削除（294379f） | go-task を別に入れる必要があり、完全未経験者の道具が1つ増える。中身は setup.py と何もしない `python -m app.seed` を呼んでいた。教材では `poetry run flask …` を直接教える。Makefile の `-x` と、script/test-ci-fast.sh（ci-fast.sh を直接叩く形に書き直した）も直した | — | — | 削除 |

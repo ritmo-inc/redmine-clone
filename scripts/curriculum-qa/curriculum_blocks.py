@@ -143,7 +143,7 @@ TRAILING_NOTE = re.compile(r"^(.*?)\s*([（(][^（()）]*[）)])\s*$")
 REAL_PREFIXES = ("app/", "tests/", "migrations/")
 # 教材で作成するルート直下のファイルだけを許可し、説明用の名前を実ファイルにしない。
 # material/_meta/app-triage.md の「ルート直下」表で配布の区分が「写経」のものと揃える
-# （削除したファイルは含めず、init_db.py は教材で書かせない）。Phase 3.7 で scaffold-manifest.json の
+# （削除したファイルは含めない）。Phase 3.7 で scaffold-manifest.json の
 # 「写経」行から作るようにし、手書きの集合を2か所に持たない。
 REAL_ROOT_FILES = frozenset({"config.py", "pyproject.toml", "gunicorn.conf.py"})
 # 写経対象として扱う言語。bash は同じ `# filepath:` の書式を使うが、読者が実ファイルへ

@@ -82,7 +82,7 @@ applyTo: "**"
 - `cloudrun/Dockerfile`を修正 → **「他にもDockerfileがあるかも」と疑う**
 - `pyproject.toml`のバージョン更新 → **「poetry.lock, render.yaml, .tool-versions にも同じ値があるかも」と疑う**
 - `.github/workflows/deploy.yml`を修正 → **「他のワークフローファイルにも同じ設定があるかも」と疑う**
-- `config.py`を修正 → **「app/__init__.py や init_db.py にも同じ設定があるかも」と疑う**
+- `config.py`を修正 → **「app/__init__.py や .env.example、render.yaml の envVars にも同じ設定があるかも」と疑う**
 
 **作業手順（必須）：**
 

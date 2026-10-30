@@ -166,7 +166,9 @@ app/
 2. Render で新しい Web サービスを作成
 3. フォークしたリポジトリを接続
 4. 環境変数の追加:
-   - `PYTHON_VERSION`: 3.11.11
+   - `PYTHON_VERSION`: 3.14.6
+   - `POETRY_VERSION`: 2.5.1
+   - `POETRY_VIRTUALENVS_CREATE`: false（値は `render.yaml` の envVars と同じ）
    - `SECRET_KEY`: あなたのシークレットキー
    - `DATABASE_URL`: あなたのデータベース URL
 
