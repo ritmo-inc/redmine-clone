@@ -1,0 +1,123 @@
+# scripts/curriculum-qa 移植の仕分け（Phase 3）
+
+移植元は姉妹教材（task-app）の `scripts/curriculum-qa/`（tracked 87 本、比較の基準は task-app の commit `072a8f9`）。
+レビュー時点の想定は47本だったが、移植時に `git ls-files` で数えると 87 本あった。
+1本ずつ「そのまま／Flask 向けに作り直す／削除」に分けた。この表は `git show 072a8f9:<file>` と redmine 側の内容の比較から生成している。
+
+| 区分 | 本数 |
+|---|---|
+| そのまま | 13 |
+| Flask 向けに作り直す | 36 |
+| 削除 | 38 |
+
+追加したもの: `vendor-files.sh`（移植元の `.github/ci/phase/vendor-files.sh` と同じ判定。SKILL.md の共通節が vendor 照合を前提にしているので、
+redmine-clone では check_quality.sh から呼ぶ）。
+
+## check_quality.sh の顔ぶれ（基準値）
+
+| 一覧 | 移植前（task-app） | 移植後（redmine-clone） |
+|---|---|---|
+| CORPUS_CHECKS | 23 | 13 |
+| SELF_TESTS | 37 | 24 |
+
+外したもの:
+
+- CORPUS_CHECKS から10本: check_procedure_order・check_tag_balance・check_unclosed_screen・check_false_success・check_jsx_marker・
+  check_ja_line_break・check_scaffold_src_sync・check_version_split・check_complete_code・check_complete_section_fences
+- SELF_TESTS から13本: 上の10本の自己テストと、test_check_scaffold_alignment・test_build_day_snapshots・test_shoot_screenshots
+- 足したものは無い（test_sale_package と test_build_zip は中身を Makefile 版に作り直して残した）
+
+外した理由は下の表の「削除」行にある。作り直す時期は、写経ビルドと fence-spec に依存するものが Phase 3.8、
+scaffold に依存するものが Phase 3.7。
+
+## 全件
+
+| ファイル | 区分 | 理由・変更点 |
+|---|---|---|
+| `build_day_snapshots.py` | 削除 | 写経ビルド。tsc・create-next-app・scaffold 前提（2,135行）。Phase 3.8 で Flask の reader-tree 方式に作り直す |
+| `check-sale-package.sh` | 削除 | 姉妹教材の販売 ZIP 名に固定した検査。ZIP の検査は sale_package（Makefile 読み）と test_build_zip に置き換えた |
+| `check_anchor.py` | Flask 向けに作り直す | FILEPATH と実ファイルの判定を curriculum_blocks から import（src/ 直書きを廃止） |
+| `check_code_completeness.py` | Flask 向けに作り直す | filepath 必須の言語を CODE_LANGS に揃え、省略コメントの書き出しに `#`・`{#`・`<!--` を追加 |
+| `check_complete_code.py` | 削除 | 「完成コード全体」節と src/ の照合。build_day_snapshots の版判定（render / version_groups）に依存。Phase 3.8 で fence-spec と一緒に作り直す |
+| `check_complete_section_fences.py` | 削除 | 「完成コード全体」節のフェンス検査。build_day_snapshots.is_complete_file に依存。Phase 3.8 で作り直す |
+| `check_comprehension.py` | Flask 向けに作り直す | TECH_TERMS を Flask の用語に置き換え |
+| `check_crossref.py` | Flask 向けに作り直す | 例と IGNORE を Flask の名前に |
+| `check_false_success.py` | 削除 | 構造が閉じていない日の「エラーが出なくなります」検査。check_tag_balance に依存 |
+| `check_fence_roles.py` | Flask 向けに作り直す | プレースホルダー注記に Jinja コメント（`{#`）を追加。例を Python に |
+| `check_ja_line_break.py` | 削除 | JSX テキスト内の日本語の途中改行を TS の字句解析で見る。Jinja/HTML 版が要るなら字句解析から作り直す（Phase 3.8 で判断） |
+| `check_jsx_marker.py` | 削除 | JSX の子要素の `//` 目印検査。Jinja で `#` が地の文になる問題は FILEPATH の書式（`{# #}`）で扱う |
+| `check_no_skip.py` | Flask 向けに作り直す | filepath 必須の言語を CODE_LANGS に揃える。GUI 語の Vercel を Render に |
+| `check_procedure_order.py` | 削除 | tRPC の手続きの定義順の検査。Flask では該当なし（url_for の実在は Phase 3.8 の写経ビルドで見る） |
+| `check_quality.sh` | Flask 向けに作り直す | CORPUS_CHECKS・SELF_TESTS を移植後の顔ぶれにし、vendor-files の照合を追加。教材0本のディレクトリでも退行テストを走らせる |
+| `check_quiz.py` | Flask 向けに作り直す | 由来のコメントの日数表記だけ直す |
+| `check_scaffold_curriculum_alignment.py` | 削除 | scaffold と教材の import の整合。日ごとの例外表（:218-289）は姉妹教材の day07/08/30 固有。scaffold 未作成のため Phase 3.7 で作り直す |
+| `check_scaffold_src_sync.py` | 削除 | scaffold 配布物（scripts/_*）と src/ のずれ検査。scaffold は Phase 3.7 で設計する |
+| `check_setext_heading.py` | Flask 向けに作り直す | 同上 |
+| `check_step_length.py` | そのまま | 変更なし |
+| `check_step_ref.py` | そのまま | 教材の置き場のパス（30days→21days）だけ置換 |
+| `check_step_time.py` | Flask 向けに作り直す | 日ごとの例外表 NO_TABLE_DAYS を redmine 用に（表を持たない日は作らないので空） |
+| `check_tag_balance.py` | 削除 | JSX タグの開閉の収支を TS の字句解析（mask_code）で数える。Jinja のブロック（{% for %}/{% endfor %}）の収支は別物で、写経ビルドと一緒に作る |
+| `check_tech_stack.py` | Flask 向けに作り直す | 作り直し: 指定 UI ライブラリ必須・別ライブラリ禁止 → 他フレームワーク（Django・FastAPI ほか）の import、`# type: ignore`・`# noqa`、jQuery・Chart.js・D3.js の禁止 |
+| `check_terms.py` | Flask 向けに作り直す | 同上 |
+| `check_tone.py` | そのまま | 変更なし |
+| `check_unclosed_screen.py` | 削除 | 閉じていない JSX ファイルの画面を見せていないかの検査。check_tag_balance に依存 |
+| `check_unused_image.py` | そのまま | 教材の置き場のパス（30days→21days）だけ置換 |
+| `check_variants.py` | そのまま | 教材の置き場のパス（30days→21days）だけ置換 |
+| `check_version_split.py` | 削除 | 「完成版」の並びの検査。build_day_snapshots の starts_module（TS の export 判定）に依存。Phase 3.8 で作り直す |
+| `check_visualization.py` | Flask 向けに作り直す | 日ごとの例外表（SCREENSHOT_EXEMPT・Mermaid 必須の日）を redmine 用にする。Day が無いので空。必須の日はモジュール定数 REQUIRED_MERMAID_DAYS に出した |
+| `check_why.py` | Flask 向けに作り直す | 検査対象の言語を tsx 系から CODE_LANGS と同じ顔ぶれに |
+| `check_zip_reference.py` | Flask 向けに作り直す | 照合先の判定を sale_package.not_in_zip に置き換え、置き場の名前を tracked ファイルから作る（src/・prisma/ 直書きを廃止） |
+| `curriculum_blocks.py` | Flask 向けに作り直す | REAL_PREFIXES=`app/ tests/ migrations/`、REAL_ROOT_FILES=`config.py wsgi.py pyproject.toml init_db.py`（暫定。Phase 3.5 のルート直下の仕分けで直す）、CODE_LANGS=`python py html jinja toml ini`、FILEPATH に `{# #}` と `<!-- -->` を追加。JSX 用の字句解析（mask_code ほか）を削除 |
+| `day-seed-runner.ts` | 削除 | Prisma の seed 実行。Flask では該当なし |
+| `fence_roles.py` | Flask 向けに作り直す | SAFE_PREFIXES / SAFE_ROOT_FILES を curriculum_blocks の値（＋ `.env.example`）に揃える |
+| `gen_procedure_map.py` | 削除 | tRPC の procedure×day 表の生成 |
+| `markdown_scan.py` | そのまま | 変更なし |
+| `run_writing_lint.py` | そのまま | 変更なし |
+| `sale_package.py` | Flask 向けに作り直す | 作り直し: scripts/build-zip.sh 読み → Makefile の zip-export 読み（zip の -x と -x@FILE の一致規則をそのまま再現） |
+| `screenshot-shot.json` | 削除 | 同上（姉妹教材の画面一覧） |
+| `settle-drawn-frames-check.mjs` | 削除 | 同上 |
+| `shoot-page.mjs` | 削除 | 同上（Node の撮影スクリプト） |
+| `shoot_screenshots.py` | 削除 | Next.js の dev サーバと Playwright でスクショを撮り直す道具。Flask 版はスクショの方針を決めてから作る |
+| `test_build_day_snapshots.py` | 削除 | 同上の自己テスト |
+| `test_build_zip.py` | Flask 向けに作り直す | 作り直し: git archive で取り出したコピーで make zip-export を実行し、unzip -Z1 と sale_package の予測を突き合わせる |
+| `test_check_anchor.py` | Flask 向けに作り直す | Flask の例に置き換え。陽性フィクスチャ（存在しない app/・tests/・テンプレートを名乗るブロックが赤になる）を追加 |
+| `test_check_code_completeness.py` | Flask 向けに作り直す | Python・Jinja・HTML の例に置き換え |
+| `test_check_complete_code.py` | 削除 | 同上の自己テスト |
+| `test_check_complete_section_fences.py` | 削除 | 同上の自己テスト |
+| `test_check_comprehension.py` | Flask 向けに作り直す | Flask の用語の例に置き換え |
+| `test_check_crossref.py` | そのまま | 変更なし |
+| `test_check_false_success.py` | 削除 | 同上の自己テスト |
+| `test_check_fence_roles.py` | Flask 向けに作り直す | Python の例に置き換え |
+| `test_check_ja_line_break.py` | 削除 | 同上の自己テスト |
+| `test_check_jsx_marker.py` | 削除 | 同上の自己テスト |
+| `test_check_no_skip.py` | Flask 向けに作り直す | Python・Jinja・HTML の例に置き換え |
+| `test_check_procedure_order.py` | 削除 | 同上の自己テスト |
+| `test_check_quiz.py` | そのまま | 変更なし |
+| `test_check_sale_package.py` | 削除 | check-sale-package.sh の自己テスト |
+| `test_check_scaffold_alignment.py` | 削除 | 同上の自己テスト |
+| `test_check_scaffold_src_sync.py` | 削除 | 同上の自己テスト |
+| `test_check_setext_heading.py` | そのまま | 変更なし |
+| `test_check_step_length.py` | Flask 向けに作り直す | 例の言語を python に |
+| `test_check_step_ref.py` | Flask 向けに作り直す | 例の言語を python に |
+| `test_check_step_time.py` | Flask 向けに作り直す | day01 も表が要る形に |
+| `test_check_tag_balance.py` | 削除 | 同上の自己テスト |
+| `test_check_tech_stack.py` | Flask 向けに作り直す | 作り直し（検出例を各パターン2つ） |
+| `test_check_terms.py` | そのまま | 変更なし |
+| `test_check_tone.py` | Flask 向けに作り直す | 例の言語を python に |
+| `test_check_unclosed_screen.py` | 削除 | 同上の自己テスト |
+| `test_check_unused_image.py` | Flask 向けに作り直す | material-gate.yml が無い間は起動条件の検査を対象外として表示（作れば自動で効く） |
+| `test_check_variants.py` | そのまま | 変更なし |
+| `test_check_version_split.py` | 削除 | 同上の自己テスト |
+| `test_check_visualization.py` | Flask 向けに作り直す | 例外表の振る舞いを見本の値で確かめ、実際の値（空）を固定する形に |
+| `test_check_why.py` | Flask 向けに作り直す | Python の例に |
+| `test_check_zip_reference.py` | Flask 向けに作り直す | 今の Makefile の ZIP 定義に合わせた例に置き換え |
+| `test_day30_release_instructions.py` | 削除 | 姉妹教材の最終日固有 |
+| `test_filepath_marker.py` | Flask 向けに作り直す | 作り直し: 4つの目印の書式と、Jinja/HTML/Python のブロックが concat_by_file に入り bash が入らないこと |
+| `test_markdown_scan.py` | Flask 向けに作り直す | 例のコマンドを poetry に |
+| `test_run_writing_lint.py` | そのまま | 変更なし |
+| `test_sale_package.py` | Flask 向けに作り直す | 作り直し: 見本の Makefile の読み取りと、実物の Makefile での in_zip の答え |
+| `test_scaffold_biome_pin.py` | 削除 | scaffold-from-scratch.sh（Next.js）の自己テスト |
+| `test_scaffold_database.py` | 削除 | 同上 |
+| `test_scaffold_failure_recovery.py` | 削除 | 同上 |
+| `test_scaffold_runtime.py` | 削除 | 同上 |
+| `test_shoot_screenshots.py` | 削除 | 同上の自己テスト |

@@ -7,7 +7,7 @@
     "lint:markdown": "markdownlint '**/*.md' --ignore node_modules",
     "lint": "npm run lint:markdown && npm run lint:text",
     "fix:text": "textlint --fix 'material/**/*.md'",
-    "check:quality": "./scripts/check_quality.sh",
+    "check:quality": "bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/",
     "generate:html": "./scripts/generate_html.sh",
     "generate:pdf": "./scripts/generate_pdf.sh"
   },
