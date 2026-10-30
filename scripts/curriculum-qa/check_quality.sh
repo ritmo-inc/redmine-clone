@@ -252,6 +252,7 @@ SELF_TESTS=(
   test_filepath_marker
   test_check_fence_roles
   test_run_writing_lint
+  test_check_day_budget
 )
 
 run_corpus_checks() {

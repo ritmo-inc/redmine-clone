@@ -13,6 +13,10 @@
 追加したもの: `vendor-files.sh`（移植元の `.github/ci/phase/vendor-files.sh` と同じ判定。SKILL.md の共通節が vendor 照合を前提にしているので、
 redmine-clone では check_quality.sh から呼ぶ）。
 
+Phase 3.6 で足したもの: `check_day_budget.py`（日割りの下書き `material/_meta/day-budget.json` を1日の上限と `app/` の行数に当てる。
+移植元に無い）と、その自己テスト `test_check_day_budget.py`。自己テストは SELF_TESTS に入れたので、下の基準値の表の
+移植後 SELF_TESTS は今 25 本になる。検査本体は日割りの了承前は超過が残るので、check_quality.sh からは呼ばない。
+
 ## check_quality.sh の顔ぶれ（基準値）
 
 | 一覧 | 移植前（task-app） | 移植後（redmine-clone） |
