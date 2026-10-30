@@ -1,38 +1,40 @@
 """テスト設定を提供します。"""
 
-import os
-import sys
 import time
+from pathlib import Path
 from typing import Generator, Optional
 
 import pytest
 from flask import Flask
 from flask.testing import FlaskClient
 
-# プロジェクトルートをパスに追加
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app import create_app, db
+from app.models.project import Project
+from app.models.task import Task, TaskStatus
+from app.models.user import User
 
-from app import create_app, db  # noqa: E402
-from app.models.project import Project  # noqa: E402
-from app.models.task import Task, TaskStatus  # noqa: E402
-from app.models.user import User  # noqa: E402
+# テスト用の設定は create_app() に渡す。Flask-SQLAlchemy 3.1 は init_app の時点で engine を作るので、
+# create_app() の後で app.config を書き換えても engine の向き先は変わらない。
+TEST_CONFIG = {
+    "TESTING": True,
+    "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+    "WTF_CSRF_ENABLED": False,
+    "SECRET_KEY": "test-secret-key",
+}
 
 
 @pytest.fixture(scope="function")
-def app() -> Generator[Flask, None, None]:
+def app(tmp_path: Path) -> Generator[Flask, None, None]:
     """テスト用のFlaskアプリケーションを作成"""
-    app = create_app()
-    app.config.update(
-        {
-            "TESTING": True,
-            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-            "WTF_CSRF_ENABLED": False,
-        }
-    )
+    # instance_path を tmp_path にして、作業ツリーの instance/ に触れない
+    app = create_app(TEST_CONFIG, instance_path=str(tmp_path / "instance"))
 
     with app.app_context():
+        # create_all / drop_all が memory DB 以外に走らないよう、実際の engine の向き先を先に確かめる
+        assert str(db.engine.url) == "sqlite:///:memory:"
         db.create_all()
         yield app
+        db.session.remove()
         db.drop_all()
 
 
@@ -178,21 +180,6 @@ class TestDataFactory:
     def commit():
         """変更をコミット（既存コードとの互換性のため）"""
         db.session.commit()
-
-
-@pytest.fixture(autouse=True)
-def clean_database(app):
-    """各テスト後にデータベースをクリーンアップ"""
-    yield
-    with app.app_context():
-        # テーブルの順序を考慮してデータのみ削除（テーブル自体は削除しない）
-        try:
-            db.session.query(Task).delete()
-            db.session.query(Project).delete()
-            db.session.query(User).delete()
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
 
 
 # テストヘルパー関数（グローバル関数として統一）

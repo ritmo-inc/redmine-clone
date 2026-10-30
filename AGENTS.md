@@ -168,6 +168,11 @@ Gate 3（事前知識の無いエージェントによる通し読み）の手�
 
 ## pytest の実行条件
 
-`tests/conftest.py` は、エンジンを作った後で memory DB の設定を上書きし、最後に `drop_all()` を呼ぶ。
-Flask-SQLAlchemy 3.1 ではこの上書きが効かず、`instance/site.db` の実データを消すおそれがある。
-conftest を直し、使っている `engine.url` が memory DB であることを assert で確かめるまでは、`pytest` を実行しない。
+`tests/conftest.py` は、テスト用の設定（memory DB）と tmp の instance フォルダを `create_app()` に渡し、
+`db.create_all()` の前に `assert str(db.engine.url) == "sqlite:///:memory:"` で実際の engine の向き先を確かめる。
+Flask-SQLAlchemy 3.1 は `init_app` の時点で engine を作るので、`create_app()` の後で `app.config` を書き換える形に戻さない
+（戻すと `create_all()`・`drop_all()` が `instance/site.db` や `DATABASE_URL` の DB に走る）。
+
+```bash
+poetry run pytest
+```

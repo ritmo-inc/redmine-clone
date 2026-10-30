@@ -24,7 +24,7 @@ migrate: Migrate = Migrate()
 csrf: CSRFProtect = CSRFProtect()
 
 
-def create_app(config_object=None):
+def create_app(config_object=None, instance_path=None):
     """
     Flaskアプリケーションを作成・設定する関数（アプリケーションファクトリパターン）
 
@@ -36,6 +36,7 @@ def create_app(config_object=None):
 
     Args:
         config_object: テスト用設定オブジェクト（任意）
+        instance_path: instance フォルダの絶対パス（任意。省略するとプロジェクト直下の instance/）
 
     Returns:
         Flask: 設定済みのFlaskアプリケーション
@@ -43,7 +44,7 @@ def create_app(config_object=None):
     # .envファイルを読み込む
     load_dotenv()
 
-    app = Flask(__name__)
+    app = Flask(__name__, instance_path=instance_path)
 
     # 基本設定
     # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
@@ -65,11 +66,10 @@ def create_app(config_object=None):
     else:
         # 絶対パスでインスタンスディレクトリを作成
         project_root = os.path.dirname(os.path.dirname(__file__))
-        instance_path = os.path.join(project_root, "instance")
-        os.makedirs(instance_path, exist_ok=True)
+        os.makedirs(app.instance_path, exist_ok=True)
 
         # データベースファイルの絶対パス
-        db_path = os.path.join(instance_path, "site.db")
+        db_path = os.path.join(app.instance_path, "site.db")
 
         # 環境変数のDATABASE_URLがあればそれを使用、なければ絶対パスで設定
         database_url = os.environ.get("DATABASE_URL")

@@ -95,7 +95,7 @@ applyTo: "**/*.py,**/*.html"
 
 - `poetry install`: 依存関係インストール（`.venv` はリポジトリ内。`poetry.toml` の in-project 設定）
 - `bash script/ci-fast.sh`: black・isort の確認、flake8、mypy
-- `poetry run pytest`: pytest テストスイート実行。**`tests/conftest.py` が実 DB を消さないことを assert で確かめるまでは実行しない**（AGENTS.md の「pytest の実行条件」）
+- `poetry run pytest`: pytest テストスイート実行。`tests/conftest.py` は memory DB を `create_app()` に渡し、engine の向き先を assert してから create_all する（AGENTS.md の「pytest の実行条件」）
 
 **全成功までタスク未完了。エラー発生時根本原因解決、全チェック通過必須。**
 
