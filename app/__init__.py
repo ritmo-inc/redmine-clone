@@ -141,15 +141,7 @@ def create_app(config_object=None, instance_path=None):
     LogManager.setup_logging(app)
 
     # モデルのインポート（マイグレーション実行のため）
-    try:
-        from app.models import project, task, user
-
-        # 将来実装予定のモデル（Day 12以降）
-        # from app.models import notification, task_comment, timelog
-    except ImportError as e:
-        app.logger.warning(f"Model import warning: {e}")
-        # 最低限必要なモデルのみインポート
-        from app.models import project, task, user
+    from app.models import project, task, user
 
     # ロギング設定
     if not app.debug and not app.testing:

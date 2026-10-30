@@ -306,3 +306,33 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 - 決めた扱い: 印は付け直さない。付け直すには commit の書き換え（`rebase -i` は使えず、`reset` は禁止）が要るため。代わりに、本番に影響するものをこの表で全部挙げ、**取り込む単位は PR 全体**とする（PR 全体のマージは禁止で、判断は磯貝さん。§10）。`[C-PROD]` は、レビューで本番の設定を読む入口として使う。
 - `app/` の修正の commit（`294379f`・`078b346` など）は、本番で動くアプリのコードそのものを変える。表に挙げたのは、DB・起動・設定の経路に効くものと、本番の Postgres で初めて出る不具合を直したもの。
 - マージ後に本番で確かめること: Render のビルドログの1行目（`poetry --version` が 2.5.1 か）と install の出力（入れ先の venv）、startCommand の `flask db upgrade` が `a746d6870e5f` を当てたこと、`/health` 200。build のときに venv が有効になっているかは Render の docs で確かめられていない（`material/_meta/smoke/render-poetry.md` の置き方 B。B では修正後も build の2行目が rc=1 になる）。
+
+## 簡素化 S1〜S21（Phase 3.6 で実施。ユーザー了承 2026-10-30）
+
+`material/_meta/day-budget.json` の `simplify` を1つずつ app/・tests/ に入れた記録。了承の範囲は「S1〜S21 を全部入れる。S3・S9・S18 の振る舞いの変化も含む」。
+行は空行を除いた行（`app/` の .py・.html と `gunicorn.conf.py`）。開始時点 c49c494 で 6,278 行。見積もりは `simplify[].saved`。
+振る舞いが変わるもの（S3・S9・S18）は、テストを先に直して赤を確かめてから app/ を変えた。それ以外はテストを変えずに pytest が緑のまま通ることを見た。
+
+| S | 対象 | したこと | 振る舞い | 行（見積もり → 実測） | 配布の区分 |
+|---|---|---|---|---|---|
+| S1 | 写経する .py の docstring | 未 | 変わらない | -355 → 未 | 写経 |
+| S2 | 未使用のモデルのメンバーとフォーム | 未 | 変わらない | -146 → 未 | 写経 |
+| S3 | user と task の外部キーの輪 | 未 | 一括完了の権限 | -7 → 未 | 写経 |
+| S4 | `app/core`・`app/forms`・`app/routes` の `__init__.py` | 削除。3つとも再エクスポートだけで、import する所が無かった（`git grep` 0件）。名前空間パッケージとして `app.core.error_handler` などは今までどおり import でき、mypy も同じモジュール名で見つける（`mypy -v` の BuildSource で確認） | 変わらない | -25 → -25 | 削除 |
+| S5 | エラー処理 | 未 | 変わらない | -245 → 未 | 写経 |
+| S6 | テンプレのインライン JS/CSS | 未 | 変わらない | -145 → 未 | 写経 |
+| S7 | テンプレの装飾 | 未 | 見た目だけ | -581 → 未 | 写経 |
+| S8 | テンプレのコメント | 未 | 変わらない | -71 → 未 | 写経 |
+| S9 | クイック検索 | 未 | 結果画面が詳細検索になる | -229 → 未 | 写経 |
+| S10 | 検索の補助関数 | 未 | 変わらない | -59 → 未 | 写経 |
+| S11 | register・login・task.create の `request.form` 直読み | 未 | 変わらない | -70 → 未 | 写経 |
+| S12 | 作成・編集のフォームとタスクの表 | 未 | 変わらない | -139 → 未 | 写経 |
+| S13 | プロジェクト削除のモーダル | 未 | 変わらない | -30 → 未 | 写経 |
+| S14 | `core/dashboard_service.py` | 未 | 変わらない | -15 → 未 | 写経 |
+| S15 | `gunicorn.conf.py` | 未 | 本番の worker 数 | -21 → 未 | 写経 |
+| S16 | `main.index` | 未 | トップが案内ページ | +12 → 未 | 写経 |
+| S17 | `task.create` の重複した route | 未 | 変わらない | -1 → 未 | 写経 |
+| S18 | 後の Day の Blueprint を指す url_for | 未 | ログイン後の行き先 | 0 → 未 | 写経 |
+| S19 | tests/ の先頭の import とマーカー | 未 | 変わらない | 0 → 未 | 配らない |
+| S20 | `normalize_database_url` の Postgres 分岐 | 未 | 変わらない | +2 → 未 | 写経 |
+| S21 | `create_app` のモデルの import | `try/except ImportError` を外し、`from app.models import project, task, user` の1行にした。except の中でも同じ import をしていたので、失敗はどちらでも同じ例外になっていた | 変わらない | -7 → -7 | 写経 |
