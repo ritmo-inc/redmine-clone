@@ -7,37 +7,19 @@ content %}
       <div class="card shadow">
         <div class="card-body">
           <form method="POST" action="{{ url_for('user.login') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            {{ form.hidden_tag() }}
+            {% for field in [form.email, form.password] %}
             <div class="mb-3">
-              <label for="email" class="form-label">メールアドレス</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                class="form-control"
-                required
-              />
+              {{ field.label(class="form-label") }}
+              {{ field(class="form-control", required=True) }}
+              {% for error in field.errors %}
+              <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
             </div>
-            <div class="mb-3">
-              <label for="password" class="form-label">パスワード</label>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                class="form-control"
-                required
-              />
-            </div>
+            {% endfor %}
             <div class="mb-3 form-check">
-              <input
-                type="checkbox"
-                id="remember"
-                name="remember"
-                class="form-check-input"
-              />
-              <label for="remember" class="form-check-label"
-                >ログイン状態を保持する</label
-              >
+              {{ form.remember(class="form-check-input") }}
+              {{ form.remember.label(class="form-check-label") }}
             </div>
             <button type="submit" class="btn btn-primary">ログイン</button>
           </form>

@@ -51,14 +51,13 @@ class RegistrationForm(FlaskForm):
         ],
         render_kw={"placeholder": "パスワードを再入力"},
     )
-    is_admin = BooleanField("管理者権限")
     submit = SubmitField("登録")
 
     def validate_email(self, email: StringField) -> None:
         """メールアドレスのバリデーション"""
         if email.data:
             user = db.session.execute(
-                db.select(User).filter_by(email=email.data.lower())
+                db.select(User).filter_by(email=email.data.strip().lower())
             ).scalar_one_or_none()
             if user:
                 raise ValidationError("このメールアドレスは既に登録されています。")
@@ -71,11 +70,6 @@ class RegistrationForm(FlaskForm):
             ).scalar_one_or_none()
             if user:
                 raise ValidationError("このユーザー名は既に使用されています。")
-
-    def validate_password(self, password: PasswordField) -> None:
-        """パスワードのバリデーション"""
-        if password.data and len(password.data) < 8:
-            raise ValidationError("パスワードは最低8文字以上必要です。")
 
 
 class PasswordChangeForm(FlaskForm):

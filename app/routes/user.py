@@ -24,8 +24,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.core.error_helpers import handle_database_error, validate_required_fields
-from app.core.security import check_password_strength, validate_email
-from app.forms.user import PasswordChangeForm
+from app.forms.user import LoginForm, PasswordChangeForm, RegistrationForm
 from app.models.user import User
 
 # Blueprintの作成
@@ -40,71 +39,21 @@ def register():
     GET: 登録フォームを表示
     POST: 登録データを処理してユーザーアカウントを作成
     """
-    if request.method == "POST":
-        # フォームからデータを取得（テンプレートのフィールド名に合わせる）
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "").strip()
-        # テンプレートのフィールド名に合わせて修正
-        confirm_password = request.form.get("password_confirm", "").strip()
+    # 必須・メールの形式・パスワードの長さと一致・重複は RegistrationForm の検証で見る
+    form = RegistrationForm()
+    if form.validate_on_submit():
+        new_user = User()
+        new_user.name = form.name.data.strip()
+        new_user.email = form.email.data.strip().lower()
+        new_user.set_password(form.password.data)
 
-        # 必須フィールドの検証
-        validation_error = validate_required_fields(
-            {
-                "name": name,
-                "email": email,
-                "password": password,
-                "confirm_password": confirm_password,
-            }
-        )
-        if validation_error:
-            flash(validation_error, "error")
-            return render_template("user/register.html")
+        db.session.add(new_user)
+        db.session.commit()
 
-        # メールアドレスの形式チェック
-        if not validate_email(email):
-            flash("有効なメールアドレスを入力してください。", "error")
-            return render_template("user/register.html")
+        flash("アカウントが正常に作成されました。ログインしてください。", "success")
+        return redirect(url_for("user.login"))
 
-        # パスワード確認
-        if password != confirm_password:
-            flash("パスワードが一致しません。", "error")
-            return render_template("user/register.html")
-
-        # パスワード強度チェック
-        password_check = check_password_strength(password)
-        if not password_check["is_valid"]:
-            flash(password_check["message"], "error")
-            return render_template("user/register.html")
-
-        # メールアドレスの重複チェック
-        existing_user = db.session.execute(
-            db.select(User).filter_by(email=email)
-        ).scalar_one_or_none()
-        if existing_user:
-            flash(
-                "このメールアドレスは既に登録されています。Email already registered.",
-                "error",
-            )
-            return render_template("user/register.html")
-
-        try:
-            # 新しいユーザーを作成
-            new_user = User()
-            new_user.name = name
-            new_user.email = email
-            new_user.password_hash = generate_password_hash(password)
-
-            db.session.add(new_user)
-            db.session.commit()
-
-            flash("アカウントが正常に作成されました。ログインしてください。", "success")
-            return redirect(url_for("user.login"))
-
-        except Exception as e:
-            return handle_database_error(e, "ユーザー登録", "user.register")
-
-    return render_template("user/register.html")
+    return render_template("user/register.html", form=form)
 
 
 @user_bp.route("/login", methods=["GET", "POST"])
@@ -118,52 +67,33 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
 
-    if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "").strip()
-        remember = request.form.get("remember") == "on"
-
-        # 必須フィールドの検証
-        validation_error = validate_required_fields(
-            {"email": email, "password": password}
-        )
-        if validation_error:
-            flash(validation_error, "error")
-            return render_template("user/login.html")
-
-        # メールアドレスの形式チェック
-        if not validate_email(email):
-            flash("有効なメールアドレスを入力してください。", "error")
-            return render_template("user/login.html")
-
-        # ユーザー検索
+    form = LoginForm()
+    if form.validate_on_submit():
         user = db.session.execute(
-            db.select(User).filter_by(email=email)
+            db.select(User).filter_by(email=form.email.data.strip().lower())
         ).scalar_one_or_none()
 
-        # 認証確認
-        if user and check_password_hash(user.password_hash, password):
-            if not user.is_active:
-                flash(
-                    "アカウントが無効化されています。アクティブなアカウントでログインしてください。Account is inactive.",
-                    "error",
-                )
-            else:
-                login_user(user, remember=remember)
-                flash(f"おかえりなさい、{user.name}さん！", "success")
-
-                # ログイン後のリダイレクト先を決定
-                next_page = request.args.get("next")
-                if next_page:
-                    return redirect(next_page)
-                return redirect(url_for("dashboard.index"))
-        else:
+        if user is None or not user.check_password(form.password.data):
             flash(
                 "メールアドレスまたはパスワードが正しくありません。Invalid credentials.",
                 "error",
             )
+        elif not user.is_active:
+            flash(
+                "アカウントが無効化されています。アクティブなアカウントでログインしてください。Account is inactive.",
+                "error",
+            )
+        else:
+            login_user(user, remember=form.remember.data)
+            flash(f"おかえりなさい、{user.name}さん！", "success")
 
-    return render_template("user/login.html")
+            # ログイン後のリダイレクト先を決定
+            next_page = request.args.get("next")
+            if next_page:
+                return redirect(next_page)
+            return redirect(url_for("dashboard.index"))
+
+    return render_template("user/login.html", form=form)
 
 
 @user_bp.route("/logout", methods=["GET", "POST"])

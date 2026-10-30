@@ -1,11 +1,10 @@
 """タスク関連のフォーム"""
 
 from datetime import date
-from typing import Any
 
 from flask_wtf import FlaskForm
 from wtforms import (
-    DateTimeLocalField,
+    DateField,
     FloatField,
     SelectField,
     StringField,
@@ -21,10 +20,7 @@ from wtforms.validators import (
 )
 from wtforms.widgets import TextArea
 
-from app import db
-from app.models.project import Project
 from app.models.task import TaskPriority, TaskStatus
-from app.models.user import User
 
 
 class TaskForm(FlaskForm):
@@ -43,6 +39,7 @@ class TaskForm(FlaskForm):
     status_id = SelectField(
         "ステータス",
         coerce=str,
+        default=TaskStatus.TODO.value,
         choices=[
             (TaskStatus.TODO.value, "未対応"),
             (TaskStatus.IN_PROGRESS.value, "進行中"),
@@ -61,9 +58,8 @@ class TaskForm(FlaskForm):
         validators=[DataRequired(message="優先度は必須です")],
         default=TaskPriority.MEDIUM.value,
     )
-    due_date = DateTimeLocalField(
-        "期限", format="%Y-%m-%dT%H:%M", validators=[Optional()]
-    )
+    # テンプレの <input type="date"> が送る形（2026-11-01）
+    due_date = DateField("期限", format="%Y-%m-%d", validators=[Optional()])
     time = FloatField(
         "作業時間（時間）",
         validators=[
@@ -73,26 +69,9 @@ class TaskForm(FlaskForm):
     )
     submit = SubmitField("保存")
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-
-        # プロジェクトの選択肢を設定
-        self.project_id.choices = [(0, "プロジェクトを選択")] + [
-            (p.id, p.name)
-            for p in db.session.execute(
-                db.select(Project).order_by(Project.name)
-            ).scalars()
-        ]
-
-        # ユーザーの選択肢を設定
-        self.assignee_id.choices = [(0, "担当者を選択")] + [
-            (u.id, u.name or u.email)
-            for u in db.session.execute(db.select(User).order_by(User.name)).scalars()
-        ]
-
-    def validate_due_date(self, due_date: DateTimeLocalField) -> None:
+    def validate_due_date(self, due_date: DateField) -> None:
         """期限日のバリデーション"""
-        if due_date.data and due_date.data.date() < date.today():
+        if due_date.data and due_date.data < date.today():
             raise ValidationError("期限は現在日付より後に設定してください")
 
 

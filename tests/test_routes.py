@@ -255,3 +255,52 @@ class TestReportRoutes:
 
         response = client.get("/report/")
         assert response.status_code == 200
+
+
+def test_create_and_edit_task_with_due_date(client, scenario):
+    # 期限は <input type="date"> の形（YYYY-MM-DD）で届く。作成と編集で同じ TaskForm を使う（S11）
+    scenario.login(client, "member")
+    response = client.post(
+        "/tasks/create/",
+        data={
+            "title": "Due task",
+            "project_id": scenario.project_id,
+            "assignee_id": 0,
+            "due_date": "2099-01-02",
+        },
+    )
+    assert response.status_code == 302
+    task = db.session.execute(db.select(Task).filter_by(title="Due task")).scalar_one()
+    assert task.due_date.strftime("%Y-%m-%d") == "2099-01-02"
+    assert task.assignee_id is None
+
+    response = client.post(
+        f"/tasks/{task.id}/edit/",
+        data={
+            "title": "Due task",
+            "project_id": scenario.project_id,
+            "assignee_id": 0,
+            "status_id": "todo",
+            "priority": 2,
+            "due_date": "2099-03-04",
+        },
+    )
+    assert response.status_code == 302
+    db.session.expire_all()
+    assert db.session.get(Task, task.id).due_date.strftime("%Y-%m-%d") == "2099-03-04"
+
+
+def test_create_task_rejects_project_outside_membership(client, scenario):
+    # 選択肢（見られるプロジェクト）に無い project_id は作れない
+    other = TestDataFactory.create_project(name="Other", created_by=scenario.admin_id)
+    scenario.login(client, "member")
+    response = client.post(
+        "/tasks/create/", data={"title": "Sneaky", "project_id": other.id}
+    )
+    assert response.status_code == 200
+    assert (
+        db.session.execute(
+            db.select(Task).filter_by(title="Sneaky")
+        ).scalar_one_or_none()
+        is None
+    )

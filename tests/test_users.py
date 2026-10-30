@@ -96,3 +96,42 @@ def test_project_name_is_escaped_once(client, scenario):
     html = client.get(f"/projects/{project.id}/").get_data(as_text=True)
     assert "R&amp;D &lt;x&gt;" in html
     assert "&amp;amp;" not in html
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"name": "x1", "email": "bad", "password": "password123"},
+        {"name": "x2", "email": "x2@example.com", "password": "short"},
+        {"name": "x3", "email": "member@example.com", "password": "password123"},
+    ],
+    ids=["email-format", "password-length", "email-taken"],
+)
+def test_register_rejects_invalid_input(client, scenario, data):
+    # RegistrationForm の検証（形式・長さ・重複）で弾き、ユーザーは増えない（S11・S5）
+    before = db.session.scalar(db.select(db.func.count(User.id)))
+    response = client.post(
+        "/register", data={**data, "password_confirm": data["password"]}
+    )
+    assert response.status_code == 200
+    assert db.session.scalar(db.select(db.func.count(User.id))) == before
+
+
+def test_register_rejects_mismatched_password_confirm(client):
+    response = client.post(
+        "/register",
+        data={
+            "name": "mismatch",
+            "email": "mismatch@example.com",
+            "password": "password123",
+            "password_confirm": "password124",
+        },
+    )
+    assert response.status_code == 200
+    assert "パスワードが一致しません" in response.get_data(as_text=True)
+
+
+def test_login_with_malformed_email_does_not_log_in(client, scenario):
+    response = client.post("/login", data={"email": "member", "password": "testpass"})
+    assert response.status_code == 200
+    assert client.get("/profile").status_code == 302
