@@ -1,5 +1,9 @@
 # redmine-clone
 
+> **起動条件:** redmine-clone の作業は、必ず cwd=/home/user/redmine-clone で起動したセッションで行う。
+> 親ディレクトリから起動したセッションや `--add-dir` で足したセッションでは、このファイルが読み込まれない
+> （`material/_meta/agents-canary.md` の実測）。読み込まれないまま書くと、教材のルールとフックを外れる。
+
 - 常に日本語で会話する
 - 常に[prompt](prompt/prompt.md) に従うこと
 - 常にプロジェクトの`material/21days-curriculum`ディレクトリの教材を前提に作業する
