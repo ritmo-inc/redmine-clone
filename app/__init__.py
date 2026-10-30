@@ -24,6 +24,38 @@ migrate: Migrate = Migrate()
 csrf: CSRFProtect = CSRFProtect()
 
 
+# PostgreSQL に使うドライバ（pyproject.toml の psycopg[binary]）
+POSTGRES_DRIVER = "psycopg"
+
+
+def normalize_database_url(database_url: str, project_root: str) -> str:
+    """DATABASE_URL を SQLAlchemy が engine を作れる形にそろえる
+
+    - postgres:// と postgresql:// は postgresql+psycopg:// に書き換える
+      （postgres:// は SQLAlchemy 1.4 で削除され、ドライバ名の無い postgresql:// は
+      SQLAlchemy 2.0 では入れていない psycopg2 を選ぶため）
+    - sqlite:/// の相対パスは、プロジェクト直下を起点にした絶対パスにする
+    - それ以外のスキームは、黙って SQLite に切り替えずにエラーにする
+    """
+    if database_url in ("sqlite://", "sqlite:///:memory:"):
+        return database_url
+    if database_url.startswith("sqlite:///"):
+        db_path = database_url[len("sqlite:///") :]
+        if not os.path.isabs(db_path):
+            db_path = os.path.join(project_root, db_path)
+        return f"sqlite:///{db_path}"
+
+    scheme, separator, rest = database_url.partition("://")
+    if separator and scheme in ("postgres", "postgresql"):
+        return f"postgresql+{POSTGRES_DRIVER}://{rest}"
+    if separator and scheme == f"postgresql+{POSTGRES_DRIVER}":
+        return database_url
+    raise ValueError(
+        f"DATABASE_URL のスキーム {scheme!r} には対応していません。"
+        f"sqlite:/// か postgresql:// で始まる URL を設定してください。"
+    )
+
+
 def create_app(config_object=None, instance_path=None):
     """
     Flaskアプリケーションを作成・設定する関数（アプリケーションファクトリパターン）
@@ -59,31 +91,6 @@ def create_app(config_object=None, instance_path=None):
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB
     app.config["ITEMS_PER_PAGE"] = 20
 
-    # データベース設定
-    if app.testing:
-        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
-        app.config["WTF_CSRF_ENABLED"] = False
-    else:
-        # 絶対パスでインスタンスディレクトリを作成
-        project_root = os.path.dirname(os.path.dirname(__file__))
-        os.makedirs(app.instance_path, exist_ok=True)
-
-        # データベースファイルの絶対パス
-        db_path = os.path.join(app.instance_path, "site.db")
-
-        # 環境変数のDATABASE_URLがあればそれを使用、なければ絶対パスで設定
-        database_url = os.environ.get("DATABASE_URL")
-        if database_url and database_url.startswith("sqlite:///"):
-            # 相対パスの場合は絶対パスに変換
-            if not database_url.startswith("sqlite:////"):
-                relative_path = database_url[10:]  # "sqlite:///"を除去
-                if not os.path.isabs(relative_path):
-                    db_path = os.path.join(project_root, relative_path)
-                    database_url = f"sqlite:///{db_path}"
-            app.config["SQLALCHEMY_DATABASE_URI"] = database_url
-        else:
-            app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
-
     # config_objectが指定されている場合は設定を上書き
     if config_object:
         if isinstance(config_object, str):
@@ -98,6 +105,21 @@ def create_app(config_object=None, instance_path=None):
             app.config.update(config_object)
         else:
             app.config.from_object(config_object)
+
+    # データベース設定（config_object に SQLALCHEMY_DATABASE_URI があればそれを、
+    # 無ければ環境変数 DATABASE_URL を使う。どちらも無ければ instance/site.db）
+    os.makedirs(app.instance_path, exist_ok=True)
+    project_root = os.path.dirname(os.path.dirname(__file__))
+    database_url = app.config.get("SQLALCHEMY_DATABASE_URI") or os.environ.get(
+        "DATABASE_URL"
+    )
+    if database_url:
+        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(
+            database_url, project_root
+        )
+    else:
+        db_path = os.path.join(app.instance_path, "site.db")
+        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
 
     # 基本設定の初期化
     db.init_app(app)
