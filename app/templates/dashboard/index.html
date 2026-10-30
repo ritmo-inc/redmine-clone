@@ -1,170 +1,46 @@
-{% extends "base.html" %} {% block title %}ダッシュボード{% endblock %} {% block
-content %}
-<div class="container-fluid px-4 py-4">
-  <h1 class="mb-4"><i class="fas fa-gauge me-2"></i>ダッシュボード</h1>
-
-  <div class="row">
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-left-primary shadow h-100 py-2">
-        <div class="card-body">
-          <div class="row no-gutters align-items-center">
-            <div class="col mr-2">
-              <div
-                class="text-xs font-weight-bold text-primary text-uppercase mb-1"
-              >
-                プロジェクト
-              </div>
-              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                {{ stats.total_projects }}
-              </div>
-            </div>
-            <div class="col-auto">
-              <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
+{% extends "base.html" %} {% block title %}ダッシュボード{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h3 mb-4">ダッシュボード</h1>
+  <div class="row mb-4">
+    {% for label, value in [("プロジェクト", stats.total_projects), ("総タスク数", stats.total_tasks),
+    ("完了タスク", stats.done_tasks), ("未完了タスク", stats.pending_tasks)] %}
+    <div class="col-md-3">
+      <div class="card"><div class="card-body">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="h4 mb-0">{{ value }}</div>
+      </div></div>
     </div>
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-left-info shadow h-100 py-2">
-        <div class="card-body">
-          <div class="row no-gutters align-items-center">
-            <div class="col mr-2">
-              <div
-                class="text-xs font-weight-bold text-info text-uppercase mb-1"
-              >
-                総タスク数
-              </div>
-              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                {{ stats.total_tasks }}
-              </div>
-            </div>
-            <div class="col-auto">
-              <i class="fas fa-tasks fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-left-success shadow h-100 py-2">
-        <div class="card-body">
-          <div class="row no-gutters align-items-center">
-            <div class="col mr-2">
-              <div
-                class="text-xs font-weight-bold text-success text-uppercase mb-1"
-              >
-                完了タスク
-              </div>
-              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                {{ stats.done_tasks }}
-              </div>
-            </div>
-            <div class="col-auto">
-              <i class="fas fa-check-circle fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-3 col-md-6 mb-4">
-      <div class="card border-left-warning shadow h-100 py-2">
-        <div class="card-body">
-          <div class="row no-gutters align-items-center">
-            <div class="col mr-2">
-              <div
-                class="text-xs font-weight-bold text-warning text-uppercase mb-1"
-              >
-                未完了タスク
-              </div>
-              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                {{ stats.pending_tasks }}
-              </div>
-            </div>
-            <div class="col-auto">
-              <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    {% endfor %}
   </div>
 
   <div class="row">
     <div class="col-lg-6 mb-4">
-      <div class="card shadow">
-        <div
-          class="card-header py-3 d-flex justify-content-between align-items-center"
-        >
-          <h6 class="m-0 font-weight-bold text-primary">
-            <i class="fas fa-chart-bar me-2"></i>プロジェクト進捗
-          </h6>
-          <a
-            href="{{ url_for('project.list_projects') }}"
-            class="btn btn-sm btn-outline-primary"
-            >全プロジェクト表示</a
-          >
-        </div>
-        <div class="card-body">
-          {% if stats.project_progress %} {% for p in stats.project_progress %}
-          {% set percentage = (p.done_tasks * 100 / p.total_tasks) | round if
-          p.total_tasks > 0 else 0 %}
-          <h4 class="small font-weight-bold">
-            {{ p.project_name }}
-            <span class="float-end">{{ percentage | int }}%</span>
-          </h4>
-          <div class="progress mb-4">
-            <div
-              class="progress-bar bg-success"
-              role="progressbar"
-              style="width: {{ percentage | int }}%;"
-              aria-valuenow="{{ percentage | int }}"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            ></div>
-          </div>
-          {% endfor %} {% else %}
-          <p class="text-center">プロジェクトがありません。</p>
-          {% endif %}
-        </div>
+      <h2 class="h5">プロジェクト進捗</h2>
+      {% for p in stats.project_progress %}
+      {% set percentage = (p.done_tasks * 100 / p.total_tasks) | int if p.total_tasks > 0 else 0 %}
+      <div>{{ p.project_name }} <span class="float-end">{{ percentage }}%</span></div>
+      <div class="progress mb-3">
+        <div class="progress-bar bg-success" style="width: {{ percentage }}%"></div>
       </div>
+      {% else %}
+      <p class="text-muted">プロジェクトがありません。</p>
+      {% endfor %}
+      <a href="{{ url_for('project.list_projects') }}">全プロジェクト表示</a>
     </div>
-
     <div class="col-lg-6 mb-4">
-      <div class="card shadow">
-        <div
-          class="card-header py-3 d-flex justify-content-between align-items-center"
-        >
-          <h6 class="m-0 font-weight-bold text-primary">
-            <i class="fas fa-user-check me-2"></i>あなたのタスク
-          </h6>
-          <a
-            href="{{ url_for('task.list_tasks') }}"
-            class="btn btn-sm btn-primary"
-            >全タスク表示</a
-          >
-        </div>
-        <div class="card-body">
-          {% if my_tasks %}
-          <ul class="list-group list-group-flush">
-            {% for task in my_tasks %}
-            <li
-              class="list-group-item d-flex justify-content-between align-items-center"
-            >
-              <a href="{{ url_for('task.detail', task_id=task.id) }}"
-                >{{ task.title }}</a
-              >
-              <span class="badge bg-primary rounded-pill"
-                >{{ task.project.name }}</span
-              >
-            </li>
-            {% endfor %}
-          </ul>
-          {% else %}
-          <p class="text-center">担当タスクはありません。</p>
-          {% endif %}
-        </div>
-      </div>
+      <h2 class="h5">あなたのタスク</h2>
+      <ul class="list-group mb-2">
+        {% for task in my_tasks %}
+        <li class="list-group-item d-flex justify-content-between">
+          <a href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
+          <span class="badge bg-primary">{{ task.project.name }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">担当タスクはありません。</li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('task.list_tasks') }}">全タスク表示</a>
     </div>
   </div>
 </div>

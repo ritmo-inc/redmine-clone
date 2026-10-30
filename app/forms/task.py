@@ -81,14 +81,6 @@ class TimeTrackingForm(FlaskForm):
         ],
         render_kw={"placeholder": "例: 2.5", "step": "0.1", "min": "0.1", "max": "24"},
     )
-    description = TextAreaField(
-        "作業内容",
-        validators=[
-            Optional(),
-            Length(max=500, message="作業内容は500文字以内で入力してください"),
-        ],
-        render_kw={"rows": 3, "placeholder": "何をしたかを簡単に記録してください"},
-    )
     submit = SubmitField("作業時間を記録")
 
 

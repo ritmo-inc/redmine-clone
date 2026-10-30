@@ -2,7 +2,7 @@
 {% block title %}ユーザー一覧{% endblock %}
 {% block content %}
 <div class="container mt-4">
-  <h2 class="mb-4"><i class="fas fa-users"></i> ユーザー一覧</h2>
+  <h1 class="h3 mb-4">ユーザー一覧</h1>
 
   <form class="row g-3 mb-4" method="GET" action="{{ url_for('user.list_users') }}">
     <div class="col-md-4">
@@ -24,52 +24,32 @@
       </select>
     </div>
     <div class="col-md-2 d-grid">
-      <button type="submit" class="btn btn-outline-primary"><i class="fas fa-filter"></i> 絞り込む</button>
+      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
     </div>
   </form>
 
-  <div class="row g-4">
-    {% for user in users %}
-    <div class="col-md-6 col-lg-4">
-      <div class="card h-100">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-          <div>
-            <h6 class="mb-0">{{ user.name }}</h6>
-            <small class="text-muted">{{ user.email }}</small>
-          </div>
-          {% if user.is_active %}
-          <span class="badge bg-success rounded-pill">アクティブ</span>
-          {% else %}
-          <span class="badge bg-secondary rounded-pill">非アクティブ</span>
-          {% endif %}
-        </div>
-        <div class="card-body">
-          <p class="mb-2">
-            {% if user.is_admin %}
-            <span class="badge bg-danger"><i class="fas fa-user-shield"></i> 管理者</span>
-            {% else %}
-            <span class="badge bg-info"><i class="fas fa-user"></i> 一般ユーザー</span>
-            {% endif %}
-          </p>
-          <p class="mb-0 text-muted">担当タスク {{ user.assigned_tasks|length }} 件</p>
-        </div>
-        <div class="card-footer">
-          <div class="btn-group w-100">
-            <a href="{{ url_for('user.view_user', user_id=user.id) }}" class="btn btn-outline-primary">
-              <i class="fas fa-eye"></i> 詳細
-            </a>
-            <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-outline-warning">
-              <i class="fas fa-edit"></i> 編集
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-    {% else %}
-    <p class="text-muted">条件に合うユーザーはいません。</p>
-    {% endfor %}
-  </div>
-
+  <table class="table">
+    <thead>
+      <tr><th>名前</th><th>メール</th><th>役割</th><th>状態</th><th>担当タスク</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.name }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ "管理者" if user.is_admin else "一般ユーザー" }}</td>
+        <td>{{ "アクティブ" if user.is_active else "非アクティブ" }}</td>
+        <td>{{ user.assigned_tasks|length }} 件</td>
+        <td>
+          <a href="{{ url_for('user.view_user', user_id=user.id) }}">詳細</a>
+          <a href="{{ url_for('user.edit_user', user_id=user.id) }}">編集</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted">条件に合うユーザーはいません。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
   {% if users.pages > 1 %}
   <nav class="mt-4" aria-label="ページ送り">
     <ul class="pagination">

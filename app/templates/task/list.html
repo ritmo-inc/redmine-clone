@@ -4,16 +4,11 @@
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2">
-      <i class="fas fa-tasks"></i>
       {% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}
     </h1>
-    <div class="btn-group">
-      <a href="{{ url_for('task.my_tasks') if not is_my_tasks else url_for('task.list_tasks') }}" class="btn btn-outline-secondary">
-        {% if is_my_tasks %}すべてのタスク{% else %}マイタスク{% endif %}
-      </a>
-      <a href="{{ url_for('task.create') }}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> 新しいタスク
-      </a>
+    <div>
+      <a href="{{ url_for('task.list_tasks') if is_my_tasks else url_for('task.my_tasks') }}" class="btn btn-outline-secondary">{{ "すべてのタスク" if is_my_tasks else "マイタスク" }}</a>
+      <a href="{{ url_for('task.create') }}" class="btn btn-primary">新しいタスク</a>
     </div>
   </div>
 
@@ -56,23 +51,17 @@
       </select>
     </div>
     <div class="col-md-1 d-grid">
-      <button type="submit" class="btn btn-outline-primary"><i class="fas fa-filter"></i></button>
+      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
     </div>
   </form>
 
   <form method="post" action="{{ url_for('task.bulk_complete') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-    <div class="card shadow-sm">
-      <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <span class="text-muted small">{{ tasks|length }} 件</span>
-        <button type="submit" class="btn btn-sm btn-success">
-          <i class="fas fa-check"></i> 選んだタスクを完了にする
-        </button>
-      </div>
-      <div class="table-responsive">
-        {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
-      </div>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="text-muted small">{{ tasks|length }} 件</span>
+      <button type="submit" class="btn btn-sm btn-success">選んだタスクを完了にする</button>
     </div>
+    {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
   </form>
 </div>
 {% endblock %}
