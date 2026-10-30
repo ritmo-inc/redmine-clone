@@ -70,48 +70,7 @@
         </button>
       </div>
       <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead class="table-light">
-            <tr>
-              <th style="width: 40px"><span class="visually-hidden">選択</span></th>
-              <th>タイトル</th>
-              <th>プロジェクト</th>
-              <th>担当者</th>
-              <th>ステータス</th>
-              <th>優先度</th>
-              <th>期限</th>
-              <th>作業時間</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for task in tasks %}
-            <tr class="{% if task.is_overdue %}table-danger{% endif %}">
-              <td>
-                <input type="checkbox" class="form-check-input" name="task_ids" value="{{ task.id }}"
-                  aria-label="タスク {{ task.title }} を選択">
-              </td>
-              <td>
-                <a href="{{ url_for('task.detail', task_id=task.id) }}" class="text-decoration-none fw-bold">{{ task.title }}</a>
-                {% if task.is_doing %}<span class="badge bg-warning text-dark ms-1">作業中</span>{% endif %}
-              </td>
-              <td>
-                <a href="{{ url_for('project.detail', project_id=task.project_id) }}" class="text-decoration-none">{{ task.project.name }}</a>
-              </td>
-              <td>{{ task.assignee.name if task.assignee else '未割り当て' }}</td>
-              <td><span class="badge bg-{{ task.status_badge_color }}">{{ task.status_label }}</span></td>
-              <td><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td>
-              <td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '-' }}</td>
-              <td>{{ task.time_spent|format_time }}</td>
-            </tr>
-            {% else %}
-            <tr>
-              <td colspan="8" class="text-center text-muted py-4">
-                {% if is_my_tasks %}割り当てられたタスクはありません{% else %}条件に合うタスクはありません{% endif %}
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
       </div>
     </div>
   </form>

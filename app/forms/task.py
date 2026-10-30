@@ -60,13 +60,6 @@ class TaskForm(FlaskForm):
     )
     # テンプレの <input type="date"> が送る形（2026-11-01）
     due_date = DateField("期限", format="%Y-%m-%d", validators=[Optional()])
-    time = FloatField(
-        "作業時間（時間）",
-        validators=[
-            Optional(),
-            NumberRange(min=0, message="作業時間は0以上の値を入力してください"),
-        ],
-    )
     submit = SubmitField("保存")
 
     def validate_due_date(self, due_date: DateField) -> None:
