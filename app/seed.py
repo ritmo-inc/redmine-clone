@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 def seed_test_data() -> None:
     """テスト用のシードデータを作成する"""
     # 既存データがある場合は作成しない（ユニーク制約違反を防ぐ）
-    if User.query.count() > 0:
+    if db.session.scalar(db.select(db.func.count(User.id))):
         logger.info("シードデータは既に存在します。")
         return
 

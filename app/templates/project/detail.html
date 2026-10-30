@@ -33,7 +33,7 @@ block content %}
       <h1 class="h4 mb-0">
         {{ project.name }}
         <span
-          class="badge bg-{% if project.is_done %}success{% else %}primary{% endif %} ms-2"
+          class="badge bg-{% if project.progress == 100 %}success{% else %}primary{% endif %} ms-2"
         >
           <i class="bi bi-record-circle"></i> {{ project.status }}
         </span>
@@ -105,7 +105,7 @@ block content %}
             <div class="card border-info">
               <div class="card-body text-center">
                 <h5 class="card-title text-info">
-                  {{ statistics.total_hours }}h
+                  {{ statistics.total_minutes|format_time }}
                 </h5>
                 <p class="card-text small text-muted">総作業時間</p>
               </div>
@@ -223,8 +223,7 @@ block content %}
                 <td class="text-center">
                   {% if task.assignee %}
                   <span class="badge bg-info">
-                    <i class="bi bi-person-check"></i> {{ task.assignee.username
-                    }}
+                    <i class="bi bi-person-check"></i> {{ task.assignee.name }}
                   </span>
                   {% else %}
                   <span class="text-muted">

@@ -30,9 +30,13 @@ class DashboardService:
 
         # 自分のタスク
         my_tasks = (
-            Task.query.filter_by(assignee_id=user_id)
-            .order_by(Task.due_date.asc())
-            .limit(10)
+            db.session.execute(
+                db.select(Task)
+                .filter_by(assignee_id=user_id)
+                .order_by(Task.due_date.asc())
+                .limit(10)
+            )
+            .scalars()
             .all()
         )
 
@@ -47,20 +51,22 @@ class DashboardService:
 
         # ユーザーが関与するプロジェクトIDを取得
         project_ids = (
-            db.session.query(Task.project_id)
-            .filter(Task.assignee_id == user_id)
-            .distinct()
+            db.select(Task.project_id).filter(Task.assignee_id == user_id).distinct()
         )
 
-        total_projects = Project.query.filter(Project.id.in_(project_ids)).count()
+        total_projects = db.session.scalar(
+            db.select(func.count(Project.id)).filter(Project.id.in_(project_ids))
+        )
+        total_tasks = db.session.scalar(
+            db.select(func.count(Task.id)).filter(Task.assignee_id == user_id)
+        )
+        done_tasks = db.session.scalar(
+            db.select(func.count(Task.id)).filter(
+                Task.assignee_id == user_id, Task.status == TaskStatus.DONE
+            )
+        )
 
-        total_tasks = Task.query.filter(Task.assignee_id == user_id).count()
-
-        done_tasks = Task.query.filter(
-            Task.assignee_id == user_id, Task.status == TaskStatus.DONE
-        ).count()
-
-        pending_tasks = total_tasks - done_tasks
+        pending_tasks = (total_tasks or 0) - (done_tasks or 0)
 
         return {
             "total_projects": total_projects,
@@ -74,8 +80,8 @@ class DashboardService:
         """プロジェクト別の進捗状況を取得"""
 
         # ユーザーが関与するプロジェクトのタスク統計を取得
-        project_data = (
-            db.session.query(
+        project_data = db.session.execute(
+            db.select(
                 Project.name,
                 func.count(Task.id).label("total_tasks"),
                 func.sum(case((Task.status == TaskStatus.DONE, 1), else_=0)).label(
@@ -86,8 +92,7 @@ class DashboardService:
             .filter(Task.assignee_id == user_id)
             .group_by(Project.id, Project.name)
             .order_by(Project.name)
-            .all()
-        )
+        ).all()
 
         return [
             ProjectProgress(

@@ -14,8 +14,8 @@ Redmine にインスパイアされた、最新の Python プラクティスと 
 
 ## 要件
 
-- Python 3.11.11
-- Poetry 2.0.1
+- Python 3.14 系（手元で確かめた版は 3.14.6）
+- Poetry 2.5.1
 - SQLite3
 
 ## クイックスタート
@@ -33,9 +33,9 @@ echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
 # Pythonプラグインの追加
 asdf plugin add python
 
-# Python 3.11.11のインストール
-asdf install python 3.11.11
-asdf global python 3.11.11
+# Python 3.14.6のインストール
+asdf install python 3.14.6
+asdf global python 3.14.6
 
 # Poetryのインストール
 curl -sSL https://install.python-poetry.org | python3 -
@@ -71,7 +71,7 @@ curl -sSL https://install.python-poetry.org | python3 -
 5. サンプルデータの読み込み（オプション）:
 
    ```bash
-   poetry run python -m app.seed
+   poetry run flask seed
    ```
 
 6. 開発サーバーの実行:
@@ -191,7 +191,7 @@ app/
 シードスクリプト実行後:
 
 - メール: admin@example.com
-- パスワード: password
+- パスワード: Admin123!
 
 ## ライセンス
 

@@ -142,9 +142,10 @@ def has_filepath_marker(code: str) -> bool:
 TRAILING_NOTE = re.compile(r"^(.*?)\s*([（(][^（()）]*[）)])\s*$")
 REAL_PREFIXES = ("app/", "tests/", "migrations/")
 # 教材で作成するルート直下のファイルだけを許可し、説明用の名前を実ファイルにしない。
-# 暫定値。Phase 3.5 のルート直下の仕分け（wsgi.py・init_db.py を残すか）の結論が出たら
-# それに合わせて直す。削除したファイルを実在のパスとして扱わないようにするため。
-REAL_ROOT_FILES = frozenset({"config.py", "wsgi.py", "pyproject.toml", "init_db.py"})
+# material/_meta/app-triage.md の「ルート直下」表で配布の区分が「写経」のものと揃える
+# （wsgi.py は削除、init_db.py は教材で書かせない）。Phase 3.7 で scaffold-manifest.json の
+# 「写経」行から作るようにし、手書きの集合を2か所に持たない。
+REAL_ROOT_FILES = frozenset({"config.py", "pyproject.toml", "gunicorn.conf.py"})
 # 写経対象として扱う言語。bash は同じ `# filepath:` の書式を使うが、読者が実ファイルへ
 # 書き込むコードではなく端末で打つコマンドなので、ここには入れない。
 CODE_LANGS = frozenset({"python", "py", "html", "jinja", "toml", "ini"})

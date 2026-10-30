@@ -97,7 +97,7 @@
             <div class="quick-result-item project-quick-result">
                 <a href="{{ url_for('project.detail', project_id=project.id) }}"
                    class="result-title">
-                    {{ project.title }}
+                    {{ project.name }}
                 </a>
                 {% if project.description %}
                 <p class="text-muted mb-2 small">
@@ -135,8 +135,8 @@
                 {% endif %}
                 <div class="result-meta d-flex justify-content-between align-items-center">
                     <span>
-                        📁 {{ task.project.title }} |
-                        👤 {{ task.assignee.display_name or task.assignee.username if task.assignee else '未割り当て' }}
+                        📁 {{ task.project.name }} |
+                        👤 {{ task.assignee.display_name or task.assignee.name if task.assignee else '未割り当て' }}
                         {% if task.due_at %}
                         | 📅 {{ task.due_at.strftime('%m/%d') }}
                         {% if task.is_overdue %}
@@ -196,7 +196,7 @@
             <a href="{{ url_for('search.index') }}" class="btn btn-primary me-2">
                 🔍 詳細検索を使用
             </a>
-            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary">
                 🏠 ダッシュボードに戻る
             </a>
         </div>

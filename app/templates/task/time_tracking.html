@@ -9,7 +9,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
-                        <a href="{{ url_for('project.list') }}">プロジェクト一覧</a>
+                        <a href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
                     </li>
                     <li class="breadcrumb-item">
                         <a href="{{ url_for('project.detail', project_id=task.project.id) }}">
@@ -39,11 +39,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <small class="text-muted">現在の作業時間:</small>
-                            <strong class="d-block">{{ task.time_spent or 0 }}時間</strong>
+                            <strong class="d-block">{{ task.time_spent|format_time }}</strong>
                         </div>
                         <div class="col-md-6">
                             <small class="text-muted">担当者:</small>
-                            <strong class="d-block">{{ task.assigned_user.username if task.assigned_user else '未割り当て' }}</strong>
+                            <strong class="d-block">{{ task.assignee.name if task.assignee else '未割り当て' }}</strong>
                         </div>
                     </div>
                 </div>

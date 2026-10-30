@@ -71,20 +71,20 @@ def quick_search():
         return redirect(url_for("search.index"))
 
     # 簡易検索実行
-    tasks = (
-        Task.query.filter(
-            and_(
-                # 自分が関わるタスクのみ
-                or_(
-                    Task.assignee_id == current_user.id,
-                    Task.created_by == current_user.id,
-                ),
-                # キーワード検索
-                or_(Task.title.contains(keyword), Task.description.contains(keyword)),
-            )
+    query = db.select(Task).filter(
+        and_(
+            # 自分が関わるタスクのみ
+            or_(
+                Task.assignee_id == current_user.id,
+                Task.created_by == current_user.id,
+            ),
+            # キーワード検索
+            or_(Task.title.contains(keyword), Task.description.contains(keyword)),
         )
-        .order_by(Task.updated_at.desc())
-        .limit(20)
+    )
+    tasks = (
+        db.session.execute(query.order_by(Task.updated_at.desc()).limit(20))
+        .scalars()
         .all()
     )
 
@@ -103,27 +103,34 @@ def setup_form_choices(form):
     """フォームの選択肢を設定"""
     # プロジェクト選択肢
     projects = get_user_projects()
-    form.project_id.choices = [("", "すべてのプロジェクト")] + [
-        (p.id, p.title) for p in projects
+    form.project_id.choices = [(0, "すべてのプロジェクト")] + [
+        (p.id, p.name) for p in projects
     ]
 
     # 担当者選択肢
     users = get_project_members()
-    form.assigned_to.choices = [("", "すべての担当者")] + [
-        (u.id, u.display_name or u.username) for u in users
+    form.assigned_to.choices = [(0, "すべての担当者")] + [
+        (u.id, u.display_name or u.name) for u in users
     ]
 
 
 def get_user_projects():
     """ユーザーが関わるプロジェクト一覧を取得"""
     # 作成したプロジェクト
-    owned_projects = Project.query.filter_by(created_by=current_user.id).all()
+    owned_projects = (
+        db.session.execute(db.select(Project).filter_by(created_by=current_user.id))
+        .scalars()
+        .all()
+    )
 
     # メンバーとして参加しているプロジェクト
     member_projects = (
-        db.session.query(Project)
-        .join(project_members)
-        .filter(project_members.c.user_id == current_user.id)
+        db.session.execute(
+            db.select(Project)
+            .join(project_members)
+            .filter(project_members.c.user_id == current_user.id)
+        )
+        .scalars()
         .all()
     )
 
@@ -135,7 +142,7 @@ def get_user_projects():
             all_projects.append(project)
             project_ids.add(project.id)
 
-    return sorted(all_projects, key=lambda p: p.title)
+    return sorted(all_projects, key=lambda p: p.name)
 
 
 def get_user_projects_with_keyword(keyword):
@@ -143,26 +150,27 @@ def get_user_projects_with_keyword(keyword):
     search_term = f"%{keyword}%"
 
     # 作成したプロジェクト
-    owned_projects = Project.query.filter(
-        and_(
-            Project.created_by == current_user.id,
-            or_(Project.title.like(search_term), Project.description.like(search_term)),
+    matches_keyword = or_(
+        Project.name.like(search_term), Project.description.like(search_term)
+    )
+    owned_projects = (
+        db.session.execute(
+            db.select(Project).filter(
+                Project.created_by == current_user.id, matches_keyword
+            )
         )
-    ).all()
+        .scalars()
+        .all()
+    )
 
     # メンバーとして参加しているプロジェクト
     member_projects = (
-        db.session.query(Project)
-        .join(project_members)
-        .filter(
-            and_(
-                project_members.c.user_id == current_user.id,
-                or_(
-                    Project.title.like(search_term),
-                    Project.description.like(search_term),
-                ),
-            )
+        db.session.execute(
+            db.select(Project)
+            .join(project_members)
+            .filter(project_members.c.user_id == current_user.id, matches_keyword)
         )
+        .scalars()
         .all()
     )
 
@@ -202,7 +210,7 @@ def get_project_members():
 
 def search_tasks(form):
     """タスク検索の実行"""
-    query = Task.query
+    query = db.select(Task)
 
     # 自分が関わるタスクのみ
     query = query.filter(
@@ -234,11 +242,12 @@ def search_tasks(form):
 
     # 期限フィルター
     if form.date_from.data:
-        query = query.filter(Task.due_at >= form.date_from.data)
+        query = query.filter(Task.due_date >= form.date_from.data)
     if form.date_to.data:
-        query = query.filter(Task.due_at <= form.date_to.data)
+        query = query.filter(Task.due_date <= form.date_to.data)
 
-    return query.order_by(Task.updated_at.desc()).limit(100).all()
+    query = query.order_by(Task.updated_at.desc()).limit(100)
+    return db.session.execute(query).scalars().all()
 
 
 def search_projects(keyword):

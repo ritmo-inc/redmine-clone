@@ -54,8 +54,8 @@ endblock %} {% block content %}
           <div class="card text-center">
             <div class="card-body">
               <h5 class="card-title">作業時間</h5>
-              <h2 class="text-warning">{{ total_work_hours }}</h2>
-              <p class="card-text">時間</p>
+              <h2 class="text-warning">{{ total_work_minutes|format_time }}</h2>
+              <p class="card-text">時間:分</p>
             </div>
           </div>
         </div>

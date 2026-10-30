@@ -11,6 +11,7 @@ from wtforms.validators import (
     ValidationError,
 )
 
+from app import db
 from app.models.user import User
 
 
@@ -66,14 +67,18 @@ class RegistrationForm(FlaskForm):
     def validate_email(self, email: StringField) -> None:
         """メールアドレスのバリデーション"""
         if email.data:
-            user = User.query.filter_by(email=email.data.lower()).first()
+            user = db.session.execute(
+                db.select(User).filter_by(email=email.data.lower())
+            ).scalar_one_or_none()
             if user:
                 raise ValidationError("このメールアドレスは既に登録されています。")
 
     def validate_name(self, name: StringField) -> None:
         """ユーザー名のバリデーション"""
         if name.data:
-            user = User.query.filter_by(name=name.data).first()
+            user = db.session.execute(
+                db.select(User).filter_by(name=name.data)
+            ).scalar_one_or_none()
             if user:
                 raise ValidationError("このユーザー名は既に使用されています。")
 

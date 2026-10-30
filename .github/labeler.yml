@@ -39,7 +39,6 @@ dependencies:
       - any-glob-to-any-file:
           - 'requirements*.txt'
           - 'pyproject.toml'
-          - 'setup.py'
           - 'Pipfile'
 
 # AI設定

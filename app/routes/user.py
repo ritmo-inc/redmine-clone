@@ -24,7 +24,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
 from app.core.error_helpers import handle_database_error, validate_required_fields
-from app.core.security import check_password_strength, sanitize_input, validate_email
+from app.core.security import check_password_strength, validate_email
 from app.forms.user import PasswordChangeForm
 from app.models.user import User
 
@@ -42,8 +42,8 @@ def register():
     """
     if request.method == "POST":
         # フォームからデータを取得（テンプレートのフィールド名に合わせる）
-        name = sanitize_input(request.form.get("name", ""))
-        email = sanitize_input(request.form.get("email", "")).lower()
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "").strip()
         # テンプレートのフィールド名に合わせて修正
         confirm_password = request.form.get("password_confirm", "").strip()
@@ -119,7 +119,7 @@ def login():
         return redirect(url_for("main.index"))
 
     if request.method == "POST":
-        email = sanitize_input(request.form.get("email", "")).lower()
+        email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "").strip()
         remember = request.form.get("remember") == "on"
 
@@ -236,29 +236,29 @@ def list_users():
         flash("管理者権限が必要です。", "error")
         return redirect(url_for("dashboard.index"))
 
-    try:
-        page = request.args.get("page", 1, type=int)
-        per_page = 10  # 1ページあたりの表示件数
-
-        users = db.paginate(
-            db.select(User).order_by(User.name),
-            page=page,
-            per_page=per_page,
-            error_out=False,
+    filters = {
+        "keyword": request.args.get("keyword", "").strip(),
+        "role": request.args.get("role", ""),
+        "status": request.args.get("status", ""),
+    }
+    query = db.select(User).order_by(User.name)
+    if filters["keyword"]:
+        pattern = f"%{filters['keyword']}%"
+        query = query.filter(
+            db.or_(User.name.ilike(pattern), User.email.ilike(pattern))
         )
+    if filters["role"] in ("admin", "user"):
+        query = query.filter(User.is_admin == (filters["role"] == "admin"))
+    if filters["status"] in ("active", "inactive"):
+        query = query.filter(User.is_active == (filters["status"] == "active"))
 
-        return render_template("user/list.html", users=users)
-
-    except Exception as e:
-        return handle_database_error(e, "ユーザー一覧の取得に失敗しました。")
-
-
-# エイリアス：テンプレートの互換性のため
-@user_bp.route("/user_list")
-@login_required
-def user_list():
-    """互換性のためのエイリアス"""
-    return list_users()
+    users = db.paginate(
+        query,
+        page=request.args.get("page", 1, type=int),
+        per_page=10,
+        error_out=False,
+    )
+    return render_template("user/list.html", users=users, filters=filters)
 
 
 @user_bp.route("/user/<int:user_id>")
@@ -344,7 +344,3 @@ def change_password():
             return handle_database_error(e, "パスワードの変更に失敗しました。")
 
     return render_template("user/password_change.html", form=form)
-
-
-# 管理者機能は admin.py に移動しました
-# admin_create_user, admin_edit_user, admin_delete_user は admin.py を参照してください

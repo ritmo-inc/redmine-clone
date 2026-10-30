@@ -55,13 +55,15 @@ block content %}
             </span>
           </h1>
           <div class="btn-group">
-            {% if task.user_id == current_user.id or current_user.is_admin %}
+            {% if can_edit %}
             <a
               href="{{ url_for('task.edit', task_id=task.id) }}"
               class="btn btn-outline-primary btn-sm"
             >
               <i class="fas fa-edit"></i> 編集
             </a>
+            {% endif %}
+            {% if can_delete %}
             <form
               action="{{ url_for('task.delete', task_id=task.id) }}"
               method="post"
@@ -121,7 +123,7 @@ block content %}
               <span
                 class="badge {% if task.priority.name == 'LOW' %}bg-info{% elif task.priority.name == 'MEDIUM' %}bg-warning{% elif task.priority.name == 'HIGH' %}bg-danger{% endif %}"
               >
-                {{ task.priority.label if task.priority else '未設定' }}
+                {{ task.priority_label if task.priority else '未設定' }}
               </span>
             </div>
 
@@ -154,7 +156,7 @@ block content %}
               <h6 class="text-muted mb-2">
                 <i class="fas fa-clock"></i> 作業時間
               </h6>
-              <span class="fw-bold">{{ task.time_spent or 0 }}時間</span>
+              <span class="fw-bold">{{ task.time_spent|format_time }}</span>
             </div>
 
             <!-- 進捗セクションをYAGNIの法則に従って削除 -->
@@ -162,8 +164,8 @@ block content %}
         </div>
       </div>
 
-      <!-- タイムログ -->
-      {% if task.user_id == current_user.id %}
+      <!-- タイマー（編集できる人＝作成者・担当者・管理者だけに出す） -->
+      {% if can_edit %}
       <div class="card shadow-sm mb-4">
         <div class="card-header bg-light py-3">
           <h5 class="mb-0"><i class="fas fa-clock"></i> 作業時間</h5>
@@ -222,11 +224,11 @@ block content %}
       </div>
       {% endif %}
 
-      <!-- コメント・添付ファイルセクション -->
+      <!-- コメントセクション -->
       <div class="card shadow-sm mb-4">
         <div class="card-header bg-light py-3">
           <h5 class="mb-0">
-            <i class="fas fa-comments"></i> コメント・添付ファイル
+            <i class="fas fa-comments"></i> コメント
           </h5>
         </div>
         <div class="card-body">
@@ -280,68 +282,13 @@ block content %}
                 {% endif %}
               </div>
               <div class="comment-content">
-                {{ comment.content|nl2br|safe }}
+                {{ comment.content|nl2br }}
               </div>
-              {% if comment.attachments %}
-              <div class="comment-attachments mt-2">
-                <small class="text-muted">添付ファイル:</small>
-                {% for attachment in comment.attachments %}
-                <div class="d-inline-block me-3">
-                  <a
-                    href="{{ url_for('task.download_attachment', attachment_id=attachment.id) }}"
-                    class="text-decoration-none"
-                  >
-                    <i class="fas fa-paperclip"></i> {{
-                    attachment.original_filename }}
-                    <small class="text-muted"
-                      >({{ attachment.file_size_human }})</small
-                    >
-                  </a>
-                </div>
-                {% endfor %}
-              </div>
-              {% endif %}
             </div>
             {% endfor %}
           </div>
           {% else %}
           <p class="text-muted mb-4">まだコメントはありません。</p>
-          {% endif %}
-
-          <!-- タスク添付ファイル -->
-          {% if task.attachments %}
-          <div class="task-attachments mb-4">
-            <h6 class="mb-3">
-              <i class="fas fa-paperclip"></i> タスクに添付されたファイル
-            </h6>
-            <div class="row">
-              {% for attachment in task.attachments %}
-              <div class="col-md-6 mb-2">
-                <div class="card card-body p-2">
-                  <div
-                    class="d-flex justify-content-between align-items-center"
-                  >
-                    <div>
-                      <a
-                        href="{{ url_for('task.download_attachment', attachment_id=attachment.id) }}"
-                        class="text-decoration-none"
-                      >
-                        <i class="fas fa-file"></i> {{
-                        attachment.original_filename }}
-                      </a>
-                      <br />
-                      <small class="text-muted">
-                        {{ attachment.file_size_human }} - {{
-                        attachment.user.name }} - {{
-                        attachment.created_at.strftime('%Y-%m-%d') }}
-                      </small>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {% endfor %}
-            </div>
-          </div>
           {% endif %}
 
           <!-- コメント投稿フォーム -->
@@ -363,22 +310,6 @@ block content %}
                 placeholder="コメントを入力..."
                 required
               ></textarea>
-            </div>
-
-            <div class="mb-3">
-              <label for="attachment" class="form-label">
-                <i class="fas fa-paperclip"></i> ファイルを添付（任意）
-              </label>
-              <input
-                type="file"
-                name="attachment"
-                id="attachment"
-                class="form-control"
-                accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.xlsx,.xls"
-              />
-              <div class="form-text">
-                対応形式: PDF, Word, テキスト, 画像, ZIP, Excel (最大10MB)
-              </div>
             </div>
 
             <div class="d-flex justify-content-end">
@@ -419,7 +350,7 @@ block content %}
           </div>
 
           <!-- 作業時間記録 -->
-          {% if task.user_id == current_user.id or current_user.is_admin %}
+          {% if can_edit %}
           <hr />
           <h6 class="mb-3">
             <i class="fas fa-clock"></i>
@@ -428,7 +359,7 @@ block content %}
           <div class="mb-3">
             <small class="text-muted d-block mb-2">現在の作業時間</small>
             <span class="badge bg-info fs-6"
-              >{{ task.time_spent or 0 }}時間</span
+              >{{ task.time_spent|format_time }}</span
             >
           </div>
           <div class="d-grid gap-2">
@@ -440,32 +371,15 @@ block content %}
               作業時間を記録
             </a>
 
-            <!-- クイック記録ボタン -->
+            <!-- クイック記録ボタン（POST で quick_time_add に分を送る） -->
             <div class="btn-group" role="group">
-              <button
-                type="button"
-                class="btn btn-outline-success btn-sm quick-time"
-                data-task-id="{{ task.id }}"
-                data-hours="0.5"
-              >
-                +30分
-              </button>
-              <button
-                type="button"
-                class="btn btn-outline-success btn-sm quick-time"
-                data-task-id="{{ task.id }}"
-                data-hours="1"
-              >
-                +1時間
-              </button>
-              <button
-                type="button"
-                class="btn btn-outline-success btn-sm quick-time"
-                data-task-id="{{ task.id }}"
-                data-hours="2"
-              >
-                +2時間
-              </button>
+              {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
+              <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="minutes" value="{{ minutes }}" />
+                <button type="submit" class="btn btn-outline-success btn-sm">{{ label }}</button>
+              </form>
+              {% endfor %}
             </div>
           </div>
           {% endif %}
@@ -475,65 +389,4 @@ block content %}
   </div>
 </div>
 
-<!-- クイック作業時間記録のJavaScript -->
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const quickTimeBtns = document.querySelectorAll(".quick-time");
-
-    quickTimeBtns.forEach((btn) => {
-      btn.addEventListener("click", function () {
-        const taskId = this.dataset.taskId;
-        const hours = parseFloat(this.dataset.hours);
-
-        // ボタンを無効化
-        this.disabled = true;
-        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 記録中...';
-
-        // AJAX リクエスト
-        fetch(`/task/${taskId}/quick-time`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": "{{ csrf_token() }}",
-          },
-          body: JSON.stringify({ hours: hours }),
-        })
-          .then((response) => response.json())
-          .then((data) => {
-            if (data.success) {
-              // 成功時
-              this.innerHTML = '<i class="fas fa-check"></i> 記録完了';
-              this.classList.remove("btn-outline-success");
-              this.classList.add("btn-success");
-
-              // 作業時間表示を更新
-              const timeDisplay = document.querySelector(".badge.bg-info");
-              if (timeDisplay) {
-                timeDisplay.textContent = data.total_time + "時間";
-              }
-
-              // 1秒後に元に戻す
-              setTimeout(() => {
-                this.disabled = false;
-                this.innerHTML = `+${hours}時間`;
-                this.classList.remove("btn-success");
-                this.classList.add("btn-outline-success");
-              }, 1000);
-            } else {
-              // エラー時
-              alert("エラー: " + data.message);
-              this.disabled = false;
-              this.innerHTML = `+${hours}時間`;
-            }
-          })
-          .catch((error) => {
-            console.error("Error:", error);
-            alert("ネットワークエラーが発生しました");
-            this.disabled = false;
-            this.innerHTML = `+${hours}時間`;
-          });
-      });
-    });
-  });
-</script>
 {% endblock %}

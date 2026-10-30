@@ -2,12 +2,12 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
-from app import db
+from app import Base, db
 from app.core.exceptions import ValidationError
 
 
@@ -63,7 +63,7 @@ class TaskPriority(int, Enum):
         }[self]
 
 
-class Task(db.Model):  # type: ignore
+class Task(Base):
     """Task model definition"""
 
     __tablename__ = "task"
@@ -209,17 +209,6 @@ class Task(db.Model):  # type: ignore
             "updated_at": self.updated_at.isoformat(),
         }
 
-    @staticmethod
-    def get_tasks_by_status(project_id: int) -> Dict[str, List]:
-        """ステータス別にタスクを取得"""
-        tasks = Task.query.filter_by(project_id=project_id).all()
-        result: Dict[str, List] = {status.value: [] for status in TaskStatus}
-
-        for task in tasks:
-            result[task.status].append(task.to_dict())
-
-        return result
-
     @property
     def status_id(self) -> str:
         """タスクのステータスIDを取得する"""
@@ -243,33 +232,6 @@ class Task(db.Model):  # type: ignore
                 f"status_id must be a string, got {type(id_value).__name__}"
             )
 
-    def start_work(self) -> bool:
-        """タスク作業を開始する"""
-        from datetime import datetime
-
-        # 既に開始している場合
-        start_at = getattr(self, "start_at", None)
-        if start_at is not None:
-            return False
-        self.start_at = datetime.utcnow()
-        # ステータスを進行中に変更
-        self.status = TaskStatus.IN_PROGRESS
-        return True
-
-    def stop_work(self) -> bool:
-        """タスク作業を停止する"""
-        from datetime import datetime
-
-        # 開始していない場合
-        start_at = getattr(self, "start_at", None)
-        if start_at is None:
-            return False
-        # 作業時間を計算して追加
-        time_spent = (datetime.utcnow() - start_at).total_seconds() / 60  # 分単位
-        self.time_spent = getattr(self, "time_spent", 0) + time_spent
-        self.start_at = None
-        return True
-
     def complete(self) -> bool:
         """タスクを完了としてマークする"""
         self.status = TaskStatus.DONE
@@ -286,17 +248,27 @@ class Task(db.Model):  # type: ignore
         return self.status_label
 
     def start_timer(self, user_id: int) -> None:
-        """タイムトラッキング開始"""
-        if self.start_at is None:
-            self.start_at = datetime.utcnow()
-            self.status = TaskStatus.IN_PROGRESS
-            # 他の実行中タスクを停止
-            db.session.query(Task).filter(
-                Task.start_at.isnot(None), Task.id != self.id
-            ).update({Task.start_at: None})
+        """タイマーを開始する
+
+        同じユーザーが担当している別のタスクでタイマーが動いていれば、先にそちらを止めて
+        経過時間を記録する（1人が同時に動かせるタイマーは1つ）。
+        """
+        if self.start_at is not None:
+            return
+        running_tasks = db.session.execute(
+            db.select(Task).filter(
+                Task.assignee_id == user_id,
+                Task.start_at.isnot(None),
+                Task.id != self.id,
+            )
+        ).scalars()
+        for running_task in running_tasks:
+            running_task.stop_timer()
+        self.start_at = datetime.utcnow()
+        self.status = TaskStatus.IN_PROGRESS
 
     def stop_timer(self) -> int:
-        """タイムトラッキング停止・時間記録"""
+        """タイマーを止め、経過した分を time_spent（分）に足す。足した分を返す"""
         if self.start_at is not None:
             elapsed = datetime.utcnow() - self.start_at
             minutes = int(elapsed.total_seconds() / 60)

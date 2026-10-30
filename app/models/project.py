@@ -6,7 +6,7 @@
 
 from datetime import datetime
 
-from app import db
+from app import Base, db
 
 # プロジェクトメンバーシップの中間テーブル
 # プロジェクトとユーザーの多対多の関係を表現
@@ -28,7 +28,7 @@ project_members = db.Table(
 )
 
 
-class Project(db.Model):  # type: ignore[name-defined]
+class Project(Base):
     """
     プロジェクトモデル
     プロジェクトの基本情報を管理するテーブル
@@ -90,20 +90,12 @@ class Project(db.Model):  # type: ignore[name-defined]
 
     @property
     def progress(self):
-        """プロジェクトの進捗率を計算（簡易版）"""
-        try:
-            # 基本的な進捗計算（教材向けシンプル版）
-            from app.models.task import Task
-
-            total_tasks = Task.query.filter_by(project_id=self.id).count()
-            if total_tasks == 0:
-                return 0
-
-            done_tasks = Task.query.filter_by(project_id=self.id, status="done").count()
-
-            return int((done_tasks / total_tasks) * 100)
-        except Exception:
+        """プロジェクトの進捗率（完了したタスクの割合、0〜100）"""
+        total_tasks = len(self.tasks)
+        if total_tasks == 0:
             return 0
+        done_tasks = len([task for task in self.tasks if task.status == "done"])
+        return int((done_tasks / total_tasks) * 100)
 
     @property
     def is_active(self):
@@ -111,64 +103,15 @@ class Project(db.Model):  # type: ignore[name-defined]
         return self.status == "active"
 
     def add_member(self, user):
-        """メンバーを追加（教材向けシンプル版）"""
-        try:
-            if user not in self.members:
-                self.members.append(user)
-        except Exception:
-            pass
+        """メンバーを追加する（既にメンバーなら何もしない）"""
+        if user not in self.members:
+            self.members.append(user)
 
     def remove_member(self, user):
-        """メンバーを削除（教材向けシンプル版）"""
-        try:
-            if user in self.members:
-                self.members.remove(user)
-        except Exception:
-            pass
+        """メンバーから外す（メンバーでなければ何もしない）"""
+        if user in self.members:
+            self.members.remove(user)
 
     def is_member(self, user):
-        """ユーザーがメンバーかどうかをチェック（教材向けシンプル版）"""
-        try:
-            return user in self.members
-        except Exception:
-            return False
-
-    @classmethod
-    def get_by_status(cls, status):
-        """指定されたステータスのプロジェクトを取得"""
-        return cls.query.filter_by(status=status).all()
-
-    @classmethod
-    def get_active_projects(cls):
-        """アクティブなプロジェクトを取得"""
-        return cls.get_by_status("active")
-
-    @classmethod
-    def get_user_projects(cls, user_id):
-        """ユーザーが参加しているプロジェクトを取得"""
-        return (
-            cls.query.join(project_members)
-            .filter(project_members.c.user_id == user_id)
-            .all()
-        )
-
-    def update_status(self, new_status):
-        """ステータスを更新"""
-        valid_statuses = ["active", "completed", "archived", "on_hold"]
-        if new_status in valid_statuses:
-            self.status = new_status
-            self.updated_at = datetime.utcnow()
-        else:
-            raise ValueError(f"Invalid status: {new_status}")
-
-    def archive(self):
-        """プロジェクトをアーカイブ"""
-        self.update_status("archived")
-
-    def complete(self):
-        """プロジェクトを完了"""
-        self.update_status("completed")
-
-    def reactivate(self):
-        """プロジェクトを再アクティブ化"""
-        self.update_status("active")
+        """ユーザーがメンバーかどうか"""
+        return user in self.members

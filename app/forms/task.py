@@ -21,6 +21,7 @@ from wtforms.validators import (
 )
 from wtforms.widgets import TextArea
 
+from app import db
 from app.models.project import Project
 from app.models.task import TaskPriority, TaskStatus
 from app.models.user import User
@@ -76,13 +77,17 @@ class TaskForm(FlaskForm):
         super().__init__(*args, **kwargs)
 
         # プロジェクトの選択肢を設定
-        self.project_id.choices = [(0, "プロジェクトを選択")] + [  # type: ignore
-            (p.id, p.name) for p in Project.query.order_by(Project.name).all()
+        self.project_id.choices = [(0, "プロジェクトを選択")] + [
+            (p.id, p.name)
+            for p in db.session.execute(
+                db.select(Project).order_by(Project.name)
+            ).scalars()
         ]
 
         # ユーザーの選択肢を設定
-        self.assignee_id.choices = [(0, "担当者を選択")] + [  # type: ignore
-            (u.id, u.name or u.email) for u in User.query.order_by(User.name).all()
+        self.assignee_id.choices = [(0, "担当者を選択")] + [
+            (u.id, u.name or u.email)
+            for u in db.session.execute(db.select(User).order_by(User.name)).scalars()
         ]
 
     def validate_due_date(self, due_date: DateTimeLocalField) -> None:

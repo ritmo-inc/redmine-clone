@@ -12,8 +12,4 @@ prompt/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	�
 .claude/skills/material-writing/SKILL.md	task-app の30本すべてで rc=1 になった	同上（共通節の ai-smell-lint の記録）
 scripts/curriculum-qa/run_writing_lint.py	task-app と redmine-clone で使う	姉妹教材の run_writing_lint.py をそのまま移した（プラン Phase 3 の指示）。モードの説明で、古い記述ではない
 prompt/instructions/no-obvious-comments.md	退会猶予期間（30日）	コメント例の仕様値。教材の日数ではない（プラン Phase 3 の例示どおり）
-TUTORIAL_SYSTEM.md	30日間学習教材	Phase 3.5 のルート直下の仕分けで削除か書き直しを決める（削除済みの scripts/check_*.py・.claude/instructions.md も参照している）
-TUTORIAL_SYSTEM.md	npm run lint:markdown	同上
-TUTORIAL_SYSTEM.md	npm run lint:text	同上
-TUTORIAL_SYSTEM.md	npm run fix:text	同上
 .claude/skills/material-writing/SKILL.md	B-6・B-12・B-14 は30日分でヒットが0件	共通節（正本は姉妹教材）。精度表の母集団（姉妹教材の30日分）の記述で、このリポジトリでは直せない

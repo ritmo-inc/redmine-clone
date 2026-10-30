@@ -197,7 +197,7 @@ endblock %} {% block extra_css %}
                 href="{{ url_for('project.detail', project_id=project.id) }}"
                 class="text-decoration-none"
               >
-                {{ project.title }}
+                {{ project.name }}
               </a>
             </h6>
             {% if project.description %}
@@ -243,8 +243,8 @@ endblock %} {% block extra_css %}
             </p>
             {% endif %}
             <div class="result-meta">
-              📁 {{ task.project.title }} | 👤 {{ task.assignee.display_name or
-              task.assignee.username if task.assignee else '未割り当て' }} | {%
+              📁 {{ task.project.name }} | 👤 {{ task.assignee.display_name or
+              task.assignee.name if task.assignee else '未割り当て' }} | {%
               if task.due_at %}📅 期限: {{ task.due_at.strftime('%Y/%m/%d') }}{%
               endif %} {% if task.due_at and task.is_overdue %}
               <span class="text-danger">⚠️ 期限切れ</span>

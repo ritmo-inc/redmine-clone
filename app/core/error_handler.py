@@ -6,7 +6,6 @@
 
 import logging
 import os
-import re
 import traceback
 from datetime import datetime
 
@@ -28,7 +27,6 @@ class ErrorHandler:
         app.errorhandler(401)(self.handle_unauthorized)
         app.errorhandler(403)(self.handle_forbidden)
         app.errorhandler(404)(self.handle_not_found)
-        app.errorhandler(429)(self.handle_too_many_requests)
         app.errorhandler(500)(self.handle_internal_error)
         app.errorhandler(Exception)(self.handle_exception)
 
@@ -107,31 +105,6 @@ class ErrorHandler:
                 error_message="お探しのページは存在しないか、<br>別の場所に移動された可能性があります。",
             ),
             404,
-        )
-
-    def handle_too_many_requests(self, error):
-        """429 Too Many Requests エラーハンドラ"""
-        self.log_error(error, "Too Many Requests")
-
-        if request.is_json:
-            return (
-                jsonify(
-                    {
-                        "error": "Too Many Requests",
-                        "message": "リクエスト数が上限に達しました",
-                    }
-                ),
-                429,
-            )
-
-        return (
-            render_template(
-                "errors/error.html",
-                error_code="429",
-                error_title="アクセス数が上限に達しました",
-                error_message="しばらく時間をおいてから再度お試しください。",
-            ),
-            429,
         )
 
     def handle_internal_error(self, error):
@@ -233,107 +206,3 @@ class LogManager:
             app.logger.addHandler(file_handler)
             app.logger.setLevel(logging.INFO)
             app.logger.info("Application startup")
-
-    @staticmethod
-    def log_user_activity(action, user_id=None, details=None):
-        """ユーザーアクティビティをログに記録"""
-        from flask_login import current_user
-
-        if user_id is None and current_user.is_authenticated:
-            user_id = current_user.id
-
-        activity_log = {
-            "timestamp": datetime.utcnow().isoformat(),
-            "action": action,
-            "user_id": user_id,
-            "details": details,
-            "ip_address": request.remote_addr if request else "Unknown",
-            "user_agent": request.headers.get("User-Agent", "") if request else "",
-        }
-
-        current_app.logger.info(f"USER_ACTIVITY: {activity_log}")
-
-    @staticmethod
-    def log_system_event(event_type, message, level="INFO"):
-        """システムイベントをログに記録"""
-        system_log = {
-            "timestamp": datetime.utcnow().isoformat(),
-            "event_type": event_type,
-            "message": message,
-        }
-
-        if level == "ERROR":
-            current_app.logger.error(f"SYSTEM_EVENT: {system_log}")
-        elif level == "WARNING":
-            current_app.logger.warning(f"SYSTEM_EVENT: {system_log}")
-        else:
-            current_app.logger.info(f"SYSTEM_EVENT: {system_log}")
-
-
-def safe_execute(func, default_value=None, log_error=True):
-    """安全な関数実行（例外を捕捉）"""
-    try:
-        return func()
-    except Exception as e:
-        if log_error:
-            current_app.logger.error(f"Safe execute error in {func.__name__}: {e}")
-        return default_value
-
-
-def validate_and_sanitize(data, validation_rules=None):
-    """データの検証とサニタイズ"""
-    if not data:
-        return None
-
-    # 基本的なサニタイズ
-    if isinstance(data, str):
-        data = data.strip()
-
-        # XSS対策
-        dangerous_chars = ["<", ">", '"', "'", "&"]
-        for char in dangerous_chars:
-            data = data.replace(char, f"&#{ord(char)};")
-
-    # バリデーション規則の適用
-    if validation_rules:
-        for rule, value in validation_rules.items():
-            if rule == "max_length" and len(str(data)) > value:
-                raise ValueError(f"データが長すぎます（最大{value}文字）")
-            elif rule == "min_length" and len(str(data)) < value:
-                raise ValueError(f"データが短すぎます（最小{value}文字）")
-            elif rule == "pattern" and not re.match(value, str(data)):
-                raise ValueError("データの形式が正しくありません")
-
-    return data
-
-
-class DatabaseErrorHandler:
-    """データベースエラーハンドリング"""
-
-    @staticmethod
-    def handle_integrity_error(error):
-        """整合性エラーの処理"""
-        error_message = str(error)
-
-        if "UNIQUE constraint failed" in error_message:
-            return "この値は既に使用されています"
-        elif "NOT NULL constraint failed" in error_message:
-            return "必須項目が入力されていません"
-        elif "FOREIGN KEY constraint failed" in error_message:
-            return "関連するデータが存在しません"
-        else:
-            return "データベースエラーが発生しました"
-
-    @staticmethod
-    def handle_operational_error(error):
-        """操作エラーの処理"""
-        error_message = str(error)
-
-        if "database is locked" in error_message:
-            return (
-                "データベースがロックされています。しばらく待ってから再試行してください"
-            )
-        elif "no such table" in error_message:
-            return "データベーステーブルが見つかりません"
-        else:
-            return "データベース操作エラーが発生しました"

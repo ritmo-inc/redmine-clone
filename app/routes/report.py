@@ -8,7 +8,9 @@ from datetime import datetime, timedelta
 
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
+from sqlalchemy import func
 
+from app import db
 from app.models.task import Task, TaskStatus
 
 # Blueprint（機能のまとまり）を作成
@@ -27,7 +29,11 @@ def index():
     # === 基本統計の計算 ===
 
     # 自分が担当しているタスクを取得
-    my_tasks = Task.query.filter_by(assignee_id=current_user.id).all()
+    my_tasks = (
+        db.session.execute(db.select(Task).filter_by(assignee_id=current_user.id))
+        .scalars()
+        .all()
+    )
 
     # 基本統計を計算
     total_tasks = len(my_tasks)
@@ -41,8 +47,8 @@ def index():
     # 今日の日付
     today = datetime.now().strftime("%Y年%m月%d日")
 
-    # 作業時間の合計（time_spentフィールドがあれば）
-    total_work_hours = sum(task.time_spent or 0 for task in my_tasks)
+    # 作業時間の合計（time_spent は分で記録している）
+    total_work_minutes = sum(task.time_spent or 0 for task in my_tasks)
 
     return render_template(
         "report/dashboard.html",
@@ -50,7 +56,7 @@ def index():
         done_tasks=done_tasks,
         completion_rate=completion_rate,
         today=today,
-        total_work_hours=total_work_hours,
+        total_work_minutes=total_work_minutes,
     )
 
 
@@ -68,16 +74,20 @@ def weekly_report():
     week_start = today - timedelta(days=today.weekday())
 
     # 今週作成されたタスク
-    tasks_created_this_week = Task.query.filter(
-        Task.user_id == current_user.id, Task.created_at >= week_start
-    ).count()
+    tasks_created_this_week = db.session.scalar(
+        db.select(func.count(Task.id)).filter(
+            Task.created_by == current_user.id, Task.created_at >= week_start
+        )
+    )
 
     # 今週完了したタスク
-    tasks_completed_this_week = Task.query.filter(
-        Task.assignee_id == current_user.id,
-        Task.status == TaskStatus.DONE,
-        Task.updated_at >= week_start,
-    ).count()
+    tasks_completed_this_week = db.session.scalar(
+        db.select(func.count(Task.id)).filter(
+            Task.assignee_id == current_user.id,
+            Task.status == TaskStatus.DONE,
+            Task.updated_at >= week_start,
+        )
+    )
 
     return render_template(
         "report/weekly.html",

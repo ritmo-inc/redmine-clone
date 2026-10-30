@@ -67,7 +67,7 @@ scaffold に依存するものが Phase 3.7。
 | `check_visualization.py` | Flask 向けに作り直す | 日ごとの例外表（SCREENSHOT_EXEMPT・Mermaid 必須の日）を redmine 用にする。Day が無いので空。必須の日はモジュール定数 REQUIRED_MERMAID_DAYS に出した |
 | `check_why.py` | Flask 向けに作り直す | 検査対象の言語を tsx 系から CODE_LANGS と同じ顔ぶれに |
 | `check_zip_reference.py` | Flask 向けに作り直す | 照合先の判定を sale_package.not_in_zip に置き換え、置き場の名前を tracked ファイルから作る（src/・prisma/ 直書きを廃止） |
-| `curriculum_blocks.py` | Flask 向けに作り直す | REAL_PREFIXES=`app/ tests/ migrations/`、REAL_ROOT_FILES=`config.py wsgi.py pyproject.toml init_db.py`（暫定。Phase 3.5 のルート直下の仕分けで直す）、CODE_LANGS=`python py html jinja toml ini`、FILEPATH に `{# #}` と `<!-- -->` を追加。JSX 用の字句解析（mask_code ほか）を削除 |
+| `curriculum_blocks.py` | Flask 向けに作り直す | REAL_PREFIXES=`app/ tests/ migrations/`、REAL_ROOT_FILES=`config.py pyproject.toml gunicorn.conf.py`（Phase 3.5 のルート直下の仕分けで、wsgi.py は削除・init_db.py は写経から外し、gunicorn.conf.py を写経に入れた。app-triage.md）、CODE_LANGS=`python py html jinja toml ini`、FILEPATH に `{# #}` と `<!-- -->` を追加。JSX 用の字句解析（mask_code ほか）を削除 |
 | `day-seed-runner.ts` | 削除 | Prisma の seed 実行。Flask では該当なし |
 | `fence_roles.py` | Flask 向けに作り直す | SAFE_PREFIXES / SAFE_ROOT_FILES を curriculum_blocks の値（＋ `.env.example`）に揃える |
 | `gen_procedure_map.py` | 削除 | tRPC の procedure×day 表の生成 |

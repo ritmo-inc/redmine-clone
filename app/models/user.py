@@ -7,10 +7,10 @@ from flask_login import UserMixin
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app import db
+from app import Base, db
 
 
-class User(UserMixin, db.Model):  # type: ignore[name-defined]
+class User(UserMixin, Base):
     """ユーザーモデル - 認証とプロフィール管理"""
 
     __tablename__ = "user"

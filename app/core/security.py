@@ -11,7 +11,6 @@
 - より厳密な入力検証
 """
 
-import html
 import re
 
 
@@ -38,28 +37,6 @@ def check_password_strength(password: str) -> dict:
     return {"is_valid": True, "message": "有効なパスワードです。"}
 
 
-def clean_html_simple(text: str) -> str:
-    """
-    HTMLタグを除去する簡易版
-
-    Args:
-        text: クリーニングするテキスト
-
-    Returns:
-        str: HTMLエスケープされたテキスト
-    """
-    if not text:
-        return ""
-
-    # HTMLエスケープ
-    cleaned = html.escape(text)
-
-    # 改行文字を保持
-    cleaned = cleaned.replace("\n", "<br>")
-
-    return cleaned
-
-
 def validate_email(email: str) -> bool:
     """
     メールアドレスの簡易バリデーション
@@ -76,25 +53,3 @@ def validate_email(email: str) -> bool:
     # 基本的なメールアドレスパターン
     email_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
     return bool(re.match(email_pattern, email))
-
-
-def sanitize_input(text: str) -> str:
-    """
-    ユーザー入力をサニタイズする
-
-    Args:
-        text: サニタイズするテキスト
-
-    Returns:
-        str: サニタイズされたテキスト
-    """
-    if not text:
-        return ""
-
-    # 前後の空白を除去
-    text = text.strip()
-
-    # 基本的なHTMLエスケープ
-    sanitized = html.escape(text)
-
-    return sanitized

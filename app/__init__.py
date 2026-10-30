@@ -1,5 +1,4 @@
 import os
-from datetime import timedelta
 from typing import Any
 
 from dotenv import load_dotenv
@@ -8,16 +7,28 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
-from markupsafe import Markup
+from markupsafe import Markup, escape
+from sqlalchemy.orm import DeclarativeBase
 from werkzeug.wrappers.response import Response
 
 from app.core.error_handler import ErrorHandler, LogManager
 from app.logging_config import setup_logging
 
+
+class Base(DeclarativeBase):
+    """全モデルの親クラス
+
+    モデルは db.Model ではなくこのクラスを継承する。db.Model は実行時に作られるクラスなので、
+    mypy は「変数を親クラスにしている」と判断して name-defined のエラーを出す。
+    DeclarativeBase を継承したクラスを SQLAlchemy(model_class=Base) に渡すと、
+    db.create_all() や Flask-Migrate はこの Base.metadata を使う。
+    """
+
+
 # データベースとログインマネージャーの初期化
-db: SQLAlchemy = SQLAlchemy()
+db: SQLAlchemy = SQLAlchemy(model_class=Base)
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user.login"  # type: ignore
+login_manager.login_view = "user.login"
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
 # render_as_batch: SQLite は ALTER TABLE でできることが少ないので、列の変更を「作り直してコピー」の形で生成させる
@@ -79,33 +90,20 @@ def create_app(config_object=None, instance_path=None):
 
     app = Flask(__name__, instance_path=instance_path)
 
-    # 基本設定
+    # 基本設定（config.py の Config）。そのあと環境で決まる値を足す
+    app.config.from_object("config.Config")
     # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
     app.config["SECRET_KEY"] = os.environ.get(
         "SECRET_KEY", "dev-key-change-in-production-warning"
     )
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
+    # HTTPS のときだけ Cookie を送る（flask run --debug の http://127.0.0.1 では送れるよう外す）
     app.config["SESSION_COOKIE_SECURE"] = not app.debug
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB
-    app.config["ITEMS_PER_PAGE"] = 20
 
-    # config_objectが指定されている場合は設定を上書き
-    if config_object:
-        if isinstance(config_object, str):
-            # 文字列の場合は設定クラス名として処理
-            if config_object == "testing":
-                from config import TestConfig
-
-                app.config.from_object(TestConfig)
-            else:
-                app.config.from_object(config_object)
-        elif isinstance(config_object, dict):
-            app.config.update(config_object)
-        else:
-            app.config.from_object(config_object)
+    # config_object（テストの設定など）が指定されていれば上書きする
+    if isinstance(config_object, dict):
+        app.config.update(config_object)
+    elif config_object is not None:
+        app.config.from_object(config_object)
 
     # データベース設定（config_object に SQLALCHEMY_DATABASE_URI があればそれを、
     # 無ければ環境変数 DATABASE_URL を使う。どちらも無ければ instance/site.db）
@@ -148,56 +146,28 @@ def create_app(config_object=None, instance_path=None):
     if not app.debug and not app.testing:
         setup_logging(app)
 
-    # エラーハンドリング
-    @app.errorhandler(404)
-    def not_found_error(error):
-        return render_template("errors/404.html"), 404
-
-    @app.errorhandler(500)
-    def internal_error(error):
-        db.session.rollback()
-        return render_template("errors/500.html"), 500
-
     # nl2brフィルターの追加
     @app.template_filter("nl2br")
     def nl2br_filter(text):
         if not text:
             return ""
-        return Markup(text.replace("\n", "<br>"))
+        # 先に escape してから <br> を足す。escape しないまま Markup にすると、
+        # 入力に含まれる <script> がそのまま HTML として出てしまう
+        lines = str(text).split("\n")
+        return Markup("<br>").join(escape(line) for line in lines)
 
     # 時間フォーマット用フィルター
     @app.template_filter("format_time")
     def format_time_filter(minutes):
         """分数を時間:分の形式にフォーマット"""
-        if not minutes or minutes == 0:
+        if not minutes:
             return "0:00"
+        minutes = int(
+            minutes
+        )  # time_spent は Float 列なので、表示の前に整数の分にそろえる
         hours = minutes // 60
         mins = minutes % 60
         return f"{hours}:{mins:02d}"
-
-    # 時間フォーマット用フィルター（時間単位）
-    @app.template_filter("format_hours")
-    def format_hours_filter(minutes):
-        """分数を時間形式にフォーマット（例: 90分 → 1.5時間）"""
-        if not minutes or minutes == 0:
-            return "0時間"
-        hours = minutes / 60
-        if hours == int(hours):
-            return f"{int(hours)}時間"
-        else:
-            return f"{hours:.1f}時間"
-
-    # テンプレートでformat_timeを関数として使用できるようにグローバル登録
-    @app.template_global("format_time")
-    def format_time_global(minutes):
-        """分数を時間:分の形式にフォーマット（グローバル関数）"""
-        return format_time_filter(minutes)
-
-    # テンプレートでformat_hoursを関数として使用できるようにグローバル登録
-    @app.template_global("format_hours")
-    def format_hours_global(minutes):
-        """分数を時間形式にフォーマット（グローバル関数）"""
-        return format_hours_filter(minutes)
 
     # Blueprint登録 - シンプル版（routesディレクトリ統一）
     # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
@@ -222,11 +192,6 @@ def create_app(config_object=None, instance_path=None):
     app.register_blueprint(report_bp)  # Day 12: 統計機能
     app.register_blueprint(search_bp)  # Day 11: 検索機能
 
-    # ルートルート
-    @app.route("/")
-    def root() -> Response:
-        return redirect(url_for("main.index"))
-
     # CLIコマンドの登録
     @app.cli.command()
     def seed() -> None:
@@ -240,8 +205,8 @@ def create_app(config_object=None, instance_path=None):
 
 
 # ユーザーローダーの設定
-@login_manager.user_loader  # type: ignore
-def load_user(user_id):  # type: ignore[override]
+@login_manager.user_loader
+def load_user(user_id):
     """ユーザーローダー - ログイン情報を更新"""
     from app.models.user import User
 

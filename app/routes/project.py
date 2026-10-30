@@ -12,7 +12,6 @@ from flask import Blueprint, current_app, flash, redirect, render_template, url_
 from flask_login import current_user, login_required
 
 from app import db
-from app.core.security import sanitize_input
 from app.forms.project import ProjectForm, ProjectMemberForm
 from app.models.project import Project
 from app.models.task import Task, TaskStatus
@@ -43,11 +42,8 @@ def check_project_access(project):
 def list_projects():
     """プロジェクト一覧を表示"""
     # 現在のユーザーがアクセスできるプロジェクトを取得
-    projects = (
-        Project.query.filter(Project.members.any(id=current_user.id))
-        .order_by(Project.name)
-        .all()
-    )
+    query = db.select(Project).filter(Project.members.any(id=current_user.id))
+    projects = db.session.execute(query.order_by(Project.name)).scalars().all()
 
     return render_template("project/list.html", projects=projects)
 
@@ -65,11 +61,8 @@ def detail(project_id):
         return redirect(url_for("project.list_projects"))
 
     # プロジェクトのタスク一覧を取得
-    tasks = (
-        Task.query.filter_by(project_id=project_id)
-        .order_by(Task.created_at.desc())
-        .all()
-    )
+    query = db.select(Task).filter_by(project_id=project_id)
+    tasks = db.session.execute(query.order_by(Task.created_at.desc())).scalars().all()
 
     # 基本的な統計情報を計算
     total_tasks = len(tasks)
@@ -84,6 +77,8 @@ def detail(project_id):
         "done_tasks": done_tasks,
         "in_progress_tasks": in_progress_tasks,
         "completion_rate": ((done_tasks / total_tasks * 100) if total_tasks > 0 else 0),
+        # 作業時間の合計（time_spent は分）
+        "total_minutes": sum(task.time_spent or 0 for task in tasks),
     }
 
     return render_template(
@@ -100,8 +95,8 @@ def create():
     if form.validate_on_submit():
         try:
             # フォームデータを安全に取得
-            name = sanitize_input(form.name.data or "")
-            description = sanitize_input(form.description.data or "")
+            name = (form.name.data or "").strip()
+            description = (form.description.data or "").strip()
 
             # 新しいプロジェクトを作成
             project = Project()
@@ -147,8 +142,8 @@ def edit(project_id):
     if form.validate_on_submit():
         try:
             # フォームデータを安全に取得して更新
-            project.name = sanitize_input(form.name.data or "")
-            project.description = sanitize_input(form.description.data or "")
+            project.name = (form.name.data or "").strip()
+            project.description = (form.description.data or "").strip()
             project.status = form.status.data
 
             # データベースに保存
@@ -203,28 +198,6 @@ def delete(project_id):
         return redirect(url_for("project.detail", project_id=project_id))
 
 
-@project_bp.route("/<int:project_id>/archive", methods=["POST"])
-@login_required
-def archive(project_id):
-    """プロジェクトのアーカイブ"""
-    project = db.get_or_404(Project, project_id)
-
-    # アクセス権限をチェック（作成者または管理者のみ）
-    if not (current_user.is_admin or project.created_by == current_user.id):
-        flash("このプロジェクトをアーカイブする権限がありません。", "error")
-        return redirect(url_for("project.detail", project_id=project_id))
-
-    try:
-        project.status = "archived"
-        db.session.commit()
-        flash("プロジェクトがアーカイブされました。", "success")
-    except Exception:
-        db.session.rollback()
-        flash("プロジェクトのアーカイブに失敗しました。", "error")
-
-    return redirect(url_for("project.detail", project_id=project_id))
-
-
 @project_bp.route("/<int:project_id>/members/", methods=["GET"])
 @login_required
 def members(project_id):
@@ -242,10 +215,16 @@ def members(project_id):
     # 追加可能なユーザー一覧（まだメンバーでないユーザー）
     eligible_users = []
     if can_manage:
-        current_member_ids = [member.id for member in project.members.all()]
-        eligible_users = User.query.filter(
-            User.is_active.is_(True), User.id.notin_(current_member_ids)
-        ).all()
+        current_member_ids = [member.id for member in project.members]
+        eligible_users = (
+            db.session.execute(
+                db.select(User).filter(
+                    User.is_active.is_(True), User.id.notin_(current_member_ids)
+                )
+            )
+            .scalars()
+            .all()
+        )
 
     form = ProjectMemberForm()
     form.user_id.choices = [
@@ -271,17 +250,23 @@ def add_member(project_id):
     form = ProjectMemberForm()
 
     # 追加可能なユーザー一覧を設定
-    current_member_ids = [member.id for member in project.members.all()]
-    eligible_users = User.query.filter(
-        User.is_active.is_(True), User.id.notin_(current_member_ids)
-    ).all()
+    current_member_ids = [member.id for member in project.members]
+    eligible_users = (
+        db.session.execute(
+            db.select(User).filter(
+                User.is_active.is_(True), User.id.notin_(current_member_ids)
+            )
+        )
+        .scalars()
+        .all()
+    )
     form.user_id.choices = [
         (user.id, f"{user.name} ({user.email})") for user in eligible_users
     ]
 
     if form.validate_on_submit():
         try:
-            user = User.query.get(form.user_id.data)
+            user = db.session.get(User, form.user_id.data)
             if user:
                 project.members.append(user)
                 db.session.commit()

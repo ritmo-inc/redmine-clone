@@ -83,7 +83,9 @@ class TestProjectRoutes:
         )
 
         with app.app_context():
-            project = Project.query.filter_by(name="New Project").first()
+            project = db.session.execute(
+                db.select(Project).filter_by(name="New Project")
+            ).scalar_one_or_none()
             assert project is not None
             assert project.description == "New project description"
 
@@ -153,7 +155,9 @@ class TestTaskRoutes:
         )
 
         with app.app_context():
-            task = Task.query.filter_by(title="New Task").first()
+            task = db.session.execute(
+                db.select(Task).filter_by(title="New Task")
+            ).scalar_one_or_none()
             assert task is not None
             assert task.description == "New task description"
             assert task.project_id == project_id

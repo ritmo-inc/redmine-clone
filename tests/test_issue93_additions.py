@@ -69,7 +69,12 @@ def test_task_title_length_boundary(client, authenticated_user, app):
     )
     assert res_ok.status_code in (200, 302)
     with app.app_context():
-        assert db.session.query(Task).filter(Task.title == ok_title).first() is not None
+        assert (
+            db.session.execute(
+                db.select(Task).filter(Task.title == ok_title)
+            ).scalar_one_or_none()
+            is not None
+        )
 
     # NG
     res_ng = client.post(

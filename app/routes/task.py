@@ -10,7 +10,15 @@ StatusやPriorityのenumは使わずに文字列で扱います。
 
 from datetime import datetime
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user, login_required
 
 from app import db
@@ -23,97 +31,69 @@ from app.models.user import User
 task_bp = Blueprint("task", __name__, url_prefix="/tasks")
 
 
-@task_bp.route("/my_tasks/")
-@login_required
-def my_tasks():
-    """
-    自分のタスク一覧表示
-    """
-    tasks = (
-        Task.query.filter_by(assignee_id=current_user.id)
-        .order_by(Task.created_at.desc())
-        .all()
-    )
-    return render_template(
-        "task/list.html",
-        tasks=tasks,
-        projects=db.session.execute(db.select(Project)).scalars().all(),
-        users=db.session.execute(db.select(User)).scalars().all(),
-    )
-
-
-@task_bp.route("/")
-@login_required
-def list_tasks():
-    """
-    タスク一覧表示
-    現在のユーザーがアクセス可能なタスクの一覧を表示
-    """
-    # ユーザーが関係しているプロジェクトを取得
-    user_projects = []
+def _accessible_projects():
+    """ログイン中のユーザーが見られるプロジェクト（管理者は全部、一般ユーザーはメンバーのものだけ）"""
     if current_user.is_admin:
-        # 管理者は全プロジェクトにアクセス可能
-        user_projects = db.session.execute(db.select(Project)).scalars().all()
-    else:
-        # 一般ユーザーは自分がメンバーのプロジェクトのみ
-        user_projects = current_user.member_projects
+        return db.session.execute(db.select(Project)).scalars().all()
+    return current_user.member_projects.all()
 
-    # プロジェクトIDのリストを作成
-    project_ids = [p.id for p in user_projects]
 
-    # タスクを取得（最新順で表示）
-    # join を使用してN+1クエリ問題を回避
-    from sqlalchemy.orm import joinedload
-
-    tasks = (
-        Task.query.filter(Task.project_id.in_(project_ids))
-        .options(joinedload(Task.project), joinedload(Task.assignee))
-        .order_by(Task.created_at.desc())
-        .all()
-    )
-
-    # フィルタリング用のデータ
-    projects = user_projects
-    users = User.query.filter_by(is_active=True).all()
-
-    # フィルターパラメーターをテンプレートに渡す
+def _render_task_list(is_my_tasks):
+    """タスク一覧を絞り込んで表示する（list_tasks と my_tasks で共通）"""
+    projects = _accessible_projects()
     filters = {
-        "keyword": request.args.get("keyword", ""),
-        "project_id": request.args.get("project_id", ""),
-        "assignee_id": request.args.get("assignee_id", ""),
+        "keyword": request.args.get("keyword", "").strip(),
+        "project_id": request.args.get("project_id", type=int),
+        "assignee_id": request.args.get("assignee_id", type=int),
         "status": request.args.get("status", ""),
-        "priority": request.args.get("priority", ""),
+        "priority": request.args.get("priority", type=int),
     }
+    if is_my_tasks:
+        filters["assignee_id"] = current_user.id
 
-    # ステータス選択肢を作成
-    task_statuses = {status.value: status.label for status in TaskStatus}
+    query = db.select(Task).filter(Task.project_id.in_([p.id for p in projects]))
+    if filters["keyword"]:
+        pattern = f"%{filters['keyword']}%"
+        query = query.filter(
+            db.or_(Task.title.ilike(pattern), Task.description.ilike(pattern))
+        )
+    if filters["project_id"]:
+        query = query.filter(Task.project_id == filters["project_id"])
+    if filters["assignee_id"]:
+        query = query.filter(Task.assignee_id == filters["assignee_id"])
+    if filters["status"] in [status.value for status in TaskStatus]:
+        query = query.filter(Task.status == TaskStatus(filters["status"]))
+    if filters["priority"]:
+        query = query.filter(Task.priority == filters["priority"])
 
-    # 優先度選択肢を作成
-    task_priorities = {priority.value: priority.label for priority in TaskPriority}
-
-    # 簡易ページネーション情報（テンプレート用）
-    class SimplePagination:
-        def __init__(self, tasks_list):
-            self.total = len(tasks_list)
-            self.page = 1
-            self.per_page = self.total
-            self.pages = 1
-            self.prev_num = None
-            self.next_num = None
-
-    tasks_pagination = SimplePagination(tasks)
-
+    tasks = db.session.execute(query.order_by(Task.created_at.desc())).scalars().all()
+    users = (
+        db.session.execute(db.select(User).filter_by(is_active=True)).scalars().all()
+    )
     return render_template(
         "task/list.html",
         tasks=tasks,
         projects=projects,
         users=users,
         filters=filters,
-        task_statuses=task_statuses,
-        task_priorities=task_priorities,
-        tasks_pagination=tasks_pagination,
-        is_my_tasks=False,
+        task_statuses={status.value: status.label for status in TaskStatus},
+        task_priorities={priority.value: priority.label for priority in TaskPriority},
+        is_my_tasks=is_my_tasks,
     )
+
+
+@task_bp.route("/")
+@login_required
+def list_tasks():
+    """タスク一覧（見られるプロジェクトのタスクを、検索条件で絞り込む）"""
+    return _render_task_list(is_my_tasks=False)
+
+
+@task_bp.route("/my_tasks/")
+@login_required
+def my_tasks():
+    """自分が担当しているタスクの一覧"""
+    return _render_task_list(is_my_tasks=True)
 
 
 @task_bp.route("/<int:task_id>/")
@@ -138,7 +118,13 @@ def detail(task_id):
     if hasattr(task, "comments"):
         comments = sorted(task.comments, key=lambda x: x.created_at)
 
-    return render_template("task/detail.html", task=task, comments=comments)
+    return render_template(
+        "task/detail.html",
+        task=task,
+        comments=comments,
+        can_edit=_can_edit_task(task),
+        can_delete=_can_delete_task(task),
+    )
 
 
 @task_bp.route("/create/", methods=["GET", "POST"])
@@ -151,10 +137,7 @@ def create():
     POST: タスクを作成してデータベースに保存
     """
     # ユーザーがアクセス可能なプロジェクトを取得
-    if current_user.is_admin:
-        projects = db.session.execute(db.select(Project)).scalars().all()
-    else:
-        projects = current_user.member_projects
+    projects = _accessible_projects()
 
     if not projects:
         flash("タスクを作成するプロジェクトがありません。", "error")
@@ -225,7 +208,9 @@ def create():
             flash("タスクの作成に失敗しました。", "error")
 
     # アクティブなユーザーの一覧を取得（担当者選択用）
-    users = User.query.filter_by(is_active=True).all()
+    users = (
+        db.session.execute(db.select(User).filter_by(is_active=True)).scalars().all()
+    )
 
     # フォームオブジェクトを作成
     form = TaskForm(request.form)
@@ -306,13 +291,12 @@ def edit(task_id):
         return redirect(url_for("task.detail", task_id=task_id))
 
     # ユーザーがアクセス可能なプロジェクトを取得
-    if current_user.is_admin:
-        projects = db.session.execute(db.select(Project)).scalars().all()
-    else:
-        projects = current_user.member_projects
+    projects = _accessible_projects()
 
     # アクティブなユーザーの一覧を取得（担当者選択用）
-    users = User.query.filter_by(is_active=True).all()
+    users = (
+        db.session.execute(db.select(User).filter_by(is_active=True)).scalars().all()
+    )
 
     # フォームの作成
     form = TaskForm()
@@ -366,7 +350,13 @@ def edit(task_id):
             form.due_date.data = None
 
     return render_template(
-        "task/edit.html", task=task, form=form, projects=projects, users=users
+        "task/edit.html",
+        task=task,
+        form=form,
+        projects=projects,
+        users=users,
+        title="タスクの編集",
+        button_text="更新",
     )
 
 
@@ -399,52 +389,6 @@ def delete(task_id):
         db.session.rollback()
         flash("タスクの削除に失敗しました。", "error")
         return redirect(url_for("task.detail", task_id=task_id))
-
-
-@task_bp.route("/<int:task_id>/comment/", methods=["POST"])
-@login_required
-def add_comment(task_id):
-    """
-    タスクにコメントを追加
-
-    Args:
-        task_id: コメントを追加するタスクのID
-    """
-    # タスクを取得
-    task = db.get_or_404(Task, task_id)
-
-    # アクセス権チェック
-    if not _can_access_task(task):
-        flash("このタスクにはアクセスできません。", "error")
-        return redirect(url_for("task.list_tasks"))
-
-    # コメント内容を取得
-    content = request.form.get("content", "").strip()
-
-    if not content:
-        flash("コメント内容を入力してください。", "error")
-        return redirect(url_for("task.detail", task_id=task_id))
-
-    try:
-        # コメントを作成
-        from app.models.comment import Comment
-
-        comment = Comment()
-        comment.task_id = task_id
-        comment.user_id = current_user.id
-        comment.content = content
-
-        # データベースに保存
-        db.session.add(comment)
-        db.session.commit()
-
-        flash("コメントが追加されました。", "success")
-
-    except Exception:
-        db.session.rollback()
-        flash("コメントの追加に失敗しました。", "error")
-
-    return redirect(url_for("task.detail", task_id=task_id))
 
 
 def _can_edit_task(task):
@@ -494,7 +438,7 @@ def toggle_task_complete(task_id):
     タスクの完了状態を切り替え
     """
     try:
-        task = Task.query.get_or_404(task_id)
+        task = db.get_or_404(Task, task_id)
 
         # アクセス権チェック
         if not _can_edit_task(task):
@@ -529,7 +473,7 @@ def time_tracking(task_id):
     """
     作業時間記録
     """
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
     # アクセス権チェック
     if not _can_edit_task(task):
@@ -544,8 +488,8 @@ def time_tracking(task_id):
         if "hours" in request.form and form.validate_on_submit():
             # 詳細フォームの処理
             hours_to_add = form.hours.data or 0
-            current_time = task.time_spent or 0
-            task.time_spent = current_time + hours_to_add
+            # time_spent は分で持つ（タイマーの stop_timer と同じ単位）
+            task.time_spent = (task.time_spent or 0) + round(hours_to_add * 60)
             task.updated_at = datetime.utcnow()
 
             db.session.commit()
@@ -556,8 +500,7 @@ def time_tracking(task_id):
         elif "quick_time" in request.form and quick_form.validate_on_submit():
             # クイックフォームの処理
             hours = float(quick_form.quick_time.data or 0)
-            current_time = task.time_spent or 0
-            task.time_spent = current_time + hours
+            task.time_spent = (task.time_spent or 0) + round(hours * 60)
             task.updated_at = datetime.utcnow()
 
             db.session.commit()
@@ -574,40 +517,55 @@ def time_tracking(task_id):
 @login_required
 def quick_time_add(task_id):
     """
-    クイック作業時間記録（AJAX用）
+    詳細画面のボタン（+30分・+1時間・+2時間）から作業時間を足す
     """
-    task = Task.query.get_or_404(task_id)
+    task = db.get_or_404(Task, task_id)
 
-    # アクセス権チェック
     if not _can_edit_task(task):
-        return jsonify({"error": "権限がありません"}), 403
+        flash("このタスクの作業時間を記録する権限がありません", "danger")
+        return redirect(url_for("task.detail", task_id=task_id))
 
-    try:
-        # JSONリクエストの確認
-        if not request.json:
-            return jsonify({"error": "JSONデータが不正です"}), 400
+    minutes = request.form.get("minutes", type=int)
+    if not minutes or minutes <= 0 or minutes > 24 * 60:
+        flash("記録する時間が正しくありません", "danger")
+        return redirect(url_for("task.detail", task_id=task_id))
 
-        hours = float(request.json.get("hours", 0))
-        if hours <= 0 or hours > 24:
-            return jsonify({"error": "不正な時間です"}), 400
+    task.time_spent = (task.time_spent or 0) + minutes
+    task.updated_at = datetime.utcnow()
+    db.session.commit()
 
-        current_time = task.time_spent or 0
-        task.time_spent = current_time + hours
-        task.updated_at = datetime.utcnow()
+    flash(f"{minutes}分の作業時間を記録しました", "success")
+    return redirect(url_for("task.detail", task_id=task_id))
 
-        db.session.commit()
 
-        return jsonify(
-            {
-                "success": True,
-                "message": f"{hours}時間を記録しました",
-                "total_time": task.time_spent,
-            }
-        )
+@task_bp.route("/<int:task_id>/start", methods=["POST"])
+@login_required
+def start_task(task_id):
+    """タイマーを開始する（開始時刻を task.start_at に記録する）"""
+    task = db.get_or_404(Task, task_id)
+    if not _can_edit_task(task):
+        flash("このタスクのタイマーを操作する権限がありません", "danger")
+        return redirect(url_for("task.detail", task_id=task_id))
 
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({"error": f"エラーが発生しました: {str(e)}"}), 500
+    task.start_timer(current_user.id)
+    db.session.commit()
+    flash("タイマーを開始しました", "success")
+    return redirect(url_for("task.detail", task_id=task_id))
+
+
+@task_bp.route("/<int:task_id>/stop", methods=["POST"])
+@login_required
+def stop_task(task_id):
+    """タイマーを止め、経過した分を time_spent に足す"""
+    task = db.get_or_404(Task, task_id)
+    if not _can_edit_task(task):
+        flash("このタスクのタイマーを操作する権限がありません", "danger")
+        return redirect(url_for("task.detail", task_id=task_id))
+
+    minutes = task.stop_timer()
+    db.session.commit()
+    flash(f"タイマーを止めました（{minutes}分を記録）", "success")
+    return redirect(url_for("task.detail", task_id=task_id))
 
 
 @task_bp.route("/bulk-complete", methods=["POST"])
@@ -630,13 +588,14 @@ def bulk_complete():
 
     try:
         # 選択されたタスクを取得（権限チェック付き）
-        tasks = Task.query.filter(
+        query = db.select(Task).filter(
             Task.id.in_(task_ids),
             # 自分のタスクまたは自分が割り当てられたタスクのみ
             db.or_(
                 Task.user_id == current_user.id, Task.assignee_id == current_user.id
             ),
-        ).all()
+        )
+        tasks = db.session.execute(query).scalars().all()
 
         if not tasks:
             flash("更新可能なタスクがありません", "warning")
@@ -661,6 +620,6 @@ def bulk_complete():
     except Exception as e:
         db.session.rollback()
         flash("タスクの更新に失敗しました", "danger")
-        print(f"Bulk complete error: {e}")  # デバッグ用
+        current_app.logger.error(f"一括完了に失敗しました: {e}")
 
     return redirect(url_for("task.list_tasks"))

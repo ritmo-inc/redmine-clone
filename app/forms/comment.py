@@ -16,7 +16,9 @@ from wtforms.validators import DataRequired, Length
 class CommentForm(FlaskForm):
     """コメント投稿フォーム"""
 
-    task_id = HiddenField("タスクID")
+    task_id = HiddenField(
+        "タスクID", validators=[DataRequired(message="コメントするタスクがありません")]
+    )
 
     content = TextAreaField(
         "コメント",
@@ -52,7 +54,9 @@ class CommentEditForm(FlaskForm):
 class QuickCommentForm(FlaskForm):
     """クイックコメントフォーム（簡易版）"""
 
-    task_id = HiddenField("タスクID")
+    task_id = HiddenField(
+        "タスクID", validators=[DataRequired(message="コメントするタスクがありません")]
+    )
 
     content = TextAreaField(
         "コメント",

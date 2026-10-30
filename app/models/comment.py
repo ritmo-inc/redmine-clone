@@ -13,10 +13,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, Text
 from sqlalchemy.orm import mapped_column, relationship
 
-from app import db
+from app import Base
 
 
-class Comment(db.Model):  # type: ignore[name-defined]
+class Comment(Base):
     """コメントモデル - タスクに対するコメント"""
 
     # テーブル名
