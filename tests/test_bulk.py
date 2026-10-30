@@ -1,0 +1,75 @@
+"""タスク一覧の一括完了のテスト"""
+
+import pytest
+
+from app import db
+from app.models.task import Task, TaskStatus
+from tests.conftest import TestDataFactory
+
+pytestmark = pytest.mark.day(12)  # 暫定（Phase 3.6 で確定）
+
+
+def _status(task_id):
+    db.session.expire_all()
+    return db.session.get(Task, task_id).status
+
+
+def test_task_list_has_bulk_complete_form(client, scenario):
+    scenario.login(client, "member")
+    html = client.get("/tasks/").get_data(as_text=True)
+    assert 'action="/tasks/bulk-complete"' in html
+    assert f'name="task_ids" value="{scenario.task_id}"' in html
+
+
+def test_bulk_complete_marks_selected_tasks_done(client, scenario):
+    second = TestDataFactory.create_task(
+        title="Second", project_id=scenario.project_id, created_by=scenario.member_id
+    )
+    second.assignee_id = scenario.member_id
+    db.session.commit()
+
+    scenario.login(client, "member")
+    response = client.post(
+        "/tasks/bulk-complete", data={"task_ids": [scenario.task_id, second.id]}
+    )
+    assert response.status_code == 302
+    assert _status(scenario.task_id) == TaskStatus.DONE
+    assert _status(second.id) == TaskStatus.DONE
+
+
+def test_bulk_complete_ignores_tasks_of_other_people(client, scenario):
+    scenario.login(client, "outsider")
+    client.post("/tasks/bulk-complete", data={"task_ids": [scenario.task_id]})
+    assert _status(scenario.task_id) == TaskStatus.TODO
+
+
+def test_bulk_complete_without_selection(client, scenario):
+    scenario.login(client, "member")
+    response = client.post("/tasks/bulk-complete", data={})
+    assert response.status_code == 302
+    assert _status(scenario.task_id) == TaskStatus.TODO
+
+
+def test_task_list_filters_by_status_and_keyword(client, scenario):
+    TestDataFactory.create_task(
+        title="Finished one",
+        project_id=scenario.project_id,
+        created_by=scenario.member_id,
+        status=TaskStatus.DONE,
+    )
+    scenario.login(client, "member")
+    html = client.get("/tasks/?status=done").get_data(as_text=True)
+    assert "Finished one" in html and "Write report" not in html
+    html = client.get("/tasks/?keyword=report").get_data(as_text=True)
+    assert "Write report" in html and "Finished one" not in html
+
+
+def test_my_tasks_shows_only_assigned(client, scenario):
+    TestDataFactory.create_task(
+        title="Nobody's", project_id=scenario.project_id, created_by=scenario.member_id
+    )
+    scenario.login(client, "member")
+    response = client.get("/tasks/my_tasks/")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Write report" in html and "Nobody's" not in html

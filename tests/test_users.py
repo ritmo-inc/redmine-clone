@@ -1,0 +1,95 @@
+"""ユーザー一覧（管理者）・ユーザー詳細・プロフィールのテスト"""
+
+import pytest
+
+from app import db
+from app.models.project import Project
+from app.models.user import User
+
+pytestmark = pytest.mark.day(4)  # 暫定（Phase 3.6 で確定）
+
+
+def test_admin_sees_user_list_with_links(client, scenario):
+    # 修正前は未定義の user.admin_edit_user で例外になり、一覧が一度も表示されなかった
+    scenario.login(client, "admin")
+    response = client.get("/users")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "member@example.com" in html
+    # edit_user は /user/<id>/edit と /users/<id>/edit の2本の rule を持つ。url_for はどちらかを返す
+    assert f"/{scenario.member_id}/edit" in html
+
+
+def test_user_list_filters(client, scenario):
+    scenario.login(client, "admin")
+    html = client.get("/users?role=admin").get_data(as_text=True)
+    assert "admin@example.com" in html and "member@example.com" not in html
+    html = client.get("/users?keyword=outs").get_data(as_text=True)
+    assert "outsider@example.com" in html and "member@example.com" not in html
+
+
+def test_non_admin_is_redirected_from_user_list(client, scenario):
+    scenario.login(client, "member")
+    response = client.get("/users")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/dashboard/")
+
+
+def test_user_detail_page(client, scenario):
+    scenario.login(client, "admin")
+    response = client.get(f"/user/{scenario.member_id}")
+    assert response.status_code == 200
+    assert "member@example.com" in response.get_data(as_text=True)
+
+
+def test_profile_and_edit_profile(client, scenario):
+    # 修正前は user/profile.html・user/edit_profile.html が無く 500
+    scenario.login(client, "member")
+    assert client.get("/profile").status_code == 200
+    assert client.get("/profile/edit").status_code == 200
+    response = client.post(
+        "/profile/edit", data={"name": "member2", "email": "member2@example.com"}
+    )
+    assert response.status_code == 302
+    db.session.expire_all()
+    user = db.session.get(User, scenario.member_id)
+    assert (user.name, user.email) == ("member2", "member2@example.com")
+
+
+def test_edit_profile_rejects_duplicate_email(client, scenario):
+    scenario.login(client, "member")
+    response = client.post(
+        "/profile/edit", data={"name": "member", "email": "admin@example.com"}
+    )
+    assert response.status_code == 200
+    db.session.expire_all()
+    assert db.session.get(User, scenario.member_id).email == "member@example.com"
+
+
+def test_register_stores_name_without_html_escape(client):
+    # 保存時にエスケープすると、表示時の自動エスケープと二重になって &amp; が画面に出る
+    client.post(
+        "/register",
+        data={
+            "name": "A&B",
+            "email": "ab@example.com",
+            "password": "password123",
+            "password_confirm": "password123",
+        },
+    )
+    user = db.session.execute(
+        db.select(User).filter_by(email="ab@example.com")
+    ).scalar_one()
+    assert user.name == "A&B"
+
+
+def test_project_name_is_escaped_once(client, scenario):
+    scenario.login(client, "member")
+    client.post("/projects/create/", data={"name": "R&D <x>", "description": "", "status": "active"})
+    project = db.session.execute(
+        db.select(Project).filter(Project.name.like("R&D%"))
+    ).scalar_one()
+    assert project.name == "R&D <x>"
+    html = client.get(f"/projects/{project.id}/").get_data(as_text=True)
+    assert "R&amp;D &lt;x&gt;" in html
+    assert "&amp;amp;" not in html

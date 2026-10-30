@@ -211,3 +211,59 @@ def assert_redirect_to(response, url: str):
     """指定されたURLへのリダイレクトかチェック"""
     assert response.status_code in [302, 301]
     assert url in response.headers.get("Location", "")
+
+
+class Scenario:
+    """機能テスト用の登場人物とデータの id
+
+    - admin: 管理者（プロジェクトのメンバーではない）
+    - member: プロジェクトのメンバー。task の作成者で担当者
+    - outsider: どのプロジェクトにも入っていない一般ユーザー
+    """
+
+    def __init__(self) -> None:
+        admin = TestDataFactory.create_user(
+            name="admin", email="admin@example.com", is_admin=True
+        )
+        member = TestDataFactory.create_user(name="member", email="member@example.com")
+        outsider = TestDataFactory.create_user(
+            name="outsider", email="outsider@example.com"
+        )
+        project = TestDataFactory.create_project(
+            name="Alpha Project", description="first project", created_by=member.id
+        )
+        task = TestDataFactory.create_task(
+            title="Write report",
+            description="draft the weekly report",
+            project_id=project.id,
+            created_by=member.id,
+        )
+        task.assignee_id = member.id
+        db.session.commit()
+        self.admin_id = admin.id
+        self.member_id = member.id
+        self.outsider_id = outsider.id
+        self.project_id = project.id
+        self.task_id = task.id
+        self.emails = {
+            "admin": admin.email,
+            "member": member.email,
+            "outsider": outsider.email,
+        }
+
+    def login(self, client: FlaskClient, who: str) -> None:
+        """who（admin / member / outsider）でログインする。1つのテストで1人だけにする
+
+        conftest の app fixture は app context を開いたまま yield するので、
+        Flask-Login が g に入れたユーザーは同じテストの後のリクエストにも残る。
+        """
+        response = client.post(
+            "/login", data={"email": self.emails[who], "password": "testpass"}
+        )
+        assert response.status_code == 302
+
+
+@pytest.fixture(scope="function")
+def scenario(app: Flask) -> Scenario:
+    """admin・member・outsider と、member のプロジェクトとタスクを作る"""
+    return Scenario()
