@@ -1,16 +1,14 @@
 import os
 import re
-from typing import Any
 
 from dotenv import load_dotenv
-from flask import Flask, current_app, redirect, render_template, url_for
+from flask import Flask, current_app
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup, escape
 from sqlalchemy.orm import DeclarativeBase
-from werkzeug.wrappers.response import Response
 
 from app.core.error_handler import register_error_handlers
 from app.logging_config import setup_logging
@@ -145,28 +143,23 @@ def create_app(config_object=None, instance_path=None):
         mins = minutes % 60
         return f"{hours}:{mins:02d}"
 
-    # Blueprint登録 - シンプル版（routesディレクトリ統一）
-    # from app.routes.admin import admin_bp  # TODO: Day 13で実装予定
-    from app.routes.comment import comment_bp  # Day 13: コメント機能
+    from app.routes.comment import comment_bp
     from app.routes.dashboard import dashboard_bp
     from app.routes.main import main_bp
-
-    # from app.routes.profile import profile_bp  # TODO: Day 14で実装予定
     from app.routes.project import project_bp
-    from app.routes.report import report_bp  # Day 12: 統計機能
+    from app.routes.report import report_bp
     from app.routes.search import search_bp
     from app.routes.task import task_bp
     from app.routes.user import user_bp
 
-    # すべてのBlueprint登録
     app.register_blueprint(main_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(user_bp)
-    app.register_blueprint(comment_bp)  # Day 13: コメント機能
+    app.register_blueprint(comment_bp)
     app.register_blueprint(project_bp)
     app.register_blueprint(task_bp)
-    app.register_blueprint(report_bp)  # Day 12: 統計機能
-    app.register_blueprint(search_bp)  # Day 11: 検索機能
+    app.register_blueprint(report_bp)
+    app.register_blueprint(search_bp)
 
     # CLIコマンドの登録
     @app.cli.command()
