@@ -63,7 +63,8 @@ migrations/*
 !migrations/alembic.ini
 !migrations/env.py
 !migrations/script.py.mako
-!migrations/versions/.gitkeep
+# versions/ の migration はアプリの一部として commit する
+!migrations/versions/
 
 migrations_backup/
 

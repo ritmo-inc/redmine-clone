@@ -20,7 +20,8 @@ login_manager: LoginManager = LoginManager()
 login_manager.login_view = "user.login"  # type: ignore
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
-migrate: Migrate = Migrate()
+# render_as_batch: SQLite は ALTER TABLE でできることが少ないので、列の変更を「作り直してコピー」の形で生成させる
+migrate: Migrate = Migrate(render_as_batch=True)
 csrf: CSRFProtect = CSRFProtect()
 
 
