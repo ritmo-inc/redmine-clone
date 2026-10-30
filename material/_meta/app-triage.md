@@ -285,3 +285,24 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 まだ確かめていないこと:
 - 見た目（レイアウト・色）。DOM（ステータス・要素・seed のテキスト）は主要 24 URL を本番と同じ起動（gunicorn + Postgres）で確かめた（`smoke/render-poetry.md`）
 - CSRF を有効にした設定での POST は、ログインの1件だけ（本番設定の起動で urllib と Playwright の両方が成功）。ほかの POST はテスト（`WTF_CSRF_ENABLED=False`）と、全 POST フォームに csrf_token があることのテンプレの静的な走査だけ
+
+## 本番に影響する commit と `[C-PROD]` の範囲（PR 本文の下書き。Phase 3.5 で実施）
+
+`[C-PROD]` は、プラン §7 が列挙した本番の設定と DB の向き先（render.yaml・poetry.toml・init_db.py・`app/__init__.py` の URL の正規化・Postgres ドライバの依存と lock・`/health`）を変えた commit に付けた印で、**本番に影響する commit の全部ではない**。
+この PR を develop へマージすると、`[C-PROD]` が付いていない commit も本番で動く。`[C-PROD]` の commit だけを cherry-pick しても本番の変更はそろわない（下の表の「単体で取り込むと」）。
+
+| commit | 印 | 本番で何が変わるか | 単体で取り込むと |
+|---|---|---|---|
+| `bad6865` | `[C-PROD]` | DATABASE_URL を `postgresql+psycopg://` に正規化。pyproject の Python を `>=3.14,<3.15`、psycopg[binary] を足して lock を作り直す。init_db.py を seed 専用に | build が壊れる。render.yaml の `PYTHON_VERSION` は 3.11.11 のまま（pyproject と食い違う）、`python init_db.py` はテーブルの無い DB に seed しようとする。`36bbc90` と組で取り込む |
+| `a16b7e2` | なし | `Migrate(render_as_batch=True)` と初回 migration `a746d6870e5f`。`36bbc90` の startCommand `flask db upgrade` が本番 DB に当てる（テーブルを作るのはこれだけ） | — |
+| `366686f` | `[C-PROD]` | `/health`（render.yaml の healthCheckPath） | — |
+| `a5b73f2` | `[C-PROD]` | 未使用の依存を外して lock を作り直す | — |
+| `36bbc90` | `[C-PROD]` | render.yaml（Poetry の版・`--only main`・build で DB に触れない・startCommand の前段に `flask db upgrade`・`PYTHON_VERSION` 3.14.6）、poetry.toml、init_db.py の削除、deploy.yml | `a16b7e2` が無いと upgrade でテーブルができない。`bad6865` が無いと Python 3.14 の lock・psycopg が無い |
+| `ad71de0` | `[C-PROD]` | DATABASE_URL が不正なときのエラー文にパスワードを出さない | — |
+| `294379f` | なし | `create_app` の設定を `config.Config` から読む形に変えた（Cookie・セッションの値を含む）。壊れた画面の修正、wsgi.py などルート直下の残骸の削除 | — |
+| `441471a` | なし | `create_app` に引数 `instance_path` を足す（既定の挙動は同じ） | — |
+| `078b346` | なし | 一括完了のタスク id を int にする（Postgres で `integer = varchar` になって失敗していた） | — |
+
+- 決めた扱い: 印は付け直さない。付け直すには commit の書き換え（`rebase -i` は使えず、`reset` は禁止）が要るため。代わりに、本番に影響するものをこの表で全部挙げ、**取り込む単位は PR 全体**とする（PR 全体のマージは禁止で、判断は磯貝さん。§10）。`[C-PROD]` は、レビューで本番の設定を読む入口として使う。
+- `app/` の修正の commit（`294379f`・`078b346` など）は、本番で動くアプリのコードそのものを変える。表に挙げたのは、DB・起動・設定の経路に効くものと、本番の Postgres で初めて出る不具合を直したもの。
+- マージ後に本番で確かめること: Render のビルドログの1行目（`poetry --version` が 2.5.1 か）と install の出力（入れ先の venv）、startCommand の `flask db upgrade` が `a746d6870e5f` を当てたこと、`/health` 200。build のときに venv が有効になっているかは Render の docs で確かめられていない（`material/_meta/smoke/render-poetry.md` の置き方 B。B では修正後も build の2行目が rc=1 になる）。
