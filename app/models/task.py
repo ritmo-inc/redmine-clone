@@ -76,20 +76,17 @@ class Task(Base):
     )
     priority: Mapped[int] = mapped_column(db.Integer, default=TaskPriority.MEDIUM.value)
     estimated_hours: Mapped[Optional[float]] = mapped_column(db.Float)
-    user_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL", use_alter=True)
-    )
     assignee_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL", use_alter=True)
+        db.Integer, db.ForeignKey("user.id", ondelete="SET NULL")
     )
     project_id: Mapped[int] = mapped_column(
         db.Integer,
-        db.ForeignKey("project.id", ondelete="CASCADE", use_alter=True),
+        db.ForeignKey("project.id", ondelete="CASCADE"),
         nullable=False,
     )
     created_by: Mapped[int] = mapped_column(
         db.Integer,
-        db.ForeignKey("user.id", ondelete="CASCADE", use_alter=True),
+        db.ForeignKey("user.id", ondelete="CASCADE"),
         nullable=False,
     )
     created_at: Mapped[datetime] = mapped_column(
@@ -106,7 +103,6 @@ class Task(Base):
     assignee = relationship(
         "User", foreign_keys=[assignee_id], back_populates="assigned_tasks"
     )
-    user = relationship("User", foreign_keys=[user_id], back_populates="tasks")
     creator = relationship(
         "User", foreign_keys=[created_by], back_populates="created_tasks"
     )

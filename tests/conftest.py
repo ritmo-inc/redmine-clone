@@ -157,7 +157,6 @@ class TestDataFactory:
         title: str = "Test Task",
         description: str = "Test task description",
         project_id: int = 1,
-        user_id: Optional[int] = None,
         created_by: int = 1,
         status: TaskStatus = TaskStatus.TODO,
         priority: Optional[int] = None,
@@ -167,7 +166,6 @@ class TestDataFactory:
         task.title = title
         task.description = description
         task.project_id = project_id
-        task.user_id = user_id
         task.created_by = created_by
         task.status = status
         if priority is not None:

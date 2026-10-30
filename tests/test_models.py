@@ -85,13 +85,14 @@ class TestTaskModel:
             factory = TestDataFactory()
             project = factory.create_project(created_by=user.id)
             task = TestDataFactory.create_task(
-                project_id=project.id, user_id=user.id, created_by=user.id
+                project_id=project.id, created_by=user.id
             )
 
             assert task.id is not None
             assert task.title == "Test Task"
             assert task.project_id == project.id
-            assert task.user_id == user.id
+            assert task.creator.id == user.id
+            assert not hasattr(task, "user_id")
 
     def test_task_status_enum(self, app):
         """タスクステータス列挙型のテスト"""
@@ -144,3 +145,16 @@ class TestTaskModel:
 
             assert overdue_task.is_overdue
             assert not task_on_time.is_overdue
+
+
+def test_user_and_task_tables_do_not_reference_each_other(app):
+    # user.run_task_id と task.user_id を消したので、user と task の外部キーは
+    # task → user の向きだけになる（輪が無いので use_alter が要らない）（S3）
+    from app import db
+
+    user_table = db.metadata.tables["user"]
+    task_table = db.metadata.tables["task"]
+    assert "run_task_id" not in user_table.c
+    assert "user_id" not in task_table.c
+    assert all(fk.column.table is not task_table for fk in user_table.foreign_keys)
+    assert all(not fk.use_alter for fk in task_table.foreign_keys)

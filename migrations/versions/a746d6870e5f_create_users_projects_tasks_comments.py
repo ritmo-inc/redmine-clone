@@ -3,12 +3,10 @@
 Phase 3.5 の作業用 migration（1本で全テーブルを作る）。Phase 4 の写経ビルドで作る
 Day ごとの migration の連鎖に置き換える。
 
-autogenerate の出力から次の2点を手で直した。
-- モデルの ForeignKey(use_alter=True) は op.create_table では作られず、PostgreSQL で
-  外部キーが6本抜けた（flask db check で検出）。参照先を先に作る順に並べ、外部キーは
-  create_table の中で作る
-- user.run_task_id → task.id だけは user と task が互いを参照する輪になるので、
-  task を作った後で足す（SQLite でも動くよう batch_alter_table を使う）
+autogenerate の出力を、参照先を先に作る順（user → project → project_members → task →
+comments）に並べ、外部キーは create_table の中で作る。
+Phase 3.6 の S3 で user.run_task_id と task.user_id（どちらも未使用）を消したので、
+user と task が互いを参照する輪は無い（モデルの use_alter も外した）。
 
 Revision ID: a746d6870e5f
 Revises:
@@ -36,7 +34,6 @@ def upgrade():
     sa.Column('department', sa.String(length=120), nullable=True),
     sa.Column('is_admin', sa.Boolean(), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=False),
-    sa.Column('run_task_id', sa.Integer(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.PrimaryKeyConstraint('id'),
@@ -72,7 +69,6 @@ def upgrade():
     sa.Column('status', sa.Enum('TODO', 'IN_PROGRESS', 'DONE', name='taskstatus'), nullable=False),
     sa.Column('priority', sa.Integer(), nullable=False),
     sa.Column('estimated_hours', sa.Float(), nullable=True),
-    sa.Column('user_id', sa.Integer(), nullable=True),
     sa.Column('assignee_id', sa.Integer(), nullable=True),
     sa.Column('project_id', sa.Integer(), nullable=False),
     sa.Column('created_by', sa.Integer(), nullable=False),
@@ -84,13 +80,8 @@ def upgrade():
     sa.ForeignKeyConstraint(['assignee_id'], ['user.id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['created_by'], ['user.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['project_id'], ['project.id'], ondelete='CASCADE'),
-    sa.ForeignKeyConstraint(['user_id'], ['user.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('user', schema=None) as batch_op:
-        batch_op.create_foreign_key(
-            'fk_user_run_task_id_task', 'task', ['run_task_id'], ['id'], ondelete='SET NULL'
-        )
 
     op.create_table('comments',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -107,9 +98,6 @@ def upgrade():
 
 def downgrade():
     op.drop_table('comments')
-    with op.batch_alter_table('user', schema=None) as batch_op:
-        batch_op.drop_constraint('fk_user_run_task_id_task', type_='foreignkey')
-
     op.drop_table('task')
     op.drop_table('project_members')
     with op.batch_alter_table('project', schema=None) as batch_op:

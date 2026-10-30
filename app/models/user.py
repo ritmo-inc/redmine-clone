@@ -29,11 +29,6 @@ class User(UserMixin, Base):
     is_admin: Mapped[bool] = mapped_column(db.Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(db.Boolean, default=True)
 
-    # 実行中タスク
-    run_task_id: Mapped[Optional[int]] = mapped_column(
-        db.Integer, db.ForeignKey("task.id", ondelete="SET NULL"), nullable=True
-    )
-
     # タイムスタンプ
     created_at: Mapped[datetime] = mapped_column(
         db.DateTime, nullable=False, default=datetime.utcnow
@@ -43,17 +38,11 @@ class User(UserMixin, Base):
     )
 
     # リレーションシップ
-    tasks = relationship(
-        "Task", foreign_keys="Task.user_id", lazy=True, back_populates="user"
-    )
     assigned_tasks = relationship(
         "Task", foreign_keys="Task.assignee_id", lazy=True, back_populates="assignee"
     )
     created_tasks = relationship(
         "Task", foreign_keys="Task.created_by", lazy=True, back_populates="creator"
-    )
-    running_task = relationship(
-        "Task", foreign_keys=[run_task_id], lazy=True, uselist=False
     )
     created_projects = relationship(
         "Project",

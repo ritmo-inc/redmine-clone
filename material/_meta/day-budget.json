@@ -1751,7 +1751,8 @@
         "tests/test_models.py::TestProjectModel::test_project_tasks_relationship",
         "tests/test_routes.py::TestTaskRoutes::test_create_task_get",
         "tests/test_routes.py::TestTaskRoutes::test_create_task_post",
-        "tests/test_issue93_additions.py::test_project_stats_enum"
+        "tests/test_issue93_additions.py::test_project_stats_enum",
+        "tests/test_models.py::test_user_and_task_tables_do_not_reference_each_other"
       ],
       "steps": [
         {
@@ -1955,7 +1956,9 @@
         "tests/test_bulk.py::test_task_list_has_bulk_complete_form",
         "tests/test_bulk.py::test_bulk_complete_marks_selected_tasks_done",
         "tests/test_bulk.py::test_bulk_complete_ignores_tasks_of_other_people",
-        "tests/test_bulk.py::test_bulk_complete_without_selection"
+        "tests/test_bulk.py::test_bulk_complete_without_selection",
+        "tests/test_bulk.py::test_bulk_complete_by_creator_of_unassigned_task",
+        "tests/test_bulk.py::test_bulk_complete_ignores_task_of_other_member_in_same_project"
       ],
       "steps": [
         {

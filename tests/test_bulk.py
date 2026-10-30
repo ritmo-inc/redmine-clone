@@ -3,6 +3,7 @@
 import pytest
 
 from app import db
+from app.models.project import Project
 from app.models.task import Task, TaskStatus
 from tests.conftest import TestDataFactory
 
@@ -39,6 +40,30 @@ def test_bulk_complete_marks_selected_tasks_done(client, scenario):
 
 def test_bulk_complete_ignores_tasks_of_other_people(client, scenario):
     scenario.login(client, "outsider")
+    client.post("/tasks/bulk-complete", data={"task_ids": [scenario.task_id]})
+    assert _status(scenario.task_id) == TaskStatus.TODO
+
+
+def test_bulk_complete_by_creator_of_unassigned_task(client, scenario):
+    # 一括完了できるのは担当者か作成者（S3）。担当者のいないタスクも作成者なら完了にできる
+    unassigned = TestDataFactory.create_task(
+        title="Unassigned",
+        project_id=scenario.project_id,
+        created_by=scenario.member_id,
+    )
+    scenario.login(client, "member")
+    client.post("/tasks/bulk-complete", data={"task_ids": [unassigned.id]})
+    assert _status(unassigned.id) == TaskStatus.DONE
+
+
+def test_bulk_complete_ignores_task_of_other_member_in_same_project(client, scenario):
+    # 同じプロジェクトのメンバーでも、担当者でも作成者でもなければ完了にできない
+    other = TestDataFactory.create_user(name="other", email="other@example.com")
+    project = db.session.get(Project, scenario.project_id)
+    project.members.append(other)
+    db.session.commit()
+    scenario.emails["other"] = other.email
+    scenario.login(client, "other")
     client.post("/tasks/bulk-complete", data={"task_ids": [scenario.task_id]})
     assert _status(scenario.task_id) == TaskStatus.TODO
 

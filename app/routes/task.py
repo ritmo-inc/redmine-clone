@@ -591,9 +591,10 @@ def bulk_complete():
         # 選択されたタスクを取得（権限チェック付き）
         query = db.select(Task).filter(
             Task.id.in_(task_ids),
-            # 自分のタスクまたは自分が割り当てられたタスクのみ
+            # 自分が作成したタスクか、自分が担当しているタスクのみ
             db.or_(
-                Task.user_id == current_user.id, Task.assignee_id == current_user.id
+                Task.created_by == current_user.id,
+                Task.assignee_id == current_user.id,
             ),
         )
         tasks = db.session.execute(query).scalars().all()
