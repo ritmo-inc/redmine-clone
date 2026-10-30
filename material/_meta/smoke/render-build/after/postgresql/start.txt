@@ -1,42 +1,42 @@
 # 先頭20行と末尾20行（全文は scratch の $RUN/postgresql/start.log）
-[2026-10-30 15:54:45,842] INFO in error_handler: Application startup
+[2026-10-30 16:32:00,637] INFO in error_handler: Application startup
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade  -> a746d6870e5f, create users projects tasks comments
-[2026-10-30 15:54:46 +0000] [22099] [INFO] Starting gunicorn 21.2.0
-[2026-10-30 15:54:46 +0000] [22099] [INFO] Listening at: http://0.0.0.0:55747 (22099)
-[2026-10-30 15:54:46 +0000] [22099] [INFO] Using worker: sync
-[2026-10-30 15:54:46 +0000] [22133] [INFO] Booting worker with pid: 22133
-[2026-10-30 15:54:46 +0000] [22134] [INFO] Booting worker with pid: 22134
-[2026-10-30 15:54:46 +0000] [22135] [INFO] Booting worker with pid: 22135
-[2026-10-30 15:54:46 +0000] [22136] [INFO] Booting worker with pid: 22136
-[2026-10-30 15:54:46 +0000] [22137] [INFO] Booting worker with pid: 22137
-[2026-10-30 15:54:46 +0000] [22138] [INFO] Booting worker with pid: 22138
-[2026-10-30 15:54:46 +0000] [22139] [INFO] Booting worker with pid: 22139
-[2026-10-30 15:54:46 +0000] [22140] [INFO] Booting worker with pid: 22140
-[2026-10-30 15:54:46 +0000] [22142] [INFO] Booting worker with pid: 22142
-[2026-10-30 15:54:47,527] INFO in error_handler: Application startup
-[2026-10-30 15:54:47,535] INFO in error_handler: Application startup
-127.0.0.1 - - [30/Oct/2026:15:54:47 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
-[2026-10-30 15:54:47,727] INFO in error_handler: Application startup
+[2026-10-30 16:32:01 +0000] [7436] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:32:01 +0000] [7436] [INFO] Listening at: http://0.0.0.0:50479 (7436)
+[2026-10-30 16:32:01 +0000] [7436] [INFO] Using worker: sync
+[2026-10-30 16:32:01 +0000] [7445] [INFO] Booting worker with pid: 7445
+[2026-10-30 16:32:01 +0000] [7465] [INFO] Booting worker with pid: 7465
+[2026-10-30 16:32:01 +0000] [7466] [INFO] Booting worker with pid: 7466
+[2026-10-30 16:32:01 +0000] [7467] [INFO] Booting worker with pid: 7467
+[2026-10-30 16:32:01 +0000] [7468] [INFO] Booting worker with pid: 7468
+[2026-10-30 16:32:01 +0000] [7469] [INFO] Booting worker with pid: 7469
+[2026-10-30 16:32:01 +0000] [7470] [INFO] Booting worker with pid: 7470
+[2026-10-30 16:32:01 +0000] [7472] [INFO] Booting worker with pid: 7472
+[2026-10-30 16:32:01 +0000] [7473] [INFO] Booting worker with pid: 7473
+[2026-10-30 16:32:02,042] INFO in error_handler: Application startup
+[2026-10-30 16:32:02,046] INFO in error_handler: Application startup
+127.0.0.1 - - [30/Oct/2026:16:32:02 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 16:32:02,137] INFO in error_handler: Application startup
 # ……
-127.0.0.1 - - [30/Oct/2026:15:54:57 +0000] "GET /change_password HTTP/1.1" 200 5050 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
-[2026-10-30 15:54:58 +0000] [22137] [INFO] Worker exiting (pid: 22137)
-[2026-10-30 15:54:58 +0000] [22139] [INFO] Worker exiting (pid: 22139)
-[2026-10-30 15:54:58 +0000] [22135] [INFO] Worker exiting (pid: 22135)
-[2026-10-30 15:54:58 +0000] [22140] [INFO] Worker exiting (pid: 22140)
-[2026-10-30 15:54:58 +0000] [22136] [INFO] Worker exiting (pid: 22136)
-[2026-10-30 15:54:58 +0000] [22138] [INFO] Worker exiting (pid: 22138)
-[2026-10-30 15:54:58 +0000] [22142] [INFO] Worker exiting (pid: 22142)
-[2026-10-30 15:54:58 +0000] [22134] [INFO] Worker exiting (pid: 22134)
-[2026-10-30 15:54:58 +0000] [22099] [INFO] Handling signal: term
-[2026-10-30 15:54:58 +0000] [22133] [INFO] Worker exiting (pid: 22133)
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22140) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22138) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22139) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22137) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22134) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22135) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22142) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [ERROR] Worker (pid:22136) was sent SIGTERM!
-[2026-10-30 15:54:58 +0000] [22099] [INFO] Shutting down: Master
+127.0.0.1 - - [30/Oct/2026:16:32:13 +0000] "GET /user/1 HTTP/1.1" 200 3819 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+127.0.0.1 - - [30/Oct/2026:16:32:13 +0000] "GET /change_password HTTP/1.1" 200 5050 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+[2026-10-30 16:32:14 +0000] [7472] [INFO] Worker exiting (pid: 7472)
+[2026-10-30 16:32:14 +0000] [7473] [INFO] Worker exiting (pid: 7473)
+[2026-10-30 16:32:14 +0000] [7466] [INFO] Worker exiting (pid: 7466)
+[2026-10-30 16:32:14 +0000] [7445] [INFO] Worker exiting (pid: 7445)
+[2026-10-30 16:32:14 +0000] [7470] [INFO] Worker exiting (pid: 7470)
+[2026-10-30 16:32:14 +0000] [7467] [INFO] Worker exiting (pid: 7467)
+[2026-10-30 16:32:14 +0000] [7465] [INFO] Worker exiting (pid: 7465)
+[2026-10-30 16:32:14 +0000] [7436] [INFO] Handling signal: term
+[2026-10-30 16:32:14 +0000] [7469] [INFO] Worker exiting (pid: 7469)
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7473) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7468] [INFO] Worker exiting (pid: 7468)
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7472) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7467) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7445) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7465) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7470) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7436] [ERROR] Worker (pid:7466) was sent SIGTERM!
+[2026-10-30 16:32:14 +0000] [7436] [INFO] Shutting down: Master

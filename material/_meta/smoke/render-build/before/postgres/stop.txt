@@ -1,0 +1,2 @@
+start pid=3742（pgid も同じ）を TERM で止めた後、pgrep -g 3742:
+pgid 3742 のプロセスは 0 件

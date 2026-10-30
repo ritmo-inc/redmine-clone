@@ -1,10 +1,10 @@
 # 全文
-2026-10-30 16:03:43,925 - INFO - Starting database initialization...
-2026-10-30 16:03:43,952 - INFO - Application startup
-2026-10-30 16:03:43,988 - INFO - Creating database...
-2026-10-30 16:03:43,988 - INFO - Database URI: sqlite:///$RUN/postgresql/src/instance/site.db
-2026-10-30 16:03:43,988 - INFO - Instance directory exists: $RUN/postgresql/src/instance
-2026-10-30 16:03:43,988 - INFO - Created empty database file: $RUN/postgresql/src/instance/site.db
-2026-10-30 16:03:44,007 - INFO - Database tables created successfully!
-2026-10-30 16:03:44,008 - INFO - Database file size: 40960 bytes
-2026-10-30 16:03:44,008 - INFO - Database initialization completed!
+2026-10-30 16:31:04,035 - INFO - Starting database initialization...
+2026-10-30 16:31:04,062 - INFO - Application startup
+2026-10-30 16:31:04,096 - INFO - Creating database...
+2026-10-30 16:31:04,096 - INFO - Database URI: sqlite:///$RUN/postgresql/src/instance/site.db
+2026-10-30 16:31:04,096 - INFO - Instance directory exists: $RUN/postgresql/src/instance
+2026-10-30 16:31:04,096 - INFO - Created empty database file: $RUN/postgresql/src/instance/site.db
+2026-10-30 16:31:04,112 - INFO - Database tables created successfully!
+2026-10-30 16:31:04,112 - INFO - Database file size: 40960 bytes
+2026-10-30 16:31:04,112 - INFO - Database initialization completed!

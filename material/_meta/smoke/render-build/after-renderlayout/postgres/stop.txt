@@ -1,0 +1,2 @@
+start pid=8298（pgid も同じ）を TERM で止めた後、pgrep -g 8298:
+pgid 8298 のプロセスは 0 件

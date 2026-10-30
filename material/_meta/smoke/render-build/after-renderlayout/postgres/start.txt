@@ -1,42 +1,42 @@
 # 先頭20行と末尾20行（全文は scratch の $RUN/postgres/start.log）
-[2026-10-30 15:59:56,184] INFO in error_handler: Application startup
+[2026-10-30 16:32:49,566] INFO in error_handler: Application startup
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade  -> a746d6870e5f, create users projects tasks comments
-[2026-10-30 15:59:57,438] INFO in error_handler: Application startup
-[2026-10-30 15:59:57 +0000] [25449] [INFO] Starting gunicorn 21.2.0
-[2026-10-30 15:59:57 +0000] [25449] [INFO] Listening at: http://0.0.0.0:40815 (25449)
-[2026-10-30 15:59:57 +0000] [25449] [INFO] Using worker: sync
-[2026-10-30 15:59:57 +0000] [25487] [INFO] Booting worker with pid: 25487
-[2026-10-30 15:59:57 +0000] [25488] [INFO] Booting worker with pid: 25488
-[2026-10-30 15:59:57 +0000] [25489] [INFO] Booting worker with pid: 25489
-[2026-10-30 15:59:57 +0000] [25490] [INFO] Booting worker with pid: 25490
-[2026-10-30 15:59:57 +0000] [25491] [INFO] Booting worker with pid: 25491
-[2026-10-30 15:59:57 +0000] [25492] [INFO] Booting worker with pid: 25492
-[2026-10-30 15:59:57 +0000] [25493] [INFO] Booting worker with pid: 25493
-[2026-10-30 15:59:57 +0000] [25494] [INFO] Booting worker with pid: 25494
-[2026-10-30 15:59:57 +0000] [25495] [INFO] Booting worker with pid: 25495
-127.0.0.1 - - [30/Oct/2026:15:59:58 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
-127.0.0.1 - - [30/Oct/2026:16:00:02 +0000] "GET /health HTTP/1.1" 200 16 "-" "Python-urllib/3.13"
-127.0.0.1 - - [30/Oct/2026:16:00:02 +0000] "GET /login HTTP/1.1" 200 3429 "-" "Python-urllib/3.13"
+[2026-10-30 16:32:50,723] INFO in error_handler: Application startup
+[2026-10-30 16:32:50 +0000] [8298] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:32:50 +0000] [8298] [INFO] Listening at: http://0.0.0.0:33213 (8298)
+[2026-10-30 16:32:50 +0000] [8298] [INFO] Using worker: sync
+[2026-10-30 16:32:50 +0000] [8311] [INFO] Booting worker with pid: 8311
+[2026-10-30 16:32:50 +0000] [8312] [INFO] Booting worker with pid: 8312
+[2026-10-30 16:32:50 +0000] [8313] [INFO] Booting worker with pid: 8313
+[2026-10-30 16:32:50 +0000] [8314] [INFO] Booting worker with pid: 8314
+[2026-10-30 16:32:50 +0000] [8316] [INFO] Booting worker with pid: 8316
+[2026-10-30 16:32:51 +0000] [8317] [INFO] Booting worker with pid: 8317
+[2026-10-30 16:32:51 +0000] [8318] [INFO] Booting worker with pid: 8318
+[2026-10-30 16:32:51 +0000] [8319] [INFO] Booting worker with pid: 8319
+[2026-10-30 16:32:51 +0000] [8320] [INFO] Booting worker with pid: 8320
+127.0.0.1 - - [30/Oct/2026:16:32:51 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+127.0.0.1 - - [30/Oct/2026:16:32:56 +0000] "GET /health HTTP/1.1" 200 16 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:32:56 +0000] "GET /login HTTP/1.1" 200 3429 "-" "Python-urllib/3.13"
 # ……
-127.0.0.1 - - [30/Oct/2026:16:00:10 +0000] "GET /profile/edit HTTP/1.1" 200 4335 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
-127.0.0.1 - - [30/Oct/2026:16:00:10 +0000] "GET /users HTTP/1.1" 200 8829 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
-127.0.0.1 - - [30/Oct/2026:16:00:10 +0000] "GET /user/1 HTTP/1.1" 200 3819 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
-127.0.0.1 - - [30/Oct/2026:16:00:11 +0000] "GET /change_password HTTP/1.1" 200 5050 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
-[2026-10-30 16:00:11 +0000] [25495] [INFO] Worker exiting (pid: 25495)
-[2026-10-30 16:00:11 +0000] [25490] [INFO] Worker exiting (pid: 25490)
-[2026-10-30 16:00:11 +0000] [25494] [INFO] Worker exiting (pid: 25494)
-[2026-10-30 16:00:11 +0000] [25493] [INFO] Worker exiting (pid: 25493)
-[2026-10-30 16:00:11 +0000] [25487] [INFO] Worker exiting (pid: 25487)
-[2026-10-30 16:00:11 +0000] [25449] [INFO] Handling signal: term
-[2026-10-30 16:00:11 +0000] [25489] [INFO] Worker exiting (pid: 25489)
-[2026-10-30 16:00:11 +0000] [25449] [ERROR] Worker (pid:25495) was sent SIGTERM!
-[2026-10-30 16:00:11 +0000] [25449] [ERROR] Worker (pid:25493) was sent SIGTERM!
-[2026-10-30 16:00:11 +0000] [25488] [INFO] Worker exiting (pid: 25488)
-[2026-10-30 16:00:11 +0000] [25492] [INFO] Worker exiting (pid: 25492)
-[2026-10-30 16:00:11 +0000] [25449] [ERROR] Worker (pid:25487) was sent SIGTERM!
-[2026-10-30 16:00:11 +0000] [25491] [INFO] Worker exiting (pid: 25491)
-[2026-10-30 16:00:11 +0000] [25449] [ERROR] Worker (pid:25494) was sent SIGTERM!
-[2026-10-30 16:00:11 +0000] [25449] [ERROR] Worker (pid:25490) was sent SIGTERM!
-[2026-10-30 16:00:12 +0000] [25449] [INFO] Shutting down: Master
+[2026-10-30 16:33:02 +0000] [8318] [INFO] Worker exiting (pid: 8318)
+[2026-10-30 16:33:02 +0000] [8317] [INFO] Worker exiting (pid: 8317)
+[2026-10-30 16:33:02 +0000] [8320] [INFO] Worker exiting (pid: 8320)
+[2026-10-30 16:33:02 +0000] [8319] [INFO] Worker exiting (pid: 8319)
+[2026-10-30 16:33:02 +0000] [8316] [INFO] Worker exiting (pid: 8316)
+[2026-10-30 16:33:02 +0000] [8312] [INFO] Worker exiting (pid: 8312)
+[2026-10-30 16:33:02 +0000] [8314] [INFO] Worker exiting (pid: 8314)
+[2026-10-30 16:33:02 +0000] [8313] [INFO] Worker exiting (pid: 8313)
+[2026-10-30 16:33:02 +0000] [8311] [INFO] Worker exiting (pid: 8311)
+[2026-10-30 16:33:02 +0000] [8298] [INFO] Handling signal: term
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8318) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8311) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8312) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8317) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8319) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8316) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8314) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8320) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [ERROR] Worker (pid:8313) was sent SIGTERM!
+[2026-10-30 16:33:02 +0000] [8298] [INFO] Shutting down: Master

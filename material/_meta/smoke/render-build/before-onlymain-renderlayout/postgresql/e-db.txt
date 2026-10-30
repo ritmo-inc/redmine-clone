@@ -1,32 +1,32 @@
 $ flask db upgrade
-[2026-10-30 16:03:49,263] INFO in error_handler: Application startup
+[2026-10-30 16:31:10,246] INFO in error_handler: Application startup
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
 (rc=0)
 $ flask db current
-[2026-10-30 16:03:50,176] INFO in error_handler: Application startup
+[2026-10-30 16:31:11,414] INFO in error_handler: Application startup
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
 (rc=0)
 $ flask seed
-[2026-10-30 16:03:51,247] INFO in error_handler: Application startup
-[2026-10-30 16:03:51,309] INFO in seed: シードデータを作成しています...
-[2026-10-30 16:03:51,807] INFO in seed: ユーザーを作成しました。
-[2026-10-30 16:03:51,843] INFO in seed: シードデータの作成が完了しました。
-[2026-10-30 16:03:51,844] INFO in __init__: シードデータを作成しました
+[2026-10-30 16:31:12,315] INFO in error_handler: Application startup
+[2026-10-30 16:31:12,396] INFO in seed: シードデータを作成しています...
+[2026-10-30 16:31:12,952] INFO in seed: ユーザーを作成しました。
+[2026-10-30 16:31:12,982] INFO in seed: シードデータの作成が完了しました。
+[2026-10-30 16:31:12,982] INFO in __init__: シードデータを作成しました
 (rc=0)
 $ python -c "from app import create_app, db
 app = create_app()
 with app.app_context():
     print(db.engine.url.render_as_string(hide_password=True), db.engine.dialect.driver)"
-[2026-10-30 16:03:52,710] INFO in error_handler: Application startup
+[2026-10-30 16:31:13,802] INFO in error_handler: Application startup
 sqlite:///$RUN/postgresql/src/instance/site.db pysqlite
 (rc=0)
 $ ls -la instance 2>&1; ls instance/*.db 2>/dev/null
 total 64
-drwxr-xr-x  3 root root  4096 Oct 30 16:03 .
-drwxr-xr-x 20 root root  4096 Oct 30 16:03 ..
-drwxr-xr-x  2 root root  4096 Oct 30 16:03 logs
--rw-r--r--  1 root root 49152 Oct 30 16:03 site.db
+drwxr-xr-x  3 root root  4096 Oct 30 16:31 .
+drwxr-xr-x 20 root root  4096 Oct 30 16:31 ..
+drwxr-xr-x  2 root root  4096 Oct 30 16:31 logs
+-rw-r--r--  1 root root 49152 Oct 30 16:31 site.db
 instance/site.db
 (rc=0)

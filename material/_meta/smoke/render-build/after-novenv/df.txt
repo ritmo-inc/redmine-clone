@@ -1,2 +1,5 @@
+df: /mnt/e: No such file or directory
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/vda        252G   13G   27G  33% /
+/dev/vda        252G   14G   25G  36% /
+(df rc=1)
+/mnt/e はこの環境に無い（ls: cannot access '/mnt/e': No such file or directory）。/ だけを見た

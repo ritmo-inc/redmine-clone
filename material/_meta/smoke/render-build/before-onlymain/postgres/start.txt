@@ -1,42 +1,42 @@
 # 先頭20行と末尾20行（全文は scratch の $RUN/postgres/start.log）
-[2026-10-30 15:56:14 +0000] [23171] [INFO] Starting gunicorn 21.2.0
-[2026-10-30 15:56:14 +0000] [23171] [INFO] Listening at: http://0.0.0.0:43685 (23171)
-[2026-10-30 15:56:14 +0000] [23171] [INFO] Using worker: sync
-[2026-10-30 15:56:14 +0000] [23175] [INFO] Booting worker with pid: 23175
-[2026-10-30 15:56:14 +0000] [23176] [INFO] Booting worker with pid: 23176
-[2026-10-30 15:56:14 +0000] [23177] [INFO] Booting worker with pid: 23177
-[2026-10-30 15:56:14 +0000] [23178] [INFO] Booting worker with pid: 23178
-[2026-10-30 15:56:14 +0000] [23179] [INFO] Booting worker with pid: 23179
-[2026-10-30 15:56:14 +0000] [23180] [INFO] Booting worker with pid: 23180
-[2026-10-30 15:56:14 +0000] [23181] [INFO] Booting worker with pid: 23181
-[2026-10-30 15:56:14 +0000] [23182] [INFO] Booting worker with pid: 23182
-[2026-10-30 15:56:14 +0000] [23183] [INFO] Booting worker with pid: 23183
-[2026-10-30 15:56:14,794] INFO in error_handler: Application startup
-[2026-10-30 15:56:14,831] INFO in error_handler: Application startup
-[2026-10-30 15:56:14,877] INFO in error_handler: Application startup
-127.0.0.1 - - [30/Oct/2026:15:56:15 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
-[2026-10-30 15:56:15,208] INFO in error_handler: Application startup
-[2026-10-30 15:56:15,303] INFO in error_handler: Application startup
-[2026-10-30 15:56:15,329] INFO in error_handler: Application startup
-[2026-10-30 15:56:15,365] INFO in error_handler: Application startup
+[2026-10-30 16:28:51 +0000] [4881] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:28:51 +0000] [4881] [INFO] Listening at: http://0.0.0.0:60621 (4881)
+[2026-10-30 16:28:51 +0000] [4881] [INFO] Using worker: sync
+[2026-10-30 16:28:51 +0000] [4885] [INFO] Booting worker with pid: 4885
+[2026-10-30 16:28:51 +0000] [4886] [INFO] Booting worker with pid: 4886
+[2026-10-30 16:28:51 +0000] [4887] [INFO] Booting worker with pid: 4887
+[2026-10-30 16:28:51 +0000] [4888] [INFO] Booting worker with pid: 4888
+[2026-10-30 16:28:51 +0000] [4889] [INFO] Booting worker with pid: 4889
+[2026-10-30 16:28:51 +0000] [4890] [INFO] Booting worker with pid: 4890
+[2026-10-30 16:28:51 +0000] [4891] [INFO] Booting worker with pid: 4891
+[2026-10-30 16:28:51 +0000] [4892] [INFO] Booting worker with pid: 4892
+[2026-10-30 16:28:51 +0000] [4893] [INFO] Booting worker with pid: 4893
+[2026-10-30 16:28:52,430] INFO in error_handler: Application startup
+[2026-10-30 16:28:52,500] INFO in error_handler: Application startup
+127.0.0.1 - - [30/Oct/2026:16:28:52 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 16:28:52,802] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,214] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,363] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,369] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,439] INFO in error_handler: Application startup
 # ……
-[2026-10-30 15:56:19 +0000] [23180] [INFO] Worker exiting (pid: 23180)
-[2026-10-30 15:56:19 +0000] [23182] [INFO] Worker exiting (pid: 23182)
-[2026-10-30 15:56:19 +0000] [23176] [INFO] Worker exiting (pid: 23176)
-[2026-10-30 15:56:19 +0000] [23178] [INFO] Worker exiting (pid: 23178)
-[2026-10-30 15:56:19 +0000] [23175] [INFO] Worker exiting (pid: 23175)
-[2026-10-30 15:56:19 +0000] [23183] [INFO] Worker exiting (pid: 23183)
-[2026-10-30 15:56:19 +0000] [23179] [INFO] Worker exiting (pid: 23179)
-[2026-10-30 15:56:19 +0000] [23177] [INFO] Worker exiting (pid: 23177)
-[2026-10-30 15:56:19 +0000] [23181] [INFO] Worker exiting (pid: 23181)
-[2026-10-30 15:56:19 +0000] [23171] [INFO] Handling signal: term
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23178) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23182) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23179) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23175) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23181) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23180) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23176) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23183) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [ERROR] Worker (pid:23177) was sent SIGTERM!
-[2026-10-30 15:56:19 +0000] [23171] [INFO] Shutting down: Master
+127.0.0.1 - - [30/Oct/2026:16:28:58 +0000] "GET /user/1 HTTP/1.1" 500 4326 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:28:58 +0000] "GET /change_password HTTP/1.1" 200 4580 "-" "Python-urllib/3.13"
+[2026-10-30 16:28:58 +0000] [4891] [INFO] Worker exiting (pid: 4891)
+[2026-10-30 16:28:58 +0000] [4893] [INFO] Worker exiting (pid: 4893)
+[2026-10-30 16:28:58 +0000] [4890] [INFO] Worker exiting (pid: 4890)
+[2026-10-30 16:28:58 +0000] [4885] [INFO] Worker exiting (pid: 4885)
+[2026-10-30 16:28:58 +0000] [4889] [INFO] Worker exiting (pid: 4889)
+[2026-10-30 16:28:58 +0000] [4892] [INFO] Worker exiting (pid: 4892)
+[2026-10-30 16:28:58 +0000] [4887] [INFO] Worker exiting (pid: 4887)
+[2026-10-30 16:28:58 +0000] [4881] [INFO] Handling signal: term
+[2026-10-30 16:28:58 +0000] [4886] [INFO] Worker exiting (pid: 4886)
+[2026-10-30 16:28:58 +0000] [4888] [INFO] Worker exiting (pid: 4888)
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4889) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4890) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4891) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4892) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4893) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4885) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4887) was sent SIGTERM!
+[2026-10-30 16:28:59 +0000] [4881] [INFO] Shutting down: Master

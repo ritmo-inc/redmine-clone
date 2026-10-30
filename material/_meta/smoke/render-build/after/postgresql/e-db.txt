@@ -1,31 +1,31 @@
 $ flask db upgrade
-[2026-10-30 15:54:48,306] INFO in error_handler: Application startup
+[2026-10-30 16:32:02,827] INFO in error_handler: Application startup
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 (rc=0)
 $ flask db current
-[2026-10-30 15:54:49,234] INFO in error_handler: Application startup
+[2026-10-30 16:32:03,742] INFO in error_handler: Application startup
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 a746d6870e5f (head)
 (rc=0)
 $ flask seed
-[2026-10-30 15:54:50,215] INFO in error_handler: Application startup
-[2026-10-30 15:54:50,303] INFO in seed: シードデータを作成しています...
-[2026-10-30 15:54:50,849] INFO in seed: ユーザーを作成しました。
-[2026-10-30 15:54:50,895] INFO in seed: シードデータの作成が完了しました。
-[2026-10-30 15:54:50,895] INFO in __init__: シードデータを作成しました
+[2026-10-30 16:32:04,688] INFO in error_handler: Application startup
+[2026-10-30 16:32:04,771] INFO in seed: シードデータを作成しています...
+[2026-10-30 16:32:05,311] INFO in seed: ユーザーを作成しました。
+[2026-10-30 16:32:05,354] INFO in seed: シードデータの作成が完了しました。
+[2026-10-30 16:32:05,354] INFO in __init__: シードデータを作成しました
 (rc=0)
 $ python -c "from app import create_app, db
 app = create_app()
 with app.app_context():
     print(db.engine.url.render_as_string(hide_password=True), db.engine.dialect.driver)"
-[2026-10-30 15:54:51,793] INFO in error_handler: Application startup
-postgresql+psycopg://smoke:***@127.0.0.1:52903/smoke_postgresql psycopg
+[2026-10-30 16:32:06,278] INFO in error_handler: Application startup
+postgresql+psycopg://smoke:***@127.0.0.1:59639/smoke_postgresql psycopg
 (rc=0)
 $ ls -la instance 2>&1; ls instance/*.db 2>/dev/null
 total 12
-drwxr-xr-x  3 root root 4096 Oct 30 15:54 .
-drwxr-xr-x 19 root root 4096 Oct 30 15:54 ..
-drwxr-xr-x  2 root root 4096 Oct 30 15:54 logs
+drwxr-xr-x  3 root root 4096 Oct 30 16:32 .
+drwxr-xr-x 19 root root 4096 Oct 30 16:32 ..
+drwxr-xr-x  2 root root 4096 Oct 30 16:32 logs
 (rc=2)

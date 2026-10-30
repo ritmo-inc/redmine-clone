@@ -1,0 +1,2 @@
+start pid=8710（pgid も同じ）を TERM で止めた後、pgrep -g 8710:
+pgid 8710 のプロセスは 0 件

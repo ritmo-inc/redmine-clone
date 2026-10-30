@@ -21,13 +21,13 @@ Requirement already satisfied: packaging>=24.2 in ./.venv/lib/python3.11/site-pa
 Collecting pbs-installer>=2025.6.10 (from pbs-installer[download,install]>=2025.6.10->poetry)
 # ……
 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 858.0 kB/s  0:00:05
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 37.3 MB/s  0:00:00
 Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
 Downloading virtualenv-21.15.1-py3-none-any.whl (5.6 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 1.2 MB/s  0:00:04
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 37.7 MB/s  0:00:00
 Downloading distlib-0.4.4-py2.py3-none-any.whl (472 kB)
 Downloading python_discovery-1.6.7-py3-none-any.whl (39 kB)
 Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
