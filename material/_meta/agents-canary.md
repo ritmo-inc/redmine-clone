@@ -20,3 +20,12 @@ Claude Code 2.1.314 で、指示ファイルに一時的な canary 行を足し�
 - redmine-clone は #118 で互換 shim を残さないと決めているので、shim は置かない。代わりに AGENTS.md の冒頭と
   教材執筆の Workflow の起動条件で「redmine-clone の作業は cwd=/home/user/redmine-clone のセッションで行う」と決める。
 - task-app は #118 の制約が無いので、CLAUDE.md を `@AGENTS.md` の1行だけの shim にして残す。
+
+## 追記: task-app の shim（`CLAUDE.md` = `@AGENTS.md` の1行）
+
+| 起動のしかた | 結果 |
+|---|---|
+| cwd=/home/user/task-app | AGENTS.md の canary（`TA-SHIM-5520`）を回答。shim の取り込みが効いた |
+| `--add-dir /home/user/task-app` + `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` | NONE。CLAUDE.md は読まれたが `@AGENTS.md` は展開されなかった |
+
+shim は cwd=リポジトリの経路を守るが、`--add-dir` の経路は守れない。task-app の AGENTS.md にも、cwd=リポジトリで起動する前提を書いた。
