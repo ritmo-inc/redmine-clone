@@ -43,7 +43,7 @@ def prod_like(
 
     yield make
 
-    # TESTING でない app は instance/logs/app.log へのハンドラを足すので、外して閉じる
+    # ファイルへのハンドラが足されていれば外して閉じる
     logger = logging.getLogger("app")
     for handler in logger_handlers:
         if isinstance(handler, logging.FileHandler):
@@ -51,7 +51,7 @@ def prod_like(
             handler.close()
 
 
-# debug=True では LogManager が instance/logs を作らないので、instance/ を作るのは create_app だけになる
+# instance/ を作るのは create_app だけ（debug の有無で変わらない）
 @pytest.mark.parametrize("debug", [False, True])
 def test_default_sqlite_creates_instance_and_db_file(
     prod_like: MakeApp, debug: bool

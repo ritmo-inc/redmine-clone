@@ -1154,7 +1154,10 @@
       ],
       "copy_lines": 46,
       "file_count": 3,
-      "test_markers": [],
+      "test_markers": [
+        "tests/test_errors.py::test_unknown_url_shows_404_page",
+        "tests/test_errors.py::test_unhandled_exception_shows_500_page"
+      ],
       "steps": [
         {
           "title": "403・404・500 のハンドラを書く",
@@ -2126,7 +2129,8 @@
         "tests/test_users.py::test_admin_sees_user_list_with_links",
         "tests/test_users.py::test_user_list_filters",
         "tests/test_users.py::test_non_admin_is_redirected_from_user_list",
-        "tests/test_users.py::test_user_detail_page"
+        "tests/test_users.py::test_user_detail_page",
+        "tests/test_errors.py::test_editing_other_user_shows_403_page"
       ],
       "steps": [
         {

@@ -13,6 +13,7 @@
 
 from flask import (
     Blueprint,
+    abort,
     flash,
     redirect,
     render_template,
@@ -23,7 +24,6 @@ from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
-from app.core.error_helpers import handle_database_error, validate_required_fields
 from app.forms.user import LoginForm, PasswordChangeForm, RegistrationForm
 from app.models.user import User
 
@@ -125,10 +125,8 @@ def edit_profile():
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
 
-        # 必須フィールドの検証
-        validation_error = validate_required_fields({"name": name, "email": email})
-        if validation_error:
-            flash(validation_error, "error")
+        if not name or not email:
+            flash("名前とメールアドレスを入力してください。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
         # メールアドレスの重複チェック（自分以外）
@@ -139,17 +137,13 @@ def edit_profile():
             flash("このメールアドレスは既に使用されています。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
-        try:
-            # ユーザー情報を更新
-            current_user.name = name
-            current_user.email = email
-            db.session.commit()
+        # ユーザー情報を更新
+        current_user.name = name
+        current_user.email = email
+        db.session.commit()
 
-            flash("プロフィールを更新しました。", "success")
-            return redirect(url_for("user.profile"))
-
-        except Exception as e:
-            return handle_database_error(e, "プロフィールの更新に失敗しました。")
+        flash("プロフィールを更新しました。", "success")
+        return redirect(url_for("user.profile"))
 
     return render_template("user/edit_profile.html", user=current_user)
 
@@ -209,18 +203,14 @@ def edit_user(user_id):
     # 自分のプロフィールまたは管理者のみ編集可能
     if user.id != current_user.id and not current_user.is_admin:
         flash("他のユーザーのプロフィールは編集できません。", "error")
-        from flask import abort
-
         abort(403)
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
 
-        # 必須フィールドの検証
-        validation_error = validate_required_fields({"name": name, "email": email})
-        if validation_error:
-            flash(validation_error, "error")
+        if not name or not email:
+            flash("名前とメールアドレスを入力してください。", "error")
             return render_template("user/edit_user.html", user=user)
 
         # メールアドレスの重複チェック（自分以外）
@@ -231,17 +221,13 @@ def edit_user(user_id):
             flash("このメールアドレスは既に使用されています。", "error")
             return render_template("user/edit_user.html", user=user)
 
-        try:
-            # ユーザー情報を更新
-            user.name = name
-            user.email = email
-            db.session.commit()
+        # ユーザー情報を更新
+        user.name = name
+        user.email = email
+        db.session.commit()
 
-            flash("ユーザー情報を更新しました。", "success")
-            return redirect(url_for("user.view_user", user_id=user.id))
-
-        except Exception as e:
-            return handle_database_error(e, "ユーザー情報の更新に失敗しました。")
+        flash("ユーザー情報を更新しました。", "success")
+        return redirect(url_for("user.view_user", user_id=user.id))
 
     return render_template("user/edit_user.html", user=user)
 
@@ -262,15 +248,11 @@ def change_password():
             flash("現在のパスワードが正しくありません。", "error")
             return render_template("user/password_change.html", form=form)
 
-        try:
-            # 新しいパスワードを設定
-            current_user.password_hash = generate_password_hash(new_password)
-            db.session.commit()
+        # 新しいパスワードを設定
+        current_user.password_hash = generate_password_hash(new_password)
+        db.session.commit()
 
-            flash("パスワードを変更しました。", "success")
-            return redirect(url_for("user.profile"))
-
-        except Exception as e:
-            return handle_database_error(e, "パスワードの変更に失敗しました。")
+        flash("パスワードを変更しました。", "success")
+        return redirect(url_for("user.profile"))
 
     return render_template("user/password_change.html", form=form)

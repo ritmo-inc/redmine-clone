@@ -1,208 +1,29 @@
-"""
-エラーハンドリングとログ機能
+"""403・404・500 のエラーページ"""
 
-アプリケーション全体のエラー処理、ログ管理、例外処理を提供します。
-"""
+from flask import render_template
 
-import logging
-import os
-import traceback
-from datetime import datetime
-
-from flask import current_app, jsonify, render_template, request
-from werkzeug.exceptions import HTTPException
+ERROR_PAGES = {
+    403: ("アクセスできません", "このページを見る権限がありません。"),
+    404: ("ページが見つかりません", "お探しのページは存在しないか、移動しました。"),
+    500: ("問題が発生しました", "しばらく時間をおいてから、もう一度お試しください。"),
+}
 
 
-class ErrorHandler:
-    """エラーハンドリング管理クラス"""
+def register_error_handlers(app):
+    """ERROR_PAGES のステータスごとに、errors/error.html を返すハンドラを登録する"""
 
-    def __init__(self, app=None):
-        self.app = app
-        if app is not None:
-            self.init_app(app)
-
-    def init_app(self, app):
-        """アプリケーションにエラーハンドラーを登録"""
-        app.errorhandler(400)(self.handle_bad_request)
-        app.errorhandler(401)(self.handle_unauthorized)
-        app.errorhandler(403)(self.handle_forbidden)
-        app.errorhandler(404)(self.handle_not_found)
-        app.errorhandler(500)(self.handle_internal_error)
-        app.errorhandler(Exception)(self.handle_exception)
-
-    def handle_bad_request(self, error):
-        """400 Bad Request エラーハンドラ"""
-        self.log_error(error, "Bad Request")
-
-        if request.is_json:
-            return (
-                jsonify({"error": "Bad Request", "message": "不正なリクエストです"}),
-                400,
-            )
-
+    def render_error(error):
+        # 500 のときの例外の記録は Flask が行う（app.logger に traceback が出る）
+        title, message = ERROR_PAGES[error.code]
         return (
             render_template(
                 "errors/error.html",
-                error_code="400",
-                error_title="不正なリクエストです",
-                error_message="送信されたリクエストに問題があります。",
+                error_code=error.code,
+                error_title=title,
+                error_message=message,
             ),
-            400,
+            error.code,
         )
 
-    def handle_unauthorized(self, error):
-        """401 Unauthorized エラーハンドラ"""
-        self.log_error(error, "Unauthorized")
-
-        if request.is_json:
-            return jsonify({"error": "Unauthorized", "message": "認証が必要です"}), 401
-
-        return (
-            render_template(
-                "errors/error.html",
-                error_code="401",
-                error_title="認証が必要です",
-                error_message="このページを表示するにはログインが必要です。",
-            ),
-            401,
-        )
-
-    def handle_forbidden(self, error):
-        """403 Forbidden エラーハンドラ"""
-        self.log_error(error, "Forbidden")
-
-        if request.is_json:
-            return (
-                jsonify({"error": "Forbidden", "message": "アクセス権限がありません"}),
-                403,
-            )
-
-        return (
-            render_template(
-                "errors/error.html",
-                error_code="403",
-                error_title="アクセスできません",
-                error_message="このページを見る権限がありません。<br>ログインが必要か、管理者権限が必要な可能性があります。",
-            ),
-            403,
-        )
-
-    def handle_not_found(self, error):
-        """404 Not Found エラーハンドラ"""
-        self.log_error(error, "Not Found")
-
-        if request.is_json:
-            return (
-                jsonify({"error": "Not Found", "message": "リソースが見つかりません"}),
-                404,
-            )
-
-        return (
-            render_template(
-                "errors/error.html",
-                error_code="404",
-                error_title="ページが見つかりません",
-                error_message="お探しのページは存在しないか、<br>別の場所に移動された可能性があります。",
-            ),
-            404,
-        )
-
-    def handle_internal_error(self, error):
-        """500 Internal Server Error エラーハンドラ"""
-        self.log_error(error, "Internal Server Error")
-
-        if request.is_json:
-            return (
-                jsonify(
-                    {
-                        "error": "Internal Server Error",
-                        "message": "サーバー内部エラーが発生しました",
-                    }
-                ),
-                500,
-            )
-
-        return (
-            render_template(
-                "errors/error.html",
-                error_code="500",
-                error_title="おっと！問題が発生しました",
-                error_message="申し訳ございません。<br>一時的な問題が発生している可能性があります。",
-            ),
-            500,
-        )
-
-    def handle_exception(self, error):
-        """未処理の例外エラーハンドラ"""
-        # HTTPExceptionの場合は適切なハンドラに委譲
-        if isinstance(error, HTTPException):
-            return error
-
-        self.log_error(error, "Unhandled Exception", include_traceback=True)
-
-        if request.is_json:
-            return (
-                jsonify(
-                    {
-                        "error": "Internal Server Error",
-                        "message": "予期しないエラーが発生しました",
-                    }
-                ),
-                500,
-            )
-
-        return (
-            render_template(
-                "errors/error.html",
-                error_code="500",
-                error_title="おっと！問題が発生しました",
-                error_message="申し訳ございません。<br>一時的な問題が発生している可能性があります。",
-            ),
-            500,
-        )
-
-    def log_error(self, error, error_type, include_traceback=False):
-        """エラーをログに記録"""
-        error_info = {
-            "timestamp": datetime.utcnow().isoformat(),
-            "error_type": error_type,
-            "error_message": str(error),
-            "request_method": request.method if request else "Unknown",
-            "request_url": request.url if request else "Unknown",
-            "request_args": dict(request.args) if request else {},
-            "user_agent": request.headers.get("User-Agent", "") if request else "",
-            "remote_addr": request.remote_addr if request else "Unknown",
-        }
-
-        if include_traceback:
-            error_info["traceback"] = traceback.format_exc()
-
-        current_app.logger.error(f"ERROR: {error_info}")
-
-
-class LogManager:
-    """ログ管理クラス"""
-
-    @staticmethod
-    def setup_logging(app):
-        """ログ設定を初期化"""
-        if not app.debug and not app.testing:
-            # プロダクション環境でのログ設定
-            log_dir = os.path.join(app.instance_path, "logs")
-            os.makedirs(log_dir, exist_ok=True)
-
-            # ファイルハンドラの設定
-            file_handler = logging.FileHandler(
-                os.path.join(log_dir, "app.log"), encoding="utf-8"
-            )
-            file_handler.setLevel(logging.INFO)
-
-            # ログフォーマットの設定
-            formatter = logging.Formatter(
-                "%(asctime)s %(levelname)s [%(pathname)s:%(lineno)d] " "%(message)s"
-            )
-            file_handler.setFormatter(formatter)
-
-            app.logger.addHandler(file_handler)
-            app.logger.setLevel(logging.INFO)
-            app.logger.info("Application startup")
+    for code in ERROR_PAGES:
+        app.register_error_handler(code, render_error)

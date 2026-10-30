@@ -12,7 +12,7 @@ from markupsafe import Markup, escape
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.wrappers.response import Response
 
-from app.core.error_handler import ErrorHandler, LogManager
+from app.core.error_handler import register_error_handlers
 from app.logging_config import setup_logging
 
 
@@ -135,10 +135,8 @@ def create_app(config_object=None, instance_path=None):
     migrate.init_app(app, db)
     csrf.init_app(app)
 
-    # エラーハンドリングとログの設定
-    error_handler = ErrorHandler()
-    error_handler.init_app(app)
-    LogManager.setup_logging(app)
+    # 403・404・500 のエラーページ
+    register_error_handlers(app)
 
     # モデルのインポート（マイグレーション実行のため）
     from app.models import project, task, user
