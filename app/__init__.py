@@ -45,11 +45,8 @@ _URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*")
 def normalize_database_url(database_url: str, project_root: str) -> str:
     """DATABASE_URL を SQLAlchemy が engine を作れる形にそろえる
 
-    - postgres:// と postgresql:// は postgresql+psycopg:// に書き換える
-      （postgres:// は SQLAlchemy 1.4 で削除され、ドライバ名の無い postgresql:// は
-      SQLAlchemy 2.0 では入れていない psycopg2 を選ぶため）
     - sqlite:/// の相対パスは、プロジェクト直下を起点にした絶対パスにする
-    - それ以外のスキームは、黙って SQLite に切り替えずにエラーにする
+    - それ以外は _postgres_url に任せる
     """
     if database_url in ("sqlite://", "sqlite:///:memory:"):
         return database_url
@@ -58,7 +55,17 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
         if not os.path.isabs(db_path):
             db_path = os.path.join(project_root, db_path)
         return f"sqlite:///{db_path}"
+    return _postgres_url(database_url)
 
+
+def _postgres_url(database_url: str) -> str:
+    """PostgreSQL の URL を postgresql+psycopg:// にそろえる
+
+    - postgres:// と postgresql:// は postgresql+psycopg:// に書き換える
+      （postgres:// は SQLAlchemy 1.4 で削除され、ドライバ名の無い postgresql:// は
+      SQLAlchemy 2.0 では入れていない psycopg2 を選ぶため）
+    - それ以外のスキームは、黙って SQLite に切り替えずにエラーにする
+    """
     scheme, separator, rest = database_url.partition("://")
     if separator and scheme in ("postgres", "postgresql"):
         return f"postgresql+{POSTGRES_DRIVER}://{rest}"
