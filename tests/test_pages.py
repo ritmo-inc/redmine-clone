@@ -43,7 +43,7 @@ def _get_urls(app, scenario):
             url = url.replace(f"<int:{key}>", str(value))
         assert "<" not in url, f"テストに id の割り当てが無い: {rule.rule}"
         urls.append(url)
-    return urls + ["/search/?keyword=report", "/search/quick?q=report"]
+    return urls + ["/search/?keyword=report"]
 
 
 @pytest.mark.parametrize("who", ["admin", "member", "outsider"])

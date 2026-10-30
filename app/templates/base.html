@@ -47,9 +47,6 @@
               <a class="nav-link" href="{{ url_for('task.list_tasks') }}">タスク</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('search.index') }}">検索</a>
-            </li>
-            <li class="nav-item">
               <a class="nav-link" href="{{ url_for('report.index') }}">レポート</a>
             </li>
             {% if current_user.is_admin %}
@@ -59,6 +56,11 @@
             {% endif %}
             {% endif %}
           </ul>
+          {% if current_user.is_authenticated %}
+          <form class="d-flex" method="GET" action="{{ url_for('search.index') }}">
+            <input class="form-control me-2" type="search" name="keyword" placeholder="タスクを検索" />
+          </form>
+          {% endif %}
           <ul class="navbar-nav">
             {% if current_user.is_authenticated %}
             <li class="nav-item dropdown">

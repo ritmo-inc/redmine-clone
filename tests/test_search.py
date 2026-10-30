@@ -1,4 +1,4 @@
-"""検索（詳細検索とナビバーのクイック検索）のテスト"""
+"""検索（詳細検索と、そこへ送るナビの検索欄）のテスト"""
 
 import pytest
 
@@ -35,15 +35,18 @@ def test_outsider_does_not_see_other_peoples_tasks(client, scenario):
     assert "Write report" not in html
 
 
-def test_quick_search(client, scenario):
+def test_nav_search_box_sends_keyword_to_search_page(client, scenario):
+    # ナビの検索欄は詳細検索（search.index）に keyword を送る。結果も詳細検索の画面で出す（S9）
     scenario.login(client, "member")
-    response = client.get("/search/quick?q=report")
+    html = client.get("/tasks/").get_data(as_text=True)
+    assert '<form class="d-flex" method="GET" action="/search/"' in html
+    assert 'name="keyword"' in html
+    response = client.get("/search/?keyword=report")
     assert response.status_code == 200
     assert "Write report" in response.get_data(as_text=True)
 
 
-def test_quick_search_without_keyword_redirects_to_search_page(client, scenario):
+def test_quick_search_page_is_removed(client, scenario):
+    # クイック検索の結果画面（/search/quick）は詳細検索と同じ結果を出していたので無くした（S9）
     scenario.login(client, "member")
-    response = client.get("/search/quick?q=")
-    assert response.status_code == 302
-    assert response.headers["Location"].endswith("/search/")
+    assert client.get("/search/quick?q=report").status_code == 404

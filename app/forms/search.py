@@ -66,17 +66,3 @@ class SearchForm(FlaskForm):
     date_to = DateField(
         "期限：終了日", validators=[Optional()], render_kw={"class": "form-control"}
     )
-
-
-class QuickSearchForm(FlaskForm):
-    """クイック検索フォーム（ナビバー用）"""
-
-    q = StringField(
-        "検索",
-        validators=[Optional(), Length(max=50)],
-        render_kw={
-            "placeholder": "🔍 タスクを検索...",
-            "class": "form-control",
-            "style": "width: 200px;",
-        },
-    )

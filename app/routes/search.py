@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """検索機能のルート - Day 11: 検索機能"""
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
-from sqlalchemy import and_, or_
+from sqlalchemy import or_
 
 from app import db
 from app.forms.search import SearchForm
-from app.models.project import Project, project_members
+from app.models.project import Project
 from app.models.task import Task
+from app.routes.task import _accessible_projects
 
 search_bp = Blueprint("search", __name__, url_prefix="/search")
 
@@ -61,151 +62,18 @@ def index():
     )
 
 
-@search_bp.route("/quick")
-@login_required
-def quick_search():
-    """クイック検索（ナビバーから）"""
-    keyword = request.args.get("q", "").strip()
-
-    if not keyword:
-        return redirect(url_for("search.index"))
-
-    # 簡易検索実行
-    query = db.select(Task).filter(
-        and_(
-            # 自分が関わるタスクのみ
-            or_(
-                Task.assignee_id == current_user.id,
-                Task.created_by == current_user.id,
-            ),
-            # キーワード検索
-            or_(Task.title.contains(keyword), Task.description.contains(keyword)),
-        )
-    )
-    tasks = (
-        db.session.execute(query.order_by(Task.updated_at.desc()).limit(20))
-        .scalars()
-        .all()
-    )
-
-    projects = get_user_projects_with_keyword(keyword)
-
-    return render_template(
-        "search/quick_results.html",
-        keyword=keyword,
-        tasks=tasks,
-        projects=projects,
-        total_count=len(tasks) + len(projects),
-    )
-
-
 def setup_form_choices(form):
-    """フォームの選択肢を設定"""
-    # プロジェクト選択肢
-    projects = get_user_projects()
+    """フォームの選択肢を設定（見られるプロジェクトと、そのメンバー）"""
+    projects = sorted(_accessible_projects(), key=lambda p: p.name)
     form.project_id.choices = [(0, "すべてのプロジェクト")] + [
         (p.id, p.name) for p in projects
     ]
 
-    # 担当者選択肢
-    users = get_project_members()
+    members = {member.id: member for p in projects for member in p.members}
+    users = sorted(members.values(), key=lambda u: u.display_name or u.name)
     form.assigned_to.choices = [(0, "すべての担当者")] + [
         (u.id, u.display_name or u.name) for u in users
     ]
-
-
-def get_user_projects():
-    """ユーザーが関わるプロジェクト一覧を取得"""
-    # 作成したプロジェクト
-    owned_projects = (
-        db.session.execute(db.select(Project).filter_by(created_by=current_user.id))
-        .scalars()
-        .all()
-    )
-
-    # メンバーとして参加しているプロジェクト
-    member_projects = (
-        db.session.execute(
-            db.select(Project)
-            .join(project_members)
-            .filter(project_members.c.user_id == current_user.id)
-        )
-        .scalars()
-        .all()
-    )
-
-    # 重複除去
-    project_ids = set()
-    all_projects = []
-    for project in owned_projects + member_projects:
-        if project.id not in project_ids:
-            all_projects.append(project)
-            project_ids.add(project.id)
-
-    return sorted(all_projects, key=lambda p: p.name)
-
-
-def get_user_projects_with_keyword(keyword):
-    """キーワードでプロジェクト検索"""
-    search_term = f"%{keyword}%"
-
-    # 作成したプロジェクト
-    matches_keyword = or_(
-        Project.name.like(search_term), Project.description.like(search_term)
-    )
-    owned_projects = (
-        db.session.execute(
-            db.select(Project).filter(
-                Project.created_by == current_user.id, matches_keyword
-            )
-        )
-        .scalars()
-        .all()
-    )
-
-    # メンバーとして参加しているプロジェクト
-    member_projects = (
-        db.session.execute(
-            db.select(Project)
-            .join(project_members)
-            .filter(project_members.c.user_id == current_user.id, matches_keyword)
-        )
-        .scalars()
-        .all()
-    )
-
-    # 重複除去
-    project_ids = set()
-    all_projects = []
-    for project in owned_projects + member_projects:
-        if project.id not in project_ids:
-            all_projects.append(project)
-            project_ids.add(project.id)
-
-    return sorted(all_projects, key=lambda p: p.updated_at, reverse=True)[:10]
-
-
-def get_project_members():
-    """プロジェクトメンバー一覧を取得"""
-    # ユーザーが関わるプロジェクトのメンバーを取得
-    projects = get_user_projects()
-
-    user_ids = set()
-    users = []
-
-    for project in projects:
-        # プロジェクト作成者
-        if project.creator and project.creator.id not in user_ids:
-            users.append(project.creator)
-            user_ids.add(project.creator.id)
-
-        # プロジェクトメンバー
-        for member in project.members:
-            if member.id not in user_ids:
-                users.append(member)
-                user_ids.add(member.id)
-
-    return sorted(users, key=lambda u: u.display_name or u.name)
 
 
 def search_tasks(form):
@@ -251,5 +119,16 @@ def search_tasks(form):
 
 
 def search_projects(keyword):
-    """プロジェクト検索の実行"""
-    return get_user_projects_with_keyword(keyword)[:20]
+    """見られるプロジェクトから、名前か説明にキーワードを含むものを新しい順に10件"""
+    search_term = f"%{keyword}%"
+    project_ids = [p.id for p in _accessible_projects()]
+    query = (
+        db.select(Project)
+        .filter(
+            Project.id.in_(project_ids),
+            or_(Project.name.like(search_term), Project.description.like(search_term)),
+        )
+        .order_by(Project.updated_at.desc())
+        .limit(10)
+    )
+    return db.session.execute(query).scalars().all()

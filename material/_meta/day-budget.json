@@ -2423,8 +2423,8 @@
         "tests/test_search.py::test_keyword_finds_task_and_project",
         "tests/test_search.py::test_status_filter_excludes_other_status",
         "tests/test_search.py::test_outsider_does_not_see_other_peoples_tasks",
-        "tests/test_search.py::test_quick_search",
-        "tests/test_search.py::test_quick_search_without_keyword_redirects_to_search_page"
+        "tests/test_search.py::test_nav_search_box_sends_keyword_to_search_page",
+        "tests/test_search.py::test_quick_search_page_is_removed"
       ],
       "steps": [
         {
