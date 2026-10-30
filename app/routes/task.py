@@ -580,7 +580,8 @@ def bulk_complete():
     - フラッシュメッセージでの結果通知
     """
     # フォームから選択されたタスクIDを取得
-    task_ids = request.form.getlist("task_ids")
+    # PostgreSQL は integer の列と文字列を比べられないので、int にしてから使う
+    task_ids = request.form.getlist("task_ids", type=int)
 
     if not task_ids:
         flash("タスクが選択されていません", "warning")
