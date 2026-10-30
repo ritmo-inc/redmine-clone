@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgres/start.log）
+[2026-10-30 15:54:24,044] INFO in error_handler: Application startup
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> a746d6870e5f, create users projects tasks comments
+[2026-10-30 15:54:24 +0000] [21775] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 15:54:24 +0000] [21775] [INFO] Listening at: http://0.0.0.0:54465 (21775)
+[2026-10-30 15:54:24 +0000] [21775] [INFO] Using worker: sync
+[2026-10-30 15:54:24 +0000] [21793] [INFO] Booting worker with pid: 21793
+[2026-10-30 15:54:24 +0000] [21794] [INFO] Booting worker with pid: 21794
+[2026-10-30 15:54:24 +0000] [21795] [INFO] Booting worker with pid: 21795
+[2026-10-30 15:54:24 +0000] [21796] [INFO] Booting worker with pid: 21796
+[2026-10-30 15:54:25 +0000] [21797] [INFO] Booting worker with pid: 21797
+[2026-10-30 15:54:25 +0000] [21798] [INFO] Booting worker with pid: 21798
+[2026-10-30 15:54:25 +0000] [21799] [INFO] Booting worker with pid: 21799
+[2026-10-30 15:54:25 +0000] [21801] [INFO] Booting worker with pid: 21801
+[2026-10-30 15:54:25 +0000] [21802] [INFO] Booting worker with pid: 21802
+[2026-10-30 15:54:25,483] INFO in error_handler: Application startup
+127.0.0.1 - - [30/Oct/2026:15:54:25 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 15:54:25,681] INFO in error_handler: Application startup
+[2026-10-30 15:54:25,724] INFO in error_handler: Application startup
+# ……
+[2026-10-30 15:54:36 +0000] [21797] [INFO] Worker exiting (pid: 21797)
+[2026-10-30 15:54:36 +0000] [21796] [INFO] Worker exiting (pid: 21796)
+[2026-10-30 15:54:36 +0000] [21799] [INFO] Worker exiting (pid: 21799)
+[2026-10-30 15:54:36 +0000] [21801] [INFO] Worker exiting (pid: 21801)
+[2026-10-30 15:54:36 +0000] [21793] [INFO] Worker exiting (pid: 21793)
+[2026-10-30 15:54:36 +0000] [21794] [INFO] Worker exiting (pid: 21794)
+[2026-10-30 15:54:36 +0000] [21802] [INFO] Worker exiting (pid: 21802)
+[2026-10-30 15:54:36 +0000] [21798] [INFO] Worker exiting (pid: 21798)
+[2026-10-30 15:54:36 +0000] [21795] [INFO] Worker exiting (pid: 21795)
+[2026-10-30 15:54:36 +0000] [21775] [INFO] Handling signal: term
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21799) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21796) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21794) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21801) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21802) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21795) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21793) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21798) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [ERROR] Worker (pid:21797) was sent SIGTERM!
+[2026-10-30 15:54:36 +0000] [21775] [INFO] Shutting down: Master

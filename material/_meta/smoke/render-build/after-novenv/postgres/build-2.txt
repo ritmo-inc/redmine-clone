@@ -1,0 +1,4 @@
+# 全文
+
+Current Python version (3.13.17) is not allowed by the project (>=3.14,<3.15).
+Poetry cannot switch to a compatible Python version because virtualenv creation is disabled.

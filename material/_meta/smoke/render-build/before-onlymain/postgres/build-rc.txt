@@ -1,0 +1,6 @@
+1	rc=0	pip install --upgrade pip
+2	rc=0	pip install poetry
+3	rc=0	poetry config virtualenvs.create false
+4	rc=0	poetry install --only main
+5	rc=0	mkdir -p instance logs uploads
+6	rc=0	python init_db.py

@@ -1,0 +1,24 @@
+$ flask db upgrade
+bash: line 1: flask: command not found
+(rc=127)
+$ flask db current
+bash: line 1: flask: command not found
+(rc=127)
+$ flask seed
+bash: line 1: flask: command not found
+(rc=127)
+$ python -c "from app import create_app, db
+app = create_app()
+with app.app_context():
+    print(db.engine.url.render_as_string(hide_password=True), db.engine.dialect.driver)"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "$RUN/postgres/src/app/__init__.py", line 5, in <module>
+    from dotenv import load_dotenv
+ModuleNotFoundError: No module named 'dotenv'
+(rc=1)
+$ ls -la instance 2>&1; ls instance/*.db 2>/dev/null
+total 8
+drwxr-xr-x  2 root root 4096 Oct 30 15:58 .
+drwxr-xr-x 19 root root 4096 Oct 30 15:58 ..
+(rc=2)

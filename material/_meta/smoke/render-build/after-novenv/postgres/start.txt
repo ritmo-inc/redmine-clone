@@ -1,0 +1,2 @@
+# 全文
+bash: line 1: flask: command not found

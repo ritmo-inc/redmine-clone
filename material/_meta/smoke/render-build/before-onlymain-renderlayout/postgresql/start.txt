@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgresql/start.log）
+[2026-10-30 16:03:48,146] INFO in error_handler: Application startup
+[2026-10-30 16:03:48 +0000] [27848] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:03:48 +0000] [27848] [INFO] Listening at: http://0.0.0.0:44181 (27848)
+[2026-10-30 16:03:48 +0000] [27848] [INFO] Using worker: sync
+[2026-10-30 16:03:48 +0000] [27854] [INFO] Booting worker with pid: 27854
+[2026-10-30 16:03:48 +0000] [27855] [INFO] Booting worker with pid: 27855
+[2026-10-30 16:03:48 +0000] [27856] [INFO] Booting worker with pid: 27856
+[2026-10-30 16:03:48 +0000] [27857] [INFO] Booting worker with pid: 27857
+[2026-10-30 16:03:48 +0000] [27858] [INFO] Booting worker with pid: 27858
+[2026-10-30 16:03:48 +0000] [27859] [INFO] Booting worker with pid: 27859
+[2026-10-30 16:03:48 +0000] [27860] [INFO] Booting worker with pid: 27860
+[2026-10-30 16:03:48 +0000] [27861] [INFO] Booting worker with pid: 27861
+127.0.0.1 - - [30/Oct/2026:16:03:48 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 16:03:48 +0000] [27869] [INFO] Booting worker with pid: 27869
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /health HTTP/1.1" 404 3177 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /login HTTP/1.1" 200 3449 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /register HTTP/1.1" 200 3763 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /login HTTP/1.1" 200 3449 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "POST /login HTTP/1.1" 302 209 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /dashboard/ HTTP/1.1" 200 7566 "-" "Python-urllib/3.13"
+# ……
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /user/1 HTTP/1.1" 500 4326 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:03:53 +0000] "GET /change_password HTTP/1.1" 200 4580 "-" "Python-urllib/3.13"
+[2026-10-30 16:03:54 +0000] [27859] [INFO] Worker exiting (pid: 27859)
+[2026-10-30 16:03:54 +0000] [27861] [INFO] Worker exiting (pid: 27861)
+[2026-10-30 16:03:54 +0000] [27855] [INFO] Worker exiting (pid: 27855)
+[2026-10-30 16:03:54 +0000] [27856] [INFO] Worker exiting (pid: 27856)
+[2026-10-30 16:03:54 +0000] [27854] [INFO] Worker exiting (pid: 27854)
+[2026-10-30 16:03:54 +0000] [27869] [INFO] Worker exiting (pid: 27869)
+[2026-10-30 16:03:54 +0000] [27858] [INFO] Worker exiting (pid: 27858)
+[2026-10-30 16:03:54 +0000] [27848] [INFO] Handling signal: term
+[2026-10-30 16:03:54 +0000] [27857] [INFO] Worker exiting (pid: 27857)
+[2026-10-30 16:03:54 +0000] [27860] [INFO] Worker exiting (pid: 27860)
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27856) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27855) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27858) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27869) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27861) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27854) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [ERROR] Worker (pid:27859) was sent SIGTERM!
+[2026-10-30 16:03:54 +0000] [27848] [INFO] Shutting down: Master

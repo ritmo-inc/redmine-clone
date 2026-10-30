@@ -280,8 +280,8 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | `bash scripts/sync-ai-rules.sh --check` | rc=0 |
 | `git grep "type: ignore" -- app tests config.py init_db.py` | 0件 |
 | PostgreSQL 16 での確認 | `smoke/p35-triage-postgres.md` |
+| 本番と同じ build・envVars・起動（修正前 b7e597d と修正後 36bbc90、`postgres://` と `postgresql://`）と Playwright の DOM | `smoke/render-poetry.md`（証跡は `smoke/render-build/`） |
 
 まだ確かめていないこと:
-- ブラウザでの表示（Playwright の DOM アサーション、プランの検証2）。この書き手は test client と Jinja の未定義参照の記録までで、JS と見た目は見ていない
-- CSRF を有効にした設定での POST（テストは `WTF_CSRF_ENABLED=False`）。csrf_token の有無はテンプレの静的な走査で全 POST フォームに入っていることだけを確かめた
-- 本番と同じ buildCommand・envVars でのスモーク（render.yaml を直す C-PROD の書き手3の範囲）
+- 見た目（レイアウト・色）。DOM（ステータス・要素・seed のテキスト）は主要 24 URL を本番と同じ起動（gunicorn + Postgres）で確かめた（`smoke/render-poetry.md`）
+- CSRF を有効にした設定での POST は、ログインの1件だけ（本番設定の起動で urllib と Playwright の両方が成功）。ほかの POST はテスト（`WTF_CSRF_ENABLED=False`）と、全 POST フォームに csrf_token があることのテンプレの静的な走査だけ

@@ -1,0 +1,9 @@
+== psql: smoke_postgres の public スキーマのテーブルと行数
+(テーブル 0 本)
+== sqlite: instance/site.db（Postgres の代わりにアプリが書いた先）
+alembic_version 0
+comments 0
+project 2
+project_members 4
+task 3
+user 4

@@ -1,0 +1,4 @@
+sys.prefix=$RUN/postgres/venv
+which python: $RUN/postgres/venv/bin/python
+which pip: $RUN/postgres/venv/bin/pip
+python: Python 3.11.11

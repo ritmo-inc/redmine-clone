@@ -1,0 +1,8 @@
+キー	render.yaml での種類	手元で与えた値
+PYTHON_VERSION	value	3.14.6
+POETRY_VERSION	value	2.5.1
+POETRY_VIRTUALENVS_CREATE	value	false
+DATABASE_URL	fromDatabase	<p35 の手元 Postgres の URL（スキーム: postgres、パスワードは伏せる）>
+SECRET_KEY	generateValue	<乱数 64 桁>
+FLASK_APP	value	app
+FLASK_ENV	value	production

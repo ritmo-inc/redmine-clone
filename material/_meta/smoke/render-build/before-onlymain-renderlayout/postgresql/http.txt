@@ -1,0 +1,25 @@
+HTTP: 16/24 が 200、ログイン=成功
+  404  anonymous /health  -> /health
+  200  anonymous /login  -> /login
+  200  anonymous /register  -> /register
+  200  admin     POST /login  -> /dashboard/
+  200  admin     /  -> /dashboard/
+  200  admin     /dashboard/  -> /dashboard/
+  200  admin     /projects/  -> /projects/
+  200  admin     /projects/1  -> /projects/1
+  500  admin     /projects/1/members/  -> /projects/1/members/
+  200  admin     /projects/create/  -> /projects/create/
+  200  admin     /tasks/  -> /tasks/
+  500  admin     /tasks/my_tasks/  -> /tasks/my_tasks/
+  200  admin     /tasks/1/  -> /tasks/1/
+  200  admin     /tasks/create/  -> /tasks/create/
+  200  admin     /tasks/1/edit/  -> /tasks/1/edit/
+  500  admin     /tasks/1/time-tracking  -> /tasks/1/time-tracking
+  500  admin     /search/?keyword=%E3%82%BF%E3%82%B9%E3%82%AF  -> /search/
+  200  admin     /report/  -> /report/
+  200  admin     /report/weekly  -> /report/weekly
+  500  admin     /profile  -> /profile
+  500  admin     /profile/edit  -> /profile/edit
+  200  admin     /users  -> /dashboard/
+  500  admin     /user/1  -> /user/1
+  200  admin     /change_password  -> /change_password
