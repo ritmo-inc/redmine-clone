@@ -19,7 +19,8 @@ exec > >(tee "$R/run.log") 2>&1
 step() { echo; echo "##### $*"; }
 
 step "(0) 隔離: commit=$COMMIT label=$LABEL run=$R"
-df -h / | tee "$R/df.txt"
+# プランは `df -h / /mnt/e`。/mnt/e が無い環境では df が rc=1 になるので、その旨も残す
+{ df -h / /mnt/e 2>&1; echo "(df rc=$?)"; [ -e /mnt/e ] || echo "/mnt/e はこの環境に無い（$(ls -d /mnt/e 2>&1)）。/ だけを見た"; } | tee "$R/df.txt"
 git -C "$REPO" status --short > "$R/worktree-before.txt"
 (cd / && poetry config --list) > "$R/before-global.txt" 2>&1
 echo "before-global: $(wc -l < "$R/before-global.txt") 行（$(command -v poetry)）"
@@ -111,6 +112,18 @@ for s in postgres postgresql; do
     rec 'ls -d .venv && ls .venv/bin | grep -E "^(gunicorn|flask|python)$"'
   } | tee "$W/b-env.txt"
 
+  step "[$s] (b'') buildCommand の poetry install の行を、Render が入れる Poetry（render-bin/poetry）で --dry-run"
+  # (b) では build の行が PATH で先に見つけた poetry で動く（修正前は2行目の pip install poetry が venv に入れた版）。
+  # ここでは Render 自身の版（POETRY_VERSION、無ければ既定 2.1.3）で同じ引数を受け付けるかを、何も入れずに確かめる
+  {
+    echo "Render の Poetry の代わり: $("$W/render-bin/poetry" --version)"
+    grep -E '^[[:space:]]*poetry install' "$W/build-lines.txt" | while IFS= read -r line; do
+      args=${line#*poetry }
+      out=$(cd "$W/src" && "${BASE[@]}" "${ENVV[@]}" bash -c "\"$W/render-bin/poetry\" $args --dry-run" 2>&1); rc=$?
+      printf '$ render-bin/poetry %s --dry-run\n%s\n(rc=%s)\n' "$args" "$(printf '%s\n' "$out" | tail -n 15)" "$rc"
+    done
+  } | tee "$W/b2-render-poetry.txt"
+
   step "[$s] (d) startCommand"
   START=$(python3 -c 'import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))["services"][0]["startCommand"])' "$W/src/render.yaml")
   HC=$(python3 -c 'import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))["services"][0].get("healthCheckPath",""))' "$W/src/render.yaml")
@@ -167,16 +180,22 @@ for (t,) in c.execute("select name from sqlite_master where type=\"table\" order
   ps -o pid,pgid,cmd -g "$SPID" 2>/dev/null | tee "$W/procs-before-stop.txt"
   kill -TERM -- "-$SPID" 2>/dev/null
   for i in $(seq 1 30); do pgrep -g "$SPID" >/dev/null || break; sleep 1; done
-  if pgrep -g "$SPID" >/dev/null; then echo "残っている: $(pgrep -g "$SPID" | tr '\n' ' ')"; else echo "pgid $SPID のプロセスは 0 件"; fi
+  { echo "start pid=$SPID（pgid も同じ）を TERM で止めた後、pgrep -g $SPID:"
+    if pgrep -g "$SPID" >/dev/null; then echo "残っている: $(pgrep -g "$SPID" | tr '\n' ' ')"; else echo "pgid $SPID のプロセスは 0 件"; fi
+  } | tee "$W/stop.txt"
   wait "$SPID" 2>/dev/null
 done
 
 step "(f) Postgres（pid $PGPID）を止める"
 "${UNS[@]}" "$PGBIN/pg_ctl" -D "$PGD/data" -m fast -w stop
 for i in $(seq 1 20); do kill -0 "$PGPID" 2>/dev/null || break; sleep 1; done
-if kill -0 "$PGPID" 2>/dev/null; then echo "postgres pid $PGPID が残っている"; else echo "postgres pid $PGPID は消えた"; fi
+{ echo "pg_ctl stop の後、kill -0 $PGPID:"
+  if kill -0 "$PGPID" 2>/dev/null; then echo "postgres pid $PGPID が残っている"; else echo "postgres pid $PGPID は消えた"; fi
+  echo "ps -o pid,cmd -p $PGPID:"; ps -o pid,cmd -p "$PGPID" || echo "(該当なし)"
+} | tee "$R/stop.txt"
 (cd / && poetry config --list) > "$R/after-global.txt" 2>&1
 if diff "$R/before-global.txt" "$R/after-global.txt" > "$R/global-diff.txt"; then echo "グローバルの poetry 設定 diff 0"; else echo "diff あり"; cat "$R/global-diff.txt"; fi
 git -C "$REPO" status --short > "$R/worktree-after.txt"
-if diff "$R/worktree-before.txt" "$R/worktree-after.txt"; then echo "作業ツリーの status は実行前と同じ"; fi
+if diff "$R/worktree-before.txt" "$R/worktree-after.txt" > "$R/worktree-diff.txt"; then echo "作業ツリーの status は実行前と同じ" | tee -a "$R/stop.txt"
+else echo "作業ツリーの status が実行前と違う（worktree-diff.txt）" | tee -a "$R/stop.txt"; cat "$R/worktree-diff.txt"; fi
 echo "RUN_DIR=$R"

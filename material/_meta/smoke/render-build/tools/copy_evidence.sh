@@ -7,10 +7,10 @@ DST=/home/user/redmine-clone/material/_meta/smoke/render-build/$LABEL
 rm -rf "$DST"; mkdir -p "$DST"
 san() { sed -e "s#$RUN#\$RUN#g" -e 's#/tmp/claude-0/-home-user/76fa41b3-0528-4d97-837b-7b17437a9e89/scratchpad#$SCRATCH#g' "$1"; }
 PW=$(cat "$RUN/pg/pw")
-for f in df.txt before-global.txt after-global.txt global-diff.txt; do [ -f "$RUN/$f" ] && san "$RUN/$f" > "$DST/$f"; done
+for f in df.txt before-global.txt after-global.txt global-diff.txt stop.txt worktree-before.txt worktree-after.txt worktree-diff.txt; do [ -f "$RUN/$f" ] && san "$RUN/$f" > "$DST/$f"; done
 for s in postgres postgresql; do
   W=$RUN/$s; D=$DST/$s; mkdir -p "$D"
-  for f in a-venv.txt envvars.txt build-rc.txt b-env.txt e-db.txt psql-counts.txt http.txt http.json dom.txt dom.json; do
+  for f in a-venv.txt envvars.txt build-rc.txt b-env.txt b2-render-poetry.txt e-db.txt psql-counts.txt http.txt http.json dom.txt dom.json procs-before-stop.txt stop.txt; do
     [ -f "$W/$f" ] && san "$W/$f" > "$D/$f"
   done
   for f in "$W"/build-*.log "$W/start.log"; do
