@@ -1,6 +1,6 @@
 - 常に日本語で会話する
 - 常に[prompt](prompt/prompt.md) に従うこと
-- 常にプロジェクトの`doc`ディレクトリのドキュメントを前提に作業する
+- 常にプロジェクトの`material/21days-curriculum`ディレクトリの教材を前提に作業する
 
 # 🔴 Critical Checklist (絶対遵守)
 
