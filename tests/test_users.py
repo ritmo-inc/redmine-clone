@@ -85,7 +85,10 @@ def test_register_stores_name_without_html_escape(client):
 
 def test_project_name_is_escaped_once(client, scenario):
     scenario.login(client, "member")
-    client.post("/projects/create/", data={"name": "R&D <x>", "description": "", "status": "active"})
+    client.post(
+        "/projects/create/",
+        data={"name": "R&D <x>", "description": "", "status": "active"},
+    )
     project = db.session.execute(
         db.select(Project).filter(Project.name.like("R&D%"))
     ).scalar_one()

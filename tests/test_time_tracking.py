@@ -65,7 +65,9 @@ def test_outsider_cannot_start_timer(client, scenario):
 
 def test_quick_time_adds_minutes(client, scenario):
     scenario.login(client, "member")
-    response = client.post(f"/tasks/{scenario.task_id}/quick-time", data={"minutes": 30})
+    response = client.post(
+        f"/tasks/{scenario.task_id}/quick-time", data={"minutes": 30}
+    )
     assert response.status_code == 302
     client.post(f"/tasks/{scenario.task_id}/quick-time", data={"minutes": 60})
     assert _task(scenario.task_id).time_spent == 90
@@ -83,7 +85,5 @@ def test_time_tracking_form_converts_hours_to_minutes(client, scenario):
     assert client.get(f"/tasks/{scenario.task_id}/time-tracking").status_code == 200
     client.post(f"/tasks/{scenario.task_id}/time-tracking", data={"hours": "1.5"})
     assert _task(scenario.task_id).time_spent == 90
-    client.post(
-        f"/tasks/{scenario.task_id}/time-tracking", data={"quick_time": "0.5"}
-    )
+    client.post(f"/tasks/{scenario.task_id}/time-tracking", data={"quick_time": "0.5"})
     assert _task(scenario.task_id).time_spent == 120
