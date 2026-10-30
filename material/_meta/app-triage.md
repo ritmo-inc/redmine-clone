@@ -330,9 +330,9 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | S13 | プロジェクト削除のモーダル | 未 | 変わらない | -30 → 未 | 写経 |
 | S14 | `core/dashboard_service.py` | `DashboardService`（`@staticmethod` だけのクラス）を関数3つ（`get_user_dashboard_data`・`_get_general_stats`・`_get_project_progress`）にした。呼び出し元は `routes/dashboard.py` の1か所。減ったのは `class` 行・docstring・`@staticmethod` 3行で、見積もりより少ない | 変わらない | -15 → -5 | 写経 |
 | S15 | `gunicorn.conf.py` | 未 | 本番の worker 数 | -21 → 未 | 写経 |
-| S16 | `main.index` | 未 | トップが案内ページ | +12 → 未 | 写経 |
+| S16 | `main.index` | `dashboard.index`・`user.login` への redirect をやめ、静的な案内ページ `main/index.html`（新規、6行）を返す。案内ページは後の Day のエンドポイントを url_for で指さない（ログイン・登録の入口はナビ）。テストを先に直した: `tests/test_main.py`（新規。トップが 200 で案内を返す・エラーページの戻り先）と、`/` をダッシュボードとして開いていた `test_routes.py::TestDashboardRoutes` の2件を `/dashboard/` に向けた（この2件は変更前の app でも緑） | トップが案内ページ（今までは未ログインでログイン画面、ログイン済みでダッシュボードへ redirect） | +12 → +4 | 写経 |
 | S17 | `task.create` の重複した route | 未 | 変わらない | -1 → 未 | 写経 |
-| S18 | 後の Day の Blueprint を指す url_for | 未 | ログイン後の行き先 | 0 → 未 | 写経 |
+| S18 | 後の Day の Blueprint を指す url_for | `dashboard.index` を指していた5か所（`user.login` のログイン後・`user.list_users` の権限なし・errors/error.html の「ホームに戻る」・project/detail.html と task/detail.html のパンくず）を `main.index` にした。ナビ（base.html）と report の画面のダッシュボードへのリンクは、ダッシュボードと同じ Day 以降に書くので残した。テストを先に直して赤を確かめた（`test_non_admin_is_redirected_from_user_list` の行き先を `/` に、`test_login_redirects_to_top_page` を新規。scratchpad `p36b/s16-s18-red.log` で S16 と合わせて 5 failed）。`check_day_budget` の endpoint は 6件→0件 | ログイン後と権限なしの戻り先がトップ | 0 → 0 | 写経 |
 | S19 | tests/ の先頭の import とマーカー | 未 | 変わらない | 0 → 未 | 配らない |
 | S20 | `normalize_database_url` の Postgres 分岐 | 未 | 変わらない | +2 → 未 | 写経 |
 | S21 | `create_app` のモデルの import | `try/except ImportError` を外し、`from app.models import project, task, user` の1行にした。except の中でも同じ import をしていたので、失敗はどちらでも同じ例外になっていた | 変わらない | -7 → -7 | 写経 |

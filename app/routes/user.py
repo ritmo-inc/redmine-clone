@@ -91,7 +91,7 @@ def login():
             next_page = request.args.get("next")
             if next_page:
                 return redirect(next_page)
-            return redirect(url_for("dashboard.index"))
+            return redirect(url_for("main.index"))
 
     return render_template("user/login.html", form=form)
 
@@ -158,7 +158,7 @@ def list_users():
     """
     if not current_user.is_admin:
         flash("管理者権限が必要です。", "error")
-        return redirect(url_for("dashboard.index"))
+        return redirect(url_for("main.index"))
 
     filters = {
         "keyword": request.args.get("keyword", "").strip(),

@@ -32,7 +32,8 @@ def test_non_admin_is_redirected_from_user_list(client, scenario):
     scenario.login(client, "member")
     response = client.get("/users")
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/dashboard/")
+    # 後の Day に作る dashboard ではなく、最初からある main.index（トップ）へ戻す（S18）
+    assert response.headers["Location"] == "/"
 
 
 def test_user_detail_page(client, scenario):

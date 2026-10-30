@@ -10,8 +10,7 @@ Day 1: 🚀 Hello World から始める冒険
 - 自分で作ったWebページが表示される感動
 """
 
-from flask import Blueprint, current_app, redirect, url_for
-from flask_login import current_user
+from flask import Blueprint, current_app, render_template
 
 from app import db
 
@@ -21,10 +20,8 @@ main_bp = Blueprint("main", __name__)
 
 @main_bp.route("/")
 def index():
-    if current_user.is_authenticated:
-        return redirect(url_for("dashboard.index"))
-    else:
-        return redirect(url_for("user.login"))
+    # 後の Day に作るエンドポイントへ redirect せず、最初の Day から出せる案内ページを返す
+    return render_template("main/index.html")
 
 
 @main_bp.route("/health")

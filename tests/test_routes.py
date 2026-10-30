@@ -218,12 +218,13 @@ class TestDashboardRoutes:
 
     def test_dashboard_requires_login(self, client):
         """ダッシュボードにはログインが必要"""
-        response = client.get("/")
+        # "/" はダッシュボードへの redirect ではなく案内ページになった（S16）
+        response = client.get("/dashboard/")
         assert response.status_code == 302
 
     def test_dashboard_authenticated(self, client, authenticated_user):
         """認証済みユーザーはダッシュボードを見れる"""
-        response = client.get("/", follow_redirects=True)
+        response = client.get("/dashboard/")
         assert response.status_code == 200
         assert (
             b"dashboard" in response.data.lower() or b"welcome" in response.data.lower()
