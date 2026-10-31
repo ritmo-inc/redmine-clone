@@ -28,9 +28,9 @@
       }
     },
     "totals": {
-      "nonblank_now": 2743,
-      "physical_now": 3251,
-      "nonblank_planned": 2710,
+      "nonblank_now": 2748,
+      "physical_now": 3257,
+      "nonblank_planned": 2715,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
     },
@@ -50,14 +50,14 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2710,
-      "lines_per_coding_day": 104.2,
-      "minutes_needed": 3176,
+      "lines_total": 2715,
+      "lines_per_coding_day": 104.4,
+      "minutes_needed": 3178,
       "minutes_capacity": 3120,
-      "minutes_over_total": 275,
+      "minutes_over_total": 277,
       "minutes_left_on_other_days": 219,
       "concepts_on_coding_days": 43,
-      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3176 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
+      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3178 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
     },
     "policy": {
       "celebration_day": 30,
@@ -2912,13 +2912,13 @@
               22
             ],
             [
-              157,
-              157
+              162,
+              162
             ]
           ],
-          "lines": 101,
-          "file_lines_now": 351,
-          "file_lines_planned": 351
+          "lines": 105,
+          "file_lines_now": 356,
+          "file_lines_planned": 356
         },
         {
           "path": "app/templates/task/_form.html",
@@ -2982,13 +2982,14 @@
         }
       ],
       "note": "タスク詳細の編集・完了の切り替え・削除のボタンは Day20、作成画面の『キャンセル』（タスク一覧へ）は Day22 に足す",
-      "copy_lines": 156,
+      "copy_lines": 160,
       "file_count": 5,
       "test_markers": [
         "tests/test_routes.py::TestTaskRoutes::test_create_task_get",
         "tests/test_routes.py::TestTaskRoutes::test_create_task_post",
         "tests/test_routes.py::TestTaskRoutes::test_task_detail",
         "tests/test_routes.py::test_create_task_rejects_project_outside_membership",
+        "tests/test_routes.py::test_create_task_with_too_long_description_shows_error",
         "tests/test_routes.py::test_create_task_without_project_goes_to_project_list",
         "tests/test_routes.py::test_task_detail_of_other_project_goes_to_project_list"
       ],
@@ -2999,7 +3000,7 @@
         },
         {
           "title": "作成と詳細のビューを書く",
-          "minutes": 48
+          "minutes": 50
         },
         {
           "title": "共通フォームを書く",
@@ -3049,7 +3050,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 135
+      "minutes_total": 137
     },
     {
       "day": 20,
@@ -3073,9 +3074,9 @@
             "delete",
             "toggle_task_complete"
           ],
-          "lines": 90,
-          "file_lines_now": 351,
-          "file_lines_planned": 351
+          "lines": 91,
+          "file_lines_now": 356,
+          "file_lines_planned": 356
         },
         {
           "path": "app/templates/task/edit.html",
@@ -3128,7 +3129,7 @@
           "file_lines_planned": 155
         }
       ],
-      "copy_lines": 152,
+      "copy_lines": 153,
       "file_count": 5,
       "test_markers": [
         "tests/test_issue93_additions.py::test_task_detail_has_complete_and_reopen_button",
@@ -3136,7 +3137,9 @@
         "tests/test_issue93_additions.py::test_toggle_task_complete",
         "tests/test_routes.py::TestTaskRoutes::test_edit_task",
         "tests/test_routes.py::test_create_and_edit_task_with_due_date",
-        "tests/test_routes.py::test_delete_task_returns_to_its_project"
+        "tests/test_routes.py::test_delete_task_returns_to_its_project",
+        "tests/test_routes.py::test_edit_task_sets_updated_at_in_utc",
+        "tests/test_routes.py::test_toggle_task_complete_hides_exception_text"
       ],
       "steps": [
         {
@@ -3227,8 +3230,8 @@
             "bulk_complete"
           ],
           "lines": 89,
-          "file_lines_now": 351,
-          "file_lines_planned": 351
+          "file_lines_now": 356,
+          "file_lines_planned": 356
         },
         {
           "path": "app/templates/task/list.html",
@@ -3978,8 +3981,8 @@
             ]
           ],
           "lines": 71,
-          "file_lines_now": 351,
-          "file_lines_planned": 351
+          "file_lines_now": 356,
+          "file_lines_planned": 356
         },
         {
           "path": "app/templates/task/time_tracking.html",
@@ -4803,7 +4806,7 @@
       "limit": 120,
       "excess": 12,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4816,7 +4819,7 @@
       "limit": 120,
       "excess": 12,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4829,7 +4832,7 @@
       "limit": 120,
       "excess": 8,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4842,7 +4845,7 @@
       "limit": 120,
       "excess": 30,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4855,7 +4858,7 @@
       "limit": 120,
       "excess": 18,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4868,7 +4871,7 @@
       "limit": 120,
       "excess": 28,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4877,11 +4880,11 @@
     {
       "day": 19,
       "item": "minutes",
-      "value": 135,
+      "value": 137,
       "limit": 120,
-      "excess": 15,
+      "excess": 17,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4894,7 +4897,7 @@
       "limit": 120,
       "excess": 14,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4907,7 +4910,7 @@
       "limit": 120,
       "excess": 33,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4920,7 +4923,7 @@
       "limit": 120,
       "excess": 30,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4933,7 +4936,7 @@
       "limit": 120,
       "excess": 19,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4946,7 +4949,7 @@
       "limit": 120,
       "excess": 16,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4959,7 +4962,7 @@
       "limit": 120,
       "excess": 16,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4972,7 +4975,7 @@
       "limit": 120,
       "excess": 24,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3176 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3178 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"

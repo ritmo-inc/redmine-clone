@@ -443,3 +443,81 @@ def test_delete_task_returns_to_its_project(client, scenario):
     assert response.status_code == 302
     assert response.headers["Location"] == f"/projects/{scenario.project_id}/"
     assert db.session.get(Task, scenario.task_id) is None
+
+
+@pytest.mark.day(19)
+def test_create_task_with_too_long_description_shows_error(client, scenario):
+    # 説明の1000文字の上限はモデルの validates が見る。作成でも 500 にせず、フォームに戻して知らせる
+    from app.models.task import Task
+
+    scenario.login(client, "member")
+    response = client.post(
+        "/tasks/create/",
+        data={
+            "title": "Too long",
+            "description": "a" * 1001,
+            "project_id": scenario.project_id,
+            "assignee_id": 0,
+        },
+    )
+    assert response.status_code == 200
+    assert "タスクの作成に失敗しました。" in response.get_data(as_text=True)
+    assert (
+        db.session.execute(
+            db.select(Task).filter_by(title="Too long")
+        ).scalar_one_or_none()
+        is None
+    )
+
+
+@pytest.mark.day(20)
+def test_edit_task_sets_updated_at_in_utc(client, scenario, monkeypatch):
+    # created_at・updated_at の既定値は datetime.utcnow。編集も UTC で入れないと、日本時間の機械で9時間ずれる
+    import time
+    from datetime import datetime, timedelta
+
+    from app.models.task import Task
+
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
+    time.tzset()
+    try:
+        scenario.login(client, "member")
+        before = datetime.utcnow()
+        response = client.post(
+            f"/tasks/{scenario.task_id}/edit/",
+            data={
+                "title": "Write report",
+                "project_id": scenario.project_id,
+                "assignee_id": 0,
+                "status_id": "todo",
+                "priority": 2,
+            },
+        )
+        after = datetime.utcnow()
+    finally:
+        monkeypatch.delenv("TZ")
+        time.tzset()
+    assert response.status_code == 302
+    db.session.expire_all()
+    updated_at = db.session.get(Task, scenario.task_id).updated_at
+    assert before - timedelta(seconds=1) <= updated_at <= after
+
+
+@pytest.mark.day(20)
+def test_toggle_task_complete_hides_exception_text(client, scenario, monkeypatch):
+    # 保存に失敗しても、例外の文面（SQL や内部の値）は画面に出さない
+    def broken_commit():
+        raise RuntimeError("secret internal detail")
+
+    scenario.login(client, "member")
+    monkeypatch.setattr(db.session, "commit", broken_commit)
+    response = client.post(
+        f"/tasks/{scenario.task_id}/toggle-complete",
+        data={"status": "done"},
+        follow_redirects=True,
+    )
+    monkeypatch.undo()
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "secret internal detail" not in html
+    assert "タスクの状態を変更できませんでした。" in html

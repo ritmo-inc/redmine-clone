@@ -135,21 +135,26 @@ def create():
     # 選択肢に無いプロジェクト・担当者は validate_on_submit が弾く
     form = _task_form(projects)
     if form.validate_on_submit():
-        new_task = Task()
-        new_task.title = form.title.data
-        new_task.description = form.description.data
-        new_task.project_id = form.project_id.data
-        new_task.created_by = current_user.id
-        new_task.assignee_id = form.assignee_id.data or None
-        new_task.status = TaskStatus(form.status_id.data)
-        new_task.priority = form.priority.data
-        new_task.due_date = form.due_date.data
+        try:
+            new_task = Task()
+            new_task.title = form.title.data
+            new_task.description = form.description.data
+            new_task.project_id = form.project_id.data
+            new_task.created_by = current_user.id
+            new_task.assignee_id = form.assignee_id.data or None
+            new_task.status = TaskStatus(form.status_id.data)
+            new_task.priority = form.priority.data
+            new_task.due_date = form.due_date.data
 
-        db.session.add(new_task)
-        db.session.commit()
+            db.session.add(new_task)
+            db.session.commit()
 
-        flash("タスクが作成されました。", "success")
-        return redirect(url_for("task.detail", task_id=new_task.id))
+            flash("タスクが作成されました。", "success")
+            return redirect(url_for("task.detail", task_id=new_task.id))
+
+        except Exception:
+            db.session.rollback()
+            flash("タスクの作成に失敗しました。", "error")
 
     return render_template("task/new.html", form=form)
 
@@ -193,7 +198,7 @@ def edit(task_id):
             task.status = form.status_id.data
             task.priority = form.priority.data
             task.due_date = form.due_date.data
-            task.updated_at = datetime.now()
+            task.updated_at = datetime.utcnow()
 
             # データベースに保存
             db.session.commit()
@@ -300,7 +305,8 @@ def toggle_task_complete(task_id):
 
     except Exception as e:
         db.session.rollback()
-        flash(f"エラーが発生しました: {str(e)}", "error")
+        flash("タスクの状態を変更できませんでした。", "error")
+        current_app.logger.error(f"完了の切り替えに失敗しました: {e}")
         return redirect(url_for("task.detail", task_id=task_id))
 
 
