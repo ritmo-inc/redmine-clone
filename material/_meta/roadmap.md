@@ -10,7 +10,7 @@
 
 | フェーズ | 中身 | 状態 |
 |---|---|---|
-| 1・2 | 文章スキルの更新（task-app が正本）、CLAUDE.md → AGENTS.md | 済み |
+| 1・2 | 文章スキルの更新（task-app が正本）、指示ファイルを AGENTS.md に一本化 | 済み |
 | 3 | task-app の指示体系・検査道具を Flask 向けに移植、フック | 済み |
 | 3.5 | `app/` を完成品として確定（壊れの修正・Python 3.14・Postgres・render.yaml） | 済み（app-triage.md） |
 | 3.6・3.6b | 量の見積もり、30日の日割り（day-budget.json） | 済み |
