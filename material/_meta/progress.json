@@ -45,7 +45,7 @@
       "04": {
         "tag": "day-04-end",
         "reader_commit": "1c30753f29665663062d850dde864777712158d7",
-        "material_commit": "2d31108",
+        "material_commit": "17dd612",
         "at": "2026-10-31T04:40:50+00:00"
       }
     }
@@ -257,7 +257,8 @@
           "フェンスの言語（powershell / bash / text）の不揃い: Day 1〜3 と同じ使い分け（Windows 専用 powershell・macOS 専用 bash・両方 text）で、揃っている"
         ],
         "code_changed": false,
-        "gates": "textlint 0・check_quality ALL PASS（Day4 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_day_budget rc=0・verify 4 問題 0・replay --all 0・ci-fast rc=0・filepath フック（Write 全体）一致。ログは scratchpad の p4/day04/final/"
+        "gates": "textlint 0・check_quality ALL PASS（Day4 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_day_budget rc=0・verify 4 問題 0・replay --all 0・ci-fast rc=0・filepath フック（Write 全体）一致。ログは scratchpad の p4/day04/final/",
+        "material_commit": "17dd612"
       }
     }
   },
