@@ -1,0 +1,940 @@
+# Day 25: ユーザー管理（管理者）
+
+Day 24 でアプリをインターネットに公開しました。登録の画面から誰でもユーザーを作れます。ただ、今のアプリには「登録した人を一覧で見る」画面がありません。間違ったメールアドレスで登録した人がいても、本人以外は直せません。
+
+今日は管理者だけが開けるユーザーの一覧・詳細・編集の画面を作ります。管理者でない人には、ナビのリンクも出しません。
+
+## 今日のゴール
+
+Day 25 を終えると、管理者でログインした人はナビの「ユーザー」から全員の一覧を開けるようになります。名前やメールアドレスで絞り込み、1 人ずつの詳細を見て、名前とメールアドレスを直せます。管理者でない人が同じ URL を開いても、トップページへ戻されます。最後に今日の変更を本番へデプロイ（新しいコードで本番のアプリを作り直すこと）します。
+
+![ナビに「ユーザー」が増え、hanako（管理者）と taro（一般ユーザー）が表に並んだユーザー一覧](./screenshots/day25/users-list.png)
+
+- [ ] `app/routes/user.py` に一覧・詳細・編集の 3 つのビュー関数を書く
+- [ ] ユーザー一覧のテンプレート `list.html` を書く
+- [ ] ユーザー詳細のテンプレート `detail.html` を書く
+- [ ] ユーザー編集のテンプレート `edit_user.html` を書く
+- [ ] ナビに管理者だけの「ユーザー」のリンクを足す
+- [ ] 自分のユーザーを管理者にして画面を確かめ、taro からの見え方と比べる
+- [ ] 今日の変更を commit・push し、本番に届いたことを確かめる
+
+## なぜこれをやるのか
+
+公開したアプリには、作った人の知らない人も登録します。誰が登録しているか、メールアドレスが正しいかを見られる人が要ります。その役が管理者です。
+
+ユーザーの表には、Day 8 から `is_admin` の列があります。Day 18 からは、プロジェクトの編集や削除を「作成者か管理者なら許す」と書いてきました。管理者だけが開ける画面を作るのは今日が初めてです。
+
+### 新しく学ぶ概念
+
+| 概念 | 読み方 | 役割 | 例え |
+|------|--------|------|------|
+| 管理者の画面（`is_admin` での出し分け） | かんりしゃのがめん | ビューの入口で `current_user.is_admin` を確かめ、管理者でなければ追い返す。テンプレートでは同じ値でリンクを出すかどうかを決める | 学校の職員室。生徒は入口で止められ、廊下の案内板にも生徒向けには職員室の行き方を書かない |
+
+例えの 2 つの部分は、今日のコードの 2 か所に当たります。入口で止めるのが Step 1 のビュー、案内板に書かないのが Step 5 のナビです。
+
+```mermaid
+flowchart LR
+    A["GET /users"] --> B{"current_user.is_admin"}
+    B -->|True| C["ユーザー一覧の画面"]
+    B -->|False| D["「管理者権限が必要です。」<br>トップページへ"]
+```
+
+## 実装ステップ一覧
+
+| ステップ | 作業内容 | 所要時間 |
+|---------|---------|---------|
+| Step 1 | ユーザー管理のビューを書く | 33分 |
+| Step 2 | ユーザー一覧を書く | 34分 |
+| Step 3 | ユーザー詳細を書く | 12分 |
+| Step 4 | ユーザー編集を書く | 16分 |
+| Step 5 | 管理者のナビを足す | 9分 |
+| Step 6 | flask run で画面を開いて確かめる | 10分 |
+| Step 7 | commit・push して Render の自動デプロイを待つ | 5分 |
+
+**合計時間**: 約 119 分です。
+
+表の分は手を動かす時間です。説明を読む時間とエラーを直す時間に 20 分ほどを足して、全部で約 139 分を見込んでください。Step 1 で 77 行、Step 2 で 67 行を書きます。Step 2 の後で一度休むと続けやすくなります。
+
+### Step 1: ユーザー管理のビューを書く（33分）
+
+`app/routes/user.py` に 3 つのビュー関数を足します。
+
+| 関数 | URL | 受け付ける | すること |
+|------|-----|-----------|---------|
+| `list_users` | `/users` | GET | 管理者にだけ、条件に合うユーザーの一覧を出す |
+| `view_user` | `/user/<番号>` | GET | 1 人の名前とメールアドレスを出す |
+| `edit_user` | `/user/<番号>/edit` | GET・POST | 名前とメールアドレスを直す |
+
+足す場所は `edit_profile` と `change_password` の間です。
+
+```text
+app/routes/user.py
+├── register
+├── login
+├── logout
+├── profile
+├── edit_profile
+├── list_users       ← 今日足す
+├── view_user        ← 今日足す
+├── edit_user        ← 今日足す
+└── change_password
+```
+
+ファイルの先頭の import はそのままで足ります。`abort`・`request`・`db`・`User` は、Day 13 までに読み込んであります。
+
+#### list_users の骨組みを書く
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_profile の後に追加
+@user_bp.route("/users")
+@login_required
+def list_users():
+    if not current_user.is_admin:
+        flash("管理者権限が必要です。", "error")
+        return redirect(url_for("main.index"))
+
+    filters = {
+        "keyword": request.args.get("keyword", "").strip(),
+        "role": request.args.get("role", ""),
+        "status": request.args.get("status", ""),
+    }
+    query = db.select(User).order_by(User.name)
+
+    users = db.paginate(
+        query,
+        page=request.args.get("page", 1, type=int),
+        per_page=10,
+        error_out=False,
+    )
+    return render_template("user/list.html", users=users, filters=filters)
+```
+
+`edit_profile` の関数の下に 2 行空けて書きます。
+
+関数に入って最初にするのが、管理者かどうかの判定です。`@login_required` はログインしているかしか見ません。ログインした人の中から管理者だけを通すのは、この `if` の役目です。管理者でなければ、お知らせを出してトップページへ送り返します。
+
+`filters` は Day 21 のタスク一覧と同じ形で、URL の `?` より後ろ（クエリ文字列）から絞り込みの条件を集めた辞書です。3 つの条件は次のコードで問い合わせに足します。
+
+`db.paginate` は今日初めて使う書き方です。ページ分け（全部を 1 画面に並べず、決まった件数ずつに分けて出すこと）をします。
+
+| 引数 | 意味 |
+|------|------|
+| `query` | 並べたいものの問い合わせ。ここでは名前の順のユーザー全員 |
+| `page=…` | 何ページ目か。URL の `?page=2` を数の `2` で受け取る。無ければ `1` |
+| `per_page=10` | 1 ページに 10 人まで |
+| `error_out=False` | ページの番号が大きすぎても 404 にせず、空のページを返す |
+
+`type=int` を付けたのは、URL から届く値がいつも文字だからです。文字の `"2"` のまま渡すと、ページの計算で数と比べるところで `TypeError` になります。
+
+ユーザーは登録のたびに増えます。100 人を 1 枚の表に並べると、画面を開くたびに 100 人分を読み出して書き出します。10 人ずつに分けておけば、1 回に読むのは 10 人分で済みます。
+
+#### 絞り込みの条件を足す
+
+```python
+# filepath: app/routes/user.py
+# ◆ list_users を置き換え
+# ...
+    query = db.select(User).order_by(User.name)
+    if filters["keyword"]:
+        pattern = f"%{filters['keyword']}%"
+        query = query.filter(
+            db.or_(User.name.ilike(pattern), User.email.ilike(pattern))
+        )
+    if filters["role"] in ("admin", "user"):
+        query = query.filter(User.is_admin == (filters["role"] == "admin"))
+    if filters["status"] in ("active", "inactive"):
+        query = query.filter(User.is_active == (filters["status"] == "active"))
+
+    users = db.paginate(
+# ...
+```
+
+先頭と最後の `# ...` は「ここは今の行のまま」の印で、打ちません。`query = db.select(…)` の行と、空行の下の `users = db.paginate(` の行の間に、`if` から始まる 9 行と空行を差し込みます。
+
+言葉の条件は、Day 21 のタスクの検索と同じ組み立てです。`ilike` で部分一致を見て、`db.or_` で「名前かメールアドレスのどちらかに言葉が入っている人」を残します。
+
+役割と状態の条件は、少し読みにくい形をしています。
+
+| 送られた `role` | `filters["role"] == "admin"` | 足される条件 |
+|------|------|------|
+| `admin` | `True` | `User.is_admin == True`（管理者だけ） |
+| `user` | `False` | `User.is_admin == False`（一般ユーザーだけ） |
+| 空・それ以外 | 比べない | 足さない（全員） |
+
+`in ("admin", "user")` で、決めた 2 つの値のときだけ条件を足します。URL に `?role=abc` と打たれても、条件を足さずに全員を出します。`status` も `active` と `inactive` の 2 つで同じ作りです。
+
+#### view_user を書く
+
+```python
+# filepath: app/routes/user.py
+# ◆ list_users の後に追加
+@user_bp.route("/user/<int:user_id>")
+@login_required
+def view_user(user_id):
+    user = db.get_or_404(User, user_id)
+    return render_template("user/detail.html", user=user)
+```
+
+`list_users` の関数の下に 2 行空けて書きます。
+
+詳細には管理者の判定がありません。ログインしていれば誰でも、ほかの人の名前とメールアドレスを見られます。プロジェクトのメンバー画面（Day 22）でも、メンバーの名前とメールアドレスは全員に見えていました。それと同じ範囲です。番号の人がいなければ、`db.get_or_404`（Day 7）が 404 の画面を出します。
+
+#### edit_user の骨組みを書く
+
+```python
+# filepath: app/routes/user.py
+# ◆ view_user の後に追加
+@user_bp.route("/user/<int:user_id>/edit", methods=["GET", "POST"])
+@user_bp.route("/users/<int:user_id>/edit", methods=["GET", "POST"])  # テスト互換性
+@login_required
+def edit_user(user_id):
+    user = db.get_or_404(User, user_id)
+
+    # 自分のプロフィールまたは管理者のみ編集可能
+    if user.id != current_user.id and not current_user.is_admin:
+        flash("他のユーザーのプロフィールは編集できません。", "error")
+        abort(403)
+
+    return render_template("user/edit_user.html", user=user)
+```
+
+`view_user` の関数の下に 2 行空けて書きます。
+
+`@user_bp.route` が 2 行あります。`/user/2/edit` と `/users/2/edit` のどちらを開いても、同じ `edit_user` が動きます。2 行目の `# テスト互換性` は、作者が動作の確認に使っているプログラムが `/users/…` の形で開くために残した行です。画面のリンクから開く限り、2 つの URL に違いはありません。
+
+編集してよいのは、本人と管理者です。どちらでもなければ `abort(403)`（Day 7）で 403 の画面を出します。一覧のように「トップページへ戻す」にしなかったのは、ここが本人なら開ける画面だからです。開けない理由が「管理者でない」ではなく「他人のページを開いた」なので、権限が無いことを示す 403 を返します。
+
+#### 送られた値で更新する
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_user を置き換え
+# ...
+        abort(403)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+
+        if not name or not email:
+            flash("名前とメールアドレスを入力してください。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー情報を更新
+        user.name = name
+        user.email = email
+        db.session.commit()
+
+        flash("ユーザー情報を更新しました。", "success")
+        return redirect(url_for("user.view_user", user_id=user.id))
+
+    return render_template("user/edit_user.html", user=user)
+```
+
+`abort(403)` の行と、最後の `return render_template(…)` の行の間に、空行と `if request.method == "POST":` から `return redirect(…)` までを差し込みます。
+
+形は Day 13 のプロフィール編集の `edit_profile` と同じです。違いは書き換える相手です。`edit_profile` はログイン中の `current_user` を直しました。`edit_user` は URL の番号で読んだ `user` を直します。管理者がほかの人を直せるのは、この違いのおかげです。
+
+メールアドレスは `.lower()` で小文字にそろえます。ログインのときも小文字にして探すので（Day 12）、大文字で保存すると誰もログインできなくなります。
+
+#### メールアドレスの重なりを止める
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_user を置き換え
+# ...
+            return render_template("user/edit_user.html", user=user)
+
+        # メールアドレスの重複チェック（自分以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.email == email, User.id != user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このメールアドレスは既に使用されています。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー情報を更新
+# ...
+```
+
+空のときの `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に、空行と `# メールアドレスの重複チェック…` から 2 つ目の `return` までを差し込みます。
+
+ログインはメールアドレスで人を探します。同じメールアドレスの人が 2 人いると、どちらでログインするかが決まりません。そこで、ほかの人がもう使っているメールアドレスには直せないようにします。
+
+条件の `User.id != user.id` は「直している本人を除く」です。名前だけを直して、メールアドレスは今のまま送ることがあります。本人を除かないと、自分のメールアドレスと重なったと判定して止まってしまいます。
+
+#### 確認方法
+
+`redmine-clone` の中で次を打ちます。
+
+```text
+poetry run flask routes
+```
+
+```text
+Endpoint                   Methods    Rule
+-------------------------  ---------  --------------------------------------------------------
+user.change_password       GET, POST  /user/change_password
+user.change_password       GET, POST  /change_password
+user.edit_profile          GET, POST  /profile/edit
+user.edit_user             GET, POST  /users/<int:user_id>/edit
+user.edit_user             GET, POST  /user/<int:user_id>/edit
+user.list_users            GET        /users
+user.login                 GET, POST  /login
+user.logout                GET, POST  /logout
+user.profile               GET        /profile
+user.register              GET, POST  /register
+user.view_user             GET        /user/<int:user_id>
+```
+
+`user.` で始まる行だけを抜き出しました。実際には `main.index` や `project.` の行も上下に並びます。
+
+続けて、管理者でない今のまま一覧を開いてみます。
+
+```text
+poetry run flask run --debug
+```
+
+自分のユーザー（画像では hanako）でログインし、アドレスバーに `http://127.0.0.1:5000/users` と打って開きます。
+
+![トップページの上に赤い枠で「管理者権限が必要です。」が出た画面](./screenshots/day25/users-denied.png)
+
+トップページへ戻され、赤い枠で「管理者権限が必要です。」が出れば正しく動いています。一覧のテンプレートはまだありません。それでも画面が出たのは、テンプレートを使う前の `if` で追い返したからです。確かめたら Ctrl+C で止めます。
+
+#### 確認ポイント
+
+- `user.list_users`・`user.view_user`・`user.edit_user` の行が増え、`user.edit_user` は 2 行ある
+- 管理者でないユーザーで `/users` を開くと、トップページに「管理者権限が必要です」のお知らせが出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `AssertionError: View function mapping is overwriting an existing endpoint function: user.list_users` | `list_users` を 2 回書いた | ファイルの中で `def list_users` を探し、1 つだけ残す |
+| `jinja2.exceptions.TemplateNotFound: user/list.html` | 自分のユーザーがもう管理者になっている | Step 2 でテンプレートを作れば出なくなる。そのまま Step 2 へ進む |
+| `NameError: name 'or_' is not defined. Did you mean: 'ord'?`（Step 2 で絞り込んだときに出る） | `db.or_` の `db.` が抜けている | `db.or_(User.name.ilike(pattern), …)` に直す |
+| `TypeError: '<' not supported between instances of 'str' and 'int'`（Step 2 でページの番号を押したときに出る） | `request.args.get("page", 1, type=int)` の `type=int` が無い | 「list_users の骨組みを書く」のコードと見比べて足す |
+
+### Step 2: ユーザー一覧を書く（34分）
+
+ユーザー一覧のテンプレートを作ります。67 行あるので 5 回に分けて書きます。
+
+```text
+app/templates/user/
+├── edit_profile.html
+├── list.html          ← 今作る
+├── login.html
+├── password_change.html
+├── profile.html
+└── register.html
+```
+
+画面は上から 3 つの部分に分かれます。
+
+```mermaid
+flowchart TD
+    A["絞り込みのフォーム<br>言葉・役割・状態"] --> B["ユーザーの表<br>名前・メール・役割・状態・担当タスク・リンク"]
+    B --> C{"users.pages > 1"}
+    C -->|True| D["ページの番号のリンク"]
+    C -->|False| E["何も出さない"]
+```
+
+#### 外側と表の見出しを書く
+
+`app/templates/user` を右クリックして `New File...` で `list.html` を作ります。
+
+```html
+{# filepath: app/templates/user/list.html #}
+{% extends "base.html" %}
+{% block title %}ユーザー一覧{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h3 mb-4">ユーザー一覧</h1>
+
+  <table class="table">
+    <thead>
+      <tr><th>名前</th><th>メール</th><th>役割</th><th>状態</th><th>担当タスク</th><th></th></tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+```
+
+表の見出しは 6 列です。最後の `<th></th>` は空で、詳細と編集のリンクを置く列です。`<tbody>` の中身は次のコードで書きます。
+
+#### ユーザーを 1 人 1 行で並べる
+
+```html
+{# filepath: app/templates/user/list.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.name }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ "管理者" if user.is_admin else "一般ユーザー" }}</td>
+        <td>{{ "アクティブ" if user.is_active else "非アクティブ" }}</td>
+        <td>{{ user.assigned_tasks|length }} 件</td>
+        <td>
+          <a href="{{ url_for('user.view_user', user_id=user.id) }}">詳細</a>
+          <a href="{{ url_for('user.edit_user', user_id=user.id) }}">編集</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted">条件に合うユーザーはいません。</td></tr>
+      {% endfor %}
+    </tbody>
+{# ... #}
+```
+
+`{# ... #}` は Jinja の書き方の「今の行のまま」の印で、打ちません。`<tbody>` と `</tbody>` の行の間に 16 行を差し込みます。
+
+`users` は Step 1 の `db.paginate` が返したページ分けの入れ物です。`{% for user in users %}` で取り出せるのは、今のページの 10 人までです。
+
+役割と状態の列は、Day 13 のプロフィールと同じ `A if 条件 else B` の書き方です。担当タスクの列の `|length` は、その人が担当のタスクのリストの件数です。`{% for %}` の `{% else %}` は Day 22 と同じで、絞り込みで 1 人も残らなかったときだけ「条件に合うユーザーはいません。」を出します。
+
+#### 絞り込みのフォームを書く
+
+```html
+{# filepath: app/templates/user/list.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+  <h1 class="h3 mb-4">ユーザー一覧</h1>
+
+  <form class="row g-3 mb-4" method="GET" action="{{ url_for('user.list_users') }}">
+    <div class="col-md-4">
+      <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"
+        value="{{ filters.keyword }}">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
+    </div>
+  </form>
+
+  <table class="table">
+{# ... #}
+```
+
+`<h1>` の行の下の空行と、`<table class="table">` の行の間に、`<form` から `</form>` までと空行を差し込みます。
+
+フォームは Day 21 のタスクの絞り込みと同じ `method="GET"` です。入力欄の `name="keyword"` が、Step 1 の `request.args.get("keyword", "")` の名前と対になります。
+
+`value="{{ filters.keyword }}"` で、絞り込んだ後の画面にも打った言葉を残します。これが無いと、絞り込むたびに入力欄が空に戻り、何で絞ったのかが画面から分からなくなります。
+
+`row`・`col-md-4`・`d-grid` は Bootstrap（Day 3 で読んだ、見た目を整える class の集まり）の並べ方のクラスです。横幅を 12 に分け、入力欄に 4、ボタンに 2 を使います。残りの 6 は、次のコードの 2 つの選択欄に 3 ずつ使います。
+
+#### 役割と状態の選択欄を書く
+
+```html
+{# filepath: app/templates/user/list.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+        value="{{ filters.keyword }}">
+    </div>
+    <div class="col-md-3">
+      <select name="role" class="form-select">
+        <option value="">全ての役割</option>
+        <option value="admin" {% if filters.role == 'admin' %}selected{% endif %}>管理者</option>
+        <option value="user" {% if filters.role == 'user' %}selected{% endif %}>一般ユーザー</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select">
+        <option value="">全てのステータス</option>
+        <option value="active" {% if filters.status == 'active' %}selected{% endif %}>アクティブ</option>
+        <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>非アクティブ</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+{# ... #}
+```
+
+言葉の入力欄の `</div>` の行と、`<div class="col-md-2 d-grid">` の行の間に、2 つの `<div class="col-md-3">` のまとまりを差し込みます。
+
+`<option>` の `value` が、URL で送られる値です。`admin`・`user`・`active`・`inactive` は、Step 1 の `in ("admin", "user")` と `in ("active", "inactive")` の値と同じ綴りにします。1 字でも違うと、Step 1 の `if` が条件を足さず、何を選んでも全員が出ます。
+
+`{% if filters.role == 'admin' %}selected{% endif %}` は、選んでいた項目に `selected`（初めから選ばれた状態にする印）を付けます。言葉の入力欄の `value` と同じく、絞り込んだ条件を画面に残すためです。
+
+#### ページの番号のリンクを書く
+
+```html
+{# filepath: app/templates/user/list.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+  </table>
+  {% if users.pages > 1 %}
+  <nav class="mt-4" aria-label="ページ送り">
+    <ul class="pagination">
+      {% for page_num in users.iter_pages() %}
+      {% if page_num %}
+      <li class="page-item {% if page_num == users.page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('user.list_users', page=page_num, **filters) }}">{{ page_num }}</a>
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{# ... #}
+```
+
+`</table>` と `</div>` の行の間に、`{% if users.pages > 1 %}` から最後の `{% endif %}` までを差し込みます。
+
+ページ分けの入れ物は、次の値を持っています。
+
+| 書き方 | 中身 |
+|------|------|
+| `users.pages` | 全部で何ページあるか。11 人なら 2 |
+| `users.page` | 今開いているページの番号 |
+| `users.iter_pages()` | リンクに並べるページの番号を 1 つずつ出す。ページが多いと、間を飛ばす所に `None` が入る |
+
+`{% if users.pages > 1 %}` で、1 ページに収まるときは番号のリンクを出しません。`{% if page_num %}` は、間を飛ばす所の `None` を出さないための `if` です。今のページの番号には `active` のクラスが付き、Bootstrap が色を付けます。
+
+`**filters` は、辞書の中身を `keyword=…, role=…, status=…` の引数に広げて渡す書き方です。ページのリンクの URL が `/users?page=2&keyword=taro&role=&status=` の形になります。2 ページ目へ進んでも、絞り込んだ条件が消えません。
+
+#### 確認方法
+
+自分のユーザーを管理者にしてから画面を開きます。管理者にする画面はまだ無いので、Day 9 で使った `flask shell` から `is_admin` の列を書き換えます。`redmine-clone` の中で次を打ち、`>>>` の後ろを 1 行ずつ打ちます。`hanako@example.com` は、自分がログインに使っているメールアドレスに置き換えます。
+
+```text
+poetry run flask shell
+```
+
+```text
+>>> hanako = db.session.execute(db.select(User).filter_by(email="hanako@example.com")).scalar_one_or_none()
+>>> hanako.is_admin
+False
+>>> hanako.is_admin = True
+>>> db.session.commit()
+>>> db.session.get(User, hanako.id).is_admin
+True
+>>> exit()
+```
+
+`scalar_one_or_none()` は Day 9 で使った「1 人だけ取り出す。いなければ `None`」です。属性に `True` を入れて `commit` すると、データベースの `is_admin` の列が書き換わります。最後の行で表から読み直し、`True` になったことを確かめています。
+
+```text
+poetry run flask run --debug
+```
+
+ログインし直さなくても、そのままアドレスバーに `http://127.0.0.1:5000/users` と打って開きます。ログインしている人の情報は、画面を開くたびにデータベースから読み直されるからです。
+
+表に自分と taro が並び、自分の行の役割が「管理者」になっていれば正しく動いています（今日のゴールの画像）。担当タスクの件数は、Day 24 までに作ったタスクによって画像と違います。
+
+続けて、言葉の入力欄に `taro` と打って「絞り込む」を押します。
+
+![言葉の欄に taro が残り、表が taro の 1 行だけになったユーザー一覧](./screenshots/day25/users-filter.png)
+
+表が taro の 1 行だけになり、入力欄に `taro` が残ります。アドレスバーの URL は `http://127.0.0.1:5000/users?keyword=taro&role=&status=` です。役割の選択欄で「管理者」を選んで絞り込むと、表が自分の 1 行になります。確かめたら Ctrl+C で止めます。
+
+ユーザーが 2 人なので、ページの番号のリンクは出ません。11 人以上になると表の下に `1` と `2` のリンクが出ます。
+
+#### 確認ポイント
+
+- `flask shell` の最後の `is_admin` が `True` になる
+- `/users` に「ユーザー一覧」の見出しと、自分と taro の 2 行が出る
+- `taro` で絞り込むと taro の 1 行だけになり、入力欄に `taro` が残る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `AttributeError: 'NoneType' object has no attribute 'is_admin'` で始まる文（`flask shell` で出る） | メールアドレスの綴りが違い、`hanako` が `None` になった | 1 行目のメールアドレスを、ログインに使うものと見比べて打ち直す |
+| `jinja2.exceptions.UndefinedError: 'filters' is undefined` | Step 1 の `render_template` に `filters=filters` が無い | 「list_users の骨組みを書く」のコードの最後の行と見比べる |
+| `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endblock'.` の後に `looking for 'endfor'` と続く文 | `{% endfor %}` が無い | 2 つ目のコードの `{% endfor %}` の行を足す |
+| 役割で「管理者」を選んでも全員が出る | `<option>` の `value` の綴りが Step 1 と違う | `value="admin"`・`value="user"` に直す |
+| 「詳細」を押すと `jinja2.exceptions.TemplateNotFound: user/detail.html` | 詳細のテンプレートはまだ無い | Step 3 で作る。そのまま進む |
+
+### Step 3: ユーザー詳細を書く（12分）
+
+一覧の「詳細」から開く画面を作ります。`app/templates/user` に `detail.html` を作ります。
+
+```text
+app/templates/user/
+├── detail.html        ← 今作る
+├── edit_profile.html
+├── list.html
+├── login.html
+├── password_change.html
+├── profile.html
+└── register.html
+```
+
+```html
+{# filepath: app/templates/user/detail.html #}
+{% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h3">{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
+  <p>メールアドレス: {{ user.email }}</p>
+  {% if current_user.is_admin or current_user.id == user.id %}
+  <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-secondary">編集</a>
+  {% endif %}
+</div>
+{% endblock %}
+```
+
+見出しの名前の後ろには、管理者のときだけ ` (Admin)` を付けます。
+
+「編集」のボタンを出す条件は、Step 1 の `edit_user` が通す条件と同じにしています。
+
+| 見ている人 | 開いた詳細 | ボタン | 押したとき |
+|------|------|------|------|
+| 管理者 | 誰でも | 出る | 編集画面が開く |
+| taro | taro 自身 | 出る | 編集画面が開く |
+| taro | hanako | 出ない | （押せない） |
+
+条件をそろえておくと、押せるボタンは必ず開けます。押した後で 403 の画面に出会うのは、URL を直接打ったときだけになります。
+
+#### 確認方法
+
+```text
+poetry run flask run --debug
+```
+
+`http://127.0.0.1:5000/users` を開き、taro の行の「詳細」を押します。
+
+![見出しが taro で、メールアドレスと編集のボタンが並んだユーザー詳細](./screenshots/day25/user-detail.png)
+
+見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `hanako (Admin)` になります。確かめたら Ctrl+C で止めます。
+
+#### 確認ポイント
+
+- `/user/<taro の番号>` の見出しが `taro` で、「編集」のボタンがある
+- 自分の詳細の見出しの後ろに ` (Admin)` が付く
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `jinja2.exceptions.TemplateNotFound: user/detail.html` | ファイル名が違う（`details.html` など）か、別のフォルダに作った | `app/templates/user/detail.html` の場所と綴りを見直す |
+| 「編集」を押すと `jinja2.exceptions.TemplateNotFound: user/edit_user.html` | 編集のテンプレートはまだ無い | Step 4 で作る。そのまま進む |
+
+### Step 4: ユーザー編集を書く（16分）
+
+詳細の「編集」から開く画面を作ります。`app/templates/user` に `edit_user.html` を作ります。
+
+```text
+app/templates/user/
+├── detail.html
+├── edit_profile.html
+├── edit_user.html     ← 今作る
+├── list.html
+├── login.html
+├── password_change.html
+├── profile.html
+└── register.html
+```
+
+```html
+{# filepath: app/templates/user/edit_user.html #}
+{% extends "base.html" %} {% block title %}ユーザー編集{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h3 mb-3">ユーザー編集</h1>
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="mb-3">
+      <label for="name" class="form-label">名前</label>
+      <input type="text" class="form-control" id="name" name="name" value="{{ user.name }}" required />
+    </div>
+    <div class="mb-3">
+      <label for="email" class="form-label">メールアドレス</label>
+      <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required />
+    </div>
+    <button type="submit" class="btn btn-primary">更新</button>
+    <a href="{{ url_for('user.view_user', user_id=user.id) }}" class="btn btn-secondary">キャンセル</a>
+  </form>
+</div>
+{% endblock %}
+```
+
+`edit_user` はフォームのクラスを使わず、`request.form.get("name")` で値を読みます。入力欄の `name="name"` と `name="email"` が、その名前と対になります。
+
+`<form method="POST">` には `action` がありません。`action` を書かないと、ブラウザは今開いている URL へ送ります。編集画面は `/users/2/edit` で開くので、送り先も同じ `edit_user` になります。
+
+`csrf_token` の見えない欄は、Day 18 の削除のボタンと同じ合言葉です。フォームのクラスを使わない画面でも、POST には必要です。
+
+入力欄の `required` は、空のまま「更新」を押すとブラウザが止める印です。ブラウザの検査は開発者ツールで外せるので、Step 1 の `if not name or not email:` でも同じことを確かめています。
+
+#### 確認方法
+
+```text
+poetry run flask run --debug
+```
+
+taro の詳細で「編集」を押します。名前に `taro`、メールアドレスに `taro@example.com` が入った画面が開きます。メールアドレスを `hanako@example.com` に書き換えて「更新」を押します。
+
+![ユーザー編集の画面の上に赤い枠で、メールアドレスが使用済みというお知らせが出た画面](./screenshots/day25/user-edit-dup.png)
+
+赤い枠で `このメールアドレスは既に使用されています。` が出て、編集画面のままになれば正しく動いています。入力欄は `taro@example.com` に戻ります。テンプレートには `user.email` を出していて、`user` の中身はまだ書き換えていないからです。
+
+そのまま何も変えずに「更新」を押します。taro の詳細に移り、緑の枠で「ユーザー情報を更新しました。」が出ます。自分のメールアドレスと同じでも止まらないのは、Step 1 の重なりの検査で本人を除いたからです。確かめたら Ctrl+C で止めます。
+
+#### 確認ポイント
+
+- 他人のメールアドレスに直そうとすると、メールアドレスが使用済みというお知らせが出る
+- 今のままの値で「更新」を押すと、詳細に「ユーザー情報を更新しました」のお知らせが出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `400 Bad Request` と `The CSRF token is missing.` の画面 | `csrf_token` の見えない欄が無い | `<form method="POST">` の次の行に `<input type="hidden" name="csrf_token" …>` を足す |
+| 「名前とメールアドレスを入力してください。」が何を入れても出る | 入力欄の `name` が `name`・`email` でない | `name="name"` と `name="email"` の綴りを見直す |
+
+### Step 5: 管理者のナビを足す（9分）
+
+管理者にだけ、ナビに「ユーザー」のリンクを出します。今は一覧を開くのに URL を打つしかありません。
+
+```html
+{# filepath: app/templates/base.html #}
+{# ◆ ファイル全体を置き換え #}
+{# ... #}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('task.list_tasks') }}">タスク</a></li>
+            {% if current_user.is_admin %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('user.list_users') }}">ユーザー</a></li>
+            {% endif %}
+            {% endif %}
+          </ul>
+          <ul class="navbar-nav">
+{# ... #}
+```
+
+「タスク」のリンクの行と、その下の `{% endif %}` の行の間に 3 行を差し込みます。下の 3 行は今ある行で、差し込む場所の目印です。
+
+```mermaid
+flowchart TD
+    A{"current_user.is_authenticated"} -->|True| B["プロジェクト・タスク"]
+    B --> C{"current_user.is_admin"}
+    C -->|True| D["ユーザー"]
+    A -->|False| E["何も出さない"]
+```
+
+新しい `{% if %}` は、ログインしているかの `{% if %}` の内側に置きます。ログインしていない人の `current_user` は、Flask-Login の「ログインしていない人」の入れ物です。その入れ物には `is_admin` がありません。外側の `if` の中に置けば、`is_admin` を読むのはログインしている人のときだけになります。
+
+ナビからリンクを消しても、URL を打てば一覧の入口までは来られます。そこで止めているのは Step 1 の `if not current_user.is_admin:` です。ナビの `if` は、開けない画面へのリンクを見せないための出し分けで、守りは Step 1 が受け持ちます。
+
+#### 確認方法
+
+```text
+poetry run flask run --debug
+```
+
+`http://127.0.0.1:5000/` を開きます。
+
+![ナビに「プロジェクト」「タスク」「ユーザー」が並んだトップページ](./screenshots/day25/nav-admin.png)
+
+ナビの「タスク」の右に「ユーザー」が出れば正しく動いています。押すとユーザー一覧が開きます。確かめたら Ctrl+C で止めます。
+
+#### 確認ポイント
+
+- 管理者でログインすると、ナビの「タスク」の右に「ユーザー」が出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `jinja2.exceptions.TemplateSyntaxError: Unexpected end of template. Jinja was looking for the following tags: 'elif' or 'else' or 'endif'.` で始まる文 | 足した `{% endif %}` が無い | `{% endif %}` が 2 行続く形になっているかを見比べる |
+| `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'user.users'. Did you mean 'user.list_users' instead?` | `url_for` の名前が関数の名前と違う | `url_for('user.list_users')` に直す |
+
+### Step 6: flask run で画面を開いて確かめる（10分）
+
+管理者の hanako と、一般ユーザーの taro で見え方を比べます。
+
+```text
+poetry run flask run --debug
+```
+
+#### 管理者で見る
+
+1. 自分のユーザー（画像では hanako）でログインし、ナビの「ユーザー」を押す
+2. taro の行の「編集」を押し、アドレスバーの URL を見る
+
+一覧に 2 人が並びます。編集画面の URL は `http://127.0.0.1:5000/users/2/edit` のように `users` で始まります（番号はあなたの画面と違います）。
+
+`url_for` は、1 つの関数に URL が 2 つあるとき、先に登録した方を作ります。デコレーター（`@` の行）は、関数に近い下の行から順に働きます。`edit_user` では `/users/…` の行が下にあるので、こちらが先に登録されています。どちらの URL でも同じ `edit_user` が動くので、画面は変わりません。
+
+#### taro で見る
+
+右上の「ログアウト」を押し、taro でログインし直します。
+
+![taro でログインしたトップページ。ナビにユーザーのリンクが無い](./screenshots/day25/nav-taro.png)
+
+ナビに「ユーザー」が出ません。アドレスバーに `http://127.0.0.1:5000/users` と打つと、トップページに戻されて「管理者権限が必要です。」が出ます。
+
+次に hanako の編集画面を直接開きます。hanako の番号が 1 なら `http://127.0.0.1:5000/user/1/edit` です。hanako の番号は、hanako でログインしたときの一覧の「詳細」のリンクの URL で分かります。
+
+![赤い枠で「他のユーザーのプロフィールは編集できません。」が出た 403 アクセスできませんの画面](./screenshots/day25/edit-403.png)
+
+上に赤い枠で「他のユーザーのプロフィールは編集できません。」、その下に「403 アクセスできません」が出ます。Step 1 の `flash` の後に `abort(403)` を呼んだので、お知らせと 403 の画面が一緒に出ました。ターミナルには次の行が出ます。
+
+```text
+127.0.0.1 - - [31/Oct/2026 06:49:40] "GET /user/1/edit HTTP/1.1" 403 -
+```
+
+最後に `http://127.0.0.1:5000/user/2/edit` のように taro 自身の番号で開くと、編集画面が開きます。本人は自分を直せます。確かめたら Ctrl+C で止めます。
+
+#### 確認ポイント
+
+- 管理者でログインすると、`/users` に「ユーザー一覧」の見出しが出る
+- 管理者でログインすると、ナビに「ユーザー」が出る
+- taro でログインすると、ナビに「ユーザー」が出ず、`/users` を開くとトップページに戻される
+- taro で hanako の編集画面を開くと 403 の画面が出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| taro でもナビに「ユーザー」が出る | taro も管理者になっている（`flask shell` で taro を書き換えた） | `flask shell` で taro を読み、`is_admin` に `False` を入れて `commit` する |
+| taro で hanako の編集画面が開ける | Step 1 の `if user.id != current_user.id and not current_user.is_admin:` の `and` が `or` になっている | 「edit_user の骨組みを書く」のコードと見比べる |
+
+### Step 7: commit・push して Render の自動デプロイを待つ（5分）
+
+今日の変更を記録して GitHub に送ります。送ると Render が新しいコードで本番を作り直します。
+
+```text
+git status
+```
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   app/routes/user.py
+	modified:   app/templates/base.html
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/templates/user/detail.html
+	app/templates/user/edit_user.html
+	app/templates/user/list.html
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+```text
+git add .
+git commit -m "管理者のユーザー管理の画面を足す"
+git push
+```
+
+```text
+[main 5c1e0a7] 管理者のユーザー管理の画面を足す
+ 5 files changed, 176 insertions(+)
+ create mode 100644 app/templates/user/detail.html
+ create mode 100644 app/templates/user/edit_user.html
+ create mode 100644 app/templates/user/list.html
+```
+
+`[main` の後ろの 7 文字はあなたの画面では違う文字になります。
+
+```mermaid
+flowchart LR
+    A["git push"] --> B["GitHub の main"]
+    B -->|autoDeploy: true| C["Render が build し直す"]
+    C -->|成功| D["新しい版に切り替わる"]
+    C -->|失敗| E["前の版が動き続ける"]
+```
+
+公開のときに書いた `render.yaml` の `branch: main` と `autoDeploy: true` の 2 行が、この流れを決めています。`main` に push があるたびに、Render が `buildCommand` と `startCommand` を初めからやり直します。手で「デプロイ」を押す必要はありません。
+
+Render の説明書（[Deploying on Render](https://render.com/docs/deploys)、2026 年 10 月 31 日に確認）によると、作り直しが途中で失敗したときは前の版が動き続けます。本番の画面が開けても、新しい版に切り替わったとは限りません。だから今日の変更が届いたかは、今日足した URL で確かめます。
+
+#### 確認方法
+
+Render のダッシュボードでサービスを開くと、デプロイの一覧に今 push した commit のメッセージが増えます。この教材を作るときには、Render の画面の表示そのものは確かめられていません。画面の文言は Render の都合で変わることがあります。そのため、完了したかは次の URL で判断します。
+
+公開のときに開いた本番の URL（`https://` から始まり、`.onrender.com` で終わるもの）を開きます。本番に登録したユーザーでログインします。アドレスバーの URL の最後に `/users` を足して開きます。
+
+| 画面 | 動いている版 |
+|------|------|
+| `404 ページが見つかりません` | 前の版。`/users` の URL がまだ無い。数分待って開き直す |
+| トップページに「管理者権限が必要です。」 | 今日の版。`list_users` が管理者でない人を追い返した |
+
+本番のデータベースは、手元の `instance/site.db` とは別のものです。手元で `flask shell` から管理者にしたのは手元の hanako だけです。本番のユーザーは管理者ではありません。だから本番では「管理者権限が必要です。」が出るのが正しい動きです。ナビにも「ユーザー」は出ません。
+
+#### 確認ポイント
+
+- `git commit` の出力に `5 files changed, 176 insertions(+)` が出る
+- 本番の URL の `/users` を開くと、トップページに「管理者権限が必要です」のお知らせが出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| 10 分以上待っても本番の `/users` が 404 のまま | Render の作り直しが失敗し、前の版が動き続けている | ダッシュボードでサービスのログを開き、赤い行の最初のエラーを読む。手元の `poetry run flask run --debug` で同じエラーが出ないかも確かめる |
+| `git push` の後も Render のデプロイの一覧が増えない | `render.yaml` の `branch` が `main` でない | 手元の `render.yaml` を開いて `branch:` の行を `branch: main` に直し、commit・push する |
+| `fatal: The current branch main has no upstream branch.` | Day 18 の `git push` で `-u` を付けなかった | `git push -u origin main` を打つ |
+
+## 今日手に入れたもの
+
+管理者は、ナビの「ユーザー」から全員の一覧を開き、言葉・役割・状態で絞り込めるようになりました。1 人ずつの詳細を開き、名前とメールアドレスを直せます。ほかの人と同じメールアドレスには直せません。
+
+管理者でない人には、ナビのリンクを出さず、URL を打っても一覧の入口で追い返します。他人の編集画面は 403 で止めます。今日の版は本番にも届きました。
+
+## 今日学んだ用語
+
+| 用語 | 意味 |
+|------|------|
+| `current_user.is_admin` | ログイン中の人が管理者なら `True`。ビューの入口とテンプレートの出し分けの両方で使う |
+| ページ分け | 全部を 1 画面に並べず、決まった件数ずつに分けて出すこと |
+| `db.paginate` | 問い合わせとページの番号・1 ページの件数から、そのページの分だけを取り出す Flask-SQLAlchemy の書き方 |
+| `users.pages` / `users.page` / `users.iter_pages()` | 全部のページの数、今のページの番号、リンクに並べるページの番号 |
+| `**filters` | 辞書の中身を、名前つきの引数に広げて渡す書き方 |
+| `selected` | `<option>` を初めから選ばれた状態にする印 |
+| 自動デプロイ（`autoDeploy`） | GitHub の決めたブランチに push があるたびに、Render が本番を作り直すこと |
+
+## 理解チェック
+
+今日書いたコードと、画面に出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
+
+**Q1. ナビに「ユーザー」のリンクを出さないのに、`list_users` の入口でも `is_admin` を確かめるのはなぜですか。**
+
+A. リンクが無くても、アドレスバーに `/users` と打てば一覧の URL に来られるからです。ナビの `if` は見せ方を決めるだけで、開くのを止めるのはビューの `if` です。Step 6 で taro が URL を打ったときに追い返されたのは、ビューの `if` のおかげです。
+
+**Q2. メールアドレスの重なりを調べる条件に `User.id != user.id` を入れたのはなぜですか。**
+
+A. 名前だけを直すときも、メールアドレスは今のまま送られるからです。本人を除かないと、自分のメールアドレスと重なったと判定して止まります。Step 4 で何も変えずに「更新」を押して通ったのは、この条件があるからです。
+
+**Q3. 本番で `/users` を開くと「管理者権限が必要です。」が出ました。手元では hanako を管理者にしたのに、なぜですか。**
+
+A. 本番のデータベースは手元の `instance/site.db` と別のものだからです。手元の `flask shell` で書き換えたのは手元の表だけです。本番のユーザーの `is_admin` は `False` のままです。
+
+## 次回予告
+
+明日の Day 26 では、タスクにかかった作業時間を記録できるようにします。
+
+今日の一覧の担当タスクの列は、件数を数えるだけでした。明日からは、そのタスクに何時間かけたかも残していきます。
+
+---
+
+## 次に読むもの
+
+- 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
+
+<!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
+
+---
+
+## 奥付
+
+| | |
+|---|---|
+| タイトル | Day 25: ユーザー管理（管理者） |
+| 著者 | 磯貝光佑 |
+| 版 | 第1版（2026年10月31日） |
+
+© 2026 磯貝光佑
+
+本書は購入者個人の利用に限ります。本書に掲載されたコードの写経、および自分のプロジェクトへの転用・改変は自由です。本書（PDF・Markdown）および付属コードの再配布・転売・第三者との共有は、形態を問わず禁止します。
+
+<!-- textlint-enable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
