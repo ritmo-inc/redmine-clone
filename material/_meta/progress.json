@@ -63,7 +63,7 @@
       "07": {
         "tag": "day-07-end",
         "reader_commit": "a243395aeb5674bab6d32331f961d0f3dc8e9370",
-        "material_commit": null,
+        "material_commit": "8992af4",
         "at": "2026-10-31T05:27:54+00:00"
       },
       "08": {
@@ -379,6 +379,36 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "07": [
+      {
+        "step": "1",
+        "title": "403・404・500 のハンドラを書く",
+        "minutes": 16,
+        "reader_commit": "eaf8ed0e9092",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "ハンドラとログの設定を登録する",
+        "minutes": 11,
+        "reader_commit": "172b1ed14d5b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザ・対話モードで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "4",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -540,6 +570,23 @@
       "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
       "checks_aligned": "day-budget の Day6 checks（h1 と a.navbar-brand が Redmine Clone）は本文の Step 4 の確認ポイントと一致。変更なし",
       "evidence": "main.py・index.html・app/__init__.py は reader-tree の Step 1〜3 の commit から写した（create_app は省略記号つきの置き換え。フックと replay で一致）。flask routes の表（Step 1 の後は static だけ・Step 3 の後は main.index）・GET / の HTML・エラー文（NameError render_template・ModuleNotFoundError app.routes／app.routes.main・TemplateNotFound main/index.html／base.htm・TemplateSyntaxError・BuildError mian.index・NameError main_bp・UnboundLocalError・SyntaxError・登録なしで 404）は reader-tree の venv で day-05-end + .env の learner の写しから採った。画像 3 枚（top-page は 5000 番の flask run --debug を port5000.lock の中で headless Chromium で撮影、flask-run・git-commit は term.py で本物の出力を描いた）。git の出力は Day05 の 3 回の記録を持つ写しに Day6 のファイルを置いて採った"
+    },
+    "07": {
+      "07": {
+        "date": "2026-10-31",
+        "material": "day07_エラーページ403・404・500.md",
+        "minutes_total": 85,
+        "minutes_note": "Step の見出しと表の分は 16+11+10+3=40（日割りと同じ）。説明とエラーの分 45 分を足した約 85 分を本文に書いた（minutes_overhead）。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "ALL CHECKS PASS（Day07 単体。既出用語の再出の WARNING 5 件は既に注釈済みの語）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 7 問題 0 件（day-07-end を取り出したツリー・テストのマーカーなし・GET / → 200 で h1 Redmine Clone、GET /no-such-page → 404 で h1 404 ページが見つかりません の DOM 各 1/1）",
+        "loop_replay": "replay 7 問題 0 件",
+        "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
+        "checks_aligned": "day-budget の Day7 checks（/ の h1 Redmine Clone、/no-such-page の 404 と h1）は本文の Step 3 の確認ポイントと一致。変更なし",
+        "evidence": "error_handler.py は Step 1 の commit からファイル全体（26 行。code-block-length-exception: complete-copy-unit）を写した。ERROR_PAGES の後に追加の印で関数を分けると関数の前の空行が 1 行になり replay が落ちたため 1 ブロックにした。app/__init__.py は日割りの生成と同じ『ファイル全体を置き換え』と省略記号で写した（import に追加では import と def の間が 1 行になり replay が落ちた）。対話モードの出力（ERROR_PAGES・Jinja の Template・app.logger.level 20）は pty の Python 3.14 REPL、flask run の記録・各エラー（ModuleNotFoundError app.core／app.core.error_handler・SyntaxError Perhaps you forgot a comma?・NameError register_error_handlers／setup_logging・英語の Not Found・TemplateNotFound・TypeError valid response tuple）は reader-tree の venv で day-06-end／day-07-end + .env の learner の写しから採った。error.code を返さないと 200 になることも test_client で確かめた。画像 4 枚（error-404 は free port の flask run --debug を headless Chromium で撮影、ほかは term.py で本物の出力を描き、ポート番号だけ 5000 に置き換えた）。git の出力は Day6 の状態を commit した写しに Day7 のファイルを置いて採った。Gate 3（冷えた初心者の通し読み）は未実施"
+      }
     }
   },
   "decisions_prototype": {
