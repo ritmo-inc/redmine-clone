@@ -16,16 +16,60 @@
     "backup": "build/reader-tree.git",
     "remote": "backup",
     "branch": "main",
-    "last_tag": "day-00-end",
+    "last_tag": "day-01-end",
     "days": {
       "00": {
         "tag": "day-00-end",
         "reader_commit": "da053c46af338baaa620e41457f60fea60466483",
         "material_commit": null,
         "at": "2026-10-31T02:36:58+00:00"
+      },
+      "01": {
+        "tag": "day-01-end",
+        "reader_commit": "dd9f620b4ba88df6460d6b35314f8ac36971433f",
+        "material_commit": null,
+        "at": "2026-10-31T03:56:19+00:00"
       }
     }
   },
-  "steps": {},
-  "gates": {}
+  "steps": {
+    "01": [
+      {
+        "step": "1",
+        "title": "エディタとターミナルを開く",
+        "minutes": 25,
+        "reader_commit": null,
+        "why_no_commit": "読者のツリー（ZIP の中身）に触れない Step。projects フォルダは ZIP の外"
+      },
+      {
+        "step": "2",
+        "title": "Python 3.14 を入れて版を確かめる",
+        "minutes": 40,
+        "reader_commit": null,
+        "why_no_commit": "インストールだけでファイルを作らない"
+      },
+      {
+        "step": "3",
+        "title": "対話モードで値・変数・f 文字列を試す",
+        "minutes": 40,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけで練習用のファイルを作らない（AGENTS.md の練習用コードの禁止）"
+      }
+    ]
+  },
+  "gates": {
+    "01": {
+      "date": "2026-10-31",
+      "material": "day01_ターミナルを開きPythonを入れて値と変数を試す.md",
+      "minutes_total": 105,
+      "minutes_note": "Step の見出しと表の分（日割りと同じ）。人の実測ではない。作者の機械での実測は REPL の出力の採取だけ",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "写経の無い Day（loop_runner.py verify 1 は見るものなし）",
+      "loop_replay": "問題 0 件",
+      "evidence": "REPL の出力は Python 3.14.6 の本物の対話モード（pty と端末エミュレータ pyte で画面を再現）から採った。画像はその出力を描いたもの"
+    }
+  }
 }
