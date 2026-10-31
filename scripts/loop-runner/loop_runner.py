@@ -535,6 +535,9 @@ def main(argv: list[str]) -> int:
     va.add_argument("--days")
     va.add_argument("--out", default=str(WORK / "validate"))
     args = ap.parse_args(argv[1:])
+    # サブプロセスは Day のツリーを cwd にして動かすので、相対パスの python は絶対パスにしておく
+    if os.sep in args.python:
+        args.python = str(Path(args.python).absolute())
     tree = Path(args.tree)
     try:
         if args.cmd == "init":

@@ -324,6 +324,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--days", help="見る Day（カンマ区切り）。既定は写経のある Day 全部")
     ap.add_argument("--out", help="ツリーの置き場（既定は <repo>/build/day-trees）")
     args = ap.parse_args(argv[1:])
+    # サブプロセスは Day のツリーを cwd にして動かすので、相対パスの python は絶対パスにしておく
+    if os.sep in args.python:
+        args.python = str(Path(args.python).absolute())
     repo = Path(args.repo).resolve()
     budget = json.loads(Path(args.budget).read_text(encoding="utf-8"))
     out = Path(args.out) if args.out else repo / "build/day-trees"
