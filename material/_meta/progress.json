@@ -201,7 +201,7 @@
       "30": {
         "tag": "day-30-end",
         "reader_commit": "1400e90c4742c2727ebadd14f2b2d2aae535e8d1",
-        "material_commit": null,
+        "material_commit": "0877675",
         "at": "2026-10-31T05:35:10+00:00"
       }
     }
@@ -1373,6 +1373,29 @@
         "reader_commit": null,
         "why_no_commit": "読者の手元の git commit だけで、reader-tree のファイルは変わらない"
       }
+    ],
+    "30": [
+      {
+        "step": "1",
+        "title": "30日で作ったものを画面とコードで振り返る",
+        "minutes": 40,
+        "reader_commit": null,
+        "why_no_commit": "flask routes・git log・flask run で読んで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "本番の URL で通しの操作を確かめる",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "本番のブラウザの操作だけで、ファイルは変わらない（push もしない）"
+      },
+      {
+        "step": "3",
+        "title": "次に学ぶことを選ぶ",
+        "minutes": 20,
+        "reader_commit": null,
+        "why_no_commit": "選ぶことと flask shell で SQL を読むだけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1883,6 +1906,25 @@
       "checks_aligned": "day-budget の Day17 checks（member が一覧と詳細を見られる・outsider の一覧に出ない）は本文 Step 5 の hanako（メンバー）と taro（メンバーでない）の確認方法と同じ形。プロジェクト名は本文が社内報の作成、verify が Alpha。変更なし",
       "evidence": "コードは reader-tree の step 1〜4 の commit から写した。学習者の写し（day-16-end を取り出し、taro・hanako を入れた手元）で Step 1・2・3・4 の flask shell と flask routes、Step 5 の flask run と Playwright（hanako・taro）、Step 6 の git を実行して出力と画像を採った",
       "gate3": "冷えた初心者の通し読み（Gate 3）は未実施"
+    },
+    "30": {
+      "30": {
+        "date": "2026-10-31",
+        "material": "day30_祝賀と総まとめ.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day30.txt）",
+        "minutes_total": 90,
+        "minutes_note": "Step の分は 40+30+20=90（日割りと同じ、minutes_overhead 0）。本文に約 90 分と書いた。人の実測ではない",
+        "textlint": "npm run lint:text 全体で rc=0",
+        "check_quality": "day30 のファイル単位で ALL CHECKS PASS（corpus 検査を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし。「一番」2 回は書き直して 0）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 30: 写経の無い Day なので見るものがありません（問題 0）",
+        "loop_replay": "replay 30 問題 0 件",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の Day 30 は checks が無く、files も 0。確認方法は flask routes の出力・手元の画面・本番の通しの操作で、日割りの変更は要らない",
+        "evidence": "コードは写していない（filepath 行のブロック 0）。flask routes の 44 行・detail の 25 行は day-30-end の archive（p4/day30/tree）から写した。画像 project-detail・task-detail は同じツリーに Day 28 と同じ作者データを入れて flask run --debug し Playwright で撮った。Step 2 の表 1〜10 と prod-task.png は、day-30-end を空の PostgreSQL 16（unshare で起動）・DATABASE_URL=postgres://…・FLASK_ENV=production・POETRY_VIRTUALENVS_CREATE=false で startCommand（flask db upgrade && gunicorn -c gunicorn.conf.py）どおり起動し、Playwright で登録→ログイン→プロジェクト→タスク→コメント→+30分→完了→ダッシュボード→レポート→週次→検索→ログアウト→/dashboard/ を通して採った（p4/day30/walk.log。Secure の Cookie は 127.0.0.1 で送られた）。This field is required. はプロジェクト未選択の保存で採った。flask shell の SQL（count 6・status ごとの数）と pytest の no tests ran は同じツリーで採った",
+        "unverified": "Render の画面と本番の URL そのもの（本文に明記）、buildCommand の poetry install（Phase 3.5 の検証に依存し今回は reader-tree の .venv を使った）、Windows・macOS の実機、Gate 3"
+      }
     }
   },
   "decisions_prototype": {
