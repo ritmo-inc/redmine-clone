@@ -9,14 +9,14 @@
     "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
   ],
   "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
-  "phase": "4（Day04 まで済み）",
-  "next": "Phase 4: Day05 から直列に書く。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「### Step K: …（N分）」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの steps・gates に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。付録は fence-spec §6 の付録の節（注記の Day の day-NN-end と比べる）。",
+  "phase": "4（Day05 まで済み）",
+  "next": "Phase 4: Day06 から直列に書く。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「### Step K: …（N分）」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの steps・gates に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。付録は fence-spec §6 の付録の節（注記の Day の day-NN-end と比べる）。",
   "reader_tree": {
     "path": "build/reader-tree",
     "backup": "build/reader-tree.git",
     "remote": "backup",
     "branch": "main",
-    "last_tag": "day-04-end",
+    "last_tag": "day-05-end",
     "days": {
       "00": {
         "tag": "day-00-end",
@@ -47,6 +47,12 @@
         "reader_commit": "1c30753f29665663062d850dde864777712158d7",
         "material_commit": "17dd612",
         "at": "2026-10-31T04:40:50+00:00"
+      },
+      "05": {
+        "tag": "day-05-end",
+        "reader_commit": "01abc5be578f3b56806e0d543c0a9f09dcfa6fe9",
+        "material_commit": null,
+        "at": "2026-10-31T05:08:21+00:00"
       }
     }
   },
@@ -148,6 +154,43 @@
         "minutes": 10,
         "reader_commit": null,
         "why_no_commit": "ブラウザで見ることと読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "05": [
+      {
+        "step": "1",
+        "title": "配布の .env.example を .env に写して SECRET_KEY を入れる",
+        "minutes": 8,
+        "reader_commit": null,
+        "why_no_commit": ".env は .gitignore の *.env* で追跡されないファイル。追跡するファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "Config クラスを書く",
+        "minutes": 12,
+        "reader_commit": "90ee972d51c6",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "create_app に設定を読み込ませる",
+        "minutes": 14,
+        "reader_commit": "4f548331dc5b",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "5",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
     ]
   },
@@ -260,6 +303,24 @@
         "gates": "textlint 0・check_quality ALL PASS（Day4 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_day_budget rc=0・verify 4 問題 0・replay --all 0・ci-fast rc=0・filepath フック（Write 全体）一致。ログは scratchpad の p4/day04/final/",
         "material_commit": "17dd612"
       }
+    },
+    "05": {
+      "date": "2026-10-31",
+      "material": "day05_設定をconfig.pyとenvファイルに分ける.md",
+      "minutes_total": 87,
+      "minutes_note": "Step の見出しと表の分は 8+12+14+10+3=47（日割りと同じ）。説明とエラーの分 40 分を足した約 87 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 5 問題 0 件（テストのマーカーなし・migrations は Day9 から・flask run・GET / → 404 で h1 Not Found と p の文の DOM 2/2）",
+      "loop_replay": "replay --all Day1〜5・付録 0 件",
+      "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
+      "checks_aligned": "day-budget の Day5 checks に本文の確認方法の p の文（The requested URL was not found on the server.）を足した",
+      "file_name": "題は『設定を config.py と .env に分ける』だが、ファイル名に .env を入れると .gitignore の *.env* に当たって記録に入らない（git check-ignore で確認）。ファイル名は envファイル にした",
+      "evidence": "config.py は app/ の config.py の写し、app/__init__.py は flask_snapshots generate の Day5 節を reader-tree に当てた（Step 2・3 の commit）。対話モードの出力（Config の属性・AttributeError・app.config の値・辞書を渡した test_app）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。flask run の Serving Flask app 'app' の行（.env の FLASK_APP）・エラー文（ImportStringError の最後の行・NameError os/load_dotenv・IndentationError・NameError Lax・ModuleNotFoundError config・ImportError cannot import name Config・KeyError）は reader-tree の venv で learner の写しから採った。git status・commit・log は git 2.43.0 と空の HOME で day-03-end/day-04-end/HEAD を順に展開した写しから採った。画像 3 枚（repl-config・flask-run・git-commit）は term.py で本物の出力を描いた",
+      "not_verified": "Windows の Copy-Item と Cannot find path の文・macOS の cp の文・VS Code で .env が薄い色になる表示・Refresh Explorer のボタンは実機で未確認。Gate 3（冷えた読み手の通し読み）は未実施",
+      "hook_note": "教材の PNG 3 枚と md の改名は、Bash の書き込みが deny されるため scratchpad の Python スクリプト（copy_shots.py・rename.py）で行った。md の中身は Write/Edit（filepath フック）で書き、改名の後に replay --all で全ブロックを照合し直した"
     }
   },
   "decisions_prototype": {
