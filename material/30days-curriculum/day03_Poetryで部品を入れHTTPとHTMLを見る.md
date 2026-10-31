@@ -6,20 +6,20 @@ Flask（Python で Web アプリを作るための部品集）を入れる手順
 
 ## 今日のゴール
 
-Day 3 を終えると配布物の中で `poetry run flask --version` が動くようになります。ブラウザがページを頼み、返事を受け取る様子を開発者ツールとターミナルで読めるようにもなります。最後に、すべての画面の外枠になる `base.html` のタグを読みます。
+Day 3 を終えると配布物の中で `poetry run flask --version` が動くようになります。ブラウザがページを頼み、返事を受け取る様子を開発者ツール（ブラウザに入っている、ページの中身とやり取りを調べる画面）とターミナルで読めるようにもなります。最後に、すべての画面の外枠になる `base.html` のタグを読みます。
 
 ![配布の base.html をブラウザで開いた画面](./screenshots/day03/base-with-bootstrap.png)
 
 - [ ] Poetry 2.5.1 を入れ、`poetry --version` で版を表示する
 - [ ] 配布物の ZIP を空のフォルダに展開し、`poetry install` で部品を入れる
-- [ ] ブラウザの開発者ツールで `GET` とステータスコード `200`・`404` を見る
-- [ ] `base.html` を開き、タグと Bootstrap（見た目を整える部品集）の class の意味を読む
+- [ ] ブラウザの開発者ツールで `GET` とステータスコード（返事に付く 3 けたの番号）の `200`・`404` を見る
+- [ ] `base.html` を開き、タグと Bootstrap（見た目を整える部品集）の class（タグに付ける見た目の名前）の意味を読む
 
 ## なぜこれをやるのか
 
-アプリは Flask のほかに 40 個ほどの部品を使います。部品にはそれぞれ版があり、版が 1 つずれるだけで動かなくなることがあります。Poetry は配布物に入っている一覧のとおりに、版まで同じ部品を入れる道具です。あなたのパソコンと作者のパソコンで同じ版がそろえば、教材のとおりに打ったコードは作者の手元と同じ結果になります。
+アプリは Flask のほかに 40 個ほどの部品を使います。部品にはそれぞれ版があります。版が違うと関数の名前や引数が変わっていることがあり、教材のとおりに打ったコードがエラーになります。Poetry は配布物に入っている一覧のとおりに、版まで同じ部品を入れる道具です。あなたのパソコンと作者のパソコンで同じ版がそろえば、教材のとおりに打ったコードは作者の手元と同じ結果になります。
 
-アプリの仕事は「ブラウザから頼まれたら、画面を返す」ことです。この頼みと返事の決まりが HTTP（ブラウザとアプリがやり取りするときの決まり）です。返事の中身が HTML（画面の部品を書く言葉）です。明日アプリを初めて起動すると、最初は `404` という返事が返ってきます。今日のうちに `404` を見ておけば、明日その意味がすぐ読めます。
+アプリの仕事は「ブラウザから頼まれたら、画面を返す」ことです。この頼みと返事の決まりが HTTP（ブラウザとアプリがやり取りするときの決まり）です。返事の中身が HTML（画面の部品を書く言葉）です。明日アプリを初めて起動すると、ブラウザには最初に `404` という返事が届きます。今日のうちに `404` を見ておけば、明日その意味がすぐ読めます。
 
 ### 新しく学ぶ概念
 
@@ -63,7 +63,7 @@ curl -sSL https://install.python-poetry.org | python3.14 - --version 2.5.1
 
 `|` の左側がプログラムをダウンロードする命令で、右側がそれを Python 3.14 に実行させる命令です。`--version 2.5.1` は入れる Poetry の版の指定です。この教材は Poetry 2.5.1 で確かめています。
 
-Python 3.14 で入れるのには理由があります。Poetry はアプリ専用の部品置き場を作るときに、自分を入れた Python を使います。3.14 で入れておけば、部品置き場も 3.14 で作られます。
+インストール用のプログラムを Day 1 の 3.14 に実行させるのは、どちらの OS でも確実に呼べる Python がこれだからです。macOS の `python3` は Apple が入れた古い版のことがあり、Day 1 で `Install Certificates.command` を実行して証明書を入れたのも 3.14 の側だけです。
 
 画面に `Installing Poetry (2.5.1)` と出て、最後に入れ終わった知らせが出れば成功です。途中に次のような行があります。
 
@@ -83,7 +83,7 @@ macOS では次の 1 行を打ちます。
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
 
-`~/.zshrc` はターミナルを開くたびに読まれる設定のファイルです。この 1 行で、その最後に「`.local/bin` も探す」という設定が足されます。
+`~/.zshrc` はターミナルを開くたびに読まれる設定のファイルです。`$HOME` はホームフォルダの場所に置き換わる書き方です。`>>` は左の命令が出した文字をファイルの最後に書き足す記号です。だからこの 1 行で `~/.zshrc` の最後に「ホームフォルダの中の `.local/bin` も探す」という設定が足されます。
 
 Windows では次の 1 行を打ちます。
 
@@ -125,7 +125,17 @@ cd redmine-clone
 ls -Force
 ```
 
-`unzip` の `-d` と `Expand-Archive` の `-DestinationPath` はどちらも展開先のフォルダの指定です。フォルダがまだ無ければ作ってから展開します。マウスで展開する場合も同じで、展開先に `projects` の中の `redmine-clone` を指定します。Windows ではエクスプローラーで ZIP を右クリックして「すべて展開」を選び、展開先の欄を `C:\Users\あなたの名前\projects\redmine-clone` に書き換えます。
+`unzip` の `-d` と `Expand-Archive` の `-DestinationPath` はどちらも展開先のフォルダの指定です。フォルダがまだ無ければ作ってから展開します。
+
+Windows でマウスを使う場合は、エクスプローラーで ZIP を右クリックして「すべて展開」を選びます。展開先の欄を `C:\Users\あなたの名前\projects\redmine-clone` に書き換えれば、命令で展開したのと同じ結果になります。
+
+macOS では展開先を選べません。ZIP をダブルクリックすると「ダウンロード」の中に `redmine-clone` フォルダができ、そこに展開されます。Safari は既定の設定でダウンロードした ZIP を自動で展開するので、ダブルクリックしなくても同じフォルダができていることがあります。どちらの場合も、上の `unzip` の行の代わりに次の 1 行でフォルダを `projects` へ移します。
+
+```bash
+mv ~/Downloads/redmine-clone ~/projects/redmine-clone
+```
+
+`mv` はファイルやフォルダを移す命令です。移した後は `cd redmine-clone` と `ls -a` を打ち、下の一覧と同じかを確かめます。
 
 `ls -a` と `ls -Force` は名前が `.` で始まるファイルも含めて一覧にします。`.` で始まるファイルは普段は隠れていて `ls` だけでは出ません。macOS では次の一覧が出ます。Windows では同じ名前が表の右端の `Name` 列に並びます。
 
@@ -170,7 +180,17 @@ poetry install
 
 ![poetry install で部品が入り、flask の版が表示された結果](./screenshots/day03/poetry-install.png)
 
-画面の最初に `Creating virtualenv redmine-clone in` で始まる行が出ます。続く場所は `redmine-clone` の中の `.venv` です。これが仮想環境（このアプリ専用の部品置き場）です。そのあと `Installing` の行が部品の数だけ並びます。画像では途中の行を省いています。
+画面に `Creating virtualenv redmine-clone in` で始まる行が出ます。続く場所は `redmine-clone` の中の `.venv` です。これが仮想環境（このアプリ専用の部品置き場）です。そのあと `Installing` の行が部品の数だけ並びます。画像では途中の行を省いています。
+
+Poetry は仮想環境を作るとき、PATH の先頭にある `python` か `python3` を最初に試します。それが 3.14 でなければ、`Creating virtualenv` の前に次の 3 行が出ます。
+
+```text
+The currently activated Python version 3.13.17 is not supported by the project (>=3.14,<3.15).
+Trying to find and use a compatible version.
+Using python3.14 (3.14.6)
+```
+
+これはエラーではありません。1 行目は「今の `python` は 3.13 で、一覧の決まり（3.14 以上 3.15 未満）に合わない」という知らせです。Poetry は 2 行目のとおり自分で 3.14 を探し、3 行目で見つけた 3.14 を使っています。この例は `python3` が 3.13 の機械で採りました。Windows で `python` と打って 3.15 が入っていれば、1 行目は 3.15 の番号になります。3 行目が `Using` で始まっていれば、そのまま進んで構いません。
 
 Poetry は `poetry.lock` を読み、書かれた版の部品を `.venv` に入れます。Python 本体の部品置き場には入れません。ほかのアプリが別の版の Flask を使っていてもぶつかりません。部品はアプリごとの `.venv` へ別々に入ります。
 
@@ -201,7 +221,8 @@ poetry run flask --version
 | `zsh: command not found: poetry` か `The term 'poetry' is not recognized` を含む文 | PATH の設定の前に開いたターミナルを使っている | ターミナルを開き直す。それでも出るときは、Poetry を入れたときに出たフォルダの場所と PATH に足した場所が同じかを見比べる |
 | `unzip` が `replace .editorconfig?` と聞く、か `Expand-Archive` が `already exists` を含む文を出す | 展開先の `redmine-clone` がすでにあり、中にファイルがある | `n` を押すか Ctrl+C で止める。前の展開で何も書き換えていなければ、`cd ~/projects` に戻って `mv redmine-clone redmine-clone-old` で名前を変え、もう一度展開する |
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外で `poetry install` を打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
-| `The currently activated Python version 3.15` で始まり `is not supported by the project` を含む文 | Poetry を 3.15 の Python で入れた | macOS は `poetry env use python3.14`、Windows は `poetry env use (py -V:3.14 -c "import sys; print(sys.executable)")` を打ってから `poetry install` を打ち直す |
+| `Poetry was unable to find a compatible version.` で始まる文 | PATH の `python` が 3.14 ではなく、Poetry が 3.14 を自分で探しても見つからなかった | macOS は `poetry env use python3.14`、Windows は `poetry env use (py -V:3.14 -c "import sys; print(sys.executable)")` で 3.14 の場所を Poetry に教え、`poetry install` を打ち直す |
+| `cannot find or open` を含む文（macOS）か `either does not exist` を含む文（Windows） | 「ダウンロード」に `redmine-clone.zip` という名前の ZIP が無い。2 回目のダウンロードで `redmine-clone (1).zip` のように名前が変わったか、Safari が展開済み | `ls ~/Downloads` で名前を確かめる。名前が違えば、Finder かエクスプローラーでその ZIP の名前を `redmine-clone.zip` に変えてから打ち直す。同じ名前の古い ZIP があれば先にごみ箱へ入れる。`redmine-clone` フォルダになっていれば、上の `mv` の行で移す |
 
 ### Step 2: ブラウザの開発者ツールで GET と応答を見る（30分）
 
@@ -231,9 +252,9 @@ http://127.0.0.1:8000/
 
 `Directory listing for /` という見出しと、`redmine-clone` の中のファイルの一覧が出ます。ブラウザが「`/` のページをください」と頼み、Web サーバーがフォルダの一覧を HTML にして返した結果です。
 
-次に開発者ツールを開きます。Windows は F12 キー、macOS は Command・Option・I の 3 つのキーを同時に押します。開いた画面の上の並びから Network タブを選びます。その状態でページを読み込み直します（Windows は F5、macOS は Command+R）。
+次に開発者ツールを開きます。Windows は F12 キー、macOS は Command・Option・I の 3 つのキーを同時に押します。開いた画面の上の並びから Network タブ（ブラウザが頼んだものと返事を 1 行ずつ並べる画面）を選びます。その状態でページを読み込み直します（Windows は F5、macOS は Command+R）。
 
-Network タブに行が増えます。`Name` が `127.0.0.1` の行をクリックし、Headers を開くと次の値が見えます。
+Network タブに行が増えます。`Name` が `127.0.0.1` の行をクリックし、Headers（頼みと返事に付いている見出しの情報）を開くと次の値が見えます。
 
 | 項目 | 値 | 意味 |
 |------|-----|------|
@@ -317,7 +338,7 @@ http://127.0.0.1:8000/app/templates/base.html
 
 冒頭の「今日のゴール」の画像と同じ画面が出ます。上に黒い帯と `Redmine Clone` の文字が出ます。中ほどに `{%` で始まる見慣れない文字が並び、下に薄い灰色の帯が出ます。
 
-VS Code でも同じファイルを開きます。File > Open Folder で `projects` の中の `redmine-clone` を選び、左の一覧から `app`・`templates`・`base.html` の順にクリックします。
+VS Code でも同じファイルを開きます。File > Open Folder で `projects` の中の `redmine-clone` を選び、左の一覧から `app`・`templates`・`base.html` の順にクリックします。`Do you trust the authors of the files in this folder?` と聞かれたら、Day 1 と同じく `Yes, I trust the authors` を選びます。中身は購入した配布物なので、信頼して開いて構いません。
 
 #### 頭の部分を読む
 
@@ -340,9 +361,10 @@ HTML は `<html>` と `</html>` のように、名前を `<` と `>` で囲ん�
 
 #### 帯の部分を読む
 
-10 行目から 23 行目です。ここも読むだけです。
+9 行目から 23 行目です。ここも読むだけです。
 
 ```text
+  <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container-fluid">
         <a class="navbar-brand" href="{{ url_for('main.index') }}">Redmine Clone</a>
@@ -358,6 +380,8 @@ HTML は `<html>` と `</html>` のように、名前を `<` と `>` で囲ん�
       </div>
     </nav>
 ```
+
+`<body>` から下が画面に出る部分です。`<head>` の中は画面に出ず、`<body>` の中だけが描かれます。
 
 タグは入れ子にできます。`<nav>` の中に `<div>` があり、その中に `<a>` があります。段ボールの中に小さな箱を入れるのと同じで、外のタグが中のタグをまとめます。字下げは入れ子の深さを見やすくするためのもので、ブラウザは字下げを見ません。
 
@@ -390,7 +414,7 @@ HTML は `<html>` と `</html>` のように、名前を `<` と `>` で囲ん�
 
 #### 開発者ツールで class を変えてみる
 
-開発者ツールの Elements タブを開きます。`<nav class="navbar navbar-expand-lg navbar-dark bg-dark">` の行の `bg-dark` の部分をダブルクリックし、`bg-primary` に書き換えて Enter を押します。
+開発者ツールの Elements タブ（ブラウザが読み込んだ HTML をタグの入れ子のまま表示する画面）を開きます。`<nav class="navbar navbar-expand-lg navbar-dark bg-dark">` の行の `bg-dark` の部分をダブルクリックし、`bg-primary` に書き換えて Enter を押します。
 
 ![bg-dark を bg-primary に変えたときの画面](./screenshots/day03/base-bg-primary.png)
 
@@ -398,7 +422,7 @@ HTML は `<html>` と `</html>` のように、名前を `<` と `>` で囲ん�
 
 #### 残りの部分と `{%` の行
 
-24 行目から最後の 2 行の手前までです。
+25 行目から最後の 36 行目までです。24 行目は空の行です。
 
 ```text
     <div class="container-fluid mt-4">
@@ -412,9 +436,12 @@ HTML は `<html>` と `</html>` のように、名前を `<` と `>` で囲ん�
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   </body>
+</html>
 ```
 
-`{%` と `%}`、`{{` と `}}` で囲んだ部分は HTML ではありません。Jinja（Python に近い書き方の命令を HTML の中へ埋め込む仕組み）の書き方です。`{% for ... %}` は Day 2 の `for` と同じくり返しで、`{% block content %}` は各画面の中身を差し込む場所です。
+最後の 2 行の `</body>` と `</html>` は、9 行目の `<body>` と 2 行目の `<html>` を閉じる終了タグです。開始タグと終了タグは、後から開いたものを先に閉じる順で並びます。
+
+`{%` と `%}`、`{{` と `}}` で囲んだ部分は HTML ではありません。Jinja（Python に似た命令を HTML の中へ書き込むための書き方）の記号です。`{% for ... %}` は Day 2 の `for` と同じくり返しで、`{% block content %}` は各画面の中身を差し込む場所です。
 
 今日のブラウザは `{%` の行をそのまま文字として表示しました。Web サーバーがファイルを書き換えずに返したからです。アプリができた後は Flask が `{%` と `{{` の部分を実行します。ブラウザに返すのは実行した結果の HTML だけです。このように、決まった外枠に中身を差し込んで HTML を作るファイルをテンプレート（ひな形のファイル）と呼びます。
 
@@ -471,6 +498,8 @@ A. Flask は `redmine-clone` の中の `.venv` にだけ入っているためで
 **Q2. Web サーバーを起動して `http://127.0.0.1:8000/pyproject.toml` を開くと、ステータスコードはいくつになりますか。**
 
 A. `200` です。`pyproject.toml` は `redmine-clone` の中にあるファイルです。Web サーバーはその中身を返します。ターミナルには `"GET /pyproject.toml HTTP/1.1" 200` の記録が出ます。
+
+Chrome と Edge では画面に何も出ず、ファイルがダウンロードされます。Web サーバーが `.toml` の種類を知らず、「画面に出す文書」ではなく「ただのデータ」として返すためです。ダウンロードになっても、頼んだファイルは届いているので `200` です。
 
 **Q3. 開発者ツールで `bg-dark` を `bg-primary` に変えた後、ページを読み込み直すと黒い帯に戻りました。なぜですか。**
 

@@ -127,7 +127,17 @@
       "check_day_budget": "rc=0",
       "loop_verify": "写経の無い Day（loop_runner.py verify 1 は見るものなし）",
       "loop_replay": "問題 0 件",
-      "evidence": "REPL の出力は Python 3.14.6 の本物の対話モード（pty と端末エミュレータ pyte で画面を再現）から採った。画像はその出力を描いたもの"
+      "evidence": "REPL の出力は Python 3.14.6 の本物の対話モード（pty と端末エミュレータ pyte で画面を再現）から採った。画像はその出力を描いたもの",
+      "review_fix": {
+        "date": "2026-10-31",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件（付録も 0 件）",
+        "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      }
     },
     "02": {
       "date": "2026-10-31",
@@ -140,7 +150,17 @@
       "check_day_budget": "rc=0",
       "loop_verify": "写経の無い Day",
       "loop_replay": "問題 0 件",
-      "evidence": "REPL の出力（自動の字下げ・Backspace での字下げ戻し・エラー文）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。教材のエラー表の文は同じ Python で再現した"
+      "evidence": "REPL の出力（自動の字下げ・Backspace での字下げ戻し・エラー文）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。教材のエラー表の文は同じ Python で再現した",
+      "review_fix": {
+        "date": "2026-10-31",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件（付録も 0 件）",
+        "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      }
     },
     "03": {
       "date": "2026-10-31",
@@ -154,13 +174,30 @@
       "loop_verify": "写経の無い Day",
       "loop_replay": "問題 0 件",
       "evidence": "make zip-export の ZIP を scratch に unzip -d で展開（ls -a の一覧は本文と同じ）→ Poetry 2.5.1 で poetry install rc=0・poetry run flask --version = Flask 3.1.3・2 回目は No dependencies to install or update・外では pyproject.toml が見つからない文を確認。http.server --bind 127.0.0.1 の記録・404 の画面・Ctrl+C の文、base.html の画面（Bootstrap あり・なし・bg-primary）は headless Chromium で撮った",
-      "not_verified": "公式インストーラー（curl … | python3.14 - --version 2.5.1）の最後までの実行は、この機械の権限でリモートのスクリプトを Python に流す操作が拒否されたため未実施（1 回目の途中で Installing Poetry (2.5.1) までは出た）。Windows の PowerShell の命令（Invoke-WebRequest・SetEnvironmentVariable・Expand-Archive・py -V:3.14）と macOS の画面は実機で未確認。開発者ツールの画面は撮れないので文で説明した"
+      "not_verified": "公式インストーラー（curl … | python3.14 - --version 2.5.1）の最後までの実行は、この機械の権限でリモートのスクリプトを Python に流す操作が拒否されたため未実施（1 回目の途中で Installing Poetry (2.5.1) までは出た）。Windows の PowerShell の命令（Invoke-WebRequest・SetEnvironmentVariable・Expand-Archive・py -V:3.14）と macOS の画面は実機で未確認。開発者ツールの画面は撮れないので文で説明した",
+      "review_fix": {
+        "date": "2026-10-31",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件（付録も 0 件）",
+        "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      }
     }
   },
   "decisions_prototype": {
     "appendix_compare": "付録（appendix_*.md）の filepath ブロックは (a) ファイル全体だけ。filepath 行に「（Day NN の終わり）」と Day を名指し、reader-tree の tag day-NN-end の同じファイルと比べる（flask_snapshots.judge_appendix。フックと loop_runner.py replay --all が使う）。fence-spec §6 の付録の節",
     "no_code_days": "Day1〜3 は Step の commit を作らず day-NN-end だけ打つ（fence-spec §9）",
     "zip_guide": "ZIP を展開した直後の案内は Day 3 の Step 1 に書いた（unzip -d / Expand-Archive -DestinationPath で projects/redmine-clone に展開、各ファイルの役目と使う日の表）。README は ZIP に足さない",
-    "python_version_note": "2026-10 時点で python.org の最新は 3.15。pyproject は >=3.14,<3.15 なので、Day 1 で Windows は py install 3.14・py -V:3.14、macOS は python3.14 と版を指定させた"
+    "python_version_note": "2026-10 時点で python.org の最新は 3.15。pyproject は >=3.14,<3.15 なので、Day 1 で Windows は py install 3.14・py -V:3.14、macOS は python3.14 と版を指定させた",
+    "review_fixes": [
+      "Poetry 2.5.1 は仮想環境を作るとき PATH の python を先に試し、版が合わなければ警告 3 行を出して 3.14 を自分で探す（virtualenvs.use-poetry-python=false）。Day 3 の「自分を入れた Python を使う」は誤りなので消し、警告 3 行を実機の出力のまま載せて『エラーではない』と書いた。エラー表は Poetry was unable to find a compatible version の行に替えた",
+      "ZIP の案内: macOS は展開先を選べない（アーカイブユーティリティと Safari の自動展開は「ダウンロード」に redmine-clone フォルダを作る）ので mv で projects へ移す道を足した。ZIP が見つからない（名前が redmine-clone (1).zip に変わった・Safari が展開済み）の行をエラー表に足した",
+      "教材に載せる出力は実機の出力を写す。教材の読者と違う条件の機械で採った出力を載せるときは、その条件を本文に書く（Day 3 の Poetry の警告は python3 が 3.13 の機械で採ったと書いた）",
+      "VS Code の Workspace Trust の問い（Do you trust the authors…）は Day 1 で初めて出るので Day 1 で答え方を書き、Day 3 でも触れた",
+      "抜粋の行番号は配布物の実ファイルの行番号と合わせる（base.html は 1〜8・9〜23・25〜36 で全行を覆う）"
+    ]
   }
 }
