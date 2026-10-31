@@ -171,7 +171,7 @@
       "25": {
         "tag": "day-25-end",
         "reader_commit": "89d9addeb3045718a741056f63bf506bd2a52c33",
-        "material_commit": null,
+        "material_commit": "2b0f070",
         "at": "2026-10-31T05:32:22+00:00"
       },
       "26": {
@@ -958,6 +958,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "25": [
+      {
+        "step": "1",
+        "title": "ユーザー管理のビューを書く",
+        "minutes": 33,
+        "reader_commit": "ad23909",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "ユーザー一覧を書く",
+        "minutes": 34,
+        "reader_commit": "7d14b05",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "ユーザー詳細を書く",
+        "minutes": 12,
+        "reader_commit": "d32be3d",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ユーザー編集を書く",
+        "minutes": 16,
+        "reader_commit": "319235a",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "管理者のナビを足す",
+        "minutes": 9,
+        "reader_commit": "315b166",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作と本番の確認だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1332,6 +1383,25 @@
       "checks_aligned": "day-budget の Day13 checks（/register の h1 登録と input name、member の /profile・/profile/edit・/change_password の h1）は本文 Step 2〜6 の確認方法と一致。変更なし",
       "evidence": "app/routes/user.py の 88 行は step 1 の commit から写し、user_bp の後に追加（register）・login/logout の後に追加（logout と profile）・profile の後に追加（edit_profile の保存まで）・edit_profile を置き換え（省略記号で重複の確かめを足す）・edit_profile の後に追加（change_password）の 5 ブロックに分けた。テンプレート 4 つはファイル全体。画面・flask routes・ターミナルの記録・git の出力は day-12-end から作った学習者の写しと step 1 の commit のツリーで playwright を回して採った。よくあるエラーは写しを壊して実際に出した（デコレーターの順の UndefinedError・同名関数の AssertionError・欄名の UndefinedError・BuildError・TemplateSyntaxError・csrf_token undefined・hidden_tag 無しの 400）。Windows 実機は未確認。Gate 3 は未実施",
       "app_defects_reported": "(1) login.html のフォームの action が url_for('user.login') で ?next が POST に付かず、@login_required の後のログインがいつもトップへ移る（本文 Step 3 に事実として書いた）。(2) edit_profile が名前の重複を確かめず、ほかの人の名前にすると IntegrityError で 500（本文では試させていない）"
+    },
+    "25": {
+      "25": {
+        "date": "2026-10-31",
+        "material": "day25_管理者のユーザー管理.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day25.txt）",
+        "minutes_total": 139,
+        "minutes_note": "Step の分は 33+34+12+16+9+10+5=119（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 139 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "day25 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 25 問題 0 件（day-25-end を取り出したツリー・pytest 96 passed・db upgrade/check・admin /users DOM 2/2・/user/2 DOM 1/1・admin / と member / のナビ DOM 1/1）",
+        "loop_replay": "replay 25 問題 0 件",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（/users の h1 と td、/user/<id> の h1、管理者だけナビにユーザー）は Step 2・3・5・6 の確認方法と確認ポイントに合っている。変更なし",
+        "evidence": "コードは reader-tree の day 25 step 1〜5 の commit から写した（user.py 6 ブロック、list.html 5、detail.html 1、edit_user.html 1、base.html 1）。flask routes は step 1 の commit のツリーで採った。画像 8 枚と画面の文言は day-25-end の写しを flask run --debug して Playwright（Chromium）で採った。flask shell の出力は pty で採った。エラー文は壊した写しで採った（UndefinedError filters、NameError or_、TemplateSyntaxError endfor/endif、TemplateNotFound、CSRF 400、BuildError user.users、TypeError page）。Render の画面は未確認（本文に明記）",
+        "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3"
+      }
     }
   },
   "decisions_prototype": {
