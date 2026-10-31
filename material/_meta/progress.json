@@ -147,7 +147,7 @@
       "21": {
         "tag": "day-21-end",
         "reader_commit": "4ff393b0af92f83b45eb9f9bac841ae16a20ac7e",
-        "material_commit": null,
+        "material_commit": "89b5dc7",
         "at": "2026-10-31T05:30:41+00:00"
       },
       "22": {
@@ -643,6 +643,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit と git push だけで、ファイルは変わらない"
       }
+    ],
+    "21": [
+      {
+        "step": "1",
+        "title": "一覧・マイタスク・一括完了のビューを書く",
+        "minutes": 44,
+        "reader_commit": "81810d3",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "一覧画面を書く",
+        "minutes": 34,
+        "reader_commit": "c681e40",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスクの表を部品にする",
+        "minutes": 23,
+        "reader_commit": "d09d15f",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作業中かどうかを返すプロパティを足す",
+        "minutes": 9,
+        "reader_commit": "26fc8e3",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "ナビにプロジェクトとタスクを足す",
+        "minutes": 10,
+        "reader_commit": "4292bfc",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動・ブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -904,6 +955,23 @@
       "evidence": "コードは reader-tree の day 20 step 1〜5 の commit から写した（task.py 8 ブロック、detail.html 2 ブロック、edit.html・exceptions.py 各 1、models/task.py 3）。day-19-end の写しに教材のブロックを当てた結果は day-20-end と diff 0。flask routes と flask shell（ValidationError の message・errors・raise、@validates のタイトル空白・説明 1001 字の例外と値が入らないこと）は reader-tree の venv で day-20-end の写しから採った。画像 5 枚と画面の文言（空白だけのタイトルのフォームのエラー、更新・完了・再開・削除の flash、確認の小窓の文、削除後のプロジェクト画面、GET delete の 405、削除後の 404、説明 1001 字の更新で『タスクの更新に失敗しました。』）は Playwright（Chromium）で flask run --debug から採った。エラー文（BuildError toggle_complete の Did you mean、TemplateSyntaxError の endblock、TypeError の message 欠落、SyntaxError 2 種）は実行して採った。git status・commit の出力（5 files changed, 185 insertions）は bare の origin を持つ写しで採った",
       "not_verified": "Windows・macOS の実機、日本の時刻帯での更新日時の 9 時間のずれ（コンテナは UTC。datetime.now と utcnow の違いからの説明）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
       "for_integrator": "app/ の気になる点（直さずに本文で説明した）: edit は updated_at に datetime.now()、toggle_task_complete は datetime.utcnow() を入れ、日本では更新日時が 9 時間ずれる。toggle の flash は句点なし・エラー時に例外の文を画面に出す。create は @validates の ValidationError を try で受けないので、説明 1001 字の作成は 500 になる（day-20-end の写しで test_client の POST /tasks/create/ が 500 を返すのを確認。Day 20 の本文には書いていない）"
+    },
+    "21": {
+      "date": "2026-10-31",
+      "material": "day21_タスク一覧・絞り込み・一括完了.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day21.txt）",
+      "minutes_total": 153,
+      "minutes_note": "Step の見出しと表の分は 44+34+23+9+10+10+3=133（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 153 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（day21 単体。replay Day 21 0 件を含む）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 21 問題 0 件（day-21-end を取り出したツリー・pytest 81 passed・db upgrade/check・member GET /tasks/ DOM 2/2・/tasks/my_tasks/ DOM 1/1・/ DOM 2/2）",
+      "loop_replay": "replay 21 問題 0 件（16 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（/tasks/ の h1 タスク一覧 と table a、/tasks/my_tasks/ の h1 マイタスク、ナビの プロジェクト・タスク）は本文の Step 6 の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 21 step 1〜5 の commit から写した（task.py 8 ブロック・list.html 4・_table.html 2・models/task.py 1・base.html 1）。flask routes と whereclause（step 1 の commit の写し）、is_doing の flask shell（day-21-end の写し）、TemplateNotFound task/_table.html（step 2 の写し）、is_doing が無い間も一覧が 200 で出ること（step 3 の写し）は reader-tree の venv で採った。画像 4 枚と画面の文言（一覧・キーワード原稿で 2 件・未対応かつ高で 2 件・未選択の flash・1個のタスクを完了・既に完了・マイタスクの選択欄・未ログインの login?next=）は Playwright（Chromium）で day-21-end の flask run --debug から採った。エラー文（endwith 抜け・endfor 抜け・BuildError list_task・CSRF token missing・AttributeError is_doing）は day-21-end の写しを1か所ずつ壊して採った。git status と commit の出力は day-20-end を commit した写しに day-21-end の app を重ねて採った",
+      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測"
     }
   },
   "decisions_prototype": {
