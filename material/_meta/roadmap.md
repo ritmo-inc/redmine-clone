@@ -57,13 +57,10 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 7. day-30-end と `app/` の差が 0 を確かめ、`migrations/versions` を reader-tree の Day ごとの連鎖に置き換える
 8. 全検査の後に push し、PR #144 の本文を更新する（draft のまま。冒頭に残す事項は SKILL §4）
 
-push 前に必ずやる片付け（書き手が動いている間はやらない。rebase が他の書き込みとぶつかるため）:
-- 62085a0（Day18 の progress を記録した commit）だけ gpgsig（commit の署名）が無い。他の commit は署名済み。
-  `git rebase --exec "git commit --amend --no-edit --reset-author" 62085a0^` で付け直す。62085a0 は push 済みの 9d8e687 より後なので、
-  書き換わるのは push 前の commit だけで、`--force` は要らない（SKILL §4 の禁止は `reset`・`--force` で、この rebase は当たらない）。
-  終わったら `for c in $(git rev-list 9d8e687..HEAD); do git cat-file -p $c | grep -q '^gpgsig' || echo "署名なし $c"; done` が何も出さないことを確かめる
-  （`%G?` は検証の鍵が手元に無いと N を返すので使わない）
-
+push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 62085a0・a0be0ac を `git rebase --exec "git commit --amend --no-edit --reset-author" 62085a0^` で付け直した。
+書き換えたのは push 前の commit だけ（`--force` 不要）。progress.json の material_commit は新しい hash に置き換えた（対応表は scratchpad の pre-rebase.txt / post-rebase.txt）。
+以後も push 前に `for c in $(git rev-list 9d8e687..HEAD); do git cat-file -p $c | grep -q '^gpgsig' || echo "署名なし $c"; done` が何も出さないことを確かめる
+（`%G?` は検証の鍵が手元に無いと N を返すので使わない）。env314.sh は HOME を変えるので、それを読んだシェルで commit しない。
 済んだ片付け:
 - 日割りを数え直す道具を `scripts/loop-runner/day-budget/`（gen30.py・plan30.py・remark.py）へ移した（2026-10-31）。
   出力を丸ごと写さない注意は同じフォルダの README.md
