@@ -131,14 +131,14 @@ def base_budget() -> dict[str, Any]:
 
 
 def now_totals(budget: dict[str, Any], files: dict[str, str]) -> tuple[int, int]:
-    """check_day_budget の数え直しと同じ範囲（写経のファイルと、未割り当ての app/ の .py・.html）を数える。"""
+    """check_day_budget の数え直しと同じ範囲（写経のファイルと、assign_scope の未割り当てのファイル）を数える。"""
     patterns = check_day_budget.distributed_patterns(budget)
     typed = {f["path"] for d in budget["days"] for f in d["files"]}
+    scope = budget["meta"]["policy"]["assign_scope"] if "policy" in budget.get("meta", {}) else []
     pending = {
         p
         for p in files
-        if p.startswith("app/")
-        and p.endswith((".py", ".html"))
+        if check_day_budget.in_scope(p, scope)
         and "__pycache__" not in p
         and p not in typed
         and check_day_budget.match_distributed(p, patterns) is None
@@ -294,6 +294,10 @@ def drop_step_key(n: int, i: int, key: str) -> Callable[[dict[str, Any]], None]:
     return f
 
 
+def long_step(b: dict[str, Any]) -> None:
+    day(b, 1)["steps"][0]["minutes"] = 200
+
+
 MODEL_FILES = {**FILES, "app/models/m.py": "x = 1\n"}
 LATE_FILES = {
     **FILES,
@@ -412,6 +416,67 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         [],
         1,
         {"over", "over-unrecorded"},
+    ),
+    (
+        "見積もり分の超過は accepted（reason と until）があればゲートを通る",
+        mutate(
+            chain(
+                long_step,
+                record(
+                    {"day": 1, "item": "minutes", "value": 212, "limit": 120, "excess": 92,
+                     "accepted": {"reason": "係数が実測ではない", "until": "Phase 3.8"}}
+                ),
+            )
+        ),
+        None,
+        [],
+        0,
+        set(),
+    ),
+    (
+        "accepted に until が無ければ FATAL",
+        mutate(
+            chain(
+                long_step,
+                record(
+                    {"day": 1, "item": "minutes", "value": 212, "limit": 120, "excess": 92,
+                     "accepted": {"reason": "係数が実測ではない"}}
+                ),
+            )
+        ),
+        None,
+        [],
+        1,
+        {"over", "policy"},
+    ),
+    (
+        "写経の行の超過は accepted を書いても FATAL",
+        mutate(
+            chain(
+                set_limit("copy_lines", 10),
+                record(dict(OVER11, accepted={"reason": "r", "until": "u"})),
+            )
+        ),
+        None,
+        [],
+        1,
+        {"over", "policy"},
+    ),
+    (
+        "accepted の超過でも値がずれれば FATAL",
+        mutate(
+            chain(
+                long_step,
+                record(
+                    {"day": 1, "item": "minutes", "value": 200, "limit": 120, "excess": 80,
+                     "accepted": {"reason": "r", "until": "u"}}
+                ),
+            )
+        ),
+        None,
+        [],
+        1,
+        {"over-stale"},
     ),
     (
         "後の Day に教える概念を先に使えば FATAL",
@@ -539,6 +604,61 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     (
         "合計が同じでも unit の行の数が違えば FATAL",
         mutate(split_main(3, 4)),
+        None,
+        [],
+        1,
+        {"sync"},
+    ),
+    (
+        "unit を並べれば合計で比べる",
+        mutate(
+            chain(
+                lambda b: day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 1)),
+                lambda b: day(b, 2)["files"].append(
+                    entry("app/routes/main.py", 6, "anchor", unit=["View", "index"])
+                ),
+            )
+        ),
+        None,
+        [],
+        0,
+        set(),
+    ),
+    (
+        "range を並べれば合計で比べる（空行は数えない）",
+        mutate(
+            chain(
+                lambda b: day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 4)),
+                lambda b: day(b, 2)["files"].append(
+                    entry("app/routes/main.py", 3, "anchor", range=[[1, 3], [10, 11]])
+                ),
+            )
+        ),
+        None,
+        [],
+        0,
+        set(),
+    ),
+    (
+        "同じ行を2つの Day が書けば FATAL",
+        mutate(
+            chain(
+                lambda b: day(b, 1)["files"].__setitem__(
+                    1, entry("app/routes/main.py", 4, range=[[1, 7]])
+                ),
+                lambda b: day(b, 2)["files"].append(
+                    entry("app/routes/main.py", 3, "anchor", range=[[4, 6]])
+                ),
+            )
+        ),
+        None,
+        [],
+        1,
+        {"sync"},
+    ),
+    (
+        "range の形が壊れていれば FATAL",
+        mutate(chain(drop_key(2, 0, "unit"), set_entry(2, 0, range=[[3]]))),
         None,
         [],
         1,
@@ -868,20 +988,28 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     ),
     # 割り当ての範囲
     (
-        "ルート直下の .py が漏れたら FATAL",
+        "ルート直下の .py が漏れたら FATAL（meta.totals の now にも数える）",
         base_budget(),
-        with_file("wsgi.py", "x = 1\n"),
+        with_file("manage.py", "x = 1\n"),
         [],
         1,
-        {"assign"},
+        {"assign", "totals-now"},
     ),
     (
-        "app/ の .js が漏れたら FATAL",
+        "app/ の .js が漏れたら FATAL（meta.totals の now にも数える）",
         base_budget(),
         with_file("app/js/app.js", "x\n"),
         [],
         1,
-        {"assign"},
+        {"assign", "totals-now"},
+    ),
+    (
+        "配布の app/static/ は now に数えない",
+        base_budget(),
+        with_file("app/static/extra.css", "a {}\nb {}\n"),
+        [],
+        0,
+        set(),
     ),
     (
         "「・」の2つ目は1つ目のディレクトリを補って読む",
@@ -959,7 +1087,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         "--material は未実装と出して 2",
         base_budget(),
         None,
-        ["--material", "material/21days-curriculum"],
+        ["--material", "material/30days-curriculum"],
         2,
         None,
     ),

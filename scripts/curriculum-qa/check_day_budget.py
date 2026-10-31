@@ -12,6 +12,9 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
    見積もり分は Step の minutes の合計に、写経のある Day だけ概念の説明と詰まりの分
    （meta.counting.minutes_overhead）を足したもの。打つ時間だけでは2時間に収まるように見えてしまう。
 2. over の記録: 1 で見つけた超過が over に同じ値（value・limit・excess）で書いてあるか。
+   見積もり分（minutes）の超過だけは、over の項目に accepted（reason と until）を書けばゲートでも
+   落とさず「受け入れ済み」と出す。分の係数は実測ではない（Phase 3.8 の試作で測って置き換える）ので、
+   測るまでの間だけ認める。行・概念・ファイルの超過には accepted を書けない（書けば policy で FATAL）。
 3. 合計: 各 Day の copy_lines・file_count・minutes_total が files と steps の合計と合うか。
    file_lines_planned と meta.totals も数え直す。
 4. 概念の順番: 最上位の concepts（概念の一覧と前提 prereq）を使い、
@@ -26,7 +29,8 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
    公開を教えた Day からは push の Step（kind: commit / push）があるか。
    既存モデルへのアンカーは schema（表が変わるか）を必ず書く。
 7. app/ との突き合わせ（sync）: files の行数と作業ツリーの実ファイルの行数（空行を除く物理行）。
-   unit（関数・クラス・{% block %}）か range があればその範囲でも比べる。
+   unit（関数・クラス・{% block %}。1つか並び）か range（[開始, 終了] か、その並び）があれば、
+   その範囲の空行を除く行数とも比べる。同じファイルの同じ行を2つの Day が書いていれば、それも FATAL。
 8. 割り当て（assign / dual）: meta.policy.assign_scope に当たる作業ツリーのファイルが、
    days（写経）か distributed（配布）のどちらか1つに入っているか。
 9. テスト: tests/ のテスト関数を ast で数え、test_markers に1回ずつ入っているか（tests）。
@@ -44,8 +48,9 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
   今は未実装と出して exit 2 にする（黙って緑にしない）。
 
 まだ見ていないもの: unit・range の無いアンカーは、Day の間で行を付け替えても合計が同じなら通る。
-アンカーの書式は Phase 3.8 の fence-spec で決める。url_for の検査はファイルの最後の Day で見るので、
-途中の Day に足す行の向き先は、unit が入るまで見られない。
+url_for の検査は Blueprint の単位で、ファイルを最後に書く Day で見る。同じ Blueprint の中で、
+まだ書いていないビューやテンプレートを指す行（その Day の画面から押すと 500 になる）は見ない。
+Phase 3.8 の verify_day が Day ごとのツリーで画面を開いて確かめる。
 """
 
 from __future__ import annotations
@@ -181,6 +186,42 @@ def unit_range(path: Path, lines: list[str], unit: str) -> tuple[int, int] | Non
     return None
 
 
+def _as_list(v: Any) -> list[Any]:
+    return v if isinstance(v, list) else [v]
+
+
+def _range_list(rng: Any) -> list[tuple[int, int]] | None:
+    """range は [開始, 終了] か、その並び。どちらでもなければ None。"""
+    if isinstance(rng, list) and len(rng) == 2 and all(_count(x) for x in rng):
+        return [(int(rng[0]), int(rng[1]))]
+    if isinstance(rng, list) and rng and all(
+        isinstance(r, list) and len(r) == 2 and all(_count(x) for x in r) for r in rng
+    ):
+        return [(int(r[0]), int(r[1])) for r in rng]
+    return None
+
+
+def entry_lines(path: Path, lines: list[str], f: dict[str, Any]) -> tuple[set[int] | None, str]:
+    """unit・range が指す行番号の集合と、見出し用の文字列。見つからない指定があれば None。"""
+    got: set[int] = set()
+    labels: list[str] = []
+    for unit in _as_list(f.get("unit")) if f.get("unit") is not None else []:
+        span = unit_range(path, lines, str(unit))
+        labels.append(f"unit {unit}")
+        if span is None:
+            return None, f"unit {unit}"
+        got.update(range(span[0], span[1] + 1))
+    if f.get("range") is not None:
+        spans = _range_list(f["range"])
+        label = f"range {f['range']}"
+        labels.append(label)
+        if spans is None or any(not (1 <= a <= b <= len(lines)) for a, b in spans):
+            return None, label
+        for a, b in spans:
+            got.update(range(a, b + 1))
+    return got, "・".join(labels)
+
+
 def _count(v: Any) -> bool:
     # True は int の仲間なので、isinstance だけだと lines=True が 1 行として通る。
     return isinstance(v, int) and not isinstance(v, bool) and v >= 0
@@ -250,7 +291,7 @@ def overhead_of(budget: dict[str, Any]) -> dict[str, int]:
 
 
 def overhead_minutes(day: dict[str, Any], overhead: dict[str, int]) -> int:
-    """写経のある Day に足す、説明を読む時間と詰まりの分。Day1〜3・21 は Step ごとの見積もりに含める。"""
+    """写経のある Day に足す、説明を読む時間と詰まりの分。写経の無い Day（Python 入門・祝賀）は Step ごとの見積もりに含める。"""
     if not day["files"]:
         return 0
     others = len(day.get("early_use", [])) + len(day.get("use", []))
@@ -265,6 +306,34 @@ def day_values(day: dict[str, Any], overhead: dict[str, int] | None = None) -> d
         "files": len(unique_paths(day)),
         "minutes": sum(int(s["minutes"]) for s in day["steps"]) + extra,
     }
+
+
+# 受け入れ（accepted）を書いてよい超過の項目。見積もり分の係数は実測ではないので、測るまでの間だけ認める。
+ACCEPTABLE_ITEMS = {"minutes"}
+
+
+def accepted_over(budget: dict[str, Any]) -> tuple[set[tuple[int, str]], list[Finding]]:
+    """over の中で受け入れ済みの (day, item) と、受け入れの書き方の誤りを返す。"""
+    ok: set[tuple[int, str]] = set()
+    out: list[Finding] = []
+    for e in budget.get("over", []):
+        acc = e.get("accepted")
+        if acc is None:
+            continue
+        if e.get("item") not in ACCEPTABLE_ITEMS:
+            out.append(
+                (
+                    "policy",
+                    e.get("day"),
+                    f"{e.get('item')} の超過は受け入れられません（accepted を書けるのは {', '.join(sorted(ACCEPTABLE_ITEMS))} だけ）",
+                )
+            )
+            continue
+        if not isinstance(acc, dict) or not str(acc.get("reason", "")).strip() or not str(acc.get("until", "")).strip():
+            out.append(("policy", e.get("day"), "over の accepted に reason と until（いつ測り直すか）が要ります"))
+            continue
+        ok.add(_key(e))
+    return ok, out
 
 
 def compute_excess(budget: dict[str, Any], limits: dict[str, int]) -> list[dict[str, Any]]:
@@ -653,6 +722,7 @@ def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[Finding], int]:
     patterns = distributed_patterns(budget)
     sums: dict[str, int] = {}
     now: dict[str, set[Any]] = {}
+    claimed: dict[str, dict[int, int]] = {}
     no_range = 0
     for d in budget["days"]:
         for f in d["files"]:
@@ -660,25 +730,29 @@ def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[Finding], int]:
             sums[p] = sums.get(p, 0) + f["lines"]
             if "file_lines_now" in f:
                 now.setdefault(p, set()).add(f["file_lines_now"])
-            unit, rng = f.get("unit"), f.get("range")
-            if unit is None and rng is None:
+            if f.get("unit") is None and f.get("range") is None:
                 if f.get("mode") == "anchor":
                     no_range += 1
                 continue
             lines = read_lines(repo / p)
             if lines is None:
                 continue
-            if rng is not None:
-                start, end = int(rng[0]), int(rng[1])
-                span: tuple[int, int] | None = (start, end) if 1 <= start <= end <= len(lines) else None
-                label = f"range {start}-{end}"
-            else:
-                span = unit_range(repo / p, lines, str(unit))
-                label = f"unit {unit}"
-            if span is None:
+            got, label = entry_lines(repo / p, lines, f)
+            if got is None:
                 out.append(("sync", d["day"], f"{p}: {label} が実ファイルに見つかりません"))
                 continue
-            actual = nonblank(lines[span[0] - 1 : span[1]])
+            got = {i for i in got if lines[i - 1].strip()}
+            for i in sorted(got & claimed.get(p, {}).keys())[:1]:
+                out.append(
+                    (
+                        "sync",
+                        d["day"],
+                        f"{p}:{i} は Day {claimed[p][i]} も書いています（同じ行を2回数えている）",
+                    )
+                )
+            for i in got:
+                claimed.setdefault(p, {}).setdefault(i, int(d["day"]))
+            actual = len(got)
             if actual != f["lines"]:
                 out.append(
                     (
@@ -783,16 +857,12 @@ def check_assign(budget: dict[str, Any], repo: Path) -> list[Finding]:
 
 def check_totals_now(budget: dict[str, Any], repo: Path) -> list[Finding]:
     """meta.totals の now を数え直す。写経に入れたファイル（骨組み配布は全体）と、
-    まだどこにも割り当てていない app/ の .py・.html の合計。"""
+    まだどこにも割り当てていない assign_scope のファイル（ルート直下の .py や app/static/ も含む。
+    文字として読めないものは数えない）の合計。"""
     patterns = distributed_patterns(budget)
     typed = {f["path"] for d in budget["days"] for f in d["files"]}
     pending = {
-        p
-        for p in scope_files(budget, repo)
-        if p.startswith("app/")
-        and p.endswith((".py", ".html"))
-        and p not in typed
-        and match_distributed(p, patterns) is None
+        p for p in scope_files(budget, repo) if p not in typed and match_distributed(p, patterns) is None
     }
     nb = ph = 0
     for p in sorted(typed | pending):
@@ -992,12 +1062,16 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
     budget = load(budget_path)
     limits = limits_of(budget)
     excess = compute_excess(budget, limits)
-    findings: list[Finding] = []
+    accepted, findings = accepted_over(budget)
+    notes: list[str] = []
     for e in excess:
         if e["item"] == "early_use":
             msg = f"後の Day に教える概念を先に使う: {', '.join(e['value'])}"
         else:
             msg = f"{LIMIT_LABEL[e['item']]} {e['value']} が上限 {e['limit']} を {e['excess']} 超えています"
+        if _key(e) in accepted:
+            notes.append(f"Day {e['day']}: {msg}")
+            continue
         findings.append(("over", e["day"], msg))
     findings += check_over(budget, excess)
     findings += check_totals(budget)
@@ -1010,7 +1084,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
     findings += check_totals_now(budget, repo)
     findings += check_tests(budget, repo)
     findings += check_endpoints(budget, repo)
-    return excess, findings, {"budget": budget, "limits": limits, "no_range": no_range}
+    return excess, findings, {"budget": budget, "limits": limits, "no_range": no_range, "accepted": notes}
 
 
 def print_days(budget: dict[str, Any], limits: dict[str, int], excess: list[dict[str, Any]]) -> None:
@@ -1069,6 +1143,10 @@ def main(argv: list[str]) -> int:
             print(f"  [{kind}] {where}: {msg}（{tag}）")
         else:
             print(f"❌ FATAL [{kind}] {where}: {msg}")
+    if ctx["accepted"]:
+        print(f"⚠️  受け入れ済みの超過 {len(ctx['accepted'])} 件（over の accepted。時間を実測したら外す）:")
+        for line in ctx["accepted"]:
+            print(f"    {line}")
     if ctx["no_range"]:
         print(
             f"ℹ️  範囲（unit・range）の無いアンカー {ctx['no_range']} 件はファイル単位の合計だけで比べました（fence-spec 確定後に入れる）"
@@ -1093,6 +1171,11 @@ def main(argv: list[str]) -> int:
     if findings:
         print(f"❌ check_day_budget: FATAL {len(findings)} 件")
         return 1
+    if ctx["accepted"]:
+        print(
+            f"✅ check_day_budget: 受け入れ済みの見積もり分の超過 {len(ctx['accepted'])} 件を除いて上限内で、app/・tests/ とも一致"
+        )
+        return 0
     print("✅ check_day_budget: 上限内で、app/・tests/ とも一致")
     return 0
 
