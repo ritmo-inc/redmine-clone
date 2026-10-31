@@ -326,7 +326,7 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | S9 | クイック検索 | `search.quick_search`（`/search/quick`）・`search/quick_results.html`・`QuickSearchForm` を削除。ナビ（base.html）の「検索」リンクを、`search.index` に `keyword` を GET で送る検索欄に置き換えた（ログイン中だけ表示）。テストを先に直して赤を確かめた（`test_quick_search` → `test_nav_search_box_sends_keyword_to_search_page`、`..._without_keyword_redirects_to_search_page` → `test_quick_search_page_is_removed`（404）、test_pages の URL から `/search/quick` を外した。scratchpad `p36b/s9-red.log` で 2 failed）。day-budget.json の test_markers も名前を付け替えた | 結果画面が詳細検索になる。`/search/quick` は 404 | -229 → -229 | 写経 |
 | S10 | 検索の補助関数 | `get_user_projects`・`get_user_projects_with_keyword`・`get_project_members` を削除し、`task._accessible_projects()` を import して使う。プロジェクトのキーワード検索は SQL の `IN`＋`LIKE` で新しい順に10件（今までと同じ件数）。担当者の選択肢は見られるプロジェクトのメンバー（作成者は作成時にメンバーに入る）。テストは変えずに緑 | 一般ユーザーは同じ。管理者は、選択肢とプロジェクトの検索結果が全プロジェクトになる（今までは作成したかメンバーのものだけ。管理者はどのプロジェクトも開けるので、一覧・タスク一覧と同じ範囲にそろう）。タスクの検索結果は今までどおり担当か作成のものだけ | -59 → -66 | 写経 |
 | S11 | register・login・task.create の `request.form` 直読み | `RegistrationForm`・`LoginForm`・`TaskForm` の `validate_on_submit` に寄せ、ビューの手書きの検証（必須・メール形式・パスワード長と一致・プロジェクトの存在とアクセス・担当者・期限の解析）を消した。テンプレ register・login はフォームの部品で描く（エラーは欄の下に出す）。`TaskForm` は選択肢を `__init__` で全件から作るのをやめ、`task._task_form()` が見られるプロジェクトと有効なユーザーで作る（作成と編集で共通）。`RegistrationForm.is_admin`（登録画面で管理者を選べる欄。テンプレには無かった）と、`Length` と同じことをする `validate_password` を削除。`status_id` に既定値 TODO を付けた（作成画面から送られない場合）。直した不具合2つ: (1) `due_date` が `DateTimeLocalField` なのにテンプレは `type="date"` で、編集で期限を入れると必ず検証で落ちた → `DateField`（`%Y-%m-%d`）。(2) 作成の検証エラーの分岐が `form` を渡さずに `task/new.html` を描いて 500 になった。足したテスト5件（`test_create_and_edit_task_with_due_date`・`test_create_task_rejects_project_outside_membership` は変更前の app で 2 failed＝上の不具合。`test_register_rejects_invalid_input` ×3・`..._mismatched_password_confirm`・`test_login_with_malformed_email_does_not_log_in` は変更前も後も緑で、振る舞いが同じことを固定）。細かい差: パスワードの前後の空白を `strip` しなくなった。作成でも過去の期限を弾く（編集と同じ規則）。登録で名前の重複と長さ（2〜50）を検証で見る（今までは DB の一意制約で失敗していた） | 変わらない（上の不具合2つを直した） | -70 → -204（register・login のテンプレの書き直し -64 を含む） | 写経 |
-| S12 | 作成・編集のフォームとタスクの表 | `task/_form.html`・`project/_form.html`（欄をリストで回し、エラーを欄の下に出す）と `task/_table.html`（`selectable` のときだけチェックボックスの列）を足し、task/new・task/edit・project/new・project/edit・task/list・project/detail から `{% include %}` する。new と edit は include とボタンだけになったので、装飾（カード・グリッド）もここで外した（S7 と重なる分を含む）。`TaskForm.time`（「作業時間（時間）」）は作成でも編集でも保存されていなかったので、欄ごと削除した（作業時間は time_tracking の画面で記録する）。変わる所: project/detail の表の各行にあった完了・再開のボタン（`task.toggle_task_complete`）が無くなった。このボタンは `status=completed`（存在しない値）を送っていて、押すと「進行中」になる不具合があった。ルートは残したが、テンプレからの入口は0件になった（日割りで消すか決める） | 変わらない（project/detail の完了ボタンは無くなる） | -139 → -403（new・edit の装飾の分を含む） | 写経 |
+| S12 | 作成・編集のフォームとタスクの表 | `task/_form.html`・`project/_form.html`（欄をリストで回し、エラーを欄の下に出す）と `task/_table.html`（`selectable` のときだけチェックボックスの列）を足し、task/new・task/edit・project/new・project/edit・task/list・project/detail から `{% include %}` する。new と edit は include とボタンだけになったので、装飾（カード・グリッド）もここで外した（S7 と重なる分を含む）。`TaskForm.time`（「作業時間（時間）」）は作成でも編集でも保存されていなかったので、欄ごと削除した（作業時間は time_tracking の画面で記録する）。変わる所: project/detail の表の各行にあった完了・再開のボタン（`task.toggle_task_complete`）が無くなった。このボタンは `status=completed`（存在しない値）を送っていて、押すと「進行中」になる不具合があった。ルートは残したが、テンプレからの入口は0件になった。→ 機能は全部残す決定なので、`80f3703` でタスク詳細に完了・再開のボタンを戻した（下の「Phase 3.6b の追加の変更」） | 変わらない（project/detail の完了ボタンは無くなる） | -139 → -403（new・edit の装飾の分を含む） | 写経 |
 | S13 | プロジェクト削除のモーダル | project/detail.html の削除モーダル（と JS 用の `<meta name="csrf-token">`）を消し、ヘッダーの削除ボタンを confirm 付きの POST フォームにした。確認の文は「タスクがあるプロジェクトは削除できません」を残した（`Project.tasks` に cascade が無く、タスクがあると NOT NULL で失敗して「削除に失敗しました」になる。今までと同じ）。`test_project_delete_is_post_form_with_confirm` を足した（変更前の app では一覧の削除が GET のリンクなので 1 failed） | 変わらない | -30 → -85 | 写経 |
 | S14 | `core/dashboard_service.py` | `DashboardService`（`@staticmethod` だけのクラス）を関数3つ（`get_user_dashboard_data`・`_get_general_stats`・`_get_project_progress`）にした。呼び出し元は `routes/dashboard.py` の1か所。減ったのは `class` 行・docstring・`@staticmethod` 3行で、見積もりより少ない | 変わらない | -15 → -5 | 写経 |
 | S15 | `gunicorn.conf.py` | `bind`・`workers`・`timeout`・`accesslog` の4項目にし、`workers` を `cpu_count()*2+1` から固定の 2 にした（Render の 512MB で足りるかを確かめていない式だったため。2 で足りるかも未計測）。消した `forwarded_allow_ips = "*"` は、Render が Python のサービスに既定で `FORWARDED_ALLOW_IPS=*` を入れるので本番では同じ（https://render.com/docs/environment-variables 、2026-10-30 取得。`GUNICORN_CMD_ARGS` の既定 `--preload --access-logfile - --bind=0.0.0.0:10000` も入り、bind はそちらが優先）。`gunicorn --check-config` rc=0 | 本番の worker 数が 2 になる | -21 → -20 | 写経 |
@@ -335,7 +335,7 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 | S18 | 後の Day の Blueprint を指す url_for | `dashboard.index` を指していた5か所（`user.login` のログイン後・`user.list_users` の権限なし・errors/error.html の「ホームに戻る」・project/detail.html と task/detail.html のパンくず）を `main.index` にした。ナビ（base.html）と report の画面のダッシュボードへのリンクは、ダッシュボードと同じ Day 以降に書くので残した。テストを先に直して赤を確かめた（`test_non_admin_is_redirected_from_user_list` の行き先を `/` に、`test_login_redirects_to_top_page` を新規。scratchpad `p36b/s16-s18-red.log` で S16 と合わせて 5 failed）。`check_day_budget` の endpoint は 6件→0件 | ログイン後と権限なしの戻り先がトップ | 0 → 0 | 写経 |
 | S19 | tests/ の先頭の import とマーカー | テストファイルの先頭の `from app.models... import` を、使うテスト関数・補助関数の中へ移した（使う名前だけを import。scratchpad `p36b/s19.py`）。conftest.py は型注釈用に `if TYPE_CHECKING:` で読み、`TestDataFactory` の各メソッドの中で import する（`create_task` の既定値 `TaskStatus.TODO` は関数の中で入れる）。ファイル単位の `pytestmark` をやめ、全テスト関数 100 個（パラメータ込みで 116 件）に `@pytest.mark.day(N)` を付けた。N は今の day-budget.json（21日の下書き）の test_markers。`check_day_budget` の marker は 81件→0件、test-import は 6件→0件、tests は 0件。30日への組み直しで Day の番号が変わったら、test_markers とこのマーカーを一緒に直す（ずれは marker が出す） | 変わらない | 0 → 0（tests/ は写経しない） | 配らない |
 | S20 | `normalize_database_url` の Postgres 分岐 | `postgres://`・`postgresql://` の書き換えと、対応しないスキームのエラー（パスワードを文面に出さない処理を含む）を `_postgres_url()` に分けた。`normalize_database_url` は SQLite の2分岐と `return _postgres_url(database_url)` になった。テスト（`test_database_config.py` 13件）は変えずに緑。残る点: Day6 で SQLite だけの `normalize_database_url` を書くと、最後の行（今は `return _postgres_url(...)`）を Day19 で書き換えることになる。Day6 の時点の最後の行をどう書くか（エラーにするか）は Phase 3.8 の差し込みの決まりで決める | 変わらない | +2 → +5 | 写経 |
-| S21 | `create_app` のモデルの import | `try/except ImportError` を外し、`from app.models import project, task, user` の1行にした。except の中でも同じ import をしていたので、失敗はどちらでも同じ例外になっていた | 変わらない | -7 → -7 | 写経 |
+| S21 | `create_app` のモデルの import | `try/except ImportError` を外し、`from app.models import project, task, user` の1行にした。except の中でも同じ import をしていたので、失敗はどちらでも同じ例外になっていた。→ `ed8b674` で `from app import models` の1行にし、`app/models/__init__.py` をモデルごとの import にした（下の「Phase 3.6b の追加の変更」） | 変わらない | -7 → -7 | 写経 |
 
 合計: `app/` の .py・.html と `gunicorn.conf.py` は 6,278 行 → 2,795 行（-3,483。見積もり -2,213 の合計より 1,270 多く減った。主な差は S7 の -1,434 と S12 の -403。どちらも「半分」「共有」の見積もりより書き直しが深い）。行の数え直しと day-budget.json の `lines`（sync 87件）への反映は次の段（数え直し）で行う。
 
@@ -346,12 +346,26 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 - 本番と同じ gunicorn（CSRF 有効・Secure Cookie）を scratch の写しで起動し、Playwright で 30項目（ログイン → トップ、15画面の GET、プロジェクト作成、期限つきタスク作成、コメントのエスケープ、タイマー開始・停止、一括完了、ナビの検索欄、タスクのあるプロジェクトの削除が失敗のフラッシュになる、404、ログアウト、5xx 0件）が全部通った（`p36b/ui/ui-result.json`・スクリーンショット3枚）。起動したプロセスグループは0件になったことを確認
 - `scripts/check-root-triage.sh` は rc=1。原因は c49c494 で足された `scripts/curriculum-qa/test_check_day_budget.py:873` の `with_file("wsgi.py", ...)`（削除したファイル名への参照として数えられる）。この段の変更とは関係なく、直していない
 
+## Phase 3.6b の追加の変更（検証指摘の対応、2026-10-31）
+
+30日の日割りを検証役3人（ゲート・初心者・振る舞い）が確かめた指摘のうち、`app/` を直したもの。S1〜S21 の了承の外なので、ここに分けて書く。
+どれもテストを先に足して赤を確かめてから直した。
+
+| commit | 対象 | したこと | 振る舞い | 理由 |
+|---|---|---|---|---|
+| `fd8dcf5` | `task.bulk_complete` | 対象を `_accessible_projects()` のプロジェクトのタスクに絞った（作成者か担当者、の条件はそのまま） | プロジェクトから外れたユーザーは、自分が作ったタスクでも一括完了できない | S3 で「作成者か担当者」にしたとき、メンバーかどうかを見ていなかった。タスクの編集・完了の切り替えはメンバーかどうかを先に見ている |
+| `fd8dcf5` | `project/members.html` | 外すボタンの `confirm` の文を固定にした（名前を埋め込まない） | 確認の文に名前が出なくなる | `onsubmit` の中では `&#39;` が `'` に戻ってから JavaScript として動くので、名前に `'` を含めるとスクリプトを書けた（`068dee0` から） |
+| `80f3703` | `task/detail.html`・`task.toggle_task_complete` | タスク詳細に完了・再開のボタンを足し、切り替えの後はタスク詳細に戻す | 完了の切り替えが画面から使える | S12 で入口が0件になっていた。機能は全部残す決定 |
+| `ed8b674` | `app/models/__init__.py`・`app/forms/time_tracking.py` | モデルの import を1行ずつにし `Comment` も足した。`create_app` は `from app import models`。作業時間の2つのフォームを `forms/task.py` から分けた | 変わらない | Day ごとのツリーで、前の Day のファイルが後の Day の名前を import して起動しなかった。Day23 の `flask db migrate` が comment の表を作らなかった |
+| `406905b` | `task.create`・`task.detail`・`task.delete` | 作成先のプロジェクトが無いとき・見られないタスクを開いたときはプロジェクト一覧へ、削除の後はそのプロジェクトの詳細へ | 行き先だけが変わる（今まではタスク一覧） | タスク一覧はこれらより後の Day に書く。S18 と同じ理由 |
+
 ## 30日の日割り（Phase 3.6b、2026-10-30 のユーザー決定）
 
 - 日割りの正本は `material/_meta/day-budget.json`。Day1〜3 は写経なし（Python 入門・Poetry・HTTP と HTML）、Day4〜29 で機能、Day30 は祝賀。
-  行数は scratchpad の `p36b/budget30/gen30.py` が作業ツリーの実ファイルから数え、全部のアンカーに unit か range が入っている。
-- 行・概念・ファイルの上限は全 Day で守れた。見積もり分（120 分）だけは Day12・13・17〜19・21〜26・28 の12日が超える（合計 200 分、最大 152 分）。
-  合計 3,109 分は Day4〜29 の枠 3,120 分に収まるが、Day4〜12 は1日3概念で埋まって時間が余り、その時間に回せる行が無い。
-  over の accepted に理由を書き、Phase 3.8 の試作で時間を測って係数を置き換えるまでの間だけ、ゲートで受け入れる。
-- 学習者向けの `render.yaml`（Phase 3.7 の scaffold で配るもの）は `branch: main` にする。redmine-clone 本体の `render.yaml` は `develop` のまま（2026-10-30 のユーザー決定）。
-
+  行数は scratchpad の `p36b/replan/gen30.py` が作業ツリーの実ファイルから数え、全部のアンカーと2つ以上の Day に出るファイルの項目に unit か range が入っている。
+- 行・概念・ファイルの上限は全 Day で守れた。前の Day の行が後の Day のビュー・テンプレート・名前を指す所は 0 件（`check_day_budget` の forward）。
+  `check_day_trees.py` で Day4〜29 のツリーを組み、どの Day も起動・GET の全画面（未ログインと3人）・その Day までのテストが通る。
+- 見積もり分（120 分）だけは14日が超える（Day12・13・15〜21・24〜28、合計 268 分、最大 153 分）。写経のある Day4〜29 の合計 3,169 分が枠 3,120 分を超えるので、
+  並べ替えでは消せない。over の accepted は `approved: false`（ユーザー未了承）で、ゲートは「ユーザー未了承」と添えて出す。決めてもらうこと: 受け入れるか、上限・日数・係数のどれを変えるか。
+- 学習者向けの `render.yaml` は `branch: main`。Day24 で写経し、読者が打つ14行目は day-budget の `learner_lines` で `branch: main` に差し替える（ゲートの learner が見る）。
+  Day4 は `git init -b main`、Day18 は `git push -u origin main`。redmine-clone 本体の `render.yaml` は `develop` のまま（2026-10-30 のユーザー決定）。

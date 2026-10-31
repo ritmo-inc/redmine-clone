@@ -17,6 +17,12 @@ Phase 3.6 で足したもの: `check_day_budget.py`（日割りの下書き `mat
 移植元に無い）と、その自己テスト `test_check_day_budget.py`。自己テストは SELF_TESTS に入れたので、下の基準値の表の
 移植後 SELF_TESTS は今 25 本になる。検査本体は、check_quality.sh から `--report` で呼ぶ（超過は over に書いてあれば通し、over の記録漏れ・合計・概念の前提の順番・migrate と commit・push の Step の抜け・テストの割り当て漏れで落とす）。app/・tests/ との突き合わせ（sync・assign・marker・test-import・endpoint）は簡素化を入れる前は合わないので、ゲート（引数なし）でだけ FATAL にする。
 
+Phase 3.6b で変えたもの（2026-10-31）: 日割りがユーザー決定で確定したので、check_quality.sh はゲート（引数なし）を呼ぶ。
+ゲートに forward（前の Day の行が後の Day のビュー・テンプレート・import の名前を指す）、range（anchor と2つ以上の Day に出るファイルの項目に unit・range が無い）、
+learner（学習者の枝 main と render.yaml・Git の Step）を足した。`check_day_trees.py` も足した。日割りの行だけで Day ごとのツリーを `build/day-trees/` に組み、
+create_app・表の登録・GET の全画面・その Day までのテストを回す。Flask の入った python が要るので check_quality.sh からは呼ばず、
+`poetry run python scripts/curriculum-qa/check_day_trees.py`（または `--python <venv の python>`）で回す。Day4〜29 で約4分。
+
 ## check_quality.sh の顔ぶれ（基準値）
 
 | 一覧 | 移植前（task-app） | 移植後（redmine-clone） |
