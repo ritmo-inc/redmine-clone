@@ -1,0 +1,927 @@
+# Day 17: プロジェクトの一覧と詳細、テンプレートフィルター
+
+昨日まででプロジェクトとタスクを表に覚えさせる準備がそろいました。ただ、表の中身はまだ `flask shell` からしか見られません。
+
+今日はプロジェクトを画面に出します。一覧の画面と、1 つのプロジェクトを開いた詳細の画面です。2 つの画面を作ると、新しい問題が 2 つ出てきます。
+
+1 つ目は「誰に見せてよいか」です。hanako のプロジェクトを、メンバーでない taro が URL を打って開けてはいけません。2 つ目は「打たれた文字をそのまま画面に出してよいか」です。説明の欄に `<script>` と打たれても、ブラウザがそれを命令として動かしてはいけません。今日はこの 2 つの守りもコードに入れます。
+
+## 今日のゴール
+
+Day 17 を終えると、ログインした人が自分の入っているプロジェクトの一覧と詳細を画面で見られるようになります。メンバーでない人が詳細の URL を開くと、一覧へ戻されて断りの知らせが出ます。
+
+![hanako でログインして開いたプロジェクトの詳細](./screenshots/day17/detail.png)
+
+- [ ] `app/routes/project.py` を作り、権限を確かめる関数と一覧・詳細のビュー関数を書く
+- [ ] `app/templates/project/list.html` に一覧の画面を書く
+- [ ] `app/templates/project/detail.html` に詳細の画面を書く
+- [ ] `app/__init__.py` に 2 つのフィルターを足し、`project_bp` を登録する
+- [ ] `flask run --debug` で hanako と taro の 2 人で開き、見え方の違いを確かめる
+- [ ] 4 つのファイルを commit にする
+
+## なぜこれをやるのか
+
+ログインの仕組みは Day 13 までで「この人は taro です」を確かめられるようになりました。これを認証と呼びます。今日足すのは、その次の「taro はこのプロジェクトを見てよいか」の判定です。こちらは認可（にんか）と呼びます。
+
+```mermaid
+flowchart LR
+    A["/projects/1/ を開く"] --> B{"ログインしているか<br>（認証）"}
+    B -->|いいえ| C["ログイン画面へ"]
+    B -->|はい| D{"このプロジェクトを<br>見てよいか（認可）"}
+    D -->|いいえ| E["一覧へ戻し<br>断りの知らせを出す"]
+    D -->|はい| F["詳細の画面を返す"]
+```
+
+認証は `@login_required` が受け持ちます。認可はプロジェクトごとに答えが違うので、関数を 1 つ書いて判定させます。
+
+画面に出す値の側にも守りが要ります。プロジェクトの説明は利用者が打った文字です。そこに HTML のタグが入っていても、タグとして働かせずに文字のまま出す必要があります。Jinja はこれを初めから自動で行います。今日は改行を `<br>` に変える自作のフィルターを書くので、その自動の守りを自分で崩さない書き方を覚えます。
+
+### 新しく学ぶ概念
+
+| 概念 | 読み方 | 役割 | 例え |
+|------|--------|------|------|
+| 認可 | にんか | ログインした人が、その操作をしてよいかを判定すること。今日は `check_project_access` 関数 | 学校の部室の鍵。生徒証で生徒だと分かっても、鍵を借りられるのはその部の部員だけ |
+| テンプレートフィルター | テンプレートフィルター | `{{ 値\|名前 }}` の形で、画面に出す前の値を作り変える関数 | 料理の盛り付け。中身は同じでも、皿に載せる前に切り分ける |
+| XSS と自動エスケープ | エックスエスエス・じどうエスケープ | XSS は打たれた文字に HTML の命令を混ぜ、ほかの人の画面で動かす攻撃。自動エスケープは `<` を `&lt;` のような無害な文字に直す Jinja の守り | 掲示板に貼られた紙。紙に「この掲示板をはがせ」と書いてあっても、読む人は命令として従わない |
+
+## 実装ステップ一覧
+
+| ステップ | 作業内容 | 所要時間 |
+|---------|---------|---------|
+| Step 1 | 一覧と詳細のビューを書く | 30分 |
+| Step 2 | 一覧画面を書く | 18分 |
+| Step 3 | 詳細画面を書く | 20分 |
+| Step 4 | フィルターを足し、project_bp を登録する | 17分 |
+| Step 5 | flask run で画面を開いて確かめる | 10分 |
+| Step 6 | git add と git commit でこの Day の終わりを残す | 3分 |
+
+**合計時間**: 約 98 分です。
+
+表の分は手を動かす時間です。今日は写すコードが 132 行あります。読む時間とエラーを直す時間で 40 分ほどを足してください。全部で約 138 分です。2 回に分けるなら、Step 1 の確認が終わったところで区切れます。
+
+### Step 1: 一覧と詳細のビューを書く（30分）
+
+`app/routes/project.py` を新しく作り、プロジェクトの画面の入口を 3 つ書きます。権限を確かめる関数・一覧のビュー関数・詳細のビュー関数です。1 つのファイルに 72 行あるので、5 つのブロックに分けて書きます。
+
+```text
+redmine-clone/
+└── app/
+    └── routes/
+        ├── main.py
+        ├── project.py   ← 今作る
+        └── user.py
+```
+
+#### 1 つ目のブロック: 読み込む部品と project_bp
+
+```python
+# filepath: app/routes/project.py
+from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask_login import current_user, login_required
+
+from app import db
+from app.models.project import Project
+from app.models.task import Task, TaskStatus
+from app.models.user import User
+
+project_bp = Blueprint("project", __name__, url_prefix="/projects")
+```
+
+`url_prefix="/projects"` は「このファイルの URL は全部 `/projects` から始める」という指定です。ビュー関数に `@project_bp.route("/")` と書くと、URL は `/projects/` になります。
+
+`current_app` と `User` は今日は使いません。Day 18 からこのファイルに作成・編集・削除を足すときに使います。VS Code が薄い色で出しても、そのまま進みます。
+
+#### 2 つ目のブロック: 見てよいかを判定する関数
+
+```python
+# filepath: app/routes/project.py
+# ◆ ファイル全体を置き換え
+# ...
+project_bp = Blueprint("project", __name__, url_prefix="/projects")
+
+
+def check_project_access(project):
+    if not current_user.is_authenticated:
+        return False
+
+    # 管理者またはプロジェクト作成者はアクセス可能
+    if current_user.is_admin or project.created_by == current_user.id:
+        return True
+
+    # プロジェクトメンバーもアクセス可能
+    for member in project.members:
+        if member.id == current_user.id:
+            return True
+
+    return False
+```
+
+`# ...` は「ここまでの行は今のまま」という印で、打ちません。その下の `project_bp = …` の行も 1 つ目のブロックで書いた行です。この行の下に、空行を 2 行あけて `def check_project_access(project):` から書きます。
+
+この関数は「今ログインしている人は、このプロジェクトを見てよいか」に `True` か `False` で答えます。上から順に 3 つの条件を見て、どれかに当たれば `True` を返して抜けます。
+
+| 順 | 条件 | 当たる人 |
+|----|------|---------|
+| 1 | `not current_user.is_authenticated` | ログインしていない人。`False` で断る |
+| 2 | `current_user.is_admin` か `project.created_by == current_user.id` | 管理者か、プロジェクトを作った人 |
+| 3 | `project.members` の中に同じ `id` の人がいる | メンバー |
+
+判定をビュー関数の中に直接書かず、関数に分けたのには理由があります。Day 19 以降でタスクやコメントの画面を作るときも「このプロジェクトを見てよいか」を確かめます。同じ判定を何か所にも書くと、1 か所だけ直し忘れたときにそこから見えてしまいます。関数にしておけば、直すのは 1 か所です。
+
+#### 3 つ目のブロック: 一覧のビュー関数
+
+```python
+# filepath: app/routes/project.py
+# ◆ check_project_access の後に追加
+@project_bp.route("/")
+@login_required
+def list_projects():
+    # 現在のユーザーがアクセスできるプロジェクトを取得
+    query = db.select(Project).filter(Project.members.any(id=current_user.id))
+    projects = db.session.execute(query.order_by(Project.name)).scalars().all()
+
+    return render_template("project/list.html", projects=projects)
+```
+
+`check_project_access` の下に、空行を 2 行あけて書きます。
+
+`Project.members.any(id=current_user.id)` は「メンバーの中に、この `id` の人が 1 人でもいるプロジェクト」という探す条件です。SQLAlchemy が中間テーブル `project_members` を通って探す命令を組み立てます。一覧には、自分がメンバーとして入っているプロジェクトだけが名前の順に並びます。
+
+一覧では `check_project_access` を呼びません。全部のプロジェクトを取ってから 1 つずつ確かめるより、探す条件で初めから絞るほうが、表から読む行が少なくて済みます。
+
+#### 4 つ目のブロック: 詳細のビュー関数（前半）
+
+```python
+# filepath: app/routes/project.py
+# ◆ list_projects の後に追加
+@project_bp.route("/<int:project_id>")
+@project_bp.route("/<int:project_id>/")
+@login_required
+def detail(project_id):
+    project = db.get_or_404(Project, project_id)
+
+    # アクセス権限をチェック
+    if not check_project_access(project):
+        flash("このプロジェクトにアクセスする権限がありません。", "error")
+        return redirect(url_for("project.list_projects"))
+
+    # プロジェクトのタスク一覧を取得
+    query = db.select(Task).filter_by(project_id=project_id)
+    tasks = db.session.execute(query.order_by(Task.created_at.desc())).scalars().all()
+```
+
+`list_projects` の下に、空行を 2 行あけて書きます。
+
+`<int:project_id>` は URL の一部を引数として受け取る書き方です。`/projects/3/` を開くと、`project_id` に数の `3` が入ります。`int:` を付けたので、`/projects/abc/` のような数でない URL は 404 になります。この関数は呼ばれません。`route` を 2 つ重ねたのは、URL の最後の `/` の有無で画面が変わらないようにするためです。
+
+関数の中は 3 段です。
+
+1. `db.get_or_404` でプロジェクトを 1 つ取り出す。無い番号なら 404 の画面にする
+2. `check_project_access` が `False` なら、`flash` で断りの知らせを積み、一覧へ送る
+3. そのプロジェクトのタスクを、作った時刻の新しい順に取り出す
+
+2 が 1 より後ろにある順番には意味があります。権限を確かめるには、プロジェクトの作成者とメンバーを知る必要があるからです。
+
+`flash` の 2 つ目の引数 `"error"` は知らせの種類です。`base.html` は種類が `error` の知らせを赤い枠（`alert-danger`）で出します。
+
+#### 5 つ目のブロック: 詳細のビュー関数（後半）
+
+```python
+# filepath: app/routes/project.py
+# ◆ detail を置き換え
+    # ...
+    tasks = db.session.execute(query.order_by(Task.created_at.desc())).scalars().all()
+
+    # 基本的な統計情報を計算
+    total_tasks = len(tasks)
+    # Enum で厳密比較（数値マジックナンバー排除）
+    done_tasks = sum(1 for task in tasks if task.status == TaskStatus.DONE)
+    in_progress_tasks = sum(
+        1 for task in tasks if task.status == TaskStatus.IN_PROGRESS
+    )
+
+    stats = {
+        "total_tasks": total_tasks,
+        "done_tasks": done_tasks,
+        "in_progress_tasks": in_progress_tasks,
+        "completion_rate": ((done_tasks / total_tasks * 100) if total_tasks > 0 else 0),
+        # 作業時間の合計（time_spent は分）
+        "total_minutes": sum(task.time_spent or 0 for task in tasks),
+    }
+
+    return render_template(
+        "project/detail.html", project=project, tasks=tasks, statistics=stats
+    )
+```
+
+`# ...` は「ここまでの行は今のまま」という印で、打ちません。4 つ目のブロックの最後の `tasks = …` の行の下に、空行を 1 行あけて `# 基本的な統計情報を計算` から続けます。
+
+取り出したタスクから、画面の上に出す数を 5 つ作って辞書 `stats` にまとめます。
+
+| キー | 中身 |
+|------|------|
+| `total_tasks` | タスクの数。`len(tasks)` |
+| `done_tasks` | 状態が「完了」のタスクの数 |
+| `in_progress_tasks` | 状態が「進行中」のタスクの数 |
+| `completion_rate` | 完了の割合（0〜100）。タスクが 0 件なら 0 |
+| `total_minutes` | 作業時間（分）の合計 |
+
+`sum(1 for task in tasks if …)` は、条件に合うタスク 1 つにつき `1` を足して数を出す書き方です。Day 7 で読んだ内包表記の `[]` を外した形です。
+
+`completion_rate` の `if total_tasks > 0 else 0` は、タスクが 0 件のときに `0 / 0` の割り算をしないための条件です。0 で割ると Python は `ZeroDivisionError` で止まります。作ったばかりのプロジェクトはタスクが 0 件なので、この条件が無いと詳細の画面が開けません。
+
+`time_spent or 0` は、作業時間が空（`None`）のタスクを 0 分として足すための書き方です。
+
+#### 確認方法
+
+`project_bp` はまだアプリに登録していないので、画面は開けません。`flask shell` で `check_project_access` を直接呼び、hanako と taro で答えが変わることを確かめます。
+
+まず、確かめに使うプロジェクトを 1 つ入れます。`poetry run flask shell` を開き、`>>>` の後ろを 1 行ずつ打ちます。
+
+```text
+>>> from app.models.task import Task, TaskStatus
+>>> taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()
+>>> hanako = db.session.execute(db.select(User).filter_by(email="hanako@example.com")).scalar_one()
+>>> p = Project(name="社内報の作成", description="11月号の記事を集める\n<b>締め切り</b>は20日", creator=hanako)
+>>> p.add_member(hanako)
+>>> db.session.add(p)
+>>> db.session.add(Task(title="表紙の写真を選ぶ", project=p, creator=hanako, status=TaskStatus.DONE, time_spent=90))
+>>> db.session.add(Task(title="記事の割り付け", project=p, creator=hanako, time_spent=45))
+>>> db.session.commit()
+>>> p.id
+1
+```
+
+hanako が作ってメンバーにも入れたプロジェクトです。タスクを 2 つ付けました。1 つは完了で 90 分、もう 1 つは未着手で 45 分です。説明には改行の `\n` と、わざと `<b>` のタグを入れてあります。この説明は Step 3 と Step 5 で使います。`p.id` の数はあなたの画面では違うことがあります。
+
+続けて、同じ `flask shell` で判定を呼びます。
+
+```text
+>>> from flask_login import login_user, logout_user
+>>> from app.routes.project import check_project_access
+>>> ctx = app.test_request_context("/")
+>>> ctx.push()
+>>> login_user(hanako)
+True
+>>> check_project_access(p)
+True
+>>> logout_user()
+True
+>>> login_user(taro)
+True
+>>> check_project_access(p)
+False
+>>> ctx.pop()
+>>> exit()
+```
+
+![flask shell で hanako と taro の判定を見た結果](./screenshots/day17/s1-access.png)
+
+`app.test_request_context("/")` と `push()` は、Day 10 で使った「ブラウザから開いたときと同じ状態」を作る書き方です。`current_user` はこの状態の中でしか読めません。
+
+hanako はメンバーなので `True` です。taro は作成者ではなく、メンバーにも入っていないので `False` になりました。判定の 3 つ目の条件で、hanako だけが当たっています。
+
+#### 確認ポイント
+
+- `p.id` に数が出る（入れたプロジェクトに番号が付いた）
+- hanako の `check_project_access(p)` が `True`、taro が `False` になる
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `ImportError: cannot import name 'check_project_access' from 'app.routes.project'` | `project.py` を保存していないか、関数の名前を打ち間違えた | 保存してから `exit()` で閉じ、`flask shell` を開き直す |
+| `IndentationError: unexpected indent` | 2 つ目以降のブロックの行頭の空白がずれた | `def` の行を行頭から書き、中の行は空白 4 つにそろえる |
+| `AttributeError: 'NoneType' object has no attribute 'is_authenticated'` | `ctx.push()` を打つ前に `check_project_access` を呼んだ。この状態の外では `current_user` が `None` になる | `ctx = app.test_request_context("/")` と `ctx.push()` を打ってから呼ぶ |
+| `NameError: name 'Task' is not defined` | 1 行目の `from app.models.task import …` を打っていない | 1 行目から打ち直す |
+
+### Step 2: 一覧画面を書く（18分）
+
+`app/templates/project/list.html` を作り、プロジェクトを表に並べる画面を書きます。Step 1 の `list_projects` が `render_template("project/list.html", projects=projects)` で呼ぶテンプレートです。
+
+```text
+redmine-clone/
+└── app/
+    └── templates/
+        ├── base.html
+        └── project/
+            └── list.html   ← 今作る（project フォルダも今作る）
+```
+
+#### 1 つ目のブロック: 見出しと表の枠
+
+```jinja
+{# filepath: app/templates/project/list.html #}
+{% extends "base.html" %} {% block title %}プロジェクト一覧{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">プロジェクト一覧</h1>
+  </div>
+  <table class="table table-hover">
+    <thead>
+      <tr><th>プロジェクト名</th><th>説明</th><th>ステータス</th><th>作成日</th><th></th></tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+```
+
+1 行目の `{# filepath: … #}` の行は打ちません。
+
+見出しを囲む `d-flex justify-content-between` の `<div>` は、見出しを左、ボタンを右に並べる Bootstrap の class です。今日はボタンがありません。Day 18 で右側に「新規プロジェクト」のボタンを足します。表の見出しの最後の空の `<th></th>` も、Day 18 で編集・削除のボタンを置く列です。
+
+#### 2 つ目のブロック: 表の中身
+
+```jinja
+{# filepath: app/templates/project/list.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+    <tbody>
+      {% for project in projects %}
+      <tr>
+        <td><a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a></td>
+        <td>{{ project.description|truncate(50) }}</td>
+        <td>{{ "完了" if project.status == "completed" else "進行中" }}</td>
+        <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-muted">プロジェクトはまだありません。</td></tr>
+      {% endfor %}
+    </tbody>
+{# ... #}
+```
+
+`{# ... #}` は打たない印です。1 つ目のブロックの `<tbody>` と `</tbody>` の間に、`{% for project in projects %}` から `{% endfor %}` までの 10 行を入れます。
+
+`{% for %}` に `{% else %}` を書くと、`projects` が空のときだけ `else` の下の行が出ます。プロジェクトに入っていない人には「プロジェクトはまだありません。」の 1 行が出ます。`colspan="5"` は、1 つのマスを 5 列分の幅につなげる指定です。
+
+`|` の右に書いた `truncate(50)` がテンプレートフィルターです。左の値を受け取って作り変えた値を画面に出します。
+
+| 書き方 | 出るもの |
+|--------|---------|
+| `project.description\|truncate(50)` | 説明の先頭 50 文字ほど。長い説明は切って最後に `...` を付ける |
+| `project.created_at.strftime('%Y-%m-%d')` | 作った日時を `2026-10-31` の形の文字にする。これはフィルターでなく日時のメソッド |
+| `"完了" if … else "進行中"` | 状態の `completed` を「完了」、それ以外を「進行中」にする |
+
+フィルターは Jinja に初めから入っているものが多くあります。`{{ projects|length }}` と書けば一覧の件数が出ます。Step 4 では、入っていないフィルターを 2 つ自分で作ります。
+
+#### 確認方法
+
+`project_bp` を登録するのは Step 4 なので、まだ画面は開けません。テンプレートの書き間違いだけを先に確かめます。`poetry run flask shell` を開いて 1 行打ちます。
+
+```text
+>>> app.jinja_env.get_template("project/list.html")
+<Template 'project/list.html'>
+>>> exit()
+```
+
+`get_template` はテンプレートのファイルを読み、Jinja の文法で読めるかを確かめます。`{% endfor %}` の閉じ忘れのような書き間違いがあれば、ここでエラーになります。`<Template 'project/list.html'>` が出れば読めています。
+
+```mermaid
+flowchart LR
+    A["list_projects<br>（Step 1）"] -->|projects を渡す| B["list.html<br>（Step 2）"]
+    B --> C{"projects が空か"}
+    C -->|空でない| D["1 件ごとに<br>表の行を出す"]
+    C -->|空| E["まだありません<br>の 1 行を出す"]
+```
+
+#### 確認ポイント
+
+- `get_template("project/list.html")` が `<Template 'project/list.html'>` を返す
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `jinja2.exceptions.TemplateNotFound: project/list.html` | `templates` の下に `project` フォルダを作っていないか、ファイルの名前が違う | `app/templates/project/list.html` の場所と名前を見直す |
+| `jinja2.exceptions.TemplateSyntaxError: Unexpected end of template.` | `{% endfor %}` か `{% endblock %}` を書き忘れた | 2 つ目のブロックと見比べて足す |
+
+### Step 3: 詳細画面を書く（20分）
+
+`app/templates/project/detail.html` を作り、1 つのプロジェクトの名前・説明・タスクの数を出す画面を書きます。Step 1 の `detail` が `statistics=stats` で渡した辞書をここで使います。
+
+```text
+redmine-clone/
+└── app/
+    └── templates/
+        └── project/
+            ├── detail.html   ← 今作る
+            └── list.html
+```
+
+#### 1 つ目のブロック: 名前と説明
+
+```jinja
+{# filepath: app/templates/project/detail.html #}
+{% extends "base.html" %} {% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <nav class="breadcrumb">
+    <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
+    <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
+    <span class="breadcrumb-item active">{{ project.name }}</span>
+  </nav>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">
+      {{ project.name }} <span class="badge bg-primary">{{ project.status }}</span>
+    </h1>
+    <div class="d-flex gap-2">
+    </div>
+  </div>
+
+  <div class="p-3 bg-light rounded mb-3">
+    {{ project.description|default('説明なし', true)|nl2br }}
+  </div>
+</div>
+{% endblock %}
+```
+
+`<nav class="breadcrumb">` はパンくずリスト（今いる画面までの道筋を「ホーム / プロジェクト一覧 / 社内報の作成」のように並べたリンク）です。一覧へ戻るリンクをここに置きます。
+
+中が空の `<div class="d-flex gap-2">` は、Day 18 で編集・削除のボタンを置く場所です。
+
+説明の行は、2 つのフィルターを左から順に通します。
+
+| 順 | フィルター | していること |
+|----|-----------|-------------|
+| 1 | `default('説明なし', true)` | 説明が空なら「説明なし」に置き換える。`true` を付けると `None` だけでなく空の文字 `""` も置き換える |
+| 2 | `nl2br` | 改行を `<br>` に変える。Step 4 で自分で作るフィルター |
+
+HTML では、文字の中の改行は画面で空白 1 つになります。説明に打った改行を画面でも改行として見せるには、改行の位置に `<br>` のタグを置く必要があります。
+
+#### 2 つ目のブロック: タスクの数と進み具合
+
+```jinja
+{# filepath: app/templates/project/detail.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+    {{ project.description|default('説明なし', true)|nl2br }}
+  </div>
+
+  <p>
+    総タスク {{ statistics.total_tasks }} 件 ／ 完了 {{ statistics.done_tasks }} 件 ／
+    進行中 {{ statistics.in_progress_tasks }} 件 ／ 総作業時間 {{ statistics.total_minutes|format_time }}
+  </p>
+  <div class="progress mb-4">
+    <div class="progress-bar bg-success" style="width: {{ statistics.completion_rate }}%">
+      {{ "%.1f"|format(statistics.completion_rate) }}%
+    </div>
+  </div>
+</div>
+{# ... #}
+```
+
+説明の `</div>` と、いちばん外側の `</div>` の間に、空行を 1 行あけて `<p>` から 9 行を入れます。
+
+| 書き方 | 出るもの |
+|--------|---------|
+| `statistics.total_minutes\|format_time` | 分の数を `2:15` のような「時間:分」の形にする。Step 4 で作るフィルター |
+| `"%.1f"\|format(statistics.completion_rate)` | 割合を小数点以下 1 けたの文字にする。`50` なら `50.0` |
+| `style="width: {{ … }}%"` | 緑の帯の幅を完了の割合にする |
+
+`progress` と `progress-bar` は、帯グラフを描く Bootstrap の class です。グラフの部品を足さなくても、幅を割合にした `<div>` で進み具合を見せられます。
+
+#### 確認方法
+
+Step 2 と同じく、`poetry run flask shell` でテンプレートを読みます。
+
+```text
+>>> app.jinja_env.get_template("project/detail.html")
+Traceback (most recent call last):
+  …（途中の行は省いています）
+jinja2.exceptions.TemplateAssertionError: No filter named 'nl2br'.
+>>> exit()
+```
+
+`No filter named 'nl2br'.` は「`nl2br` という名前のフィルターがありません」という意味です。Jinja は読むときに、使っているフィルターが全部あるかを確かめます。`nl2br` と `format_time` は Jinja に無い名前なので、Step 4 で作るまではこのエラーが出ます。
+
+このエラーが出たことは、ファイルの文法が正しく読めた印でもあります。`{% endblock %}` の閉じ忘れがあれば、`nl2br` を調べる前の段階で `TemplateSyntaxError` が出ます。
+
+#### 確認ポイント
+
+- `get_template("project/detail.html")` のエラーが `No filter named 'nl2br'.` になる
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `jinja2.exceptions.TemplateSyntaxError: Unexpected end of template.` | `{% endblock %}` を書き忘れた | 1 つ目のブロックの最後の行と見比べて足す |
+| `jinja2.exceptions.TemplateNotFound: project/detail.html` | ファイルを `templates/project/` の外に作った | `app/templates/project/detail.html` に置き直す |
+| `No filter named 'nl2bf'.` のように名前が少し違う | フィルターの名前を打ち間違えた | `nl2br`（エヌ・エル・ツー・ビー・アール）に直す |
+
+### Step 4: フィルターを足し、project_bp を登録する（17分）
+
+`app/__init__.py` の `create_app` に、Step 3 で使った 2 つのフィルターを作り、`project_bp` を登録します。4 つのブロックに分けて書きます。
+
+#### 1 つ目のブロック: markupsafe を読む
+
+```python
+# filepath: app/__init__.py
+# ◆ import に追加
+from flask_wtf.csrf import CSRFProtect
+from markupsafe import Markup, escape
+from sqlalchemy.orm import DeclarativeBase
+```
+
+前後の 2 行は今ある行で、足す場所の目印です。間の `from markupsafe import Markup, escape` の 1 行を足します。
+
+markupsafe は Jinja が自動エスケープに使っている部品です。Flask と一緒に入っているので、`poetry add` は要りません。
+
+| 名前 | していること |
+|------|-------------|
+| `escape(文字)` | `<` を `&lt;`、`>` を `&gt;` のように、HTML のタグとして働く文字を無害な文字に直す |
+| `Markup(文字)` | 「この文字は安全な HTML です」と印を付ける。Jinja は印の付いた文字をエスケープせずにそのまま出す |
+
+#### 2 つ目のブロック: nl2br フィルター
+
+```python
+# filepath: app/__init__.py
+# ◆ create_app を置き換え
+    # ...
+        setup_logging(app)
+
+    # nl2brフィルターの追加
+    @app.template_filter("nl2br")
+    def nl2br_filter(text):
+        if not text:
+            return ""
+        # 先に escape してから <br> を足す。escape しないまま Markup にすると、
+        # 入力に含まれる <script> がそのまま HTML として出てしまう
+        lines = str(text).split("\n")
+        return Markup("<br>").join(escape(line) for line in lines)
+    from app.routes.main import main_bp
+    # ...
+```
+
+`setup_logging(app)` の行と `from app.routes.main import main_bp` の行の間に入れます。`setup_logging(app)` の下に空行を 1 行あけ、`# nl2brフィルターの追加` から 9 行を書きます。最後の行の後ろには空行をあけずに、`from app.routes.main …` の行が続きます。
+
+`@app.template_filter("nl2br")` は、すぐ下の関数を `nl2br` という名前のフィルターとして Jinja に登録するデコレーターです。テンプレートの `{{ 値|nl2br }}` は、この関数を `nl2br_filter(値)` の形で呼びます。
+
+関数の中でしていることを、Step 1 で入れた説明で追います。
+
+```mermaid
+flowchart TD
+    A["11月号の記事を集める\n&lt;b&gt;締め切り&lt;/b&gt;は20日"] -->|"split で改行ごとに分ける"| B["11月号の記事を集める<br>（1 行目）"]
+    A --> C["&lt;b&gt;締め切り&lt;/b&gt;は20日<br>（2 行目）"]
+    B -->|escape| D["そのまま"]
+    C -->|escape| E["&amp;lt;b&amp;gt;締め切り&amp;lt;/b&amp;gt;は20日"]
+    D --> F["Markup の br で<br>つないで返す"]
+    E --> F
+```
+
+順番が大事です。先に 1 行ずつ `escape` で無害にしてから、`Markup("<br>")` でつなぎます。`<br>` は自分で書いた安全なタグなので、`Markup` の印を付けて HTML として働かせます。
+
+逆の順で書くと穴があきます。`Markup(text.replace("\n", "<br>"))` と書けば短く済みます。しかし、この形は利用者が打った `<script>` にまで「安全」の印を付けます。Jinja は印の付いた文字をエスケープしないので、`<script>` が命令としてブラウザで動きます。これが XSS（クロスサイトスクリプティング）です。
+
+テンプレートで `{{ project.description|safe }}` と書いても同じ穴があきます。`safe` は「エスケープしない」という Jinja のフィルターです。利用者が打った文字に `|safe` を使わないでください。
+
+#### 3 つ目のブロック: format_time フィルター
+
+```python
+# filepath: app/__init__.py
+# ◆ create_app を置き換え
+    # ...
+        return Markup("<br>").join(escape(line) for line in lines)
+
+    # 時間フォーマット用フィルター
+    @app.template_filter("format_time")
+    def format_time_filter(minutes):
+        if not minutes:
+            return "0:00"
+        minutes = int(
+            minutes
+        )  # time_spent は Float 列なので、表示の前に整数の分にそろえる
+        hours = minutes // 60
+        mins = minutes % 60
+        return f"{hours}:{mins:02d}"
+    from app.routes.main import main_bp
+    # ...
+```
+
+2 つ目のブロックの `return Markup(…)` の行の下に、空行を 1 行あけて `# 時間フォーマット用フィルター` から 11 行を書きます。ここも最後の行の後ろに空行はあけません。
+
+分の数を「時間:分」の文字にします。135 分を例に追います。
+
+| 行 | 135 のとき | していること |
+|----|-----------|-------------|
+| `int(minutes)` | `135` | 作業時間の列は小数も入る型なので、整数の分にそろえる |
+| `minutes // 60` | `2` | 60 で割った商。時間 |
+| `minutes % 60` | `15` | 60 で割った余り。分 |
+| `f"{hours}:{mins:02d}"` | `2:15` | `:02d` は 2 けたにそろえて左を 0 で埋める指定。5 分なら `05` |
+
+`if not minutes:` は、`None` と `0` のどちらでも `"0:00"` を返すための条件です。作業時間の無いタスクだけのプロジェクトでも画面が開けます。
+
+`int(` の後ろで改行している 3 行は、`minutes = int(minutes)` と同じ 1 つの文です。行の最後のコメントが長いので、括弧の中で折り返して 1 行を短くしてあります。Python は括弧が閉じるまでを 1 つの文として読みます。
+
+#### 4 つ目のブロック: project_bp の登録
+
+```python
+# filepath: app/__init__.py
+# ◆ create_app を置き換え
+    # ...
+    from app.routes.main import main_bp
+    from app.routes.project import project_bp
+    from app.routes.user import user_bp
+    # ...
+    app.register_blueprint(user_bp)
+    app.register_blueprint(project_bp)
+
+    return app
+```
+
+2 か所に 1 行ずつ足します。1 行目の `from app.routes.project import project_bp` は、`main_bp` と `user_bp` の import の間です。2 行目の `app.register_blueprint(project_bp)` は、`app.register_blueprint(user_bp)` の下です。Day 12 で `user_bp` を登録したときと同じ 2 行の組です。
+
+#### 確認方法
+
+登録した URL を `flask routes` で見ます。
+
+```text
+poetry run flask routes
+```
+
+```text
+Endpoint               Methods    Rule
+---------------------  ---------  ---------------------------
+main.index             GET        /
+project.detail         GET        /projects/<int:project_id>/
+project.detail         GET        /projects/<int:project_id>
+project.list_projects  GET        /projects/
+static                 GET        /static/<path:filename>
+```
+
+この後に `user.` で始まる行が続きます。`project.` で始まる 3 行が今日の URL です。`project.detail` が 2 行あるのは、Step 1 で `route` を 2 つ重ねたからです。
+
+続けて、`poetry run flask shell` でフィルターを直接呼びます。`app.jinja_env.filters` はフィルターの名前と関数を並べた辞書です。
+
+```text
+>>> nl2br = app.jinja_env.filters["nl2br"]
+>>> nl2br("11月号の記事を集める\n<b>締め切り</b>は20日")
+Markup('11月号の記事を集める<br>&lt;b&gt;締め切り&lt;/b&gt;は20日')
+>>> format_time = app.jinja_env.filters["format_time"]
+>>> format_time(135)
+'2:15'
+>>> format_time(None)
+'0:00'
+>>> app.jinja_env.get_template("project/detail.html")
+<Template 'project/detail.html'>
+>>> exit()
+```
+
+![flask routes とフィルターを呼んだ結果](./screenshots/day17/s4-filters.png)
+
+`nl2br` の結果では、改行の位置が `<br>` になり、打った `<b>` は `&lt;b&gt;` に直っています。ブラウザは `&lt;` を `<` の文字として見せるだけで、タグとしては扱いません。Step 3 でエラーになった `detail.html` も、フィルターができたので読めるようになりました。
+
+#### 確認ポイント
+
+- `flask routes` に `project.list_projects` と `project.detail` が出る
+- `nl2br(…)` の結果に `<br>` と `&lt;b&gt;` が入る
+- `format_time(135)` が `'2:15'`、`format_time(None)` が `'0:00'` になる
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `NameError: name 'Markup' is not defined` | 1 つ目のブロックの import を足していない | `from markupsafe import Markup, escape` を足す |
+| `flask routes` に `project.` の行が出ない | 4 つ目のブロックの `register_blueprint(project_bp)` を足していない | `app.register_blueprint(user_bp)` の下に足す |
+| `KeyError: 'format_time'` | `@app.template_filter("format_time")` の名前を打ち間違えた | デコレーターの中の名前を `format_time` に直す |
+| `IndentationError: unindent does not match any outer indentation level` | フィルターの `def` の行頭が `create_app` の中の行とそろっていない | `@app.template_filter` と `def` の行頭を空白 4 つにする |
+
+### Step 5: flask run で画面を開いて確かめる（10分）
+
+hanako と taro の 2 人で開き、メンバーかどうかで見え方が変わることを確かめます。`poetry run flask run --debug` で起動します。
+
+ナビにはまだプロジェクトへのリンクがありません。URL はアドレスバーに打ちます。
+
+#### hanako で開く
+
+1. `http://127.0.0.1:5000/login` を開き、`hanako@example.com` とパスワード `aikotoba456` で送る
+2. `http://127.0.0.1:5000/projects/` を開く
+3. 一覧の「社内報の作成」のリンクを押す
+
+2 は見出し「プロジェクト一覧」の画面で、Step 1 で入れた「社内報の作成」の行が出ます。
+
+![hanako の一覧に社内報の作成の行が出た画面](./screenshots/day17/list.png)
+
+説明の欄に `<b>締め切り</b>` が文字のまま出ています。打った `<b>` は太字のタグとして働いていません。Jinja の自動エスケープが `<` を `&lt;` に直したからです。説明の改行は、一覧では空白 1 つになっています。一覧の説明には `nl2br` を通していないからです。
+
+3 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横に `active` の札、その下の灰色の枠に説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからで、2 行目の `<b>` はここでも文字のままです。
+
+その下には「総タスク 2 件 ／ 完了 1 件 ／ 進行中 0 件 ／ 総作業時間 2:15」が出ます。90 分と 45 分を足した 135 分を、`format_time` が `2:15` にしました。緑の帯は半分まで伸びて `50.0%` が出ます。2 件のうち 1 件が完了だからです。
+
+札の `active` は表の `status` の列の値をそのまま出しています。一覧では「進行中」と日本語にしているので、詳細の札だけ英語のままです。
+
+#### taro で開く
+
+右上の「ログアウト」を押してから、次の順に開きます。
+
+1. `http://127.0.0.1:5000/login` を開き、`taro@example.com` とパスワード `himitsu123` で送る
+2. `http://127.0.0.1:5000/projects/` を開く
+3. アドレスバーに `http://127.0.0.1:5000/projects/1/` と打って開く
+
+2 では「プロジェクトはまだありません。」の 1 行だけが出ます。taro は「社内報の作成」のメンバーではないので、`list_projects` の探す条件に当たりません。
+
+3 では詳細の画面にならず、一覧の画面へ戻されます。上に赤い枠で「このプロジェクトにアクセスする権限がありません。」が出ます。`1` の部分は、Step 1 の `p.id` で出た数に変えて打ちます。
+
+![taro が詳細の URL を開いて一覧へ戻された画面](./screenshots/day17/denied.png)
+
+URL を知っていても、見てよい人でなければ中身は出ません。これが Step 1 の `check_project_access` の役目です。
+
+```mermaid
+sequenceDiagram
+    participant B as taro のブラウザ
+    participant F as detail 関数
+    participant D as データベース
+    B->>F: GET /projects/1/
+    F->>D: get_or_404 で社内報の作成を読む
+    F->>F: check_project_access が False
+    F-->>B: 302 で /projects/ へ（知らせを積む）
+    B->>F: GET /projects/
+    F-->>B: 200 一覧（赤い枠の知らせ）
+```
+
+ターミナルには次の記録が出ます。
+
+```text
+127.0.0.1 - - [31/Oct/2026 07:21:00] "GET /projects/ HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 07:21:00] "GET /projects/1/ HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/ HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/1/ HTTP/1.1" 302 -
+127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/ HTTP/1.1" 200 -
+```
+
+![hanako と taro で開いたときのターミナルの記録](./screenshots/day17/flask-run.png)
+
+上の 2 行が hanako、下の 3 行が taro です。同じ `/projects/1/` に、hanako には `200`、taro には `302` が返りました。ログインの行は省いています。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
+
+#### 入れたプロジェクトを消す
+
+確かめに使ったプロジェクトとタスクを消して、表を空に戻します。Day 18 では画面からプロジェクトを作るので、ここで残すと一覧に混ざります。`poetry run flask shell` を開いて 1 行ずつ打ちます。`for` の行の後は `...` が出るので、空白 4 つの後に `db.session.delete(task)` を打ち、次の `...` で Enter だけを押します。
+
+```text
+>>> p = db.session.get(Project, 1)
+>>> for task in p.tasks:
+...     db.session.delete(task)
+...
+>>> db.session.delete(p)
+>>> db.session.commit()
+>>> db.session.execute(db.select(Project)).scalars().all()
+[]
+>>> exit()
+```
+
+タスクを先に消すのは、タスクの `project_id` の列が空にできない決まりだからです。プロジェクトだけを先に消そうとすると、SQLAlchemy はタスクの `project_id` を空にしようとして、データベースに断られます。最後の `[]` は、プロジェクトの表が空に戻った印です。
+
+#### 確認ポイント
+
+- hanako の `/projects/` に「社内報の作成」の行が出て、説明の `<b>` が文字のまま見える
+- hanako の詳細に「総作業時間 2:15」と `50.0%` が出る
+- taro の `/projects/` は「プロジェクトはまだありません。」になる
+- taro が `/projects/1/` を開くと一覧へ戻り、赤い枠の知らせが出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `/projects/` が `Not Found` になる | Step 4 の `register_blueprint(project_bp)` が無い | Step 4 の 4 つ目のブロックを見直す |
+| hanako の一覧に何も出ない | Step 1 の確認方法で `p.add_member(hanako)` を打っていない | `flask shell` で `p = db.session.get(Project, 1)`・`p.add_member(hanako)`・`db.session.commit()` を打つ |
+| 詳細で `ZeroDivisionError: division by zero` が出る | `completion_rate` の `if total_tasks > 0 else 0` が無い | Step 1 の 5 つ目のブロックと見比べて足す |
+| 説明の `<b>締め切り</b>` が太字になる | `nl2br_filter` で `escape` を通していないか、テンプレートに `\|safe` を書いた | Step 4 の 2 つ目のブロックと見比べ、`escape(line)` の形に直す |
+| 消すときに `IntegrityError: NOT NULL constraint failed: task.project_id` が出る | タスクより先にプロジェクトを消した | `db.session.rollback()` を打ってから、`for` の 3 行でタスクを先に消す |
+
+### Step 6: git add と git commit でこの Day の終わりを残す（3分）
+
+今日の変更を記録します。先に `git status` で変わったファイルを見ます。
+
+```text
+git status
+```
+
+```text
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   app/__init__.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/routes/project.py
+	app/templates/project/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+`app/templates/project/` はフォルダごと新しいので、中の 2 つのファイルは 1 行にまとめて出ます。今日は表の形を変えていないので、`migrations/versions/` の記録ファイルは増えません。
+
+```mermaid
+flowchart LR
+    A["__init__.py（書き換え）<br>project.py・list.html・detail.html（新しい）"] -->|git add .| B["次の記録に入れるもの"]
+    B -->|git commit| C["今日の記録"]
+```
+
+```text
+git add .
+git commit -m "プロジェクトの一覧と詳細の画面とフィルターを足す"
+git log --oneline -1
+```
+
+```text
+[main 38c79d4] プロジェクトの一覧と詳細の画面とフィルターを足す
+ 4 files changed, 154 insertions(+)
+ create mode 100644 app/routes/project.py
+ create mode 100644 app/templates/project/detail.html
+ create mode 100644 app/templates/project/list.html
+38c79d4 プロジェクトの一覧と詳細の画面とフィルターを足す
+```
+
+先頭の 7 文字はあなたの画面では違う文字になります。
+
+![git status から git log までの結果](./screenshots/day17/git-commit.png)
+
+#### 確認ポイント
+
+- `git log --oneline -1` に `プロジェクトの一覧と詳細の画面とフィルターを足す` が出る
+- `git status` を打ち直すと `nothing to commit, working tree clean` が出る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `4 files changed` ではなく `3 files changed` になる | どれかのファイルを保存していない | 保存してから `git add .` と `git commit` をもう一度打つ |
+| `git status` の一覧に `instance/` が出る | 配布の `.gitignore` を書き換えたか消した | 配布の ZIP から `.gitignore` を `redmine-clone` の直下へ戻す |
+
+## 今日手に入れたもの
+
+ログインした人が、自分の入っているプロジェクトを一覧と詳細の画面で見られるようになりました。詳細ではタスクの数と作業時間の合計、完了の割合を帯で見せます。
+
+見てよいかの判定は `check_project_access` の 1 か所にまとめました。URL を直接打っても、メンバーでない人には中身が出ません。利用者が打った説明は、改行だけを `<br>` にして、タグは文字のまま出します。`nl2br` は先に `escape` してから `Markup` でつなぐ順で書いたので、Jinja の自動エスケープの守りを崩していません。
+
+## 今日学んだ用語
+
+| 用語 | 意味 |
+|------|------|
+| 認証 | 来た人が誰かを確かめること。`@login_required` とログイン画面が受け持つ |
+| 認可 | 確かめた人が、その操作をしてよいかを判定すること。今日の `check_project_access` |
+| `url_prefix` | Blueprint の URL の頭にそろえて付ける文字。今日は `/projects` |
+| `<int:project_id>` | URL の一部を数として受け取り、ビュー関数の引数に渡す書き方 |
+| `any()` | 関係の相手の中に、条件に合う行が 1 つでもあるかを見る探す条件 |
+| テンプレートフィルター | `{{ 値\|名前 }}` の形で、画面に出す前の値を作り変える関数 |
+| `@app.template_filter` | 自分で書いた関数をフィルターとして Jinja に登録するデコレーター |
+| `{% for %}` の `{% else %}` | 並べるものが空のときだけ出す行を書く場所 |
+| パンくずリスト | 今いる画面までの道筋を並べたリンク |
+| XSS | 打たれた文字に HTML の命令を混ぜ、ほかの人の画面で動かす攻撃 |
+| エスケープ | `<` を `&lt;` のように、タグとして働く文字を無害な文字に直すこと |
+| `escape` | markupsafe の関数。文字をエスケープした `Markup` を返す |
+| `Markup` | 「安全な HTML」の印を付けた文字。Jinja はエスケープせずに出す |
+| `\|safe` | エスケープしないで出す Jinja のフィルター。利用者が打った文字には使わない |
+
+## 理解チェック
+
+今日書いたコードと出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
+
+**Q1. taro が `/projects/1/` を開くと、404 の画面ではなく一覧の画面が出ました。`detail` 関数の中で何が起きましたか。**
+
+A. 番号 1 のプロジェクトは表にあるので、`db.get_or_404` はプロジェクトを返します。その後の `check_project_access` が `False` を返したので、`flash` と `redirect` で一覧へ送られました。
+
+**Q2. `nl2br_filter` の最後の行を `return Markup(str(text).replace("\n", "<br>"))` に変えると、Step 5 の詳細の画面はどう変わりますか。**
+
+A. 説明の `<b>締め切り</b>` が太字になります。`escape` を通さずに全体へ `Markup` の印を付けたので、打たれたタグもそのまま HTML として働きます。`<b>` の代わりに `<script>` が打たれていれば、その命令が見た人のブラウザで動きます。
+
+**Q3. タスクが 1 つも無いプロジェクトの詳細を開くと、総作業時間と帯には何が出ますか。**
+
+A. 総作業時間は `0:00`、帯は幅 0 で `0.0%` が出ます。`total_minutes` は 0 になり、`format_time` の `if not minutes:` が `"0:00"` を返します。`completion_rate` は `if total_tasks > 0 else 0` で 0 になります。
+
+## 次回予告
+
+今日はプロジェクトを `flask shell` から入れました。明日は画面からプロジェクトを作り、名前を直し、消せるようにします。一覧の右上と各行に、今日空けておいた場所へボタンが入ります。
+
+もう 1 つ、これまでの Git の記録を GitHub（Git の記録を預かるインターネット上のサービス）へ送ります。公開の Day に向けた最初の準備です。
+
+---
+
+## 次に読むもの
+
+- 次の日: [Day 18](./day18_プロジェクトの作成・編集・削除とGitHubへのpush.md)
+- 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
+
+<!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
+
+---
+
+## 奥付
+
+| | |
+|---|---|
+| タイトル | Day 17: プロジェクトの一覧と詳細、テンプレートフィルター |
+| 著者 | 磯貝光佑 |
+| 版 | 第1版（2026年10月31日） |
+
+© 2026 磯貝光佑
+
+本書は購入者個人の利用に限ります。本書に掲載されたコードの写経、および自分のプロジェクトへの転用・改変は自由です。本書（PDF・Markdown）および付属コードの再配布・転売・第三者との共有は、形態を問わず禁止します。
+
+<!-- textlint-enable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
