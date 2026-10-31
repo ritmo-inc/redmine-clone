@@ -1513,23 +1513,23 @@
       }
     },
     "26": {
-      "26": {
-        "date": "2026-10-31",
-        "material": "day26_作業時間の記録.md",
-        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day26.txt）",
-        "minutes_total": 136,
-        "minutes_note": "Step の分は 18+20+36+19+18+10+5=126（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 136 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
-        "textlint": "npm run lint:text 全体で 0",
-        "check_quality": "day26 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
-        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 26 の処置の行なし）",
-        "check_day_budget": "rc=0（Day 26 の 136 分は受け入れ済みの超過）",
-        "loop_verify": "verify 26 問題 0 件（day-26-end を取り出したツリー・pytest 106 passed・db upgrade/check・member /tasks/1/time-tracking DOM 1/1・/tasks/1/ DOM 2/2）",
-        "loop_replay": "replay 26 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
-        "ci_fast": "rc=0",
-        "checks_aligned": "day-budget の checks（記録画面の h2 クイック記録、詳細の h2 作業時間と開始のボタン）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
-        "evidence": "コードは reader-tree の day 26 step 1〜5 の commit から写した（task.py 2 ブロック、forms 2、routes 7、time_tracking.html 2、detail.html 2）。flask shell と画面の出力は day-25-end に Step ごとの commit のファイルを重ねた写しで採った（p4/day26/s1.out・s2.out・capture-s4.log・capture-s6.log）",
-        "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare の送り先で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間"
-      }
+      "26": null,
+      "date": "2026-10-31",
+      "material": "day26_作業時間の記録.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day26.txt）",
+      "minutes_total": 136,
+      "minutes_note": "Step の分は 18+20+36+19+18+10+5=126（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 136 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day26 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 26 の処置の行なし）",
+      "check_day_budget": "rc=0（Day 26 の 136 分は受け入れ済みの超過）",
+      "loop_verify": "verify 26 問題 0 件（day-26-end を取り出したツリー・pytest 106 passed・db upgrade/check・member /tasks/1/time-tracking DOM 1/1・/tasks/1/ DOM 2/2）",
+      "loop_replay": "replay 26 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（記録画面の h2 クイック記録、詳細の h2 作業時間と開始のボタン）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
+      "evidence": "コードは reader-tree の day 26 step 1〜5 の commit から写した（task.py 2 ブロック、forms 2、routes 7、time_tracking.html 2、detail.html 2）。flask shell と画面の出力は day-25-end に Step ごとの commit のファイルを重ねた写しで採った（p4/day26/s1.out・s2.out・capture-s4.log・capture-s6.log）",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare の送り先で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間",
+      "note_stray_key": "gates.26.26 は書き手の patch の形の誤り（gates を Day の番号で包んだ）で入った。progress_update の merge は鍵を消せないので null にした。統合担当が消してよい"
     },
     "14": {
       "date": "2026-10-31",
