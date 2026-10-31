@@ -9,6 +9,8 @@
 - replay（付録）: 付録のブロックを注記の Day の day-NN-end と比べ、過去の Day を直す前の版を写した付録を落とすこと
 - reader-tree には apply しないこと
 - 日割りだけで Day0 から Day8（migrate の前まで）を apply すると、各 Day のツリーと一致すること
+- 並行で書く部品: prebuild の Step とファイルの対応、lock の入れ子と排他、progress_update が同時に書いても消えないこと、
+  commit-lock.sh が名指ししたパスだけを commit し、時間切れで rc=75 になり、中の loop_runner が lock を二重に取らないこと
 
 verify_day の本体（pytest・flask db upgrade・flask run）は Flask の入った python が要るので、
 `loop_runner.py --python <venv の python> validate` で回す（ログは HANDOFF に書く）。
@@ -19,10 +21,13 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "loop-runner"))
+# 本物の書き手（prebuild や並行の Day）の commit の lock と待ち合わないよう、自己テストだけの置き場にする
+os.environ["LOOP_LOCK_DIR"] = tempfile.mkdtemp(prefix="loop-lock-")
 import loop_runner as lr  # noqa: E402
 
 results: list[tuple[str, bool, str]] = []
@@ -109,6 +114,74 @@ def reader_cases(d: Path) -> None:
     case("replay: 付録を直した後の版にすれば通る", lr.replay_appendix(tree, mat) == [], str(lr.replay_appendix(tree, mat)))
 
 
+def parallel_cases(plan: "lr.fs.Plan", d: Path) -> None:
+    """並行で書くための部品: Step とファイルの対応・lock・progress の更新・commit-lock.sh。"""
+    import json  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+
+    sys.path.insert(0, str(HERE.parent / "loop-runner"))
+    import progress_update as pu  # noqa: PLC0415
+
+    got = lr.step_plan(plan, 6)
+    case("prebuild: Day 6 の Step 1〜3 に日割りの files を順に当てる", [(k, p) for k, _, p in got] == [("1", "app/routes/main.py"), ("2", "app/templates/main/index.html"), ("3", "app/__init__.py")], str(got))
+    got = lr.step_plan(plan, 9)
+    case("prebuild: migrate の Step はファイル無しの commit、flask shell の Step は commit しない", [(k, p) for k, _, p in got] == [("1", "app/__init__.py"), ("2", "app/models/__init__.py"), ("3", None)], str(got))
+    case("prebuild: 写経の無い Day 30 は Step の commit を作らない", lr.step_plan(plan, 30) == [])
+    raises("prebuild: Step とファイルの数が合わない Day はエラー（Day 5 の .env の Step）", lambda: lr.step_plan(plan, 5), "files")
+
+    with lr.repo_lock("selftest"):
+        with lr.repo_lock("selftest"):
+            inner = True
+        path = lr.LOCK_DIR / "selftest.lock"
+        r = subprocess.run(["flock", "-n", str(path), "true"], capture_output=True)
+    case("lock: 同じプロセスでは入れ子にでき、持っている間は別のプロセスが取れない", inner and r.returncode == 1, f"rc={r.returncode}")
+    r = subprocess.run(["flock", "-n", str(path), "true"], capture_output=True)
+    case("lock: 抜けたら別のプロセスが取れる", r.returncode == 0, f"rc={r.returncode}")
+
+    prog = d / "par-progress.json"
+    prog.write_text(json.dumps({"phase": "x", "reader_tree": {"days": {f"{n:02d}": {"material_commit": None} for n in range(6, 12)}}}) + "\n", encoding="utf-8")
+    raises("progress: 書き手は自分の Day の steps・gates・material_commit 以外を書けない", lambda: pu.apply_patch({}, 6, {"phase": "y"}), "統合担当")
+    raises("progress: snapshot していない Day の material_commit は書けない", lambda: pu.apply_patch({"reader_tree": {"days": {}}}, 6, {"material_commit": "abc"}), "snapshot")
+    merged = pu.apply_patch({"gates": {"06": {"a": 1, "review_fix": {"x": 1}}}}, 6, {"gates": {"b": 2, "review_fix": {"y": 2}}})
+    case("progress: gates はキーごとに混ぜる（前の記録を消さない）", merged["gates"]["06"] == {"a": 1, "b": 2, "review_fix": {"x": 1, "y": 2}}, str(merged))
+    code = (
+        "import sys; sys.path.insert(0, %r); import progress_update as pu; from pathlib import Path\n"
+        "n = int(sys.argv[1])\n"
+        "for i in range(15):\n"
+        "    pu.update(n, {'gates': {f'k{i}': i}, 'material_commit': f'c{n}-{i}'}, None, Path(%r))\n"
+    ) % (str(HERE.parent / "loop-runner"), str(prog))
+    procs = [subprocess.Popen([sys.executable, "-c", code, str(n)]) for n in range(6, 12)]
+    rcs = [p.wait() for p in procs]
+    data = json.loads(prog.read_text(encoding="utf-8"))
+    ok = all(rc == 0 for rc in rcs) and all(len(data["gates"][f"{n:02d}"]) == 15 and data["reader_tree"]["days"][f"{n:02d}"]["material_commit"] == f"c{n}-14" for n in range(6, 12)) and data["phase"] == "x"
+    case("progress: 6 プロセスが同時に 15 回ずつ書いても、どの Day の記録も消えない", ok, f"rcs={rcs} " + json.dumps(data.get("gates", {}))[:400])
+
+    repo = d / "par-repo"
+    repo.mkdir()
+    lr.git(repo, "init", "-q", "-b", "main")
+    (repo / "a.txt").write_text("a\n", encoding="utf-8")
+    (repo / "b.txt").write_text("b\n", encoding="utf-8")
+    lr.git(repo, "add", "b.txt")
+    msg = d / "par-msg.txt"
+    msg.write_text("a だけ\n", encoding="utf-8")
+    script = HERE.parent / "loop-runner/commit-lock.sh"
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+    r = subprocess.run(["bash", str(script), "commit", str(repo), str(msg), "a.txt"], capture_output=True, text=True, env=env)
+    files = lr.git(repo, "show", "--name-only", "--format=", "HEAD", check=False).stdout.split()
+    staged = lr.git(repo, "diff", "--cached", "--name-only").stdout.split()
+    case("commit-lock.sh: 名指ししたパスだけを commit し、他の人が add した物は残す", r.returncode == 0 and files == ["a.txt"] and staged == ["b.txt"], f"rc={r.returncode} {r.stderr} files={files} staged={staged}")
+    r = subprocess.run(["bash", str(script), "commit", str(repo), str(msg), "."], capture_output=True, text=True, env=env)
+    case("commit-lock.sh: 「.」のような全体の指定は断る", r.returncode == 2, f"rc={r.returncode} {r.stderr}")
+    lockfile = lr.LOCK_DIR / "commit.lock"
+    holder = subprocess.Popen(["flock", str(lockfile), "sleep", "3"])
+    time.sleep(0.5)
+    r = subprocess.run(["bash", str(script), "run", "true"], capture_output=True, text=True, env={**env, "COMMIT_LOCK_WAIT": "1"})
+    holder.wait()
+    case("commit-lock.sh: 別の人が持っている間は待ち、時間切れなら rc=75", r.returncode == 75, f"rc={r.returncode} {r.stderr}")
+    r = subprocess.run(["bash", str(script), "run", sys.executable, "-c", "import sys; sys.path.insert(0, %r); import loop_runner as lr\nwith lr.repo_lock('commit', timeout=2): print('ok')" % str(HERE.parent / "loop-runner")], capture_output=True, text=True, env=env)
+    case("commit-lock.sh run の中の loop_runner は同じ lock を二重に取らない（止まらない）", r.returncode == 0 and "ok" in r.stdout, f"rc={r.returncode} {r.stdout} {r.stderr}")
+
+
 def main() -> int:
     ok = lr.dom_check(HTML, [{"css": "h1", "text": "プロジェクト一覧"}, {"css": "nav a.nav-link", "text": "ログイン"}, {"css": "table a", "text": "Alpha"}, {"css": "form input[name=csrf_token]", "count": 1}, {"css": "input[name=email]"}])
     case("DOM: 在るものは通る（子孫・class・属性・数）", ok == [], str(ok))
@@ -168,6 +241,7 @@ def main() -> int:
             case("後の Day の tag があれば snapshot しない（HEAD が Day 4 の終わりでない）", "後の Day" in str(e), str(e))
 
         reader_cases(Path(d))
+        parallel_cases(plan, Path(d))
 
     failed = [r for r in results if not r[1]]
     for name, passed, detail in results:

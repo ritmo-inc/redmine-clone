@@ -22,14 +22,27 @@
   retag                         「day NN end」の commit に tag を打ち直し、bare の写しと progress.json を合わせる
   validate [--days 1-29]        reader-tree とは別の場所（build/loop-runner/validate）で、日割りだけから
                                 apply → verify → snapshot を Day 順に回し、最後のツリーが app/ と一致するかを見る
+  prebuild --days 6-30 [--no-verify]
+                                reader-tree の Day を日割りだけから先に作る。日割りの Step ごとに1ファイルを当てて
+                                「day NN step K: 題」で commit し（migrate の Step は flask db migrate）、verify → snapshot する。
+                                Day のコードは日割りで決まっているので、教材を書く前にツリーを作っておけば Day を並行で書ける
+  context N                     Day N の書き手が知っておくこと（前の Day の題・概念・Step・ファイルと、Day N の Step と commit の対応）
+  free-port                     空いているポートを1つ出す（並行で flask run するときに 5000 を取り合わないため）
 
 Flask の入った python を --python で渡す（reader-tree なら build/reader-tree/.venv/bin/python）。
+
+並行で動かすときの決まり（scratchpad の p4/parallel-protocol.md）:
+- reader-tree を変えるコマンド（step・snapshot・fix-step・retag・prebuild）と progress.json の書き込みは、
+  build/locks/commit.lock の flock の中で行う。commit-lock.sh が同じファイルを使うので、本体の commit とも直列になる。
+- verify は毎回別の作業フォルダ（build/loop-runner/verify/dayNN-XXXX）と空いているポートを使う。
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
+import fcntl
 import html.parser
 import http.cookiejar
 import json
@@ -45,7 +58,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts/curriculum-qa"))
@@ -64,6 +77,56 @@ SECRET = "loop-runner-secret"
 
 class LoopError(Exception):
     pass
+
+
+# 自己テストは本物の書き手の lock と待ち合わないよう、LOOP_LOCK_DIR で別の置き場を使う
+LOCK_DIR = Path(os.environ.get("LOOP_LOCK_DIR") or REPO / "build/locks")
+LOCK_ENV = "COMMIT_LOCK_HELD"
+_held: dict[str, int] = {}
+
+
+@contextlib.contextmanager
+def repo_lock(name: str = "commit", timeout: float = 900) -> Iterator[None]:
+    """build/locks/<name>.lock の flock を取る。同じプロセスの中では入れ子にできる。
+
+    commit-lock.sh の中から呼ばれたとき（環境変数 COMMIT_LOCK_HELD が同じファイルを指す）は、親がもう持っているので取らない。
+    取らずに flock すると、同じファイルを2回開いた別々の記述子どうしで待ち合い、止まったままになる。"""
+    path = LOCK_DIR / f"{name}.lock"
+    if _held.get(name) or os.environ.get(LOCK_ENV) == str(path):
+        _held[name] = _held.get(name, 0) + 1
+        try:
+            yield
+        finally:
+            _held[name] -= 1
+        return
+    LOCK_DIR.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as fh:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() > deadline:
+                    raise LoopError(f"{path} の lock を {timeout:.0f} 秒待っても取れません（別の書き手が commit 中のまま止まっている）") from None
+                time.sleep(0.2)
+        _held[name] = 1
+        try:
+            yield
+        finally:
+            _held[name] = 0
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def locked(fn: Any) -> Any:
+    """reader-tree と progress.json を変える関数を commit の lock の中で動かす（並行の書き手と直列にする）。"""
+
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        with repo_lock("commit"):
+            return fn(*args, **kwargs)
+
+    wrapper.__name__, wrapper.__doc__ = fn.__name__, fn.__doc__
+    return wrapper
 
 
 def git(tree: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -251,6 +314,40 @@ def free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def start_flask(python: str, work: Path, env: dict[str, str], log_path: Path, tries: int = 5) -> tuple[subprocess.Popen[bytes], int, Any]:
+    """空いているポートで flask run を起動し、受け付けるまで待つ。
+
+    free_port で選んでから flask が bind するまでの間に、別の書き手の flask が同じ番号を取ることがある。
+    loop-runner どうしは port の lock で選ぶところから受け付けるまでを直列にし、外のプロセスと重なったとき
+    （ログに Address already in use）は別の番号で起動し直す。"""
+    for attempt in range(tries):
+        with repo_lock("port", timeout=300):
+            port = free_port()
+            log = log_path.open("w", encoding="utf-8")
+            proc = subprocess.Popen(
+                [python, "-m", "flask", "--app", "app", "run", "--debug", "--no-reload", "--port", str(port)],
+                cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT,
+            )
+            for _ in range(150):
+                if proc.poll() is not None:
+                    break
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                        break
+                except OSError:
+                    time.sleep(0.2)
+            # つながった相手が別のプロセスで、この flask は bind に失敗して終わる途中、という場合を見分ける
+            time.sleep(0.3)
+        if proc.poll() is None:
+            return proc, port, log
+        log.flush()
+        if "Address already in use" in log_path.read_text(encoding="utf-8") and attempt + 1 < tries:
+            log.close()
+            continue
+        return proc, port, log
+    raise LoopError("flask run の起動を繰り返しても空いているポートが取れません")
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args: Any, **kwargs: Any) -> None:
         return None
@@ -311,14 +408,21 @@ print("SEED " + json.dumps({"ids": ids, "users": users, "problems": problems}))
 
 def verify_day(plan: fs.Plan, n: int, tree: Path, python: str, out: Path | None = None) -> list[str]:
     """Day N のツリーを確かめ、問題の一覧を返す（空なら緑）。"""
-    work = out or WORK / "verify" / f"day{n:02d}"
+    if out is None:
+        # 並行で verify しても作業フォルダ・DB・instance・サーバーのログが重ならないよう、毎回別のフォルダにする
+        (WORK / "verify").mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix=f"day{n:02d}-", dir=WORK / "verify"))
+        work.rmdir()
+    else:
+        work = out
     if work.exists():
         shutil.rmtree(work)
+    print(f"    作業フォルダ: {work}")
     shutil.copytree(tree, work, ignore=shutil.ignore_patterns(".git", ".venv", "instance", "__pycache__", "*.pyc", "*.db"))
     # テストは読者に配らない（scaffold-manifest で除外）。作者の検証のときだけ横に置く
     shutil.copytree(REPO / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(REPO / "pytest.ini", work / "pytest.ini")
-    plugin = work.parent / f"_plugin-day{n:02d}"
+    plugin = work.parent / f"{work.name}-plugin"
     plugin.mkdir(parents=True, exist_ok=True)
     (plugin / "day_tree_filter.py").write_text(cdt.DAYFILTER, encoding="utf-8")
     migrate_days = [int(d["day"]) for d in plan.budget["days"] if any(s.get("kind") == "migrate" for s in d.get("steps", []))]
@@ -369,32 +473,25 @@ def verify_day(plan: fs.Plan, n: int, tree: Path, python: str, out: Path | None 
             ids = seeded["ids"]
             problems += [f"確認用のデータ: {p}" for p in seeded["problems"]]
     problems += run_app_checks(day_entry(plan, n).get("checks", []), work, python, db_file, ids)
+    if out is None and not problems:
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(plugin, ignore_errors=True)
+        (work.parent / f"{work.name}-server.log").unlink(missing_ok=True)
+    elif problems:
+        print(f"    調べるときの作業フォルダ（消していません）: {work}")
     return problems
 
 
 def run_app_checks(checks: list[dict[str, Any]], work: Path, python: str, db_file: Path | None, ids: dict[str, int]) -> list[str]:
     """アプリを flask run で起動し、checks（その Day の確認ポイント）を HTTP と DOM で見る。"""
-    port = free_port()
-    env = flask_env(db_file)
-    log = (work.parent / f"{work.name}-server.log").open("w", encoding="utf-8")
-    proc = subprocess.Popen(
-        [python, "-m", "flask", "--app", "app", "run", "--debug", "--no-reload", "--port", str(port)],
-        cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT,
-    )
+    log_path = work.parent / f"{work.name}-server.log"
+    proc, port, log = start_flask(python, work, flask_env(db_file), log_path)
     problems: list[str] = []
     base = f"http://127.0.0.1:{port}"
     try:
-        for _ in range(100):
-            if proc.poll() is not None:
-                break
-            try:
-                with socket.create_connection(("127.0.0.1", port), timeout=0.5):
-                    break
-            except OSError:
-                time.sleep(0.2)
         if proc.poll() is not None:
             log.flush()
-            tail = (work.parent / f"{work.name}-server.log").read_text(encoding="utf-8").strip().splitlines()[-3:]
+            tail = log_path.read_text(encoding="utf-8").strip().splitlines()[-3:]
             return [f"flask run が起動しません（rc={proc.returncode}）: {tail}"]
         print(f"    flask run: {base} で起動")
         clients: dict[str, Client] = {}
@@ -445,6 +542,7 @@ def _day_tags(tree: Path) -> dict[int, str]:
     return out
 
 
+@locked
 def step_commit(n: int, k: str, what: str, tree: Path) -> str:
     """作者が reader-tree で直したコードを、Step の commit にする（照合の単位。fence-spec §6）。"""
     tags = _day_tags(tree)
@@ -464,6 +562,7 @@ def step_commit(n: int, k: str, what: str, tree: Path) -> str:
     return git(tree, "rev-parse", "HEAD").stdout.strip()
 
 
+@locked
 def snapshot_day(n: int, tree: Path, backup: bool = True) -> str:
     tags = _day_tags(tree)
     if n in tags:
@@ -483,6 +582,7 @@ def snapshot_day(n: int, tree: Path, backup: bool = True) -> str:
     return head
 
 
+@locked
 def retag(tree: Path, backup: bool = True) -> list[str]:
     """main の first-parent の「day NN end」の commit に tag を打ち直す。rebase の後に古い commit を指す tag を残さないため。"""
     want: dict[int, str] = {}
@@ -515,6 +615,7 @@ def retag(tree: Path, backup: bool = True) -> list[str]:
 FIX_STATE = "loop-runner-fix.json"
 
 
+@locked
 def fix_step(n: int, k: str, tree: Path, phase: str) -> str:
     """過去の Step の commit を1本のまま直す。直した commit を足すのではなく書き換えるのは、古い版の commit が
     照合先の範囲に残ると、直す前の教材がそのまま通ってしまうため（fence-spec §6）。"""
@@ -549,6 +650,7 @@ def fix_step(n: int, k: str, tree: Path, phase: str) -> str:
     return fixed
 
 
+@locked
 def push_backup(tree: Path, retagged: list[str] | None = None) -> None:
     """bare の写し（build/reader-tree.git）へ送る。fix-step の rebase の後は main が早送りにならないので、
     写しが前回送った位置のままのときだけ上書きする（--force-with-lease）。打ち直した tag は名指しで上書きする。"""
@@ -560,6 +662,7 @@ def push_backup(tree: Path, retagged: list[str] | None = None) -> None:
     git(tree, "push", "-q", "backup", "--tags")
 
 
+@locked
 def record_progress(n: int, head: str) -> None:
     data = json.loads(PROGRESS.read_text(encoding="utf-8"))
     days = data.setdefault("reader_tree", {}).setdefault("days", {})
@@ -651,6 +754,108 @@ def validate(plan: fs.Plan, python: str, days: list[int], out: Path) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- prebuild（並行で書くための先回り）
+
+# 日割りの Step のうち、ファイルを変えない Step の題の書き出し（ブラウザで見る・flask shell で試す）
+NO_FILE_PREFIX = ("flask run で画面を開いて確かめる", "flask shell")
+
+
+def step_plan(plan: fs.Plan, n: int) -> list[tuple[str, str, str | None]]:
+    """Day N の日割りの Step のうち commit になるもの: (Step の番号, 題, 当てるファイル)。
+
+    ファイルの Step と日割りの files は同じ順に1対1で並ぶ（Day6〜29 で確かめた）。migrate の Step はファイルが None。
+    数が合わない Day は、どの Step にどのファイルを当てるかが決まらないのでエラーにする。"""
+    d = day_entry(plan, n)
+    files = [f["path"] for f in d["files"]]
+    if not files:
+        # 写経の無い Day（Day30 など）は Step の commit を作らず day-NN-end だけ打つ（fence-spec §9）
+        return []
+    out: list[tuple[str, str, str | None]] = []
+    i = 0
+    for k, s in enumerate(d.get("steps", []), 1):
+        kind = s.get("kind")
+        if kind == "migrate":
+            out.append((str(k), s["title"], None))
+        elif kind or s["title"].startswith(NO_FILE_PREFIX):
+            continue
+        else:
+            if i >= len(files):
+                raise LoopError(f"Day {n} の Step {k}（{s['title']}）に当てるファイルが日割りの files に残っていません")
+            out.append((str(k), s["title"], files[i]))
+            i += 1
+    if i != len(files):
+        raise LoopError(f"Day {n}: ファイルの Step が {i} 個なのに日割りの files が {len(files)} 本あります（Step とファイルの対応が決まりません）")
+    return out
+
+
+def prebuild_day(plan: fs.Plan, n: int, python: str, tree: Path, verify: bool = True) -> list[str]:
+    """reader-tree の Day N を日割りだけから作る（Step ごとの commit → verify → snapshot）。問題の一覧を返す。"""
+    tags = _day_tags(tree)
+    if n in tags:
+        raise LoopError(f"{tag_name(n)} は既にあります")
+    if git(tree, "status", "--porcelain").stdout.strip():
+        raise LoopError("reader-tree に commit していない変更があります")
+    head = git(tree, "rev-parse", "HEAD").stdout.strip()
+    if n - 1 not in tags or git(tree, "rev-parse", f"{tag_name(n - 1)}^{{commit}}").stdout.strip() != head:
+        raise LoopError(f"HEAD が {tag_name(n - 1)} ではありません（prebuild は前の Day の終わりから始めます）")
+    for k, title, path in step_plan(plan, n):
+        if path is None:
+            made = run_migrate(n, tree, python)
+            print(f"  Day {n:02d} step {k}: {made}")
+        else:
+            md = fs.render_fence(path, fs.generate_file(plan, path, n))
+            fs.apply_fences(tree, fs.parse_fences(md, f"day{n:02d}（日割り）"))
+            got = (tree / path).read_text(encoding="utf-8") if (tree / path).is_file() else None
+            if got != plan.text(path, n):
+                raise LoopError(f"Day {n} の Step {k}: {path} を当てた結果が Day {n} のツリーと違います")
+            print(f"  Day {n:02d} step {k}: {path}")
+        step_commit(n, k, title, tree)
+    problems = verify_day(plan, n, tree, python) if verify and plan.day_paths(n) else []
+    if problems:
+        return problems
+    head = snapshot_day(n, tree)
+    print(f"  ✅ {tag_name(n)} = {head[:12]}")
+    return []
+
+
+def context(plan: fs.Plan, n: int, tree: Path) -> str:
+    """Day N の書き手が知っておくこと: 前の Day の題・概念・Step・ファイル（本文がまだ無くても日割りから分かる）と、
+    Day N の Step と reader-tree の commit の対応。"""
+    names = plan.budget.get("concepts", {})
+    out = [f"# Day {n} の前に教えてあること（日割りから。前の Day の本文がまだ無くても、これを前提に書く）"]
+    for d in plan.budget["days"]:
+        m = int(d["day"])
+        if m >= n:
+            continue
+        out.append(f"\n## Day {m}: {d['title']}")
+        for c in d.get("concepts", []):
+            out.append(f"- 概念 {c}: {names.get(c, {}).get('name', '?')}")
+        for k, s in enumerate(d.get("steps", []), 1):
+            out.append(f"- Step {k}: {s['title']}")
+        for f in d.get("files", []):
+            out.append(f"- ファイル {f['path']}（{f.get('anchor') or f.get('mode')}）")
+    me = day_entry(plan, n)
+    out.append(f"\n# Day {n}: {me['title']}")
+    for c in me.get("concepts", []):
+        out.append(f"- 今日の概念 {c}: {names.get(c, {}).get('name', '?')}")
+    commits: dict[str, str] = {}
+    if n - 1 in _day_tags(tree) and n in _day_tags(tree):
+        for line in git(tree, "log", "--reverse", "--format=%h %s", f"{tag_name(n - 1)}..{tag_name(n)}").stdout.splitlines():
+            m2 = fs.STEP_SUBJECT.match(line.split(" ", 1)[1])
+            if m2:
+                commits[m2.group(2)] = line.split(" ", 1)[0]
+    for k, s in enumerate(me.get("steps", []), 1):
+        key = str(k)
+        if key in commits:
+            changed = git(tree, "diff-tree", "--no-commit-id", "--name-only", "-r", commits[key]).stdout.split()
+            shown = ", ".join(changed[:3]) + (f" ほか {len(changed) - 3} 本" if len(changed) > 3 else "")
+            where = f"commit {commits[key]}（{shown}）"
+        else:
+            where = "commit なし（ファイルを変えない Step）"
+        out.append(f"- Step {k}: {s['title']} → {where}")
+    return "\n".join(out)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--python", default=sys.executable, help="Flask の入った python")
@@ -681,6 +886,12 @@ def main(argv: list[str]) -> int:
     va = sub.add_parser("validate")
     va.add_argument("--days")
     va.add_argument("--out", default=str(WORK / "validate"))
+    pb = sub.add_parser("prebuild")
+    pb.add_argument("--days", required=True, help="作る Day の範囲（例 6-30）")
+    pb.add_argument("--no-verify", action="store_true")
+    sub.add_parser("free-port")
+    cx = sub.add_parser("context")
+    cx.add_argument("day", type=int)
     args = ap.parse_args(argv[1:])
     # サブプロセスは Day のツリーを cwd にして動かすので、相対パスの python は絶対パスにしておく
     if os.sep in args.python:
@@ -717,6 +928,9 @@ def main(argv: list[str]) -> int:
             sha = fix_step(args.day, args.step, tree, "begin" if args.begin else "finish")
             print(f"✅ fix-step {'begin' if args.begin else 'finish'}: {sha[:12]}" + ("（ここで直してから --finish）" if args.begin else "（後続を rebase し、retag しました）"))
             return 0
+        if args.cmd == "free-port":
+            print(free_port())
+            return 0
         if args.cmd == "retag":
             moved = retag(tree)
             print(f"✅ retag: 打ち直した tag {moved or 'なし'}")
@@ -738,6 +952,21 @@ def main(argv: list[str]) -> int:
         if args.cmd == "snapshot":
             head = snapshot_day(args.day, tree)
             print(f"✅ {tag_name(args.day)} = {head[:12]}")
+            return 0
+        if args.cmd == "context":
+            print(context(plan, args.day, tree))
+            return 0
+        if args.cmd == "prebuild":
+            lo, _, hi = args.days.partition("-")
+            for n in range(int(lo), int(hi or lo) + 1):
+                with repo_lock("commit"):
+                    problems = prebuild_day(plan, n, args.python, tree, verify=not args.no_verify)
+                for p in problems:
+                    print(f"    ❌ FATAL [prebuild] Day {n}: {p}")
+                if problems:
+                    print(f"❌ prebuild: Day {n} の verify に問題 {len(problems)} 件。Step の commit は残し、snapshot はしていません")
+                    return 1
+            print(f"✅ prebuild: Day {lo}〜{hi or lo} を作りました")
             return 0
         if args.cmd == "validate":
             last = plan.coding_days()[-1]

@@ -235,3 +235,12 @@ tag を打ち直す前に教材を書くと deny されるのが正しい動き�
 | 読むだけの配布ファイル（`base.html` など）の抜粋 | ` ```text ` で 25 行以内に分けて載せ、「読むだけで、打ちません」と本文に書く。filepath 行は付けない | filepath 行は「この内容を書き込む」の印で、照合（§6）の対象になる。配布ファイルを写すブロックに付けると、読者が打つべきものと取り違え、照合も Step の commit を探して止まる |
 | Step の見出し | `### Step K: タイトル（N分）`（`## 実装ステップ一覧` の下）。`check_step_time` が見出しの分と表の分を突き合わせるのは ### の見出しだけなので、### にそろえる | §6 の照合は ## と ### のどちらも読む。分の検査が効く形に寄せる |
 | 付録の照合 | §6 の「付録」の節のとおり（注記の Day の `day-NN-end` と比べる） | 同上 |
+
+## 10. 並行で書くための先回り（prebuild、2026-10-31）
+
+| 項目 | 決定 | 理由 |
+|---|---|---|
+| reader-tree の Day06〜30 | `loop_runner.py prebuild --days 6-30` で日割りだけから先に作った。ファイルを変える Step に `days[].files` を順に1対1で当て（`generate_file` のフェンスをエンジンで当て、日割りの Day のツリーと一致を確かめる）、`kind: migrate` の Step は `flask db migrate`、Step ごとに `day NN step K: 日割りの題` で commit、Day の終わりに verify → snapshot | Day のコードは日割りで決まっている。ツリーが先にあれば、どの Day の教材も前の Day の本文を待たずに照合（§6）できるので、Day を並行で書ける |
+| Step の番号 | 教材の Step K は日割りの `steps` の順番（commit を作らない Step も数える）。ブラウザで見る・`flask shell` で試す・commit/push の Step は commit が無い | §6 の照合は番号で commit を探す。番号を日割りに固定すれば、書き手どうしで決め事が要らない |
+| 書き手と reader-tree | 書き手は reader-tree を変えない。コードを変えたくなったら止めて統合担当に報告し、統合担当が `fix-step`（後の Day は全部 rebase・retag）を直列に打つ | 並行の書き手が reader-tree を変えると、後の Day の commit が書き手ごとに別の物になる |
+| 並行の安全 | reader-tree を変えるコマンド・本体の commit（`scripts/loop-runner/commit-lock.sh`）・progress.json の書き込み（`progress_update.py`）は同じ `build/locks/commit.lock` の flock の中で行う。verify は毎回別の作業フォルダと空いているポート | index・progress.json・ポート 5000 を書き手どうしで取り合わないため |
