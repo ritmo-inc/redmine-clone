@@ -75,7 +75,7 @@
       "09": {
         "tag": "day-09-end",
         "reader_commit": "f5e1bc52349c51527f09989d191412c0ade86291",
-        "material_commit": null,
+        "material_commit": "8cf69e4",
         "at": "2026-10-31T05:28:10+00:00"
       },
       "10": {
@@ -548,6 +548,50 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "09": [
+      {
+        "step": "1",
+        "title": "Migrate を create_app に足す",
+        "minutes": 10,
+        "reader_commit": "6720a32",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "models パッケージを作る",
+        "minutes": 9,
+        "reader_commit": "dc463fe",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "flask db init・migrate・upgrade を実行する",
+        "minutes": 25,
+        "reader_commit": "3564c11",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "flask shell でユーザーを add・commit し、db.select で取り出す",
+        "minutes": 15,
+        "reader_commit": null,
+        "why_no_commit": "flask shell で表を読み書きするだけで、ファイルは変わらない（instance/ は .gitignore で外れる。最後に入れた 2 人を消す）"
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -775,6 +819,22 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day8 checks は本文 Step 3 の確認ポイントと一致。変更なし",
       "evidence": "app/__init__.py は import に追加＋create_app の前に追加／db の後に追加／create_app を置き換え（省略記号）×2 の 4 ブロック、user.py はファイル全体＋User を置き換え×2 の 3 ブロック（各 25 行以内）で step 1・2 の commit から写した。対話モードの出力（DB の URL・NameError _postgres_url・CreateTable・インスタンスの id/is_admin が None・TypeError と try/except・raise ValueError）は pty の Python 3.14 REPL で day-08 step1／end の写しから採り、パスの前半だけ /Users/taro に置き換えた。各エラー（ModuleNotFoundError・NameError Base/db/normalize_database_url・RuntimeError SQLALCHEMY_DATABASE_URI・ImportError base・InvalidRequestError・ArgumentError・MappedAnnotationError・AttributeError string）は写しを壊して実際に出した。Windows の URL の形は ntpath で計算したもので Windows 実機は未確認。Gate 3 は未実施"
+    },
+    "09": {
+      "09": null,
+      "date": "2026-10-31",
+      "material": "day09_マイグレーションで表を作りユーザーを入れて取り出す.md",
+      "minutes_total": 117,
+      "minutes_note": "Step の見出しと表の分は 10+9+25+15+10+3=72（日割りと同じ）。説明とエラーの分 45 分を足した約 117 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day09 単体で 0",
+      "check_quality": "Day09 単体の Step 1〜8 は PASS。corpus の FAIL は他の書き手の書きかけ（day20 の check_why・crossref）だけ",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 9 問題 0 件（day-09-end を取り出したツリー・pytest 4 passed・flask db upgrade で表 1 個・flask db check ずれなし・GET / → 200 h1 Redmine Clone の DOM 1/1）",
+      "loop_replay": "replay 9 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day9 checks（/ の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
+      "evidence": "app/__init__.py は ファイル全体を置き換え＋省略記号の 1 ブロック、models/__init__.py はファイル全体の 1 ブロックで step 1・2 の commit から写し、day-08-end の写しに当てて day-09-end と一致を確かめた。flask db init/migrate/upgrade/current・flask shell（pty で採った add/commit/select/get/IntegrityError/PendingRollbackError/rollback/get_or_404/delete）・flask run・git の出力は day-08-end から作った学習者の写しで採り、パスの前半だけ /Users/taro に置き換えた。models/__init__.py が無いときの No changes in schema detected と metadata が [] になること、from app import models を先頭に置いたときの ImportError、各よくあるエラーは写しを壊して実際に出した。Windows 実機は未確認。Gate 3 は未実施"
     }
   },
   "decisions_prototype": {
