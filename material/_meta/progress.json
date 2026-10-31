@@ -9,14 +9,14 @@
     "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
   ],
   "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
-  "phase": "4（Day05 まで済み）",
-  "next": "Phase 4: Day06 から直列に書く。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「### Step K: …（N分）」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの steps・gates に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。付録は fence-spec §6 の付録の節（注記の Day の day-NN-end と比べる）。",
+  "phase": "4（Day05 まで教材済み。reader-tree は Day06〜30 を日割りから先に作った＝prebuilt）",
+  "next": "Phase 4: Day06〜30 の教材を並行で書く。決まりは下の prebuilt.writer_rules と scratchpad の p4/parallel-protocol.md。書き手は reader-tree を変えず、教材の Step K を reader-tree の「day NN step K:」の commit に合わせて書く（loop_runner.py replay N で照合）。コードを変えたくなったら止めて統合担当に報告する。",
   "reader_tree": {
     "path": "build/reader-tree",
     "backup": "build/reader-tree.git",
     "remote": "backup",
     "branch": "main",
-    "last_tag": "day-05-end",
+    "last_tag": "day-30-end",
     "days": {
       "00": {
         "tag": "day-00-end",
@@ -53,6 +53,156 @@
         "reader_commit": "a906b4afc91f7872119ea92d1f6c4b9bb136f78c",
         "material_commit": "128733b",
         "at": "2026-10-31T05:17:08+00:00"
+      },
+      "06": {
+        "tag": "day-06-end",
+        "reader_commit": "f4df42a741b58c3d65fb801e1763883f3411ac13",
+        "material_commit": null,
+        "at": "2026-10-31T05:27:53+00:00"
+      },
+      "07": {
+        "tag": "day-07-end",
+        "reader_commit": "a243395aeb5674bab6d32331f961d0f3dc8e9370",
+        "material_commit": null,
+        "at": "2026-10-31T05:27:54+00:00"
+      },
+      "08": {
+        "tag": "day-08-end",
+        "reader_commit": "02a38114df4f55a003c7398e155b84e2cdfa3956",
+        "material_commit": null,
+        "at": "2026-10-31T05:27:59+00:00"
+      },
+      "09": {
+        "tag": "day-09-end",
+        "reader_commit": "f5e1bc52349c51527f09989d191412c0ade86291",
+        "material_commit": null,
+        "at": "2026-10-31T05:28:10+00:00"
+      },
+      "10": {
+        "tag": "day-10-end",
+        "reader_commit": "d29425ba6597aa5a5aad6f2e91e98392bc31c9d3",
+        "material_commit": null,
+        "at": "2026-10-31T05:28:18+00:00"
+      },
+      "11": {
+        "tag": "day-11-end",
+        "reader_commit": "23dbc2fea7726ab04fe227e6218c2c0722862fff",
+        "material_commit": null,
+        "at": "2026-10-31T05:28:25+00:00"
+      },
+      "12": {
+        "tag": "day-12-end",
+        "reader_commit": "f6b0ccc934851eeec2edc765836f60b20c3d1a8e",
+        "material_commit": null,
+        "at": "2026-10-31T05:28:35+00:00"
+      },
+      "13": {
+        "tag": "day-13-end",
+        "reader_commit": "f9b60fe9cd48e2c43ee18a2a91fbdb4ffc87deee",
+        "material_commit": null,
+        "at": "2026-10-31T05:28:44+00:00"
+      },
+      "14": {
+        "tag": "day-14-end",
+        "reader_commit": "ef0ebf9eb171bf35329aecc487c26280be94dbd1",
+        "material_commit": null,
+        "at": "2026-10-31T05:28:55+00:00"
+      },
+      "15": {
+        "tag": "day-15-end",
+        "reader_commit": "0383140b4127ec97cc0ebb6e2dc6c2b69f6a1a77",
+        "material_commit": null,
+        "at": "2026-10-31T05:29:07+00:00"
+      },
+      "16": {
+        "tag": "day-16-end",
+        "reader_commit": "8cb59624fb9c3284f256f74a1b361b9cc084fb9a",
+        "material_commit": null,
+        "at": "2026-10-31T05:29:21+00:00"
+      },
+      "17": {
+        "tag": "day-17-end",
+        "reader_commit": "295ac869f0f698f3b4d00c4c8c04a21ca758cbb8",
+        "material_commit": null,
+        "at": "2026-10-31T05:29:34+00:00"
+      },
+      "18": {
+        "tag": "day-18-end",
+        "reader_commit": "2aed0ff9aaccc1da5ab73c37140730a4ea8e3312",
+        "material_commit": null,
+        "at": "2026-10-31T05:29:47+00:00"
+      },
+      "19": {
+        "tag": "day-19-end",
+        "reader_commit": "3fbc7c295fd604af76f194712b3a343513022366",
+        "material_commit": null,
+        "at": "2026-10-31T05:30:02+00:00"
+      },
+      "20": {
+        "tag": "day-20-end",
+        "reader_commit": "e437859d9255e61d922c3acd447a9b817be812da",
+        "material_commit": null,
+        "at": "2026-10-31T05:30:19+00:00"
+      },
+      "21": {
+        "tag": "day-21-end",
+        "reader_commit": "4ff393b0af92f83b45eb9f9bac841ae16a20ac7e",
+        "material_commit": null,
+        "at": "2026-10-31T05:30:41+00:00"
+      },
+      "22": {
+        "tag": "day-22-end",
+        "reader_commit": "ad0d5a6a18b966f6a74e7c5845d5bc8a156d3302",
+        "material_commit": null,
+        "at": "2026-10-31T05:31:03+00:00"
+      },
+      "23": {
+        "tag": "day-23-end",
+        "reader_commit": "6f264811697aead4383d773412a90730f32f4e38",
+        "material_commit": null,
+        "at": "2026-10-31T05:31:28+00:00"
+      },
+      "24": {
+        "tag": "day-24-end",
+        "reader_commit": "0365fb47f09c5bc58d9ce973d24d3584ff2247d0",
+        "material_commit": null,
+        "at": "2026-10-31T05:31:53+00:00"
+      },
+      "25": {
+        "tag": "day-25-end",
+        "reader_commit": "89d9addeb3045718a741056f63bf506bd2a52c33",
+        "material_commit": null,
+        "at": "2026-10-31T05:32:22+00:00"
+      },
+      "26": {
+        "tag": "day-26-end",
+        "reader_commit": "37c52ed764a8c23cc74f9e433ea555938010ea8f",
+        "material_commit": null,
+        "at": "2026-10-31T05:32:54+00:00"
+      },
+      "27": {
+        "tag": "day-27-end",
+        "reader_commit": "0c64c6345597713430566d9ef2a7e1903ee0b74a",
+        "material_commit": null,
+        "at": "2026-10-31T05:33:29+00:00"
+      },
+      "28": {
+        "tag": "day-28-end",
+        "reader_commit": "277f73cfc4dba85fae5cd3e0b0ec16593a13af80",
+        "material_commit": null,
+        "at": "2026-10-31T05:34:04+00:00"
+      },
+      "29": {
+        "tag": "day-29-end",
+        "reader_commit": "b727fe13311ca8c81b3d55d5760fd6679850b8bc",
+        "material_commit": null,
+        "at": "2026-10-31T05:34:41+00:00"
+      },
+      "30": {
+        "tag": "day-30-end",
+        "reader_commit": "1400e90c4742c2727ebadd14f2b2d2aae535e8d1",
+        "material_commit": null,
+        "at": "2026-10-31T05:35:10+00:00"
       }
     }
   },
@@ -351,6 +501,25 @@
       "教材に載せる出力は実機の出力を写す。教材の読者と違う条件の機械で採った出力を載せるときは、その条件を本文に書く（Day 3 の Poetry の警告は python3 が 3.13 の機械で採ったと書いた）",
       "VS Code の Workspace Trust の問い（Do you trust the authors…）は Day 1 で初めて出るので Day 1 で答え方を書き、Day 3 でも触れた",
       "抜粋の行番号は配布物の実ファイルの行番号と合わせる（base.html は 1〜8・9〜23・25〜36 で全行を覆う）"
+    ]
+  },
+  "prebuilt": {
+    "date": "2026-10-31",
+    "days": "06-30",
+    "how": "python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python prebuild --days 6-30。日割り（day-budget.json）の Step のうち、ファイルを変える Step に days[].files を順に1対1で当て（fs.generate_file のフェンスを fs.apply_fences で当て、plan.text と一致を確かめる）、kind: migrate の Step は flask db migrate --rev-id dayNN、それぞれ「day NN step K: 日割りの題」で commit。flask run で確かめる Step・flask shell の Step・commit/push の Step は commit を作らない。Day の終わりに verify（全 Day 問題 0）→ snapshot（day NN end と tag・bare へ push）。Day30 は写経が無いので day-30-end だけ",
+    "result": "Step の commit 103 本・day NN end 25 本。day-30-end の写経のファイル 54 本は作業ツリーの app/ ほかと一致（migrations は読者がコマンドで作るので対象外）。Day06〜30 の各 day-NN-end も日割りの Day のツリー（plan.text）と全ファイル一致。ログ: scratchpad の p4/prebuild/",
+    "step_numbers": "教材の「### Step K: …」の K は日割りの steps の順番（1 から、commit を作らない Step も数える）。例: Day 9 は Step 1 app/__init__.py・Step 2 app/models/__init__.py・Step 3 migrate・Step 4 flask shell（commit なし）。git -C build/reader-tree log --oneline day-(N-1)-end..day-NN-end で確かめる",
+    "writer_rules": [
+      "書き手は reader-tree（build/reader-tree と build/reader-tree.git）を変えない。step・snapshot・fix-step・retag・prebuild は統合担当だけが打つ",
+      "読者のツリーのコード（app/ など）を変えたいときは、その場で止めて統合担当に報告する。app/ の変更は統合担当が直列に行う",
+      "commit は scripts/loop-runner/commit-lock.sh commit <repo> <メッセージのファイル> <パス>… で、自分の Day のファイルだけを名指しする",
+      "progress.json は scripts/loop-runner/progress_update.py --day N --patch <json> --commit-msg-file <msg> でだけ書く（steps.NN・gates.NN・material_commit だけ）"
+    ],
+    "fix_procedure": [
+      "後から Day N のコードを直す必要が出たら（統合担当だけ）: 1. 並行の書き手を止めるか、Day N より後の Day の書き手に知らせる。2. app/ を直して pytest を通し、day-budget を gen30.py で数え直す（checks と approved は落ちるので、差分のうち行数・range だけを写す）。3. commit-lock.sh run python3 scripts/loop-runner/loop_runner.py fix-step N K --begin → reader-tree で直す → fix-step N K --finish。後の Day の commit は全部 rebase され、tag は retag で打ち直され、bare へ --force-with-lease で送られ、progress の reader_commit も変わる",
+      "rebase が衝突したら（後の Day が同じ行を変える）reader-tree で直して git rebase --continue の後 loop_runner.py retag",
+      "直した Day より後の Day の教材は replay --all で落ちうる。落ちた Day の書き手に、新しい day-NN-end から写し直すよう知らせる",
+      "日割りそのもの（Step の数・files の順）を変えたときは fix-step ではなく、統合担当が該当 Day 以降の作り直しを決める（書きかけの教材の Step 番号がずれるため）"
     ]
   }
 }
