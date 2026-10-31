@@ -370,3 +370,20 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   並べ替えでは消せない。over の accepted は `approved: false`（ユーザー未了承）で、ゲートは「ユーザー未了承」と添えて出す。決めてもらうこと: 受け入れるか、上限・日数・係数のどれを変えるか。
 - 学習者向けの `render.yaml` は `branch: main`。Day24 で写経し、読者が打つ14行目は day-budget の `learner_lines` で `branch: main` に差し替える（ゲートの learner が見る）。
   Day4 は `git init -b main`、Day18 は `git push -u origin main`。redmine-clone 本体の `render.yaml` は `develop` のまま（2026-10-30 のユーザー決定）。
+
+## 配布物（scaffold）と販売 ZIP（Phase 3.7、2026-10-31）
+
+- 区分の正本は `material/_meta/scaffold-manifest.json`。tracked ファイル全部（実行時に `git ls-files` で数える）を配布・写経・除外のどれか1つに入れる。
+  この文書の「配布の区分」欄、day-budget の distributed、days（どれかの Day が書くファイルは写経）と食い違えば `scripts/curriculum-qa/scaffold_manifest.py` が exit 1。
+- Day0 のツリー（`bash scripts/build-scaffold.sh`、既定 `build/scaffold/`）は配布 12 本と、ナビの項目を抜いた `app/templates/base.html`（stub）だけ。
+  `app/__init__.py` など写経のファイルは入らない（Day4 が whole で書く）。`.git` も無い（Day4 で `git init -b main`）。Day1〜3 は写経が無く、Day3 は
+  この中で `poetry install` と base.html を読むだけなので、Day0 = Day3 の終わりのツリー（`check_day_trees.build_tree` の Day3 の app/ と1バイトも違わない）。
+- 販売 ZIP（`make zip-export`）は Day0 のツリーだけを固める。完成品の `app/`・`tests/`、README.md（Day0 で動かない手順）、作者の道具は入らない。
+  Day ごとの完成コード（付録）は入れない（manifest の appendix に理由と見直す条件）。
+- 読者の `render.yaml` は写経（Day24）。本体の版（`branch: develop`）は配らず、`python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml`
+  が day-budget の learner_lines を当てた版（`branch: main`）を出す。Phase 3.8 の reader-tree と本文はこの版を使う。
+- Makefile の `-x` は manifest の除外と untracked と同じ集合で、`check_scaffold_zip_sync.py`（check_quality.sh が毎回呼ぶ）が両方向で突き合わせる。
+- `pyproject.toml` の `readme = "README.md"` を外した。README.md を入れない scaffold で `poetry check --lock` が rc=1 になったため。
+- 確かめたこと（証跡は scratchpad の `p37/`）: `unzip -l` の両方向（除外 653 件と写経 53 件が無く、配布 12 件と stub が在る）、展開したツリーで
+  Poetry 2.5.1・Python 3.14.6 の `poetry install` rc=0 と `poetry check --lock` rc=0、2回作った ZIP の sha256 が同じ、実物のコピーで区分の無いファイル・
+  古い行・`-x` のずれ・区分の食い違いがそれぞれ exit 1。
