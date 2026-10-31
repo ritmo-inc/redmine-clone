@@ -210,6 +210,11 @@ def main() -> int:
             manifest=mutated(lambda m: m["entries"][2].pop("day0"), MANIFEST),
         )
         bad(
+            "最初の Day が既にあるファイルに足すのに Day0 に無ければ exit 1",
+            "config.py: 最初の Day5 は既にあるファイルに足す",
+            budget=mutated(lambda b: b["days"][1]["files"][0].update(mode="anchor"), BUDGET),
+        )
+        bad(
             "app-triage のルート直下の区分と違えば exit 1",
             "AGENTS.md: app-triage.md の配布の区分は 配布",
             rows={**ROWS, "AGENTS.md": "配布"},

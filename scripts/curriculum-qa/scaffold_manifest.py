@@ -155,9 +155,11 @@ def _distributed_kind(entry: dict[str, Any]) -> str | None:
 def check_budget(classes: dict[str, dict[str, Any]], budget: dict[str, Any], repo: Path) -> list[str]:
     errors: list[str] = []
     typed: dict[str, int] = {}
+    first_mode: dict[str, str] = {}
     for d in budget.get("days", []):
         for f in d.get("files", []):
             typed.setdefault(f["path"], int(d["day"]))
+            first_mode.setdefault(f["path"], str(f.get("mode", "whole")))
     _, first = cdb.line_owner(budget, repo)
     for p, day in sorted(typed.items()):
         if p not in classes:
@@ -168,6 +170,8 @@ def check_budget(classes: dict[str, dict[str, Any]], budget: dict[str, Any], rep
         if e["category"] == "写経" and p not in typed:
             errors.append(f"{p}: 写経なのに day-budget.json のどの Day も書きません")
         stub = e.get("day0") == "stub"
+        if e["category"] == "写経" and p in typed and first_mode[p] != "whole" and not stub:
+            errors.append(f"{p}: 最初の Day{typed[p]} は既にあるファイルに足す（mode {first_mode[p]}）のに、Day0 のツリーにありません")
         if e["category"] == "写経" and p in typed and stub != (first.get(p) == 0):
             want = "stub（配布の骨組み）" if first.get(p) == 0 else "無し（最初の Day に打つ）"
             errors.append(f"{p}: day-budget では Day0 の形が {want} なのに、manifest の day0 は {e.get('day0')!r} です")
