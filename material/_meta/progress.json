@@ -129,7 +129,7 @@
       "18": {
         "tag": "day-18-end",
         "reader_commit": "2aed0ff9aaccc1da5ab73c37140730a4ea8e3312",
-        "material_commit": null,
+        "material_commit": "8b2ed0e",
         "at": "2026-10-31T05:29:47+00:00"
       },
       "19": {
@@ -409,6 +409,64 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "18": [
+      {
+        "step": "1",
+        "title": "GitHub にリポジトリを作り、git push -u origin main で送る",
+        "minutes": 25,
+        "reader_commit": null,
+        "why_no_commit": "GitHub への送信だけで、読者のファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "作成・編集・削除のビューを書く",
+        "minutes": 42,
+        "reader_commit": "0565e8ccff7b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "共通フォームを書く",
+        "minutes": 12,
+        "reader_commit": "36ab0eac24c3",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作成画面を書く",
+        "minutes": 12,
+        "reader_commit": "6ef122ac7289",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "編集画面を書く",
+        "minutes": 12,
+        "reader_commit": "d8524fb6d023",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "一覧に新規作成・編集・削除を足す",
+        "minutes": 12,
+        "reader_commit": "ca67634cf555",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit と git push だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -586,6 +644,23 @@
       "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
       "checks_aligned": "day-budget の Day7 checks（/ の h1 Redmine Clone、/no-such-page の 404 と h1）は本文の Step 3 の確認ポイントと一致。変更なし",
       "evidence": "error_handler.py は Step 1 の commit からファイル全体（26 行。code-block-length-exception: complete-copy-unit）を写した。ERROR_PAGES の後に追加の印で関数を分けると関数の前の空行が 1 行になり replay が落ちたため 1 ブロックにした。app/__init__.py は日割りの生成と同じ『ファイル全体を置き換え』と省略記号で写した（import に追加では import と def の間が 1 行になり replay が落ちた）。対話モードの出力（ERROR_PAGES・Jinja の Template・app.logger.level 20）は pty の Python 3.14 REPL、flask run の記録・各エラー（ModuleNotFoundError app.core／app.core.error_handler・SyntaxError Perhaps you forgot a comma?・NameError register_error_handlers／setup_logging・英語の Not Found・TemplateNotFound・TypeError valid response tuple）は reader-tree の venv で day-06-end／day-07-end + .env の learner の写しから採った。error.code を返さないと 200 になることも test_client で確かめた。画像 4 枚（error-404 は free port の flask run --debug を headless Chromium で撮影、ほかは term.py で本物の出力を描き、ポート番号だけ 5000 に置き換えた）。git の出力は Day6 の状態を commit した写しに Day7 のファイルを置いて採った。Gate 3（冷えた初心者の通し読み）は未実施"
+    },
+    "18": {
+      "date": "2026-10-31",
+      "material": "day18_プロジェクトの作成・編集・削除とGitHubへのpush.md",
+      "minutes_total": 148,
+      "minutes_note": "Step の見出しと表の分は 25+42+12+12+12+12+10+3=128（日割りと同じ）。説明とエラーの分 20 分を足した約 148 分を本文に書いた（minutes_overhead）。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "Day18 のファイル単位の検査は全部 PASS。corpus の check_unused_image だけ FAIL（screenshots/day19 の書きかけの 3 枚。Day 19 の書き手の分なので判定から外した）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 18 問題 0 件（day-18-end を取り出したツリー・pytest 54 passed・/projects/ DOM 3/3・/projects/create/ DOM 2/2・/projects/1/edit/ DOM 1/1）",
+      "loop_replay": "replay 18 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day18 checks（一覧の新規プロジェクト・編集・削除、作成画面の h1 と name 欄、編集画面の h1）は Step 7 の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 18 step 2〜6 の commit から写した。create（39 行）と edit（43 行）は 25 行以内に収めるため、detail の後に追加→create を置き換え（省略記号）、create の後に追加→edit を置き換え 2 回の節に分けた。day-17-end に教材の全ブロックを当てた結果が day-18-end と一致（diff -r なし）。flask routes・画面 5 枚・ログ行・GET delete の 405・csrf_token なしの POST の 400 The CSRF token is missing.・required で空の名前が送られないことは day-17-end + .env の学習者の写しを port 5000 で flask run --debug して playwright で採った。git remote -v・git push -u の最後の 3 行・git status の up to date / ahead by 1 commit・git push の a..b 行は手元の bare リポジトリへの送信で採った",
+      "unverified": "GitHub 側の画面（アカウント作成・New repository・Tokens (classic) の手順・Git Credential Manager のブラウザ認証・macOS の Username/Password の聞き方・Repository not found 等のサーバー側の文）は GitHub に書き込まない決まりのため操作していない。手順は docs.github.com（2026-10-31 閲覧: creating-a-new-repository・managing-your-personal-access-tokens・caching-your-github-credentials-in-git）に合わせた。macOS は Homebrew の GCM ではなく classic トークンを貼る方法にした",
+      "canary": "p4/canary-day18.txt に MW-CANARY-REDMINE-623a48"
     }
   },
   "decisions_prototype": {
