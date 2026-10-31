@@ -28,7 +28,7 @@ Day 5 を終えると `create_app` が `config.py` と `.env` の両方から設
 |------|--------|------|------|
 | クラス | クラス | 名前の付いた値（属性）と関数をひとまとめにする入れ物。`class 名前:` で作る | 学校の時間割表。1 枚の表に「1 時間目は国語」のような項目がまとまっている |
 | アプリの設定（`app.config`） | アップ・コンフィグ | アプリの本体が持つ設定の一覧。名前を指定して値を取り出す | 家の決まりを書いた紙。冷蔵庫に貼っておけば家族の誰でも読める |
-| 環境変数と `.env` | かんきょうへんすう・ドット・エンブ | 環境変数はプログラムの外からプログラムに渡す名前付きの値。`.env` はその値を書いておくファイル | 家の鍵。合鍵の作り方は人に教えず、自分の引き出しにしまっておく |
+| 環境変数と `.env` | かんきょうへんすう・ドット・エンブ | 環境変数はプログラムの外からプログラムに渡す名前付きの値。`.env` はその値を書いておくファイル | 学校の連絡帳。家で書いた内容を学校で先生が読む。家がプログラムの外、学校がプログラムの中にあたる |
 
 ## 実装ステップ一覧
 
@@ -60,7 +60,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-上が Windows の PowerShell、下が macOS のターミナルの命令です。
+上が Windows の PowerShell、下が macOS と Linux のターミナルの命令です。
 
 #### 鍵にする値を作る
 
@@ -109,7 +109,7 @@ DATABASE_URL=sqlite:///instance/site.db
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `Cannot find path` を含む文（Windows） | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
-| `No such file or directory` を含む文（macOS） | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+| `No such file or directory` を含む文（macOS・Linux） | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外で `poetry run` を打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | VS Code の一覧に `.env` が見えない | 写す命令を打つ前の一覧のまま | 一覧の上にある丸い矢印（Refresh Explorer）を押して表示し直す |
 
@@ -130,10 +130,13 @@ redmine-clone/
 ├── .env              ← Step 1 で作った
 ├── .env.example
 ├── app/
-│   └── __init__.py
+│   ├── __init__.py
+│   └── templates/ など
 ├── config.py         ← 今作る
 └── pyproject.toml など
 ```
+
+`app` フォルダには配布の `templates` や `static` なども入っています。図では `__init__.py` のほかを「など」にまとめました。
 
 作ったファイルに次の内容を書きます。1 行目の `# filepath:` の行は打ちません。
 
@@ -144,7 +147,6 @@ from datetime import timedelta
 
 
 class Config:
-
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # ログインの有効期限
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
@@ -161,13 +163,13 @@ class Config:
 
 | 属性 | 値 | 意味 |
 |------|----|------|
-| `SQLALCHEMY_TRACK_MODIFICATIONS` | `False` | データベースの部品が持つ、使わない見張りの機能を切る。データベースの部品を入れた日から読まれる |
+| `SQLALCHEMY_TRACK_MODIFICATIONS` | `False` | データベースの部品が持つ「データの書き換えを 1 件ずつ見張って知らせる」機能を切る。この教材ではその知らせを使わないので切っておく。データベースの部品を入れた日から読まれる |
 | `PERMANENT_SESSION_LIFETIME` | `timedelta(days=1)` | ログインが続く長さ。`timedelta` は「時間の長さ」を表す型で、ここでは 1 日 |
 | `SESSION_COOKIE_HTTPONLY` | `True` | ページの中で動くプログラム（JavaScript）からログインの Cookie を読ませない |
 | `SESSION_COOKIE_SAMESITE` | `"Lax"` | 別のサイトから送られてきたフォームの送信に、ログインの Cookie を付けない |
 | `MAX_CONTENT_LENGTH` | `16 * 1024 * 1024` | ブラウザから受け取るデータの上限。1024 を 2 回掛けたものが 1MB なので、16MB になる |
 
-ログインとアップロードはまだ作っていません。それでも全部の行を今日書くのは設定を 1 か所に集めておくためです。後の Day でログインを作るときに「どこに設定を書いたか」を探さずに済みます。`class Config:` の次の空行は Python では何もしない行です。消しても動きます。この教材のコードと同じにするため残してください。
+ログインとアップロードはまだ作っていません。それでも全部の行を今日書くのは設定を 1 か所に集めておくためです。後の Day でログインを作るときに「どこに設定を書いたか」を探さずに済みます。
 
 `SECRET_KEY` はここに書きません。`config.py` は Git の記録に入るからです。
 
@@ -265,7 +267,7 @@ def create_app(config_object=None, instance_path=None):
     return app
 ```
 
-`# ◆ create_app を置き換え` は「`def create_app` の行から `return app` の行までをこの中身に入れ替える」という意味です。Day 4 の 4 行を消してからこの 21 行を書いても、足りない行を差し込んでも、できあがりは同じです。保存したら上のコードと 1 行ずつ見比べます。
+`# ◆ create_app を置き換え` は「`def create_app` の行から `return app` の行までをこの中身に入れ替える」という意味です。Day 4 の 4 行を消してからこの 20 行を書いても、足りない行を差し込んでも、できあがりは同じです。保存したら上のコードと 1 行ずつ見比べます。
 
 上から順に何をしているかを見ていきます。
 
@@ -273,7 +275,7 @@ def create_app(config_object=None, instance_path=None):
 
 `app.config` はアプリの本体が持つ設定の一覧です。`app.config["名前"]` で値を出し入れします。`[]` の中に名前を書いて値を取り出す型を辞書（`dict`）と呼びます。`app.config` も辞書と同じ書き方で値を出し入れできます。
 
-`app.config.from_object("config.Config")` は「`config.py` の `Config` の大文字の属性を全部 `app.config` に写す」命令です。`from_object` のように値に `.` でつながった関数をメソッドと呼びます。`app` は `Flask(...)` が作った値です。`Flask` クラスから作られたインスタンス（クラスから作った 1 つの実体）です。
+`app.config.from_object("config.Config")` は「`config.py` の `Config` の大文字の属性を全部 `app.config` に写す」命令です。`from_object` は `app.config` に `.` でつないで呼ぶ関数です。`Config.MAX_CONTENT_LENGTH` で属性を取り出したのと同じ `.` の使い方です。
 
 `os.environ.get("SECRET_KEY", "dev-key-…")` は環境変数の `SECRET_KEY` を読みます。見つからなければ 2 つ目の値を使います。`.env` を作り忘れても起動はします。そのかわり `dev-key-change-in-production-warning` という誰でも読める値が鍵になります。Step 1 で `.env` に自分の値を入れたのはこのためです。
 
@@ -322,8 +324,9 @@ False
 | `app.config["SECRET_KEY"]` が `'dev-key-change-in-production-warning'` を返す | `.env` が無い。名前が `.env.txt` などになっている。`redmine-clone` の外に作った、のどれか | Step 1 をやり直し、VS Code の一覧の `redmine-clone` の直下に `.env` があることを確かめる |
 | `NameError: name 'os' is not defined. Did you forget to import 'os'?` | `import os` の行が無い | `import` の並びのコードを見直し、1 行目に `import os` を足す |
 | `NameError: name 'load_dotenv' is not defined` | `from dotenv import load_dotenv` の行が無い | `import` の並びのコードを見直して足す |
-| `ImportError: module 'config' has no attribute 'Config'` | `"config.Config"` の綴りが違うか、`config.py` のクラス名が `Config` ではない | `from_object` の行の `"config.Config"` と `class Config:` の行の `C` の大文字小文字をそろえる |
+| `ImportError: module 'config' has no attribute` で始まる文 | `"config.Config"` の後ろの `Config` の綴りが違う（`'Confg'` のように打った名前が出る）か、`config.py` のクラス名が `Config` ではない | `from_object` の行の `"config.Config"` と `class Config:` の行の綴りと大文字小文字をそろえる |
 | `ModuleNotFoundError: No module named 'config'` | `config.py` が `redmine-clone` の直下に無い | Step 2 の図の場所に `config.py` を移す |
+| `ModuleNotFoundError: No module named 'Config'` | `"Config.Config"` のように前の `config` まで大文字で打った | `from_object` の行を `"config.Config"` に直す。前はファイル名なので小文字、後ろはクラス名なので大文字 |
 | `KeyError: 'SECRET_KYE'` のように名前が出る | `[]` の中の名前を打ち間違えた | `KeyError:` の後ろの名前を見て、綴りを直して打ち直す |
 
 ### Step 4: flask run で画面を開いて確かめる（10分）
@@ -368,7 +371,7 @@ sequenceDiagram
     F-->>B: 404 Not Found
 ```
 
-画面は Day 4 と変わりません。今日足したのは設定だけです。URL を受け持つルートは足していません。設定はブラウザの画面には出ません。値が入ったことは Step 3 の対話モードで確かめました。ここで確かめるのは「設定の行を足してもアプリが起動し、頼まれた URL に返事を返せる」ことです。
+画面は Day 4 と変わりません。今日足したのは設定だけです。URL を受け持つルートは足していません。設定はブラウザの画面には出ません。値が入ったことは Step 3 の対話モードで確かめました。ここで確かめるのは「設定の行を足してもアプリが起動し、頼まれた URL に返事ができる」ことです。
 
 ![flask run の 1 行目に Serving Flask app が出て、GET / に 404 を返した記録](./screenshots/day05/flask-run.png)
 
@@ -426,17 +429,25 @@ git commit -m "設定を config.py と .env に分ける"
 git log --oneline
 ```
 
+`git commit` を打つと次の 3 行が出ます。
+
+```text
+[main 019453c] 設定を config.py と .env に分ける
+ 2 files changed, 32 insertions(+)
+ create mode 100644 config.py
+```
+
+`2 files changed` は 2 つのファイルを記録に入れたという意味です。入ったのは `config.py` と `app/__init__.py` です。`.env` は入っていません。`create mode` の行は `config.py` が今回初めて記録に入ったファイルだという印です。
+
 `git log --oneline` には記録が 3 行並びます。行の先頭の 7 文字はあなたの画面では違う文字になります。
 
 ```text
-720dcc8 設定を config.py と .env に分ける
+019453c 設定を config.py と .env に分ける
 8f38123 create_app でアプリを起動できるようにする
 9a736e1 配布物を展開した直後の状態
 ```
 
 ![git status から git log までの結果](./screenshots/day05/git-commit.png)
-
-`git commit` の後の `2 files changed` は 2 つのファイルを記録に入れたという意味です。入ったのは `config.py` と `app/__init__.py` です。`.env` は入っていません。
 
 #### 確認ポイント
 
@@ -454,7 +465,7 @@ git log --oneline
 
 `.env` に自分だけの `SECRET_KEY` を書きました。`config.py` には `Config` クラスを書きました。`create_app` は `.env`・`config.py`・`config_object` の順に設定を読み込みます。
 
-対話モードで作ったアプリから `app.config` の値を取り出しました。辞書を渡すと鍵だけが違うアプリをもう 1 つ作れることも確かめました。`.env` は `git status` に一度も出てこないまま、3 回目の記録が残っています。
+対話モードで作ったアプリから `app.config` の値を取り出しました。辞書を渡すと鍵だけが違うアプリをもう 1 つ作れることも確かめました。3 回目の記録も残りました。`.env` は `git status` に一度も出ていません。
 
 ## 今日学んだ用語
 
@@ -462,8 +473,6 @@ git log --oneline
 |------|------|
 | クラス | 属性（名前の付いた値）と関数をひとまとめにする入れ物。`class 名前:` で作る |
 | 属性 | クラスに属する名前。`Config.MAX_CONTENT_LENGTH` のように `.` でつないで取り出す |
-| インスタンス | クラスから作った 1 つの実体。`Flask(...)` が返す `app` は `Flask` のインスタンス |
-| メソッド | インスタンスなどに `.` でつながった関数。`app.config.from_object(...)` の `from_object` |
 | 辞書（`dict`） | `{"名前": 値}` で書き、`[]` に名前を入れて値を取り出す型 |
 | 環境変数 | プログラムを起動した側から渡す名前付きの値。`os.environ` で読む |
 | `.env` | 環境変数にする `名前=値` を書いたファイル。`.gitignore` で記録から外す |
@@ -473,13 +482,13 @@ git log --oneline
 
 今日打った命令と出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
 
-**Q1. `SECRET_KEY` を `config.py` の `Config` に書かず、`.env` に書いたのはなぜですか。**
+**Q1. `SECRET_KEY` を `config.py` の `Config` に書かないで `.env` に書いたのはなぜですか。**
 
 A. `config.py` は Git の記録に入ります。記録を見た人に鍵を読まれてしまうためです。`.env` は `.gitignore` の `*.env*` で記録から外れます。鍵が記録に残りません。
 
-**Q2. `.env` を消してから対話モードで `create_app().config["SECRET_KEY"]` を打つと、何が返りますか。**
+**Q2. `.env` を消してから対話モードで `create_app().config["SECRET_KEY"]` を打つと何が返りますか。**
 
-A. `'dev-key-change-in-production-warning'` が返ります。環境変数に `SECRET_KEY` が無いので `os.environ.get` の 2 つ目の値が使われます。エラーは出ずに起動します。鍵が見本の値のままでないかは自分で確かめる必要があります。
+A. `'dev-key-change-in-production-warning'` が返ります。環境変数に `SECRET_KEY` が無いので `os.environ.get` の 2 つ目の値が使われます。エラーは出ずに起動します。この値は誰でも読めます。鍵がこの値になっていないかは自分で確かめる必要があります。
 
 **Q3. `config.py` に `max_content_length = 1024` と小文字で書き足しました。`app.config["MAX_CONTENT_LENGTH"]` は何を返しますか。**
 

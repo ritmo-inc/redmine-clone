@@ -29,7 +29,7 @@
     },
     "totals": {
       "nonblank_now": 2727,
-      "physical_now": 3234,
+      "physical_now": 3233,
       "nonblank_planned": 2694,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
