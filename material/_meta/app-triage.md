@@ -409,3 +409,9 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   テストを先に足して赤を確かめた（`test_login_form_posts_next_back`・`test_login_ignores_external_next` ×7 で 8 failed）。`test_login_redirects_to_next` は
   直接 POST すれば変更前も緑（壊れていたのはフォームと検査の側）。3件とも Day 12。`poetry run pytest` 131 passed・ci-fast rc=0。
   reader-tree は `fix-step 12 1`（user.py）と `fix-step 12 2`（login.html）。Day 12 Step 1 の写経が 9 行増え、見積もりは 128→132 分（了承済みの超過の内）。
+- F2（プロフィール編集の名前の重複）: `user.edit_profile` はメールの重複だけを見て、名前の重複を見ていなかった。`user.name` は一意制約なので、
+  別の人の名前（例: taro）に変えると `sqlite3.IntegrityError: UNIQUE constraint failed: user.name` で 500 になった。メールの検査と同じ形
+  （自分以外に同じ名前の人がいれば flash して編集画面を描き直す）で名前の検査を先に足した。文言は登録の `RegistrationForm.validate_name` と同じ
+  「このユーザー名は既に使用されています。」。テストを先に足して赤を確かめた（`test_edit_profile_rejects_duplicate_name` が IntegrityError で 1 failed）。
+  scenario を使わず /register で2人作るので Day 13 に置ける。`pytest` 132 passed。reader-tree は `fix-step 13 1`。Day 13 Step 1 の写経が 7 行増え、
+  見積もりは 129→132 分（了承済みの超過の内）。管理者のユーザー編集 `user.edit_user`（Day 25）にも同じ欠けがあるが、この修正の範囲外として残した。

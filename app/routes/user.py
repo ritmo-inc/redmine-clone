@@ -108,6 +108,14 @@ def edit_profile():
             flash("名前とメールアドレスを入力してください。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
+        # ユーザー名の重複チェック（自分以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.name == name, User.id != current_user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このユーザー名は既に使用されています。", "error")
+            return render_template("user/edit_profile.html", user=current_user)
+
         # メールアドレスの重複チェック（自分以外）
         existing_user = db.session.execute(
             db.select(User).filter(User.email == email, User.id != current_user.id)

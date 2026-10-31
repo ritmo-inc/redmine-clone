@@ -74,6 +74,34 @@ def test_edit_profile_rejects_duplicate_email(client, scenario):
 
 
 @pytest.mark.day(13)
+def test_edit_profile_rejects_duplicate_name(client):
+    # 修正前は user.name の UNIQUE 制約で IntegrityError になり 500 を返していた
+    from app.models.user import User
+
+    for name in ("taro", "hanako"):
+        client.post(
+            "/register",
+            data={
+                "name": name,
+                "email": f"{name}@example.com",
+                "password": "password123",
+                "password_confirm": "password123",
+            },
+        )
+    client.post(
+        "/login", data={"email": "hanako@example.com", "password": "password123"}
+    )
+    response = client.post(
+        "/profile/edit", data={"name": "taro", "email": "hanako@example.com"}
+    )
+    assert response.status_code == 200
+    assert "このユーザー名は既に使用されています。" in response.get_data(as_text=True)
+    db.session.expire_all()
+    names = db.session.execute(db.select(User.name).order_by(User.name)).scalars()
+    assert list(names) == ["hanako", "taro"]
+
+
+@pytest.mark.day(13)
 def test_register_stores_name_without_html_escape(client):
     # 保存時にエスケープすると、表示時の自動エスケープと二重になって &amp; が画面に出る
     from app.models.user import User
