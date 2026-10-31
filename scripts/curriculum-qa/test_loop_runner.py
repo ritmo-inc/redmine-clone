@@ -128,6 +128,16 @@ def parallel_cases(plan: "lr.fs.Plan", d: Path) -> None:
     case("prebuild: migrate の Step はファイル無しの commit、flask shell の Step は commit しない", [(k, p) for k, _, p in got] == [("1", "app/__init__.py"), ("2", "app/models/__init__.py"), ("3", None)], str(got))
     case("prebuild: 写経の無い Day 30 は Step の commit を作らない", lr.step_plan(plan, 30) == [])
     raises("prebuild: Step とファイルの数が合わない Day はエラー（Day 5 の .env の Step）", lambda: lr.step_plan(plan, 5), "files")
+    # 読者のツリーの render.yaml は learner_lines を当てた版。本体の版（develop・starter・/health）で組むと、
+    # 読者が Day24 に打つ版と reader-tree・照合・最後のツリーの一致の検査が食い違う
+    r24 = plan.text("render.yaml", 24) or ""
+    case(
+        "Plan: Day 24 の render.yaml は読者の版（branch: main・plan: free が2つ・healthCheckPath なし）",
+        "branch: main" in r24 and r24.count("plan: free") == 2 and "healthCheckPath" not in r24 and "starter" not in r24,
+        r24,
+    )
+    case("Plan: 最後の Day の render.yaml は final_text（読者の版）と一致", plan.text("render.yaml", 29) == plan.final_text("render.yaml"))
+    case("Plan: learner_lines の無いファイルの final_text は作業ツリーのまま", plan.final_text("app/routes/main.py") == (plan.repo / "app/routes/main.py").read_text(encoding="utf-8"))
 
     with lr.repo_lock("selftest"):
         with lr.repo_lock("selftest"):

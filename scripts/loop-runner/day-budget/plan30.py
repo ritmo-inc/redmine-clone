@@ -27,6 +27,18 @@ def r(*spans):
     return [("r", *s) if isinstance(s, tuple) else ("r", s) for s in spans]
 
 
+# 読者が打つ render.yaml（本体の行番号: 読者の行）。本体は作者の Render（develop・/health のある完成品）に向くので、
+# 読者の版は main・無料の plan（https://render.com/docs/blueprint-spec、2026-10-31 に確認。plan を書かないと web は
+# 有料の 0.5c-512mb、DB は 0.1c-256mb になる）にし、healthCheckPath は外す（/health は Day28 まで無く、初回デプロイの
+# ヘルスチェックが 404 で落ちる。Day28 に足すと Day28 のファイルが上限の5を超えるので、読者の版には書かない）
+LEARNER_RENDER = {
+    "4": "    runtime: python\n    plan: free",
+    "14": "    branch: main",
+    "35": {"drop": "    healthCheckPath: /health"},
+    "39": "    plan: free",
+}
+
+
 DAYS = [
     dict(day=1, title="ターミナルを開き、Python を入れて値と変数を試す",
          concepts=["env.terminal", "env.python_install", "py.values"], prework=["env.editor"], files=[],
@@ -170,7 +182,7 @@ DAYS = [
                 ("app/templates/comment/edit.html", W, None, "all", "コメント編集画面を書く"),
                 (TD, A, "コメント欄", r((80, 104)), "タスク詳細にコメント欄を足す"),
                 (I, A, "comment_bp の登録", r(146, 158), "comment_bp を登録する"),
-                ("render.yaml", W, None, "all", "render.yaml を書く（branch は main）", {"learner_lines": {"14": "    branch: main"}})]),
+                ("render.yaml", W, None, "all", "render.yaml を書く（branch は main）", {"learner_lines": LEARNER_RENDER})]),
     dict(day=25, title="ユーザー管理（管理者）", features=["user_admin"],
          concepts=["authz.admin"],
          push=("commit・push して Render の自動デプロイを待つ", 5),

@@ -246,7 +246,9 @@ def line_days(budget: dict[str, Any], repo: Path) -> tuple[dict[str, dict[int, i
     return owner, first, errors
 
 
-def build_tree(repo: Path, out: Path, n: int, owner: dict[str, dict[int, int]], first: dict[str, int]) -> None:
+def build_tree(
+    repo: Path, out: Path, n: int, owner: dict[str, dict[int, int]], first: dict[str, int], budget: dict[str, Any] | None = None
+) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -263,7 +265,8 @@ def build_tree(repo: Path, out: Path, n: int, owner: dict[str, dict[int, int]], 
             target.unlink(missing_ok=True)
             continue
         lines = cdb.read_lines(repo / p) or []
-        keep = [line for i, line in enumerate(lines, 1) if not line.strip() or own.get(i, 0) <= n]
+        learner = cdb.learner_map(budget, p) if budget is not None else {}
+        keep = [x for i, line in enumerate(lines, 1) if not line.strip() or own.get(i, 0) <= n for x in learner.get(i, [line])]
         target.write_text("\n".join(keep) + "\n", encoding="utf-8")
 
 
@@ -303,13 +306,15 @@ def run_day(tree: Path, n: int, python: str, plugin_dir: Path, check_tables: boo
     return problems, tail
 
 
-def same_as_repo(repo: Path, tree: Path, owner: dict[str, dict[int, int]]) -> list[str]:
+def same_as_repo(repo: Path, tree: Path, owner: dict[str, dict[int, int]], budget: dict[str, Any] | None = None) -> list[str]:
     out = []
     for p in sorted(owner):
         if not (tree / p).exists():
             out.append(f"{p}: 最後の Day のツリーにありません")
             continue
-        a = (repo / p).read_text(encoding="utf-8").rstrip("\n")
+        # learner_lines のあるファイル（render.yaml）は、読者の版が最後のツリーにあるべき中身
+        a = (cdb.learner_text(budget, repo, p) if budget is not None else None) or (repo / p).read_text(encoding="utf-8")
+        a = a.rstrip("\n")
         b = (tree / p).read_text(encoding="utf-8").rstrip("\n")
         if a != b:
             out.append(f"{p}: 最後の Day のツリーが作業ツリーと違います")
@@ -349,12 +354,12 @@ def main(argv: list[str]) -> int:
     total = 0
     for n in days:
         tree = out / f"day{n:02d}"
-        build_tree(repo, tree, n, owner, first)
+        build_tree(repo, tree, n, owner, first, budget)
         problems, tail = run_day(
             tree, n, args.python, plugin_dir, n >= first_migrate, any(d <= n for d in test_days)
         )
         if n == coding[-1]:
-            problems += same_as_repo(repo, tree, owner)
+            problems += same_as_repo(repo, tree, owner, budget)
         total += len(problems)
         mark = "✅" if not problems else "❌"
         print(f"{mark} Day {n}: 問題 {len(problems)} 件／pytest: {tail}")

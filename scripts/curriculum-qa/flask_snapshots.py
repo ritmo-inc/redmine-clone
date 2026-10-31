@@ -842,13 +842,22 @@ class Plan:
     owner: dict[str, dict[int, int]]
     first: dict[str, int]
     final: dict[str, list[str]]
+    learner: dict[str, dict[int, list[str]]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, repo: Path = REPO, budget_path: Path | None = None) -> "Plan":
         budget = json.loads((budget_path or repo / "material/_meta/day-budget.json").read_text(encoding="utf-8"))
         owner, first = cdb.line_owner(budget, repo)
         final = {p: split_text((repo / p).read_text(encoding="utf-8")) for p in owner}
-        return cls(budget, repo, owner, first, final)
+        # 読者が打つのは learner_lines を当てた版（render.yaml の branch・plan など）。Day のツリーも最後のツリーもこちらに合わせる
+        learner = {p: m for p in owner if (m := cdb.learner_map(budget, p))}
+        return cls(budget, repo, owner, first, final, learner)
+
+    def final_text(self, path: str) -> str:
+        """最後の Day のツリーにあるべき中身（作業ツリーのファイルに learner_lines を当てた版）。"""
+        text = cdb.learner_text(self.budget, self.repo, path)
+        assert text is not None
+        return text
 
     def coding_days(self) -> list[int]:
         return [int(d["day"]) for d in self.budget["days"] if d["files"]]
@@ -877,7 +886,7 @@ class Plan:
                     run.insert(0, lines[j - 1])
                     j -= 1
                 out += [(b, None, new) for b in run]
-            out.append((line, i, new))
+            out += [(x, i, new) for x in self.learner.get(path, {}).get(i, [line])]
         return out
 
     def text(self, path: str, n: int) -> str | None:
@@ -1207,8 +1216,8 @@ def roundtrip(plan: Plan, scaffold: Path, out: Path, days: list[int] | None = No
             if want != have:
                 problems.append(f"Day {n}: {p} が Day {n} のツリーと違います")
     for p in sorted(plan.owner):
-        if (out / p).read_bytes() != (plan.repo / p).read_bytes():
-            problems.append(f"最後: {p} が作業ツリーと1バイト以上違います")
+        if (out / p).read_bytes() != plan.final_text(p).encode("utf-8"):
+            problems.append(f"最後: {p} が作業ツリー（learner_lines のあるファイルは読者の版）と1文字以上違います")
     return problems
 
 

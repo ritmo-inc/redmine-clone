@@ -33,8 +33,8 @@
   "learner_variants": {
     "render.yaml": {
       "day": 24,
-      "source": "day-budget.json の Day24 の learner_lines（14行目を branch: main に差し替える）",
-      "why": "redmine-clone 本体の render.yaml は develop を指す（2026-10-30 のユーザー決定でそのまま）。読者のリポジトリは Day4 の git init -b main で main だけを持つので、読者が打つ版は branch: main にする。python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml が読者の版を出力する"
+      "source": "day-budget.json の Day24 の learner_lines（14行目を branch: main、web と DB の plan を free にし、healthCheckPath の行を外す）",
+      "why": "redmine-clone 本体の render.yaml は develop を指す（2026-10-30 のユーザー決定でそのまま）。読者のリポジトリは Day4 の git init -b main で main だけを持つので、読者が打つ版は branch: main にする。plan は書かないと web が 0.5c-512mb、DB が 0.1c-256mb（どちらも有料）になり、本体の DB の starter は今の plan の一覧に無いので、読者の版は両方 free にする（https://render.com/docs/blueprint-spec、2026-10-31 確認）。healthCheckPath: /health は、/health が Day28 まで無いので Day24 の初回デプロイのヘルスチェックが 404 になる。Day28 に足すと Day28 のファイルが上限の5を超えるので、読者の版からは外す（Render は既定のポートの確認でヘルスチェックする）。python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml が読者の版を出力する"
     }
   },
   "untracked": [

@@ -766,7 +766,7 @@ def validate(plan: fs.Plan, python: str, days: list[int], out: Path) -> int:
             print(f"    ❌ FATAL [loop] Day {n}: {p}")
         print(f"  {'✅' if not problems else '❌'} Day {n:02d}: 問題 {len(problems)} 件")
     if days and days[-1] == plan.coding_days()[-1]:
-        diff = [p for p in sorted(plan.owner) if (out / p).read_bytes() != (REPO / p).read_bytes()]
+        diff = [p for p in sorted(plan.owner) if (out / p).read_bytes() != plan.final_text(p).encode("utf-8")]
         for p in diff:
             print(f"    ❌ FATAL [loop] 最後のツリーが作業ツリーと違う: {p}")
         total += len(diff)

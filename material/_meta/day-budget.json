@@ -3704,7 +3704,12 @@
           "lines": 39,
           "file_lines_now": 39,
           "learner_lines": {
-            "14": "    branch: main"
+            "4": "    runtime: python\n    plan: free",
+            "14": "    branch: main",
+            "35": {
+              "drop": "    healthCheckPath: /health"
+            },
+            "39": "    plan: free"
           },
           "file_lines_planned": 39
         }

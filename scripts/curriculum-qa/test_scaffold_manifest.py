@@ -304,6 +304,15 @@ def main() -> int:
             rc, log = sync(r)
             case(name, rc == 1 and want in log, log)
 
+    # 本物のリポジトリの読者の版。読者は Day24 に main を push して Render の Blueprint で初回デプロイする。
+    # branch が develop なら何もデプロイされず、plan が無いか starter なら有料の plan か作れない plan になり、
+    # healthCheckPath: /health があれば /health の無い Day24 のアプリでヘルスチェックが 404 になってデプロイが取り消される
+    rc, real = run([sys.executable, str(MANIFEST_PY), "learner-file", "render.yaml", "--repo", str(HERE.parents[1])])
+    lines = [x.strip() for x in real.splitlines()]
+    case("本物の読者の render.yaml は branch: main（本体の develop ではない）", rc == 0 and "branch: main" in lines and "branch: develop" not in lines, real)
+    case("本物の読者の render.yaml は web と DB の両方が plan: free（starter が残らない）", lines.count("plan: free") == 2 and "plan: starter" not in lines, real)
+    case("本物の読者の render.yaml に healthCheckPath が無い（/health は Day28 まで無い）", not any(x.startswith("healthCheckPath") for x in lines), real)
+
     failed = [r for r in results if not r[1]]
     for name, ok, detail in results:
         print(f"  {'✅' if ok else '❌'} {name}")

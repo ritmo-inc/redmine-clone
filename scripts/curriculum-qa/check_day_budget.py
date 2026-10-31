@@ -664,7 +664,8 @@ def check_learner_branch(budget: dict[str, Any], policy: dict[str, Any]) -> list
             if not f["path"].endswith("render.yaml"):
                 continue
             ll = f.get("learner_lines") or {}
-            wanted = [v for v in ll.values() if (m := BRANCH_LINE.match(str(v))) and m.group(1) == branch]
+            typed = [x for v in ll.values() if not isinstance(v, dict) for x in str(v).split("\n")]
+            wanted = [x for x in typed if (m := BRANCH_LINE.match(x)) and m.group(1) == branch]
             if not wanted:
                 out.append(
                     (
@@ -785,15 +786,52 @@ def match_distributed(path: str, patterns: list[tuple[str, dict[str, Any]]]) -> 
 
 
 def _learner_lines_sync(d: dict[str, Any], p: str, lines: list[str], f: dict[str, Any]) -> list[Finding]:
-    """learner_lines の各行が実ファイルの空でない行を指し、キー（: の前）が同じか。"""
+    """learner_lines の各行が実ファイルの空でない行を指し、キー（: の前）が同じか（複数行の値は1行目で比べる）。"""
     out: list[Finding] = []
     for k, v in (f.get("learner_lines") or {}).items():
         no = int(k)
         if not (1 <= no <= len(lines)) or not lines[no - 1].strip():
             out.append(("sync", d["day"], f"{p}: learner_lines の {no} 行目が実ファイルの空でない行ではありません"))
-        elif lines[no - 1].split(":", 1)[0] != str(v).split(":", 1)[0]:
+        elif isinstance(v, dict):
+            # 読者の版から外す行は、外すつもりの行（drop）を書かせて照らす。行番号だけだと本体の行がずれたときに別の行が黙って消える
+            if set(v) != {"drop"} or lines[no - 1] != v["drop"]:
+                out.append(("sync", d["day"], f"{p}:{no} は {lines[no - 1].strip()!r}。learner_lines の外す行 {v!r} と違います"))
+        elif lines[no - 1].split(":", 1)[0] != str(v).split("\n", 1)[0].split(":", 1)[0]:
             out.append(("sync", d["day"], f"{p}:{no} は {lines[no - 1].strip()!r}。learner_lines の {str(v).strip()!r} と項目が違います"))
     return out
+
+
+def learner_map(budget: dict[str, Any], path: str) -> dict[int, list[str]]:
+    """読者の版で差し替える行: {本体の行番号: 読者が打つ行の並び}。
+
+    learner_lines の値は読者が打つ1行。改行を含めればその行を複数行にし（本体に無い行を読者の版にだけ足す）、
+    {"drop": 本体の行} ならその行を読者の版から外す。本体の render.yaml は作者の Render（develop・有料の plan・
+    /health のある完成品）に向き、読者は Day24 の時点の main・無料の plan で初回デプロイするので、同じファイルでも行が違う。
+    """
+    out: dict[int, list[str]] = {}
+    for d in budget.get("days", []):
+        for f in d.get("files", []):
+            if f["path"] != path:
+                continue
+            for k, v in (f.get("learner_lines") or {}).items():
+                out[int(k)] = [] if isinstance(v, dict) else str(v).split("\n")
+    return out
+
+
+def learner_text(budget: dict[str, Any], repo: Path, path: str) -> str | None:
+    """作業ツリーのファイルに learner_lines を当てた読者の版（learner_lines が無ければ作業ツリーのまま）。"""
+    try:
+        # read_text は \r\n を \n にするので、1バイトの違いを比べる呼び出し元のためにバイトから読む
+        text = (repo / path).read_bytes().decode("utf-8")
+    except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError):
+        return None
+    m = learner_map(budget, path)
+    if not m:
+        return text
+    out: list[str] = []
+    for i, line in enumerate(text.split("\n"), 1):
+        out += m.get(i, [line])
+    return "\n".join(out)
 
 
 def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[Finding], int]:

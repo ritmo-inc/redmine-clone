@@ -328,19 +328,12 @@ def day0_content(repo: Path, path: str, entry: dict[str, Any], owner: dict[str, 
 
 
 def learner_file(repo: Path, budget: dict[str, Any], path: str) -> str:
-    lines = cdb.read_lines(repo / path)
-    if lines is None:
+    text = cdb.learner_text(budget, repo, path)
+    if text is None:
         raise ManifestError(f"{path} がありません")
-    found = False
-    for d in budget.get("days", []):
-        for f in d.get("files", []):
-            if f["path"] == path and f.get("learner_lines"):
-                found = True
-                for k, v in f["learner_lines"].items():
-                    lines[int(k) - 1] = v
-    if not found:
+    if not cdb.learner_map(budget, path):
         raise ManifestError(f"{path}: day-budget.json に learner_lines がありません")
-    return "\n".join(lines) + "\n"
+    return text
 
 
 def _safe_out(out: Path, repo: Path, names: list[str]) -> str | None:

@@ -328,7 +328,7 @@ def fwd(main_body: str) -> tuple[dict[str, Any], dict[str, str]]:
 RENDER = "services:\n  branch: develop\n"
 
 
-def learner(ll: dict[str, str] | None, step: str) -> tuple[dict[str, Any], dict[str, str]]:
+def learner(ll: dict[str, Any] | None, step: str) -> tuple[dict[str, Any], dict[str, str]]:
     files = {**FILES, "render.yaml": RENDER}
 
     def f(b: dict[str, Any]) -> None:
@@ -1200,6 +1200,27 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         [],
         0,
         set(),
+    ),
+    (
+        "learner_lines の値に改行を入れて読者の版にだけ行を足しても、1行目の項目が合えば通る（plan: free を足す）",
+        *learner({"2": "  branch: main\n  plan: free"}, "git init -b main"),
+        [],
+        0,
+        set(),
+    ),
+    (
+        "learner_lines の drop が実ファイルのその行と同じなら、読者の版から外せる",
+        *learner({"1": {"drop": "services:"}, "2": "  branch: main"}, "git init -b main"),
+        [],
+        0,
+        set(),
+    ),
+    (
+        "learner_lines の drop が実ファイルのその行と違えば FATAL（本体の行がずれて別の行が黙って消える）",
+        *learner({"1": {"drop": "  healthCheckPath: /health"}, "2": "  branch: main"}, "git init -b main"),
+        [],
+        1,
+        {"sync"},
     ),
     # 入口
     (
