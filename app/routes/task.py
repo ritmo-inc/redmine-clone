@@ -12,7 +12,8 @@ from flask import (
 from flask_login import current_user, login_required
 
 from app import db
-from app.forms.task import QuickTimeForm, TaskForm, TimeTrackingForm
+from app.forms.task import TaskForm
+from app.forms.time_tracking import QuickTimeForm, TimeTrackingForm
 from app.models.project import Project
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User

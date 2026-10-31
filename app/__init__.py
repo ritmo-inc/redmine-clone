@@ -115,7 +115,7 @@ def create_app(config_object=None, instance_path=None):
     register_error_handlers(app)
 
     # モデルのインポート（マイグレーション実行のため）
-    from app.models import project, task, user
+    from app import models
 
     # ロギング設定
     if not app.debug and not app.testing:
