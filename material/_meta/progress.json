@@ -195,7 +195,7 @@
       "29": {
         "tag": "day-29-end",
         "reader_commit": "b727fe13311ca8c81b3d55d5760fd6679850b8bc",
-        "material_commit": null,
+        "material_commit": "4e0e62f",
         "at": "2026-10-31T05:34:41+00:00"
       },
       "30": {
@@ -1220,6 +1220,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git の操作と本番の確認だけで、ファイルは変わらない"
       }
+    ],
+    "29": [
+      {
+        "step": "1",
+        "title": "レポートのビューを書く",
+        "minutes": 34,
+        "reader_commit": "2d3e897",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "統計画面を書く",
+        "minutes": 15,
+        "reader_commit": "1e91ce0",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "週次レポート画面を書く",
+        "minutes": 16,
+        "reader_commit": "8cb9e74",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "report_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "520fffc",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "ナビにダッシュボード・レポート・検索を足す",
+        "minutes": 11,
+        "reader_commit": "9e26738",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待ち、本番でレポートを開く",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1682,6 +1733,23 @@
         "evidence": "コードは reader-tree の day 28 step 1〜5 の commit から写した（__init__.py 1 ブロック、dashboard_service.py 6、dashboard.py 1、index.html 3、main.py 1）。Step 1 の ModuleNotFoundError は step 1 の commit のツリー、Step 2 の対話モードの出力は step 2 のツリー、flask routes・flask seed（既存の DB と空の DB）・TemplateNotFound は step 3 のツリーで採った。画像 3 枚とダッシュボードの数・/health の JSON・ターミナルのログ（308・302）は day-28-end の写しを flask run --debug して Playwright（Chromium）で採った。503 は開けない SQLite を DATABASE_URL に指定して test_client で確かめた。エラー文は壊した写しで採った（NameError func、AttributeError done_tasks、UndefinedError stats、TemplateSyntaxError endfor、BuildError project.list、/health の db 無し・text 無しの 503）。git の出力は day-27-end→day-28-end の写しで採った。Render の説明書 https://render.com/docs/health-checks を 2026-10-31 に読んだ",
         "unverified": "Render のダッシュボードと本番での確認（Day 24 の healthCheckPath と /health の止め所の決着しだいで Step 5・7 の文言が変わる）、Windows・macOS の実機、Gate 3"
       }
+    },
+    "29": {
+      "date": "2026-10-31",
+      "material": "day29_作業レポートとナビの仕上げ.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day29.txt）",
+      "minutes_total": 110,
+      "minutes_note": "Step の分は 34+15+16+9+11+10+5=100（日割りと同じ）。エラーを直す分 10 分を足した約 110 分を本文に書いた。人の実測ではない",
+      "textlint": "day29 のファイルで 0。npm run lint:text 全体の 1 件は書きかけの day16 の文長（他の書き手）",
+      "check_quality": "day29 のファイルで ALL CHECKS PASS（corpus 検査・replay を含む、rc=0）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 29 の処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 29 問題 0 件（day-29-end を取り出したツリー・pytest 122 passed・db upgrade/check・member /report/ DOM 1/1・/report/weekly DOM 1/1・/ DOM 3/3）",
+      "loop_replay": "replay 29 問題 0 件（9 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（/report/ の h1 作業レポート、/report/weekly の h1 今週のレポート、/ のナビのダッシュボード・レポートと keyword の欄）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
+      "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した（report.py 6 ブロック、dashboard.html・weekly.html 各 1、__init__.py 1、base.html 1）。flask shell・flask routes・画面・git の出力は Step の commit の写しと seed した DB で採った（p4/day29/capture.log・capture6.log・g）",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
     }
   },
   "decisions_prototype": {
