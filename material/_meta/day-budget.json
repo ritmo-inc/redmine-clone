@@ -3927,10 +3927,16 @@
       "reason": "flask db migrate が作る。読者の手元では Day9・14・15・16・23 の5本になるが、app/ は1本（a746d6870e5f）。app/ 側を Day 単位の revision に分け直すか、diff 0 の対象から外すかは未決（concepts の F2。Phase 3.8 で決める）"
     },
     {
-      "path": ".editorconfig・.flake8・mypy.ini・pytest.ini・README.md",
+      "path": ".editorconfig・.flake8・mypy.ini",
       "lines_now": null,
-      "kind": "配布か除外（Phase 3.7 で決める）",
-      "reason": "教材には載せない（AGENTS.md「テストコードと lint の設定は教材に載せない」）。scaffold に入れるかどうかは scaffold-manifest.json で決める"
+      "kind": "配布",
+      "reason": "教材には載せない（AGENTS.md「テストコードと lint の設定は教材に載せない」）。読者のエディタと dev 依存（flake8・mypy）が読む設定なので scaffold には入れる（Phase 3.7、scaffold-manifest.json）"
+    },
+    {
+      "path": "pytest.ini・README.md",
+      "lines_now": null,
+      "kind": "除外",
+      "reason": "pytest.ini はテスト（読者に配らない）の設定。README.md は完成したアプリの説明で、git clone・flask db upgrade など Day0 のツリーでは動かない手順が書いてある（Phase 3.7、scaffold-manifest.json）"
     },
     {
       "path": ".gitignore",

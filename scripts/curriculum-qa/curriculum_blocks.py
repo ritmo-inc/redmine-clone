@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Iterator, NamedTuple
@@ -142,10 +143,19 @@ def has_filepath_marker(code: str) -> bool:
 TRAILING_NOTE = re.compile(r"^(.*?)\s*([（(][^（()）]*[）)])\s*$")
 REAL_PREFIXES = ("app/", "tests/", "migrations/")
 # 教材で作成するルート直下のファイルだけを許可し、説明用の名前を実ファイルにしない。
-# material/_meta/app-triage.md の「ルート直下」表で配布の区分が「写経」のものと揃える
-# （削除したファイルは含めない）。Phase 3.7 で scaffold-manifest.json の
-# 「写経」行から作るようにし、手書きの集合を2か所に持たない。
-REAL_ROOT_FILES = frozenset({"config.py", "pyproject.toml", "gunicorn.conf.py"})
+# material/_meta/scaffold-manifest.json でルート直下の path の区分が「写経」のものから作り、
+# 手書きの集合を2か所に持たない（app-triage.md の「ルート直下」表との一致は scaffold_manifest.py が見る）。
+SCAFFOLD_MANIFEST = Path(__file__).resolve().parents[2] / "material/_meta/scaffold-manifest.json"
+
+
+def _real_root_files(manifest: Path = SCAFFOLD_MANIFEST) -> frozenset[str]:
+    entries = json.loads(manifest.read_text(encoding="utf-8"))["entries"]
+    return frozenset(
+        e["path"] for e in entries if e.get("category") == "写経" and "path" in e and "/" not in e["path"]
+    )
+
+
+REAL_ROOT_FILES = _real_root_files()
 # 写経対象として扱う言語。bash は同じ `# filepath:` の書式を使うが、読者が実ファイルへ
 # 書き込むコードではなく端末で打つコマンドなので、ここには入れない。
 CODE_LANGS = frozenset({"python", "py", "html", "jinja", "toml", "ini"})

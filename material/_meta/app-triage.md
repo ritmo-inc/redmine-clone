@@ -24,10 +24,10 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 
 | 対象 | 処置 | 理由 | Workdock との差 | 教材の Day | 量予算への影響 | 配布の区分 |
 |---|---|---|---|---|---|---|
-| `pyproject.toml` の `python` | `"3.11.11"` → `">=3.14,<3.15"` | python.org の Windows / macOS インストーラが今も出ているのは 3.14 と 3.15 だけ。3.11 は 3.11.9、3.12 は 3.12.10、3.13 は 3.13.17 でインストーラが止まり、3.11.11 はソースだけ。完全未経験者がインストーラで入れてパッチを上げていけるのは 3.14 | なし | Day1（インストール） | なし | 写経か配布かは Phase 3.7 |
-| `pyproject.toml` の `sqlalchemy` | `^2.0.28` → `>=2.0.55,<2.1` | 今の lock の 2.0.40 は 3.14 で `create_app()` が TypeError（`sqlalchemy/util/typing.py` の make_union_type。survey-prod-env の s1）。2.0.41 から 3.14 対応。2.1 は `postgresql://` の既定ドライバが psycopg に変わるので、2.0 系に留めてドライバは URL で明示する | なし | — | なし | 同上 |
+| `pyproject.toml` の `python` | `"3.11.11"` → `">=3.14,<3.15"` | python.org の Windows / macOS インストーラが今も出ているのは 3.14 と 3.15 だけ。3.11 は 3.11.9、3.12 は 3.12.10、3.13 は 3.13.17 でインストーラが止まり、3.11.11 はソースだけ。完全未経験者がインストーラで入れてパッチを上げていけるのは 3.14 | なし | Day1（インストール） | なし | 配布（Phase 3.7。検証済みの pyproject・lock を配り Day3 で poetry install だけを実行する） |
+| `pyproject.toml` の `sqlalchemy` | `^2.0.28` → `>=2.0.55,<2.1` | 今の lock の 2.0.40 は 3.14 で `create_app()` が TypeError（`sqlalchemy/util/typing.py` の make_union_type。survey-prod-env の s1）。2.0.41 から 3.14 対応。2.1 は `postgresql://` の既定ドライバが psycopg に変わるので、2.0 系に留めてドライバは URL で明示する | なし | — | なし | 配布（同上） |
 | `poetry.lock` | Poetry 2.5.1 で `poetry lock --regenerate` | `--regenerate` なしでは 2.0.40 と markupsafe 3.0.2（cp314 の wheel 無し）が残る。lock-version 2.1 は Render 既定の Poetry 2.1.3 でも `poetry check --lock` rc=0 | なし | — | なし | 配布 |
-| `mypy.ini` の `python_version` | 3.11 → 3.14 | mypy 1.20.2 で ci-fast rc=0 | なし | — | なし | 除外（lint の設定は教材に載せない） |
+| `mypy.ini` の `python_version` | 3.11 → 3.14 | mypy 1.20.2 で ci-fast rc=0 | なし | — | なし | 配布（lint の設定は教材に載せないが、学習者の環境でも使うので scaffold に入れる。Phase 3.7） |
 | `.github/workflows/ci.yml` | matrix を `"3.14"`、Poetry を `--version 2.5.1` で固定 | 公式インストーラ（install.python-poetry.org）は `--version` か環境変数 `POETRY_VERSION` を読む（スクリプトの :876,:922 を確認） | なし | — | なし | 除外 |
 | `.tool-versions` | `python 3.14.6` / `poetry 2.5.1` | 手元で検証した版。Render の `PYTHON_VERSION`（パッチまで必須）を決めたら同じ値に合わせる | なし | — | なし | 除外 |
 | `render.yaml` の `PYTHON_VERSION`・`POETRY_VERSION` | `3.11.11` → `3.14.6`、`POETRY_VERSION=2.5.1` を追加（C-PROD） | Render は `POETRY_VERSION` で版を変えられ、既定はサービスの作成日で 2.1.3 / 1.7.1 / 1.x と変わる。既存サービスの作成日は見えないので 2.5.1 を明示する。`PYTHON_VERSION` はパッチ版まで必須で「any released version from 3.7.3 onward」を受け付ける。手元で同じ版を再現できる 3.14 の最新が uv の 3.14.6 なのでこれにした（詳細は下の「render.yaml」節） | — | — | — | 除外 |
@@ -78,7 +78,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | 対象 | 処置 | 理由 | Workdock との差 | 教材の Day | 量予算への影響 | 配布の区分 |
 |---|---|---|---|---|---|---|
 | `tests/conftest.py` | テスト用設定（memory DB）と `instance_path=tmp_path` を `create_app()` に渡し、`db.create_all()` の前に `assert str(db.engine.url) == "sqlite:///:memory:"`。`clean_database`（例外を握りつぶす DELETE）を削除 | Flask-SQLAlchemy 3.1 は init_app で engine を作るので、修正前の「create_app 後に config を書き換える」形では create_all / drop_all が `instance/site.db` に走っていた | なし | — | — | 除外（テストは教材に載せない） |
-| `pytest.ini` | `[tool:pytest]` → `[pytest]`、`python_paths` → `pythonpath`、`--strict-markers` と `day(n)` マーカーを登録、DeprecationWarning を隠す filterwarnings を削除 | `[pytest]` 節が無いと pytest は pytest.ini を「空の設定」として採用し、中身も pyproject の設定も全部無効になっていた | なし | — | — | 未決（Phase 3.7） |
+| `pytest.ini` | `[tool:pytest]` → `[pytest]`、`python_paths` → `pythonpath`、`--strict-markers` と `day(n)` マーカーを登録、DeprecationWarning を隠す filterwarnings を削除 | `[pytest]` 節が無いと pytest は pytest.ini を「空の設定」として採用し、中身も pyproject の設定も全部無効になっていた | なし | — | — | 除外（Phase 3.7。テストは読者に配らない） |
 | `pyproject.toml` の `[tool.pytest.ini_options]` | 削除 | pytest.ini が優先されて読まれない死に設定 | なし | — | — | — |
 | `tests/test_database_config.py` | 追加（12件） | 上の正規化規則と `instance/` の作成を、設定の文字列ではなく engine・dialect・`create_engine` まで確かめる。変異（ドライバ名を psycopg2 に、makedirs を削除、修正前の `app/__init__.py`）でそれぞれ赤になることを確認 | なし | 設定を教える Day（`@pytest.mark.day` は Phase 3.6 で付ける） | — | 除外 |
 
@@ -230,27 +230,27 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | 対象 | 処置 | 理由 | 教材の Day | 量予算への影響 | 配布の区分 |
 |---|---|---|---|---|---|
 | `.editorconfig` | 残す | エディタが暗黙に読む。害なし | — | — | 配布 |
-| `.env.example` | 書き直した | アプリが読む環境変数は SECRET_KEY と DATABASE_URL だけ。`FLASK_APP=app.py`（実在しない名前）を `app` に、読まれない FLASK_ENV・LOG_LEVEL・ITEMS_PER_PAGE を削除。Makefile の `-x@.gitignore` で今の ZIP に入らない問題は Phase 3.7 | 1 | 7行 | 配布 |
+| `.env.example` | 書き直した | アプリが読む環境変数は SECRET_KEY と DATABASE_URL だけ。`FLASK_APP=app.py`（実在しない名前）を `app` に、読まれない FLASK_ENV・LOG_LEVEL・ITEMS_PER_PAGE を削除。Makefile の `-x@.gitignore` で ZIP に入らなかった問題は、Phase 3.7 で ZIP を scaffold から作る形にして解消した（ZIP に入ることは test_build_zip が見る） | 5 | 7行 | 配布 |
 | `.flake8` | 残す | ci-fast.sh が使う | — | — | 配布 |
-| `.gitignore` | 残す | Makefile が除外一覧として流用している（zip の一致規則の問題は Phase 3.7） | — | — | 配布 |
+| `.gitignore` | 残す | Day4 の最初の commit で .venv・instance/・.env を Git に入れないために最初から要る。Phase 3.7 で Makefile の `-x@.gitignore` を外した（.gitignore の書式は zip の一致規則と違い、`*.env*` が `.env.example` を ZIP から落としていた） | — | — | 配布 |
 | `.markdownlint.json` | 残す | package.json の lint:markdown が読む教材道具 | — | — | 除外 |
 | `.node-version` | 残す | textlint 用の Node 22。学習者は使わない | — | — | 除外 |
 | `.textlintrc.json` | 残す | 教材道具 | — | — | 除外 |
 | `.tool-versions` | 書き直した（1562e41） | python 3.14.6・poetry 2.5.1。render.yaml の `PYTHON_VERSION`・`POETRY_VERSION` と同じ値（手元で検証できる 3.14 の最新が uv の 3.14.6 なので、Render もこの版にそろえた） | — | — | 除外 |
 | `AGENTS.md` | 残す | 指示の正本 | — | — | 除外 |
-| `Makefile` | 書き直した | Taskfile.yml を消したので `-x "Taskfile.yml"` を削除。除外の追加は Phase 3.7 | — | — | 除外 |
-| `README.md` | 一部を直した | seed のコマンド（`python -m app.seed` は何もしない→`flask seed`）、既定パスワード（Admin123!）、Python・Poetry の版、pre-commit の案内（依存ごと削除）、Render の環境変数（`PYTHON_VERSION` 3.14.6・`POETRY_VERSION` 2.5.1・`POETRY_VIRTUALENVS_CREATE` false。render.yaml と同じ値）。LICENSE のリンク切れ・clone URL・Day1 と同じ手順への全面書き直しは Phase 3.7 | 1 | — | 配布 |
-| `config.py` | 書き直した | `create_app("testing")` を呼ぶ所が無く、一度も効いていなかった。`create_app` が最初に `config.Config` を読む形にし、変わらない設定値（Cookie・セッション・上限）だけを置く。DB の URL と SECRET_KEY は環境で決まるので `create_app` 側（`.env` を読んだ後）。死んでいた CACHE_*・init_app・UPLOAD_FOLDER・TestConfig は削除 | 設定を教える Day | 約20行 | 写経 |
-| `gunicorn.conf.py` | 残す（変更しない） | render.yaml の startCommand が使う。`worker_connections` は sync では効かない。`workers = cpu*2+1` が 512MB の plan でメモリ不足になるかは未検証（今回の範囲外として記録だけ） | 19 | 約20行 | 写経 |
+| `Makefile` | 書き直した | Taskfile.yml を消したので `-x "Taskfile.yml"` を削除。Phase 3.7 で zip-export を「build-scaffold.sh で Day0 の scaffold を作り、その中身を固める」形に作り直し、`-x` を manifest の除外と同じ集合にした（check_scaffold_zip_sync.py が突き合わせる） | — | — | 除外 |
+| `README.md` | 一部を直した | seed のコマンド（`python -m app.seed` は何もしない→`flask seed`）、既定パスワード（Admin123!）、Python・Poetry の版、pre-commit の案内（依存ごと削除）、Render の環境変数（`PYTHON_VERSION` 3.14.6・`POETRY_VERSION` 2.5.1・`POETRY_VIRTUALENVS_CREATE` false。render.yaml と同じ値）。Phase 3.7 で scaffold から外した: 完成したアプリの説明で、git clone・`flask db upgrade` など Day0 のツリーでは動かない手順が書いてある。読者の最初の手順は Day3 の本文（LICENSE のリンク切れ・clone URL は本体リポジトリの README として残る課題） | — | — | 除外 |
+| `config.py` | 書き直した | `create_app("testing")` を呼ぶ所が無く、一度も効いていなかった。`create_app` が最初に `config.Config` を読む形にし、変わらない設定値（Cookie・セッション・上限）だけを置く。DB の URL と SECRET_KEY は環境で決まるので `create_app` 側（`.env` を読んだ後）。死んでいた CACHE_*・init_app・UPLOAD_FOLDER・TestConfig は削除 | 5 | 約20行 | 写経 |
+| `gunicorn.conf.py` | 残す（変更しない） | render.yaml の startCommand が使う。`worker_connections` は sync では効かない。`workers = cpu*2+1` が 512MB の plan でメモリ不足になるかは未検証（今回の範囲外として記録だけ） | 14 | 約20行 | 写経 |
 | `init_db.py` | 削除（render.yaml を直した C-PROD） | 中身は `flask seed` と同じ `seed_test_data()` で、呼んでいたのは render.yaml の build 6行目だけだった。build で DB に触れないようにしたので呼び元が無くなった。本番の seed は自動では行わない（既定パスワードが README に載った管理者を、消えない Postgres に入れないため）。教材では `flask seed` を教える | — | — | 削除 |
 | `mypy.ini` | 書き直した（1562e41） | python_version 3.14 | — | — | 配布 |
 | `package-lock.json` | 残す | 教材道具 | — | — | 除外 |
 | `package.json` | 残す | 教材道具 | — | — | 除外 |
 | `poetry.lock` | 作り直した（bad6865・a5b73f2） | Python 3.14・psycopg、未使用の依存の削除 | — | — | 配布 |
 | `poetry.toml` | 書き直した（C-PROD） | pyproject と重複し poetry.toml の設定項目でもない `[build-system]`、2.0.0 で廃止された `installer.modern-installation`、型が違う（docs は string か boolean、ここは配列）`installer.no-binary = []` を削除。`[virtualenvs]` の in-project は Day1 で `.venv` をフォルダの中に見せるため残す。Render では envVars の `POETRY_VIRTUALENVS_CREATE=false` がこれより優先される。`[repositories.pypi]` は publish 先の設定で install には効かない（`poetry source show` は「No sources configured」）が、今回の範囲外として残した | 1 | — | 配布 |
-| `pyproject.toml` | 書き直した | Python・SQLAlchemy・psycopg（bad6865）、未使用の依存の削除（a5b73f2）、pytest の死に設定の削除（441471a） | 1 | — | 写経 |
+| `pyproject.toml` | 書き直した | Python・SQLAlchemy・psycopg（bad6865）、未使用の依存の削除（a5b73f2）、pytest の死に設定の削除（441471a）。Phase 3.7 で配布に決めた: poetry add を Day ごとに打たせると版の解決が読者の日付で変わり lock と一致しないので、検証済みの pyproject・lock を配って Day3 で poetry install だけを実行する（day-budget の distributed） | 3 | — | 配布 |
 | `pytest.ini` | 書き直した（441471a） | `[pytest]`・pythonpath・day マーカー | — | — | 除外 |
-| `render.yaml` | 書き直した（C-PROD） | 下の「render.yaml」節 | — | — | 除外 |
+| `render.yaml` | 書き直した（C-PROD） | 下の「render.yaml」節。Phase 3.7 で写経に決めた: Day24 で読者が打つ。読者の版は 14 行目を `branch: main` にした版（day-budget の learner_lines、`python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml`）。本体の版（develop）は scaffold にも ZIP にも入れない | 24 | — | 写経 |
 | `renovate.json` | 残す（変更しない） | 今は動いていない見込み。有効にすると minor/patch の automerge が develop→Render の autoDeploy になる（PR 本文に書く） | — | — | 除外 |
 | `setup.py` | 削除（294379f） | setuptools のビルド定義の慣習名なのに、中身は空の instance/site.db と .env を作るだけ。DB は `flask db upgrade`、`instance/` は `create_app` が作る（tests/test_database_config.py で固定）。labeler.yml・dependency-review.yml の paths からも外した | — | — | 削除 |
 | `Taskfile.yml` | 削除（294379f） | go-task を別に入れる必要があり、完全未経験者の道具が1つ増える。中身は setup.py と何もしない `python -m app.seed` を呼んでいた。教材では `poetry run flask …` を直接教える。Makefile の `-x` と、script/test-ci-fast.sh（ci-fast.sh を直接叩く形に書き直した）も直した | — | — | 削除 |
@@ -258,11 +258,12 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `wsgi.py` | 削除（294379f） | startCommand は `app:create_app()` を直接指し、参照は Taskfile.yml だけだった。SECRET_KEY が無いと固定値を入れる・`app.run(debug=True)` と、教材に写したくない中身だった | — | — | 削除 |
 <!-- root-triage:end -->
 
-`scripts/curriculum-qa/curriculum_blocks.py` の REAL_ROOT_FILES は、上の表で配布の区分が「写経」のもの（`config.py`・`gunicorn.conf.py`・`pyproject.toml`）にした。
+`scripts/curriculum-qa/curriculum_blocks.py` の REAL_ROOT_FILES は、Phase 3.7 から `material/_meta/scaffold-manifest.json` のルート直下の写経（`config.py`・`gunicorn.conf.py`・`render.yaml`）を読んで作る。
+上の表の配布の区分と manifest の区分の一致は `scripts/curriculum-qa/scaffold_manifest.py` が検査する（`scripts/build-scaffold.sh` と check_quality.sh の check_scaffold_zip_sync が呼ぶ）。
 `fence_roles.SAFE_ROOT_FILES` はこれに `.env.example` を足したものを自動で使う。
 
-未決（Phase 3.6・3.7 で決める）: `gunicorn.conf.py`・`pyproject.toml` を写経にするか配布にするか（デプロイの Day・Day1 の設計次第）、
-「material/sample の形式を踏襲」（旧 TUTORIAL_SYSTEM.md 由来、AGENTS.md に無い）を残すか、dependency-review の paths に
+決めた（Phase 3.6b・3.7）: `gunicorn.conf.py` は写経（Day14）、`pyproject.toml` は配布（day-budget の distributed）。
+未決: 「material/sample の形式を踏襲」（旧 TUTORIAL_SYSTEM.md 由来、AGENTS.md に無い）を残すか、dependency-review の paths に
 `poetry.lock` が元から無いこと（足すなら別の変更として提案）。
 
 ## 検証（壊れの仕分け、2026-10-30）
