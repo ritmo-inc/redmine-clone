@@ -51,7 +51,7 @@
       "05": {
         "tag": "day-05-end",
         "reader_commit": "01abc5be578f3b56806e0d543c0a9f09dcfa6fe9",
-        "material_commit": null,
+        "material_commit": "45295d7",
         "at": "2026-10-31T05:08:21+00:00"
       }
     }
@@ -320,7 +320,8 @@
       "file_name": "題は『設定を config.py と .env に分ける』だが、ファイル名に .env を入れると .gitignore の *.env* に当たって記録に入らない（git check-ignore で確認）。ファイル名は envファイル にした",
       "evidence": "config.py は app/ の config.py の写し、app/__init__.py は flask_snapshots generate の Day5 節を reader-tree に当てた（Step 2・3 の commit）。対話モードの出力（Config の属性・AttributeError・app.config の値・辞書を渡した test_app）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。flask run の Serving Flask app 'app' の行（.env の FLASK_APP）・エラー文（ImportStringError の最後の行・NameError os/load_dotenv・IndentationError・NameError Lax・ModuleNotFoundError config・ImportError cannot import name Config・KeyError）は reader-tree の venv で learner の写しから採った。git status・commit・log は git 2.43.0 と空の HOME で day-03-end/day-04-end/HEAD を順に展開した写しから採った。画像 3 枚（repl-config・flask-run・git-commit）は term.py で本物の出力を描いた",
       "not_verified": "Windows の Copy-Item と Cannot find path の文・macOS の cp の文・VS Code で .env が薄い色になる表示・Refresh Explorer のボタンは実機で未確認。Gate 3（冷えた読み手の通し読み）は未実施",
-      "hook_note": "教材の PNG 3 枚と md の改名は、Bash の書き込みが deny されるため scratchpad の Python スクリプト（copy_shots.py・rename.py）で行った。md の中身は Write/Edit（filepath フック）で書き、改名の後に replay --all で全ブロックを照合し直した"
+      "hook_note": "教材の PNG 3 枚と md の改名は、Bash の書き込みが deny されるため scratchpad の Python スクリプト（copy_shots.py・rename.py）で行った。md の中身は Write/Edit（filepath フック）で書き、改名の後に replay --all で全ブロックを照合し直した",
+      "material_commit": "45295d7"
     }
   },
   "decisions_prototype": {
