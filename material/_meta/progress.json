@@ -105,7 +105,7 @@
       "14": {
         "tag": "day-14-end",
         "reader_commit": "ef0ebf9eb171bf35329aecc487c26280be94dbd1",
-        "material_commit": null,
+        "material_commit": "f517191",
         "at": "2026-10-31T05:28:55+00:00"
       },
       "15": {
@@ -177,7 +177,7 @@
       "26": {
         "tag": "day-26-end",
         "reader_commit": "37c52ed764a8c23cc74f9e433ea555938010ea8f",
-        "material_commit": null,
+        "material_commit": "a5635a8",
         "at": "2026-10-31T05:32:54+00:00"
       },
       "27": {
@@ -1009,6 +1009,115 @@
         "reader_commit": null,
         "why_no_commit": "読者の git の操作と本番の確認だけで、ファイルは変わらない"
       }
+    ],
+    "26": [
+      {
+        "step": "1",
+        "title": "タイマーのメソッドを足す",
+        "minutes": 18,
+        "reader_commit": "e2a4426",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "作業時間のフォームを書く",
+        "minutes": 20,
+        "reader_commit": "905bb32",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "作業時間のビューを書く",
+        "minutes": 36,
+        "reader_commit": "f3ed437",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作業時間の画面を書く",
+        "minutes": 19,
+        "reader_commit": "7457141",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "タスク詳細に作業時間欄を足す",
+        "minutes": 18,
+        "reader_commit": "8252edb",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
+      }
+    ],
+    "14": [
+      {
+        "step": "1",
+        "title": "ナビにプロフィール・ログアウト・登録を足す",
+        "minutes": 9,
+        "reader_commit": "3a0f850",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "Project モデルを書く",
+        "minutes": 18,
+        "reader_commit": "d4469fe",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "User 側の関係を足す",
+        "minutes": 10,
+        "reader_commit": "9f6e584",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "models パッケージに Project を足す",
+        "minutes": 8,
+        "reader_commit": "cff5c73",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "gunicorn の設定を書き、手元で gunicorn 'app:create_app()' を起動する",
+        "minutes": 11,
+        "reader_commit": "663dc7d",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "9baaa62",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザでナビのリンクを順に押して確かめるだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1402,6 +1511,40 @@
         "evidence": "コードは reader-tree の day 25 step 1〜5 の commit から写した（user.py 6 ブロック、list.html 5、detail.html 1、edit_user.html 1、base.html 1）。flask routes は step 1 の commit のツリーで採った。画像 8 枚と画面の文言は day-25-end の写しを flask run --debug して Playwright（Chromium）で採った。flask shell の出力は pty で採った。エラー文は壊した写しで採った（UndefinedError filters、NameError or_、TemplateSyntaxError endfor/endif、TemplateNotFound、CSRF 400、BuildError user.users、TypeError page）。Render の画面は未確認（本文に明記）",
         "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3"
       }
+    },
+    "26": {
+      "26": {
+        "date": "2026-10-31",
+        "material": "day26_作業時間の記録.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day26.txt）",
+        "minutes_total": 136,
+        "minutes_note": "Step の分は 18+20+36+19+18+10+5=126（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 136 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "day26 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 26 の処置の行なし）",
+        "check_day_budget": "rc=0（Day 26 の 136 分は受け入れ済みの超過）",
+        "loop_verify": "verify 26 問題 0 件（day-26-end を取り出したツリー・pytest 106 passed・db upgrade/check・member /tasks/1/time-tracking DOM 1/1・/tasks/1/ DOM 2/2）",
+        "loop_replay": "replay 26 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（記録画面の h2 クイック記録、詳細の h2 作業時間と開始のボタン）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
+        "evidence": "コードは reader-tree の day 26 step 1〜5 の commit から写した（task.py 2 ブロック、forms 2、routes 7、time_tracking.html 2、detail.html 2）。flask shell と画面の出力は day-25-end に Step ごとの commit のファイルを重ねた写しで採った（p4/day26/s1.out・s2.out・capture-s4.log・capture-s6.log）",
+        "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare の送り先で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間"
+      }
+    },
+    "14": {
+      "date": "2026-10-31",
+      "material": "day14_ナビの仕上げ・Projectモデル・gunicorn.md",
+      "minutes_total": 111,
+      "minutes_note": "Step の見出しと表の分は 9+18+10+8+11+12+10+3=81（日割りと同じ）。説明とエラーの分 30 分を足した約 111 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day14 単体で 0。npm run lint:text（全 Day）も rc=0",
+      "check_quality": "Day14 単体で ALL CHECKS PASS（Step 8 の既出用語の再出 7 件は WARNING）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（22 ファイル。Day14 の処置の追加なし、--emit-pending は []）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 14 問題 0 件（day-14-end を取り出したツリー・pytest 34 passed・flask db upgrade で表 2 個・flask db check ずれなし・anonymous GET / DOM 2/2・member GET / DOM 3/3）",
+      "loop_replay": "replay 14 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day14 checks（未ログインの / のナビにログイン・登録、member の / のナビに名前・ログアウトでログインは 0 個）は本文 Step 7 の確認ポイントと一致。変更なし",
+      "evidence": "base.html はファイル全体を置き換え（省略記号）、project.py は (a) と Project を置き換え（省略記号）の 2 ブロック（35 行を 25 行以内に分けた）、user.py は User.updated_at を置き換え（省略記号。の後に追加だと空行が 1 行入るため）、models/__init__.py は import に追加、gunicorn.conf.py は (a)。出力は day-13-end から作った学習者の写しで Step の commit ごとに採った（Step 2 の has no property 'created_projects'、Step 3 の Project 未読み込みの failed to locate a name、no such table: project、migrate の Detected added table/index、jiro を消すと created_by が None。SQLite では ORM が UPDATE で空にすることを SQL のログで確認）。gunicorn 21.2.0 は写しで起動し（Listening 0.0.0.0・worker 2）、設定を読まないと worker 1・Connection in use の繰り返しも実測。Windows の fcntl の ModuleNotFoundError は fcntl を隠して再現（Windows 実機は未確認）。本文の時刻は +0900、ポートは 5000/8000、UA は Mac の Chrome に置き換えた。BuildError・IndentationError・zsh の挙動は未再現（zsh の行は外した）。Gate 3 は未実施"
     }
   },
   "decisions_prototype": {
