@@ -11,6 +11,8 @@ sale_package.py（ZIP に何が入るかの予測）がこれを使う。区分�
   scaffold_manifest.py build OUT [--repo DIR]        検査に通ったら OUT に Day0 のツリーを作る
   scaffold_manifest.py list [--repo DIR]             Day0 のツリーに入るファイルの一覧
   scaffold_manifest.py learner-file PATH [--repo DIR] 読者の版（learner_lines を当てた版）を標準出力へ
+  scaffold_manifest.py verify-zip ZIP [--repo DIR]    ZIP の中身が Day0 のツリーと1バイトも違わないかを見る
+                                                     （違えば ZIP を消して exit 1。make zip-export の最後に呼ぶ）
 
 検査すること（どれか1つでも当たれば exit 1）:
   1. どのエントリにも当たらない tracked ファイル（区分の無いファイル）
@@ -20,12 +22,18 @@ sale_package.py（ZIP に何が入るかの予測）がこれを使う。区分�
   5. day-budget.json との食い違い（Day が書くのに写経でない、写経なのにどの Day も書かない、
      stub の宣言と配布の骨組み（typed_lines）が合わない、distributed で配布・除外としたものと区分が違う）
   6. app-triage.md の「ルート直下」表の配布の区分との食い違い
+  7. 配布のファイルの learner_edits（読者の版への書き換え）の from が、そのファイルの中で1か所に当たらない
+  8. Day0 のツリーの中身に meta.forbidden_in_day0 の語（作者の個人情報・作者の道具の名前）が残っている
+
+build はさらに、tracked ファイルに commit していない変更があれば止める。中身は作業ツリーから読むので、
+commit 前の書きかけ（秘密の値を入れた .env.example など）がそのまま販売 ZIP に入るのを防ぐため。
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import zipfile
 import os
 import re
 import shutil
@@ -54,11 +62,24 @@ def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _git(repo: Path, *args: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        detail = getattr(exc, "stderr", "") or str(exc)
+        raise ManifestError(
+            f"{repo} で git {' '.join(args)} が失敗しました（区分は git の tracked ファイルで決めるので、git のリポジトリの中で実行します）: "
+            f"{detail.strip()[:200]}"
+        ) from exc
+
+
 def tracked_files(repo: Path) -> list[str]:
-    out = subprocess.run(
-        ["git", "-C", str(repo), "ls-files", "-z"], check=True, capture_output=True, text=True
-    ).stdout
-    return sorted(f for f in out.split("\0") if f)
+    return sorted(f for f in _git(repo, "ls-files", "-z").split("\0") if f)
+
+
+def dirty_files(repo: Path) -> list[str]:
+    """HEAD と違う tracked ファイル（索引に足しただけのものも含む）。"""
+    return [line[3:] for line in _git(repo, "status", "--porcelain", "--untracked-files=no").splitlines() if line.strip()]
 
 
 def _pattern(entry: dict[str, Any]) -> tuple[str, str]:
@@ -102,6 +123,15 @@ def classify(manifest: dict[str, Any], files: list[str]) -> tuple[dict[str, dict
             errors.append(f"{e.get('path') or e.get('glob')}: category は {'/'.join(CATEGORIES)} のどれかです（{e.get('category')!r}）")
         if "day0" in e and (e.get("day0") != "stub" or e.get("category") != "写経"):
             errors.append(f"{e.get('path') or e.get('glob')}: day0 は写経のエントリに \"stub\" だけを書けます")
+        if "learner_edits" in e:
+            edits = e["learner_edits"]
+            if "path" not in e or e.get("category") != "配布":
+                errors.append(f"{e.get('path') or e.get('glob')}: learner_edits は配布の path のエントリにだけ書けます")
+            elif not isinstance(edits, list) or not all(
+                isinstance(x, dict) and isinstance(x.get("from"), str) and x["from"] and (x.get("to") is None or isinstance(x.get("to"), str))
+                for x in edits
+            ):
+                errors.append(f"{e['path']}: learner_edits は {{\"from\": 行（複数行は \\n でつなぐ）, \"to\": 置き換える行か null}} の並びです")
     for e in manifest.get("untracked", []):
         try:
             _pattern(e)
@@ -131,7 +161,10 @@ def classify(manifest: dict[str, Any], files: list[str]) -> tuple[dict[str, dict
         result[f] = entries[hit[0]]
     for i, e in enumerate(entries):
         if i not in used:
-            errors.append(f"{e.get('path') or e.get('glob')}: どの tracked ファイルにも当たりません（消えたファイルを指す古いエントリ）")
+            errors.append(
+                f"{e.get('path') or e.get('glob')}: どの tracked ファイルにも当たりません（消えたファイルを指す古いエントリ。"
+                "git archive などから git add -A で索引を作り直したなら、.gitignore に当たる tracked ファイル（.vscode/ など）が落ちているので git add -f を使います）"
+            )
     for e in manifest.get("untracked", []):
         hit = [f for f in files if matches(e, f)]
         if hit:
@@ -217,6 +250,28 @@ def check_triage(classes: dict[str, dict[str, Any]], triage_text: str) -> list[s
     return errors
 
 
+def check_day0_content(repo: Path, manifest: dict[str, Any], budget: dict[str, Any], classes: dict[str, dict[str, Any]]) -> list[str]:
+    """Day0 のツリーの中身を作ってみて、learner_edits が当たるか、禁止の語が残っていないかを見る。"""
+    errors: list[str] = []
+    owner, _ = cdb.line_owner(budget, repo)
+    words = [str(w) for w in manifest.get("meta", {}).get("forbidden_in_day0", [])]
+    for p in day0_files(classes):
+        try:
+            data = day0_content(repo, p, classes[p], owner)
+        except ManifestError as exc:
+            errors.append(str(exc))
+            continue
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            hit = [w for w in words if w.lower() in line.lower()]
+            if hit:
+                errors.append(f"{p}:{n}: Day0 のツリーに {hit} が残っています（learner_edits で読者の版から外します）: {line.strip()[:80]}")
+    return errors
+
+
 def load_all(repo: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, dict[str, Any]], list[str]]:
     manifest = load_json(repo / MANIFEST_REL)
     budget = load_json(repo / BUDGET_REL)
@@ -229,6 +284,8 @@ def load_all(repo: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, dict
             errors += check_triage(classes, triage.read_text(encoding="utf-8"))
         else:
             errors.append(f"{TRIAGE_REL} がありません")
+    if not errors:
+        errors += check_day0_content(repo, manifest, budget, classes)
     return manifest, budget, classes, errors
 
 
@@ -236,10 +293,34 @@ def day0_files(classes: dict[str, dict[str, Any]]) -> list[str]:
     return sorted(p for p, e in classes.items() if e["category"] == "配布" or e.get("day0") == "stub")
 
 
+def apply_learner_edits(path: str, text: str, edits: list[dict[str, Any]]) -> str:
+    """from の行の並びを to に置き換える（to が null なら消す）。from が1か所に当たらなければ ManifestError。
+
+    行番号ではなく行の中身で当てるのは、本体のファイルを直したときに、ずれた行を黙って書き換えないため。
+    """
+    lines = text.split("\n")
+    for edit in edits:
+        want = edit["from"].split("\n")
+        at = [i for i in range(len(lines) - len(want) + 1) if lines[i : i + len(want)] == want]
+        if len(at) != 1:
+            raise ManifestError(
+                f"{path}: learner_edits の from が {len(at)} か所に当たります（1か所だけに当てます。本体を直したなら manifest も直します）: {edit['from'][:60]!r}"
+            )
+        new = [] if edit.get("to") is None else edit["to"].split("\n")
+        lines[at[0] : at[0] + len(want)] = new
+    return "\n".join(lines)
+
+
 def day0_content(repo: Path, path: str, entry: dict[str, Any], owner: dict[str, dict[int, int]]) -> bytes:
-    """Day0 の中身。stub は check_day_trees.build_tree と同じ規則（空行と Day0 の行だけ残す）で作る。"""
+    """Day0 の中身。stub は check_day_trees.build_tree と同じ規則（空行と Day0 の行だけ残す）で作る。
+
+    配布のファイルに learner_edits があれば、作者の道具だけに要る行や作者の個人情報を外した読者の版にする。
+    """
     if entry.get("day0") != "stub":
-        return (repo / path).read_bytes()
+        data = (repo / path).read_bytes()
+        if entry.get("learner_edits"):
+            data = apply_learner_edits(path, data.decode("utf-8"), entry["learner_edits"]).encode("utf-8")
+        return data
     lines = cdb.read_lines(repo / path) or []
     own = owner.get(path, {})
     keep = [line for i, line in enumerate(lines, 1) if not line.strip() or own.get(i, 0) <= 0]
@@ -284,6 +365,10 @@ def _safe_out(out: Path, repo: Path, names: list[str]) -> str | None:
 
 
 def build(repo: Path, out: Path) -> int:
+    dirty = dirty_files(repo)
+    if dirty:
+        print(f"❌ commit していない tracked ファイルの変更があります（{len(dirty)} 件: {dirty[:5]}）。scaffold は作業ツリーから作るので、commit してから作ります")
+        return 1
     manifest, budget, classes, errors = load_all(repo)
     if errors:
         for e in errors:
@@ -317,9 +402,45 @@ def build(repo: Path, out: Path) -> int:
     return 0
 
 
+def verify_zip(repo: Path, zip_path: Path) -> int:
+    """ZIP の中身（ファイルの一覧と各ファイルのバイト列）が Day0 のツリーと同じかを見る。違えば ZIP を消す。
+
+    Makefile の zip-export の書き方がどう崩れても（zip の対象を足す・scaffold に完成品を写す・cd し直す）、
+    できた ZIP そのものを manifest から作った正解と比べれば、完成品の入った ZIP が dist/ に残らない。
+    """
+    manifest, budget, classes, errors = load_all(repo)
+    if not errors:
+        owner, _ = cdb.line_owner(budget, repo)
+        want = {p: day0_content(repo, p, classes[p], owner) for p in day0_files(classes)}
+        try:
+            with zipfile.ZipFile(zip_path) as z:
+                got = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
+        except (OSError, zipfile.BadZipFile) as exc:
+            got = {}
+            errors.append(f"{zip_path} を開けません: {exc}")
+        extra = sorted(set(got) - set(want))
+        missing = sorted(set(want) - set(got)) if got else []
+        if extra:
+            errors.append(f"Day0 のツリーに無いファイルが ZIP に {len(extra)} 件入っています: {extra[:8]}")
+        if missing:
+            errors.append(f"Day0 のツリーのファイルが ZIP に {len(missing)} 件ありません: {missing[:8]}")
+        changed = sorted(p for p in set(want) & set(got) if want[p] != got[p])
+        if changed:
+            errors.append(f"Day0 のツリーと中身が違うファイルが ZIP に入っています: {changed[:8]}")
+    if errors:
+        for e in errors:
+            print(f"❌ {e}")
+        if zip_path.exists():
+            zip_path.unlink()
+            print(f"❌ {zip_path} を消しました（Day0 のツリーと違う ZIP を配らないため）")
+        return 1
+    print(f"✅ {zip_path} は Day0 のツリー（{len(want)} ファイル）と1バイトも違いません")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=("check", "build", "list", "learner-file"))
+    ap.add_argument("command", choices=("check", "build", "list", "learner-file", "verify-zip"))
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--repo", default=str(REPO))
     args = ap.parse_args(argv[1:])
@@ -327,6 +448,8 @@ def main(argv: list[str]) -> int:
     try:
         if args.command == "build":
             return build(repo, Path(args.arg or repo / load_json(repo / MANIFEST_REL)["meta"]["scaffold_dir_default"]))
+        if args.command == "verify-zip":
+            return verify_zip(repo, Path(args.arg or repo / load_json(repo / MANIFEST_REL)["meta"]["zip"]))
         manifest, budget, classes, errors = load_all(repo)
         if args.command == "learner-file":
             if not args.arg:

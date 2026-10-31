@@ -56,6 +56,9 @@ def main() -> int:
         # .gitignore に当たるのに tracked のファイル（.vscode/ など）も索引に戻すので -f を付ける
         subprocess.run(["git", "init", "-q", str(copy)], check=True)
         subprocess.run(["git", "-C", str(copy), "add", "-A", "-f"], check=True)
+        # build-scaffold.sh は commit していない変更があると止まる（書きかけを ZIP に入れないため）
+        git = ["git", "-C", str(copy), "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
+        subprocess.run([*git, "commit", "-q", "--no-gpg-sign", "-m", "archive"], check=True)
 
         patterns = exclude_patterns(copy / "Makefile", copy)
         predicted = predict_entries(list(scaffold_entries(copy)), patterns)

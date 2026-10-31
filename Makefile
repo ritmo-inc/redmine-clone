@@ -7,6 +7,8 @@ SCAFFOLD_DIR := build/scaffold
 # 下の -x は manifest の「除外」と「untracked」を zip の書式にしたもの。scaffold には元から入らないが、
 # build-scaffold.sh が誤って写したときの二重の止めとして置く。manifest との食い違いは
 # scripts/curriculum-qa/check_scaffold_zip_sync.py が検査するので、片方だけを変えない。
+# 最後の verify-zip は、できた ZIP を manifest から作った Day0 のツリーと1バイトずつ比べ、違えば ZIP を消す。
+# レシピの書き方が崩れて完成品が入っても、その ZIP が dist/ に残らないようにするため。
 zip-export:
 	bash scripts/build-scaffold.sh $(SCAFFOLD_DIR)
 	mkdir -p dist
@@ -42,6 +44,7 @@ zip-export:
 		-x "dist/*" \
 		-x "audit/*" \
 		-x ".env"
+	python3 scripts/curriculum-qa/scaffold_manifest.py verify-zip dist/redmine-clone.zip
 	@echo ""
 	@echo "============================================"
 	@echo "dist/redmine-clone.zip を作成しました"

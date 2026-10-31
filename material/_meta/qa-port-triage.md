@@ -38,6 +38,13 @@ create_app・表の登録・GET の全画面・その Day までのテストを�
 - 作り直したもの: `sale_package.py` は「ZIP に入るもの」を manifest の Day0 のファイルから Makefile の `-x` を引いて予測する（今までは tracked 全部から引いていた）。
   `test_build_zip.py` は git archive のコピーに索引を作り直して `make zip-export` を2回実行し、予測との一致・完成品と作者の道具が入らないこと・配布が全部入ること・
   stub の base.html・2回の ZIP が同じバイト列であることを見る。`curriculum_blocks.REAL_ROOT_FILES` は manifest のルート直下の写経から作る。
+- 検証指摘の対応（2026-10-31）: `-x` の突き合わせだけでは、zip-export のレシピが別の形で崩れたとき（scaffold に入ってから `cd ../..` し直す、
+  zip の対象に `../../app` を足す、scaffold に `cp -r app tests` する行を足す）に完成品の入った ZIP を通していた。**できた ZIP を正解と比べる形に変えた**:
+  zip-export の最後で `scaffold_manifest.py verify-zip` が ZIP の一覧と各ファイルのバイト列を manifest から作った Day0 のツリーと比べ、違えば ZIP を消して exit 1。
+  `check_scaffold_zip_sync.py` はレシピが決まった行（scaffold を作る・dist を作る・古い ZIP を消す・zip 1回・verify-zip・@echo）だけでできていること、
+  zip の対象が「.」だけで後ろが `-x パターン` の並びだけであることも見る（verify-zip の行を外す崩れ方を落とすため）。
+  scaffold は作業ツリーから作るので、commit していない tracked ファイルの変更があれば build が止まる（書きかけの秘密の値が ZIP に入った実例を検証で再現した）。
+  test_build_zip は SELF_TESTS に元から入っており（check_quality.sh が毎回呼ぶ）、git archive の HEAD で ZIP を作る。
 
 ## check_quality.sh の顔ぶれ（基準値）
 
