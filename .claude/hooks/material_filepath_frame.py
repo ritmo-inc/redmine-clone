@@ -21,6 +21,9 @@ Day ファイルへの Write / Edit / MultiEdit のときだけ呼ばれる。
 
 一致しないブロックが1つでもあれば deny する（permissionDecision）。
 
+付録（`appendix_*.md`）は Step を持たないので、ブロックごとに filepath 行の注記「（Day NN の終わり）」の tag
+`day-NN-end` のファイルと比べる（`judge_appendix`。fence-spec §6 の付録）。
+
 ## 出力
 
 - stdout: PreToolUse の JSON。deny のときは permissionDecision と理由、通るときは additionalContext に要約。
@@ -93,6 +96,40 @@ def emit(record: dict, deny: bool, lines: list[str]) -> None:
     print(json.dumps({"hookSpecificOutput": out}, ensure_ascii=False))
 
 
+def appendix(payload: dict, tool: str, ti: dict, path: Path, rel: Path) -> int:
+    """付録（appendix_*.md）は Step を持たないので、ブロックごとに注記の Day の終わり（day-NN-end）と比べる。
+    Edit でも全ブロックを見る（付録のブロックはどれも1ファイル全体で、互いに依存しないため、まとめて見ても誤って止めない）。"""
+    if len(rel.parts) > 1:
+        emit({"file": str(rel), "judgement": "deny"}, True, [f"[filepath 一致検査] 付録は material/30days-curriculum の直下に置きます（{rel}）"])
+        return 0
+    before = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if tool == "Write":
+        after = ti.get("content", "")
+    else:
+        after = apply_edits(before, (ti.get("edits") if tool == "MultiEdit" else [ti]) or [])
+        if after is None:
+            return 0
+    judged = fs.judge_appendix(after, fs.ReaderTree(READER_TREE), path.name)
+    if not judged:
+        return 0
+    bad = [v for v in judged if not v.ok]
+    record = {
+        "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "session_id": payload.get("session_id"),
+        "tool": tool,
+        "file": str(path.relative_to(ROOT)),
+        "appendix": True,
+        "blocks": [{"start": v.start, "end": v.end, "path": v.target, "ok": v.ok, "why": v.why} for v in judged],
+        "judgement": "deny" if bad else "allow",
+    }
+    head = [f"[filepath 一致検査] {tool} {record['file']}（付録）", f"照合先: reader-tree の day-NN-end（filepath 行の注記の Day）、対象ブロック {len(judged)} 件"]
+    if bad:
+        emit(record, True, head + [f"- L{v.start}-{v.end} {v.target}: {v.why}" for v in bad] + ["", "付録のコードは reader-tree の day-NN-end のファイルから写します（fence-spec §6 の付録）。"])
+        return 0
+    emit(record, False, head + [f"- L{v.start}-{v.end} {v.target}: {v.why}" for v in judged])
+    return 0
+
+
 def main() -> int:
     global fs
     import flask_snapshots as fs  # noqa: PLC0415
@@ -113,6 +150,8 @@ def main() -> int:
         return 0
     m = DAY_FILE.match(path.name)
     if not m:
+        if fs.APPENDIX_FILE.match(path.name):
+            return appendix(payload, tool, ti, path, rel)
         return 0
     day = int(m.group(1))
     if len(rel.parts) > 1:

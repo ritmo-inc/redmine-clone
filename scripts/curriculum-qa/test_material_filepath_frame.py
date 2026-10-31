@@ -7,6 +7,8 @@ fence-spec §6（Step のブロックを Step の commit の親に当てて比�
 3. アンカー印と省略記号の付いた (b) ブロックは通る。単位の取り違え・行の欠け・二重の追加・無い単位・省略記号だけの節は deny
 4. 過去 Day の修正: Step の commit を書き換えて後続を rebase しても、retag の前は deny、後は通る。直す前の古い教材は retag の後も deny
 
+付録（appendix_*.md）は、注記の Day の day-NN-end のファイル全体と一致するブロックだけを通し、注記なし・印・tag の無い Day・
+後の Day で育った版の取り違え・過去の Day を直す前の版を deny すること（fence-spec §6 の付録）。
 ほかに、Edit では触れたブロックの Step だけを見ること、reader-tree が無ければ deny、fence-spec に合わないブロック・
 filepath 行の読めないブロック・下のフォルダの Day ファイルは deny、スキルを読んだセッションでもシェル経由の書き込みは
 material-writing-gate.sh が deny すること（検査コマンドは通す）も見る。
@@ -191,6 +193,33 @@ def main() -> int:
         case("Day ファイル以外は見ない", out is None, show(out))
         out = write(root / "material/30days-curriculum/sub/day02_top.md", day_md(whole))
         case("下のフォルダの Day ファイルは deny", denied(out), show(out))
+
+        # 付録（fence-spec §6 の付録）: 注記の Day の終わり（day-NN-end）のファイル全体と比べる
+        # 上の 4. で Day 2 の Step を直したので、今の tag の中身を正とする（直す前の ROUTE_V1 は古い版）
+        appx = root / "material/30days-curriculum/appendix_完成コード.md"
+        d2 = git(tree, "show", "day-02-end:app/routes/main.py") + "\n"
+        d3 = git(tree, "show", "day-03-end:app/routes/main.py") + "\n"
+        out = write(appx, "# 付録\n\n" + block("# filepath: app/routes/main.py（Day 2 の終わり）\n" + d2))
+        case("付録: 注記の Day の終わりと同じファイル全体は通る", not denied(out) and out is not None, show(out))
+        out = write(appx, "# 付録\n\n" + block("# filepath: app/routes/main.py（Day 3 の終わり）\n" + d3))
+        case("付録: 後の Day の版も、その Day を名指せば通る", not denied(out) and out is not None, show(out))
+        for name, body in (
+            ("Day 2 の版に Day 3 の注記を付ける（後の Day で育ったファイル）", "# filepath: app/routes/main.py（Day 3 の終わり）\n" + d2),
+            ("過去の Day を直す前の版を写した付録", "# filepath: app/routes/main.py（Day 2 の終わり）\n" + ROUTE_V1),
+            ("どの Day の版かの注記が無い", "# filepath: app/routes/main.py\n" + d2),
+            ("印（アンカー）のブロック", "# filepath: app/routes/main.py（Day 3 の終わり）\n# ◆ index を置き換え\n# ...\ndef index():\n    return \"top!\""),
+            ("tag の無い Day を名指す", "# filepath: app/routes/main.py（Day 9 の終わり）\n" + d2),
+            ("その Day に無いファイル", "# filepath: app/routes/extra.py（Day 2 の終わり）\nx = 1"),
+        ):
+            out = write(appx, "# 付録\n\n" + block(body))
+            case(f"付録 deny: {name}", denied(out), show(out))
+        appx.write_text("# 付録\n\n" + block("# filepath: app/routes/main.py（Day 2 の終わり）\n" + d2), encoding="utf-8")
+        out = run_hook(root, "Edit", {"file_path": str(appx), "old_string": "def index():", "new_string": "def indx():"})
+        case("付録: Edit で1字変えても deny", denied(out), show(out))
+        out = write(root / "material/30days-curriculum/sub/appendix_x.md", "# 付録\n\n" + block("# filepath: app/routes/main.py（Day 2 の終わり）\n" + d2))
+        case("付録: 下のフォルダの付録は deny", denied(out), show(out))
+        out = write(appx, "# 付録\n\n説明だけ。\n")
+        case("付録: ブロックの無い付録は何も出さない", out is None, show(out))
 
         root2 = make_root(Path(d) / "noreader", with_tree=False)
         out = run_hook(root2, "Write", {"file_path": str(root2 / "material/30days-curriculum/day02_top.md"), "content": day_md(whole)})

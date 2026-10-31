@@ -6,6 +6,7 @@
 - snapshot_day が tag を打ち、同じ tag の打ち直しや、HEAD が別の Day にあるときの snapshot を止めること
 - step・fix-step・retag: 過去の Step を1本のまま直し、後続を rebase し、tag と bare の写し（早送りでない push）と progress を合わせること
 - replay: 教材の Step を Step の commit の親に当てて比べ、直す前の古い教材・教材が書いていない変更を落とすこと
+- replay（付録）: 付録のブロックを注記の Day の day-NN-end と比べ、過去の Day を直す前の版を写した付録を落とすこと
 - reader-tree には apply しないこと
 - 日割りだけで Day0 から Day8（migrate の前まで）を apply すると、各 Day のツリーと一致すること
 
@@ -101,6 +102,11 @@ def reader_cases(d: Path) -> None:
     (mat / "day01_top.md").write_text(md1_old.replace('Blueprint("main"', 'Blueprint("top"'), encoding="utf-8")
     case("replay: 教材を直せば Day 1 も rebase 後の Day 2 も通る", lr.replay(1, tree, mat) == [] and lr.replay(2, tree, mat) == [], str(lr.replay(1, tree, mat) + lr.replay(2, tree, mat)))
     case("retag: 打ち直す tag が無ければ何もしない", lr.retag(tree) == [])
+    (mat / "appendix_code.md").write_text("# 付録\n\n```python\n# filepath: app/routes/main.py（Day 1 の終わり）\n" + V1 + "```\n", encoding="utf-8")
+    got = lr.replay_appendix(tree, mat)
+    case("replay: 過去の Day を直す前の版を写した付録は落ちる（day-01-end が動いた）", len(got) == 1 and "day-01-end" in got[0], str(got))
+    (mat / "appendix_code.md").write_text("# 付録\n\n```python\n# filepath: app/routes/main.py（Day 1 の終わり）\n" + V2 + "```\n", encoding="utf-8")
+    case("replay: 付録を直した後の版にすれば通る", lr.replay_appendix(tree, mat) == [], str(lr.replay_appendix(tree, mat)))
 
 
 def main() -> int:

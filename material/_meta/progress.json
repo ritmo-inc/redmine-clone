@@ -9,8 +9,8 @@
     "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
   ],
   "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
-  "phase": "3.8",
-  "next": "Day01〜03 の試作（別の作業。cwd=redmine-clone のセッションで material-writing の SKILL.md を読んでから書く）。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「## Step K: …」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの days に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。",
+  "phase": "3.8（Day01〜03 の試作まで済み）",
+  "next": "Phase 4: Day04 から直列に書く。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「### Step K: …（N分）」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの steps・gates に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。付録は fence-spec §6 の付録の節（注記の Day の day-NN-end と比べる）。",
   "reader_tree": {
     "path": "build/reader-tree",
     "backup": "build/reader-tree.git",
@@ -27,19 +27,19 @@
       "01": {
         "tag": "day-01-end",
         "reader_commit": "dd9f620b4ba88df6460d6b35314f8ac36971433f",
-        "material_commit": null,
+        "material_commit": "6e70914",
         "at": "2026-10-31T03:56:19+00:00"
       },
       "02": {
         "tag": "day-02-end",
         "reader_commit": "e6a9f677f24ac28a09b8fb8665132c3bb7d25964",
-        "material_commit": null,
+        "material_commit": "6de6c7b",
         "at": "2026-10-31T04:01:23+00:00"
       },
       "03": {
         "tag": "day-03-end",
         "reader_commit": "199552848f3153e07a7d25468db1dd892e8d5865",
-        "material_commit": null,
+        "material_commit": "3b254e6",
         "at": "2026-10-31T04:08:30+00:00"
       }
     }
@@ -156,5 +156,11 @@
       "evidence": "make zip-export の ZIP を scratch に unzip -d で展開（ls -a の一覧は本文と同じ）→ Poetry 2.5.1 で poetry install rc=0・poetry run flask --version = Flask 3.1.3・2 回目は No dependencies to install or update・外では pyproject.toml が見つからない文を確認。http.server --bind 127.0.0.1 の記録・404 の画面・Ctrl+C の文、base.html の画面（Bootstrap あり・なし・bg-primary）は headless Chromium で撮った",
       "not_verified": "公式インストーラー（curl … | python3.14 - --version 2.5.1）の最後までの実行は、この機械の権限でリモートのスクリプトを Python に流す操作が拒否されたため未実施（1 回目の途中で Installing Poetry (2.5.1) までは出た）。Windows の PowerShell の命令（Invoke-WebRequest・SetEnvironmentVariable・Expand-Archive・py -V:3.14）と macOS の画面は実機で未確認。開発者ツールの画面は撮れないので文で説明した"
     }
+  },
+  "decisions_prototype": {
+    "appendix_compare": "付録（appendix_*.md）の filepath ブロックは (a) ファイル全体だけ。filepath 行に「（Day NN の終わり）」と Day を名指し、reader-tree の tag day-NN-end の同じファイルと比べる（flask_snapshots.judge_appendix。フックと loop_runner.py replay --all が使う）。fence-spec §6 の付録の節",
+    "no_code_days": "Day1〜3 は Step の commit を作らず day-NN-end だけ打つ（fence-spec §9）",
+    "zip_guide": "ZIP を展開した直後の案内は Day 3 の Step 1 に書いた（unzip -d / Expand-Archive -DestinationPath で projects/redmine-clone に展開、各ファイルの役目と使う日の表）。README は ZIP に足さない",
+    "python_version_note": "2026-10 時点で python.org の最新は 3.15。pyproject は >=3.14,<3.15 なので、Day 1 で Windows は py install 3.14・py -V:3.14、macOS は python3.14 と版を指定させた"
   }
 }

@@ -780,6 +780,57 @@ def judge_material(text: str, day: int, tree: ReaderTree, source: str = "<md>", 
     return verdicts, problems
 
 
+APPENDIX_FILE = re.compile(r"^appendix_.*\.md$")
+APPENDIX_DAY = re.compile(r"Day\s*(\d{1,2})\s*の終わり")
+
+
+def judge_appendix(text: str, tree: ReaderTree, source: str = "<md>") -> list[Verdict]:
+    """付録のブロックを、filepath 行の注記が名指す Day の終わり（tag day-NN-end）のファイルと比べる（fence-spec §6 の付録）。
+
+    付録には Step が無いので、Step の commit の親に当てる照合（judge_material）は使えない。どの Day の版かを書かせないと、
+    後の Day で同じファイルが育ったときに照合先が決まらず、古い版の付録が黙って残る。だから注記で Day を必ず名指しさせ、
+    印の無いファイル全体だけを許す（印を当てる「前の版」が付録の中に無いため）。
+    """
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    out: list[Verdict] = []
+    for sc in scan_fences(text, source):
+        if sc.error is not None:
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, f"fence-spec に合いません: {sc.error}"))
+            continue
+        f = sc.fence
+        assert f is not None
+        if f.mode != "whole":
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, "付録のブロックはファイル全体（印なし）だけを書きます。印は当てる前の版が付録の中に無いので使えません"))
+            continue
+        m = FILEPATH.match(lines[sc.start]) if sc.start < len(lines) else None
+        note = _split_target(filepath_value(m))[1] if m else ""
+        dm = APPENDIX_DAY.search(note)
+        if dm is None:
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, f"filepath 行に「（Day NN の終わり）」と、どの Day の版かを書きます（例: # filepath: {f.path}（Day 16 の終わり））"))
+            continue
+        tag = f"day-{int(dm.group(1)):02d}-end"
+        if not tree.exists():
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, f"reader-tree がありません（{tree.path}）"))
+            continue
+        if not tree.has(tag):
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, f"reader-tree に {tag} がありません（その Day を snapshot してから付録に写します）"))
+            continue
+        want = tree.show(tag, f.path)
+        if want is None:
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, f"{tag} に {f.path} がありません"))
+            continue
+        try:
+            got = apply_text(f.path, None, f.sections)
+        except FenceError as e:
+            out.append(Verdict(sc.start, sc.end, sc.target, None, False, f"当てられません: {e}"))
+            continue
+        a, b = _norm(split_text(got)), _norm(split_text(want))
+        ok = a == b
+        out.append(Verdict(sc.start, sc.end, sc.target, None, ok, f"{tag} の {f.path} と一致" if ok else f"{tag} の {f.path} と違います。{_first_diff(a, b)}"))
+    return out
+
+
 
 # ---------------------------------------------------------------- 日割りから Day のツリーとフェンスを作る（fence-spec §7）
 

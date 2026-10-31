@@ -582,6 +582,16 @@ def replay(n: int, tree: Path, material: Path = MATERIAL) -> list[str]:
     return [f"{found[0].name}:{v.start} Step {v.step} {v.target}: {v.why}" for v in verdicts if not v.ok] + problems
 
 
+def replay_appendix(tree: Path, material: Path = MATERIAL) -> list[str]:
+    """付録のブロックを、注記の Day の終わり（day-NN-end）と比べる（fence-spec §6 の付録）。過去の Day を fix-step で直すと
+    tag が動くので、直す前の版を写した付録はここで落ちる。"""
+    out: list[str] = []
+    for f in sorted(material.glob("appendix_*.md")) if material.is_dir() else []:
+        verdicts = fs.judge_appendix(f.read_text(encoding="utf-8"), fs.ReaderTree(tree), f.name)
+        out += [f"{f.name}:{v.start} {v.target}: {v.why}" for v in verdicts if not v.ok]
+    return out
+
+
 def init_reader_tree() -> int:
     import scaffold_manifest  # noqa: PLC0415
 
@@ -696,6 +706,12 @@ def main(argv: list[str]) -> int:
                 print(f"  {'✅' if not problems else '❌'} replay Day {n:02d}: 問題 {len(problems)} 件")
             if not days:
                 print("✅ replay: 教材の Day ファイルがまだありません")
+            if args.all:
+                problems = replay_appendix(tree)
+                total += len(problems)
+                for p in problems:
+                    print(f"    ❌ FATAL [replay] 付録: {p}")
+                print(f"  {'✅' if not problems else '❌'} replay 付録: 問題 {len(problems)} 件")
             return 1 if total else 0
         if args.cmd == "fix-step":
             sha = fix_step(args.day, args.step, tree, "begin" if args.begin else "finish")

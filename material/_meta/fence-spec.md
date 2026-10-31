@@ -167,6 +167,28 @@ Step K のブロックを、上から順に reader-tree の Step K の commit �
   題が規約に合わない commit、ファイルを変えている `day NN end` の commit も問題にする。Phase 4 の合格条件5の apply は、
   reader-tree に当て直すのではなくこの replay で見る（作者が直したツリーに当て直すと、同じ行が二重に入る）。
 
+### 付録（appendix_*.md）のブロック（2026-10-31 の Day01〜03 の試作で決定）
+
+付録には Step が無いので、Step の commit の親に当てる照合は使えない。付録の filepath のブロックは次の形だけを許し、
+`flask_snapshots.judge_appendix` で比べる（フックは Write・Edit のたびに全ブロック、`loop_runner.py replay --all` も全付録を見る）。
+
+1. filepath 行の値の後ろに、どの Day の版かを注記で書く。`# filepath: app/models/task.py（Day 16 の終わり）`。
+2. ブロックは (a) ファイル全体だけ。印（§3）と省略記号（§4）は使わない。
+3. 当てた結果を、reader-tree の tag `day-NN-end`（注記の Day）の同じファイルと比べる。比べ方は Step の照合と同じ（行末の空白と
+   ファイル末尾の空行を数えない）。tag が無い Day・その Day に無いファイルは deny。
+
+こう決めた理由:
+
+- 同じファイルは Day ごとに育つ（`app/__init__.py` は Day4〜29 で毎日増える）。付録が「どの Day の版か」を書かないと、
+  照合先が決まらない。最後の Day の版と決め打ちにすると、途中の Day で詰まった読者が開く付録と、その読者の手元が合わない。
+- 注記で Day を名指しておけば、過去の Day を fix-step で直して tag が動いたとき、直す前の版を写した付録は
+  `replay --all` と次の書き込みで落ちる（自己テスト `test_loop_runner`・`test_material_filepath_frame`）。
+- 印は「当てる前の版」が要る。付録の中にはその版が無く、読者が付録だけを見て当てることもできないので、ファイル全体に限る。
+- 付録は販売 ZIP に入れない（scaffold-manifest の appendix）判断と両立する。付録は PDF の中の写しで、正は reader-tree の tag にある。
+
+Day01〜03 は写経のファイルが無いので、この試作で付録のブロックは書いていない。最初の付録は Phase 4 で
+その Day の snapshot の後に書く。
+
 ### 過去の Day を直す順序
 
 1. `loop_runner.py fix-step N K --begin` で Step の commit を取り出し、reader-tree で直す。
@@ -203,3 +225,13 @@ tag を打ち直す前に教材を書くと deny されるのが正しい動き�
 | `UserMixin` を Day8 に書く | Day8 の User の class 行に `UserMixin` を書き、説明は Day10（LoginManager の Day）でする。Day10 で class 行は変えない | class 行を Day10 で書き換えると、既にある行の書き換えになる。Day8 の時点で UserMixin は動作に影響しない |
 | `normalize_database_url`（Day8）が `_postgres_url`（Day12）を呼ぶ | そのままにする。Day8 の本文で「最後の行は Day12 で作る関数を呼ぶ。SQLite の URL ではこの行に来ない」と書き、エディタの下線（未定義の名前）もその場で説明する | 関数を Day12 に寄せると create_app の DB の行の持ち主も動き、Day8 の写経と見積もりが崩れる。Day8〜11 のツリーでは SQLite の URL しか使わず、その行は実行されない（check_day_trees で起動と画面を確認済み） |
 | migrations（F2） | reader-tree では、スキーマの変わる Day（9・14・15・16・23）ごとに `flask db migrate` の版を1本ずつ作る（loop-runner が日割りの `kind: migrate` の Step で実行し、作者のツリーでは `--rev-id dayNN` で名前を固定する）。`app/` の `a746d6870e5f` 1本は Phase 4 の最後に reader-tree の連鎖で置き換える（プラン Phase 4「最後の組み直し」） | 読者はコマンドで migrations を作るので、写経のブロックにならない。版の id は読者ごとに違ってよい。`app/` を先に5本へ分けると、作者の手で作った版と読者の版が合っているかを見る手段が無い |
+
+## 9. Day01〜03 の試作で決めたこと（2026-10-31）
+
+| 項目 | 決定 | 理由 |
+|---|---|---|
+| 写経の無い Day（Day1〜3）の reader-tree | Step の commit を作らず、`loop_runner.py snapshot N` の `day NN end`（空の commit）と tag だけを打つ。progress.json の `steps` に Step ごとの「commit が無い理由」を書く | 読者のツリー（ZIP の中身）が変わらない Step に commit を作ると、`step` が「commit する変更がありません」で止まる。tag だけあれば、次の Day の照合範囲（`day-(NN-1)-end` から）が決まる |
+| 対話モード・ターミナルの入出力 | ` ```text `（Windows だけの命令は ` ```powershell `、macOS だけは ` ```bash `）で書き、filepath 行を付けない | 練習用のファイルを作らない（AGENTS.md の「練習用コードの禁止」）。filepath 行の無い ` ```python ` はエラー（§2）なので、対話モードの入力も text にする |
+| 読むだけの配布ファイル（`base.html` など）の抜粋 | ` ```text ` で 25 行以内に分けて載せ、「読むだけで、打ちません」と本文に書く。filepath 行は付けない | filepath 行は「この内容を書き込む」の印で、照合（§6）の対象になる。配布ファイルを写すブロックに付けると、読者が打つべきものと取り違え、照合も Step の commit を探して止まる |
+| Step の見出し | `### Step K: タイトル（N分）`（`## 実装ステップ一覧` の下）。`check_step_time` が見出しの分と表の分を突き合わせるのは ### の見出しだけなので、### にそろえる | §6 の照合は ## と ### のどちらも読む。分の検査が効く形に寄せる |
+| 付録の照合 | §6 の「付録」の節のとおり（注記の Day の `day-NN-end` と比べる） | 同上 |
