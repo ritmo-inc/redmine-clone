@@ -189,7 +189,7 @@
       "28": {
         "tag": "day-28-end",
         "reader_commit": "277f73cfc4dba85fae5cd3e0b0ec16593a13af80",
-        "material_commit": null,
+        "material_commit": "7b1415d",
         "at": "2026-10-31T05:34:04+00:00"
       },
       "29": {
@@ -1169,6 +1169,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "28": [
+      {
+        "step": "1",
+        "title": "dashboard_bp と seed コマンドを登録する",
+        "minutes": 11,
+        "reader_commit": "0c2c5e6",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "集計の関数を書く",
+        "minutes": 38,
+        "reader_commit": "a997d86",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "ダッシュボードのビューを書く",
+        "minutes": 12,
+        "reader_commit": "8479403",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ダッシュボード画面を書く",
+        "minutes": 26,
+        "reader_commit": "6d2f13a",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "/health を書く",
+        "minutes": 12,
+        "reader_commit": "627546f",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待ち、/health を開く",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作と本番の確認だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1612,6 +1663,25 @@
       "checks_aligned": "day-budget の Day15 checks（member の /profile の h1 プロフィール）は本文 Step 6 の確認方法と一致。変更なし",
       "evidence": "project.py は step 1 の commit から写し、ファイル全体を置き換え（省略記号つきで中間テーブル。import の後に追加・Project の前に追加は空行が 2 行になって一致しないため。27 行で長さの例外の印）と Project.creator・Project.__repr__ の後に追加の 2 ブロック。user.py は User.created_projects の後に追加。task.py はファイル全体（import と TaskStatus.label まで）・TaskStatus.label の後に追加・TaskStatus の後に追加の 3 ブロック。forms/project.py はファイル全体（ProjectForm まで 25 行）と ProjectForm の後に追加。flask shell の出力・migrate の出力・画面・git の出力は day-14-end から作った学習者の写し（Day 13 で hanako の名前を はなこ に変えた状態にそろえた）と step の commit のツリーで採った。よくあるエラーは写しを壊して出した（NoForeignKeysError・has no property 'member'・failed to locate a name・@property 落ちの bound method・TextareaField の ImportError・choices 不一致の Not a valid choice）。Windows 実機は未確認。Gate 3 は未実施",
       "app_defects_reported": "なし（任意の提案: app/models/project.py の import の後の空行を 2 行にすると、中間テーブルのブロックを import の後に追加で 20 行に収められ、長さの例外が要らなくなる。教えられないコードではないので止めずに例外で書いた）"
+    },
+    "28": {
+      "28": {
+        "date": "2026-10-31",
+        "material": "day28_ダッシュボードとhealth.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day28.txt）",
+        "minutes_total": 144,
+        "minutes_note": "Step の分は 11+38+12+26+12+10+5=114（日割りと同じ）。説明とエラーの分 30 分（minutes_overhead）を足した約 144 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "textlint": "day28 のファイルで 0（npm run lint:text 全体の残りは書きかけの day16・day29 だけ）",
+        "check_quality": "day28 のファイル単位の検査 Step 1〜8 PASS。corpus 検査で残る失敗は day29 の書きかけ（replay 29・step_ref・quiz）と day16 の画像だけで、day28 の分は 0",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 28 問題 0 件（day-28-end を取り出したツリー・pytest 115 passed・db upgrade/check・member /dashboard/ DOM 1/1・anonymous /health 200）",
+        "loop_replay": "replay 28 問題 0 件",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（member の /dashboard/ の h1、/health）は Step 4・5・6 の確認方法と確認ポイントに合っている。変更なし",
+        "evidence": "コードは reader-tree の day 28 step 1〜5 の commit から写した（__init__.py 1 ブロック、dashboard_service.py 6、dashboard.py 1、index.html 3、main.py 1）。Step 1 の ModuleNotFoundError は step 1 の commit のツリー、Step 2 の対話モードの出力は step 2 のツリー、flask routes・flask seed（既存の DB と空の DB）・TemplateNotFound は step 3 のツリーで採った。画像 3 枚とダッシュボードの数・/health の JSON・ターミナルのログ（308・302）は day-28-end の写しを flask run --debug して Playwright（Chromium）で採った。503 は開けない SQLite を DATABASE_URL に指定して test_client で確かめた。エラー文は壊した写しで採った（NameError func、AttributeError done_tasks、UndefinedError stats、TemplateSyntaxError endfor、BuildError project.list、/health の db 無し・text 無しの 503）。git の出力は day-27-end→day-28-end の写しで採った。Render の説明書 https://render.com/docs/health-checks を 2026-10-31 に読んだ",
+        "unverified": "Render のダッシュボードと本番での確認（Day 24 の healthCheckPath と /health の止め所の決着しだいで Step 5・7 の文言が変わる）、Windows・macOS の実機、Gate 3"
+      }
     }
   },
   "decisions_prototype": {
