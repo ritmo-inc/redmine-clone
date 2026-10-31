@@ -159,7 +159,7 @@
       "23": {
         "tag": "day-23-end",
         "reader_commit": "6f264811697aead4383d773412a90730f32f4e38",
-        "material_commit": null,
+        "material_commit": "6aa9fab",
         "at": "2026-10-31T05:31:28+00:00"
       },
       "24": {
@@ -805,6 +805,64 @@
         "reader_commit": null,
         "why_no_commit": "読者の git の操作だけで、ファイルは変わらない"
       }
+    ],
+    "23": [
+      {
+        "step": "1",
+        "title": "Comment モデルを書く",
+        "minutes": 24,
+        "reader_commit": "64c2aca",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "Task 側の関係を足す",
+        "minutes": 9,
+        "reader_commit": "329038b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "User 側の関係を足す",
+        "minutes": 9,
+        "reader_commit": "1fc6060",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "models パッケージに Comment を足す",
+        "minutes": 8,
+        "reader_commit": "9608b50",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "コメントのフォームを書く",
+        "minutes": 20,
+        "reader_commit": "c2faf49",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "c69a4d0",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "flask shell と起動・ブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1131,6 +1189,23 @@
       "evidence": "コードは reader-tree の day 22 step 1〜4 の commit から写した（project.py 8 ブロック、members.html 4、detail.html 2、new.html 1）。flask routes は step 1 の commit のツリーで採った。画像 6 枚と画面の文言（追加・外すの flash、外すの確認の小窓の文、追加できるユーザーがいません、taro での一覧・メンバー画面・編集の権限エラー、タスクのあるプロジェクトの削除が『プロジェクトの削除に失敗しました。』、キャンセルで /tasks/）は day-22-end の写しを flask run --debug して Playwright（Chromium）で採った。削除の失敗の原因が IntegrityError NOT NULL constraint failed: task.project_id であることは flask の app_context で確かめた。エラー文（TypeError Choices cannot be None、BuildError remove_members・member・task.list、TemplateSyntaxError endfor・endwith、AssertionError members の二重、IndentationError、AttributeError not_in_）は day-22-end の写しを1か所ずつ壊して採った。すでにメンバーの人の番号を送ると flash なしで戻ることも test_client で確かめた。git status・commit の出力（4 files changed, 170 insertions）は bare の origin を持つ写しで採った",
       "not_verified": "Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
       "for_integrator": "app/ の気になる点（直さずに本文で説明した）: プロジェクト詳細の編集・削除のボタンは作成者以外にも出る（押すとビューが権限エラーの flash で戻す）。add_member は選択肢に無い番号が送られると flash なしでメンバー画面に戻る"
+    },
+    "23": {
+      "date": "2026-10-31",
+      "material": "day23_Commentモデルとコメントのフォーム.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day23.txt）",
+      "minutes_total": 105,
+      "minutes_note": "Step の見出しと表の分は 24+9+9+8+20+12+10+3=95（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 105 分を本文に書いた。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（day23 単体。replay Day 23 0 件を含む）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 23 問題 0 件（day-23-end を取り出したツリー・pytest 83 passed・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
+      "loop_replay": "replay 23 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（member で /tasks/<task_id>/ の h1）は本文の Step 7 の確認ポイント「タスクの詳細画面が、見出しにタスクのタイトルを出して開く」と一致。変更なし",
+      "evidence": "コードは reader-tree の day 23 step 1〜5 の commit から写した（models/comment.py 5 ブロック・models/task.py 1・models/user.py 1・models/__init__.py 1・forms/comment.py 3）。day-22-end の写しに Step の commit を1本ずつ重ね、Step 1 と 2 の has no property 'comments'（Task・User）、Step 3 の AppenderQuery と SQL、Step 4 の前後の db.metadata と No changes in schema detected、Step 5 のフォームの HTML と errors、Step 6 の migrate・upgrade、Step 7 のコメント作成と両側のたどり・can_edit/can_delete を reader-tree の venv で採った。エラー文（NameError Text・taks・Coment・HiddenField・Working outside of request context・NOT NULL comments.task_id）は day-23-end の写しを1か所ずつ壊して採った。詳細画面の画像は Playwright（Chromium）、ターミナルの画像 3 枚は採った出力を term.py で描いた（migrate の Generating のパスは Day 09 と同じく /Users/taro/projects/redmine-clone に置き換え）。git status と commit の出力は day-22-end を commit・push した写しで採った",
+      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測"
     }
   },
   "decisions_prototype": {
