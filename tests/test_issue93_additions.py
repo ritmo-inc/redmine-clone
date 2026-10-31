@@ -50,7 +50,7 @@ def test_project_stats_enum(client, authenticated_user, app):
     assert "2" in body
 
 
-@pytest.mark.day(21)
+@pytest.mark.day(20)
 def test_task_title_length_boundary(client, authenticated_user, app):
     """タイトル100文字はOK / 101文字はNG"""
     from app.models.task import Task

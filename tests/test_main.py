@@ -3,7 +3,7 @@
 import pytest
 
 
-@pytest.mark.day(13)
+@pytest.mark.day(14)
 def test_top_page_is_guide_for_guest(client):
     # トップは後の Day のエンドポイントへ redirect せず、案内ページを返す（S16）
     response = client.get("/")

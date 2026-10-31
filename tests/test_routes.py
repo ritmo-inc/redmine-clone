@@ -119,13 +119,13 @@ class TestProjectRoutes:
 class TestTaskRoutes:
     """タスク関連のルートテスト"""
 
-    @pytest.mark.day(22)
+    @pytest.mark.day(21)
     def test_tasks_list_requires_login(self, client):
         """タスク一覧にはログインが必要"""
         response = client.get("/tasks/")
         assert response.status_code == 302
 
-    @pytest.mark.day(22)
+    @pytest.mark.day(21)
     def test_tasks_list_authenticated(self, client, authenticated_user, app):
         """認証済みユーザーはタスク一覧を見れる"""
         with app.test_request_context():
@@ -181,7 +181,7 @@ class TestTaskRoutes:
             assert task.description == "New task description"
             assert task.project_id == project_id
 
-    @pytest.mark.day(20)
+    @pytest.mark.day(19)
     def test_task_detail(self, client, authenticated_user, app):
         """タスク詳細を表示できる"""
         with app.test_request_context():
@@ -251,8 +251,9 @@ class TestDashboardRoutes:
         """認証済みユーザーはダッシュボードを見れる"""
         response = client.get("/dashboard/")
         assert response.status_code == 200
-        assert (
-            b"dashboard" in response.data.lower() or b"welcome" in response.data.lower()
+        # ナビの /dashboard/ のリンクではなく、画面の見出しで確かめる
+        assert '<h1 class="h3 mb-4">ダッシュボード</h1>' in response.get_data(
+            as_text=True
         )
 
 
@@ -341,7 +342,7 @@ def test_create_task_rejects_project_outside_membership(client, scenario):
     )
 
 
-@pytest.mark.day(18)
+@pytest.mark.day(22)
 def test_project_delete_is_post_form_with_confirm(client, scenario):
     # 削除はモーダルと JS ではなく、confirm 付きの POST フォーム（S13）。一覧の削除も POST で送る
     from app.models import Project

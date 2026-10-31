@@ -37,7 +37,7 @@ def test_project_access_control(client, app):
     assert response.status_code == 200
 
 
-@pytest.mark.day(23)
+@pytest.mark.day(22)
 def test_member_name_is_not_put_into_confirm_script(client, scenario):
     # onsubmit の中は HTML の属性として &#39; が ' に戻ってから JavaScript として動く。
     # 名前を confirm の文字列に埋め込むと、名前に ' を含めるだけでスクリプトを書けてしまう

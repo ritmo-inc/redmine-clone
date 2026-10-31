@@ -13,7 +13,7 @@ def _status(task_id):
     return db.session.get(Task, task_id).status
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_task_list_has_bulk_complete_form(client, scenario):
     scenario.login(client, "member")
     html = client.get("/tasks/").get_data(as_text=True)
@@ -21,7 +21,7 @@ def test_task_list_has_bulk_complete_form(client, scenario):
     assert f'name="task_ids" value="{scenario.task_id}"' in html
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_bulk_complete_marks_selected_tasks_done(client, scenario):
     from app.models.task import TaskStatus
 
@@ -40,7 +40,7 @@ def test_bulk_complete_marks_selected_tasks_done(client, scenario):
     assert _status(second.id) == TaskStatus.DONE
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_bulk_complete_ignores_tasks_of_other_people(client, scenario):
     from app.models.task import TaskStatus
 
@@ -49,7 +49,7 @@ def test_bulk_complete_ignores_tasks_of_other_people(client, scenario):
     assert _status(scenario.task_id) == TaskStatus.TODO
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_bulk_complete_by_creator_of_unassigned_task(client, scenario):
     # 一括完了できるのは担当者か作成者（S3）。担当者のいないタスクも作成者なら完了にできる
     from app.models.task import TaskStatus
@@ -64,7 +64,7 @@ def test_bulk_complete_by_creator_of_unassigned_task(client, scenario):
     assert _status(unassigned.id) == TaskStatus.DONE
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_bulk_complete_ignores_task_of_other_member_in_same_project(client, scenario):
     # 同じプロジェクトのメンバーでも、担当者でも作成者でもなければ完了にできない
     from app.models.project import Project
@@ -80,7 +80,7 @@ def test_bulk_complete_ignores_task_of_other_member_in_same_project(client, scen
     assert _status(scenario.task_id) == TaskStatus.TODO
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_bulk_complete_ignores_task_after_creator_left_project(client, scenario):
     # 作成者でも、プロジェクトから外れた後は完了にできない（タスクの編集と同じく、メンバーかどうかを先に見る）
     from app.models.project import Project
@@ -101,7 +101,7 @@ def test_bulk_complete_ignores_task_after_creator_left_project(client, scenario)
     assert _status(task.id) == TaskStatus.TODO
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_bulk_complete_without_selection(client, scenario):
     from app.models.task import TaskStatus
 
@@ -111,7 +111,7 @@ def test_bulk_complete_without_selection(client, scenario):
     assert _status(scenario.task_id) == TaskStatus.TODO
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_task_list_filters_by_status_and_keyword(client, scenario):
     from app.models.task import TaskStatus
 
@@ -128,7 +128,7 @@ def test_task_list_filters_by_status_and_keyword(client, scenario):
     assert "Write report" in html and "Finished one" not in html
 
 
-@pytest.mark.day(22)
+@pytest.mark.day(21)
 def test_my_tasks_shows_only_assigned(client, scenario):
     TestDataFactory.create_task(
         title="Nobody's", project_id=scenario.project_id, created_by=scenario.member_id
