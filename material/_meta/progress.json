@@ -93,7 +93,7 @@
       "12": {
         "tag": "day-12-end",
         "reader_commit": "f6b0ccc934851eeec2edc765836f60b20c3d1a8e",
-        "material_commit": null,
+        "material_commit": "5e59c51",
         "at": "2026-10-31T05:28:35+00:00"
       },
       "13": {
@@ -863,6 +863,50 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "12": [
+      {
+        "step": "1",
+        "title": "user_bp と login を書く",
+        "minutes": 26,
+        "reader_commit": "d3c946a",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "ログイン画面を書く",
+        "minutes": 17,
+        "reader_commit": "6460ea0",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す",
+        "minutes": 19,
+        "reader_commit": "a9d81f3",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ナビにログインを足す",
+        "minutes": 8,
+        "reader_commit": "ef7fa7e",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "flask shell で taro を入れ、ブラウザでログインの失敗・合言葉の無い POST・成功を試すだけで、ファイルは変わらない（taro は instance/ に入り .gitignore で外れる）"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1206,6 +1250,21 @@
       "checks_aligned": "day-budget の checks（member で /tasks/<task_id>/ の h1）は本文の Step 7 の確認ポイント「タスクの詳細画面が、見出しにタスクのタイトルを出して開く」と一致。変更なし",
       "evidence": "コードは reader-tree の day 23 step 1〜5 の commit から写した（models/comment.py 5 ブロック・models/task.py 1・models/user.py 1・models/__init__.py 1・forms/comment.py 3）。day-22-end の写しに Step の commit を1本ずつ重ね、Step 1 と 2 の has no property 'comments'（Task・User）、Step 3 の AppenderQuery と SQL、Step 4 の前後の db.metadata と No changes in schema detected、Step 5 のフォームの HTML と errors、Step 6 の migrate・upgrade、Step 7 のコメント作成と両側のたどり・can_edit/can_delete を reader-tree の venv で採った。エラー文（NameError Text・taks・Coment・HiddenField・Working outside of request context・NOT NULL comments.task_id）は day-23-end の写しを1か所ずつ壊して採った。詳細画面の画像は Playwright（Chromium）、ターミナルの画像 3 枚は採った出力を term.py で描いた（migrate の Generating のパスは Day 09 と同じく /Users/taro/projects/redmine-clone に置き換え）。git status と commit の出力は day-22-end を commit・push した写しで採った",
       "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測"
+    },
+    "12": {
+      "date": "2026-10-31",
+      "material": "day12_ログインと本番のPostgreSQLのURL.md",
+      "minutes_total": 128,
+      "minutes_note": "Step の見出しと表の分は 26+17+19+8+10+3=83（日割りと同じ）。説明とエラーの分 45 分を足した約 128 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
+      "textlint": "Day12 単体で 0",
+      "check_quality": "Day12 単体の Step 1〜8 は PASS。corpus の検査の FAIL（check_variants・check_zip_reference・check_crossref・run_writing_lint の DENSITY 未処置 2）はどれも書きかけの day13 の行で、Day12 には無い",
+      "writing_lint": "Day12 は FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 12 問題 0 件（day-12-end を取り出したツリー・pytest 28 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
+      "loop_replay": "replay 12 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day12 checks（/login の h1 ログイン・csrf_token 1 個・email・password・ナビのログイン、member の / の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
+      "evidence": "app/routes/user.py は (a) と user_bp を置き換え・login を置き換え（省略記号）2 本の 4 ブロック、app/__init__.py は import に追加 2・migrate を置き換え・create_app を置き換え・csrf の後に追加・normalize_database_url の後に追加の 6 ブロック、base.html はファイル全体を置き換え（省略記号）。flask shell・flask routes・flask run・git の出力とブラウザの画像は day-11-end から作った学習者の写しで採った（パスワード違いの flash・合言葉を消した POST の 400 The CSRF token is missing.・ログイン後の 302・ログイン中の /login の 302）。よくあるエラーは写しを壊して実際に出した（NameError 2 種・BuildError 2 種・TemplateNotFound・TemplateSyntaxError・CSRF token missing・CSRF session token missing・IndentationError・SyntaxError）。Windows 実機は未確認。Gate 3 は未実施"
     }
   },
   "decisions_prototype": {
