@@ -50,9 +50,9 @@
       },
       "05": {
         "tag": "day-05-end",
-        "reader_commit": "01abc5be578f3b56806e0d543c0a9f09dcfa6fe9",
-        "material_commit": "45295d7",
-        "at": "2026-10-31T05:08:21+00:00"
+        "reader_commit": "a906b4afc91f7872119ea92d1f6c4b9bb136f78c",
+        "material_commit": "128733b",
+        "at": "2026-10-31T05:17:08+00:00"
       }
     }
   },
@@ -168,14 +168,14 @@
         "step": "2",
         "title": "Config クラスを書く",
         "minutes": 12,
-        "reader_commit": "90ee972d51c6",
+        "reader_commit": "a53c99bf045a",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "create_app に設定を読み込ませる",
         "minutes": 14,
-        "reader_commit": "4f548331dc5b",
+        "reader_commit": "5b38e2106d13",
         "why_no_commit": null
       },
       {
@@ -319,9 +319,25 @@
       "checks_aligned": "day-budget の Day5 checks に本文の確認方法の p の文（The requested URL was not found on the server.）を足した",
       "file_name": "題は『設定を config.py と .env に分ける』だが、ファイル名に .env を入れると .gitignore の *.env* に当たって記録に入らない（git check-ignore で確認）。ファイル名は envファイル にした",
       "evidence": "config.py は app/ の config.py の写し、app/__init__.py は flask_snapshots generate の Day5 節を reader-tree に当てた（Step 2・3 の commit）。対話モードの出力（Config の属性・AttributeError・app.config の値・辞書を渡した test_app）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。flask run の Serving Flask app 'app' の行（.env の FLASK_APP）・エラー文（ImportStringError の最後の行・NameError os/load_dotenv・IndentationError・NameError Lax・ModuleNotFoundError config・ImportError cannot import name Config・KeyError）は reader-tree の venv で learner の写しから採った。git status・commit・log は git 2.43.0 と空の HOME で day-03-end/day-04-end/HEAD を順に展開した写しから採った。画像 3 枚（repl-config・flask-run・git-commit）は term.py で本物の出力を描いた",
-      "not_verified": "Windows の Copy-Item と Cannot find path の文・macOS の cp の文・VS Code で .env が薄い色になる表示・Refresh Explorer のボタンは実機で未確認。Gate 3（冷えた読み手の通し読み）は未実施",
+      "not_verified": "Windows の Copy-Item と Cannot find path の文・macOS の cp の文・VS Code で .env が薄い色になる表示・Refresh Explorer のボタンは実機で未確認",
       "hook_note": "教材の PNG 3 枚と md の改名は、Bash の書き込みが deny されるため scratchpad の Python スクリプト（copy_shots.py・rename.py）で行った。md の中身は Write/Edit（filepath フック）で書き、改名の後に replay --all で全ブロックを照合し直した",
-      "material_commit": "45295d7"
+      "material_commit": "45295d7",
+      "gate3": "冷えた読み手の通し読み（workflow の verifier）を実施。learner tree で本文どおりに打ち、day-05-end と一致・blocker 0。人の初心者テストは未実施",
+      "review_fix": {
+        "date": "2026-10-31",
+        "fixed": [
+          "app/config.py の class Config: の直後の空行を消し（ac8d580、pytest 122 passed）、fix-step で reader-tree の Step 2 を打ち直した（day-05-end=a906b4a）。本文の Config のブロックと『空行を残す』説明を合わせた",
+          "create_app の置き換えの行数 21 → 20",
+          "Step 3 のエラー表: ImportError を『module 'config' has no attribute で始まる文』に、\"Config.Config\" の ModuleNotFoundError: No module named 'Config' の行を足した",
+          "Step 5: git commit の出力 3 行（2 files changed, 32 insertions(+)・create mode 100644 config.py）を本文に載せ、git-commit.png を空行を消した後の本物の出力で撮り直した",
+          "インスタンスとメソッドを本文と用語表から外した（Day5 の新しい概念は 3 つまで。後で使っていない）",
+          "環境変数の例えを『家の鍵』から『連絡帳（外で書いて中で読む）』に、SQLALCHEMY_TRACK_MODIFICATIONS の『見張り』を具体に、『返事を返す』の重言、Q2 の『見本』のあいまいさ、並列でない読点 3 か所、macOS だけだった命令の説明に Linux を足した、Step 2 の図の app/ に『templates/ など』",
+          "day-budget の meta.totals.physical_now 3234 → 3233（ac8d580 で config.py が 1 行減ったのに数え直していなかった。gen30.py で数え直し、checks・approved 以外の差はこの 1 か所だけ）"
+        ],
+        "code_changed": true,
+        "gates": "textlint 0・check_quality ALL PASS（Day5 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 5 問題 0・replay --all 0（付録も）・ci-fast rc=0。ログは scratchpad の p4/day05/refix2/",
+        "material_commit": "128733b"
+      }
     }
   },
   "decisions_prototype": {
