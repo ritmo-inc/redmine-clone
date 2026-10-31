@@ -1,0 +1,506 @@
+# Day 4: Git で記録を始め、create_app でアプリを起動する
+
+Day 3 では Python に入っている Web サーバーにページを頼み、`404` の返事を見ました。今日はその Web サーバーの代わりに、自分で書いたアプリを起動します。
+
+その前に Git（ファイルの変更を記録する道具）を入れて、今の状態を記録しておきます。今日からコードを書くので、書き間違えて動かなくなったときに「どこを変えたか」を調べる手がかりが要ります。
+
+## 今日のゴール
+
+Day 4 を終えると `redmine-clone` の変更を Git で記録できるようになります。アプリを作る関数 `create_app` を書き、`poetry run flask run --debug` でアプリを起動できるようにもなります。
+
+![Flask のアプリが返した Not Found の画面](./screenshots/day04/not-found.png)
+
+- [ ] Git を入れ、`git --version` で版を表示する
+- [ ] `git init -b main` で記録を始め、配布物を最初の commit（記録の 1 回分）にする
+- [ ] `app/__init__.py` に `create_app` を書き、`flask routes` でアプリの持つ URL の一覧を見る
+- [ ] `flask run --debug` でアプリを起動し、ブラウザで `Not Found` の画面を確かめてから 2 回目の commit をする
+
+## なぜこれをやるのか
+
+明日から毎日コードを書き足します。打ち間違いで動かなくなったとき、昨日の終わりから何を変えたかが分かれば、探す場所は今日書いた行だけに絞れます。Git は「いつ・どのファイルを・どう変えたか」を記録する道具です。記録はこのパソコンの `redmine-clone` の中だけに残り、インターネットには送られません。
+
+Flask のアプリは、Flask の命令が `app` フォルダの中の `create_app` という名前の関数を呼んで作ります。今日はその関数を書きます。画面を返す部品はまだ 1 つも登録しないので、ブラウザには `404` が返ります。Day 3 の `404` は「そのファイルが無い」でした。今日の `404` は「その URL を受け持つ関数が無い」です。この違いをアプリの側から確かめます。
+
+### 新しく学ぶ概念
+
+| 概念 | 読み方 | 役割 | 例え |
+|------|--------|------|------|
+| Git と commit | ギット・コミット | Git はファイルの変更を記録する道具。commit はその時点のファイル全部を 1 回分の記録として残す操作 | 部屋を片付けるたびに写真を撮り、日付と一言を書いてアルバムに貼る |
+| ルート | ルート | URL と、その URL を受け持つ関数の対応。Flask はこの一覧を見て、どの関数を呼ぶかを決める | 学校の時間割。何時間目（URL）にどの先生（関数）が来るかが書いてある |
+| create_app（アプリを作る関数） | クリエイト・アップ | アプリの本体を作って返す関数。Flask の命令はこの名前の関数を探して呼ぶ | カレーのレシピ。レシピどおりに作れば、何度でも同じカレーができる |
+
+## 実装ステップ一覧
+
+| ステップ | 作業内容 | 所要時間 |
+|---------|---------|---------|
+| Step 1 | Git を入れて git --version で版を確かめる | 15分 |
+| Step 2 | git init で記録を始め、最初の commit をする | 30分 |
+| Step 3 | create_app を書いて flask routes と flask run で確かめる | 10分 |
+| Step 4 | ブラウザで 404 を確かめ、2 回目の commit をする | 10分 |
+
+**合計時間**: 約 65 分です。
+
+表の分は手を動かす時間です。説明を読む時間とエラーを直す時間に 45 分ほどかかるので、全部で約 110 分を見ておいてください。Step 1 の 15 分に Git のダウンロードを待つ時間は入っていません。回線が遅いと macOS では 10 分以上待つことがあります。
+
+### Step 1: Git を入れて git --version で版を確かめる（15分）
+
+Git を入れ、ターミナルから `git` 命令を呼べることを確かめます。Git は Python と同じく、パソコンに 1 回入れれば全部のフォルダで使えます。
+
+#### Windows に入れる
+
+PowerShell で次の 1 行を打ちます。
+
+```powershell
+winget install --id Git.Git -e --source winget
+```
+
+`winget` は Windows に入っているアプリのインストール用の命令です。`--id Git.Git` で「Git for Windows」（Windows 用の Git）を指定しています。`-e` は名前が 1 文字も違わないものだけを選ぶ指定です。途中で「このアプリに変更を加えることを許可しますか」と聞かれたら「はい」を選びます。
+
+`winget` が使えないときは、ブラウザで `https://git-scm.com/downloads/win` を開き、`Click here to download` からインストーラーをダウンロードします。ダブルクリックして起動し、どの画面も何も変えずに `Next` を押し、最後に `Install` を押します。
+
+入れ終わったら PowerShell をいったん閉じて開き直します。Day 3 の Poetry と同じく、PATH（命令を探しに行くフォルダの一覧）は開いたときに読まれるからです。
+
+#### macOS に入れる
+
+ターミナルで次の 1 行を打ちます。
+
+```bash
+git --version
+```
+
+Git がまだ入っていなければ、「コマンドライン・デベロッパ・ツール」を入れるかを聞く画面が出ます。「インストール」を押し、使用許諾の画面で「同意する」を押します。コマンドライン・デベロッパ・ツールは Apple が配っている開発用の道具のまとまりで、Git はその中に入っています。
+
+入れ終わったら、もう一度 `git --version` を打ちます。
+
+#### 版を確かめる
+
+どちらの OS でも次の 1 行を打ちます。
+
+```text
+git --version
+```
+
+| OS | 表示の例 |
+|----|----------|
+| Windows | `git version 2.` で始まり、`.windows.1` のような文字で終わる |
+| macOS | `git version 2.` で始まり、後ろに `(Apple Git-` で始まる括弧書きが付く |
+
+`2.` の後ろの数字は入れた日によって変わります。この教材で使う `git init -b` は 2.28 より新しい版で使えます。今日入れた版なら、どれも 2.28 より新しい版です。
+
+#### 確認ポイント
+
+- `git --version` が `git version 2.` で始まる 1 行を返す
+- Windows では、開き直した PowerShell で打っても同じ結果になる
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `The term 'git' is not recognized` を含む文（Windows） | Git を入れる前に開いた PowerShell を使っている | PowerShell を閉じて開き直す。それでも出るときは、インストーラーの方法で入れ直す |
+| `The term 'winget' is not recognized` を含む文（Windows） | Windows に `winget` が入っていない | `https://git-scm.com/downloads/win` のインストーラーで入れる |
+| `xcrun: error: invalid active developer path` で始まる文（macOS） | macOS を新しくしたときに、コマンドライン・デベロッパ・ツールが外れた | `xcode-select --install` と打ち、出た画面で「インストール」を押す |
+| `ソフトウェアは現在入手できないため` を含む画面（macOS） | インストールの画面が Apple のサーバーにつながらなかった | インターネットにつながっていることを確かめ、`git --version` を打ち直す |
+
+### Step 2: git init で記録を始め、最初の commit をする（30分）
+
+`redmine-clone` を Git が記録するフォルダにし、配布物を展開した直後の状態を 1 回目の記録として残します。何もコードを書いていない状態を残しておけば、「配布物から何を足したか」を後で Git から調べられます。
+
+#### 名前とメールアドレスを登録する
+
+Git は記録のたびに「誰が記録したか」を一緒に残します。そのための名前とメールアドレスを、このパソコンに 1 回だけ登録します。`Taro Yamada` と `taro@example.com` は自分のものに変えて打ちます。
+
+```text
+git config --global user.name "Taro Yamada"
+git config --global user.email "taro@example.com"
+```
+
+`--global` は「このパソコンの全部のフォルダで使う」という指定です。登録した名前とメールアドレスは記録の中に残ります。後の Day でアプリをインターネットに置くとき、記録も一緒に送るので、人に見られて困るアドレスは使いません。
+
+#### 記録を始める
+
+`redmine-clone` に入ってから、記録を始める命令を打ちます。
+
+```text
+cd ~/projects/redmine-clone
+git init -b main
+```
+
+`Initialized empty Git repository in` で始まり、`redmine-clone/.git/` で終わる 1 行が出ます。途中の場所はパソコンによって違います。
+
+`git init` は `redmine-clone` の中に `.git` という隠れたフォルダを作ります。これが記録の置き場です。このフォルダを消すと記録も全部消えるので、触らずに置いておきます。Git が記録するフォルダをリポジトリ（記録の置き場を持つフォルダ）と呼びます。
+
+`-b main` は記録の並びに `main` という名前を付ける指定です。記録は 1 本の列のように後ろへ足されていきます。後の Day でアプリをインターネットに置くとき、この列の名前を使います。
+
+#### 今の状態を見る
+
+```text
+git status
+```
+
+`git status` は「前の記録から何が変わったか」を表示する命令です。まだ 1 回も記録していないので、次のように全部のファイルが `Untracked files`（まだ記録に入れたことの無いファイル）に並びます。
+
+```text
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.editorconfig
+	.env.example
+	.flake8
+	.gitignore
+	app/
+	mypy.ini
+	poetry.lock
+	poetry.toml
+	pyproject.toml
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+Day 3 で `ls -a` を打ったときの一覧と比べると、Day 3 の `poetry install` が作った `.venv` が並んでいません。Git が `.venv` を記録しないのは、配布物の `.gitignore` に名前が書いてあるからです。
+
+#### 配布の .gitignore を読む
+
+`.gitignore` は「記録に入れないファイル」の一覧です。VS Code で開き、22 行目から 29 行目を見ます。読むだけで、打ちません。
+
+```text
+# Virtual Environment
+.venv
+venv/
+ENV/
+
+# Environment
+*.env*
+!.env.example
+```
+
+`#` で始まる行はメモで、Git は読み飛ばします。名前を書いた行に当てはまるファイルとフォルダは `git status` の一覧から外れ、記録にも入りません。
+
+| 書き方 | 当てはまるもの | 記録に入れない理由 |
+|--------|---------------|-------------------|
+| `.venv` | Day 3 の部品置き場 | 中身は部品で、`poetry install` を打てば同じものがいつでも作り直せる。数千のファイルがあり、記録が重くなる |
+| `*.env*` | 名前に `.env` を含むファイル。`*` は「どんな文字が何文字来てもよい」の印 | 明日作る `.env` には秘密の設定を書く。記録に入れると、記録を見た人に秘密が見える |
+| `!.env.example` | `.env.example` だけ | 先頭の `!` は「上の行に当てはまっても、これは記録に入れる」の印。見本には秘密が無いので入れる |
+
+1 行目から 20 行目には `__pycache__/` があります。Python がファイルを読むたびに作る、読み込みを速くするための写しです。Step 4 でアプリを起動すると `app` の中にできますが、これも記録に入れません。
+
+#### 記録に入れるものを選び、記録する
+
+記録は 2 段階で行います。
+
+```mermaid
+flowchart LR
+    A["作業中のファイル<br>（redmine-clone の中）"] -->|git add| B["次の記録に入れるもの"]
+    B -->|git commit| C["記録<br>（.git の中）"]
+```
+
+`git add` で「次の記録に入れるもの」を選び、`git commit` で選んだものを 1 回分の記録にします。引っ越しの段ボールに物を詰めるのが `git add`、封をして中身を書いたラベルを貼るのが `git commit` です。
+
+```text
+git add .
+git status
+```
+
+`git add .` の `.` は「今いるフォルダの中の全部」の意味です。`.gitignore` に書いたものは除かれます。続けて打った `git status` では、ファイルが `Changes to be committed`（次の記録に入るもの）の下に `new file:` の印つきで並びます。
+
+```text
+git commit -m "配布物を展開した直後の状態"
+git log --oneline
+```
+
+`-m` の後ろの `"…"` は、この記録に付ける一言です。何をした記録かを後で読んで分かるように書きます。`git log --oneline` は記録の一覧を 1 行ずつ表示する命令です。
+
+![最初の commit と git log の結果](./screenshots/day04/git-first-commit.png)
+
+`13 files changed` は 13 個のファイルを記録に入れたという意味です。`git log --oneline` の行の先頭にある 7 文字の英数字は、記録ごとに付く番号です。番号は記録した時刻や名前から作られるので、画像とは違う文字になります。
+
+最後に `git status` をもう一度打つと、`nothing to commit, working tree clean` と出ます。「前の記録から何も変わっていない」という意味です。
+
+#### 確認ポイント
+
+- `git log --oneline` に `配布物を展開した直後の状態` の 1 行が出る
+- `git status` が `nothing to commit, working tree clean` を返す
+- `git status` の一覧に `.venv` が一度も出てこない
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `Author identity unknown` で始まる文 | 名前とメールアドレスを登録していない | この Step の最初の 2 行を打ってから、`git commit` を打ち直す |
+| `fatal: not a git repository` で始まる文 | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+| `nothing added to commit but untracked files present` | `git add .` を打たずに `git commit` を打った | `git add .` を打ってから `git commit` を打ち直す |
+| `unknown switch` を含む文 | 古い Git が入っていて `-b` を知らない | Step 1 の方法で Git を入れ直し、`git --version` が 2.28 より新しい版になってから打ち直す |
+| `LF will be replaced by CRLF` を含む `warning:` の行（Windows） | Windows 用の Git が、改行の書き方の違いを知らせている | エラーではない。そのまま進めてよい |
+| 画面が `~` の並ぶ見慣れない表示に変わり、文字を打っても入らない | `-m "…"` を付けずに `git commit` を打ったので、一言を書くための画面が開いた | Esc キーを押してから `:q!` と打って Enter を押す。`Aborting commit due to empty commit message.` と出て戻るので、`-m` を付けて打ち直す |
+
+### Step 3: create_app を書いて flask routes と flask run で確かめる（10分）
+
+アプリの本体を作る関数を書きます。Flask の命令（`flask run` など）は、起動したフォルダの中から `app` という名前の Python のモジュールを探します。見つけたら、その中の `create_app` という名前の関数を呼び、返ってきたものをアプリとして使います。だから関数の名前は `create_app` でなければなりません。
+
+```mermaid
+flowchart LR
+    A["poetry run flask run"] --> B["app を読み込む<br>（app/__init__.py）"]
+    B --> C["create_app() を呼ぶ"]
+    C --> D["返ってきた app を<br>アプリとして起動する"]
+```
+
+#### app フォルダにパッケージの入口のファイルを作る
+
+Day 2 で、`__init__.py` を置いたフォルダはパッケージになり、`import` で読み込めると学びました。`app` フォルダに `__init__.py` を作ると、`app` は `import app` で読み込めるパッケージになります。Flask の命令が読み込むのはこのファイルです。
+
+VS Code の左の一覧で `app` フォルダを右クリックし、`New File...` を選んで `__init__.py` と打ちます。`init` の前と後ろに `_`（アンダースコア）を 2 つずつ付けます。
+
+```text
+redmine-clone/
+├── app/
+│   ├── __init__.py   ← 今日作る
+│   ├── logging_config.py
+│   ├── seed.py
+│   ├── static/
+│   └── templates/
+└── pyproject.toml など
+```
+
+作ったファイルに次の 7 行を書きます。1 行目の `# filepath:` は書き込み先を示す印で、打ちません。
+
+```python
+# filepath: app/__init__.py
+from flask import Flask, current_app
+
+
+def create_app(config_object=None, instance_path=None):
+    app = Flask(__name__, instance_path=instance_path)
+
+    return app
+```
+
+書いたら Ctrl+S（macOS は Command+S）で保存します。
+
+`from flask import Flask` は Day 2 の `from math import floor` と同じ書き方で、Flask の部品集から `Flask` を取り出します。`Flask(...)` を呼ぶと、アプリの本体が 1 つ作られます。アプリの本体は、受け持つ URL の一覧（ルート）や設定を持っています。それを変数 `app` に入れ、`return app` で呼び出した側に返します。呼び出した側は Flask の命令です。
+
+`Flask(__name__, ...)` の `__name__` は、このファイル自身のモジュール名に置き換わる特別な変数です。このファイルでは `"app"` になります。Flask はこの名前から `app` フォルダの場所を知り、その中の `static` フォルダと `templates` フォルダを見つけます。
+
+`config_object=None` と `instance_path=None` は Day 2 で見た既定値つきの引数です。Flask の命令は引数を渡さずに `create_app()` を呼ぶので、今日はどちらも `None` のままです。`instance_path` は `Flask(...)` にそのまま渡しています。`None` を渡すと、Flask が決まった場所を使います。`config_object` は今日は使いません。明日、設定を受け取るために使います。
+
+`current_app` も今日は使いません。後の Day でアプリを動かしている最中に記録（ログ）を書く関数が使う名前です。同じ `from flask import` の行を後の Day で書き直さずに済むように、今日のうちに最後の形で書いておきます。VS Code はまだ使っていない名前を薄い色で表示しますが、エラーではありません。
+
+アプリを関数の中で作るのは、呼ぶたびに新しいアプリの本体を 1 つ作れるようにするためです。明日からは `create_app` の中で設定を読み込み、作るたびに同じ手順でアプリを組み立てます。このように、アプリを作って返す関数をアプリケーションファクトリ（アプリを作る工場の役の関数）と呼びます。
+
+#### flask routes で受け持つ URL の一覧を見る
+
+`redmine-clone` の中で次の命令を打ちます。
+
+```text
+poetry run flask routes
+```
+
+```text
+Endpoint  Methods  Rule
+--------  -------  -----------------------
+static    GET      /static/<path:filename>
+```
+
+`flask routes` はアプリが持っているルート（URL と関数の対応）を一覧にする命令です。表が出たということは、Flask の命令が `create_app` を見つけて呼び、アプリの本体を受け取れたということです。
+
+| 列 | 意味 | この行の値 |
+|----|------|-----------|
+| Endpoint | URL を受け持つ関数に付いた名前 | `static` |
+| Methods | 受け付ける頼み方 | `GET` |
+| Rule | 受け持つ URL の形 | `/static/` で始まる URL。`<path:filename>` の部分にはファイルの名前が入る |
+
+`static` のルートは `Flask(...)` が自動で足すものです。`app/static` の中のファイルを返します。一覧にはこの 1 行しかありません。`/` を受け持つルートはまだ無いということです。
+
+#### flask run でアプリを起動する
+
+```text
+poetry run flask run --debug
+```
+
+```text
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 228-101-973
+```
+
+`flask run` はアプリを Web サーバーとして起動する命令です。Day 3 の Web サーバーと同じく、止めるまで動き続けてプロンプトは戻りません。
+
+| 行 | 意味 |
+|----|------|
+| `Debug mode: on` | `--debug` を付けたので、開発用の動き方になっている |
+| `WARNING: This is a development server.` | 手元で試すための Web サーバーで、インターネットに公開する用ではないという知らせ。手元で使う分には問題ない |
+| `Running on http://127.0.0.1:5000` | ブラウザで開く URL。ポート番号は `5000` |
+| `Restarting with stat` | ファイルを保存し直すと、アプリが自動で起動し直す |
+| `Debugger PIN:` | エラーの画面で使う番号。パソコンと起動のたびに違う数字になる |
+
+`--debug` を付けると、コードを保存し直すたびにアプリが自動で起動し直します。エラーが起きたときには、どの行で何が起きたかをブラウザに詳しく表示します。毎回 Ctrl+C で止めて起動し直す手間が無くなるので、この教材では毎回 `--debug` を付けて起動します。
+
+#### 確認ポイント
+
+- `poetry run flask routes` の表に `static` の 1 行だけが出る
+- `poetry run flask run --debug` を打つと `Running on http://127.0.0.1:5000` が出て、プロンプトが戻らない
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `Error: Could not locate a Flask application.` で始まる文 | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+| `Error: Failed to find Flask application or factory in module 'app'.` で始まる文 | 関数名のつづりが `create_app` と違う。`return app` の行が無い。ファイル名が `__init__.py` と違う、のどれか | 上のコードと 1 文字ずつ見比べる。VS Code の左の一覧でファイル名の `_` が前後 2 つずつあるかも見る |
+| `ImportError: cannot import name 'flask' from 'flask'` で始まる文 | `Flask` の `F` を小文字で打った | 1 行目を `from flask import Flask, current_app` に直す。`Did you mean: 'Flask'?` が正しい名前を示している |
+| `Address already in use` と `Port 5000 is in use by another program.` | 別のターミナルで `flask run` が動いている | そのターミナルで Ctrl+C を押して止める |
+| 上の行の後に `On macOS, try disabling the 'AirPlay Receiver' service` が続く（macOS） | macOS の AirPlay レシーバー（画面を受け取る機能）が 5000 番を使っている | システム設定の「一般」→「AirDrop と Handoff」で「AirPlay レシーバー」をオフにしてから起動し直す |
+
+### Step 4: ブラウザで 404 を確かめ、2 回目の commit をする（10分）
+
+起動したアプリにブラウザから頼み、`404` が返る理由をアプリの側から確かめます。確かめたら、今日書いた `app/__init__.py` を記録に残します。
+
+#### ブラウザで開く
+
+Step 3 の `flask run` を動かしたまま、Chrome か Edge のアドレス欄に次の URL を打って Enter を押します。
+
+```text
+http://127.0.0.1:5000/
+```
+
+`Not Found` の見出しと、`The requested URL was not found on the server.` で始まる文が出ます。冒頭の「今日のゴール」の画像と同じ画面です。この画面はあなたが書いたものではありません。ルートが見つからないときに Flask が自分で作って返す画面です。開発者ツールの Network タブを開いて読み込み直すと、Day 3 と同じく Status が `404` になっています。
+
+ブラウザの頼みを受けてから返事を返すまでに、アプリの中では次のことが起きています。
+
+```mermaid
+sequenceDiagram
+    participant B as ブラウザ
+    participant F as Flask のアプリ
+    B->>F: GET /
+    F->>F: ルートの一覧から / を探す（static しか無い）
+    F-->>B: 404 Not Found
+```
+
+Day 3 の Web サーバーはフォルダの中にファイルを探しました。Flask のアプリはルートの一覧の中に URL を探します。`/` を受け持つルートが一覧に無いので `404` を返しました。Day 6 でトップページのルートを足すと、同じ URL で画面が出るようになります。
+
+#### ターミナルの記録を見る
+
+`flask run` を動かしているターミナルに戻ります。
+
+![flask routes と flask run の結果と、ブラウザから頼まれた記録](./screenshots/day04/flask-run.png)
+
+画像の下の 2 行が、ブラウザから頼まれた記録です。`"GET / HTTP/1.1" 404` は「`/` を `GET` で頼まれ、`404` を返した」という意味で、Day 3 の記録と同じ形です。`"GET /favicon.ico HTTP/1.1" 404` は、タブに出す小さな絵をブラウザが自動で頼んだ記録です。このアプリにはその URL のルートも無いので、これも `404` になります。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
+
+確かめ終わったら、ターミナルで Ctrl+C を押してアプリを止めます。プロンプトが戻ります。
+
+#### 2 回目の commit をする
+
+```text
+git status
+```
+
+```text
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/__init__.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+前の記録から増えたのは `app/__init__.py` だけです。アプリを起動したときに Python が作った `app/__pycache__` は、`.gitignore` に書いてあるので並びません。Step 2 と同じ 2 段階で記録します。
+
+```text
+git add .
+git commit -m "create_app でアプリを起動できるようにする"
+git log --oneline
+```
+
+`git log --oneline` には記録が 2 行並びます。新しい記録が上です。
+
+```text
+721e1df create_app でアプリを起動できるようにする
+b265638 配布物を展開した直後の状態
+```
+
+この教材では、1 日の終わりに毎日この 2 段階で記録します。明日のコードで動かなくなったら、`git status` を打てば今日の記録から変えたファイルが分かります。
+
+#### 確認ポイント
+
+- `http://127.0.0.1:5000/` で `Not Found` の画面が出て、Network タブの Status が `404` になる
+- `flask run` のターミナルに `"GET / HTTP/1.1" 404` の記録がある
+- `git log --oneline` に記録が 2 行並び、`git status` が `nothing to commit, working tree clean` を返す
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| ブラウザに「このサイトにアクセスできません」と出る | `flask run` が動いていない。Ctrl+C で止めた後に開いた | `poetry run flask run --debug` で起動し直し、`Running on` の行が出てから開く |
+| `Directory listing for /` の画面が出る | Day 3 の Web サーバーの URL（`8000`）を開いた | URL の番号を `5000` にする |
+| `git status` に `app/__pycache__/` が並ぶ | `.gitignore` が書き換わっているか、`redmine-clone` の外に `__init__.py` を作った | VS Code で `.gitignore` の 2 行目が `__pycache__/` かを見る。`git status` に並ぶ場所が `app/__init__.py` かも見る |
+| `git log --oneline` に 1 行しか出ない | `git commit` の前に `git add .` を打たなかった | `git add .` を打ってから `git commit` を打ち直す |
+
+## 今日手に入れたもの
+
+Git を入れ、`redmine-clone` をリポジトリにしました。配布物を展開した直後の状態と、`create_app` を書いた後の状態の 2 回分が記録に残っています。
+
+`app/__init__.py` に `create_app` を書き、`flask routes` でアプリのルートの一覧を見ました。`flask run --debug` で起動したアプリは、ルートの無い `/` に `404` を返しました。
+
+## 今日学んだ用語
+
+| 用語 | 意味 |
+|------|------|
+| Git | ファイルの変更を記録する道具 |
+| リポジトリ | Git が記録するフォルダ。記録は中の `.git` に入る |
+| commit | その時点のファイルを 1 回分の記録として残す操作。`git commit -m "一言"` で行う |
+| `git add` | 次の記録に入れるファイルを選ぶ命令 |
+| `.gitignore` | 記録に入れないファイルの一覧 |
+| ルート | URL と、その URL を受け持つ関数の対応 |
+| アプリケーションファクトリ | アプリの本体を作って返す関数。このアプリでは `create_app` |
+| `flask run --debug` | アプリを開発用の動き方で起動する命令。保存し直すと自動で起動し直す |
+
+## 理解チェック
+
+今日打った命令と出た画面を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
+
+**Q1. `create_app` の名前を `make_application` に変えて `poetry run flask run --debug` を打つと、どうなりますか。**
+
+A. `Error: Failed to find Flask application or factory in module 'app'.` で始まる文が出て、起動しません。Flask の命令は `app` の中から `create_app` という名前の関数を探します。名前が違うと見つけられません。
+
+**Q2. `git add .` を打っても、`.venv` が記録に入らないのはなぜですか。**
+
+A. 配布物の `.gitignore` に `.venv` が書いてあるためです。`.venv` の中身は `poetry install` でいつでも作り直せる部品なので、記録に入れる必要がありません。
+
+**Q3. 今日の `404` と Day 3 の `404` は、どちらも「見つからない」の返事です。何が見つからなかったのかを、それぞれ答えてください。**
+
+A. Day 3 は Web サーバーがフォルダの中に、頼まれた名前のファイルを見つけられませんでした。今日はアプリがルートの一覧の中に、`/` を受け持つ関数を見つけられませんでした。
+
+## 次回予告
+
+明日の Day 5 では、アプリの設定を書くファイルを作ります。
+
+秘密の設定は今日 `.gitignore` で見た `.env` というファイルへ分けて書き、記録から外します。
+
+---
+
+## 次に読むもの
+
+- 前の日: [Day 3](./day03_Poetryで部品を入れHTTPとHTMLを見る.md)
+- 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
+
+<!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
+
+---
+
+## 奥付
+
+| | |
+|---|---|
+| タイトル | Day 4: Git で記録を始め、create_app でアプリを起動する |
+| 著者 | 磯貝光佑 |
+| 版 | 第1版（2026年10月31日） |
+
+© 2026 磯貝光佑
+
+本書は購入者個人の利用に限ります。本書に掲載されたコードの写経、および自分のプロジェクトへの転用・改変は自由です。本書（PDF・Markdown）および付属コードの再配布・転売・第三者との共有は、形態を問わず禁止します。
+
+<!-- textlint-enable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

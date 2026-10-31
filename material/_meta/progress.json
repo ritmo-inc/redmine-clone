@@ -9,14 +9,14 @@
     "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
   ],
   "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
-  "phase": "3.8（Day01〜03 の試作まで済み）",
-  "next": "Phase 4: Day04 から直列に書く。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「### Step K: …（N分）」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの steps・gates に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。付録は fence-spec §6 の付録の節（注記の Day の day-NN-end と比べる）。",
+  "phase": "4（Day04 まで済み）",
+  "next": "Phase 4: Day05 から直列に書く。1 Step ごとに reader-tree の実コードを変え → loop_runner.py step N K 説明 で commit → loop_runner.py verify N → 実ファイルから写して教材の「### Step K: …（N分）」を書く（フックが Step K の commit の親に当てて比べる） → reader-tree と本体の commit を対にし、ここの steps・gates に記録する。Day の終わりに loop_runner.py snapshot N と replay N。過去の Step は fix-step で直す（fence-spec §6）。付録は fence-spec §6 の付録の節（注記の Day の day-NN-end と比べる）。",
   "reader_tree": {
     "path": "build/reader-tree",
     "backup": "build/reader-tree.git",
     "remote": "backup",
     "branch": "main",
-    "last_tag": "day-03-end",
+    "last_tag": "day-04-end",
     "days": {
       "00": {
         "tag": "day-00-end",
@@ -41,6 +41,12 @@
         "reader_commit": "199552848f3153e07a7d25468db1dd892e8d5865",
         "material_commit": "3b254e6",
         "at": "2026-10-31T04:08:30+00:00"
+      },
+      "04": {
+        "tag": "day-04-end",
+        "reader_commit": "1c30753f29665663062d850dde864777712158d7",
+        "material_commit": null,
+        "at": "2026-10-31T04:40:50+00:00"
       }
     }
   },
@@ -112,6 +118,36 @@
         "minutes": 30,
         "reader_commit": null,
         "why_no_commit": "読むだけ。class の書き換えは開発者ツールの中だけでファイルは変えない"
+      }
+    ],
+    "04": [
+      {
+        "step": "1",
+        "title": "Git を入れて git --version で版を確かめる",
+        "minutes": 15,
+        "reader_commit": null,
+        "why_no_commit": "Git のインストールだけで、読者のツリーのファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "git init で記録を始め、最初の commit をする",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "git init が作る .git は読者の記録の置き場で、写経のファイルではない（reader-tree は作者の git で別に記録している）"
+      },
+      {
+        "step": "3",
+        "title": "create_app を書いて flask routes と flask run で確かめる",
+        "minutes": 10,
+        "reader_commit": "1f113769c92c",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ブラウザで 404 を確かめ、2 回目の commit をする",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザで見ることと読者の git commit だけで、ファイルは変わらない"
       }
     ]
   },
@@ -185,6 +221,23 @@
         "loop_replay": "問題 0 件（付録も 0 件）",
         "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
       }
+    },
+    "04": {
+      "date": "2026-10-31",
+      "material": "day04_Gitで記録を始めcreate_appでアプリを起動する.md",
+      "minutes_total": 110,
+      "minutes_note": "Step の見出しと表の分は 15+30+10+10=65（日割りと同じ）。本文に説明とエラーの分 45 分を足した約 110 分を書いた（minutes_overhead）。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 4 問題 0 件（テストのマーカーなし・migrations は Day9 から・flask run・GET / → 404 で h1 Not Found と p の文の DOM 2/2）。教材を day-03-end の写しに apply して reader-tree と同じ app/__init__.py になり、その写しの verify も 0 件",
+      "loop_replay": "replay --all Day1〜4・付録 0 件",
+      "checks_aligned": "day-budget の Day4 checks に本文の確認方法の p の文（The requested URL was not found on the server.）を足した",
+      "evidence": "flask routes・flask run --debug の起動の文・アクセス記録・404 の HTML・エラー文（Could not locate / Failed to find … factory（関数名違い・return 無し・__init__.py 無し）/ ImportError の Did you mean / Address already in use）は reader-tree の venv（Python 3.14.6・Flask 3.1.3・Werkzeug 3.1.9）で採った。AirPlay の行は werkzeug/serving.py のソースで確かめた。Git の出力（Untracked・Author identity unknown・root-commit・log・LF will be replaced by CRLF・Aborting commit due to empty commit message.）は git 2.43.0 と空の HOME で day-03-end の展開ツリーから採った。画像 3 枚（not-found・flask-run・git-first-commit）は headless Chromium と term.py",
+      "not_verified": "winget install --id Git.Git・Git for Windows のインストーラー・macOS のコマンドライン・デベロッパ・ツールの画面とその文言（xcrun: error: invalid active developer path・ソフトウェアは現在入手できないため）・AirPlay レシーバーの設定の場所は実機で未確認。Gate 3 未実施",
+      "found_outside_scope": "app/static/favicon.ico が ICO ではなく base64 の文字列（6997 バイトの ASCII）で、ブラウザで開くと壊れた画像になる（068dee0 から）。Day4 では読者に開かせない形にして、直していない",
+      "handoff_next_day": "Day4 の終わりの app/__init__.py は 7 行（from flask import Flask, current_app／空行2／def create_app(config_object=None, instance_path=None):／app = Flask(__name__, instance_path=instance_path)／空行／return app）。current_app と config_object は Day4 では使わず、本文で『後の Day で使う・行を書き直さないために最後の形で書く』と説明した。Day5 の import に追加の足場は from flask import Flask, current_app の行。読者は Day4 の Step 2 と Step 4 で git commit を 2 回している（Day5 以降の終わりの commit は 3 回目から）。flask は --app 無しの poetry run flask run --debug で起動させている（.env の FLASK_APP は Day5）"
     }
   },
   "decisions_prototype": {
