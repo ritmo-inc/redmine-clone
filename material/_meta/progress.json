@@ -16,7 +16,7 @@
     "backup": "build/reader-tree.git",
     "remote": "backup",
     "branch": "main",
-    "last_tag": "day-01-end",
+    "last_tag": "day-02-end",
     "days": {
       "00": {
         "tag": "day-00-end",
@@ -29,6 +29,12 @@
         "reader_commit": "dd9f620b4ba88df6460d6b35314f8ac36971433f",
         "material_commit": null,
         "at": "2026-10-31T03:56:19+00:00"
+      },
+      "02": {
+        "tag": "day-02-end",
+        "reader_commit": "e6a9f677f24ac28a09b8fb8665132c3bb7d25964",
+        "material_commit": null,
+        "at": "2026-10-31T04:01:23+00:00"
       }
     }
   },
@@ -55,6 +61,29 @@
         "reader_commit": null,
         "why_no_commit": "対話モードだけで練習用のファイルを作らない（AGENTS.md の練習用コードの禁止）"
       }
+    ],
+    "02": [
+      {
+        "step": "1",
+        "title": "if と for",
+        "minutes": 35,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけ。ファイルを作らない"
+      },
+      {
+        "step": "2",
+        "title": "関数を定義して呼ぶ",
+        "minutes": 35,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけ。ファイルを作らない"
+      },
+      {
+        "step": "3",
+        "title": "import でモジュールを読む",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけ。ファイルを作らない"
+      }
     ]
   },
   "gates": {
@@ -70,6 +99,19 @@
       "loop_verify": "写経の無い Day（loop_runner.py verify 1 は見るものなし）",
       "loop_replay": "問題 0 件",
       "evidence": "REPL の出力は Python 3.14.6 の本物の対話モード（pty と端末エミュレータ pyte で画面を再現）から採った。画像はその出力を描いたもの"
+    },
+    "02": {
+      "date": "2026-10-31",
+      "material": "day02_if・for・関数・importを対話モードで試す.md",
+      "minutes_total": 100,
+      "minutes_note": "Step の見出しと表の分（日割りと同じ）。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "写経の無い Day",
+      "loop_replay": "問題 0 件",
+      "evidence": "REPL の出力（自動の字下げ・Backspace での字下げ戻し・エラー文）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。教材のエラー表の文は同じ Python で再現した"
     }
   }
 }
