@@ -141,7 +141,7 @@
       "20": {
         "tag": "day-20-end",
         "reader_commit": "e437859d9255e61d922c3acd447a9b817be812da",
-        "material_commit": null,
+        "material_commit": "779db4a",
         "at": "2026-10-31T05:30:19+00:00"
       },
       "21": {
@@ -592,6 +592,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "20": [
+      {
+        "step": "1",
+        "title": "編集・削除・完了の切り替えのビューを書く",
+        "minutes": 44,
+        "reader_commit": "113c6f7",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "編集画面を書く",
+        "minutes": 12,
+        "reader_commit": "8165edd",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスク詳細にボタンを足す",
+        "minutes": 16,
+        "reader_commit": "3836b30",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ValidationError を作る",
+        "minutes": 12,
+        "reader_commit": "c641cba",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "@validates を足す",
+        "minutes": 17,
+        "reader_commit": "208f534",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動・ブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit と git push だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -835,6 +886,24 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day9 checks（/ の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
       "evidence": "app/__init__.py は ファイル全体を置き換え＋省略記号の 1 ブロック、models/__init__.py はファイル全体の 1 ブロックで step 1・2 の commit から写し、day-08-end の写しに当てて day-09-end と一致を確かめた。flask db init/migrate/upgrade/current・flask shell（pty で採った add/commit/select/get/IntegrityError/PendingRollbackError/rollback/get_or_404/delete）・flask run・git の出力は day-08-end から作った学習者の写しで採り、パスの前半だけ /Users/taro に置き換えた。models/__init__.py が無いときの No changes in schema detected と metadata が [] になること、from app import models を先頭に置いたときの ImportError、各よくあるエラーは写しを壊して実際に出した。Windows 実機は未確認。Gate 3 は未実施"
+    },
+    "20": {
+      "date": "2026-10-31",
+      "material": "day20_タスクの編集・削除・完了の切り替えとモデルでの入力チェック.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day20.txt）",
+      "minutes_total": 134,
+      "minutes_note": "Step の見出しと表の分は 44+12+16+12+17+10+3=114（日割りと同じ）。説明とエラーの分 20 分を足した約 134 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（day20 単体。replay Day 20 0 件を含む）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 20 問題 0 件（day-20-end を取り出したツリー・pytest 66 passed・db upgrade/check・member GET /tasks/1/ DOM 3/3・/tasks/1/edit/ DOM 1/1）",
+      "loop_replay": "replay 20 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（/tasks/<id>/ の a.btn 編集・button 完了にする・button 削除、/tasks/<id>/edit/ の input[name=title]）は本文の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 20 step 1〜5 の commit から写した（task.py 8 ブロック、detail.html 2 ブロック、edit.html・exceptions.py 各 1、models/task.py 3）。day-19-end の写しに教材のブロックを当てた結果は day-20-end と diff 0。flask routes と flask shell（ValidationError の message・errors・raise、@validates のタイトル空白・説明 1001 字の例外と値が入らないこと）は reader-tree の venv で day-20-end の写しから採った。画像 5 枚と画面の文言（空白だけのタイトルのフォームのエラー、更新・完了・再開・削除の flash、確認の小窓の文、削除後のプロジェクト画面、GET delete の 405、削除後の 404、説明 1001 字の更新で『タスクの更新に失敗しました。』）は Playwright（Chromium）で flask run --debug から採った。エラー文（BuildError toggle_complete の Did you mean、TemplateSyntaxError の endblock、TypeError の message 欠落、SyntaxError 2 種）は実行して採った。git status・commit の出力（5 files changed, 185 insertions）は bare の origin を持つ写しで採った",
+      "not_verified": "Windows・macOS の実機、日本の時刻帯での更新日時の 9 時間のずれ（コンテナは UTC。datetime.now と utcnow の違いからの説明）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+      "for_integrator": "app/ の気になる点（直さずに本文で説明した）: edit は updated_at に datetime.now()、toggle_task_complete は datetime.utcnow() を入れ、日本では更新日時が 9 時間ずれる。toggle の flash は句点なし・エラー時に例外の文を画面に出す。create は @validates の ValidationError を try で受けないので、説明 1001 字の作成は 500 になる（day-20-end の写しで test_client の POST /tasks/create/ が 500 を返すのを確認。Day 20 の本文には書いていない）"
     }
   },
   "decisions_prototype": {
