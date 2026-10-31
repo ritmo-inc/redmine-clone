@@ -28,9 +28,9 @@
       }
     },
     "totals": {
-      "nonblank_now": 2753,
-      "physical_now": 3261,
-      "nonblank_planned": 2720,
+      "nonblank_now": 2754,
+      "physical_now": 3262,
+      "nonblank_planned": 2721,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
     },
@@ -50,8 +50,8 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2720,
-      "lines_per_coding_day": 104.6,
+      "lines_total": 2721,
+      "lines_per_coding_day": 104.7,
       "minutes_needed": 3180,
       "minutes_capacity": 3120,
       "minutes_over_total": 278,
@@ -4358,9 +4358,9 @@
           "path": "app/routes/report.py",
           "mode": "whole",
           "anchor": null,
-          "lines": 64,
-          "file_lines_now": 64,
-          "file_lines_planned": 64
+          "lines": 65,
+          "file_lines_now": 65,
+          "file_lines_planned": 65
         },
         {
           "path": "app/templates/report/dashboard.html",
@@ -4419,13 +4419,14 @@
           "file_lines_planned": 21
         }
       ],
-      "copy_lines": 110,
+      "copy_lines": 111,
       "file_count": 5,
       "test_markers": [
         "tests/test_pages.py::test_every_get_page_renders",
         "tests/test_routes.py::TestReportRoutes::test_reports_authenticated",
         "tests/test_routes.py::TestReportRoutes::test_reports_requires_login",
         "tests/test_routes.py::TestReportRoutes::test_task_report",
+        "tests/test_routes.py::TestReportRoutes::test_weekly_report_counts_task_done_on_monday_morning",
         "tests/test_search.py::test_nav_search_box_sends_keyword_to_search_page"
       ],
       "steps": [
