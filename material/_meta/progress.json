@@ -117,7 +117,7 @@
       "16": {
         "tag": "day-16-end",
         "reader_commit": "8cb59624fb9c3284f256f74a1b361b9cc084fb9a",
-        "material_commit": null,
+        "material_commit": "b1ecdfe",
         "at": "2026-10-31T05:29:21+00:00"
       },
       "17": {
@@ -1271,6 +1271,64 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
       }
+    ],
+    "16": [
+      {
+        "step": "1",
+        "title": "Task モデルを書く",
+        "minutes": 34,
+        "reader_commit": "2aa9fd0",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "User 側の関係を足す",
+        "minutes": 11,
+        "reader_commit": "7efa53b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "Project 側の関係を足す",
+        "minutes": 12,
+        "reader_commit": "dda1e24",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "models パッケージに Task を足す",
+        "minutes": 8,
+        "reader_commit": "31255c2",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "タスクのフォームを書く",
+        "minutes": 30,
+        "reader_commit": "9876507",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "54f6f84",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザでプロフィールの担当タスクの件数を見て、flask shell で試したデータを消すだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1750,6 +1808,21 @@
       "checks_aligned": "day-budget の checks（/report/ の h1 作業レポート、/report/weekly の h1 今週のレポート、/ のナビのダッシュボード・レポートと keyword の欄）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
       "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した（report.py 6 ブロック、dashboard.html・weekly.html 各 1、__init__.py 1、base.html 1）。flask shell・flask routes・画面・git の出力は Step の commit の写しと seed した DB で採った（p4/day29/capture.log・capture6.log・g）",
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
+    },
+    "16": {
+      "date": "2026-10-31",
+      "material": "day16_Taskモデル・作成者と担当者・タスクのフォーム.md",
+      "minutes_total": 150,
+      "minutes_note": "Step の見出しと表の分は 34+11+12+8+30+12+10+3=120（日割りと同じ）。説明とエラーの分 30 分を足した約 150 分を本文に書いた（minutes_overhead、120 分超はユーザー承認済み）。人の実測ではない",
+      "textlint": "Day16 単体で 0。npm run lint:text（全 Day）は書きかけの day17 の 9 件だけで rc=1（Day16 は 0）",
+      "check_quality": "Day16 単体で ALL CHECKS PASS（Step 8 の既出用語の再出 9 件は WARNING）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（27 ファイル。Day16 の処置の追加なし、--emit-pending は []）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 16 問題 0 件（day-16-end を取り出したツリー・pytest 49 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
+      "loop_replay": "replay 16 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day16 checks（member の /profile の h1 プロフィール）は本文 Step 7 の確認ポイント（taro でプロフィールを開くと見出しがプロフィール）と一致。変更なし",
+      "evidence": "task.py は ファイル全体を置き換え（import の並びと class TaskStatus の行・省略記号。import に追加は元の空行を食い class の上の空行が消えるため）＋TaskPriority の後に追加＋Task.project_id の後に追加＋Task を置き換え（省略記号）＋Task.__repr__ の後に追加＋Task.priority_badge_color の後に追加の 6 ブロック。user.py は User.updated_at を置き換え、project.py は Project.members の後に追加と Project.__repr__ の後に追加、models/__init__.py は import に追加、forms/task.py は (a) の import とファイル全体を置き換え（省略記号。import の後に追加は空行 0 になるため）＋3 つの の後に追加。出力は day-15-end から作った学習者の写しで Step の commit ごとに採った（Step 1 の has no property 'assigned_tasks'、Step 2 で Project の tasks に変わる、foreign_keys 無しの AmbiguousForeignKeysError（Task.assignee・User.assigned_tasks の両方）、Step 4 前の failed to locate a name ('Task')、フォームの True/False と 4 つのエラー、Choices cannot be None、coerce=int の誤りで ステータスは必須です、as 無しの object of type 'type' has no len()、migrate の Detected added table 'task' と記録ファイル（reader-tree の day16 と upgrade 部分一致）、保存後の created_tasks 2 件・assigned_tasks 1 件ずつ、is_overdue、progress 50、表の status が 'TODO'/'DONE' の名前、/profile の担当タスク 1 件、プロジェクトを先に消すと NOT NULL constraint failed: task.project_id）。本文の時刻は +0900、ポートは 5000、パスは /Users/taro、upgrade の down の番号は Day15 の下書きの 2131eae4fbf9 に置き換えた。Gate 3 は未実施"
     }
   },
   "decisions_prototype": {
