@@ -356,3 +356,32 @@ def test_project_delete_is_post_form_with_confirm(client, scenario):
     assert f'action="/projects/{empty.id}/delete/"' in listing
     assert client.post(f"/projects/{empty.id}/delete/").status_code == 302
     assert db.session.get(Project, empty.id) is None
+
+
+@pytest.mark.day(19)
+def test_create_task_without_project_goes_to_project_list(client, scenario):
+    # タスクはプロジェクトに入れるので、入れる先が無ければプロジェクト一覧へ送る
+    # （タスク一覧はタスクの作成より後の Day に書くので、そこへは送らない）
+    scenario.login(client, "outsider")
+    response = client.get("/tasks/create/")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/projects/"
+
+
+@pytest.mark.day(19)
+def test_task_detail_of_other_project_goes_to_project_list(client, scenario):
+    scenario.login(client, "outsider")
+    response = client.get(f"/tasks/{scenario.task_id}/")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/projects/"
+
+
+@pytest.mark.day(20)
+def test_delete_task_returns_to_its_project(client, scenario):
+    from app.models.task import Task
+
+    scenario.login(client, "member")
+    response = client.post(f"/tasks/{scenario.task_id}/delete/")
+    assert response.status_code == 302
+    assert response.headers["Location"] == f"/projects/{scenario.project_id}/"
+    assert db.session.get(Task, scenario.task_id) is None

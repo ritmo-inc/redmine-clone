@@ -92,7 +92,7 @@ def detail(task_id):
     # ユーザーがこのタスクにアクセス可能かチェック
     if not _can_access_task(task):
         flash("このタスクにはアクセスできません。", "error")
-        return redirect(url_for("task.list_tasks"))
+        return redirect(url_for("project.list_projects"))
 
     # タスクのコメントを取得（古い順） - 簡単なリスト処理
     comments = []
@@ -130,7 +130,7 @@ def create():
 
     if not projects:
         flash("タスクを作成するプロジェクトがありません。", "error")
-        return redirect(url_for("task.list_tasks"))
+        return redirect(url_for("project.list_projects"))
 
     # 選択肢に無いプロジェクト・担当者は validate_on_submit が弾く
     form = _task_form(projects)
@@ -235,13 +235,14 @@ def delete(task_id):
         flash("このタスクを削除する権限がありません。", "error")
         return redirect(url_for("task.detail", task_id=task_id))
 
+    project_id = task.project_id
     try:
         # タスクを削除
         db.session.delete(task)
         db.session.commit()
 
         flash("タスクが削除されました。", "success")
-        return redirect(url_for("task.list_tasks"))
+        return redirect(url_for("project.detail", project_id=project_id))
 
     except Exception:
         db.session.rollback()
