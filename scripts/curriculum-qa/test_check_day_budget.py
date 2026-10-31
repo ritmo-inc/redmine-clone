@@ -235,11 +235,16 @@ def day(b: dict[str, Any], n: int) -> dict[str, Any]:
     return next(d for d in b["days"] if d["day"] == n)
 
 
-def split_main(get_lines: int, rest: int) -> Callable[[dict[str, Any]], None]:
-    """main.py を「View.get だけ」と「残り」に分ける。合計は 7 のまま。"""
+def split_main(
+    get_lines: int, rest: int, rest_range: list[list[int]] | None = None
+) -> Callable[[dict[str, Any]], None]:
+    """main.py を「View.get だけ」と「残り」に分ける。合計は 7 のまま。
+
+    2つの Day に出るファイルは、どちらの項目にも unit か range が要る（range の検査）。
+    """
 
     def f(b: dict[str, Any]) -> None:
-        day(b, 1)["files"][1] = entry("app/routes/main.py", rest)
+        day(b, 1)["files"][1] = entry("app/routes/main.py", rest, range=rest_range or [[1, 4], [7, 11]])
         day(b, 2)["files"].append(entry("app/routes/main.py", get_lines, "anchor", unit="View.get"))
 
     return f
@@ -304,6 +309,39 @@ LATE_FILES = {
     "app/seed.py": "url_for('late.x')\n",
     "app/routes/late.py": "late_bp = Blueprint('late', __name__)\n",
 }
+# 前向きの参照: Day1 の main.py が、Day2 に書く late.py の名前・ビュー・テンプレートを指す
+FWD_LATE = "late_bp = Blueprint('late', __name__)\n\n\ndef show():\n    return 1\n"
+FWD_FILES = {**FILES, "app/routes/late.py": FWD_LATE, "app/templates/late.html": "<p>late</p>\n"}
+
+
+def fwd(main_body: str) -> tuple[dict[str, Any], dict[str, str]]:
+    files = {**FWD_FILES, "app/routes/main.py": main_body}
+    nb = check_day_budget.nonblank(main_body.splitlines())
+
+    def f(b: dict[str, Any]) -> None:
+        day(b, 1)["files"][1] = entry("app/routes/main.py", nb)
+        day(b, 2)["files"] += [entry("app/routes/late.py", 3), entry("app/templates/late.html", 1)]
+
+    return mutate(f, files=files), files
+
+
+RENDER = "services:\n  branch: develop\n"
+
+
+def learner(ll: dict[str, str] | None, step: str) -> tuple[dict[str, Any], dict[str, str]]:
+    files = {**FILES, "render.yaml": RENDER}
+
+    def f(b: dict[str, Any]) -> None:
+        b["meta"]["policy"]["learner_branch"] = "main"
+        e = entry("render.yaml", 2)
+        if ll is not None:
+            e["learner_lines"] = ll
+        day(b, 2)["files"].append(e)
+        day(b, 1)["steps"][0]["title"] = step
+
+    return mutate(f, files=files), files
+
+
 MIG_FILES = {**FILES, "migrations/env.py": "x = 1\n", "migrations/alembic.ini": "[a]\n"}
 
 
@@ -326,7 +364,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         "デコレータ付きの関数はデコレータの行から数える",
         mutate(
             chain(
-                split_main(0, 4),
+                split_main(0, 4, [[1, 8]]),
                 lambda b: day(b, 2)["files"].__setitem__(
                     1, entry("app/routes/main.py", 3, "anchor", unit="index")
                 ),
@@ -613,7 +651,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         "unit を並べれば合計で比べる",
         mutate(
             chain(
-                lambda b: day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 1)),
+                lambda b: day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 1, range=[1, 1])),
                 lambda b: day(b, 2)["files"].append(
                     entry("app/routes/main.py", 6, "anchor", unit=["View", "index"])
                 ),
@@ -628,7 +666,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         "range を並べれば合計で比べる（空行は数えない）",
         mutate(
             chain(
-                lambda b: day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 4)),
+                lambda b: day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 4, range=[4, 9])),
                 lambda b: day(b, 2)["files"].append(
                     entry("app/routes/main.py", 3, "anchor", range=[[1, 3], [10, 11]])
                 ),
@@ -950,7 +988,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     ),
     (
         "既存モデルへのアンカーに schema が無ければ FATAL",
-        mutate(add_file(2, entry("app/models/m.py", 1, "anchor")), files=MODEL_FILES),
+        mutate(add_file(2, entry("app/models/m.py", 1, "anchor", range=[1, 1])), files=MODEL_FILES),
         MODEL_FILES,
         [],
         1,
@@ -959,7 +997,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     (
         "表が変わる Day に migrate の Step が無ければ FATAL",
         mutate(
-            add_file(2, entry("app/models/m.py", 1, "anchor", schema=True)),
+            add_file(2, entry("app/models/m.py", 1, "anchor", range=[1, 1], schema=True)),
             files=MODEL_FILES,
         ),
         MODEL_FILES,
@@ -970,7 +1008,7 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
     (
         "表が変わらないアンカーなら migrate の Step は要らない",
         mutate(
-            add_file(2, entry("app/models/m.py", 1, "anchor", schema=False)),
+            add_file(2, entry("app/models/m.py", 1, "anchor", range=[1, 1], schema=False)),
             files=MODEL_FILES,
         ),
         MODEL_FILES,
@@ -1078,6 +1116,87 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
             files=LATE_FILES,
         ),
         LATE_FILES,
+        [],
+        0,
+        set(),
+    ),
+    # 前向きの参照
+    (
+        "前の Day の行が後の Day に書く名前を import すれば FATAL",
+        *fwd("from app.routes.late import show\n"),
+        [],
+        1,
+        {"forward"},
+    ),
+    (
+        "前の Day の行が後の Day に書くビューを url_for で指せば FATAL",
+        *fwd("x = \"url_for('late.show')\"\n"),
+        [],
+        1,
+        {"endpoint", "forward"},
+    ),
+    (
+        "Blueprint が前の Day にあっても、ビューが後の Day なら url_for は FATAL",
+        mutate(
+            lambda b: (
+                day(b, 1)["files"].__setitem__(1, entry("app/routes/main.py", 1)),
+                day(b, 1)["files"].append(entry("app/routes/late.py", 1, range=[1, 1])),
+                day(b, 2)["files"].append(entry("app/routes/late.py", 2, "anchor", unit="show")),
+            ),
+            files={**FILES, "app/routes/late.py": FWD_LATE, "app/routes/main.py": "x = \"url_for('late.show')\"\n"},
+        ),
+        {**FILES, "app/routes/late.py": FWD_LATE, "app/routes/main.py": "x = \"url_for('late.show')\"\n"},
+        [],
+        1,
+        {"forward"},
+    ),
+    (
+        "前の Day の行が後の Day に書くテンプレートを render_template で読めば FATAL",
+        *fwd("x = render_template('late.html')\n"),
+        [],
+        1,
+        {"forward"},
+    ),
+    (
+        "同じ Day か前の Day のものを指すなら通る",
+        *fwd("x = render_template('base.html')\n"),
+        [],
+        0,
+        set(),
+    ),
+    (
+        "anchor に unit も range も無ければ FATAL",
+        mutate(drop_key(2, 0, "unit")),
+        None,
+        [],
+        1,
+        {"range"},
+    ),
+    # 学習者の枝
+    (
+        "learner_branch があり、render.yaml の branch を差し替えていなければ FATAL",
+        *learner(None, "git init -b main"),
+        [],
+        1,
+        {"learner"},
+    ),
+    (
+        "最初の push までに git init -b main が無ければ FATAL",
+        *learner({"2": "  branch: main"}, "git init"),
+        [],
+        1,
+        {"learner"},
+    ),
+    (
+        "learner_lines の行が実ファイルの別の項目を指せば FATAL",
+        *learner({"1": "  branch: main"}, "git init -b main"),
+        [],
+        1,
+        {"sync"},
+    ),
+    (
+        "render.yaml の branch を main に差し替え、git init -b main があれば通る",
+        *learner({"2": "  branch: main"}, "git init -b main"),
         [],
         0,
         set(),

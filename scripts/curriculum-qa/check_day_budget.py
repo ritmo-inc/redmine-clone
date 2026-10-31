@@ -13,7 +13,7 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
    （meta.counting.minutes_overhead）を足したもの。打つ時間だけでは2時間に収まるように見えてしまう。
 2. over の記録: 1 で見つけた超過が over に同じ値（value・limit・excess）で書いてあるか。
    見積もり分（minutes）の超過だけは、over の項目に accepted（reason と until）を書けばゲートでも
-   落とさず「受け入れ済み」と出す。分の係数は実測ではない（Phase 3.8 の試作で測って置き換える）ので、
+   落とさず「受け入れ済み」と出す。accepted.approved が true でなければ「ユーザー未了承」と添えて出す。分の係数は実測ではない（Phase 3.8 の試作で測って置き換える）ので、
    測るまでの間だけ認める。行・概念・ファイルの超過には accepted を書けない（書けば policy で FATAL）。
 3. 合計: 各 Day の copy_lines・file_count・minutes_total が files と steps の合計と合うか。
    file_lines_planned と meta.totals も数え直す。
@@ -38,6 +38,18 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
    そのファイルの一番早い Day より後に書くモジュールを読んでいないか（test-import）。
 10. url_for の向き先（endpoint）: ファイルを最後に書く Day より後に作る Blueprint を url_for で
     指していないか。その間の Day は BuildError で画面が落ちる。
+11. 前向きの参照（forward）: 行ごとに書く Day を決め（unit・range、無ければファイル全体）、その行が
+    後の Day に書くものを指していないか。見るのは4種類。
+    - from app… import の名前（関数・クラス・変数の定義の行の Day、サブモジュールならその最初の Day）
+    - url_for('bp.ビュー') のビュー関数の Day と、Blueprint を登録する register_blueprint の行の Day
+    - render_template と {% extends %}・{% include %} が読むテンプレートの最初の Day
+    その間の Day は import で起動しないか、画面が BuildError・TemplateNotFound で 500 になる。
+13. 学習者の枝（learner）: meta.policy.learner_branch があれば、写経する render.yaml の branch: が
+    その枝でないときに、項目の learner_lines（{行番号: 読者が打つ行}）でその行を差し替えているか。
+    最初の push の Day までの Step に git init -b <枝> か git branch -M <枝> があるか（Git の既定の枝名は
+    master のこともあり、Render の Blueprint が枝を見つけられない）。
+12. 範囲の指定（range）: anchor と、2つ以上の Day に出るファイルの項目は unit か range を必ず持つ。
+    無いと、Day の間で行を付け替えても合計が同じなら通ってしまう。
 
 モード:
 - 既定（ゲート）: どれか1件でもあれば exit 1。Phase 3.6 の了承後と Phase 4 で使う。
@@ -47,16 +59,16 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
 - --material DIR: 本文のコードブロックの行数を数えて同じ上限に当てる入口。Phase 4 で中身を書く。
   今は未実装と出して exit 2 にする（黙って緑にしない）。
 
-まだ見ていないもの: unit・range の無いアンカーは、Day の間で行を付け替えても合計が同じなら通る。
-url_for の検査は Blueprint の単位で、ファイルを最後に書く Day で見る。同じ Blueprint の中で、
-まだ書いていないビューやテンプレートを指す行（その Day の画面から押すと 500 になる）は見ない。
-Phase 3.8 の verify_day が Day ごとのツリーで画面を開いて確かめる。
+まだ見ていないもの: テンプレートの中の属性（task.is_doing など）やモデルの relationship の文字列
+（"Comment"）が後の Day のものかどうかは、静的には見ない。check_day_trees.py が Day ごとのツリーを
+組んで起動し、GET の画面を全部開いてテンプレートの未定義と 500 を数える。
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
+import bisect
 import fnmatch
 import json
 import re
@@ -76,6 +88,7 @@ DEFAULT_BUDGET = REPO / "material/_meta/day-budget.json"
 
 # --report でも exit 1 にする種類。下書きの中で数が食い違っているもので、了承の前でも直せる。
 REPORT_FATAL = {
+    "learner",
     "over-unrecorded",
     "over-stale",
     "total",
@@ -117,6 +130,11 @@ BLOCK = re.compile(r"{%-?\s*block\s+(\w+)")
 ENDBLOCK = re.compile(r"{%-?\s*endblock")
 URL_FOR = re.compile(r"url_for\(\s*['\"](\w+)\.(\w+)['\"]")
 BLUEPRINT = re.compile(r"Blueprint\(\s*['\"](\w+)['\"]")
+BLUEPRINT_VAR = re.compile(r"(\w+)\s*(?::\s*\w+\s*)?=\s*Blueprint\(\s*['\"](\w+)['\"]")
+REGISTER = re.compile(r"register_blueprint\(\s*(\w+)")
+RENDER = re.compile(r"render_template\(\s*['\"]([^'\"]+)['\"]")
+JINJA_LOAD = re.compile(r"{%-?\s*(?:extends|include)\s+['\"]([^'\"]+)['\"]")
+TEMPLATES = "app/templates/"
 
 Finding = tuple[str, Any, str]
 
@@ -618,12 +636,62 @@ def check_policy(budget: dict[str, Any]) -> list[Finding]:
                         f"祝賀の Day に {field} があります（新機能を入れない）: {cday[field]}",
                     )
                 )
+    out += check_learner_branch(budget, policy)
     for cid in policy["required_concepts"]:
         t = taught_day(budget, cid)
         if t is None:
             out.append(("policy", None, f"必須の概念 {cid} がどの Day にも教えてありません"))
         elif t >= cel:
             out.append(("policy", t, f"必須の概念 {cid} が祝賀の Day 以降にあります"))
+    return out
+
+
+BRANCH_LINE = re.compile(r"^\s*branch:\s*(\S+)\s*$")
+
+
+def check_learner_branch(budget: dict[str, Any], policy: dict[str, Any]) -> list[Finding]:
+    """読者のリポジトリの枝（learner_branch）が render.yaml と Git の Step にそろっているか。
+
+    作業ツリーの render.yaml は本体の枝（develop）を指すことがあるので、読者が打つ行は learner_lines で差し替える。
+    learner_lines の行番号が実ファイルの branch: 行と合うかは check_sync が実ファイルで見る。
+    """
+    branch = policy.get("learner_branch")
+    if not branch:
+        return []
+    out: list[Finding] = []
+    for d in budget["days"]:
+        for f in d["files"]:
+            if not f["path"].endswith("render.yaml"):
+                continue
+            ll = f.get("learner_lines") or {}
+            wanted = [v for v in ll.values() if (m := BRANCH_LINE.match(str(v))) and m.group(1) == branch]
+            if not wanted:
+                out.append(
+                    (
+                        "learner",
+                        d["day"],
+                        f"{f['path']}: 読者が打つ branch: が {branch} になっていません（learner_lines に branch: {branch} の行が要ります）",
+                    )
+                )
+    push_days = [int(d["day"]) for d in budget["days"] if any(st.get("kind") == "push" for st in d.get("steps", []))]
+    if push_days:
+        first_push = min(push_days)
+        marks = (f"-b {branch}", f"-M {branch}")
+        found = any(
+            m in str(st.get("title", ""))
+            for d in budget["days"]
+            if int(d["day"]) <= first_push
+            for st in d.get("steps", [])
+            for m in marks
+        )
+        if not found:
+            out.append(
+                (
+                    "learner",
+                    first_push,
+                    f"最初の push（Day {first_push}）までの Step に git init -b {branch} か git branch -M {branch} がありません",
+                )
+            )
     return out
 
 
@@ -716,6 +784,18 @@ def match_distributed(path: str, patterns: list[tuple[str, dict[str, Any]]]) -> 
     return None
 
 
+def _learner_lines_sync(d: dict[str, Any], p: str, lines: list[str], f: dict[str, Any]) -> list[Finding]:
+    """learner_lines の各行が実ファイルの空でない行を指し、キー（: の前）が同じか。"""
+    out: list[Finding] = []
+    for k, v in (f.get("learner_lines") or {}).items():
+        no = int(k)
+        if not (1 <= no <= len(lines)) or not lines[no - 1].strip():
+            out.append(("sync", d["day"], f"{p}: learner_lines の {no} 行目が実ファイルの空でない行ではありません"))
+        elif lines[no - 1].split(":", 1)[0] != str(v).split(":", 1)[0]:
+            out.append(("sync", d["day"], f"{p}:{no} は {lines[no - 1].strip()!r}。learner_lines の {str(v).strip()!r} と項目が違います"))
+    return out
+
+
 def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[Finding], int]:
     """files の行数を作業ツリーの実ファイルと比べる。2つ目の値は範囲指定の無いアンカーの数。"""
     out: list[Finding] = []
@@ -724,15 +804,29 @@ def check_sync(budget: dict[str, Any], repo: Path) -> tuple[list[Finding], int]:
     now: dict[str, set[Any]] = {}
     claimed: dict[str, dict[int, int]] = {}
     no_range = 0
+    multi: dict[str, int] = {}
+    for d in budget["days"]:
+        for p in {f["path"] for f in d["files"]}:
+            multi[p] = multi.get(p, 0) + 1
     for d in budget["days"]:
         for f in d["files"]:
             p = f["path"]
             sums[p] = sums.get(p, 0) + f["lines"]
             if "file_lines_now" in f:
                 now.setdefault(p, set()).add(f["file_lines_now"])
+            if f.get("learner_lines"):
+                out += _learner_lines_sync(d, p, read_lines(repo / p) or [], f)
             if f.get("unit") is None and f.get("range") is None:
-                if f.get("mode") == "anchor":
+                if f.get("mode") == "anchor" or multi.get(p, 0) > 1:
                     no_range += 1
+                    out.append(
+                        (
+                            "range",
+                            d["day"],
+                            f"{p}: unit も range もありません（anchor か、2つ以上の Day に出るファイル）。"
+                            "Day の間で行を付け替えても合計だけでは見つけられません",
+                        )
+                    )
                 continue
             lines = read_lines(repo / p)
             if lines is None:
@@ -930,6 +1024,151 @@ def check_endpoints(budget: dict[str, Any], repo: Path) -> list[Finding]:
     return out
 
 
+def line_owner(budget: dict[str, Any], repo: Path) -> tuple[dict[str, dict[int, int]], dict[str, int]]:
+    """写経のファイルの {行番号: 書く Day} と、ファイルの最初の Day を返す。
+
+    unit・range の無い項目はファイル全体をその Day にする。配布の骨組み（typed_lines を持つ配布物）の、
+    どの Day も書かない行は Day 0（最初から手元にある）。check_day_trees.py もこれでツリーを組む。
+    """
+    owner: dict[str, dict[int, int]] = {}
+    first: dict[str, int] = {}
+    patterns = distributed_patterns(budget)
+    for d in budget["days"]:
+        for f in d["files"]:
+            p = f["path"]
+            first.setdefault(p, int(d["day"]))
+            lines = read_lines(repo / p)
+            if lines is None:
+                continue
+            if f.get("unit") is None and f.get("range") is None:
+                got: set[int] | None = set(range(1, len(lines) + 1))
+            else:
+                got, _ = entry_lines(repo / p, lines, f)
+            for i in got or set():
+                owner.setdefault(p, {}).setdefault(i, int(d["day"]))
+    for p, own in owner.items():
+        dist = match_distributed(p, patterns)
+        if dist is not None and dist.get("typed_lines") is not None:
+            first[p] = 0
+            for i, line in enumerate(read_lines(repo / p) or [], 1):
+                if line.strip():
+                    own.setdefault(i, 0)
+    return owner, first
+
+
+def _module_file(mod: str, repo: Path) -> str | None:
+    base = mod.replace(".", "/")
+    for cand in (f"{base}.py", f"{base}/__init__.py"):
+        if (repo / cand).is_file():
+            return cand
+    return None
+
+
+def _definitions(src: str) -> dict[str, int]:
+    """モジュールの一番外側で定義する名前と、その行（デコレータ付きは def の行）。"""
+    out: dict[str, int] = {}
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return out
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            out.setdefault(node.name, node.lineno)
+        elif isinstance(node, ast.Assign):
+            for t in node.targets:
+                if isinstance(t, ast.Name):
+                    out.setdefault(t.id, node.lineno)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            out.setdefault(node.target.id, node.lineno)
+    return out
+
+
+def check_forward(budget: dict[str, Any], repo: Path) -> list[Finding]:
+    owner, first = line_owner(budget, repo)
+    out: list[Finding] = []
+    defs: dict[str, dict[str, int]] = {}
+    bp_module: dict[str, str] = {}
+    bp_var: dict[str, str] = {}
+    for p in owner:
+        if p.endswith(".py"):
+            src = "\n".join(read_lines(repo / p) or [])
+            defs[p] = _definitions(src)
+            for m in BLUEPRINT_VAR.finditer(src):
+                bp_module[m.group(2)] = p
+                bp_var[m.group(2)] = m.group(1)
+    registered: dict[str, int] = {}
+    for p, own in owner.items():
+        if p.endswith(".py"):
+            for no, line in enumerate(read_lines(repo / p) or [], 1):
+                for m in REGISTER.finditer(line):
+                    registered.setdefault(m.group(1), own.get(no, first[p]))
+
+    def report(p: str, no: int, at: int, what: str, when: int) -> None:
+        if when > at:
+            out.append(
+                (
+                    "forward",
+                    at or None,
+                    f"{p}:{no}（Day {at}）が {what}（Day {when}）を指しています。"
+                    f"Day {at}〜{when - 1} は起動しないか、画面が 500 になります",
+                )
+            )
+
+    def template_day(name: str) -> int | None:
+        return first.get(TEMPLATES + name)
+
+    for p, own in sorted(owner.items()):
+        lines = read_lines(repo / p) or []
+        if p.endswith(".py"):
+            try:
+                tree = ast.parse("\n".join(lines))
+            except SyntaxError:
+                continue
+            for node in ast.walk(tree):
+                if not (isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "app"):
+                    continue
+                at = own.get(node.lineno, first[p])
+                mfile = _module_file(node.module, repo)
+                for alias in node.names:
+                    sub = _module_file(f"{node.module}.{alias.name}", repo)
+                    if sub is not None and sub in first:
+                        report(p, node.lineno, at, f"モジュール {node.module}.{alias.name}", first[sub])
+                    elif mfile is not None and mfile in owner and alias.name in defs.get(mfile, {}):
+                        dline = defs[mfile][alias.name]
+                        report(p, node.lineno, at, f"{node.module}.{alias.name}", owner[mfile].get(dline, first[mfile]))
+        # black が url_for( の後で改行することがあるので、ファイル全体で探して行番号に戻す
+        text = "\n".join(lines)
+        starts = [0]
+        for line in lines:
+            starts.append(starts[-1] + len(line) + 1)
+
+        def where(offset: int) -> tuple[int, int | None]:
+            no = bisect.bisect_right(starts, offset)
+            at = own.get(no)
+            if at == 0 and not p.endswith(".py"):
+                at = None  # 配布の骨組みの行は、Blueprint 単位の endpoint の検査が見る
+            return no, at
+
+        for m in URL_FOR.finditer(text):
+            no, at = where(m.start())
+            bp, view = m.group(1), m.group(2)
+            mod = bp_module.get(bp)
+            if at is None or mod is None:
+                continue
+            vline = defs.get(mod, {}).get(view)
+            if vline is not None:
+                report(p, no, at, f"ビュー {bp}.{view}", owner[mod].get(vline, first[mod]))
+            if bp_var.get(bp) in registered:
+                report(p, no, at, f"Blueprint {bp} の登録", registered[bp_var[bp]])
+        for rx in (RENDER, JINJA_LOAD):
+            for m in rx.finditer(text):
+                no, at = where(m.start())
+                tday = template_day(m.group(1))
+                if at is not None and tday is not None:
+                    report(p, no, at, f"テンプレート {m.group(1)}", tday)
+    return out
+
+
 # --- テスト ---------------------------------------------------------------------
 
 
@@ -1063,6 +1302,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
     limits = limits_of(budget)
     excess = compute_excess(budget, limits)
     accepted, findings = accepted_over(budget)
+    approved = {_key(e) for e in budget.get("over", []) if isinstance(e.get("accepted"), dict) and e["accepted"].get("approved") is True}
     notes: list[str] = []
     for e in excess:
         if e["item"] == "early_use":
@@ -1070,7 +1310,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
         else:
             msg = f"{LIMIT_LABEL[e['item']]} {e['value']} が上限 {e['limit']} を {e['excess']} 超えています"
         if _key(e) in accepted:
-            notes.append(f"Day {e['day']}: {msg}")
+            notes.append(f"Day {e['day']}: {msg}{'' if _key(e) in approved else '（ユーザー未了承）'}")
             continue
         findings.append(("over", e["day"], msg))
     findings += check_over(budget, excess)
@@ -1084,6 +1324,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
     findings += check_totals_now(budget, repo)
     findings += check_tests(budget, repo)
     findings += check_endpoints(budget, repo)
+    findings += check_forward(budget, repo)
     return excess, findings, {"budget": budget, "limits": limits, "no_range": no_range, "accepted": notes}
 
 
@@ -1147,10 +1388,6 @@ def main(argv: list[str]) -> int:
         print(f"⚠️  受け入れ済みの超過 {len(ctx['accepted'])} 件（over の accepted。時間を実測したら外す）:")
         for line in ctx["accepted"]:
             print(f"    {line}")
-    if ctx["no_range"]:
-        print(
-            f"ℹ️  範囲（unit・range）の無いアンカー {ctx['no_range']} 件はファイル単位の合計だけで比べました（fence-spec 確定後に入れる）"
-        )
 
     kinds: dict[str, int] = {}
     for kind, _, _ in findings:
@@ -1172,8 +1409,10 @@ def main(argv: list[str]) -> int:
         print(f"❌ check_day_budget: FATAL {len(findings)} 件")
         return 1
     if ctx["accepted"]:
+        pending = sum(1 for n in ctx["accepted"] if n.endswith("（ユーザー未了承）"))
+        tail = f"。うち {pending} 件はユーザー未了承（決めてもらうまで仮置き）" if pending else ""
         print(
-            f"✅ check_day_budget: 受け入れ済みの見積もり分の超過 {len(ctx['accepted'])} 件を除いて上限内で、app/・tests/ とも一致"
+            f"✅ check_day_budget: 受け入れ済みの見積もり分の超過 {len(ctx['accepted'])} 件を除いて上限内で、app/・tests/ とも一致{tail}"
         )
         return 0
     print("✅ check_day_budget: 上限内で、app/・tests/ とも一致")

@@ -283,16 +283,18 @@ run_corpus_checks() {
     fi
   done
 
-  # 日割りの下書きの中の食い違い（over の記録漏れ・合計・概念の前提の順番・migrate や push の Step の抜け）は
-  # 了承の前でも直せるので、--report で毎回見る。app/ との突き合わせはゲート（引数なし）でしか落とさない。
+  # 日割り（day-budget.json）は 2026-10-30 のユーザー決定で確定したので、ゲート（引数なし）で毎回見る。
+  # 上限・概念の順番・Step の抜けに加え、app/・tests/ との行数、前の Day から後の Day を指す参照（forward）も落とす。
+  # Day ごとのツリーを組んで動かす check_day_trees.py は Flask の入った python が要るので、ここでは回さない
+  # （poetry run python scripts/curriculum-qa/check_day_trees.py で回す）。
   if [ -f "$SCRIPT_DIR/../../material/_meta/day-budget.json" ]; then
     echo ""
-    echo "📅 日割りの下書き（check_day_budget --report）"
+    echo "📅 日割り（check_day_budget）"
     local budget_out budget_rc=0
-    budget_out=$(python3 "$SCRIPT_DIR/check_day_budget.py" --report 2>&1) || budget_rc=$?
+    budget_out=$(python3 "$SCRIPT_DIR/check_day_budget.py" 2>&1) || budget_rc=$?
     if [ $budget_rc -ne 0 ]; then
       echo "$budget_out" | tail -n 40
-      echo "❌ check_day_budget --report FAIL (rc=$budget_rc)"
+      echo "❌ check_day_budget FAIL (rc=$budget_rc)"
       corpus_failed=1
     else
       echo "$budget_out" | tail -n 1
