@@ -99,7 +99,7 @@
       "13": {
         "tag": "day-13-end",
         "reader_commit": "f9b60fe9cd48e2c43ee18a2a91fbdb4ffc87deee",
-        "material_commit": null,
+        "material_commit": "cd6bf7a",
         "at": "2026-10-31T05:28:44+00:00"
       },
       "14": {
@@ -907,6 +907,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "13": [
+      {
+        "step": "1",
+        "title": "5つのビューを書く",
+        "minutes": 34,
+        "reader_commit": "1a82d4d",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "登録画面を書く",
+        "minutes": 16,
+        "reader_commit": "d817812",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "プロフィール画面を書く",
+        "minutes": 14,
+        "reader_commit": "8b1b37d",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "プロフィール編集画面を書く",
+        "minutes": 16,
+        "reader_commit": "612f4be",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "パスワード変更画面を書く",
+        "minutes": 16,
+        "reader_commit": "71759dd",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで 5 つの画面を通して開くだけで、ファイルは変わらない（入れた hanako・taro は instance/ で .gitignore により外れる）"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1265,6 +1316,22 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day12 checks（/login の h1 ログイン・csrf_token 1 個・email・password・ナビのログイン、member の / の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
       "evidence": "app/routes/user.py は (a) と user_bp を置き換え・login を置き換え（省略記号）2 本の 4 ブロック、app/__init__.py は import に追加 2・migrate を置き換え・create_app を置き換え・csrf の後に追加・normalize_database_url の後に追加の 6 ブロック、base.html はファイル全体を置き換え（省略記号）。flask shell・flask routes・flask run・git の出力とブラウザの画像は day-11-end から作った学習者の写しで採った（パスワード違いの flash・合言葉を消した POST の 400 The CSRF token is missing.・ログイン後の 302・ログイン中の /login の 302）。よくあるエラーは写しを壊して実際に出した（NameError 2 種・BuildError 2 種・TemplateNotFound・TemplateSyntaxError・CSRF token missing・CSRF session token missing・IndentationError・SyntaxError）。Windows 実機は未確認。Gate 3 は未実施"
+    },
+    "13": {
+      "date": "2026-10-31",
+      "material": "day13_ユーザー登録・ログアウト・プロフィール.md",
+      "minutes_total": 129,
+      "minutes_note": "Step の見出しと表の分は 34+16+14+16+16+10+3=109（日割りと同じ）。読む時間とエラーの分 20 分（minutes_overhead）を足した約 129 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+      "textlint": "Day13 単体で 0、npm run lint:text も 0",
+      "check_quality": "Day13 単体で ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし。「一番」2 回は「最後の行」に直した）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 13 問題 0 件（day-13-end を取り出したツリー・pytest 33 passed・表 1 個・flask db check ずれなし・/register・member の /profile・/profile/edit・/change_password の DOM すべて一致）",
+      "loop_replay": "replay 13 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day13 checks（/register の h1 登録と input name、member の /profile・/profile/edit・/change_password の h1）は本文 Step 2〜6 の確認方法と一致。変更なし",
+      "evidence": "app/routes/user.py の 88 行は step 1 の commit から写し、user_bp の後に追加（register）・login/logout の後に追加（logout と profile）・profile の後に追加（edit_profile の保存まで）・edit_profile を置き換え（省略記号で重複の確かめを足す）・edit_profile の後に追加（change_password）の 5 ブロックに分けた。テンプレート 4 つはファイル全体。画面・flask routes・ターミナルの記録・git の出力は day-12-end から作った学習者の写しと step 1 の commit のツリーで playwright を回して採った。よくあるエラーは写しを壊して実際に出した（デコレーターの順の UndefinedError・同名関数の AssertionError・欄名の UndefinedError・BuildError・TemplateSyntaxError・csrf_token undefined・hidden_tag 無しの 400）。Windows 実機は未確認。Gate 3 は未実施",
+      "app_defects_reported": "(1) login.html のフォームの action が url_for('user.login') で ?next が POST に付かず、@login_required の後のログインがいつもトップへ移る（本文 Step 3 に事実として書いた）。(2) edit_profile が名前の重複を確かめず、ほかの人の名前にすると IntegrityError で 500（本文では試させていない）"
     }
   },
   "decisions_prototype": {
