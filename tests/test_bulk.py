@@ -81,6 +81,27 @@ def test_bulk_complete_ignores_task_of_other_member_in_same_project(client, scen
 
 
 @pytest.mark.day(22)
+def test_bulk_complete_ignores_task_after_creator_left_project(client, scenario):
+    # 作成者でも、プロジェクトから外れた後は完了にできない（タスクの編集と同じく、メンバーかどうかを先に見る）
+    from app.models.project import Project
+    from app.models.task import TaskStatus
+
+    other = TestDataFactory.create_user(name="other", email="other@example.com")
+    project = db.session.get(Project, scenario.project_id)
+    project.members.append(other)
+    db.session.commit()
+    task = TestDataFactory.create_task(
+        title="By other", project_id=project.id, created_by=other.id
+    )
+    project.members.remove(other)
+    db.session.commit()
+    scenario.emails["other"] = other.email
+    scenario.login(client, "other")
+    client.post("/tasks/bulk-complete", data={"task_ids": [task.id]})
+    assert _status(task.id) == TaskStatus.TODO
+
+
+@pytest.mark.day(22)
 def test_bulk_complete_without_selection(client, scenario):
     from app.models.task import TaskStatus
 

@@ -20,7 +20,7 @@
         <td>
           {% if can_manage and project.created_by != member.id %}
           <form action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}" method="POST"
-            onsubmit="return confirm('{{ member.name }}をプロジェクトから外してもよろしいですか？')">
+            onsubmit="return confirm('このメンバーをプロジェクトから外してもよろしいですか？')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn btn-sm btn-outline-danger">外す</button>
           </form>

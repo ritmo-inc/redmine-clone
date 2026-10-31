@@ -279,7 +279,7 @@ def toggle_task_complete(task_id):
         # アクセス権チェック
         if not _can_edit_task(task):
             flash("このタスクを編集する権限がありません", "error")
-            return redirect(url_for("project.detail", project_id=task.project_id))
+            return redirect(url_for("task.detail", task_id=task_id))
 
         # フォームからのステータスを取得
         new_status = request.form.get("status", "done")
@@ -294,13 +294,12 @@ def toggle_task_complete(task_id):
         task.updated_at = datetime.utcnow()
         db.session.commit()
 
-        # プロジェクト詳細ページにリダイレクト
-        return redirect(url_for("project.detail", project_id=task.project_id))
+        return redirect(url_for("task.detail", task_id=task_id))
 
     except Exception as e:
         db.session.rollback()
         flash(f"エラーが発生しました: {str(e)}", "error")
-        return redirect(url_for("project.detail", project_id=task.project_id))
+        return redirect(url_for("task.detail", task_id=task_id))
 
 
 @task_bp.route("/<int:task_id>/time-tracking", methods=["GET", "POST"])
@@ -411,7 +410,8 @@ def bulk_complete():
         # 選択されたタスクを取得（権限チェック付き）
         query = db.select(Task).filter(
             Task.id.in_(task_ids),
-            # 自分が作成したタスクか、自分が担当しているタスクのみ
+            # 見られるプロジェクトのタスクで、自分が作成したか担当しているものだけ
+            Task.project_id.in_([p.id for p in _accessible_projects()]),
             db.or_(
                 Task.created_by == current_user.id,
                 Task.assignee_id == current_user.id,
