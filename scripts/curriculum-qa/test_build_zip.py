@@ -14,6 +14,7 @@ Day0 の scaffold を作り、その中身だけを固める。それを実際�
 2. 完成品（写経のファイル・tests/）と作者の道具（AGENTS.md・.agents・scripts/curriculum-qa・material）が入っていない
 3. 配布のファイルが全部入り、stub の base.html はナビの項目を抜いた形で入っている
 4. 2回作った ZIP が1バイトも違わない
+5. ZIP の中のどのファイルにも、manifest の forbidden_in_day0 の語（作者の個人情報・作者の道具の名前）が無い
 """
 
 from __future__ import annotations
@@ -71,6 +72,8 @@ def main() -> int:
         digests = []
         actual: list[str] = []
         stub_bytes: dict[str, bytes] = {}
+        forbidden = [str(w).lower() for w in scaffold_manifest.load_json(copy / scaffold_manifest.MANIFEST_REL)["meta"]["forbidden_in_day0"]]
+        found: list[str] = []
         for _ in range(2):
             built = subprocess.run(["make", "-s", "zip-export"], cwd=copy, capture_output=True, text=True)
             if built.returncode != 0:
@@ -83,6 +86,10 @@ def main() -> int:
             actual = sorted(e for e in listing if not e.endswith("/"))
             for p in stubs:
                 stub_bytes[p] = subprocess.run(["unzip", "-p", str(zip_path), p], capture_output=True).stdout
+            found = []
+            for p in actual:
+                text = subprocess.run(["unzip", "-p", str(zip_path), p], capture_output=True).stdout.decode("utf-8", "replace").lower()
+                found += [f"{p}: {w}" for w in forbidden if w in text]
 
     failed: list[str] = []
     only_actual = sorted(set(actual) - set(predicted))
@@ -105,10 +112,12 @@ def main() -> int:
             failed.append(f"{p} が Day0 の stub と違う（完成品のナビが入ったか、作り方が変わった）")
     if not distributed:
         failed.append("manifest の配布が0件（取り出したコピーの読み方を疑う）")
+    if found or not forbidden:
+        failed.append(f"作者の個人情報・道具の名前が ZIP に残っている（または forbidden_in_day0 が空）: {found[:10]}")
     if len(set(digests)) != 1:
         failed.append(f"2回作った ZIP が違う: {digests}")
 
-    total = 7
+    total = 8
     for f in failed:
         print(f"❌ {f}")
     if failed:

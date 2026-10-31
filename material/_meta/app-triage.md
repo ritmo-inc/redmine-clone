@@ -384,6 +384,13 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   が day-budget の learner_lines を当てた版（`branch: main`）を出す。Phase 3.8 の reader-tree と本文はこの版を使う。
 - Makefile の `-x` は manifest の除外と untracked と同じ集合で、`check_scaffold_zip_sync.py`（check_quality.sh が毎回呼ぶ）が両方向で突き合わせる。
 - `pyproject.toml` の `readme = "README.md"` を外した。README.md を入れない scaffold で `poetry check --lock` が rc=1 になったため。
+- 配布のファイルは、本体の版から manifest の `learner_edits`（行の中身で当てる置き換え）を当てた読者の版で入る。外すのは作者の個人情報
+  （`pyproject.toml` の authors）と、読者の手元に無い作者の道具を指す行（`.gitignore` の `.claude`・`.serena`・`logs/.gitkeep`・Node、`.flake8`・`mypy.ini`・
+  `pyproject.toml` の除外にある `.claude`・`scripts/curriculum-qa`・`scripts/loop-runner`・`build`）。本体の版は作者の CI（black・isort・flake8・mypy を `.` に当てる）に要るので変えない。
+  Day0 のツリーの全行に manifest の `forbidden_in_day0` の語が残っていれば exit 1。black の `target-version` は 3.14 に合わせて、black 24.10 が知る一番新しい py313 にした。
+- `make zip-export` は最後に `scaffold_manifest.py verify-zip` で、できた ZIP を Day0 のツリーと1バイトずつ比べ、違えば ZIP を消す。build は commit していない変更があれば止まる。
+- `app/seed.py` を Day0 から配る副作用（Day8〜23 で書くモデルのフィールドが先に見える、Day23 まで import 先が無い）は manifest の seed.py の `tradeoff` に書いた。
+- ZIP はフォルダで包まない（manifest の `zip_layout`。GUI の展開は ZIP の名前のフォルダを作るため）。Day3 の本文ではコマンドの場合 `unzip redmine-clone.zip -d redmine-clone` と書く。
 - 確かめたこと（証跡は scratchpad の `p37/`）: `unzip -l` の両方向（除外 653 件と写経 53 件が無く、配布 12 件と stub が在る）、展開したツリーで
   Poetry 2.5.1・Python 3.14.6 の `poetry install` rc=0 と `poetry check --lock` rc=0、2回作った ZIP の sha256 が同じ、実物のコピーで区分の無いファイル・
   古い行・`-x` のずれ・区分の食い違いがそれぞれ exit 1。

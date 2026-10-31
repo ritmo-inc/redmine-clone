@@ -38,7 +38,8 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.black]
 line-length = 88
-target-version = ['py311']
+# black 24.10 が知る一番新しい版。Python 本体は 3.14（[tool.poetry.dependencies]）
+target-version = ['py313']
 include = '\.pyi?$'
 # 移植した検査スクリプト（scripts/curriculum-qa・scripts/loop-runner）と vendor（.claude）は
 # 移植元・上流との差分を追えるよう原形を保つので整形しない。build/ は写経ビルドの複製置き場、

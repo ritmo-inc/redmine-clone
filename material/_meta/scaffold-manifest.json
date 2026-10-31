@@ -15,7 +15,10 @@
       "除外のエントリと untracked のエントリは、Makefile の zip-export の -x と同じ集合にする（scripts/curriculum-qa/check_scaffold_zip_sync.py）"
     ],
     "scaffold_dir_default": "build/scaffold",
-    "zip": "dist/redmine-clone.zip"
+    "zip": "dist/redmine-clone.zip",
+    "forbidden_in_day0": ["kouiso", "ritmo", "Isogai", ".claude", "curriculum-qa", "loop-runner", "material-writing", ".serena", "node_modules", "scaffold", "写経", "AGENTS.md"],
+    "forbidden_in_day0_why": "Day0 のツリーは販売 ZIP の中身そのもの。作者の個人情報（氏名・勤務先のメールのドメイン）と、読者の手元に無い作者の道具の名前が残っていないかを、scaffold_manifest.py が中身の全行で見る。配布のファイルに当たったら learner_edits で読者の版から外す",
+    "zip_layout": "ZIP はファイルを最上位に置き、フォルダで包まない。Windows の「すべて展開」と macOS のアーカイブユーティリティは ZIP の名前のフォルダを作って中に展開するので、包むと redmine-clone/redmine-clone の二重になる。コマンドの unzip だけはその場に広げるので、Day3 の本文では unzip redmine-clone.zip -d redmine-clone と書く（Phase 4）"
   },
   "appendix": {
     "ships": false,
@@ -44,7 +47,7 @@
   ],
   "entries": [
     {"glob": "app/**", "category": "写経", "why": "アプリ本体。day-budget.json の days が、どの行をどの Day に打つかを決める"},
-    {"path": "app/seed.py", "category": "配布", "why": "デモ用データの並びで新しい概念が無い。読者は Day28 で flask seed を実行するだけ（day-budget の distributed）"},
+    {"path": "app/seed.py", "category": "配布", "why": "デモ用データの並びで新しい概念が無い。読者は Day28 で flask seed を実行するだけ（day-budget の distributed）", "tradeoff": "Day0 から入るので、Day8〜23 で読者が書く User・Task・Project のフィールド（department・is_admin・TaskStatus など）が先に見え、モデルが揃う Day23 までは import 先が無い（Day4 のツリーで mypy . が seed.py の import-not-found 4件を出す）。それでも Day0 に置くのは、読者は mypy を実行しない（lint の設定は教材に載せない。day-budget の distributed）うえ、エディタ（VS Code の Pylance）は既定で開いたファイルにだけ警告を出し、本文が seed.py を開かせるのは Day28 だけだから。Day28 に別のファイルとして渡す形は、ZIP の中身＝Day0 のツリーという1対1を崩し、Day ごとの配布物を別に持つ仕組みが要るので取らない。Phase 4 の写経ループで、Day28 より前に seed.py を開かせる本文が出たら、この判断を見直す"},
     {"path": "app/logging_config.py", "category": "配布", "why": "ログの書式の設定だけで、初心者が Day の中で確かめる手段が無い（day-budget の distributed）"},
     {"path": "app/static/favicon.ico", "category": "配布", "why": "バイナリ"},
     {"path": "app/templates/errors/error.html", "category": "配布", "why": "表示だけの画面。Day7 で読者が書くのはハンドラの側（day-budget の distributed）"},
@@ -55,12 +58,12 @@
 
     {"path": ".editorconfig", "category": "配布", "why": "エディタが暗黙に読む。改行と字下げをそろえ、写したコードの空白の違いを減らす"},
     {"path": ".env.example", "category": "配布", "why": "Day5 で .env に写して値を入れる見本。ファイル自体は打たない"},
-    {"path": ".flake8", "category": "配布", "why": "pyproject の dev 依存（flake8）が読む設定。読者のエディタの警告を本体と同じ規則にする"},
-    {"path": ".gitignore", "category": "配布", "why": "Day4 の最初の commit で .venv・instance/・.env を Git に入れないために、最初から手元に要る。Day4 で中身を読んで理由を説明する（打たない）"},
-    {"path": "mypy.ini", "category": "配布", "why": "学習者の環境でも使う設定（プラン Phase 3.7）。pyproject の dev 依存（mypy）が読む"},
+    {"path": ".flake8", "category": "配布", "why": "pyproject の dev 依存（flake8）が読む設定。読者のエディタの警告を本体と同じ規則にする", "learner_edits": [{"from": "    migrations,\n    .claude,\n    scripts/curriculum-qa,\n    scripts/loop-runner,\n    node_modules", "to": "    migrations"}], "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"},
+    {"path": ".gitignore", "category": "配布", "why": "Day4 の最初の commit で .venv・instance/・.env を Git に入れないために、最初から手元に要る。Day4 で中身を読んで理由を説明する（打たない）", "learner_edits": [{"from": ".serena/", "to": null}, {"from": "logs/*\n!logs/.gitkeep", "to": null}, {"from": "\n# Node\nnode_modules/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*", "to": null}, {"from": "\n# material-writing ゲートの緊急停止（.claude/hooks/rollback-material-writing-gate.md）\n.claude/disable-material-writing-gate", "to": null}], "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"},
+    {"path": "mypy.ini", "category": "配布", "why": "学習者の環境でも使う設定（プラン Phase 3.7）。pyproject の dev 依存（mypy）が読む", "learner_edits": [{"from": "# build/ は写経ビルドの複製置き場で、app/ の複製が入ると \"Duplicate module named app\" で落ちる。\n# .claude・scripts/curriculum-qa・scripts/loop-runner は移植元・上流の原形を保つ道具、\n# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^build/|^\\.claude/|^scripts/curriculum-qa/|^scripts/loop-runner/|^migrations/versions/|^node_modules/|^\\.venv/)", "to": "# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^migrations/versions/|^\\.venv/)"}], "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"},
     {"path": "poetry.lock", "category": "配布", "why": "検証済みの版を配って Day3 で poetry install だけを実行する（day-budget の distributed）"},
     {"path": "poetry.toml", "category": "配布", "why": "in-project の仮想環境（.venv をフォルダの中に見せる）。学習者の環境でも使う設定（プラン Phase 3.7）"},
-    {"path": "pyproject.toml", "category": "配布", "why": "poetry add を Day ごとに打たせると版の解決が読者の日付で変わり、lock と一致しない（day-budget の distributed）"},
+    {"path": "pyproject.toml", "category": "配布", "why": "poetry add を Day ごとに打たせると版の解決が読者の日付で変わり、lock と一致しない（day-budget の distributed）", "learner_edits": [{"from": "authors = [\"KosukeIsogai <kouiso@ritmo.co.jp>\"]", "to": null}, {"from": "# readme は書かない。package-mode = false で配らないうえ、README.md を入れない scaffold\n# （Day0 のツリー）で poetry check が「Declared README file does not exist」で落ちるため。", "to": null}, {"from": "# 移植した検査スクリプト（scripts/curriculum-qa・scripts/loop-runner）と vendor（.claude）は\n# 移植元・上流との差分を追えるよう原形を保つので整形しない。build/ は写経ビルドの複製置き場、\n# migrations/versions は Flask-Migrate の生成物。\nextend-exclude = '^/(\\.claude|scripts/curriculum-qa|scripts/loop-runner|migrations/versions|build)/'", "to": "# migrations/versions は Flask-Migrate の生成物なので整形しない。\nextend-exclude = '^/migrations/versions/'"}, {"from": "extend_skip_glob = [\".claude/*\", \"scripts/curriculum-qa/*\", \"scripts/loop-runner/*\", \"migrations/versions/*\", \"build/*\"]", "to": "extend_skip_glob = [\"migrations/versions/*\"]"}], "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"},
 
     {"path": ".markdownlint.json", "category": "除外", "why": "教材の原稿の lint 設定（作者用）"},
     {"path": ".node-version", "category": "除外", "why": "textlint 用の Node の版（作者用）"},
