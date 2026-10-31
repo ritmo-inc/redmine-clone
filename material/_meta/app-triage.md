@@ -394,3 +394,10 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 - 確かめたこと（証跡は scratchpad の `p37/`）: `unzip -l` の両方向（除外 653 件と写経 53 件が無く、配布 12 件と stub が在る）、展開したツリーで
   Poetry 2.5.1・Python 3.14.6 の `poetry install` rc=0 と `poetry check --lock` rc=0、2回作った ZIP の sha256 が同じ、実物のコピーで区分の無いファイル・
   古い行・`-x` のずれ・区分の食い違いがそれぞれ exit 1。
+
+## Phase 4 の執筆中に直した `app/`（2026-10-31）
+
+- `config.py` の `class Config:` の直後の空行を消した。S1 で docstring を消したときの残りで、Python でも black でも意味が無い。
+  Day 5 の本文が「消しても動くが残してください」と、何もしない行を説明する羽目になっていた（Day 5 の verifier の指摘）。
+  `poetry run pytest` 122 passed、black・flake8 は config.py で rc=0。reader-tree は `loop_runner.py fix-step 5 2` で Day 5 Step 2 の commit を書き換えた。
+  day-budget の `lines`（空でない行を数える）は 11 のまま。

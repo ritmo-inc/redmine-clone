@@ -3,7 +3,6 @@ from datetime import timedelta
 
 
 class Config:
-
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # ログインの有効期限
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
