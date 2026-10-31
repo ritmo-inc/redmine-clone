@@ -367,7 +367,7 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 - 行・概念・ファイルの上限は全 Day で守れた。前の Day の行が後の Day のビュー・テンプレート・名前を指す所は 0 件（`check_day_budget` の forward）。
   `check_day_trees.py` で Day4〜29 のツリーを組み、どの Day も起動・GET の全画面（未ログインと3人）・その Day までのテストが通る。
 - 見積もり分（120 分）だけは14日が超える（Day12・13・15〜21・24〜28、合計 268 分、最大 153 分）。写経のある Day4〜29 の合計 3,169 分が枠 3,120 分を超えるので、
-  並べ替えでは消せない。over の accepted は `approved: false`（ユーザー未了承）で、ゲートは「ユーザー未了承」と添えて出す。決めてもらうこと: 受け入れるか、上限・日数・係数のどれを変えるか。
+  並べ替えでは消せない。2026-10-31 にユーザーが了承した（原文「2時間になってもいいから30日に収めよう」）。over の accepted は `approved: true` で、日数は30のまま。
 - 学習者向けの `render.yaml` は `branch: main`。Day24 で写経し、読者が打つ14行目は day-budget の `learner_lines` で `branch: main` に差し替える（ゲートの learner が見る）。
   Day4 は `git init -b main`、Day18 は `git push -u origin main`。redmine-clone 本体の `render.yaml` は `develop` のまま（2026-10-30 のユーザー決定）。
 
