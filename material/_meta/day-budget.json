@@ -117,7 +117,8 @@
       "User の親クラス UserMixin（Day8）は、LoginManager を教える Day10 より前に書く（import は通る）。Day10 で何のための親クラスかを説明する",
       "画面の部品を後の Day に足す所がある（ナビの項目、プロジェクト一覧の新規作成・編集・削除は Day18、プロジェクト詳細のボタンとタスクの表は Day22、タスク詳細のボタンは Day20、作成画面のキャンセルは Day22）。どれも行の単位で range に書いてあり、書いた行は後で書き換えない"
     ],
-    "repo_head_note": "数えた app/・tests/・config.py・gunicorn.conf.py・render.yaml・migrations/ を最後に変えた commit（この JSON の commit ではない）"
+    "repo_head_note": "数えた app/・tests/・config.py・gunicorn.conf.py・render.yaml・migrations/ を最後に変えた commit（この JSON の commit ではない）",
+    "checks": "days[].checks は loop-runner の verify_day が flask run で起動したアプリに当てる確認ポイント（Phase 3.8）。as は未ログイン（省略）・member・admin・outsider（check_day_trees.DATA が作る4人。パスワード testpass）、path の <project_id> などは同じデータの id、status は省略すると 200、dom は css（タグ・.class・#id・[属性=値] と子孫の並び）と text（その要素の文字に含まれる文字列）、count（その数ちょうど。0 は「無い」）"
   },
   "concepts": {
     "env.editor": {
@@ -807,6 +808,18 @@
           "minutes": 10
         }
       ],
+      "checks": [
+        {
+          "path": "/",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Not Found"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 45,
       "minutes_total": 110
     },
@@ -888,6 +901,18 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Not Found"
+            }
+          ]
         }
       ],
       "minutes_overhead": 40,
@@ -986,6 +1011,21 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            },
+            {
+              "css": "a.navbar-brand",
+              "text": "Redmine Clone"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 40,
       "minutes_total": 84
     },
@@ -1057,6 +1097,27 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        },
+        {
+          "path": "/no-such-page",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "404 ページが見つかりません"
+            }
+          ]
         }
       ],
       "minutes_overhead": 45,
@@ -1196,6 +1257,27 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        },
+        {
+          "path": "/no-such-page",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "404"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 50,
       "minutes_total": 104
     },
@@ -1290,6 +1372,17 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
         }
       ],
       "minutes_overhead": 45,
@@ -1412,6 +1505,21 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            },
+            {
+              "css": "ul.navbar-nav",
+              "count": 2
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 40,
       "minutes_total": 88
     },
@@ -1459,6 +1567,17 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
         }
       ],
       "minutes_overhead": 40,
@@ -1617,6 +1736,41 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "path": "/login",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "ログイン"
+            },
+            {
+              "css": "form input[name=csrf_token]",
+              "count": 1
+            },
+            {
+              "css": "input[name=email]"
+            },
+            {
+              "css": "input[name=password]"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "ログイン"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 45,
       "minutes_total": 128
     },
@@ -1720,6 +1874,50 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/register",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "登録"
+            },
+            {
+              "css": "input[name=name]"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/profile",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィール"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/profile/edit",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィールの編集"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/change_password",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "パスワード変更"
+            }
+          ]
         }
       ],
       "minutes_overhead": 20,
@@ -1888,6 +2086,40 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ログイン"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "登録"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "member"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "ログアウト"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "ログイン",
+              "count": 0
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 30,
       "minutes_total": 111
     },
@@ -2010,6 +2242,18 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/profile",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィール"
+            }
+          ]
         }
       ],
       "minutes_overhead": 30,
@@ -2188,6 +2432,18 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/profile",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィール"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 30,
       "minutes_total": 150
     },
@@ -2355,6 +2611,47 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/projects/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロジェクト一覧"
+            },
+            {
+              "css": "table a",
+              "text": "Alpha"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Alpha"
+            }
+          ]
+        },
+        {
+          "as": "outsider",
+          "path": "/projects/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロジェクト一覧"
+            },
+            {
+              "css": "table a",
+              "text": "Alpha",
+              "count": 0
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 40,
       "minutes_total": 138
     },
@@ -2479,6 +2776,49 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/projects/",
+          "dom": [
+            {
+              "css": "a.btn",
+              "text": "新規プロジェクト"
+            },
+            {
+              "css": "a.btn",
+              "text": "編集"
+            },
+            {
+              "css": "button",
+              "text": "削除"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/create/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "新しいプロジェクト"
+            },
+            {
+              "css": "input[name=name]"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/edit/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロジェクトを編集"
+            }
+          ]
         }
       ],
       "minutes_overhead": 20,
@@ -2667,6 +3007,31 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/create/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "新しいタスク"
+            },
+            {
+              "css": "input[name=title]"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Write report"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 20,
       "minutes_total": 135
     },
@@ -2786,6 +3151,35 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "a.btn",
+              "text": "編集"
+            },
+            {
+              "css": "button",
+              "text": "完了にする"
+            },
+            {
+              "css": "button",
+              "text": "削除"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/edit/",
+          "dom": [
+            {
+              "css": "input[name=title]"
+            }
+          ]
         }
       ],
       "minutes_overhead": 20,
@@ -2921,6 +3315,46 @@
           "kind": "commit"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "タスク一覧"
+            },
+            {
+              "css": "table a",
+              "text": "Write report"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/my_tasks/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "マイタスク"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "プロジェクト"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "タスク"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 20,
       "minutes_total": 153
     },
@@ -3021,6 +3455,28 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/members/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "メンバー追加"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "タスク一覧"
+            }
+          ]
         }
       ],
       "minutes_overhead": 10,
@@ -3135,6 +3591,18 @@
           "title": "git add と git commit でこの Day の終わりを残す",
           "minutes": 3,
           "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Write report"
+            }
+          ]
         }
       ],
       "minutes_overhead": 10,
@@ -3261,6 +3729,32 @@
           "kind": "push"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "コメント"
+            },
+            {
+              "css": "button",
+              "text": "コメント投稿"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/comments/<comment_id>/edit",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "コメント編集"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 20,
       "minutes_total": 150
     },
@@ -3367,6 +3861,53 @@
           "title": "commit・push して Render の自動デプロイを待つ",
           "minutes": 5,
           "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "admin",
+          "path": "/users",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "ユーザー一覧"
+            },
+            {
+              "css": "td",
+              "text": "member@example.com"
+            }
+          ]
+        },
+        {
+          "as": "admin",
+          "path": "/user/<user_id>",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "member"
+            }
+          ]
+        },
+        {
+          "as": "admin",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ユーザー"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ユーザー",
+              "count": 0
+            }
+          ]
         }
       ],
       "minutes_overhead": 20,
@@ -3489,6 +4030,32 @@
           "kind": "push"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/time-tracking",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "クイック記録"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "作業時間"
+            },
+            {
+              "css": "button",
+              "text": "開始"
+            }
+          ]
+        }
+      ],
       "minutes_overhead": 10,
       "minutes_total": 136
     },
@@ -3581,6 +4148,22 @@
           "title": "commit・push して Render の自動デプロイを待つ",
           "minutes": 5,
           "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/search/?keyword=Write",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "検索"
+            },
+            {
+              "css": "h2",
+              "text": "タスク（1件）"
+            }
+          ]
         }
       ],
       "minutes_overhead": 10,
@@ -3711,6 +4294,21 @@
           "kind": "push"
         }
       ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/dashboard/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "ダッシュボード"
+            }
+          ]
+        },
+        {
+          "path": "/health"
+        }
+      ],
       "minutes_overhead": 30,
       "minutes_total": 144
     },
@@ -3828,6 +4426,45 @@
           "title": "commit・push して Render の自動デプロイを待ち、本番でレポートを開く",
           "minutes": 5,
           "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/report/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "作業レポート"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/report/weekly",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "今週のレポート"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ダッシュボード"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "レポート"
+            },
+            {
+              "css": "form input[name=keyword]"
+            }
+          ]
         }
       ],
       "minutes_overhead": 10,

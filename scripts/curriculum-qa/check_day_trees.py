@@ -41,8 +41,66 @@ import check_day_budget as cdb  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 COPY = ("app", "tests", "config.py", "pytest.ini")
 
+# 4人（管理者・メンバー・メンバー外・未ログイン）とプロジェクト・タスク・コメントを、その Day にあるモデルだけで作る。
+# 巡回（CRAWL）と loop-runner の verify_day（起動したアプリに入れるデータ）が同じものを使う。
+# 呼び出し側で app_context の中から make_data(db, note) を呼ぶ
+DATA = r'''
+import traceback
+
+
+def make_data(db, note):
+    ids = {}
+    users = {}
+
+    def model(mod, name):
+        try:
+            return getattr(__import__(f"app.models.{mod}", fromlist=[name]), name, None)
+        except ImportError:
+            return None
+
+    try:
+        User = model("user", "User")
+        Project = model("project", "Project")
+        Task = model("task", "Task")
+        Comment = model("comment", "Comment")
+        if User is not None and hasattr(User, "set_password"):
+            for who, admin in (("admin", True), ("member", False), ("outsider", False)):
+                u = User()
+                u.name, u.email, u.is_admin, u.is_active = who, f"{who}@example.com", admin, True
+                u.set_password("testpass")
+                db.session.add(u)
+                db.session.flush()
+                users[who] = u.id
+            ids["user_id"] = users["member"]
+        if Project is not None and users:
+            p = Project()
+            p.name, p.description, p.status, p.created_by = "Alpha", "first", "active", users["member"]
+            if hasattr(Project, "members"):
+                p.members.append(db.session.get(User, users["member"]))
+            db.session.add(p)
+            db.session.flush()
+            ids["project_id"] = p.id
+        if Task is not None and "project_id" in ids:
+            t = Task()
+            t.title, t.description, t.project_id = "Write report", "draft", ids["project_id"]
+            t.created_by = t.assignee_id = users["member"]
+            db.session.add(t)
+            db.session.flush()
+            ids["task_id"] = t.id
+        if Comment is not None and "task_id" in ids:
+            c = Comment()
+            c.task_id, c.user_id, c.content = ids["task_id"], users["member"], "hello"
+            db.session.add(c)
+            db.session.flush()
+            ids["comment_id"] = c.id
+        db.session.commit()
+    except Exception as e:
+        note("データ作成", traceback.format_exception_only(e)[-1].strip())
+    return ids, users
+'''
+
 # Day のツリーの中で動かす。ツリーの app を import するので、ここ（作業ツリー）では import しない
-CRAWL = r'''
+CRAWL = DATA + r'''
 import logging, re, sys, tempfile, traceback
 from pathlib import Path
 
@@ -95,51 +153,7 @@ if db is not None:
             db.create_all()
         except Exception as e:
             note("db.create_all", traceback.format_exception_only(e)[-1].strip())
-
-        def model(mod, name):
-            try:
-                return getattr(__import__(f"app.models.{mod}", fromlist=[name]), name, None)
-            except ImportError:
-                return None
-
-        try:
-            User = model("user", "User")
-            Project = model("project", "Project")
-            Task = model("task", "Task")
-            Comment = model("comment", "Comment")
-            if User is not None and hasattr(User, "set_password"):
-                for who, admin in (("admin", True), ("member", False), ("outsider", False)):
-                    u = User()
-                    u.name, u.email, u.is_admin, u.is_active = who, f"{who}@example.com", admin, True
-                    u.set_password("testpass")
-                    db.session.add(u)
-                    db.session.flush()
-                    users[who] = u.id
-                ids["user_id"] = users["member"]
-            if Project is not None and users:
-                p = Project()
-                p.name, p.description, p.status, p.created_by = "Alpha", "first", "active", users["member"]
-                if hasattr(Project, "members"):
-                    p.members.append(db.session.get(User, users["member"]))
-                db.session.add(p)
-                db.session.flush()
-                ids["project_id"] = p.id
-            if Task is not None and "project_id" in ids:
-                t = Task()
-                t.title, t.description, t.project_id = "Write report", "draft", ids["project_id"]
-                t.created_by = t.assignee_id = users["member"]
-                db.session.add(t)
-                db.session.flush()
-                ids["task_id"] = t.id
-            if Comment is not None and "task_id" in ids:
-                c = Comment()
-                c.task_id, c.user_id, c.content = ids["task_id"], users["member"], "hello"
-                db.session.add(c)
-                db.session.flush()
-                ids["comment_id"] = c.id
-            db.session.commit()
-        except Exception as e:
-            note("データ作成", traceback.format_exception_only(e)[-1].strip())
+        ids, users = make_data(db, note)
 
 collect = Collect()
 logger = logging.getLogger("day_tree.undefined")

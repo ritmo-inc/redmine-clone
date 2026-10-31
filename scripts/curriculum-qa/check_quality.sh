@@ -255,6 +255,7 @@ SELF_TESTS=(
   test_check_day_budget
   test_scaffold_manifest
   test_flask_snapshots
+  test_loop_runner
 )
 
 run_corpus_checks() {
