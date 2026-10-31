@@ -181,6 +181,57 @@ def parallel_cases(plan: "lr.fs.Plan", d: Path) -> None:
     r = subprocess.run(["bash", str(script), "run", sys.executable, "-c", "import sys; sys.path.insert(0, %r); import loop_runner as lr\nwith lr.repo_lock('commit', timeout=2): print('ok')" % str(HERE.parent / "loop-runner")], capture_output=True, text=True, env=env)
     case("commit-lock.sh run の中の loop_runner は同じ lock を二重に取らない（止まらない）", r.returncode == 0 and "ok" in r.stdout, f"rc={r.returncode} {r.stdout} {r.stderr}")
 
+    for i in range(8):
+        (repo / f"w{i}.txt").write_text(f"{i}\n", encoding="utf-8")
+        (d / f"par-msg{i}.txt").write_text(f"w{i}\n", encoding="utf-8")
+    procs = [subprocess.Popen(["bash", str(script), "commit", str(repo), str(d / f"par-msg{i}.txt"), f"w{i}.txt"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env) for i in range(8)]
+    rcs = [p.wait() for p in procs]
+    per = {lr.git(repo, "log", "-1", "--format=%s", c).stdout.strip(): lr.git(repo, "show", "--name-only", "--format=", c).stdout.split() for c in lr.git(repo, "log", "-8", "--format=%h").stdout.split()}
+    case("commit-lock.sh: 8 人が同時に commit しても全部通り、どの commit も自分のファイルだけ", rcs == [0] * 8 and per == {f"w{i}": [f"w{i}.txt"] for i in range(8)}, f"rcs={rcs} {per}")
+
+    def row(day: int, h: str) -> dict[str, str]:
+        f = f"day{day:02d}_x.md"
+        return {"key": f"{f}::c::{h}", "file": f, "counter": "c", "action": "keep", "reason": "r"}
+
+    base = {"_comment": "c", "entries": [row(6, "old"), row(7, "seven")]}
+    got = pu.apply_dispositions(base, 6, [row(6, "new")])
+    case("progress: dispositions は自分の Day の行だけを置き換え、他の Day の行は残す", [e["key"].split("::")[-1] for e in got["entries"]] == ["seven", "new"] and got["_comment"] == "c", str(got))
+    raises("progress: dispositions に他の Day の行は書けない", lambda: pu.apply_dispositions(base, 6, [row(7, "x")]), "day06_")
+    raises("progress: dispositions の行には reason が要る", lambda: pu.apply_dispositions(base, 6, [{**row(6, "x"), "reason": ""}]), "reason")
+    disp = d / "par-disp.json"
+    disp.write_text(json.dumps({"_comment": "c", "entries": []}) + "\n", encoding="utf-8")
+    code = (
+        "import sys; sys.path.insert(0, %r); import progress_update as pu; from pathlib import Path\n"
+        "n = int(sys.argv[1])\n"
+        "for i in range(10):\n"
+        "    f = f'day{n:02d}_x.md'\n"
+        "    rows = [{'key': f'{f}::c::{j}', 'file': f, 'counter': 'c', 'action': 'keep', 'reason': 'r'} for j in range(i + 1)]\n"
+        "    pu.update(n, {'dispositions': rows}, None, Path(%r), Path(%r))\n"
+    ) % (str(HERE.parent / "loop-runner"), str(prog), str(disp))
+    procs = [subprocess.Popen([sys.executable, "-c", code, str(n)]) for n in range(6, 10)]
+    rcs = [p.wait() for p in procs]
+    entries = json.loads(disp.read_text(encoding="utf-8"))["entries"]
+    ok = all(rc == 0 for rc in rcs) and all(sum(e["file"] == f"day{n:02d}_x.md" for e in entries) == 10 for n in range(6, 10))
+    case("progress: 4 プロセスが同時に dispositions を書いても、どの Day の行も消えない", ok, f"rcs={rcs} n={len(entries)}")
+
+    vt = d / "par-verify-tree"
+    vt.mkdir()
+    lr.git(vt, "init", "-q", "-b", "main")
+    (vt / "f.txt").write_text("day 6\n", encoding="utf-8")
+    lr.git(vt, "add", "f.txt")
+    lr.git(vt, "commit", "-q", "-m", "day 06 end")
+    lr.git(vt, "tag", "day-06-end")
+    (vt / "f.txt").write_text("day 7\n", encoding="utf-8")
+    lr.git(vt, "commit", "-q", "-am", "day 07 end")
+    with lr.verify_source(6, vt, False) as (src, what):
+        seen6 = (src / "f.txt").read_text(encoding="utf-8")
+    case("verify: 作業ツリーが後の Day にあるときは tag day-NN-end の中身を見る", seen6 == "day 6\n" and src != vt and not src.exists(), f"{seen6!r} {what}")
+    with lr.verify_source(6, vt, True) as (src, _):
+        seen = (src / "f.txt").read_text(encoding="utf-8")
+    case("verify: --worktree なら作業ツリーをそのまま見る", src == vt and seen == "day 7\n", seen)
+    with lr.verify_source(7, vt, False) as (src, _):
+        case("verify: tag がまだ無い Day は作業ツリーを見る", src == vt)
+
 
 def main() -> int:
     ok = lr.dom_check(HTML, [{"css": "h1", "text": "プロジェクト一覧"}, {"css": "nav a.nav-link", "text": "ログイン"}, {"css": "table a", "text": "Alpha"}, {"css": "form input[name=csrf_token]", "count": 1}, {"css": "input[name=email]"}])

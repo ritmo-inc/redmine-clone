@@ -244,3 +244,5 @@ tag を打ち直す前に教材を書くと deny されるのが正しい動き�
 | Step の番号 | 教材の Step K は日割りの `steps` の順番（commit を作らない Step も数える）。ブラウザで見る・`flask shell` で試す・commit/push の Step は commit が無い | §6 の照合は番号で commit を探す。番号を日割りに固定すれば、書き手どうしで決め事が要らない |
 | 書き手と reader-tree | 書き手は reader-tree を変えない。コードを変えたくなったら止めて統合担当に報告し、統合担当が `fix-step`（後の Day は全部 rebase・retag）を直列に打つ | 並行の書き手が reader-tree を変えると、後の Day の commit が書き手ごとに別の物になる |
 | 並行の安全 | reader-tree を変えるコマンド・本体の commit（`scripts/loop-runner/commit-lock.sh`）・progress.json の書き込み（`progress_update.py`）は同じ `build/locks/commit.lock` の flock の中で行う。verify は毎回別の作業フォルダと空いているポート | index・progress.json・ポート 5000 を書き手どうしで取り合わないため |
+| verify N が見るツリー | tag `day-NN-end` があり作業ツリーがそれと違えば、tag を `git archive` で取り出したものを見る。tag の無い Day と `--worktree` のときだけ作業ツリー | prebuild の後の作業ツリーは day-30-end。作業ツリーのまま verify N をすると Day N の pytest と確認ポイントを Day 30 のコードに当て、Day N のツリーが壊れていても通る（2026-10-31 の検証で見つけた） |
+| writing-lint の処置 | 書き手は `writing-lint-dispositions.json` を Edit で直さず、`progress_update.py` の patch の `dispositions` で自分の Day の行だけを lock の中で置き換えて commit する | 1ファイルを2人が Edit すると後の人が先の人の行を消し、commit-lock.sh の commit は相手の書きかけの行まで含めてファイル全体を記録する |

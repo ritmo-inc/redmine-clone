@@ -482,6 +482,30 @@ def verify_day(plan: fs.Plan, n: int, tree: Path, python: str, out: Path | None 
     return problems
 
 
+@contextlib.contextmanager
+def verify_source(n: int, tree: Path, worktree: bool) -> Iterator[tuple[Path, str]]:
+    """verify N が見るツリー。tag day-NN-end があり、作業ツリーがその tag と違えば tag の中身を取り出して見る。
+
+    reader-tree の作業ツリーは prebuild の後 day-30-end にある。作業ツリーのまま verify N をすると、Day N の pytest と
+    確認ポイントを Day 30 のコードに当てることになり、Day N のツリーが壊れていても通る。"""
+    tags = _day_tags(tree) if (tree / ".git").exists() else {}
+    if worktree or n not in tags:
+        yield tree, "作業ツリー" + ("" if worktree else f"（{tag_name(n)} がまだ無い）")
+        return
+    at_tag = git(tree, "rev-parse", "HEAD").stdout.strip() == git(tree, "rev-parse", f"{tag_name(n)}^{{commit}}").stdout.strip()
+    if at_tag and not git(tree, "status", "--porcelain").stdout.strip():
+        yield tree, f"作業ツリー（= {tag_name(n)}）"
+        return
+    (WORK / "verify").mkdir(parents=True, exist_ok=True)
+    src = Path(tempfile.mkdtemp(prefix=f"src-day{n:02d}-", dir=WORK / "verify"))
+    try:
+        archive = subprocess.run(["git", "-C", str(tree), "archive", "--format=tar", tag_name(n)], capture_output=True, check=True, timeout=120)
+        subprocess.run(["tar", "-x", "-C", str(src)], input=archive.stdout, check=True, timeout=120)
+        yield src, f"{tag_name(n)} を取り出したもの（作業ツリーは別の commit）"
+    finally:
+        shutil.rmtree(src, ignore_errors=True)
+
+
 def run_app_checks(checks: list[dict[str, Any]], work: Path, python: str, db_file: Path | None, ids: dict[str, int]) -> list[str]:
     """アプリを flask run で起動し、checks（その Day の確認ポイント）を HTTP と DOM で見る。"""
     log_path = work.parent / f"{work.name}-server.log"
@@ -867,6 +891,7 @@ def main(argv: list[str]) -> int:
     a.add_argument("--source", choices=("auto", "material", "budget"), default="auto")
     v = sub.add_parser("verify")
     v.add_argument("day", type=int)
+    v.add_argument("--worktree", action="store_true", help="tag day-NN-end ではなく作業ツリーをそのまま見る（fix-step の途中など）")
     s = sub.add_parser("snapshot")
     s.add_argument("day", type=int)
     st = sub.add_parser("step")
@@ -944,7 +969,9 @@ def main(argv: list[str]) -> int:
                 # Day1〜3 と Day30 は写経が無く、読者の手元にまだ app が無い（または増えない）ので、起動して見るものが無い
                 print(f"✅ verify Day {args.day:02d}: 写経の無い Day なので見るものがありません")
                 return 0
-            problems = verify_day(plan, args.day, tree, args.python)
+            with verify_source(args.day, tree, args.worktree) as (src, what):
+                print(f"    見るツリー: {what}")
+                problems = verify_day(plan, args.day, src, args.python)
             for p in problems:
                 print(f"    ❌ FATAL [loop] Day {args.day}: {p}")
             print(f"{'✅' if not problems else '❌'} verify Day {args.day:02d}: 問題 {len(problems)} 件")
