@@ -305,6 +305,21 @@ run_corpus_checks() {
     fi
   fi
 
+  # 書いた Day の教材を reader-tree の Step の commit に当て直す（fence-spec §6）。フックは書いた瞬間の
+  # ブロックしか見ないので、過去の Day を fix-step で直した後に古いまま残った教材は、ここでしか見つからない。
+  # reader-tree はこの機械の build/ にしか無い（gitignore）ので、無いチェックアウトでは回さない。
+  if [ -d "$SCRIPT_DIR/../../build/reader-tree/.git" ]; then
+    echo ""
+    echo "🔁 教材と reader-tree の Step の照合（loop_runner.py replay --all）"
+    local replay_out replay_rc=0
+    replay_out=$(python3 "$SCRIPT_DIR/../loop-runner/loop_runner.py" replay --all 2>&1) || replay_rc=$?
+    echo "$replay_out" | tail -n 40
+    if [ $replay_rc -ne 0 ]; then
+      echo "❌ loop_runner replay FAIL (rc=$replay_rc)"
+      corpus_failed=1
+    fi
+  fi
+
   # 配布物の境界（scaffold-manifest.json）と販売 ZIP（Makefile の zip-export）の突き合わせ。
   # 区分の無い tracked ファイル・消えたファイルを指す行・-x だけが古い状態を、教材の有無にかかわらず毎回落とす。
   echo ""

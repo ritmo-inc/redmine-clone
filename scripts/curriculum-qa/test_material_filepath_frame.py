@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""フックの filepath 一致検査（.claude/hooks/material_filepath_frame.py）の退行テスト。プラン §3-2 の4種。
+"""フックの filepath 一致検査（.claude/hooks/material_filepath_frame.py）の退行テスト。プラン §3-2 の4種と、
+fence-spec §6（Step のブロックを Step の commit の親に当てて比べる）で落とすべき形。
 
 1. 正しいブロック（reader-tree の実ファイルの写し）は通る
 2. 手で1字変えたブロックは deny される
-3. アンカー印と省略記号の付いた (b) ブロックは通る
-4. 過去 Day の修正: reader-tree で Day の Step を直しても、tag を打ち直す前は deny、打ち直した後は通る
+3. アンカー印と省略記号の付いた (b) ブロックは通る。単位の取り違え・行の欠け・二重の追加・無い単位・省略記号だけの節は deny
+4. 過去 Day の修正: Step の commit を書き換えて後続を rebase しても、retag の前は deny、後は通る。直す前の古い教材は retag の後も deny
 
-ほかに、Edit では触れたブロックだけを見ること、reader-tree が無ければ deny、fence-spec に合わないブロックは deny も見る。
+ほかに、Edit では触れたブロックの Step だけを見ること、reader-tree が無ければ deny、fence-spec に合わないブロック・
+filepath 行の読めないブロック・下のフォルダの Day ファイルは deny、スキルを読んだセッションでもシェル経由の書き込みは
+material-writing-gate.sh が deny すること（検査コマンドは通す）も見る。
 一時ディレクトリに material/30days-curriculum と build/reader-tree（git）を作り、フックを ROOT に向けて実行する。
 """
 
@@ -33,7 +36,14 @@ main_bp = Blueprint("main", __name__)
 def index():
     return "top"
 """
-ROUTE_V2 = ROUTE_V1.replace('"top"', '"トップ"')
+ROUTE_V2 = ROUTE_V1.replace('Blueprint("main"', 'Blueprint("top"')
+ROUTE_D3 = ROUTE_V1.replace('return "top"', 'return "top!"') + """
+
+@main_bp.route("/about")
+def about():
+    return "about"
+"""
+GATE = HERE.parents[1] / ".claude/hooks/material-writing-gate.sh"
 
 
 def case(name: str, ok: bool, detail: str = "") -> None:
@@ -47,6 +57,14 @@ def git(tree: Path, *args: str) -> str:
     return r.stdout.strip()
 
 
+def commit(tree: Path, subject: str, files: dict[str, str] | None = None) -> None:
+    for rel, text in (files or {}).items():
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tree / rel).write_text(text, encoding="utf-8")
+    git(tree, "add", "-A")
+    git(tree, "commit", "-q", "--allow-empty", "-m", subject)
+
+
 def make_root(d: Path, with_tree: bool = True) -> Path:
     root = d / "root"
     (root / "material/30days-curriculum").mkdir(parents=True)
@@ -54,20 +72,13 @@ def make_root(d: Path, with_tree: bool = True) -> Path:
     (root / "scripts/curriculum-qa").symlink_to(HERE)
     if with_tree:
         tree = root / "build/reader-tree"
-        (tree / "app/routes").mkdir(parents=True)
+        tree.mkdir(parents=True)
         git(tree.parent, "init", "-q", "-b", "main", "reader-tree")
-        git(tree, "commit", "-q", "--allow-empty", "-m", "day 00")
-        git(tree, "tag", "day-00-end")
-        git(tree, "commit", "-q", "--allow-empty", "-m", "day 01")
-        git(tree, "tag", "day-01-end")
-        (tree / "app/routes/main.py").write_text(ROUTE_V1, encoding="utf-8")
-        git(tree, "add", "-A")
-        git(tree, "commit", "-q", "-m", "day 02")
-        git(tree, "tag", "day-02-end")
-        (tree / "app/routes/extra.py").write_text("x = 1\n", encoding="utf-8")
-        git(tree, "add", "-A")
-        git(tree, "commit", "-q", "-m", "day 03")
-        git(tree, "tag", "day-03-end")
+        for n, steps in ((0, []), (1, []), (2, [{"app/routes/main.py": ROUTE_V1}]), (3, [{"app/routes/main.py": ROUTE_D3}, {"app/routes/extra.py": "x = 1\n"}])):
+            for k, files in enumerate(steps, start=1):
+                commit(tree, f"day {n:02d} step {k}: s{k}", files)
+            commit(tree, f"day {n:02d}: scaffold" if n == 0 else f"day {n:02d} end")
+            git(tree, "tag", f"day-{n:02d}-end")
     return root
 
 
@@ -88,64 +99,113 @@ def block(body: str, lang: str = "python") -> str:
     return f"```{lang}\n{body.rstrip(chr(10))}\n```\n"
 
 
-def day_md(*blocks: str) -> str:
-    return "# Day 02\n\n## Step 1\n\n" + "\n説明。\n\n".join(blocks)
+def day_md(*steps: str, day: int = 2) -> str:
+    return f"# Day {day:02d}\n\n" + "".join(f"## Step {k}: 手順\n\n説明。\n\n{body}\n" for k, body in enumerate(steps, start=1))
+
+
+def gate(root: Path, command: str) -> dict | None:
+    marker = root / f"redmine-clone-material-writing-loaded-{os.getuid()}"
+    marker.mkdir(exist_ok=True)
+    (marker / "t").write_text("", encoding="utf-8")
+    payload = {"tool_name": "Bash", "tool_input": {"command": command}, "session_id": "t"}
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(root), "TMPDIR": str(root)}
+    r = subprocess.run(["bash", str(GATE)], input=json.dumps(payload), capture_output=True, text=True, env=env, timeout=60)
+    return json.loads(r.stdout) if r.stdout.strip() else None
 
 
 def main() -> int:
     with tempfile.TemporaryDirectory() as d:
         root = make_root(Path(d))
-        md = root / "material/30days-curriculum/day02_top.md"
-        whole = block("# filepath: app/routes/main.py\n" + ROUTE_V1)
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(whole)})
-        case("1. 正しいブロック（実ファイルの写し）は通る", not denied(out), json.dumps(out, ensure_ascii=False))
-
-        typo = block("# filepath: app/routes/main.py\n" + ROUTE_V1.replace("index", "indx"))
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(typo)})
-        case("2. 手で1字変えたブロックは deny", denied(out), json.dumps(out, ensure_ascii=False))
-
-        anchor = block("# filepath: app/routes/main.py\n# ◆ index を置き換え\n@main_bp.route(\"/\")\n# ...\n    return \"top\"\n# ◆ import に追加\nfrom flask import Blueprint")
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(anchor)})
-        case("3. アンカー印と省略記号の付いた (b) ブロックは通る", not denied(out), json.dumps(out, ensure_ascii=False))
-        bad_anchor = block("# filepath: app/routes/main.py\n# ◆ index を置き換え\n@main_bp.route(\"/\")\ndef index():\n    return \"TOP\"")
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(bad_anchor)})
-        case("3'. (b) の断片が照合先に無ければ deny", denied(out), json.dumps(out, ensure_ascii=False))
-
-        # 4. 過去 Day（Day 2）の修正。Day 3 を書いた後で Day 2 のコードを直す
         tree = root / "build/reader-tree"
-        fixed = block("# filepath: app/routes/main.py\n" + ROUTE_V2)
-        git(tree, "checkout", "-q", "-b", "fix", "day-02-end")
-        (tree / "app/routes/main.py").write_text(ROUTE_V2, encoding="utf-8")
-        git(tree, "commit", "-q", "-am", "day 02 fix")
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(fixed)})
-        case("4a. 過去 Day の修正: tag を打ち直す前は deny", denied(out), json.dumps(out, ensure_ascii=False))
-        git(tree, "rebase", "-q", "--onto", "fix", "day-02-end", "main")
-        git(tree, "tag", "-f", "day-02-end", "fix")
-        git(tree, "tag", "-f", "day-03-end", "main")
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(fixed)})
-        case("4b. 過去 Day の修正: tag を打ち直した後は通る", not denied(out), json.dumps(out, ensure_ascii=False))
+        md = root / "material/30days-curriculum/day02_top.md"
         md3 = root / "material/30days-curriculum/day03_more.md"
-        out = run_hook(root, "Write", {"file_path": str(md3), "content": day_md(fixed, block("# filepath: app/routes/extra.py\nx = 1"))})
-        case("4c. 後続の Day は rebase 後の tag と照合して通る", not denied(out), json.dumps(out, ensure_ascii=False))
+        whole = block("# filepath: app/routes/main.py\n" + ROUTE_V1)
 
-        # Edit は触れたブロックだけを見る（触れていない古いブロックが残っていても止めない）
-        md.write_text(day_md(typo, block("# filepath: app/routes/extra.py\nx = 2")), encoding="utf-8")
-        out = run_hook(root, "Edit", {"file_path": str(md), "old_string": "x = 2", "new_string": "x = 1"})
-        case("Edit: 触れていないブロックは見ない（Day 2 の照合先に extra.py は無いので deny）", denied(out) and "extra.py" in json.dumps(out, ensure_ascii=False) and "main.py" not in out["hookSpecificOutput"]["permissionDecisionReason"], json.dumps(out, ensure_ascii=False))  # type: ignore[index]
-        md3.write_text(day_md(block("# filepath: app/routes/extra.py\nx = 2")), encoding="utf-8")
+        def write(path: Path, text: str) -> dict | None:
+            return run_hook(root, "Write", {"file_path": str(path), "content": text})
+
+        def show(out: dict | None) -> str:
+            return json.dumps(out, ensure_ascii=False)
+
+        out = write(md, day_md(whole))
+        case("1. 正しいブロック（Step の commit の写し）は通る", not denied(out) and out is not None, show(out))
+        out = write(md, day_md(block("# filepath: app/routes/main.py\n" + ROUTE_V1.replace("index", "indx"))))
+        case("2. 手で1字変えたブロックは deny", denied(out), show(out))
+
+        extra = block("# filepath: app/routes/extra.py\nx = 1")
+        anchor = block('# filepath: app/routes/main.py\n# ◆ index を置き換え\n# ...\ndef index():\n    return "top!"\n# ◆ index の後に追加\n@main_bp.route("/about")\ndef about():\n    return "about"')
+        out = write(md3, day_md(anchor, extra, day=3))
+        case("3. アンカー印と省略記号の付いた (b) ブロックは Step の commit の親に当てて一致すれば通る", not denied(out), show(out))
+        for name, body in (
+            ("単位の取り違え（about を index の印で書く）", '# ◆ main_bp を置き換え\n@main_bp.route("/about")\ndef about():\n    return "about"'),
+            ("置き換えで行が欠ける（return を写さない）", '# ◆ index を置き換え\n@main_bp.route("/")\ndef index():\n# ◆ index の後に追加\n@main_bp.route("/about")\ndef about():\n    return "about"'),
+            ("無い単位の印", '# ◆ nosuch の後に追加\n@main_bp.route("/about")\ndef about():\n    return "about"'),
+            ("既にある行を「後に追加」して二重にする", '# ◆ index の後に追加\n@main_bp.route("/")\ndef index():\n    return "top"'),
+            ("省略記号だけの節", "# ◆ index を置き換え\n# ..."),
+            ("Jinja の書式の印を Python に書く", "{# ◆ index を置き換え #}\ndef index():\n    return 1"),
+        ):
+            out = write(md3, day_md(block("# filepath: app/routes/main.py\n" + body), extra, day=3))
+            case(f"3'. deny: {name}", denied(out), show(out))
+
+        # 4. 過去 Day（Day 2 の Step 1）を直す。Step の commit を書き換え、後続を rebase する
+        fixed = block("# filepath: app/routes/main.py\n" + ROUTE_V2)
+        step = git(tree, "rev-parse", "day-02-end~1")
+        git(tree, "checkout", "-q", "--detach", step)
+        (tree / "app/routes/main.py").write_text(ROUTE_V2, encoding="utf-8")
+        git(tree, "commit", "-q", "--amend", "--no-edit", "-a")
+        git(tree, "rebase", "-q", "--onto", "HEAD", step, "main")
+        out = write(md, day_md(fixed))
+        case("4a. 過去 Day の修正: tag を打ち直す前は deny", denied(out), show(out))
+        sys.path.insert(0, str(HERE.parent / "loop-runner"))
+        import loop_runner  # noqa: PLC0415
+
+        loop_runner.retag(tree, backup=False)
+        out = write(md, day_md(fixed))
+        case("4b. 過去 Day の修正: tag を打ち直した後は通る", not denied(out), show(out))
+        out = write(md, day_md(whole))
+        case("4d. 過去 Day の修正: 直す前の古い教材は retag の後も deny", denied(out), show(out))
+        out = write(md3, day_md(anchor, extra, day=3))
+        case("4c. 後続の Day は rebase 後の Step の commit と照合して通る", not denied(out), show(out))
+
+        # Edit は触れたブロックの Step だけを見る
+        typo = block("# filepath: app/routes/main.py\n" + ROUTE_V1.replace("index", "indx"))
+        md3.write_text(day_md(typo, block("# filepath: app/routes/extra.py\nx = 2"), day=3), encoding="utf-8")
         out = run_hook(root, "Edit", {"file_path": str(md3), "old_string": "x = 2", "new_string": "x = 1"})
-        case("Edit: 直した後のブロックが照合先と一致すれば通る", not denied(out), json.dumps(out, ensure_ascii=False))
+        case("Edit: 触れていない Step は見ない（Step 2 だけを見て通る）", not denied(out), show(out))
+        out = run_hook(root, "Edit", {"file_path": str(md3), "old_string": "x = 2", "new_string": "x = 3"})
+        case("Edit: 触れた Step のブロックが commit と違えば deny", denied(out) and "extra.py" in show(out) and "main.py" not in out["hookSpecificOutput"]["permissionDecisionReason"], show(out))  # type: ignore[index]
 
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(block("# filepath: app/routes/main.py\nx = 1\n# ...", "python"))})
-        case("fence-spec に合わないブロック（印の無いブロックの省略記号）は deny", denied(out), json.dumps(out, ensure_ascii=False))
-        out = run_hook(root, "Write", {"file_path": str(md), "content": day_md(block("# filepath: 読み比べ用サンプル\nx = 1", "text"))})
-        case("書き込み先でないブロックだけなら何も出さない", out is None, json.dumps(out, ensure_ascii=False))
-        out = run_hook(root, "Write", {"file_path": str(root / "material/_meta/notes.md"), "content": day_md(typo)})
-        case("Day ファイル以外は見ない", out is None, json.dumps(out, ensure_ascii=False))
+        for name, text in (
+            ("fence-spec に合わないブロック（印の無いブロックの省略記号）", day_md(block("# filepath: app/routes/main.py\nx = 1\n# ..."))),
+            ("filepath 行が ./ で始まる", day_md(block("# filepath: ./app/routes/main.py\nx = 1"))),
+            ("filepath の全角コロン", day_md(block("# filepath：app/routes/main.py\nx = 1"))),
+            ("filepath 行の無い python のブロック", day_md(block("x = 1"))),
+            ("Step の見出しより前のブロック", "# Day 02\n\n" + whole),
+            ("Step の commit が無い Step", day_md(whole, block("# filepath: app/routes/extra.py\nx = 1"))),
+        ):
+            out = write(md, text)
+            case(f"deny: {name}", denied(out), show(out))
+        out = write(md, day_md(block("# filepath: 読み比べ用サンプル\nx = 1", "text")))
+        case("書き込み先でないブロックだけなら何も出さない", out is None, show(out))
+        out = write(root / "material/_meta/notes.md", day_md(typo))
+        case("Day ファイル以外は見ない", out is None, show(out))
+        out = write(root / "material/30days-curriculum/sub/day02_top.md", day_md(whole))
+        case("下のフォルダの Day ファイルは deny", denied(out), show(out))
 
         root2 = make_root(Path(d) / "noreader", with_tree=False)
         out = run_hook(root2, "Write", {"file_path": str(root2 / "material/30days-curriculum/day02_top.md"), "content": day_md(whole)})
-        case("reader-tree が無ければ deny", denied(out) and "reader-tree" in json.dumps(out, ensure_ascii=False), json.dumps(out, ensure_ascii=False))
+        case("reader-tree が無ければ deny", denied(out) and "reader-tree" in show(out), show(out))
+
+        # スキルを読んだセッションでも、シェル経由の書き込みは filepath 検査を通らないので gate が止める
+        for name, cmd, want in (
+            ("python3 -c で Day ファイルへ書く", "python3 -c \"open('material/30days-curriculum/day06_x.md','w').write('x')\"", True),
+            ("cp で Day ファイルへ写す", "cp /tmp/evil.md material/30days-curriculum/day06_x.md", True),
+            ("検査コマンドは通す", "bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/", False),
+            ("読むだけのコマンドは通す", "grep -n Step material/30days-curriculum/day02_top.md", False),
+            ("検査コマンドでもリダイレクトがあれば止める", "python3 scripts/curriculum-qa/check_tone.py material/30days-curriculum/day02_top.md > material/30days-curriculum/day02_top.md", True),
+        ):
+            out = gate(root, cmd)
+            case(f"gate（Bash）: {name}", denied(out) == want, show(out))
 
     failed = [r for r in results if not r[1]]
     for name, ok, detail in results:

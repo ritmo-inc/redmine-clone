@@ -113,6 +113,29 @@ if [[ -f "$MARKER_DIR/$SESSION" ]]; then
         printf '%s' "$INPUT" | ROOT="$ROOT" python3 -I "$FRAME" || true
       fi
       ;;
+    Bash)
+      # シェル経由の書き込みは filepath 一致検査を通らない（cp や python3 -c で照合を外れたコードが入る）。
+      # 教材の本文（30days-curriculum）へは Write/Edit だけで書かせる。読むだけのコマンドと、
+      # 品質ゲート・ループの検査コマンド（区切り記号もリダイレクトも無いもの）だけは通す。
+      if printf '%s' "$CMD" | grep -q 'material/30days-curriculum'; then
+        CHECKER=0
+        if printf '%s' "$CMD" | grep -qE '^[[:space:]]*(bash|python3?|npm|npx)[[:space:]]+(scripts/(curriculum-qa|loop-runner)/[A-Za-z0-9_.-]+|run[[:space:]]+lint:text|textlint)([[:space:]]|$)' \
+          && ! printf '%s' "$CMD" | grep -qE '[;&|><`]|\$\('; then
+          CHECKER=1
+        fi
+        if [[ "$READONLY" -ne 1 && "$CHECKER" -ne 1 ]]; then
+          jq -n --arg reason '教材の本文（material/30days-curriculum）へのシェル経由の書き込みを止めました。
+
+Write / Edit で書くと、コードブロックが reader-tree の Step の commit と一致するかを検査します（fence-spec §6）。
+cp・python3 -c・sed などで書くと、この検査を通らないまま教材にコードが入ります。
+
+次の1手: 同じ変更を Write か Edit で行ってください。読むだけのコマンドと、check_quality.sh・loop_runner.py・
+textlint の検査は（区切り記号やリダイレクトが無ければ）そのまま通ります。
+緊急停止が要る場合は .claude/disable-material-writing-gate を作ってください。' \
+            '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
+        fi
+      fi
+      ;;
   esac
   exit 0
 fi

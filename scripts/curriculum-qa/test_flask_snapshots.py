@@ -170,13 +170,42 @@ def main() -> int:
         raises("印が1行目に無ければエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\nx = 1\n# ◆ x の後に追加\ny = 1")), "d"), "1行目")
         case("書き込み先でないブロックは読まない", fs.parse_fences(md(("text", "# filepath: 読み比べ用サンプル\nx")), "d") == [])
 
-        # 前処理と包含判定（§6）
-        f_whole = fs.parse_fences(md(("python", "# filepath: app/__init__.py\n" + PY0.rstrip("\n"))), "d")[0]
-        case("包含: (a) は全体一致なら通る", fs.contained(f_whole, PY0)[0])
-        case("包含: (a) は1字違えば通らない", not fs.contained(f_whole, PY0.replace("hi", "ho"))[0])
-        f_anchor = fs.parse_fences(md(("python", "# filepath: app/__init__.py\n# ◆ create_app を置き換え\ndef create_app():\n    # ...\n    return app\n# ◆ User.hello の後に追加\n    def hello(self):  \n        return \"hi\"")), "d")[0]
-        case("包含: (b) は印と省略記号を外した断片が連続して在れば通る（行末の空白は見ない）", fs.contained(f_anchor, PY0)[0], fs.contained(f_anchor, PY0)[1])
-        case("包含: (b) の断片が1字違えば通らない", not fs.contained(f_anchor, PY0.replace('"hi"', '"hey"'))[0])
+        # 書式の違う印・省略記号、filepath 行、改行、空行、構文（§2〜§5）
+        P = "@bp.route('/')\ndef a():\n    x = 1\n    return x\n"
+        J = "{% block content %}\nx\n{% endblock %}\n"
+
+        def got(path: str, before: str | None, body: str, lang: str = "python") -> str:
+            out = before
+            for f in fs.parse_fences(f"```{lang}\n{body}\n```\n", "d"):
+                out = fs.apply_text(f.path, out, f.sections)
+            assert out is not None
+            return out
+
+        for name, path, before, body, lang, want in (
+            ("Jinja のファイルに # の印", "app/templates/a.html", J, "{# filepath: app/templates/a.html #}\n# ◆ block content を置き換え\ny", "jinja", "印の書式"),
+            ("Jinja のファイルに HTML の印", "app/templates/a.html", J, "{# filepath: app/templates/a.html #}\n<!-- ◆ block content を置き換え -->\ny", "jinja", "印の書式"),
+            ("Python のファイルに Jinja の印", "app/x.py", "a = 1\n", "# filepath: app/x.py\n{# ◆ a を置き換え #}\na = 2", "python", "印の書式"),
+            ("◆ の打ち間違い（◇）", "app/x.py", "a = 1\n", "# filepath: app/x.py\n# ◇ a を置き換え\na = 2", "python", "印の書式"),
+            ("空白2つの省略記号", "app/x.py", P, "# filepath: app/x.py\n# ◆ a を置き換え\n@bp.route('/')\n#  ...\n    return x", "python", "省略記号は # ..."),
+            ("… の省略記号", "app/x.py", P, "# filepath: app/x.py\n# ◆ a を置き換え\n@bp.route('/')\n# …\n    return x", "python", "省略記号は # ..."),
+            ("Jinja の全体ブロックに # の省略記号", "app/templates/a.html", J, "{# filepath: app/templates/a.html #}\n<p>\n# ...\n</p>", "jinja", "省略記号は {# ... #}"),
+            ("当てた結果が Python として読めない", "app/x.py", "def a():\n    return 1\n", "# filepath: app/x.py\n# ◆ a を置き換え\ndef a():\nreturn 1", "python", "Python として読めません"),
+            ("置き換えでデコレータが全部消える", "app/x.py", P, "# filepath: app/x.py\n# ◆ a を置き換え\ndef a():\n    return 2", "python", "デコレータ"),
+            ("省略記号だけの節", "app/x.py", P, "# filepath: app/x.py\n# ◆ a を置き換え\n# ...", "python", "省略記号のほかの行がありません"),
+        ):
+            raises(f"エラー: {name}", lambda path=path, before=before, body=body, lang=lang: got(path, before, body, lang), want)
+        for name, text, want in (
+            ("filepath の全角コロン", "```python\n# filepath：app/x.py\nx = 1\n```\n", "filepath 行が読めません"),
+            ("filepath が ./ で始まる", "```python\n# filepath: ./app/x.py\nx = 1\n```\n", "./ や /"),
+            ("# File: の行", "```python\n# File: app/x.py\nx = 1\n```\n", "filepath 行が読めません"),
+            ("filepath 行の無い python のブロック", "```python\nx = 1\n```\n", "filepath 行がありません"),
+            ("閉じていない写経のブロック", "```python\n# filepath: app/x.py\nx = 1\n", "閉じていません"),
+        ):
+            raises(f"エラー: {name}", lambda text=text: fs.parse_fences(text, "d"), want)
+        case("CRLF の教材を当てても \\r を書き込まない", got("app/x.py", "def a():\n    return 1\n", "# filepath: app/x.py\r\n# ◆ a を置き換え\r\ndef a():\r\n    return 5") == "def a():\n    return 5\n")
+        case("全体ブロックの末尾の空行と行末の空白は書き込まない", got("app/x.py", None, "# filepath: app/x.py\nx = 1   \n\n\n") == "x = 1\n")
+        case("節の末尾の空行は数えない（空行はエンジンが決める）", got("app/x.py", "a = 1\n", "# filepath: app/x.py\n# ◆ a の後に追加\nb = 2\n\n\n# ◆ import に追加\nimport os") == "import os\n\na = 1\n\n\nb = 2\n")
+        case("import の無いファイルへの import に追加は前後1行の空行", got("app/x.py", '"""doc"""\n\nx = 1\n', "# filepath: app/x.py\n# ◆ import に追加\nimport os") == '"""doc"""\n\nimport os\n\nx = 1\n', repr(got("app/x.py", '"""doc"""\n\nx = 1\n', "# filepath: app/x.py\n# ◆ import に追加\nimport os")))
 
         # 作業ツリーの日割りで一周する
         plan = fs.Plan.load()

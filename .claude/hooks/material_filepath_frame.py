@@ -3,23 +3,21 @@
 Day ファイルへの Write / Edit / MultiEdit のときだけ呼ばれる。
 
 教材に載せるコードは作業ツリーの実ファイルから写す（AGENTS.md の恒久ルール）。それを機械で
-確かめるのがこの検査で、照合先は reader-tree（`build/reader-tree`）の `day-NN-end` tag の
-ツリー、tag が無ければ reader-tree の HEAD である。本体の `app/` は完成形なので、途中の Day の
-コードとは一致しない。
+確かめるのがこの検査で、照合先は reader-tree（`build/reader-tree`）の Step の commit である。本体の `app/` は
+完成形なので、途中の Day のコードとは一致しない。
 
-前処理と判定の規則は material/_meta/fence-spec.md の §6 だけが定義で、実装は差し込みエンジン
-（scripts/curriculum-qa/flask_snapshots.py の scan_fences・contained）を呼ぶ。ループとフックで
+規則は material/_meta/fence-spec.md の §6 だけが定義で、実装は差し込みエンジン
+（scripts/curriculum-qa/flask_snapshots.py の judge_material）を呼ぶ。ループ（loop_runner.py replay）とフックで
 規則が割れないようにするため。
 
 ## やること
 
 1. 入力の解析。Write は `content` 全体、Edit / MultiEdit は現ファイルに置換を当てて適用後の
    内容を組み立て直す。
-2. filepath 付きブロックの抽出。Write は全ブロック、Edit / MultiEdit は変わった行に触れる
-   ブロックだけ。
-3. 対象 Day の特定（ファイル名の `dayNN_`）。
-4. 照合先の解決。`day-NN-end`（無ければ HEAD）と、そこから `day-(NN-1)-end` までの間の commit。
-5. 包含判定。(a) は全体一致、(b) は断片ごとの連続部分列。fence-spec に合わないブロックもここで落とす。
+2. 対象 Day の特定（ファイル名の `dayNN_`）。
+3. 判定する Step の決定。Write は全 Step、Edit / MultiEdit は変わった行に触れるブロックの Step。
+4. Step ごとに、教材のブロックを reader-tree の `day NN step K:` の commit の親に当て、commit の中身と比べる。
+   断片が含まれるかではなく当てた結果を比べるので、印の単位の取り違え・行の欠け・二重の追加も落ちる。
 
 一致しないブロックが1つでもあれば deny する（permissionDecision）。
 
@@ -41,7 +39,6 @@ import difflib
 import json
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -84,52 +81,6 @@ def changed_lines(before: str, after: str) -> set[int]:
     return out
 
 
-def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(READER_TREE), *args], capture_output=True, text=True, timeout=20)
-
-
-def resolve_target(day: int) -> dict:
-    """照合先を決める。day-NN-end tag（無ければ HEAD）と、前の Day の tag からそこまでの commit。"""
-    if not (READER_TREE / ".git").exists():
-        return {"ref": None, "commits": [], "status": "reader-tree がありません（python3 scripts/loop-runner/loop_runner.py init で作る）"}
-    tag = f"day-{day:02d}-end"
-    if git("rev-parse", "-q", "--verify", f"refs/tags/{tag}").returncode == 0:
-        ref, status = tag, "tag"
-    elif git("rev-parse", "-q", "--verify", "HEAD").returncode == 0:
-        ref, status = "HEAD", f"tag {tag} が無いので HEAD"
-    else:
-        return {"ref": None, "commits": [], "status": "reader-tree に commit がありません"}
-    head = git("rev-parse", ref).stdout.strip()
-    commits = [head]
-    prev = f"day-{day - 1:02d}-end"
-    if day > 0 and git("rev-parse", "-q", "--verify", f"refs/tags/{prev}").returncode == 0:
-        if git("merge-base", "--is-ancestor", prev, ref).returncode == 0:
-            commits += [c for c in git("rev-list", f"{prev}..{ref}").stdout.split() if c != head]
-    return {"ref": ref, "commits": commits, "status": status}
-
-
-def judge(sc: fs.Scanned, target: dict) -> tuple[bool, str]:
-    if sc.error is not None:
-        return False, f"fence-spec に合いません: {sc.error}"
-    assert sc.fence is not None
-    if target["ref"] is None:
-        return False, f"照合先がありません: {target['status']}"
-    seen_file = False
-    last = ""
-    for c in target["commits"]:
-        shown = git("show", f"{c}:{sc.fence.path}")
-        if shown.returncode != 0:
-            continue
-        seen_file = True
-        ok, why = fs.contained(sc.fence, shown.stdout)
-        if ok:
-            return True, f"{why}（{c[:10]}）"
-        last = why
-    if not seen_file:
-        return False, f"照合先（{target['ref']}）に {sc.fence.path} がありません。reader-tree で先にコードを書いて commit します"
-    return False, f"{last}。照合先（{target['ref']} と、この Day の Step の commit）と一致しません。reader-tree の実ファイルから写します"
-
-
 def emit(record: dict, deny: bool, lines: list[str]) -> None:
     with LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -156,12 +107,18 @@ def main() -> int:
     if not path.is_absolute():
         path = ROOT / path
     path = path.resolve()
-    if path.parent != CURRICULUM.resolve():
+    try:
+        rel = path.relative_to(CURRICULUM.resolve())
+    except ValueError:
         return 0
     m = DAY_FILE.match(path.name)
     if not m:
         return 0
     day = int(m.group(1))
+    if len(rel.parts) > 1:
+        # 下のフォルダの Day ファイルはループも目次も読まないので、検査を外れたコードの置き場になる
+        emit({"file": str(rel), "judgement": "deny"}, True, [f"[filepath 一致検査] Day ファイルは material/30days-curriculum の直下に置きます（{rel}）"])
+        return 0
 
     before = path.read_text(encoding="utf-8") if path.is_file() else ""
     if tool == "Write":
@@ -174,37 +131,39 @@ def main() -> int:
             return 0
         touched = changed_lines(before, after)
 
-    found = fs.scan_fences(after, path.name)
+    found = fs.scan_steps(after, path.name)
+    steps = None
     if touched is not None:
-        found = [b for b in found if any(b.start <= n <= b.end for n in touched)]
-
-    target = resolve_target(day)
-    judged = [(b, *judge(b, target)) for b in found]
-    bad = [(b, why) for b, ok, why in judged if not ok]
+        steps = {st for b, st in found if any(b.start <= n <= b.end for n in touched)}
+        if not steps:
+            return 0
+    if not found:
+        return 0
+    judged, _problems = fs.judge_material(after, day, fs.ReaderTree(READER_TREE), path.name, steps=steps)
+    bad = [v for v in judged if not v.ok]
     record = {
         "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "session_id": payload.get("session_id"),
         "tool": tool,
         "file": str(path.relative_to(ROOT)),
         "day": day,
-        "target": {"ref": target["ref"], "status": target["status"], "commits": len(target["commits"])},
-        "blocks": [{"start": b.start, "end": b.end, "path": b.target, "ok": ok, "why": why} for b, ok, why in judged],
+        "steps": sorted(str(x) for x in steps) if steps is not None else "all",
+        "blocks": [{"start": v.start, "end": v.end, "path": v.target, "step": v.step, "ok": v.ok, "why": v.why} for v in judged],
         "judgement": "deny" if bad else "allow",
     }
     head = [
         f"[filepath 一致検査] {tool} {record['file']}（Day {day:02d}）",
-        f"照合先: {target['ref'] or 'なし'}（{target['status']}）、対象ブロック {len(found)} 件",
+        f"照合先: reader-tree の Step の commit、対象ブロック {len(judged)} 件",
     ]
     if bad:
-        lines = head + [f"- L{b.start}-{b.end} {b.target}: {why}" for b, why in bad] + [
+        lines = head + [f"- L{v.start}-{v.end} Step {v.step} {v.target}: {v.why}" for v in bad] + [
             "",
-            "教材のコードは reader-tree（build/reader-tree）の実ファイルから写します（fence-spec §6）。",
-            "過去の Day を直すときは、reader-tree で Step を直し、後続の Day を rebase して tag を打ち直してから教材を直します。",
+            "教材のコードは reader-tree（build/reader-tree）の Step の commit から写します（fence-spec §6）。",
+            "過去の Day を直すときは、loop_runner.py fix-step で reader-tree の Step を直し、後続の Day を rebase して retag してから教材を直します。",
         ]
         emit(record, True, lines)
         return 0
-    if found:
-        emit(record, False, head + [f"- L{b.start}-{b.end} {b.target}: {why}" for b, _ok, why in judged])
+    emit(record, False, head + [f"- L{v.start}-{v.end} Step {v.step} {v.target}: {v.why}" for v in judged])
     return 0
 
 

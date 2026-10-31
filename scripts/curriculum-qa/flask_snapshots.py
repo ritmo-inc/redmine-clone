@@ -22,6 +22,7 @@ import ast
 import json
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,6 +51,14 @@ _WRAP = {
 }
 _MARK = re.compile(r"^◆\s*(?P<target>.+?)\s*(?P<op>を置き換え|の後に追加|の前に追加|に追加)$")
 ELLIPSIS = "..."
+# 書式の違う省略記号（`#  ...`・`# …`・Jinja のファイルの `# ...` など）。黙って本文として書き込まれると、
+# 読者のファイルが壊れたまま照合だけ通るので、正しい書式でなければエラーにする（fence-spec §4）
+_ELLIPSIS_LIKE = re.compile(r"^\s*(?:#|\{#|<!--|//)\s*(?:\.{2,}|…+|・{3,})\s*(?:#\}|-->)?\s*$")
+# filepath 行のつもりで書式が違う行（`# filepath：`・`# File:`・`./app/` など）。読めないまま飛ばすと照合を素通りする
+_FILEPATH_LIKE = re.compile(r"^\s*(?:#|\{#|<!--|//)\s*(?:file\s*path|file|path|ファイル)\s*[:：]", re.IGNORECASE)
+# 記号で始まり操作の語で終わるコメント（`# ◇ a を置き換え` のような ◆ の打ち間違い）。本文として書き込ませない
+_MARKER_LIKE = re.compile(r"^\s*(?:#|\{#|<!--|//)\s*[^\w\s].*?(?:を置き換え|の後に追加|の前に追加|に追加)\s*(?:#\}|-->)?\s*$")
+CANONICAL_ELLIPSIS = {"hash": "# ...", "jinja": "{# ... #}", "html": "<!-- ... -->"}
 
 
 class FenceError(Exception):
@@ -160,6 +169,9 @@ def scan_fences(text: str, source: str = "<md>") -> list[Scanned]:
     buf: list[str] = []
     start = 0
     lang = ""
+    # CRLF の教材をそのまま当てると、読者のファイルに \r の混じった行が入る（照合は \r を落とすので通ってしまう）
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    opened = False
     for lineno, line, state, fence in fence_states(text):
         if state == "open":
             buf, start, lang = [], lineno, (fence.lang if fence else "")
@@ -168,15 +180,35 @@ def scan_fences(text: str, source: str = "<md>") -> list[Scanned]:
         elif state == "close":
             at = next((i for i, x in enumerate(buf) if FILEPATH.match(x)), None)
             if at is None:
+                problem = _missing_filepath(buf, lang)
+                if problem is not None:
+                    out.append(Scanned(start, lineno, "（filepath 行なし）", None, f"{source}:{start}: {problem}"))
                 continue
             target, _note = _split_target(filepath_value(FILEPATH.match(buf[at])))  # type: ignore[arg-type]
             if not is_writing_target(target):
+                bare = target.lstrip("./")
+                if bare != target and is_writing_target(bare):
+                    out.append(Scanned(start, lineno, target, None, f"{source}:{start}: filepath の値は {bare} のように ./ や / を付けずに書きます（fence-spec §2）"))
                 continue
             try:
                 out.append(Scanned(start, lineno, target, _to_fence(buf, lang, source, start), None))
             except FenceError as e:
                 out.append(Scanned(start, lineno, target, None, str(e)))
+        opened = state in ("open", "inside")
+    if opened and (any(FILEPATH.match(x) for x in buf) or (lang or "").lower() in FENCE_LANGS):
+        # 閉じていないブロックは中身を読めないまま飛ばしてしまうので、写経のブロックなら止める
+        out.append(Scanned(start, start, "（閉じていないブロック）", None, f"{source}:{start}: コードブロックが閉じていません"))
     return out
+
+
+def _missing_filepath(buf: list[str], lang: str) -> str | None:
+    """filepath 行として読めないブロックのうち、写経のつもりのものを見分ける（fence-spec §2）。"""
+    first = next((x for x in buf if x.strip()), "")
+    if _FILEPATH_LIKE.match(first):
+        return f"filepath 行が読めません: {first.strip()!r}（`# filepath: app/...` の形で、コロンは半角）"
+    if (lang or "").lower() in FENCE_LANGS:
+        return f"言語 {lang} のブロックに filepath 行がありません。写経のコードは1行目に filepath 行を書き、説明だけの断片は text で書きます"
+    return None
 
 
 def parse_fences(text: str, source: str = "<md>") -> list[Fence]:
@@ -202,30 +234,51 @@ def _to_fence(buf: list[str], lang: str, source: str, start: int) -> Fence | Non
         raise FenceError(f"{where}: filepath 行はブロックの1行目に置きます（{target}）")
     if (lang or "").lower() not in FENCE_LANGS:
         raise FenceError(f"{where}: {target} のブロックの言語 {lang!r} は {sorted(FENCE_LANGS)} のどれかにします")
-    fence = Fence(target, lang.lower(), source, start, list(buf[1:]))
+    # 行末の空白は読者の手元にも照合にも意味が無い（flake8 の W291 にもなる）ので、読む時点で落とす
+    fence = Fence(target, lang.lower(), source, start, [line.rstrip() for line in buf[1:]])
     fence.sections = split_sections(fence.path, fence.body, start + 1)
     return fence
 
 
+def _strip_blank_ends(lines: list[str]) -> list[str]:
+    """節の前後の空行を落とす。単位との間の空行はエンジンが決める（fence-spec §3）ので、書いた空行は数えない。"""
+    lo, hi = 0, len(lines)
+    while lo < hi and not lines[lo].strip():
+        lo += 1
+    while hi > lo and not lines[hi - 1].strip():
+        hi -= 1
+    return list(lines[lo:hi])
+
+
+def _check_comment_forms(path: str, body: list[str], style: str) -> None:
+    """印・省略記号のつもりで書式が違う行を、本文として黙って書き込ませない（fence-spec §3・§4）。"""
+    for line in body:
+        if ("◆" in line or _MARKER_LIKE.match(line)) and parse_marker(line, style) is None:
+            raise FenceError(f"{path}: ◆ の行が、このファイルの印の書式（{CANONICAL_ELLIPSIS[style].replace('...', '◆ …')}）になっていません: {line.strip()!r}")
+        if _ELLIPSIS_LIKE.match(line) and not is_ellipsis(line, style):
+            raise FenceError(f"{path}: 省略記号は {CANONICAL_ELLIPSIS[style]} の形だけです: {line.strip()!r}")
+
+
 def split_sections(path: str, body: list[str], first_lineno: int = 1) -> list[Section]:
     style = style_of(path)
+    _check_comment_forms(path, body, style)
     marks = [(i, parse_marker(line, style)) for i, line in enumerate(body)]
     marks = [(i, m) for i, m in marks if m is not None]
     if not marks:
         if any(is_ellipsis(line, style) for line in body):
             raise FenceError(f"{path}: 印の無いブロック（ファイル全体）に省略記号は書けません（fence-spec §4）")
-        return [Section("whole", None, list(body), first_lineno)]
+        return [Section("whole", None, _strip_blank_ends(body), first_lineno)]
     if marks[0][0] != 0:
         raise FenceError(f"{path}: 印はブロックの1行目（filepath 行の次）から置きます（fence-spec §1）")
     sections: list[Section] = []
     for k, (i, (op, target)) in enumerate(marks):
         _check_marker(path, op, target)
         end = marks[k + 1][0] if k + 1 < len(marks) else len(body)
-        lines = list(body[i + 1 : end])
+        lines = _strip_blank_ends(body[i + 1 : end])
         if op in ("after", "before") and any(is_ellipsis(line, style) for line in lines):
             raise FenceError(f"{path}: 「{target} {'の後に追加' if op == 'after' else 'の前に追加'}」に省略記号は書けません")
-        if not any(line.strip() for line in lines):
-            raise FenceError(f"{path}: 印「{target}」の節が空です")
+        if not any(line.strip() and not is_ellipsis(line, style) for line in lines):
+            raise FenceError(f"{path}: 印「{target}」の節に、省略記号のほかの行がありません（空の節は何も変えません）")
         sections.append(Section(op, target, lines, first_lineno + i))
     return sections
 
@@ -423,7 +476,11 @@ def merge_imports(lines: list[str], body: list[str], path: str) -> list[str]:
         _, _, region = python_spans(lines)
         if region is None:
             at = import_insertion_point(lines)
-            lines[at:at] = ([""] if at > 0 else []) + frag + ([""] if at < len(lines) else [])
+            body = _strip_blank_ends(frag)
+            # 既にある空行と合わせて前後1行にする（docstring と import の間、import とコードの間）
+            before = [""] if at > 0 and lines[at - 1].strip() else []
+            after = [""] if at < len(lines) and lines[at].strip() else []
+            lines[at:at] = before + body + after
             continue
         lo, hi = region.start, region.end + 1
         anchor = None
@@ -497,7 +554,11 @@ def apply_section(path: str, lines: list[str], sec: Section) -> list[str]:
     assert sec.target is not None
     unit, siblings = find_unit(path, lines, sec.target)
     if sec.op == "replace":
-        new = replace_with_ellipsis(lines[unit.start : unit.end + 1], sec.lines, style)
+        old = lines[unit.start : unit.end + 1]
+        new = replace_with_ellipsis(old, sec.lines, style)
+        if is_python(path) and any(x.strip().startswith("@") for x in old) and not any(x.strip().startswith("@") for x in new):
+            # def の行から写すと @main_bp.route などが黙って消え、URL が無くなる。消すのは後戻りなので書き方の誤りとして止める
+            raise FenceError(f"{path}: {sec.target} のデコレータ（@ の行）が置き換えで全部消えます。デコレータの行から写します")
         return lines[: unit.start] + new + lines[unit.end + 1 :]
     k = _gap(lines, unit, siblings, sec.op)
     body = list(sec.lines)
@@ -508,7 +569,7 @@ def apply_section(path: str, lines: list[str], sec: Section) -> list[str]:
 
 def apply_text(path: str, before: str | None, sections: list[Section]) -> str:
     if sections and sections[0].op == "whole":
-        return join_lines(list(sections[0].lines))
+        return _checked(path, join_lines(list(sections[0].lines)))
     if before is None:
         raise FenceError(f"{path}: アンカーのブロックですが、ファイルがまだありません（新しいファイルは印なしで全体を書きます）")
     lines = split_text(before)
@@ -517,7 +578,17 @@ def apply_text(path: str, before: str | None, sections: list[Section]) -> str:
             lines = apply_section(path, lines, sec)
         except FenceError as e:
             raise FenceError(f"{path}（印 {sec.target} {sec.op}）: {e}") from e
-    return join_lines(lines)
+    return _checked(path, join_lines(lines))
+
+
+def _checked(path: str, text: str) -> str:
+    """当てた結果の Python が構文として読めるか。読めないまま書くと、次の印か pytest まで壊れたことに気づけない。"""
+    if is_python(path):
+        try:
+            ast.parse(text)
+        except SyntaxError as e:
+            raise FenceError(f"{path}: 当てた結果が Python として読めません（{e.lineno} 行目: {e.msg}）") from e
+    return text
 
 
 def apply_fences(tree: Path, fences: list[Fence]) -> list[str]:
@@ -541,7 +612,16 @@ def apply_markdown(md: Path, tree: Path) -> list[str]:
     return apply_fences(tree, parse_fences(md.read_text(encoding="utf-8"), md.name))
 
 
-# ---------------------------------------------------------------- 前処理と包含判定（fence-spec §6）
+# ---------------------------------------------------------------- 教材の Step を reader-tree の commit に当てて比べる（fence-spec §6）
+
+# 見出しの形は check_step_ref.HEADING と同じ（Step の番号の読み方を検査ごとに変えない）
+STEP_HEADING = re.compile(r"^#{2,3}\s+Step\s*([\d.]+)\s*[:：]")
+STEP_SUBJECT = re.compile(r"^day (\d{2}) step ([\d.]+):")
+END_SUBJECT = re.compile(r"^day (\d{2})(?: end$|:)")
+
+
+def step_subject(day: int, step: str, what: str) -> str:
+    return f"day {day:02d} step {step}: {what}"
 
 
 def _norm(lines: list[str]) -> list[str]:
@@ -551,35 +631,154 @@ def _norm(lines: list[str]) -> list[str]:
     return out
 
 
-def fragments(fence: Fence) -> list[list[str]]:
-    """印・省略記号の行を外し、それで区切った空でない断片を返す（filepath 行は parse の時点で外れている）。"""
-    style = style_of(fence.path)
-    out: list[list[str]] = []
-    cur: list[str] = []
-    for line in fence.body:
-        if parse_marker(line, style) is not None or is_ellipsis(line, style):
-            out.append(cur)
-            cur = []
+def scan_steps(text: str, source: str = "<md>") -> list[tuple[Scanned, str | None]]:
+    """書き込み先を持つブロックと、そのブロックが入っている Step の番号（見出しの前なら None）。"""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    heading: dict[int, str] = {}
+    current: str | None = None
+    for lineno, line, state, _f in fence_states(text):
+        if state == "outside":
+            m = STEP_HEADING.match(line)
+            if m:
+                current = m.group(1)
+        heading[lineno] = current  # type: ignore[assignment]
+    return [(sc, heading.get(sc.start)) for sc in scan_fences(text, source)]
+
+
+class ReaderTree:
+    """照合先の reader-tree（独立した git リポジトリ）を読むだけの窓口。書き換えは loop_runner が行う。"""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def git(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", "-C", str(self.path), *args], capture_output=True, text=True, timeout=60)
+
+    def exists(self) -> bool:
+        return (self.path / ".git").exists()
+
+    def has(self, rev: str) -> bool:
+        return self.git("rev-parse", "-q", "--verify", f"{rev}^{{commit}}").returncode == 0
+
+    def show(self, rev: str, path: str) -> str | None:
+        r = self.git("show", f"{rev}:{path}")
+        return r.stdout if r.returncode == 0 else None
+
+    def changed(self, rev: str) -> list[str]:
+        return self.git("diff", "--name-only", f"{rev}^", rev).stdout.split()
+
+    def day_commits(self, day: int) -> tuple[str, list[tuple[str, str]]]:
+        """Day N の照合先（day-NN-end、無ければ HEAD）と、day-(N-1)-end からそこまでの commit（古い順）。"""
+        if not self.exists():
+            raise FenceError(f"reader-tree がありません（{self.path}。python3 scripts/loop-runner/loop_runner.py init で作る）")
+        tag, prev = f"day-{day:02d}-end", f"day-{day - 1:02d}-end"
+        ref = tag if self.has(tag) else "HEAD"
+        if not self.has(ref):
+            raise FenceError("reader-tree に commit がありません")
+        if not self.has(prev):
+            raise FenceError(f"reader-tree に {prev} がありません（前の Day を snapshot してから書きます）")
+        if self.git("merge-base", "--is-ancestor", prev, ref).returncode != 0:
+            raise FenceError(f"{prev} が {ref} の祖先ではありません（過去の Day を直した後は loop_runner.py retag で tag を打ち直します）")
+        log = self.git("log", "--first-parent", "--reverse", "--format=%H%x00%s", f"{prev}..{ref}").stdout
+        return ref, [tuple(x.split("\0", 1)) for x in log.splitlines() if "\0" in x]  # type: ignore[misc]
+
+
+@dataclass
+class Verdict:
+    start: int
+    end: int
+    target: str
+    step: str | None
+    ok: bool
+    why: str
+
+
+def _first_diff(got: list[str], want: list[str]) -> str:
+    for i in range(max(len(got), len(want))):
+        a = got[i] if i < len(got) else "（ファイルの終わり）"
+        b = want[i] if i < len(want) else "（ファイルの終わり）"
+        if a != b:
+            return f"{i + 1} 行目: 教材を当てると {a.strip()[:60]!r}、reader-tree は {b.strip()[:60]!r}"
+    return "差が見つかりません"
+
+
+def judge_material(text: str, day: int, tree: ReaderTree, source: str = "<md>", steps: set[str | None] | None = None, complete: bool = False) -> tuple[list[Verdict], list[str]]:
+    """Day の教材の Step ごとに、ブロックを reader-tree のその Step の commit の親に当て、commit の中身と比べる。
+
+    steps を渡すとその Step だけを見る（フックの Edit）。complete は loop_runner replay 用で、教材が書いていない
+    変更（Step の commit が変えたのに教材の Step にブロックが無いファイル）と、規約に合わない commit も問題にする。
+    """
+    found = scan_steps(text, source)
+    verdicts: list[Verdict] = []
+    problems: list[str] = []
+    try:
+        ref, commits = tree.day_commits(day)
+    except FenceError as e:
+        return [Verdict(sc.start, sc.end, sc.target, st, False, f"照合先がありません: {e}") for sc, st in found if steps is None or st in steps], [str(e)]
+    by_step: dict[str, list[str]] = {}
+    for sha, subject in commits:
+        m = STEP_SUBJECT.match(subject)
+        if m and int(m.group(1)) == day:
+            by_step.setdefault(m.group(2), []).append(sha)
+        elif complete and not (END_SUBJECT.match(subject) and int(END_SUBJECT.match(subject).group(1)) == day):  # type: ignore[union-attr]
+            problems.append(f"{sha[:10]} の題 {subject!r} が規約（day {day:02d} step K: …／day {day:02d} end）に合いません")
+        elif complete and tree.changed(sha):
+            problems.append(f"{sha[:10]}（{subject}）がファイルを変えています: {tree.changed(sha)[:5]}（変更は Step の commit に入れます）")
+    grouped: dict[str | None, list[Scanned]] = {}
+    for sc, st in found:
+        if steps is not None and st not in steps:
+            continue
+        if sc.error is not None:
+            verdicts.append(Verdict(sc.start, sc.end, sc.target, st, False, f"fence-spec に合いません: {sc.error}"))
+        elif st is None:
+            verdicts.append(Verdict(sc.start, sc.end, sc.target, st, False, "Step の見出し（## Step N: …）より前のブロックです。写経のブロックは Step の中に置きます"))
         else:
-            cur.append(line)
-    out.append(cur)
-    return [f for f in (_norm(x) for x in out) if any(line for line in f)]
+            grouped.setdefault(st, []).append(sc)
+    for st, blocks in grouped.items():
+        assert st is not None
+        shas = by_step.get(st, [])
+        if len(shas) != 1:
+            why = (
+                f"reader-tree に「{step_subject(day, st, '…')}」の commit がありません（{ref} まで）。reader-tree で先にコードを書き、loop_runner.py step {day} {st} で commit します"
+                if not shas
+                else f"「day {day:02d} step {st}:」の commit が {len(shas)} 本あります。過去の Step は loop_runner.py fix-step で1本のまま直します"
+            )
+            verdicts += [Verdict(b.start, b.end, b.target, st, False, why) for b in blocks]
+            continue
+        c = shas[0]
+        state: dict[str, str] = {}
+        broken: dict[int, str] = {}
+        for b in blocks:
+            assert b.fence is not None
+            before = state[b.fence.path] if b.fence.path in state else tree.show(f"{c}^", b.fence.path)
+            try:
+                state[b.fence.path] = apply_text(b.fence.path, before, b.fence.sections)
+            except FenceError as e:
+                broken[b.start] = f"Step {st} の commit の親（{c[:10]}^）に当てられません: {e}"
+        mismatch: dict[str, str] = {}
+        for path, got in state.items():
+            want = tree.show(c, path)
+            if want is None:
+                mismatch[path] = f"Step {st} の commit（{c[:10]}）に {path} がありません"
+            elif _norm(split_text(got)) != _norm(split_text(want)):
+                mismatch[path] = f"Step {st} の commit（{c[:10]}）と違います。{_first_diff(_norm(split_text(got)), _norm(split_text(want)))}"
+        for b in blocks:
+            assert b.fence is not None
+            why = broken.get(b.start) or mismatch.get(b.fence.path)
+            verdicts.append(Verdict(b.start, b.end, b.target, st, why is None, why or f"Step {st} の commit（{c[:10]}）の親に当てると一致"))
+        if complete:
+            written = {b.fence.path for b in blocks if b.fence is not None}
+            missing = [p for p in tree.changed(c) if p not in written and not p.startswith("migrations/")]
+            if missing:
+                problems.append(f"Step {st} の commit（{c[:10]}）が変えた {missing} を、教材の Step {st} が書いていません")
+    if complete:
+        for st, shas in by_step.items():
+            if st not in grouped:
+                missing = [p for sha in shas for p in tree.changed(sha) if not p.startswith("migrations/")]
+                if missing:
+                    problems.append(f"Step {st} の commit が変えた {missing} を、教材が書いていません（Step {st} にブロックがありません）")
+    return verdicts, problems
 
-
-def contained(fence: Fence, file_text: str) -> tuple[bool, str]:
-    """ブロックが照合先のファイルに合うか。(a) は全体一致、(b) は断片ごとの連続部分列。"""
-    target = _norm(split_text(file_text.replace("\r\n", "\n")))
-    if fence.mode == "whole":
-        ok = _norm(fence.body) == target
-        return ok, "ファイル全体が一致" if ok else "ファイル全体と一致しない（印の無いブロックは全体を写します）"
-    for frag in fragments(fence):
-        while frag and not frag[0]:
-            frag = frag[1:]
-        n = len(frag)
-        if not any(target[i : i + n] == frag for i in range(len(target) - n + 1)):
-            head = next(line for line in frag if line).strip()
-            return False, f"断片（{head[:50]!r} から {n} 行）が照合先の連続した行に無い"
-    return True, "断片がすべて照合先の連続した行に在る"
 
 
 # ---------------------------------------------------------------- 日割りから Day のツリーとフェンスを作る（fence-spec §7）

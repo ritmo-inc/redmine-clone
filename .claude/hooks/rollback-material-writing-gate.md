@@ -81,12 +81,13 @@ touch "${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)/<セッシ
 規則は `material/_meta/fence-spec.md` の §6 で、判定の実装は `scripts/curriculum-qa/flask_snapshots.py` を呼ぶ。
 
 1. 入力の解析（Write は `content` 全体、Edit / MultiEdit は現ファイルに置換を当てて適用後の内容を組み立て直す）
-2. filepath 付きブロックの抽出（Edit / MultiEdit は変わった行に触れるブロックだけ）
-3. 対象 Day の特定（ファイル名の `dayNN_`）
-4. 照合先の解決（`build/reader-tree` の tag `day-NN-end`、無ければ reader-tree の HEAD。そこから `day-(NN-1)-end` までの Step の commit も照合先）
-5. 包含判定（(a) は全体一致、(b) は印と省略記号を外した断片が照合先の連続した行に在るか）
+2. 対象 Day の特定（ファイル名の `dayNN_`。下のフォルダの Day ファイルは deny）
+3. 見る Step の決定（Write は全 Step、Edit / MultiEdit は変わった行に触れるブロックの Step）
+4. Step K のブロックを、`build/reader-tree` の `day NN step K:` の commit（`day-(NN-1)-end` から `day-NN-end`、無ければ HEAD までの範囲）の親に当て、
+   当てた結果をその commit のファイルと比べる（印の単位の取り違え・行の欠け・二重の追加も落ちる）
 
-一致しないブロックが1つでもあれば deny する（Phase 3.8 で warn から切り替えた）。検査が例外で止まったときも deny する。
+一致しないブロックが1つでもあれば deny する（Phase 3.8 で warn から切り替えた）。スキルを読んだセッションでも、
+`material/30days-curriculum` へのシェル経由の書き込みはゲートが deny する（この検査を通らないため。読むだけのコマンドと検査コマンドは通す）。検査が例外で止まったときも deny する。
 結果は `${TMPDIR:-/tmp}/redmine-clone-filepath-frame-<uid>.log`（JSON Lines）にも残る。自己テストは
 `scripts/curriculum-qa/test_material_filepath_frame.py`（check_quality.sh の SELF_TESTS）。
 

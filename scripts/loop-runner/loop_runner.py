@@ -8,11 +8,18 @@
 
 コマンド:
   init                          reader-tree を Day0（build-scaffold.sh の出力）で作り、tag day-00-end と bare の写しを作る
-  apply N [--source auto|material|budget]
-                                Day N のフェンスを当てる。日割りの kind: migrate の Step がある Day は flask db migrate も実行する
-  verify N                      Day N のツリーを写して、その Day 以下のテスト・空の DB からの flask db upgrade・
-                                アプリの起動・日割りの checks（DOM の確認ポイント）を見る
-  snapshot N [--retag]          git add -A・commit・tag day-NN-end。reader-tree なら bare の写しへ送り、progress.json を更新する
+  apply N --tree DIR [--source auto|material|budget]
+                                Day N のフェンスを DIR に当てる（reader-tree には当てない。作者が直接直すツリーに
+                                当て直すと、同じ行が二重に入る）。日割りの kind: migrate の Step がある Day は flask db migrate も実行する
+  step N K 説明                 reader-tree の変更を「day NN step K: 説明」で commit する（fence-spec §6 の照合の単位）
+  replay N|--all                教材の Day N の Step のブロックを、reader-tree の Step の commit の親に当てて commit と比べる。
+                                教材が書いていない変更と、規約に合わない commit も問題にする（Phase 4 の合格条件5）
+  verify N                      Day N のツリーを写して、その Day 以下のテスト・空の DB からの flask db upgrade と
+                                flask db check・アプリの起動・日割りの checks（DOM の確認ポイント）を見る
+  snapshot N                    Day N の終わりの commit と tag day-NN-end。reader-tree なら bare の写しへ送り、progress.json を更新する
+  fix-step N K --begin|--finish 過去の Day の Step を直す。--begin でその commit を取り出し、直した後 --finish で
+                                commit を書き換え、後続の commit を rebase して retag する
+  retag                         「day NN end」の commit に tag を打ち直し、bare の写しと progress.json を合わせる
   validate [--days 1-29]        reader-tree とは別の場所（build/loop-runner/validate）で、日割りだけから
                                 apply → verify → snapshot を Day 順に回し、最後のツリーが app/ と一致するかを見る
 
@@ -110,6 +117,8 @@ def has_migrate(plan: fs.Plan, n: int) -> bool:
 
 
 def apply_day(plan: fs.Plan, n: int, tree: Path, python: str, source: str = "auto") -> dict[str, Any]:
+    if tree.resolve() == READER.resolve():
+        raise LoopError("reader-tree には apply しません。reader-tree は作者がコードを直して step で commit し、教材との一致は replay で見ます（fence-spec §6）")
     fences, label = day_fences(plan, n, source)
     changed = fs.apply_fences(tree, fences)
     result: dict[str, Any] = {"day": n, "source": label, "fences": len(fences), "changed": changed}
@@ -336,6 +345,13 @@ def verify_day(plan: fs.Plan, n: int, tree: Path, python: str, out: Path | None 
             if missing:
                 problems.append(f"flask db upgrade の後に表 {missing} がありません（migration が足りない）")
             print(f"    flask db upgrade（空の DB）: rc=0、表 {len(have - {'alembic_version'})} 個")
+            # 表の名前だけでは、列の型や nullable の食い違い（モデルと migration のずれ）を見落とす
+            r = flask(python, work, flask_env(db_file), "db", "check")
+            if r.returncode != 0:
+                detail = (r.stdout + r.stderr).strip().splitlines()
+                problems.append(f"flask db check がモデルと migration のずれを出しました: {' / '.join(detail[-3:])[-300:]}")
+            else:
+                print("    flask db check: モデルと migration にずれなし")
     elif n >= first_migrate:
         problems.append(f"Day {n} は flask db migrate の Day {first_migrate} 以降なのに migrations/ がありません")
     else:
@@ -420,26 +436,125 @@ def run_app_checks(checks: list[dict[str, Any]], work: Path, python: str, db_fil
 # ---------------------------------------------------------------- snapshot_day と reader-tree
 
 
-def snapshot_day(n: int, tree: Path, retag: bool = False, backup: bool = True) -> str:
+def _day_tags(tree: Path) -> dict[int, str]:
+    out: dict[int, str] = {}
+    for line in git(tree, "tag", "--list", "day-*-end").stdout.split():
+        m = re.fullmatch(r"day-(\d{2})-end", line)
+        if m:
+            out[int(m.group(1))] = line
+    return out
+
+
+def step_commit(n: int, k: str, what: str, tree: Path) -> str:
+    """作者が reader-tree で直したコードを、Step の commit にする（照合の単位。fence-spec §6）。"""
+    tags = _day_tags(tree)
+    if n in tags or any(d > n for d in tags):
+        raise LoopError(f"Day {n} は snapshot 済みです。過去の Step を直すときは fix-step {n} {k} --begin を使います")
+    if n - 1 not in tags or git(tree, "merge-base", "--is-ancestor", tag_name(n - 1), "HEAD", check=False).returncode != 0:
+        raise LoopError(f"{tag_name(n - 1)} が HEAD の祖先にありません（前の Day を snapshot してから Step を commit します）")
+    if not re.fullmatch(r"[\d.]+", k):
+        raise LoopError(f"Step の番号が読めません: {k!r}（教材の見出し「## Step {k}: …」の番号）")
+    subject = fs.step_subject(n, k, what)
+    if any(fs.STEP_SUBJECT.match(x) and fs.STEP_SUBJECT.match(x).group(2) == k for x in git(tree, "log", "--format=%s", f"{tag_name(n - 1)}..HEAD").stdout.splitlines()):  # type: ignore[union-attr]
+        raise LoopError(f"Day {n} の Step {k} の commit は既にあります。同じ Step を2本にすると照合先が決まりません")
+    git(tree, "add", "-A")
+    if not git(tree, "diff", "--cached", "--name-only").stdout.strip():
+        raise LoopError("commit する変更がありません")
+    git(tree, "commit", "-q", "-m", subject)
+    return git(tree, "rev-parse", "HEAD").stdout.strip()
+
+
+def snapshot_day(n: int, tree: Path, backup: bool = True) -> str:
+    tags = _day_tags(tree)
+    if n in tags:
+        raise LoopError(f"tag {tag_name(n)} は既にあります。過去の Day を直すときは fix-step と retag を使います（fence-spec §6）")
+    later = sorted(d for d in tags if d > n)
+    if later:
+        raise LoopError(f"後の Day の tag（{tag_name(later[0])}）があります。HEAD が Day {n} の終わりでないので snapshot しません")
+    if n > 0 and (n - 1 not in tags or git(tree, "merge-base", "--is-ancestor", tag_name(n - 1), "HEAD", check=False).returncode != 0):
+        raise LoopError(f"{tag_name(n - 1)} が HEAD の祖先にありません")
     git(tree, "add", "-A")
     git(tree, "commit", "--allow-empty", "-q", "-m", f"day {n:02d} end")
     head = git(tree, "rev-parse", "HEAD").stdout.strip()
-    tag = tag_name(n)
-    exists = git(tree, "rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False).returncode == 0
-    if exists and not retag:
-        raise LoopError(f"tag {tag} は既にあります。過去の Day を直したときだけ --retag で打ち直します（fence-spec §6）")
-    git(tree, "tag", "-f", tag) if exists else git(tree, "tag", tag)
+    git(tree, "tag", tag_name(n))
     if backup and tree.resolve() == READER.resolve():
-        push_backup(tree, retagged=[tag] if exists else [])
         record_progress(n, head)
+        push_backup(tree)
     return head
 
 
+def retag(tree: Path, backup: bool = True) -> list[str]:
+    """main の first-parent の「day NN end」の commit に tag を打ち直す。rebase の後に古い commit を指す tag を残さないため。"""
+    want: dict[int, str] = {}
+    for line in git(tree, "log", "--first-parent", "--format=%H%x00%s", "main").stdout.splitlines():
+        sha, subject = line.split("\0", 1)
+        m = fs.END_SUBJECT.match(subject)
+        if not m:
+            continue
+        n = int(m.group(1))
+        if n in want:
+            raise LoopError(f"main に Day {n} の終わりの commit が2本あります（{want[n][:10]} と {sha[:10]}）")
+        want[n] = sha
+    moved: list[str] = []
+    for n, sha in sorted(want.items()):
+        t = tag_name(n)
+        cur = git(tree, "rev-parse", "-q", "--verify", f"refs/tags/{t}^{{commit}}", check=False).stdout.strip()
+        if cur != sha:
+            git(tree, "tag", "-f", t, sha)
+            moved.append(t)
+    stale = [t for d, t in _day_tags(tree).items() if d not in want]
+    if stale:
+        raise LoopError(f"main に「day NN end」の commit が無い tag があります: {stale}（消すかどうかは人が決めます）")
+    if backup and tree.resolve() == READER.resolve():
+        for t in moved:
+            record_progress(int(t[4:6]), want[int(t[4:6])])
+        push_backup(tree, retagged=moved)
+    return moved
+
+
+FIX_STATE = "loop-runner-fix.json"
+
+
+def fix_step(n: int, k: str, tree: Path, phase: str) -> str:
+    """過去の Step の commit を1本のまま直す。直した commit を足すのではなく書き換えるのは、古い版の commit が
+    照合先の範囲に残ると、直す前の教材がそのまま通ってしまうため（fence-spec §6）。"""
+    state_file = tree / ".git" / FIX_STATE
+    if phase == "begin":
+        if git(tree, "status", "--porcelain").stdout.strip():
+            raise LoopError("reader-tree に commit していない変更があります")
+        if state_file.exists():
+            raise LoopError(f"直している途中の Step があります（{state_file}）。--finish で終えます")
+        rng = f"{tag_name(n - 1)}..{tag_name(n)}"
+        hits = [x.split("\0", 1)[0] for x in git(tree, "log", "--first-parent", "--format=%H%x00%s", rng).stdout.splitlines() if x.split("\0", 1)[1].startswith(f"day {n:02d} step {k}:")]
+        if len(hits) != 1:
+            raise LoopError(f"{rng} に「day {n:02d} step {k}:」の commit が {len(hits)} 本あります（1本のときだけ直せます）")
+        main = git(tree, "rev-parse", "main").stdout.strip()
+        state_file.write_text(json.dumps({"day": n, "step": k, "commit": hits[0], "main": main}), encoding="utf-8")
+        git(tree, "checkout", "-q", "--detach", hits[0])
+        return hits[0]
+    if not state_file.exists():
+        raise LoopError("fix-step --begin をしていません")
+    st = json.loads(state_file.read_text(encoding="utf-8"))
+    git(tree, "add", "-A")
+    git(tree, "commit", "-q", "--amend", "--no-edit")
+    fixed = git(tree, "rev-parse", "HEAD").stdout.strip()
+    r = git(tree, "rebase", "-q", "--onto", fixed, st["commit"], "main", check=False)
+    state_file.unlink()
+    if r.returncode != 0:
+        raise LoopError(
+            "後続の commit の rebase が衝突しました。reader-tree で衝突を直して `git -C build/reader-tree add -A && "
+            "git -C build/reader-tree rebase --continue` を終えてから、loop_runner.py retag を実行します: " + r.stderr.strip()[-300:]
+        )
+    retag(tree)
+    return fixed
+
+
 def push_backup(tree: Path, retagged: list[str] | None = None) -> None:
-    """bare の写し（build/reader-tree.git）へ送る。打ち直した tag だけ、その tag を名指しで上書きする。"""
+    """bare の写し（build/reader-tree.git）へ送る。fix-step の rebase の後は main が早送りにならないので、
+    写しが前回送った位置のままのときだけ上書きする（--force-with-lease）。打ち直した tag は名指しで上書きする。"""
     if not BACKUP.exists():
         raise LoopError(f"{BACKUP} がありません（init で作ります）")
-    git(tree, "push", "-q", "backup", "main")
+    git(tree, "push", "-q", "--force-with-lease", "backup", "main")
     for t in retagged or []:
         git(tree, "push", "-q", "backup", f"+refs/tags/{t}:refs/tags/{t}")
     git(tree, "push", "-q", "backup", "--tags")
@@ -454,8 +569,17 @@ def record_progress(n: int, head: str) -> None:
         "material_commit": days.get(f"{n:02d}", {}).get("material_commit"),
         "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
     }
-    data["reader_tree"]["last_tag"] = tag_name(n)
+    data["reader_tree"]["last_tag"] = tag_name(max(int(k) for k in days))
     PROGRESS.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def replay(n: int, tree: Path, material: Path = MATERIAL) -> list[str]:
+    """教材の Day N を reader-tree の Step の commit に当てて比べ、問題の一覧を返す（fence-spec §6）。"""
+    found = sorted(material.glob(f"day{n:02d}_*.md")) if material.is_dir() else []
+    if len(found) != 1:
+        return [f"Day {n} の教材が {len(found)} 本です（1本のときだけ照合します）"]
+    verdicts, problems = fs.judge_material(found[0].read_text(encoding="utf-8"), n, fs.ReaderTree(tree), found[0].name, complete=True)
+    return [f"{found[0].name}:{v.start} Step {v.step} {v.target}: {v.why}" for v in verdicts if not v.ok] + problems
 
 
 def init_reader_tree() -> int:
@@ -530,7 +654,20 @@ def main(argv: list[str]) -> int:
     v.add_argument("day", type=int)
     s = sub.add_parser("snapshot")
     s.add_argument("day", type=int)
-    s.add_argument("--retag", action="store_true")
+    st = sub.add_parser("step")
+    st.add_argument("day", type=int)
+    st.add_argument("step")
+    st.add_argument("what")
+    rp = sub.add_parser("replay")
+    rp.add_argument("day", type=int, nargs="?")
+    rp.add_argument("--all", action="store_true", help="教材のある Day を全部")
+    fx = sub.add_parser("fix-step")
+    fx.add_argument("day", type=int)
+    fx.add_argument("step")
+    g = fx.add_mutually_exclusive_group(required=True)
+    g.add_argument("--begin", action="store_true")
+    g.add_argument("--finish", action="store_true")
+    sub.add_parser("retag")
     va = sub.add_parser("validate")
     va.add_argument("--days")
     va.add_argument("--out", default=str(WORK / "validate"))
@@ -542,6 +679,32 @@ def main(argv: list[str]) -> int:
     try:
         if args.cmd == "init":
             return init_reader_tree()
+        if args.cmd == "step":
+            head = step_commit(args.day, args.step, args.what, tree)
+            print(f"✅ {fs.step_subject(args.day, args.step, args.what)} = {head[:12]}")
+            return 0
+        if args.cmd == "replay":
+            days = sorted({int(m.group(1)) for f in MATERIAL.glob("day*_*.md") if (m := re.match(r"day(\d{2})_", f.name))}) if args.all else [args.day]
+            if None in days:
+                raise LoopError("replay には Day の番号か --all を渡します")
+            total = 0
+            for n in days:
+                problems = replay(n, tree)
+                total += len(problems)
+                for p in problems:
+                    print(f"    ❌ FATAL [replay] Day {n}: {p}")
+                print(f"  {'✅' if not problems else '❌'} replay Day {n:02d}: 問題 {len(problems)} 件")
+            if not days:
+                print("✅ replay: 教材の Day ファイルがまだありません")
+            return 1 if total else 0
+        if args.cmd == "fix-step":
+            sha = fix_step(args.day, args.step, tree, "begin" if args.begin else "finish")
+            print(f"✅ fix-step {'begin' if args.begin else 'finish'}: {sha[:12]}" + ("（ここで直してから --finish）" if args.begin else "（後続を rebase し、retag しました）"))
+            return 0
+        if args.cmd == "retag":
+            moved = retag(tree)
+            print(f"✅ retag: 打ち直した tag {moved or 'なし'}")
+            return 0
         plan = fs.Plan.load(REPO)
         if args.cmd == "apply":
             print(json.dumps(apply_day(plan, args.day, tree, args.python, args.source), ensure_ascii=False))
@@ -557,7 +720,7 @@ def main(argv: list[str]) -> int:
             print(f"{'✅' if not problems else '❌'} verify Day {args.day:02d}: 問題 {len(problems)} 件")
             return 1 if problems else 0
         if args.cmd == "snapshot":
-            head = snapshot_day(args.day, tree, retag=args.retag)
+            head = snapshot_day(args.day, tree)
             print(f"✅ {tag_name(args.day)} = {head[:12]}")
             return 0
         if args.cmd == "validate":
