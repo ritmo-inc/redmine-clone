@@ -135,7 +135,7 @@
       "19": {
         "tag": "day-19-end",
         "reader_commit": "3fbc7c295fd604af76f194712b3a343513022366",
-        "material_commit": null,
+        "material_commit": "a1f31df",
         "at": "2026-10-31T05:30:02+00:00"
       },
       "20": {
@@ -467,6 +467,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit と git push だけで、ファイルは変わらない"
       }
+    ],
+    "19": [
+      {
+        "step": "1",
+        "title": "task_bp を登録し、本番の Cookie 設定を足す",
+        "minutes": 10,
+        "reader_commit": "43c4e25",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "作成と詳細のビューを書く",
+        "minutes": 48,
+        "reader_commit": "f2e8c6a",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "共通フォームを書く",
+        "minutes": 12,
+        "reader_commit": "da9b314",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作成画面を書く",
+        "minutes": 12,
+        "reader_commit": "752232a",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "詳細画面を書く",
+        "minutes": 20,
+        "reader_commit": "2ba8996",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動・ブラウザ・flask shell で見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -661,6 +712,24 @@
       "evidence": "コードは reader-tree の day 18 step 2〜6 の commit から写した。create（39 行）と edit（43 行）は 25 行以内に収めるため、detail の後に追加→create を置き換え（省略記号）、create の後に追加→edit を置き換え 2 回の節に分けた。day-17-end に教材の全ブロックを当てた結果が day-18-end と一致（diff -r なし）。flask routes・画面 5 枚・ログ行・GET delete の 405・csrf_token なしの POST の 400 The CSRF token is missing.・required で空の名前が送られないことは day-17-end + .env の学習者の写しを port 5000 で flask run --debug して playwright で採った。git remote -v・git push -u の最後の 3 行・git status の up to date / ahead by 1 commit・git push の a..b 行は手元の bare リポジトリへの送信で採った",
       "unverified": "GitHub 側の画面（アカウント作成・New repository・Tokens (classic) の手順・Git Credential Manager のブラウザ認証・macOS の Username/Password の聞き方・Repository not found 等のサーバー側の文）は GitHub に書き込まない決まりのため操作していない。手順は docs.github.com（2026-10-31 閲覧: creating-a-new-repository・managing-your-personal-access-tokens・caching-your-github-credentials-in-git）に合わせた。macOS は Homebrew の GCM ではなく classic トークンを貼る方法にした",
       "canary": "p4/canary-day18.txt に MW-CANARY-REDMINE-623a48"
+    },
+    "19": {
+      "date": "2026-10-31",
+      "material": "day19_タスクの作成・詳細と本番でCookieをHTTPSに限る設定.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day19.txt）",
+      "minutes_total": 135,
+      "minutes_note": "Step の見出しと表の分は 10+48+12+12+20+10+3=115（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 135 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（day19 単体。replay Day 19 0 件を含む）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 19 問題 0 件（day-19-end を取り出したツリー・pytest 60 passed・db upgrade/check・member GET /tasks/create/ DOM 2/2・/tasks/1/ DOM 1/1）",
+      "loop_replay": "replay 19 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（/tasks/create/ の h1 新しいタスク と input[name=title]、/tasks/<id>/ の h1 にタイトル）は本文の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 19 step 1〜5 の commit から写した（task.py は 8 ブロック、detail.html は 2 ブロック）。flask routes・ModuleNotFoundError（step 1 の commit の写し）・flask shell の app.debug と SESSION_COOKIE_SECURE（--debug 有無）は reader-tree の venv で day-19-end の写しから採った。画像 3 枚と画面の文言（作成・保存後の flash・UTC の時刻・nl2br で <b> がそのまま出る・プロジェクトが無いときの flash・他人のタスクの flash・未ログインの login?next=）は Playwright（Chromium）で flask run --debug と --debug なしの両方で採った。Cookie の secure は --debug で false・なしで true、Chromium は http://127.0.0.1 で Secure の Cookie も送りログインできた。エラー文（TemplateNotFound・TemplateSyntaxError の endfor/endblock・UndefinedError projct・BuildError detial・AssertionError 重複 endpoint・NameError task_bp・This field is required.・Not a valid choice.・期限のエラー・no changes added to commit）は写しを壊して採った。git status・commit の出力は bare の origin を持つ写しで採った",
+      "not_verified": "Windows・macOS の実機、Edge・Safari・Firefox での Secure の扱い、日本語の Chrome の required の吹き出しの文面（headless Chromium は英語の Please fill out this field.）、開発者ツールの Application 画面の見た目（Cookie の値は Playwright で確認）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+      "for_integrator": "前の日（Day 18）へのリンクは Day 18 のファイル名が決まっていないので置いていない。最後の通し読みで「前の日」のリンクを足す"
     }
   },
   "decisions_prototype": {
