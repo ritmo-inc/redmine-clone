@@ -123,7 +123,7 @@
       "17": {
         "tag": "day-17-end",
         "reader_commit": "295ac869f0f698f3b4d00c4c8c04a21ca758cbb8",
-        "material_commit": null,
+        "material_commit": "14f56e636bbc",
         "at": "2026-10-31T05:29:34+00:00"
       },
       "18": {
@@ -1329,6 +1329,50 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "17": [
+      {
+        "step": "1",
+        "title": "一覧と詳細のビューを書く",
+        "minutes": 30,
+        "reader_commit": "d2c240fec8bf",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "一覧画面を書く",
+        "minutes": 18,
+        "reader_commit": "b44d69d20cb6",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "詳細画面を書く",
+        "minutes": 20,
+        "reader_commit": "443d0dbe9375",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "フィルターを足し、project_bp を登録する",
+        "minutes": 17,
+        "reader_commit": "18ed4af254e0",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけ（flask shell で確かめ用のプロジェクトを消す）で、ファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の手元の git commit だけで、reader-tree のファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1823,6 +1867,22 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day16 checks（member の /profile の h1 プロフィール）は本文 Step 7 の確認ポイント（taro でプロフィールを開くと見出しがプロフィール）と一致。変更なし",
       "evidence": "task.py は ファイル全体を置き換え（import の並びと class TaskStatus の行・省略記号。import に追加は元の空行を食い class の上の空行が消えるため）＋TaskPriority の後に追加＋Task.project_id の後に追加＋Task を置き換え（省略記号）＋Task.__repr__ の後に追加＋Task.priority_badge_color の後に追加の 6 ブロック。user.py は User.updated_at を置き換え、project.py は Project.members の後に追加と Project.__repr__ の後に追加、models/__init__.py は import に追加、forms/task.py は (a) の import とファイル全体を置き換え（省略記号。import の後に追加は空行 0 になるため）＋3 つの の後に追加。出力は day-15-end から作った学習者の写しで Step の commit ごとに採った（Step 1 の has no property 'assigned_tasks'、Step 2 で Project の tasks に変わる、foreign_keys 無しの AmbiguousForeignKeysError（Task.assignee・User.assigned_tasks の両方）、Step 4 前の failed to locate a name ('Task')、フォームの True/False と 4 つのエラー、Choices cannot be None、coerce=int の誤りで ステータスは必須です、as 無しの object of type 'type' has no len()、migrate の Detected added table 'task' と記録ファイル（reader-tree の day16 と upgrade 部分一致）、保存後の created_tasks 2 件・assigned_tasks 1 件ずつ、is_overdue、progress 50、表の status が 'TODO'/'DONE' の名前、/profile の担当タスク 1 件、プロジェクトを先に消すと NOT NULL constraint failed: task.project_id）。本文の時刻は +0900、ポートは 5000、パスは /Users/taro、upgrade の down の番号は Day15 の下書きの 2131eae4fbf9 に置き換えた。Gate 3 は未実施"
+    },
+    "17": {
+      "date": "2026-10-31",
+      "material": "day17_プロジェクトの一覧と詳細テンプレートフィルター.md",
+      "minutes_total": 138,
+      "minutes_note": "Step の見出しと表の分は 30+18+20+17+10+3=98（日割りと同じ）。読む時間とエラーの分 40 分（minutes_overhead）を足した約 138 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+      "textlint": "Day17 単体で 0、npm run lint:text も 0",
+      "check_quality": "Day17 単体で ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 17 問題 0 件（day-17-end を取り出したツリー・pytest 49 passed・表 4 個・flask db check ずれなし・member の /projects/ DOM 2/2・/projects/1/ DOM 1/1・outsider の /projects/ DOM 2/2）",
+      "loop_replay": "replay 17 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day17 checks（member が一覧と詳細を見られる・outsider の一覧に出ない）は本文 Step 5 の hanako（メンバー）と taro（メンバーでない）の確認方法と同じ形。プロジェクト名は本文が社内報の作成、verify が Alpha。変更なし",
+      "evidence": "コードは reader-tree の step 1〜4 の commit から写した。学習者の写し（day-16-end を取り出し、taro・hanako を入れた手元）で Step 1・2・3・4 の flask shell と flask routes、Step 5 の flask run と Playwright（hanako・taro）、Step 6 の git を実行して出力と画像を採った",
+      "gate3": "冷えた初心者の通し読み（Gate 3）は未実施"
     }
   },
   "decisions_prototype": {
