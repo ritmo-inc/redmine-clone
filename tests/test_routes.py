@@ -343,6 +343,36 @@ class TestReportRoutes:
         response = client.get("/report/")
         assert response.status_code == 200
 
+    @pytest.mark.day(29)
+    def test_weekly_report_counts_task_done_on_monday_morning(
+        self, client, authenticated_user, app
+    ):
+        """今週の月曜 0:30 (UTC) に完了したタスクも今週の完了に数える"""
+        from datetime import datetime, timedelta
+
+        from app.models.task import TaskStatus
+
+        # created_at・updated_at は utcnow で入るので、月曜 0 時も UTC で作る
+        now = datetime.utcnow()
+        monday = (now - timedelta(days=now.weekday())).replace(
+            hour=0, minute=30, second=0, microsecond=0
+        )
+        with app.app_context():
+            project = TestDataFactory.create_project()
+            task = TestDataFactory.create_task(
+                project_id=project.id,
+                created_by=authenticated_user.id,
+                status=TaskStatus.DONE,
+            )
+            task.assignee_id = authenticated_user.id
+            task.created_at = monday
+            task.updated_at = monday
+            TestDataFactory.commit()
+
+        html = client.get("/report/weekly").get_data(as_text=True)
+        assert re.search(r"今週作成したタスク</th><td>1 件", html)
+        assert re.search(r"今週完了したタスク</th><td>1 件", html)
+
 
 @pytest.mark.day(20)
 def test_create_and_edit_task_with_due_date(client, scenario):

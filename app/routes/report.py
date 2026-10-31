@@ -53,9 +53,10 @@ def index():
 @login_required
 def weekly_report():
 
-    # 今週の開始日を計算
-    today = datetime.now()
-    week_start = today - timedelta(days=today.weekday())
+    # 今週の月曜 0 時を計算（created_at・updated_at と同じ UTC で比べる）
+    today = datetime.utcnow()
+    monday = today - timedelta(days=today.weekday())
+    week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
 
     # 今週作成されたタスク
     tasks_created_this_week = db.session.scalar(
