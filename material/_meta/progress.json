@@ -87,7 +87,7 @@
       "11": {
         "tag": "day-11-end",
         "reader_commit": "23dbc2fea7726ab04fe227e6218c2c0722862fff",
-        "material_commit": null,
+        "material_commit": "1283000",
         "at": "2026-10-31T05:28:25+00:00"
       },
       "12": {
@@ -731,6 +731,36 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "11": [
+      {
+        "step": "1",
+        "title": "3つのフォームクラスを書く",
+        "minutes": 38,
+        "reader_commit": "66f7d3d",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "flask shell で app.test_request_context(method='POST', data=…) を開き、request.form に入った値でフォームの validate() の結果とエラーを見る",
+        "minutes": 15,
+        "reader_commit": null,
+        "why_no_commit": "flask shell で送信をまねてフォームを判定するだけで、ファイルは変わらない（途中で入れた taro は最後に消す。instance/ は .gitignore で外れる）"
+      },
+      {
+        "step": "3",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "4",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1024,6 +1054,21 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day10 checks（/ の h1 Redmine Clone・ul.navbar-nav 2 個）は本文 Step 4 の確認ポイントと一致。変更なし",
       "evidence": "user.py は import に追加＋User.updated_at の後に追加、app/__init__.py は import に追加／db の後に追加／create_app を置き換え（省略記号）／create_app の後に追加、base.html はファイル全体を置き換え（Jinja の省略記号）で step 1〜3 の commit から写した。flask shell の出力（ハッシュとソルト・check_password・login_user/logout_user/current_user・session['_user_id']・load_user の None と WARNING・Cookie の署名と BadTimeSignature）は pty の Python 3.14 で day-09-end の写しに step を当てて採り、パスの前半だけ /Users/taro に置き換えた。各エラー（UndefinedError current_user・AttributeError login_manager・Missing user_loader・AttributeError NoneType・RuntimeError request context・IntegrityError user.name・TemplateSyntaxError 2 種）は写しを壊して実際に出した。Windows 実機と Gate 3 は未実施"
+    },
+    "11": {
+      "date": "2026-10-31",
+      "material": "day11_ログイン・登録・パスワード変更のフォームクラスを作る.md",
+      "minutes_total": 106,
+      "minutes_note": "Step の見出しと表の分は 38+15+10+3=66（日割りと同じ）。説明とエラーの分 40 分を足した約 106 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day11 単体で 0、npm run lint:text も 0",
+      "check_quality": "Day11 単体で ALL CHECKS PASS（corpus の検査も通った）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 11 問題 0 件（day-11-end を取り出したツリー・pytest 8 passed・flask db upgrade で表 1 個・flask db check ずれなし・GET / → 200 の DOM 1/1）",
+      "loop_replay": "replay 11 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day11 checks（/ の h1 Redmine Clone）は本文 Step 3 の確認ポイントと一致。変更なし",
+      "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.password の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
     }
   },
   "decisions_prototype": {
