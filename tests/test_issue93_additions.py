@@ -136,3 +136,25 @@ def test_toggle_task_complete(client, authenticated_user, app):
     with app.app_context():
         t = db.session.get(Task, task_id)
         assert t.status == TaskStatus.IN_PROGRESS
+
+
+@pytest.mark.day(20)
+def test_task_detail_has_complete_and_reopen_button(client, scenario):
+    # 完了の切り替えのルートは、タスク詳細のボタンから呼ぶ
+    from app.models.task import Task, TaskStatus
+
+    scenario.login(client, "member")
+    url = f"/tasks/{scenario.task_id}/"
+    html = client.get(url).get_data(as_text=True)
+    assert f'action="/tasks/{scenario.task_id}/toggle-complete"' in html
+    assert 'name="status" value="done"' in html
+
+    response = client.post(
+        f"/tasks/{scenario.task_id}/toggle-complete", data={"status": "done"}
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith(url)
+    db.session.expire_all()
+    assert db.session.get(Task, scenario.task_id).status == TaskStatus.DONE
+    html = client.get(url).get_data(as_text=True)
+    assert 'name="status" value="in_progress"' in html
