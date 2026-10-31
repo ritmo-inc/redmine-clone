@@ -254,6 +254,7 @@ SELF_TESTS=(
   test_run_writing_lint
   test_check_day_budget
   test_scaffold_manifest
+  test_flask_snapshots
 )
 
 run_corpus_checks() {
