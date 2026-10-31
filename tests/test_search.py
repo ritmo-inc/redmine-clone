@@ -54,3 +54,72 @@ def test_quick_search_page_is_removed(client, scenario):
     # クイック検索の結果画面（/search/quick）は詳細検索と同じ結果を出していたので無くした（S9）
     scenario.login(client, "member")
     assert client.get("/search/quick?q=report").status_code == 404
+
+
+def _set_due_date(scenario, due):
+    from app import db
+    from app.models.task import Task
+
+    db.session.get(Task, scenario.task_id).due_date = due
+    db.session.commit()
+
+
+@pytest.mark.day(27)
+def test_date_from_alone_runs_search_and_filters_by_due_date(client, scenario):
+    # FlaskForm は GET の値を読まない。日付を request.args から入れないと、日付だけでは検索が走らない
+    from datetime import datetime
+
+    _set_due_date(scenario, datetime(2026, 11, 10, 9, 0))
+    scenario.login(client, "member")
+    html = client.get("/search/?date_from=2026-11-01").get_data(as_text=True)
+    assert "Write report" in html
+    # 検索の後も入れた日付が欄に残る
+    assert 'value="2026-11-01"' in html
+    html = client.get("/search/?keyword=report&date_from=2026-11-15").get_data(
+        as_text=True
+    )
+    assert "Write report" not in html
+    # 日付として読めない値は条件なしとして扱い、500 にしない
+    assert client.get("/search/?date_from=abc").status_code == 200
+
+
+@pytest.mark.day(27)
+def test_date_to_includes_the_whole_end_date(client, scenario):
+    # due_date は日時。終了日 11/20 の 15:00 が期限のタスクも「11/20 まで」に入る
+    from datetime import datetime
+
+    _set_due_date(scenario, datetime(2026, 11, 20, 15, 0))
+    scenario.login(client, "member")
+    html = client.get("/search/?date_to=2026-11-20").get_data(as_text=True)
+    assert "Write report" in html
+    html = client.get("/search/?date_to=2026-11-19").get_data(as_text=True)
+    assert "Write report" not in html
+
+
+@pytest.mark.day(27)
+def test_keyword_ignores_case_with_ilike(app, client, scenario):
+    # SQLite の LIKE は ASCII の大文字小文字を区別しないので、結果だけでは PostgreSQL の差が見えない。
+    # ilike が出す lower() が SQL に入っていることも確かめる
+    from sqlalchemy import event
+
+    from app import db
+
+    statements = []
+
+    def record(conn, cursor, statement, params, context, executemany):
+        statements.append(statement)
+
+    engine = db.engine
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        scenario.login(client, "member")
+        # 前後の空白は落としてから探す
+        html = client.get("/search/?keyword=%20WRITE%20").get_data(as_text=True)
+        assert "Write report" in html
+        html = client.get("/search/?keyword=alpha").get_data(as_text=True)
+        assert "Alpha Project" in html
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    searches = [s for s in statements if " LIKE " in s.upper()]
+    assert searches
+    assert all("lower(" in s for s in searches)

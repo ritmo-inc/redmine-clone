@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from datetime import timedelta
+
 from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
 from sqlalchemy import or_
@@ -16,7 +18,10 @@ search_bp = Blueprint("search", __name__, url_prefix="/search")
 @search_bp.route("/")
 @login_required
 def index():
-    form = SearchForm()
+    # FlaskForm は GET では URL の値を読まないので、request.args を渡して全部の欄に入れる
+    form = SearchForm(request.args)
+    # 空白だけのキーワードは条件なしとして扱う
+    form.keyword.data = (form.keyword.data or "").strip()
 
     # フォーム選択肢の設定
     setup_form_choices(form)
@@ -26,28 +31,22 @@ def index():
     projects = []
     total_count = 0
 
-    # URLパラメータから検索条件を取得
-    keyword = request.args.get("keyword", "").strip()
-    project_id = request.args.get("project_id", type=int)
-    status = request.args.get("status", "all")
-    priority = request.args.get("priority", "all")
-    assigned_to = request.args.get("assigned_to", type=int)
-
     # 検索条件が指定されている場合は検索実行
-    if keyword or project_id or (status != "all") or (priority != "all") or assigned_to:
-        # フォームに検索条件を設定
-        form.keyword.data = keyword
-        form.project_id.data = project_id
-        form.status.data = status
-        form.priority.data = priority
-        form.assigned_to.data = assigned_to
-
+    if (
+        form.keyword.data
+        or form.project_id.data
+        or form.status.data != "all"
+        or form.priority.data != "all"
+        or form.assigned_to.data
+        or form.date_from.data
+        or form.date_to.data
+    ):
         # タスク検索
         tasks = search_tasks(form)
 
         # プロジェクト検索（キーワードがある場合のみ）
-        if keyword:
-            projects = search_projects(keyword)
+        if form.keyword.data:
+            projects = search_projects(form.keyword.data)
 
         total_count = len(tasks) + len(projects)
 
@@ -85,7 +84,7 @@ def search_tasks(form):
     if form.keyword.data:
         keyword = f"%{form.keyword.data}%"
         query = query.filter(
-            or_(Task.title.like(keyword), Task.description.like(keyword))
+            or_(Task.title.ilike(keyword), Task.description.ilike(keyword))
         )
 
     # プロジェクトフィルター
@@ -108,20 +107,21 @@ def search_tasks(form):
     if form.date_from.data:
         query = query.filter(Task.due_date >= form.date_from.data)
     if form.date_to.data:
-        query = query.filter(Task.due_date <= form.date_to.data)
+        # due_date は日時なので、終了日の 00:00 より後も含めるよう翌日の 0 時より前で比べる
+        query = query.filter(Task.due_date < form.date_to.data + timedelta(days=1))
 
     query = query.order_by(Task.updated_at.desc()).limit(100)
     return db.session.execute(query).scalars().all()
 
 
 def search_projects(keyword):
-    search_term = f"%{keyword}%"
+    pattern = f"%{keyword}%"
     project_ids = [p.id for p in _accessible_projects()]
     query = (
         db.select(Project)
         .filter(
             Project.id.in_(project_ids),
-            or_(Project.name.like(search_term), Project.description.like(search_term)),
+            or_(Project.name.ilike(pattern), Project.description.ilike(pattern)),
         )
         .order_by(Project.updated_at.desc())
         .limit(10)
