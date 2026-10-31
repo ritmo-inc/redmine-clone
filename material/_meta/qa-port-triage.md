@@ -50,7 +50,7 @@ create_app・表の登録・GET の全画面・その Day までのテストを�
 
 差し込み規約を `material/_meta/fence-spec.md` の1か所に決め、写経ビルドを Flask 向けに作り直した。
 
-- 足したもの: `flask_snapshots.py`（差し込みエンジン。フェンスの読み取り・(a) 全体と (b) アンカーの当て方・§3-2 の前処理と包含判定・
+- 足したもの: `flask_snapshots.py`（差し込みエンジン。フェンスの読み取り・(a) 全体と (b) アンカーの当て方・§3-2 の照合（Step のブロックを Step の commit の親に当てて比べる judge_material）・
   日割りから Day のツリーとフェンスを作る generate・Day0 から app/ まで一周する roundtrip）、`scripts/loop-runner/loop_runner.py`
   （apply_day / verify_day / snapshot_day・reader-tree の init・日割りだけで回す validate）、自己テスト `test_flask_snapshots.py`・
   `test_material_filepath_frame.py`（§3-2 の4種）・`test_loop_runner.py`。SELF_TESTS に3本入れたので 29 本。
@@ -62,6 +62,12 @@ create_app・表の登録・GET の全画面・その Day までのテストを�
   `check_tag_balance.py`（タグの開閉）は、Jinja の開閉の誤りが verify_day の巡回でテンプレートの描画エラー（500）として出るので作らない。
 - verify_day の本体（pytest・空の DB からの flask db upgrade・flask run と DOM の確認ポイント）は Flask の入った python が要るので、
   check_quality.sh からは呼ばない。`python3 scripts/loop-runner/loop_runner.py --python <venv の python> validate` で回す（Day1〜29 で約6分）。
+- 検証の指摘で変えたもの（2026-10-31）: §3-2 の照合を「断片が含まれるか」から「Step のブロックを reader-tree の Step の commit の親に当てて
+  commit と比べる」（`judge_material`）に替えた。含まれるかだけでは、印の単位の取り違え・行の欠け・二重の追加・直す前の古い教材が通っていた。
+  あわせて loop-runner に step・replay・fix-step・retag を足し（snapshot --retag は外した）、`replay --all` を check_quality.sh に入れた
+  （reader-tree のある機械だけ）。verify に `flask db check`（モデルと migration のずれ）を足した。エンジンは書式の違う印・省略記号・
+  filepath 行・閉じていないブロック・CRLF・当てた結果の構文エラー・デコレータの消失をエラーにし、ゲートはスキルを読んだセッションでも
+  シェル経由の教材への書き込みを止める。
 
 ## check_quality.sh の顔ぶれ（基準値）
 
