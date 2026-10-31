@@ -544,6 +544,10 @@ def main(argv: list[str]) -> int:
             print(json.dumps(apply_day(plan, args.day, tree, args.python, args.source), ensure_ascii=False))
             return 0
         if args.cmd == "verify":
+            if not plan.day_paths(args.day):
+                # Day1〜3 と Day30 は写経が無く、読者の手元にまだ app が無い（または増えない）ので、起動して見るものが無い
+                print(f"✅ verify Day {args.day:02d}: 写経の無い Day なので見るものがありません")
+                return 0
             problems = verify_day(plan, args.day, tree, args.python)
             for p in problems:
                 print(f"    ❌ FATAL [loop] Day {args.day}: {p}")
