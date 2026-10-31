@@ -2,19 +2,23 @@
 """`make zip-export` が作る ZIP と、sale_package の予測が一致することを確かめる退行テスト。
 
 移植元（姉妹教材）の test_build_zip は `scripts/build-zip.sh` を前提にしていた。redmine-clone の
-配布用 ZIP は `Makefile` の `zip-export` が作るので、それを実際に走らせて確かめる。
+配布用 ZIP は `Makefile` の `zip-export` が作る。Phase 3.7 から zip-export は scripts/build-scaffold.sh で
+Day0 の scaffold を作り、その中身だけを固める。それを実際に走らせて確かめる。
 
-作業ツリーでは走らせない。`zip -r .` は追跡外のファイル（`.venv` や `instance/site.db`）まで
-拾うので、作業ツリーの状態で結果が変わる。`git archive HEAD` で取り出したきれいな
-コピーの中で `make zip-export` を走らせ、`unzip -Z1` の一覧と、同じコピーのファイル一覧に
-sale_package の除外規則を当てた予測とを突き合わせる。
+作業ツリーでは走らせない。作業ツリーには追跡外のファイル（`.venv` や `instance/site.db`）があり、
+手元の状態で結果が変わる。`git archive HEAD` で取り出したきれいなコピーに git の索引を作り直し
+（build-scaffold.sh は `git ls-files` で区分を確かめる）、その中で `make zip-export` を2回走らせる。
 
-ZIP の中身が正しいか（完成品を入れてよいか）はここでは問わない。それは Phase 3.7 で
-ZIP を設計し直すときの問いで、ここは「検査側の ZIP の読み方が、実際の zip と同じか」だけを見る。
+見ること:
+1. `unzip -Z1` の一覧と、sale_package の予測（manifest の Day0 のファイルから Makefile の -x を引いたもの）が一致する
+2. 完成品（写経のファイル・tests/）と作者の道具（AGENTS.md・.agents・scripts/curriculum-qa・material）が入っていない
+3. 配布のファイルが全部入り、stub の base.html はナビの項目を抜いた形で入っている
+4. 2回作った ZIP が1バイトも違わない
 """
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -23,19 +27,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import scaffold_manifest  # noqa: E402
 from sale_package import (  # noqa: E402
     REPO_ROOT,
     exclude_patterns,
     predict_entries,
+    scaffold_entries,
 )
 
 ZIP_NAME = "dist/redmine-clone.zip"
-
-
-def _files_under(root: Path) -> list[str]:
-    return sorted(
-        str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() or p.is_symlink()
-    )
+MUST_OUT_PREFIX = ("AGENTS.md", ".agents/", "scripts/", "material/", "tests/", "app/routes/", ".venv/", "README.md", "render.yaml")
 
 
 def main() -> int:
@@ -52,58 +53,65 @@ def main() -> int:
             check=True, capture_output=True,
         ).stdout
         subprocess.run(["tar", "-x", "-C", str(copy)], input=archive, check=True)
+        # .gitignore に当たるのに tracked のファイル（.vscode/ など）も索引に戻すので -f を付ける
+        subprocess.run(["git", "init", "-q", str(copy)], check=True)
+        subprocess.run(["git", "-C", str(copy), "add", "-A", "-f"], check=True)
 
-        before = _files_under(copy)
         patterns = exclude_patterns(copy / "Makefile", copy)
-        predicted = predict_entries(before, patterns)
+        predicted = predict_entries(list(scaffold_entries(copy)), patterns)
+        _, budget, classes, _ = scaffold_manifest.load_all(copy)
+        owner, _ = scaffold_manifest.cdb.line_owner(budget, copy)
+        distributed = sorted(p for p, e in classes.items() if e["category"] == "配布")
+        stubs = {p: scaffold_manifest.day0_content(copy, p, e, owner) for p, e in classes.items() if e.get("day0") == "stub"}
+        written = sorted(p for p, e in classes.items() if e["category"] == "写経" and e.get("day0") != "stub")
 
-        built = subprocess.run(
-            ["make", "-s", "zip-export"], cwd=copy, capture_output=True, text=True,
-        )
-        if built.returncode != 0:
-            print("❌ make zip-export が失敗しました")
-            print(built.stdout[-2000:], built.stderr[-2000:])
-            return 1
-        listing = subprocess.run(
-            ["unzip", "-Z1", str(copy / ZIP_NAME)], check=True, capture_output=True, text=True,
-        ).stdout.splitlines()
-        actual = sorted(e for e in listing if not e.endswith("/"))
+        digests = []
+        actual: list[str] = []
+        stub_bytes: dict[str, bytes] = {}
+        for _ in range(2):
+            built = subprocess.run(["make", "-s", "zip-export"], cwd=copy, capture_output=True, text=True)
+            if built.returncode != 0:
+                print("❌ make zip-export が失敗しました")
+                print(built.stdout[-2000:], built.stderr[-2000:])
+                return 1
+            zip_path = copy / ZIP_NAME
+            digests.append(hashlib.sha256(zip_path.read_bytes()).hexdigest())
+            listing = subprocess.run(["unzip", "-Z1", str(zip_path)], check=True, capture_output=True, text=True).stdout.splitlines()
+            actual = sorted(e for e in listing if not e.endswith("/"))
+            for p in stubs:
+                stub_bytes[p] = subprocess.run(["unzip", "-p", str(zip_path), p], capture_output=True).stdout
 
-    failed = 0
+    failed: list[str] = []
     only_actual = sorted(set(actual) - set(predicted))
     only_predicted = sorted(set(predicted) - set(actual))
     if only_actual:
-        failed += 1
-        print(f"❌ 予測に無いのに ZIP に入った {len(only_actual)} 件（sale_package の除外規則が広すぎる）")
-        for e in only_actual[:20]:
-            print(f"   + {e}")
+        failed.append(f"予測に無いのに ZIP に入った {len(only_actual)} 件: {only_actual[:10]}")
     if only_predicted:
-        failed += 1
-        print(f"❌ 予測では入るのに ZIP に無い {len(only_predicted)} 件（sale_package の除外規則が狭すぎる）")
-        for e in only_predicted[:20]:
-            print(f"   - {e}")
+        failed.append(f"予測では入るのに ZIP に無い {len(only_predicted)} 件: {only_predicted[:10]}")
+    leaked = sorted(e for e in actual if e.startswith(MUST_OUT_PREFIX) or e == ".git" or e.startswith(".git/"))
+    if leaked:
+        failed.append(f"入ってはいけないものが ZIP に入った: {leaked[:10]}")
+    answers = sorted(set(actual) & set(written))
+    if answers:
+        failed.append(f"写経のファイル（完成品）が ZIP に入った: {answers[:10]}")
+    missing = sorted(set(distributed) - set(actual))
+    if missing:
+        failed.append(f"配布のファイルが ZIP に無い: {missing}")
+    for p, want in stubs.items():
+        if stub_bytes.get(p) != want:
+            failed.append(f"{p} が Day0 の stub と違う（完成品のナビが入ったか、作り方が変わった）")
+    if not distributed:
+        failed.append("manifest の配布が0件（取り出したコピーの読み方を疑う）")
+    if len(set(digests)) != 1:
+        failed.append(f"2回作った ZIP が違う: {digests}")
 
-    # 除外が効いていることを、Makefile の宣言どおりの代表で確かめる。
-    # 予測と実物が両方とも空になる壊れ方（zip が何も入れない）を、一致だけでは捕まえられない。
-    for must_out in ("AGENTS.md", "Makefile", "render.yaml"):
-        if must_out in actual:
-            failed += 1
-            print(f"❌ Makefile で除外しているのに ZIP に入った: {must_out}")
-    if not any(e.startswith("material/") for e in before):
-        failed += 1
-        print("❌ 取り出したコピーに material/ が無い（git archive の取り出しを疑う）")
-    if any(e.startswith("material/") for e in actual):
-        failed += 1
-        print("❌ material/ が ZIP に入った")
-    if "README.md" not in actual:
-        failed += 1
-        print("❌ README.md が ZIP に入っていない")
-
-    total = 6
+    total = 7
+    for f in failed:
+        print(f"❌ {f}")
     if failed:
-        print(f"❌ build_zip 自己テスト {failed}/{total} 失敗（ZIP {len(actual)} 件 / 予測 {len(predicted)} 件）")
+        print(f"❌ build_zip 自己テスト {len(failed)}/{total} 失敗（ZIP {len(actual)} 件 / 予測 {len(predicted)} 件）")
         return 1
-    print(f"✅ build_zip 自己テスト {total}/{total} 合格（ZIP {len(actual)} 件と予測が一致）")
+    print(f"✅ build_zip 自己テスト {total}/{total} 合格（ZIP {len(actual)} 件と予測が一致、配布 {len(distributed)} 件、2回とも同じ ZIP）")
     return 0
 
 

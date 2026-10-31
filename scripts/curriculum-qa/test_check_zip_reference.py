@@ -5,8 +5,9 @@
 （ZIP に入らない旨を添えてある／照合ではなく作成の指示／ZIP に入るファイルとの
 照合／コードブロックの中）の両方を置く。
 
-ZIP の中身は今の Makefile の zip-export で決まる（`prompt/`・`render.yaml`・`AGENTS.md` は入らず、
-`app/`・`config.py`・`README.md` は入る）。Phase 3.7 で ZIP の定義を変えたら、ここの例も見直す。
+ZIP の中身は scaffold-manifest.json と Makefile の zip-export で決まる（Phase 3.7 から Day0 の scaffold だけ。
+`prompt/`・`render.yaml`・`AGENTS.md`・完成品の `app/routes/`・`config.py`・`README.md` は入らず、
+配布の `app/seed.py`・`pyproject.toml` と、stub の `app/templates/base.html` は入る）。ZIP の定義を変えたら、ここの例も見直す。
 """
 
 import contextlib
@@ -39,8 +40,13 @@ CASES: list[tuple[str, str, list[int]]] = [
     ),
     (
         "ZIP に入るファイルとの照合は通す",
-        "`app/routes/task.py` を開き、教材のコードと見比べます。\n",
+        "`app/seed.py` を開き、教材のコードと見比べます。\n",
         [],
+    ),
+    (
+        "完成品のコード（写経のファイル）との照合は止める",
+        "`app/routes/task.py` の完成形と見比べてください。\n",
+        [1],
     ),
     (
         "ZIP に入らない直下のファイルも止める",
@@ -134,7 +140,7 @@ CASES: list[tuple[str, str, list[int]]] = [
     ),
     (
         "前置き付きでも ZIP に入るファイルなら通す",
-        "`./app/routes/task.py` と見比べます。\n",
+        "`./app/seed.py` と見比べます。\n",
         [],
     ),
     (
@@ -153,7 +159,7 @@ CASES: list[tuple[str, str, list[int]]] = [
     (
         "照合先が別の文なら、作成の指示に出てくる置き場は挙げない",
         "`prompt/missing.md` を作ります。"
-        "次に `README.md` と見比べて確認してください。\n",
+        "次に `pyproject.toml` と見比べて確認してください。\n",
         [],
     ),
     (

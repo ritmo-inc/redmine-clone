@@ -253,6 +253,7 @@ SELF_TESTS=(
   test_check_fence_roles
   test_run_writing_lint
   test_check_day_budget
+  test_scaffold_manifest
 )
 
 run_corpus_checks() {
@@ -299,6 +300,15 @@ run_corpus_checks() {
     else
       echo "$budget_out" | tail -n 1
     fi
+  fi
+
+  # 配布物の境界（scaffold-manifest.json）と販売 ZIP（Makefile の zip-export）の突き合わせ。
+  # 区分の無い tracked ファイル・消えたファイルを指す行・-x だけが古い状態を、教材の有無にかかわらず毎回落とす。
+  echo ""
+  echo "📦 scaffold と販売 ZIP（check_scaffold_zip_sync）"
+  if ! python3 "$SCRIPT_DIR/check_scaffold_zip_sync.py"; then
+    echo "❌ check_scaffold_zip_sync FAIL"
+    corpus_failed=1
   fi
 
   # 同じディレクトリを2回渡されても1回だけ走らせる。

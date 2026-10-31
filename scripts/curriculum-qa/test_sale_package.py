@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """sale_package.py の退行テスト。
 
-sale_package は `Makefile` の `zip-export` を読んで「ZIP に何が入るか」を答える。
+sale_package は scaffold-manifest.json と `Makefile` の `zip-export` を読んで「ZIP に何が入るか」を答える。
 読み方が崩れると、check_zip_reference が ZIP に無い照合先を通したり、ZIP に在る照合先を
 赤くしたりする。ここでは2つを固定する。
 
 1. Makefile の書き方（行末 `\\` の継続、`-x@FILE`、`-x` の後ろの複数パターン）を読めること。
    一時ディレクトリに置いた見本の Makefile で確かめる。実物の Makefile を変えても意味が変わらない。
-2. 実物の Makefile について、除外の宣言と in_zip の答えが食い違わないこと。
+2. 実物の manifest と Makefile について、区分・除外の宣言と in_zip の答えが食い違わないこと。
    実際に zip を走らせた突き合わせは test_build_zip.py が受け持つ。
 """
 
@@ -96,10 +96,20 @@ def check_parse() -> tuple[int, int]:
 def check_real_makefile() -> tuple[int, int]:
     """実物の Makefile で、宣言と in_zip の答えが揃っていることを見る。"""
     failed = 0
+    # Phase 3.7 から ZIP は Day0 の scaffold だけ。完成品の app/routes・tests・README は入らず、
+    # 配布（seed.py・pyproject.toml・mypy.ini など）と stub の base.html は入る。
     cases = [
-        ("README.md", True),
-        ("app/routes/task.py", True),
+        ("README.md", False),
+        ("app/routes/task.py", False),
+        ("app/routes/", False),
+        ("app/__init__.py", False),
         ("app/", True),
+        ("app/seed.py", True),
+        ("app/templates/base.html", True),
+        ("pyproject.toml", True),
+        ("poetry.toml", True),
+        ("mypy.ini", True),
+        ("tests/", False),
         ("AGENTS.md", False),
         ("render.yaml", False),
         ("material/", False),
@@ -109,7 +119,7 @@ def check_real_makefile() -> tuple[int, int]:
     for loc, want_in in cases:
         if in_zip(loc) is not want_in:
             failed += 1
-            print(f"  ❌ in_zip({loc!r}) が {not want_in}（期待 {want_in}。Makefile の zip-export を確認）")
+            print(f"  ❌ in_zip({loc!r}) が {not want_in}（期待 {want_in}。scaffold-manifest.json と Makefile の zip-export を確認）")
     return failed, len(cases)
 
 

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""配布用 ZIP に何が入るかを、`Makefile` の `zip-export` から読み出す。
+"""配布用 ZIP に何が入るかを、`scaffold-manifest.json` と `Makefile` の `zip-export` から読み出す。
 
 移植元（姉妹教材）で見つかった最も重い1件は、本文8箇所が「このリポジトリの ◯◯ と見比べて
 確認してください」と書いていたことだった。ZIP にはその照合先が入っておらず、買った人の手元に無い。
 
-「ZIP に何が入るか」を検査側へ書き写すと、`Makefile` を変えたときに写した側が古くなる。
-ここでは `Makefile` の `zip-export` ターゲットの `zip -r` 行を読んで組み立てる。
-ZIP の作り方が変われば、この判定も一緒に動く。ZIP の中身そのものは Phase 3.7 で設計し直す
-（今の定義は完成品の `app/` `tests/` を含む）。ここは「今の定義を正しく読む」ことだけを受け持つ。
+「ZIP に何が入るか」を検査側へ書き写すと、manifest や `Makefile` を変えたときに写した側が古くなる。
+Phase 3.7 から ZIP は Day0 の scaffold（`scripts/build-scaffold.sh` が manifest から作るツリー）を
+`zip -r` で固めたものになった。なので「ZIP に入るもの」は、manifest が scaffold に入れるファイル
+（配布と、day0 が stub の写経）から、`zip-export` の `zip -r` 行の除外に当たるものを引いた残りになる。
+どちらを変えても、この判定は一緒に動く。
 
 ## zip の除外規則の読み方
 
@@ -30,8 +31,11 @@ import subprocess
 from functools import cache
 from pathlib import Path
 
+import scaffold_manifest
+
 __all__ = [
     "REPO_ROOT",
+    "scaffold_entries",
     "MAKEFILE",
     "zip_command",
     "zip_exclude_patterns",
@@ -76,11 +80,15 @@ def _recipe(text: str, target: str) -> list[str]:
 
 @cache
 def zip_command(makefile: Path = MAKEFILE) -> tuple[str, ...]:
-    """`zip-export` の `zip -r` 行を、シェルの規則で語に割って返す。"""
+    """`zip-export` の `zip -r` 行を、シェルの規則で語に割り、`zip` から後ろを返す。
+
+    `cd $(SCAFFOLD_DIR) && TZ=UTC zip -r ...` のように前に `cd` や環境変数が付いても読む。
+    """
     for line in _recipe(makefile.read_text(encoding="utf-8"), TARGET):
         words = shlex.split(line)
-        if words[:2] == ["zip", "-r"]:
-            return tuple(words)
+        for i in range(len(words) - 1):
+            if words[i : i + 2] == ["zip", "-r"]:
+                return tuple(words[i:])
     raise ValueError(f"{makefile} の {TARGET} に `zip -r` 行がありません")
 
 
@@ -144,14 +152,26 @@ def tracked_files(root: Path = REPO_ROOT) -> tuple[str, ...]:
     return tuple(f for f in out.split("\0") if f)
 
 
+@cache
+def scaffold_entries(root: Path = REPO_ROOT) -> tuple[str, ...]:
+    """manifest が Day0 の scaffold に入れるファイル（ZIP の格納名と同じ相対パス）。
+
+    manifest の検査に通らないときは ValueError（区分の決まらないファイルを「入る／入らない」と答えない）。
+    """
+    _, _, classes, errors = scaffold_manifest.load_all(root)
+    if errors:
+        raise ValueError("scaffold-manifest の検査に失敗しています: " + " / ".join(errors[:3]))
+    return tuple(scaffold_manifest.day0_files(classes))
+
+
 def in_zip(location: str) -> bool:
     """教材が名指しした置き場（ファイルかディレクトリ）が ZIP に入るなら True。
 
-    ディレクトリ（末尾 `/`、または配下に tracked ファイルを持つ名前）は、
+    ディレクトリ（末尾 `/`、または配下にファイルを持つ名前）は、
     配下のファイルが1つでも入れば入るとみなす。
     """
     patterns = exclude_patterns()
-    files = tracked_files()
+    files = scaffold_entries()
     loc = location.rstrip("/")
     if loc in files:
         return is_in_zip(loc, patterns)

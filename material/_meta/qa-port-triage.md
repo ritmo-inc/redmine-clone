@@ -23,6 +23,22 @@ learner（学習者の枝 main と render.yaml・Git の Step）を足した。`
 create_app・表の登録・GET の全画面・その Day までのテストを回す。Flask の入った python が要るので check_quality.sh からは呼ばず、
 `poetry run python scripts/curriculum-qa/check_day_trees.py`（または `--python <venv の python>`）で回す。Day4〜29 で約4分。
 
+## Phase 3.7 で足したもの・変えたもの（2026-10-31）
+
+配布物の境界は `material/_meta/scaffold-manifest.json` の1か所に置いた。tracked ファイル全部を配布・写経・除外のどれか1つに入れ、
+`scripts/build-scaffold.sh`（中身は `scaffold_manifest.py build`）が Day0 のツリーを `build/scaffold/` に作る。販売 ZIP（`make zip-export`）はその中身だけを固める。
+
+- 足したもの: `scaffold_manifest.py`（manifest の読み手。区分の無い tracked ファイル・どのファイルにも当たらない行・day-budget と app-triage の食い違いで exit 1）、
+  `check_scaffold_zip_sync.py`（Makefile の `-x` と manifest の突き合わせ。check_quality.sh が教材の有無にかかわらず毎回呼ぶ）、
+  自己テスト `test_scaffold_manifest.py`（SELF_TESTS に入れたので 26 本）。
+- **Makefile の `-x` と manifest の除外は、生成ではなく突き合わせ（check_scaffold_zip_sync）にした。** Makefile を人が読める形のまま保ち、
+  生成にすると「生成し忘れ」を見る検査が結局もう1本要るため。突き合わせは両方向（manifest にあって `-x` に無い／`-x` にあって manifest に無い）と、
+  `-x@FILE` の禁止（`.gitignore` の書式は zip と違い、`*.env*` が `.env.example` を ZIP から落としていた）、zip -r を scaffold の中で実行していること、
+  scaffold に入るファイルが `-x` に当たらないことを見る。
+- 作り直したもの: `sale_package.py` は「ZIP に入るもの」を manifest の Day0 のファイルから Makefile の `-x` を引いて予測する（今までは tracked 全部から引いていた）。
+  `test_build_zip.py` は git archive のコピーに索引を作り直して `make zip-export` を2回実行し、予測との一致・完成品と作者の道具が入らないこと・配布が全部入ること・
+  stub の base.html・2回の ZIP が同じバイト列であることを見る。`curriculum_blocks.REAL_ROOT_FILES` は manifest のルート直下の写経から作る。
+
 ## check_quality.sh の顔ぶれ（基準値）
 
 | 一覧 | 移植前（task-app） | 移植後（redmine-clone） |
