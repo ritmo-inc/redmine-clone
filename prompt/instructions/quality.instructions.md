@@ -365,7 +365,7 @@ applyTo: "**/*.py,**/*.html"
 
 2. **ドキュメント優先の絶対原則**
    - `AGENTS.md`, `README.md` の完全熟読
-   - `material/21days-curriculum/` と `material/_meta/` の記録の確認
+   - `material/30days-curriculum/` と `material/_meta/` の記録の確認
    - `tests/` のテストが前提にしている設定（`tests/conftest.py`、`config.py` の `TestConfig`）の理解
    - **ドキュメントに書かれていることを無視した実装は、完全な職務放棄である**
 

@@ -202,7 +202,7 @@ def check_unannotated_terms(content: str, lines: list[str]) -> list[dict]:
 
 
 def curriculum_order_key(path: Path) -> tuple[int, str]:
-    """カリキュラム内の読む順序 (目次/roadmap → day01..day21 → appendix)"""
+    """カリキュラム内の読む順序 (目次/roadmap → day01..day30 → appendix)"""
     name = path.name
     m = re.match(r'day(\d+)_', name)
     if m:

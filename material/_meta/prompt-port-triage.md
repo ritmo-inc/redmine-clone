@@ -31,7 +31,7 @@ symlink は task-app と同じ形で作り直した: `.github/instructions/*.ins
 | `instructions/autonomous-execution.instructions.md` | B | 設定ファイル・テスト・lint のコマンドを Poetry 系に置き換え、`/multi-review` が無い環境の代替を追記 |
 | `instructions/code-review.instructions.md` | B | TS 型安全チェックを Python（type: ignore・noqa・except）に、React の設計観点を Flask の観点に置き換え。存在しない参照（review-perspectives.md・code-review-templates.md）を agents/code-reviewer.md に付け替え |
 | `instructions/core-mission.instructions.md` | B | 類似ファイルの例を pyproject/poetry.lock/config.py に置き換え。存在しない trial-and-error.instructions.md への参照を付け替え |
-| `instructions/curriculum-quality-gate.instructions.md` | B | 21日・material/21days-curriculum・Flask の照合項目（import・url_for・テンプレ変数）に置き換え |
+| `instructions/curriculum-quality-gate.instructions.md` | B | 30日（当初は21日）・material/30days-curriculum・Flask の照合項目（import・url_for・テンプレ変数）に置き換え |
 | `instructions/data-driven-execution.instructions.md` | B | 証拠の例を app/routes の Python ファイルに置き換え |
 | `instructions/ecc-common-agents.md` | A | 本文はそのまま。`applyTo` だけ `**/*.py,**/*.html` に変更 |
 | `instructions/ecc-common-coding-style.md` | A | 本文はそのまま。`applyTo` だけ `**/*.py,**/*.html` に変更 |
@@ -49,7 +49,7 @@ symlink は task-app と同じ形で作り直した: `.github/instructions/*.ins
 | `instructions/persona.instructions.md` | A | そのままコピー |
 | `instructions/planning-dual-proposal.instructions.md` | B | React.cache / zod の例を Flask-Caching / WTForms の例に置き換え |
 | `instructions/pre-mortem.instructions.md` | B | プロジェクト例を redmine-clone に、CLAUDE.md を AGENTS.md に置き換え |
-| `instructions/prohibitions.instructions.md` | B | 教材パスを 21days-curriculum に、検証コマンドを ci-fast + pytest に置き換え |
+| `instructions/prohibitions.instructions.md` | B | 教材パスを 30days-curriculum に、検証コマンドを ci-fast + pytest に置き換え |
 | `instructions/python.instructions.md` | B | edu-creator 専用の規約を redmine-clone の Python 規約に（Pydantic → WTForms / SQLAlchemy / Flask-Migrate） |
 | `instructions/quality.instructions.md` | B | ヘルスチェックを `poetry install && bash script/ci-fast.sh && poetry run pytest`（pytest は conftest 修正後）に、Biome 規約を flake8・mypy・black・isort に置き換え。Taskfile の記述は Phase 3.5 の仕分けまで移さない |
 | `instructions/session-resilience.instructions.md` | B | `doc/plans/` を `material/_meta/plans/` に置き換え |
@@ -76,6 +76,6 @@ symlink は task-app と同じ形で作り直した: `.github/instructions/*.ins
 
 | 旧ファイル | 行き先 |
 |---|---|
-| `prompt/prompt.md`（旧版、1,399行） | 教材仕様 → AGENTS.md「教材の仕様」節（30日→21日、学習者は完全未経験で Python 未インストール、Workdock は歴史的経緯の1段落）。人格 → `prompt/instructions/persona.instructions.md`。Taskfile を主な入口とする記述（旧 :218,:285）は Phase 3.5 の Taskfile.yml の仕分けまで移さない |
+| `prompt/prompt.md`（旧版、1,399行） | 教材仕様 → AGENTS.md「教材の仕様」節（30日→21日→30日。2026-10-30 のユーザー決定で30日に戻した、学習者は完全未経験で Python 未インストール、Workdock は歴史的経緯の1段落）。人格 → `prompt/instructions/persona.instructions.md`。Taskfile を主な入口とする記述（旧 :218,:285）は Phase 3.5 の Taskfile.yml の仕分けまで移さない |
 | `.claude/instructions.md` | AGENTS.md「教材の仕様」節へ統合して削除。30行ルールは25行に揃えた |
 | `.github/gemini/`（config.yaml・styleguide.md） | `.gemini/` へ移し `scripts/sync-ai-rules.sh` の生成物にした（置き場の根拠は `hook-verification/primary-sources.md`） |

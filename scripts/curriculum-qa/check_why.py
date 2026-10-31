@@ -132,7 +132,7 @@ def blocks_with_following_prose(text: str):
 def main(argv: list[str]) -> int:
     args = argv[1:]
     if not args:
-        args = ["material/21days-curriculum"]
+        args = ["material/30days-curriculum"]
 
     targets: list[Path] = []
     for a in args:

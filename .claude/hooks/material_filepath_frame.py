@@ -43,7 +43,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("ROOT") or os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
-CURRICULUM = ROOT / "material" / "21days-curriculum"
+CURRICULUM = ROOT / "material" / "30days-curriculum"
 READER_TREE = ROOT / "build" / "reader-tree"
 DAY_FILE = re.compile(r"^day(\d{2})_.*\.md$")
 

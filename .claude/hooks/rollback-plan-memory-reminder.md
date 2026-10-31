@@ -26,7 +26,7 @@ chmod +x .claude/hooks/plan-memory-reminder.sh
 |---|---|---|---|
 | 1 | `FILE_PATH="${TOOL_INPUT_file_path:-}"` | Claude Code は stdin に **JSON** で渡すため常に空 → if が成立せず → **一度も発火せず**。登録だけはされており「守られている」という偽の安心を作っていた | `jq -r '.tool_input.file_path // empty'` で stdin から取得 |
 | 2 | `echo` で素の stdout へ出力 | `exit 0` 時の素の stdout は**トランスクリプト止まりでモデルに届かない** | `hookSpecificOutput.additionalContext` を JSON で stdout へ |
-| 3 | cwd ガードが無かった | 他プロジェクトでも発火しうる | `$CLAUDE_PROJECT_DIR/material/21days-curriculum` の有無で判定（worktree・別名でも効く） |
+| 3 | cwd ガードが無かった | 他プロジェクトでも発火しうる | `$CLAUDE_PROJECT_DIR/material/30days-curriculum` の有無で判定（worktree・別名でも効く） |
 
 ## 仕様の裏取り（推測でなく実測・2026-07-15）
 

@@ -78,7 +78,7 @@ def strip_code(text: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    root = Path(argv[1]) if len(argv) > 1 else Path("material/21days-curriculum")
+    root = Path(argv[1]) if len(argv) > 1 else Path("material/30days-curriculum")
     if not root.is_dir():
         print(f"❌ ディレクトリが見つかりません: {root}", file=sys.stderr)
         return 2

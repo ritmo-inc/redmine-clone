@@ -20,12 +20,12 @@ Before declaring any curriculum task complete, run ALL three gates in order:
 
 ```bash
 # Gate 1: 文章衛生チェック（textlint — AI臭・文体ブレ・誇張表現）
-npm run lint:text                       # 対象は material/21days-curriculum/**/*.md だけ
-# 自動修正: npm exec -- textlint --fix material/21days-curriculum/dayXX_xxx.md
+npm run lint:text                       # 対象は material/30days-curriculum/**/*.md だけ
+# 自動修正: npm exec -- textlint --fix material/30days-curriculum/dayXX_xxx.md
 
 # Gate 2: 統合品質チェック（単一ファイルまたはディレクトリ両対応）
-bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/dayXX_xxx.md
-bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/   # ディレクトリ指定も可
+bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/dayXX_xxx.md
+bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/   # ディレクトリ指定も可
 
 # 個別チェック（デバッグ用）
 python3 scripts/curriculum-qa/check_visualization.py <day_file>     # テーブル≥4、スクショ≥3、Mermaid

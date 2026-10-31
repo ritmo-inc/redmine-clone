@@ -95,7 +95,7 @@ def find_unused(root: Path) -> tuple[list[Path], int, int]:
 
 
 def main(argv: list[str]) -> int:
-    args = argv[1:] or ["material/21days-curriculum"]
+    args = argv[1:] or ["material/30days-curriculum"]
     if len(args) != 1 or not Path(args[0]).is_dir():
         print("❌ 教材ディレクトリを1つ指定してください", file=sys.stderr)
         return 2

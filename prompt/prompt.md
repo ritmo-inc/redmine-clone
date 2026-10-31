@@ -76,9 +76,9 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 
 ## プロジェクト概要
 
-**redmine-clone** — Flask で作るタスク管理アプリと、それを完全未経験の学習者が21日で写経して作れるようにする教材。
+**redmine-clone** — Flask で作るタスク管理アプリと、それを完全未経験の学習者が30日で写経して作れるようにする教材。
 
-- 完成品は `app/`・`tests/`・`migrations/`。教材は `material/21days-curriculum/`。
+- 完成品は `app/`・`tests/`・`migrations/`。教材は `material/30days-curriculum/`。
 - 検査スクリプト（`scripts/curriculum-qa/`）と文章スキルは、同じ題材を TypeScript で作った姉妹教材から移植した。移植の仕分けは `material/_meta/qa-port-triage.md`。
 
 ## 技術スタック（版は `poetry.lock` の値）

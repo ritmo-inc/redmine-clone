@@ -20,7 +20,7 @@
 # 印が無ければ deny する。逃げ道は「スキルを読む」1つだけなので、詰まることはない。
 #
 # 対象はこのリポジトリの material/ 配下の .md だけ。他の場所は常に通す。
-# 移植元（姉妹教材）との違い: 対象ディレクトリが material/21days-curriculum、印の置き場が
+# 移植元（姉妹教材）との違い: 対象ディレクトリが material/30days-curriculum、印の置き場が
 #   redmine-clone-material-writing-loaded-<uid>、MultiEdit も見る、filepath 枠を呼ぶ。
 # 緊急停止: リポジトリ直下に .claude/disable-material-writing-gate を作る。
 #   これはチェックアウト単位で効く。同じチェックアウトの他セッションにも効くので、
@@ -42,7 +42,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 # /tmp/material/notes.md のような無関係なパスまで拾う（移植元で codex が指摘した不具合）。
 ROOT="${CLAUDE_PROJECT_DIR:-}"
 [[ -n "$ROOT" ]] || exit 0
-[[ -d "$ROOT/material/21days-curriculum" ]] || exit 0
+[[ -d "$ROOT/material/30days-curriculum" ]] || exit 0
 [[ -f "$ROOT/.claude/disable-material-writing-gate" ]] && exit 0
 
 TOOL="$(printf '%s' "$INPUT" | jq -r '.tool_name // empty' 2>/dev/null || true)"
@@ -70,7 +70,7 @@ case "$TOOL" in
     CMD="$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null || true)"
     [[ -n "$CMD" ]] || exit 0
     # 教材のパスに触れていなければ関係ない。
-    if printf '%s' "$CMD" | grep -qE '(^|[^A-Za-z0-9_/.-])(\./)?material/[^ "'"'"']*\.md|'"$ROOT"'/material/[^ "'"'"']*\.md|material/21days-curriculum'; then
+    if printf '%s' "$CMD" | grep -qE '(^|[^A-Za-z0-9_/.-])(\./)?material/[^ "'"'"']*\.md|'"$ROOT"'/material/[^ "'"'"']*\.md|material/30days-curriculum'; then
       # 書き込みの手段を列挙する方式はやめた。node -e や自作スクリプトのように
       # 名前を挙げきれない経路がいくらでもあり、列挙は必ず漏れる（codex 指摘）。
       # 既定を拒否にして、明らかに読むだけの入り口だけを通す。

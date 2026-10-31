@@ -10,8 +10,8 @@ ROOTS=()
 
 if [ $# -eq 0 ]; then
   echo "❌ エラー: ファイルパスまたはディレクトリを指定してください"
-  echo "使用法: bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/dayXX_xxx.md"
-  echo "        bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/"
+  echo "使用法: bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/dayXX_xxx.md"
+  echo "        bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/"
   exit 1
 fi
 
@@ -49,7 +49,7 @@ for arg in "$@"; do
 done
 
 # ディレクトリを渡されて教材が0本のときは、教材を書き始める前の正しい状態である
-# （redmine-clone の Phase 3 は material/21days-curriculum/.gitkeep だけ）。
+# （redmine-clone の Phase 3 は material/30days-curriculum/.gitkeep だけ）。
 # そのときも検査そのものの退行テストは走らせる。ファイル指定で0本になることは無いので、
 # ROOTS が無いまま0本なら引数の誤りとして止める。
 if [ ${#FILES[@]} -eq 0 ] && [ ${#ROOTS[@]} -eq 0 ]; then

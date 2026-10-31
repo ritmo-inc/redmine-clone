@@ -11,13 +11,11 @@ prompt/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	�
 .claude/skills/material-writing/SKILL.md	### writing-lint の精度表（2026-10-30、task-app の day01〜30）	同上（共通節の見出し）
 .claude/skills/material-writing/SKILL.md	task-app の30本すべてで rc=1 になった	同上（共通節の ai-smell-lint の記録）
 scripts/curriculum-qa/run_writing_lint.py	task-app と redmine-clone で使う	姉妹教材の run_writing_lint.py をそのまま移した（プラン Phase 3 の指示）。モードの説明で、古い記述ではない
-prompt/instructions/no-obvious-comments.md	退会猶予期間（30日）	コメント例の仕様値。教材の日数ではない（プラン Phase 3 の例示どおり）
-.claude/skills/material-writing/SKILL.md	B-6・B-12・B-14 は30日分でヒットが0件	共通節（正本は姉妹教材）。精度表の母集団（姉妹教材の30日分）の記述で、このリポジトリでは直せない
 # --- 参照切れ（CLAUDE.md・doc/）。Phase 1・2 レビューの確定12（rg "CLAUDE\.md|doc/" が0件にならない）への対応 ---
 # 旧教材（material/ 直下の *.md）は今の app/ と合っておらず、Phase 4 の終わりに material/ 直下ごと削除する
 # （AGENTS.md「置き場と形式」）。消すファイルの古いパスを直しても読者に届かないので直さず、ここで許可する。
 # 削除したときにこの4項目は「使われていない許可」になってゲートが赤になるので、そのとき一緒に消す。
-material/00_NEW_21_DAY_PLAN.md	`doc/XX_*.md`	旧教材（Phase 4 末に削除）。doc/ は Phase 2 で material/21days-curriculum に移った。消すファイルなので直さない
+material/00_NEW_21_DAY_PLAN.md	`doc/XX_*.md`	旧教材（Phase 4 末に削除）。doc/ は Phase 2 で material/30days-curriculum に移った。消すファイルなので直さない
 material/BEGINNER_GUIDE_NEW.md	├── doc/	同上
 material/BEGINNER_GUIDE_NEW.md	`doc/` フォルダの教材	同上
 material/personal_expression_fixes.md	doc/*.md	同上（234・237行目の sed の例）

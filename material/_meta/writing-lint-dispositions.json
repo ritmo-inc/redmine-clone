@@ -1,4 +1,4 @@
 {
-  "_comment": "run_writing_lint.py の DENSITY 超過に対する処置。keep は理由付きで残すもの、fixed は直した記録（照合しない）。redmine-clone の 21日教材はまだ0本なので空（2026-10-30）。",
+  "_comment": "run_writing_lint.py の DENSITY 超過に対する処置。keep は理由付きで残すもの、fixed は直した記録（照合しない）。redmine-clone の 30日教材はまだ0本なので空（2026-10-30）。",
   "entries": []
 }

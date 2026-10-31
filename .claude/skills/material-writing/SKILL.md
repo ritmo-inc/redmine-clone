@@ -1,6 +1,6 @@
 ---
 name: material-writing
-description: 21日カリキュラム教材（material/21days-curriculum/**/*.md）を書く・書き直す・レビューするときに必ず使う。教材の日本語がAI臭い／翻訳文感がある／手順書になっている、を防ぐための唯一の権威。dayXX_*.md の執筆、Step節の追加、教材の文章修正、教材レビュー、初心者向け解説の作成、用語解説の追加、textlint/check_quality の指摘対応 で発火する。書く前の思考矯正6手順（偏愛語スキャン→実体判定→具体化）と、手順書化の禁止、「なぜこう動くか」の明示を強制する。教材以外の文章（PR・Issue・Slack）には使わない（レジスタが違う）。
+description: 30日カリキュラム教材（material/30days-curriculum/**/*.md）を書く・書き直す・レビューするときに必ず使う。教材の日本語がAI臭い／翻訳文感がある／手順書になっている、を防ぐための唯一の権威。dayXX_*.md の執筆、Step節の追加、教材の文章修正、教材レビュー、初心者向け解説の作成、用語解説の追加、textlint/check_quality の指摘対応 で発火する。書く前の思考矯正6手順（偏愛語スキャン→実体判定→具体化）と、手順書化の禁止、「なぜこう動くか」の明示を強制する。教材以外の文章（PR・Issue・Slack）には使わない（レジスタが違う）。
 ---
 
 # /material-writing
@@ -20,8 +20,8 @@ MW-CANARY-REDMINE-623a48
 
 | 項目 | 値 |
 |---|---|
-| 日数 | 21日（機能を作るのは Day1〜Day20。Day21 は祝賀と総まとめ） |
-| 教材の置き場 | `material/21days-curriculum/dayNN_*.md`（付録は `appendix_*.md`） |
+| 日数 | 30日（機能を作るのは Day1〜Day29。Day30 は祝賀と総まとめ） |
+| 教材の置き場 | `material/30days-curriculum/dayNN_*.md`（付録は `appendix_*.md`） |
 | 正本のコード | `app/`・`tests/`・`migrations/`（Flask / SQLAlchemy / Flask-Migrate / Jinja） |
 | 1文の上限 | 120字（`.textlintrc.json` の `sentence-length`） |
 | コードブロックの上限 | 25行（明示例外は共通節の Gate 2 節） |
@@ -37,8 +37,8 @@ MW-CANARY-REDMINE-623a48
 
 ```bash
 npm run lint:text
-bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/dayXX_xxx.md
-python3 scripts/curriculum-qa/run_writing_lint.py material/21days-curriculum/
+bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/dayXX_xxx.md
+python3 scripts/curriculum-qa/run_writing_lint.py material/30days-curriculum/
 ```
 
 `check_quality.sh` は渡されたファイルの置き場を corpus とみなし、`run_writing_lint` も corpus 検査の1つとして走らせる。

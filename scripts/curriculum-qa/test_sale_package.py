@@ -77,7 +77,7 @@ def check_parse() -> tuple[int, int]:
         # zip と同じ一致規則。`*` は `/` をまたぐ。`.gitignore` の書式は解釈しない。
         rules = [
             ("app/routes/task.py", True),
-            ("material/21days-curriculum/day01_x.md", False),
+            ("material/30days-curriculum/day01_x.md", False),
             ("prompt/agents/planner.md", False),
             ("AGENTS.md", False),
             ("app/__pycache__/x.pyc", False),  # `*.pyc` は `/` をまたいで一致する

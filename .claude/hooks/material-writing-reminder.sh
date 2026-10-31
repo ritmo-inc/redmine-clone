@@ -16,7 +16,7 @@
 #     人間はトランスクリプトで見えるがモデルには届かない。
 # (3) 移植元では cwd ガードが basename の完全一致だった。
 #     worktree（.claude/worktrees/<name>）では basename が別名になり死ぬ。
-#     ここではリポジトリ名を見ず、material/21days-curriculum の有無で判定する。
+#     ここではリポジトリ名を見ず、material/30days-curriculum の有無で判定する。
 #
 # fail-open: 失敗しても作業をブロックしない（常に exit 0）。
 # 要件: Claude Code v2.1.9+（additionalContext 対応）, jq
@@ -29,9 +29,9 @@ INPUT="$(cat 2>/dev/null || true)"
 # jq が無ければ何もしない（fail-open）
 command -v jq >/dev/null 2>&1 || exit 0
 
-# cwd ガード: このリポジトリ（21日教材の置き場を持つ）でなければ何もしない（過去バグ(3)）。
+# cwd ガード: このリポジトリ（30日教材の置き場を持つ）でなければ何もしない（過去バグ(3)）。
 CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-}"
-[[ -n "$CLAUDE_PROJECT_DIR" && -d "$CLAUDE_PROJECT_DIR/material/21days-curriculum" ]] || exit 0
+[[ -n "$CLAUDE_PROJECT_DIR" && -d "$CLAUDE_PROJECT_DIR/material/30days-curriculum" ]] || exit 0
 
 # 対象ファイルパスを stdin JSON から取得（過去バグ(1)）
 FILE_PATH="$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty' 2>/dev/null || true)"

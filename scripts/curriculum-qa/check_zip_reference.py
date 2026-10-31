@@ -178,7 +178,7 @@ def find_refs(paths: list[Path]) -> list[tuple[str, int, str, str]]:
 
 
 def main(argv: list[str]) -> int:
-    args = argv[1:] or ["material/21days-curriculum"]
+    args = argv[1:] or ["material/30days-curriculum"]
     targets: list[Path] = []
     for a in args:
         p = Path(a)

@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "Flask初心者向けRedmineクローン教材作成システム",
   "scripts": {
-    "lint:text": "textlint 'material/21days-curriculum/**/*.md'",
+    "lint:text": "textlint 'material/30days-curriculum/**/*.md'",
     "lint:markdown": "markdownlint '**/*.md' --ignore node_modules",
     "lint": "npm run lint:markdown && npm run lint:text",
-    "fix:text": "textlint --fix 'material/21days-curriculum/**/*.md'",
-    "check:quality": "bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/",
+    "fix:text": "textlint --fix 'material/30days-curriculum/**/*.md'",
+    "check:quality": "bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/",
     "generate:html": "./scripts/generate_html.sh",
     "generate:pdf": "./scripts/generate_pdf.sh"
   },

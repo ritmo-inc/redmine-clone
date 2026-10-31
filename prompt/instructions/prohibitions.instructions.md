@@ -262,7 +262,7 @@ NEVER report a task as complete based solely on surface-level metrics (lint pass
 
 **For redmine-clone teaching materials specifically**:
 - Fixing import paths = code correctness (necessary but not sufficient)
-- Reading each `material/21days-curriculum/dayXX_*.md` content = content correctness (also required)
+- Reading each `material/30days-curriculum/dayXX_*.md` content = content correctness (also required)
 - Verification = BOTH code checks AND content review pass
 
 **General rule**: IF the task involves files that humans will read/use (教材, docs, UI text, prompts) THEN the verification plan MUST include actually reading those files and confirming the content is correct, not just that the code compiles.

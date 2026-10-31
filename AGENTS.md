@@ -8,7 +8,7 @@
 
 - 常に日本語で会話する
 - 常に[prompt](prompt/prompt.md) に従うこと
-- 常にプロジェクトの`material/21days-curriculum`ディレクトリの教材を前提に作業する
+- 常にプロジェクトの`material/30days-curriculum`ディレクトリの教材を前提に作業する
 
 # 🔴 Critical Checklist (絶対遵守)
 
@@ -110,7 +110,7 @@
 
 | 項目 | 値 |
 |---|---|
-| 日数 | **21日**。機能を作るのは Day1〜Day20。Day21 は祝賀と総まとめで、新機能は入れない |
+| 日数 | **30日**。機能を作るのは Day1〜Day29。Day30 は祝賀と総まとめで、新機能は入れない |
 | 学習者 | **プログラミング完全未経験**。Python も未インストールで、Day1 で Python のインストールから行う。HTML・CSS・コマンドライン・Git の経験も前提にしない |
 | 1日の時間 | 2時間以内（Step ごとの所要時間の合計で見積もる） |
 | 新しい概念 | 1日3つまで |
@@ -124,7 +124,7 @@
 
 ## 置き場と形式
 
-- 教材: `material/21days-curriculum/dayNN_*.md`（NN は2桁）。付録は `appendix_*.md`。
+- 教材: `material/30days-curriculum/dayNN_*.md`（NN は2桁）。付録は `appendix_*.md`。
 - `material/` 直下の旧形式ファイル（`01_setup_environment.md` など）は今の `app/` と合っていない。新教材の材料にせず、執筆が終わったら削除する。
 - コードブロックの1行目に書き込み先を書く。Python は `# filepath: app/...`、Jinja テンプレートは `{# filepath: app/templates/... #}`、
   素の HTML は `<!-- filepath: ... -->`。
@@ -162,7 +162,7 @@
 
 ```bash
 npm run lint:text                                                        # Gate 1（textlint）
-bash scripts/curriculum-qa/check_quality.sh material/21days-curriculum/  # Gate 2（構造検査・corpus 検査・writing-lint）
+bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/  # Gate 2（構造検査・corpus 検査・writing-lint）
 bash script/ci-fast.sh                                                   # black・isort・flake8・mypy
 ```
 

@@ -11,7 +11,7 @@
 # この教材のゲートが開いてしまう。次のどちらかのときだけ印を置く。
 #   1. スキル名が `redmine-clone:material-writing` に完全一致する
 #   2. スキル名が `material-writing` に完全一致し、かつ CLAUDE_PROJECT_DIR がこのリポジトリ
-#      （material/21days-curriculum と .claude/skills/material-writing/SKILL.md を持つ）である
+#      （material/30days-curriculum と .claude/skills/material-writing/SKILL.md を持つ）である
 # どちらの場合も、このリポジトリの SKILL.md に canary（MW-CANARY-REDMINE-<6桁16進>）が
 # あることを確かめる。canary が無い SKILL.md は、sync か手作業で別リポジトリの版に
 # 置き換わった疑いがあるので印を置かない。
@@ -34,7 +34,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 
 ROOT="${CLAUDE_PROJECT_DIR:-}"
 [[ -n "$ROOT" ]] || exit 0
-[[ -d "$ROOT/material/21days-curriculum" ]] || exit 0
+[[ -d "$ROOT/material/30days-curriculum" ]] || exit 0
 SKILL_MD="$ROOT/.claude/skills/material-writing/SKILL.md"
 [[ -f "$SKILL_MD" ]] || exit 0
 

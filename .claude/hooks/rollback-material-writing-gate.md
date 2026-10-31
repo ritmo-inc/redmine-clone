@@ -55,7 +55,7 @@ rm .claude/hooks/material-writing-gate.sh .claude/hooks/material-writing-skill-m
 
 1. 書き込み先がこのリポジトリの `material/` 配下の `.md`
    （`Write` / `Edit` / `MultiEdit` のパス、または `Bash` の書き込みコマンドの中に現れるパス）
-   ここでの「このリポジトリ」は `material/21days-curriculum` を持つ `$CLAUDE_PROJECT_DIR`
+   ここでの「このリポジトリ」は `material/30days-curriculum` を持つ `$CLAUDE_PROJECT_DIR`
 2. そのセッションで `material-writing` を一度も読み込んでいない
 3. `.claude/disable-material-writing-gate` が置かれていない
 
@@ -77,7 +77,7 @@ touch "${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)/<セッシ
 ## filepath 一致検査の枠（material_filepath_frame.py）
 
 ゲートが印を確かめて通した Write / Edit / MultiEdit のうち、書き込み先が
-`material/21days-curriculum/dayNN_*.md` のものだけ、`material_filepath_frame.py` を起動する。
+`material/30days-curriculum/dayNN_*.md` のものだけ、`material_filepath_frame.py` を起動する。
 枠がやるのは次の4つまで。
 
 1. 入力の解析（Write は `content` 全体、Edit / MultiEdit は現ファイルに置換を当てて適用後の内容を組み立て直す）

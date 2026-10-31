@@ -31,9 +31,9 @@ INPUT="$(cat 2>/dev/null || true)"
 command -v jq >/dev/null 2>&1 || exit 0
 
 # cwd ガード: このリポジトリでなければ何もしない。リポジトリ名ではなく
-# material/21days-curriculum の有無で見るので、worktree や別名のチェックアウトでも効く。
+# material/30days-curriculum の有無で見るので、worktree や別名のチェックアウトでも効く。
 CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-}"
-[[ -n "$CLAUDE_PROJECT_DIR" && -d "$CLAUDE_PROJECT_DIR/material/21days-curriculum" ]] || exit 0
+[[ -n "$CLAUDE_PROJECT_DIR" && -d "$CLAUDE_PROJECT_DIR/material/30days-curriculum" ]] || exit 0
 
 # 対象ファイルパスを stdin JSON から取得（過去バグ(1)）
 FILE_PATH="$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty' 2>/dev/null || true)"

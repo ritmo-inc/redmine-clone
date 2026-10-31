@@ -104,7 +104,7 @@ def find_missing(text: str, root: Path) -> list[tuple[int, str]]:
 
 
 def main(argv: list[str]) -> int:
-    args = argv[1:] or ["material/21days-curriculum"]
+    args = argv[1:] or ["material/30days-curriculum"]
     targets: list[Path] = []
     for a in args:
         p = Path(a)

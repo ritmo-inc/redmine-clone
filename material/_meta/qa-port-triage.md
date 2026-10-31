@@ -58,15 +58,15 @@ scaffold に依存するものが Phase 3.7。
 | `check_scaffold_src_sync.py` | 削除 | scaffold 配布物（scripts/_*）と src/ のずれ検査。scaffold は Phase 3.7 で設計する |
 | `check_setext_heading.py` | Flask 向けに作り直す | 同上 |
 | `check_step_length.py` | そのまま | 変更なし |
-| `check_step_ref.py` | そのまま | 教材の置き場のパス（30days→21days）だけ置換 |
+| `check_step_ref.py` | そのまま | 教材の置き場のパスを material/30days-curriculum にする（姉妹教材と同じ名前。21日の間は 21days に置換していた） |
 | `check_step_time.py` | Flask 向けに作り直す | 日ごとの例外表 NO_TABLE_DAYS を redmine 用に（表を持たない日は作らないので空） |
 | `check_tag_balance.py` | 削除 | JSX タグの開閉の収支を TS の字句解析（mask_code）で数える。Jinja のブロック（{% for %}/{% endfor %}）の収支は別物で、写経ビルドと一緒に作る |
 | `check_tech_stack.py` | Flask 向けに作り直す | 作り直し: 指定 UI ライブラリ必須・別ライブラリ禁止 → 他フレームワーク（Django・FastAPI ほか）の import、`# type: ignore`・`# noqa`、jQuery・Chart.js・D3.js の禁止 |
 | `check_terms.py` | Flask 向けに作り直す | 同上 |
 | `check_tone.py` | そのまま | 変更なし |
 | `check_unclosed_screen.py` | 削除 | 閉じていない JSX ファイルの画面を見せていないかの検査。check_tag_balance に依存 |
-| `check_unused_image.py` | そのまま | 教材の置き場のパス（30days→21days）だけ置換 |
-| `check_variants.py` | そのまま | 教材の置き場のパス（30days→21days）だけ置換 |
+| `check_unused_image.py` | そのまま | 教材の置き場のパスを material/30days-curriculum にする（姉妹教材と同じ名前。21日の間は 21days に置換していた） |
+| `check_variants.py` | そのまま | 教材の置き場のパスを material/30days-curriculum にする（姉妹教材と同じ名前。21日の間は 21days に置換していた） |
 | `check_version_split.py` | 削除 | 「完成版」の並びの検査。build_day_snapshots の starts_module（TS の export 判定）に依存。Phase 3.8 で作り直す |
 | `check_visualization.py` | Flask 向けに作り直す | 日ごとの例外表（SCREENSHOT_EXEMPT・Mermaid 必須の日）を redmine 用にする。Day が無いので空。必須の日はモジュール定数 REQUIRED_MERMAID_DAYS に出した |
 | `check_why.py` | Flask 向けに作り直す | 検査対象の言語を tsx 系から CODE_LANGS と同じ顔ぶれに |
