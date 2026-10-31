@@ -1,0 +1,24 @@
+{
+  "resume": [
+    "セッションが切れたら、このファイル → reader-tree の最新 tag → git log の順に読んで再開する（プラン §12）。",
+    "1. このファイルの phase・next・reader_tree.last_tag・reader_tree.days を読む。",
+    "2. git -C build/reader-tree tag --list 'day-*' と git -C build/reader-tree log --oneline -5 で、reader-tree の最新 tag と HEAD を見る。last_tag と食い違えば reader-tree の側が正しい（snapshot の後に commit し忘れた）。このファイルを直して commit する。",
+    "3. git log --oneline -10（本体）で、最後の教材の commit と progress.json の material_commit を突き合わせる。",
+    "4. build/reader-tree が無いか壊れている: git clone build/reader-tree.git build/reader-tree で bare の写しから戻し、git -C build/reader-tree remote rename origin backup（init が付ける remote の名前にそろえる）。",
+    "5. bare の写しも無い: python3 scripts/loop-runner/loop_runner.py init で Day0 から作り直し、Day1 から apply（教材から）→ verify → snapshot を順に回す。教材のフェンスが reader-tree の写しなので、教材から組み直せる。",
+    "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
+  ],
+  "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
+  "phase": "3.8",
+  "next": "Day01〜03 の試作（別の作業。cwd=redmine-clone のセッションで material-writing の SKILL.md を読んでから書く）。1 Step ごとに reader-tree の実コードを変え → loop_runner.py verify → 実ファイルから写して Step を書く → フックの filepath 一致検査を通す → reader-tree と本体の commit を対にし、ここの days に記録する。",
+  "reader_tree": {
+    "path": "build/reader-tree",
+    "backup": "build/reader-tree.git",
+    "remote": "backup",
+    "branch": "main",
+    "last_tag": null,
+    "days": {}
+  },
+  "steps": {},
+  "gates": {}
+}

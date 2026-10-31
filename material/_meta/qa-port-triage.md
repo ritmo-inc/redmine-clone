@@ -46,6 +46,23 @@ create_app・表の登録・GET の全画面・その Day までのテストを�
   scaffold は作業ツリーから作るので、commit していない tracked ファイルの変更があれば build が止まる（書きかけの秘密の値が ZIP に入った実例を検証で再現した）。
   test_build_zip は SELF_TESTS に元から入っており（check_quality.sh が毎回呼ぶ）、git archive の HEAD で ZIP を作る。
 
+## Phase 3.8 で足したもの・変えたもの（2026-10-31）
+
+差し込み規約を `material/_meta/fence-spec.md` の1か所に決め、写経ビルドを Flask 向けに作り直した。
+
+- 足したもの: `flask_snapshots.py`（差し込みエンジン。フェンスの読み取り・(a) 全体と (b) アンカーの当て方・§3-2 の前処理と包含判定・
+  日割りから Day のツリーとフェンスを作る generate・Day0 から app/ まで一周する roundtrip）、`scripts/loop-runner/loop_runner.py`
+  （apply_day / verify_day / snapshot_day・reader-tree の init・日割りだけで回す validate）、自己テスト `test_flask_snapshots.py`・
+  `test_material_filepath_frame.py`（§3-2 の4種）・`test_loop_runner.py`。SELF_TESTS に3本入れたので 29 本。
+- 変えたもの: `check_day_trees.py` のデータ作成（4人・プロジェクト・タスク・コメント）を `DATA` に切り出し、巡回と verify_day が同じものを使う。
+  フック `.claude/hooks/material_filepath_frame.py` は枠（warn）から本体（deny）にした。
+- 作り直さずに置き換えたもの（下の表の「Phase 3.8 で作り直す」）: `build_day_snapshots.py` は loop-runner と flask_snapshots に、
+  `check_complete_code.py`・`check_complete_section_fences.py`・`check_version_split.py`（「完成コード全体」節と版の並びの検査）は、
+  fence-spec でブロックを (a)・(b) の2種類に限り、apply が当てられないブロックを FenceError にし、フックが reader-tree との一致を見る形で要らなくなった。
+  `check_tag_balance.py`（タグの開閉）は、Jinja の開閉の誤りが verify_day の巡回でテンプレートの描画エラー（500）として出るので作らない。
+- verify_day の本体（pytest・空の DB からの flask db upgrade・flask run と DOM の確認ポイント）は Flask の入った python が要るので、
+  check_quality.sh からは呼ばない。`python3 scripts/loop-runner/loop_runner.py --python <venv の python> validate` で回す（Day1〜29 で約6分）。
+
 ## check_quality.sh の顔ぶれ（基準値）
 
 | 一覧 | 移植前（task-app） | 移植後（redmine-clone） |
