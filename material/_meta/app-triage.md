@@ -425,3 +425,13 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   create の 500 は Day 20 から起きる。3件のテストはどれも Day 20 に置いた（Day 19 に置くと validates が無く 302 になり verify 19 が落ちた）。`pytest` 135 passed。
   reader-tree は `fix-step 19 2`（create）と `fix-step 20 1`（edit・toggle）。Day 19 Step 2 の写経が 4 行増え、見積もりは 135→137 分（了承済みの超過の内）。
   Day 20 Step 1 は 1 行増え、見積もりの分は変わらない。
+- F4（コメントのあるタスク・タスクのあるプロジェクトを消すと失敗する）: `Task.comments` にも `Project.tasks` にも cascade が無く、親を `db.session.delete` すると
+  SQLAlchemy は子を消さずに外部キーを NULL にする `UPDATE` を出していた。`comments.task_id` も `task.project_id` も NOT NULL なので IntegrityError になり、
+  delete の `except` が rollback して「削除に失敗しました。」を出していた（タスクは Day 23 でコメントが入ってから、プロジェクトは Day 18 の削除のビューからずっと）。
+  どちらの関係にも `cascade="all, delete-orphan"` を付けた（プロジェクトを消すとタスクが、タスクを消すとコメントが一緒に消える）。ORM の設定だけで表の定義は変わらないので
+  migration は要らない（`task.project_id` の `ondelete="CASCADE"` は SQLite が外部キーを見ないので効いていなかった。DB 側に寄せると reader の migration の鎖を
+  書き換えることになるので ORM 側で直した）。他の子も調べた: `project_members` は secondary なので SQLAlchemy が行を消す。時間の記録は表ではなく `task.time_spent` の列。
+  ユーザーを消す画面は無いので `User.comments`・`created_tasks` 等は今回触らない。テストを先に足して赤を確かめた（3 failed: 失敗の redirect）。
+  `test_delete_project_with_tasks_deletes_its_tasks` は Day 18、コメントの2件は Day 23。`pytest` 138 passed・ci-fast rc=0・verify 16/18/20/23/24 問題 0・
+  day-30-end の app/ と app/ は一致。reader-tree は `fix-step 16 3`（project.py）と `fix-step 23 2`（task.py）。どちらも写経が 2 行増え、Day 23 の見積もりは 105→106 分。
+  Day 16・23 の教材は新しい day-NN-end から写し直しが要る（replay で落ちる）。

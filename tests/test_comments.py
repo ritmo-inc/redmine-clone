@@ -107,3 +107,41 @@ def test_other_user_cannot_edit_or_delete_comment(client, scenario):
     client.post(f"/comments/{comment.id}/edit", data={"content": "changed"})
     client.post(f"/comments/{comment.id}/delete")
     assert [c.content for c in _comments(scenario.task_id)] == ["original"]
+
+
+def _add_comment(scenario, content):
+    from app.models.comment import Comment
+
+    comment = Comment(
+        content=content, task_id=scenario.task_id, user_id=scenario.member_id
+    )
+    db.session.add(comment)
+    db.session.commit()
+
+
+@pytest.mark.day(23)
+def test_delete_task_with_comments_deletes_comments(client, scenario):
+    # comments.task_id は空にできないので、タスクを消すならコメントも一緒に消す
+    from app.models.task import Task
+
+    _add_comment(scenario, "first")
+    _add_comment(scenario, "second")
+    scenario.login(client, "member")
+    response = client.post(f"/tasks/{scenario.task_id}/delete/")
+    assert response.headers["Location"] == f"/projects/{scenario.project_id}/"
+    db.session.expire_all()
+    assert db.session.get(Task, scenario.task_id) is None
+    assert _comments(scenario.task_id) == []
+
+
+@pytest.mark.day(23)
+def test_delete_project_with_commented_task_deletes_comments(client, scenario):
+    from app.models import Project
+
+    _add_comment(scenario, "first")
+    scenario.login(client, "member")
+    response = client.post(f"/projects/{scenario.project_id}/delete/")
+    assert response.headers["Location"] == "/projects/"
+    db.session.expire_all()
+    assert db.session.get(Project, scenario.project_id) is None
+    assert _comments(scenario.task_id) == []

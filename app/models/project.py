@@ -58,8 +58,10 @@ class Project(Base):
         back_populates="member_projects",
     )
 
-    # プロジェクトのタスク（一対多の関係）
-    tasks = db.relationship("Task", back_populates="project", lazy=True)
+    # プロジェクトのタスク（一対多）。task.project_id は空にできないので、プロジェクトと一緒に消す
+    tasks = db.relationship(
+        "Task", back_populates="project", lazy=True, cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<Project {self.name}>"

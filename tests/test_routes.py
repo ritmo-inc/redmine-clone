@@ -521,3 +521,17 @@ def test_toggle_task_complete_hides_exception_text(client, scenario, monkeypatch
     assert response.status_code == 200
     assert "secret internal detail" not in html
     assert "タスクの状態を変更できませんでした。" in html
+
+
+@pytest.mark.day(18)
+def test_delete_project_with_tasks_deletes_its_tasks(client, scenario):
+    # task.project_id は空にできないので、プロジェクトを消すならタスクも一緒に消す
+    from app.models import Project
+    from app.models.task import Task
+
+    scenario.login(client, "member")
+    response = client.post(f"/projects/{scenario.project_id}/delete/")
+    assert response.headers["Location"] == "/projects/"
+    db.session.expire_all()
+    assert db.session.get(Project, scenario.project_id) is None
+    assert db.session.get(Task, scenario.task_id) is None

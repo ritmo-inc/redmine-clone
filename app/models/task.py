@@ -103,8 +103,10 @@ class Task(Base):
     )
     project = relationship("Project", back_populates="tasks")
 
-    # コメント機能のリレーションシップ
-    comments = relationship("Comment", back_populates="task", lazy="dynamic")
+    # comments.task_id は空にできないので、タスクを消すときはコメントも一緒に消す
+    comments = relationship(
+        "Comment", back_populates="task", lazy="dynamic", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<Task {self.id} {self.title}>"
