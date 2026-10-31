@@ -69,7 +69,7 @@
       "08": {
         "tag": "day-08-end",
         "reader_commit": "02a38114df4f55a003c7398e155b84e2cdfa3956",
-        "material_commit": null,
+        "material_commit": "48de0a1",
         "at": "2026-10-31T05:27:59+00:00"
       },
       "09": {
@@ -518,6 +518,36 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
       }
+    ],
+    "08": [
+      {
+        "step": "1",
+        "title": "create_app に DB をつなぐ",
+        "minutes": 22,
+        "reader_commit": "4f95d04",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "User モデルを書く",
+        "minutes": 19,
+        "reader_commit": "fa774d6",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない（instance/ は .gitignore で外れる）"
+      },
+      {
+        "step": "4",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -730,6 +760,21 @@
       "evidence": "コードは reader-tree の day 19 step 1〜5 の commit から写した（task.py は 8 ブロック、detail.html は 2 ブロック）。flask routes・ModuleNotFoundError（step 1 の commit の写し）・flask shell の app.debug と SESSION_COOKIE_SECURE（--debug 有無）は reader-tree の venv で day-19-end の写しから採った。画像 3 枚と画面の文言（作成・保存後の flash・UTC の時刻・nl2br で <b> がそのまま出る・プロジェクトが無いときの flash・他人のタスクの flash・未ログインの login?next=）は Playwright（Chromium）で flask run --debug と --debug なしの両方で採った。Cookie の secure は --debug で false・なしで true、Chromium は http://127.0.0.1 で Secure の Cookie も送りログインできた。エラー文（TemplateNotFound・TemplateSyntaxError の endfor/endblock・UndefinedError projct・BuildError detial・AssertionError 重複 endpoint・NameError task_bp・This field is required.・Not a valid choice.・期限のエラー・no changes added to commit）は写しを壊して採った。git status・commit の出力は bare の origin を持つ写しで採った",
       "not_verified": "Windows・macOS の実機、Edge・Safari・Firefox での Secure の扱い、日本語の Chrome の required の吹き出しの文面（headless Chromium は英語の Please fill out this field.）、開発者ツールの Application 画面の見た目（Cookie の値は Playwright で確認）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
       "for_integrator": "前の日（Day 18）へのリンクは Day 18 のファイル名が決まっていないので置いていない。最後の通し読みで「前の日」のリンクを足す"
+    },
+    "08": {
+      "date": "2026-10-31",
+      "material": "day08_データベースとUserモデル.md",
+      "minutes_total": 104,
+      "minutes_note": "Step の見出しと表の分は 22+19+10+3=54（日割りと同じ）。説明とエラーの分 50 分を足した約 104 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day08 単体で 0",
+      "check_quality": "Day08 単体の Step 1〜8 は PASS。corpus の FAIL は他の書き手の書きかけ（day09 の crossref・day20 の未参照画像）だけ",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 8 問題 0 件（day-08-end を取り出したツリー・pytest 4 passed・GET / → 200 h1 Redmine Clone、GET /no-such-page → 404 h1 404 の DOM 各 1/1）",
+      "loop_replay": "replay 8 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day8 checks は本文 Step 3 の確認ポイントと一致。変更なし",
+      "evidence": "app/__init__.py は import に追加＋create_app の前に追加／db の後に追加／create_app を置き換え（省略記号）×2 の 4 ブロック、user.py はファイル全体＋User を置き換え×2 の 3 ブロック（各 25 行以内）で step 1・2 の commit から写した。対話モードの出力（DB の URL・NameError _postgres_url・CreateTable・インスタンスの id/is_admin が None・TypeError と try/except・raise ValueError）は pty の Python 3.14 REPL で day-08 step1／end の写しから採り、パスの前半だけ /Users/taro に置き換えた。各エラー（ModuleNotFoundError・NameError Base/db/normalize_database_url・RuntimeError SQLALCHEMY_DATABASE_URI・ImportError base・InvalidRequestError・ArgumentError・MappedAnnotationError・AttributeError string）は写しを壊して実際に出した。Windows の URL の形は ntpath で計算したもので Windows 実機は未確認。Gate 3 は未実施"
     }
   },
   "decisions_prototype": {
