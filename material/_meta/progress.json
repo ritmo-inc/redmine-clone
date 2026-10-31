@@ -9,8 +9,8 @@
     "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
   ],
   "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
-  "phase": "4（Day05 まで教材済み。reader-tree は Day06〜30 を日割りから先に作った＝prebuilt）",
-  "next": "Phase 4: Day06〜30 の教材を並行で書く。決まりは下の prebuilt.writer_rules と scratchpad の p4/parallel-protocol.md。書き手は reader-tree を変えず、教材の Step K を reader-tree の「day NN step K:」の commit に合わせて書く（loop_runner.py replay N で照合）。コードを変えたくなったら止めて統合担当に報告する。",
+  "phase": "4（現在地は material/_meta/roadmap.md が正本。Day ごとの完了は下の steps）",
+  "next": "material/_meta/roadmap.md の「次の一手」を見る（目的と進め方は .agents/skills/course-mission/SKILL.md）",
   "reader_tree": {
     "path": "build/reader-tree",
     "backup": "build/reader-tree.git",
