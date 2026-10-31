@@ -1,0 +1,491 @@
+# Day 30: 祝賀と総まとめ
+
+Day 29 でナビにレポートと検索が並び、作る機能はすべてそろいました。Day 1 の時点では Python も入っていなかったパソコンで、今はログインしてプロジェクトとタスクを管理するアプリが動いています。本番の URL を知っている人なら、誰でも同じアプリを開けます。
+
+30 日目の今日は新しい機能を足しません。作ったものを画面とコードの両方から見直し、本番で最初から最後まで通して使ってみます。最後に、この先に何を学ぶかを 1 つ選びます。
+
+## 今日のゴール
+
+Day 30 を終えると、自分のアプリの URL の一覧とフォルダの並びを見て、どの画面がどのファイルから出ているかを説明できます。本番の URL で、登録からログアウトまでの操作を通して確かめた状態になります。次に学ぶことも 1 つ決まります。
+
+- [ ] `flask routes` でアプリの URL を全部出し、Blueprint ごとに数える
+- [ ] フォルダの並びと、1 つの URL がブラウザに画面を返すまでの道筋をたどる
+- [ ] `git log --oneline` で、Day 4 からの記録を見る
+- [ ] 本番の URL で、プロジェクトとタスクを作ってから完了にし、ダッシュボードとレポートで数を見る
+- [ ] 次に学ぶことを 1 つ選び、このアプリで最初に試すことを決める
+
+## なぜこれをやるのか
+
+29 日間は、毎日 1 つの機能を作ってきました。1 日ずつ見ると、そのたびに新しいファイルや書き方が出てきたはずです。並べて見直すと、どの機能も同じ部品の組み合わせでできていることが分かります。モデル・フォーム・ビュー関数・テンプレート・Blueprint の登録の 5 つです。
+
+この組み合わせが見えると、教材に無い機能も自分で足せるようになります。部品の置き場と足す順番が決まっているからです。今日は Step 1 で置き場を、Step 3 で順番を取り出します。
+
+Step 2 で本番を通して使うのは、手元と本番では動いている部品が違うからです。手元で動いた機能が本番でも動くかは、本番で開くまで分かりません。
+
+### 新しく学ぶ概念
+
+今日は新しい概念を足しません。今日使う命令と画面は、どれも Day 29 までに使ったものです。
+
+| 今日使うもの | 初めて使った日 |
+|------|------|
+| `poetry run flask routes` | Day 4（ルートの一覧を見る） |
+| `git log --oneline` | Day 4（記録の一覧を見る） |
+| `poetry run flask shell` | Day 9（アプリを読み込んだ対話モード） |
+| 本番の URL（`https://` から始まり `.onrender.com` で終わるもの） | Day 24（Render への公開） |
+
+## 実装ステップ一覧
+
+| ステップ | 作業内容 | 所要時間 |
+|---------|---------|---------|
+| Step 1 | 30日で作ったものを画面とコードで振り返る | 40分 |
+| Step 2 | 本番の URL で通しの操作を確かめる | 30分 |
+| Step 3 | 次に学ぶことを選ぶ | 20分 |
+
+**合計時間**: 約 90 分です。
+
+今日はコードを写しません。表の分は、命令を打って出力を読む時間と、ブラウザで画面を開く時間です。Render の自動デプロイを待つ時間はありません。今日は push しないからです。
+
+### Step 1: 30日で作ったものを画面とコードで振り返る（40分）
+
+アプリの URL・ファイル・記録の 3 つを順に出して、29 日分を 1 枚の地図にまとめます。地図があると、次に機能を足すときにどのファイルを開けばよいかを自分で決められます。
+
+#### URL を全部出す
+
+`redmine-clone` の中で次の命令を打ちます。`flask routes` は、アプリが受け付ける URL と、その URL を受け持つビュー関数の一覧を出す命令です。Day 4 では `/` のルートがまだ無いことをこの命令で確かめました。
+
+```text
+poetry run flask routes
+```
+
+出力は 44 行あります。前半は次のとおりです。
+
+```text
+Endpoint                   Methods    Rule
+-------------------------  ---------  --------------------------------------------------------
+comment.add_comment        POST       /comments/add
+comment.delete_comment     POST       /comments/<int:comment_id>/delete
+comment.edit_comment       GET, POST  /comments/<int:comment_id>/edit
+dashboard.index            GET        /dashboard/
+main.health                GET        /health
+main.index                 GET        /
+project.add_member         POST       /projects/<int:project_id>/members/add/
+project.create             GET, POST  /projects/create/
+project.delete             POST       /projects/<int:project_id>/delete/
+project.detail             GET        /projects/<int:project_id>/
+project.detail             GET        /projects/<int:project_id>
+project.edit               GET, POST  /projects/<int:project_id>/edit/
+project.list_projects      GET        /projects/
+project.members            GET        /projects/<int:project_id>/members/
+project.remove_member      POST       /projects/<int:project_id>/members/<int:user_id>/remove/
+report.index               GET        /report/
+report.weekly_report       GET        /report/weekly
+search.index               GET        /search/
+static                     GET        /static/<path:filename>
+```
+
+後半は次のとおりです。
+
+```text
+task.bulk_complete         POST       /tasks/bulk-complete
+task.create                GET, POST  /tasks/create/
+task.delete                POST       /tasks/<int:task_id>/delete/
+task.detail                GET        /tasks/<int:task_id>/
+task.edit                  GET, POST  /tasks/<int:task_id>/edit/
+task.list_tasks            GET        /tasks/
+task.my_tasks              GET        /tasks/my_tasks/
+task.quick_time_add        POST       /tasks/<int:task_id>/quick-time
+task.start_task            POST       /tasks/<int:task_id>/start
+task.stop_task             POST       /tasks/<int:task_id>/stop
+task.time_tracking         GET, POST  /tasks/<int:task_id>/time-tracking
+task.toggle_task_complete  POST       /tasks/<int:task_id>/toggle-complete
+user.change_password       GET, POST  /user/change_password
+user.change_password       GET, POST  /change_password
+user.edit_profile          GET, POST  /profile/edit
+user.edit_user             GET, POST  /users/<int:user_id>/edit
+user.edit_user             GET, POST  /user/<int:user_id>/edit
+user.list_users            GET        /users
+user.login                 GET, POST  /login
+user.logout                GET, POST  /logout
+user.profile               GET        /profile
+user.register              GET, POST  /register
+user.view_user             GET        /user/<int:user_id>
+```
+
+1 列目の `Endpoint` は `url_for` に渡す名前です。`.` の左が Blueprint の名前で、右がビュー関数の名前です。2 列目は受け付ける HTTP の種類で、3 列目がブラウザのアドレスバーに出る URL です。`<int:task_id>` の部分には `4` のような番号が入ります。
+
+1 列目の `.` の左で数えると、行は次のように分かれます。`static` は Flask が最初から持っている行で、`favicon.ico` のような配布のファイルを返します。
+
+| Blueprint | 行の数 | ファイル | 作った日 |
+|------|------|------|------|
+| `main` | 2 | `app/routes/main.py` | Day 6（トップ）・Day 28（`/health`） |
+| `user` | 11 | `app/routes/user.py` | Day 12・13・25 |
+| `project` | 9 | `app/routes/project.py` | Day 17・18・22 |
+| `task` | 12 | `app/routes/task.py` | Day 19・20・21・26 |
+| `comment` | 3 | `app/routes/comment.py` | Day 24 |
+| `search` | 1 | `app/routes/search.py` | Day 27 |
+| `dashboard` | 1 | `app/routes/dashboard.py` | Day 28 |
+| `report` | 2 | `app/routes/report.py` | Day 29 |
+
+合わせて 41 行です。`project.detail` のように同じ名前が 2 行あるのは、1 つのビュー関数に `@project_bp.route` を 2 つ重ねて、URL を 2 つ付けたからです。最後の `/` が無い URL で開いても、同じ画面が出ます。
+
+#### フォルダの並びを見る
+
+VS Code の左の一覧で `app` を開くと、29 日分のファイルが次の並びで入っています。読むだけで、新しく作るファイルはありません。
+
+```text
+redmine-clone/
+├── app/
+│   ├── __init__.py   ← create_app。Day 4 から毎日少しずつ育った
+│   ├── models/       ← 表の形（User・Project・Task・Comment）
+│   ├── forms/        ← 入力欄と入力のチェック
+│   ├── routes/       ← Blueprint ごとのビュー関数
+│   ├── templates/    ← 画面の HTML（base.html を継承する）
+│   └── core/         ← エラーページ・入力の例外・ダッシュボードの集計
+├── migrations/       ← flask db migrate が作った、表の変更の記録
+├── config.py         ← Day 5 の Config
+├── gunicorn.conf.py  ← 本番でアプリを動かすサーバーの設定
+├── render.yaml       ← Render に渡す、本番の作り方と起動のしかた
+└── pyproject.toml など
+```
+
+`models`・`forms`・`routes`・`templates` の 4 つは、どの機能でも中身の役目が同じです。タスクの機能なら `models/task.py`・`forms/task.py`・`routes/task.py`・`templates/task/` の 4 か所にあります。コメントの機能も `comment` の名前で同じ 4 か所にそろっています。ファイルの名前を機能の名前（ドメイン名）にそろえてきたので、探す場所が名前から決まります。
+
+#### 1 つの URL を最後までたどる
+
+URL の一覧とフォルダの並びをつなげます。例として、タスクの詳細画面 `/tasks/4/` を開いたときの道筋をたどります。
+
+```mermaid
+flowchart LR
+    A["ブラウザ<br>GET /tasks/4/"] --> B["create_app が登録した<br>task_bp（url_prefix /tasks）"]
+    B --> C["routes/task.py の<br>detail(task_id=4)"]
+    C -->|"db.get_or_404"| D[("データベース<br>task の表")]
+    D -->|"Task のオブジェクト"| C
+    C -->|"render_template"| E["templates/task/detail.html<br>（base.html を継承）"]
+    E -->|"HTML"| A
+```
+
+図の C にあたるビュー関数を、`app/routes/task.py` で開いて読みます。VS Code で `Ctrl+F`（macOS は `Cmd+F`）を押し、`def detail` を探すと見つかります。自分で写してきたファイルの中に、次のブロックと同じ関数があります。今日は読むだけで、打ちません。
+
+```text
+@task_bp.route("/<int:task_id>/")
+@login_required
+def detail(task_id):
+    # タスクを取得
+    task = db.get_or_404(Task, task_id)
+
+    # ユーザーがこのタスクにアクセス可能かチェック
+    if not _can_access_task(task):
+        flash("このタスクにはアクセスできません。", "error")
+        return redirect(url_for("project.list_projects"))
+
+    # タスクのコメントを取得（古い順） - 簡単なリスト処理
+    comments = []
+    if hasattr(task, "comments"):
+        comments = sorted(task.comments, key=lambda x: x.created_at)
+
+    return render_template(
+        "task/detail.html",
+        task=task,
+        comments=comments,
+        can_edit=_can_edit_task(task),
+        can_delete=_can_delete_task(task),
+    )
+```
+
+25 行の中に、別々の日に覚えた書き方が並んでいます。
+
+| 行 | していること | 覚えた日 |
+|------|------|------|
+| `@task_bp.route("/<int:task_id>/")` | URL の番号を `task_id` として受け取る | Day 6（Blueprint） |
+| `@login_required` | ログインしていなければログイン画面へ送る | Day 13 |
+| `db.get_or_404(Task, task_id)` | 番号の行を取り出す。無ければ 404 の画面にする | Day 7・Day 9 |
+| `flash(…)` と `redirect(url_for(…))` | お知らせを残して別の画面へ送る | Day 12 |
+| `render_template("task/detail.html", …)` | テンプレートに値を渡して HTML を作る | Day 6 |
+
+ほかのビュー関数も、骨組みはこの形です。上で URL と権限を決め、真ん中でデータベースから取り出すか保存し、最後に `render_template` か `redirect` で返します。Day 28 のダッシュボードはこの「真ん中」を `dashboard_service.py` に分けました。それでも上と最後の形は変わっていません。
+
+#### 画面で確かめる
+
+手元のアプリを起動して、地図が画面と合っているかを見ます。
+
+```text
+poetry run flask run --debug
+```
+
+`http://127.0.0.1:5000/` を開いてログインし、ナビの「プロジェクト」から、タスクのあるプロジェクトを 1 つ開きます。
+
+![プロジェクト「社内報」の詳細画面。上にメンバー・編集・削除のボタン、中ほどに総タスク 4 件と 25.0% の緑の帯、下にタスク 4 件の表](./screenshots/day30/project-detail.png)
+
+この 1 枚にも、作った日の違う部品が集まっています。
+
+| 画面の部分 | 出しているファイル | 作った日 |
+|------|------|------|
+| 上の黒いナビのリンク | `templates/base.html` | Day 10 から Day 29 まで少しずつ足した |
+| 「社内報」の見出しと「active」の札 | `templates/project/detail.html` | Day 17 |
+| メンバー・編集・削除のボタン | `templates/project/detail.html` | Day 22 |
+| タスクの表 | `templates/task/_table.html` | Day 21（部品にした）・Day 22（ここに置いた） |
+| 総作業時間 `1:30` の書き方 | `format_time` のフィルター（`app/__init__.py`） | Day 17 |
+
+表の中のタスクの名前を押すと詳細画面が開きます。アドレスバーの URL が `/tasks/` と番号の形になっていることを確かめます。さっきたどった `detail` の関数が返した画面です。
+
+![タスク「表紙の写真を選ぶ」の詳細画面。見出しの横は進行中の札、右上は編集・完了にする・削除のボタン、中ほどは作業時間 1:30 と開始・+30分のボタン、下は hanako と taro のコメント](./screenshots/day30/task-detail.png)
+
+`detail` の関数が `render_template` に渡したのは `task`・`comments`・`can_edit`・`can_delete` の 4 つでした。作業時間のボタンが出ているのは `can_edit` が `True` だからで、コメントが古い順に並ぶのは `sorted` で並べ替えたからです。画面のどの部分も、関数の最後の `return render_template(…)` で渡した値から作られています。確かめたら Ctrl+C で止めます。
+
+#### 記録を見る
+
+最後に Git の記録を出します。
+
+```text
+git log --oneline
+```
+
+1 行が 1 回の commit です。上ほど新しく、一覧の最後の行は Day 4 で最初に記録した「配布物を展開した直後の状態」です。行の先頭の 7 文字は人によって違います。
+
+行が画面に収まらないと、最後の行に `:` が出て止まります。これはページャー（長い出力を 1 画面ずつ見せる仕組み）が動いている印です。スペースキーで次の画面へ進み、`q` を押すと終わってターミナルに戻ります。
+
+#### 確認ポイント
+
+- `poetry run flask routes` の出力の最後の行が `user.view_user` で始まる
+- 1 列目の `.` の左を数えると、表のとおり 41 行に分かれる
+- プロジェクトの詳細画面からタスクを開くと、URL が `/tasks/` と番号の形になる
+- `git log --oneline` の一覧の最後の行に「配布物を展開した直後の状態」がある
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `Error: Could not locate a Flask application.` | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+| `flask routes` の行が上の一覧より少ない | どこかの Day の Blueprint の登録が抜けている | 少ない Blueprint の名前を上の表で探し、その Day の「`… を登録する`」の Step を見直す |
+| `git log` の後にターミナルへ戻れない | ページャーが動いたまま | `q` を押す |
+| `fatal: not a git repository` | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+
+### Step 2: 本番の URL で通しの操作を確かめる（30分）
+
+本番で、登録からログアウトまでを 1 回通して使います。Day 24 からは機能を足すたびに、その機能の画面だけを本番で開いてきました。機能どうしをつなげて使うのは今日が初めてです。
+
+#### 手元と本番で違うもの
+
+本番で確かめ直す理由は、手元と本番で動いている部品が違うからです。
+
+| 項目 | 手元 | 本番（Render） | 決めている場所 |
+|------|------|------|------|
+| アプリを動かすサーバー | `flask run --debug` | gunicorn（`gunicorn -c gunicorn.conf.py`） | `render.yaml` の `startCommand` |
+| データベース | SQLite（`instance/site.db`） | PostgreSQL | 環境変数 `DATABASE_URL` |
+| `DATABASE_URL` の書き出し | `sqlite:///` | `postgres://` か `postgresql://` | `app/__init__.py` の `_postgres_url` が `postgresql+psycopg://` に書き換える |
+| 部品を入れる先 | `redmine-clone/.venv` | Render が起動に使う Python の環境 | `poetry.toml` と、本番の `POETRY_VIRTUALENVS_CREATE=false` |
+| 入れる部品 | pytest などの開発用も入る | `--only main` で動かすのに要る部品だけ | `render.yaml` の `buildCommand` |
+| Poetry の版 | 自分で入れた版 | `POETRY_VERSION` の 2.5.1 | `render.yaml` の `envVars` |
+| `SECRET_KEY` | `.env` に書いた値 | Render が作った乱数（`generateValue`） | `render.yaml` の `envVars` |
+| ログインの Cookie | `http://` でも送る | `https://` のときだけ送る | `app/__init__.py` の `SESSION_COOKIE_SECURE = not app.debug` |
+
+3 行目と 4 行目は、手元では一度も通らない道です。
+
+手元の `sqlite:///` の URL は `_postgres_url` を通りません。本番の URL は `postgresql+psycopg://` に書き換えないと、SQLAlchemy が入っていない別のドライバ（データベースとの通訳をする部品）を探して止まります。手元の `poetry.toml` は部品を `.venv` に入れる設定です。本番でも `.venv` に入れると、Render が起動に使う Python と部品の置き場が食い違うおそれがあります。本番の環境変数 `POETRY_VIRTUALENVS_CREATE=false` は `poetry.toml` より強く効きます。だから本番では `.venv` を作らず、起動に使う Python の環境へ部品を直接入れます。
+
+だから手元で全部の画面が開けても、本番の確かめは省けません。
+
+#### 本番を開く
+
+公開のときに開いた本番の URL を開きます。最初に、URL の最後に `/health` を足して開きます。
+
+```text
+{"status":"ok"}
+```
+
+この 1 行が出れば、本番のアプリが起動していて、PostgreSQL にもつながっています。Day 28 で作ったヘルスチェックの URL です。
+
+```mermaid
+flowchart LR
+    A["Render の起動"] --> B["flask db upgrade<br>（表を最新にする）"]
+    B --> C["gunicorn が<br>create_app() を呼ぶ"]
+    C --> D["DATABASE_URL を<br>postgresql+psycopg:// に書き換え"]
+    D --> E["GET /health<br>SELECT 1"]
+    E -->|"200 {status: ok}"| F["通しの操作を始める"]
+```
+
+#### 通しで操作する
+
+ナビの「ログイン」から、本番に登録したユーザーでログインします。本番にまだユーザーがいなければ、ナビの「登録」から作ってからログインします。本番のデータベースは手元の `instance/site.db` とは別のものなので、手元のユーザーでは本番にログインできません。
+
+ログインしたら、次の表を上から順に操作します。右の列のお知らせや表示が出れば、その行の機能は本番で動いています。プロジェクトとタスクの名前は自由です。この教材では「引っ越しの準備」と「段ボールを 20 箱もらう」で試しました。
+
+| 順 | 操作 | 出るもの | 作った日 |
+|------|------|------|------|
+| 1 | ナビの「プロジェクト」→「新規プロジェクト」→ 名前を入れて「保存」 | 「プロジェクトが作成されました。」 | Day 18 |
+| 2 | 作ったプロジェクトの詳細で「新規タスク」→ タイトルを入れ、プロジェクトと担当者（自分）を選んで「保存」 | 「タスクが作成されました。」 | Day 19 |
+| 3 | タスクの詳細の下でコメントを入れて「コメント投稿」 | `💬 コメントを投稿しました！` | Day 24 |
+| 4 | 作業時間の欄の「+30分」 | 「30分の作業時間を記録しました」と、作業時間の `0:30` | Day 26 |
+| 5 | 上の「完了にする」 | 「タスクを完了にしました」と、見出しの横の「完了」の札 | Day 20 |
+| 6 | ナビの「ダッシュボード」 | 「完了タスク」の札の数が 1 増えている | Day 28 |
+| 7 | ナビの「レポート」 | 「作業レポート」の見出しと完了率 | Day 29 |
+| 8 | ナビの検索欄にタスクの名前の一部を入れて Enter | 「件見つかりました」の行と、作ったタスクの行 | Day 27 |
+| 9 | ナビの「ログアウト」 | 「ログアウトしました。」 | Day 13 |
+| 10 | アドレスバーの URL の最後を `/dashboard/` にして開く | ログイン画面と「このページにアクセスするにはログインが必要です。」 | Day 13 |
+
+5 番まで進むと、タスクの詳細は次の形になります。
+
+![本番と同じ gunicorn と PostgreSQL で動かしたタスクの詳細。上に緑の「タスクを完了にしました」、見出しの横に完了の札、作業時間 0:30、sakura のコメント「近所のスーパーに聞いてみる」](./screenshots/day30/prod-task.png)
+
+この画像は、教材を作るときに本番と同じ起動のしかたで撮りました。gunicorn と PostgreSQL を使い、`--debug` を付けず、空のデータベースから上の表の 1 番から 10 番までを操作しています。どの行も表の右の列のとおりに出ました。
+
+この教材を作るときには、Render の画面と本番の URL そのものでは確かめられていません。本番の URL で表と違うものが出たら、次の「よくあるエラー」の表で探します。
+
+6 番と 7 番の数は人によって違います。前の Day までに本番で作ったタスクも一緒に数えるからです。6 番は 5 番の前と後で「完了タスク」が 1 つ増えていれば正しく動いています。
+
+10 番は、ログアウトしたので Cookie の中のログインの記録が消えたことを確かめています。10 番で画面が開いてしまうなら、ログアウトが本番で効いていません。
+
+#### 確認ポイント
+
+- 本番の `/health` が `{"status":"ok"}` を返す
+- 表の 1 番から 10 番まで、右の列のお知らせや表示が出る
+- ログアウトした後に `/dashboard/` を開くと、ログイン画面へ送られる
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| 正しいパスワードでログインしても、ログイン画面に戻される | アドレスバーの URL が `http://` で始まっている。本番の Cookie は `https://` のときしか送られない | URL の頭を `https://` に打ち直して開く |
+| 「メールアドレスまたはパスワードが正しくありません。」 | 手元にだけ登録したユーザーで本番にログインした | ナビの「登録」から本番にユーザーを作る |
+| 2 番で「保存」を押すと同じ画面に戻り、プロジェクトの欄の下に `This field is required.` | プロジェクトを選んでいない | プロジェクトの欄で 1 番で作ったプロジェクトを選んでから「保存」 |
+| 「タスクを作成するプロジェクトがありません。」 | 1 番の前に「新しいタスク」を開いた | 1 番でプロジェクトを作ってから開き直す |
+| ナビに「ユーザー」が出ない | 本番のユーザーは管理者ではない。手元で管理者にしたのは手元のデータベースの中だけ | このままで正しい。今日の表の操作に管理者は要らない |
+| `500 問題が発生しました` の画面 | 本番のアプリの中でエラーが起きた | Render のダッシュボードでサービスのログを開き、`Traceback` の最後の行を読む。同じ操作を手元の `poetry run flask run --debug` でもして、同じエラーが出るかを見る |
+
+### Step 3: 次に学ぶことを選ぶ（20分）
+
+この先に学ぶことを 1 つだけ選びます。1 つに絞るのは、2 つを同時に始めると、どちらも「作って動かす」ところまで届かないまま止まりやすいからです。
+
+#### 機能を足す順番
+
+選ぶ前に、29 日間で繰り返した順番を取り出しておきます。Day 14 からの機能は、何日かに分けて次の順で足しました。コメントなら、Day 23 でモデルとフォームを書いて表を足し、Day 24 でビュー関数・テンプレート・Blueprint の登録を足しています。
+
+```mermaid
+flowchart LR
+    A["モデル<br>models/"] --> B["フォーム<br>forms/"]
+    B --> C["flask db migrate<br>・upgrade"]
+    C --> D["ビュー関数<br>routes/"]
+    D --> E["テンプレート<br>templates/"]
+    E --> F["Blueprint の登録<br>・ナビのリンク"]
+    F --> G["flask run で確かめて<br>commit・push"]
+```
+
+表を変えない機能では A と C を飛ばします。Day 29 のレポートがその形で、ビュー関数から始めました。入力の無い画面では B も飛ばします。
+
+この順番で進めると、どの段階でも `flask run` で動きを確かめられます。モデルを書いた時点ではまだ画面がありませんが、Day 9 のように `flask shell` で行を入れて取り出せます。
+
+#### 何を学ぶかを選ぶ
+
+次の表から、やってみたいことに近い行を 1 つ選びます。右の列が、このアプリで最初に試すことです。
+
+| やってみたいこと | 次に学ぶこと | このアプリで最初に試すこと |
+|------|------|------|
+| 直した後に、前の機能が壊れていないかを機械に確かめさせたい | テスト（pytest） | `/health` を開いて `200` が返ることを確かめるテストを 1 本書く |
+| データベースの中身を直接見たい・自分で数えたい | SQL | 下の「SQL を 1 行だけ試す」 |
+| ボタンを押したとき、画面全体を読み込み直さずに一部だけ変えたい | JavaScript | タスクの詳細の「+30分」を押したときに、作業時間の欄だけを書き換える |
+| 見た目を自分好みに変えたい | CSS と Bootstrap の class | `base.html` のナビの `bg-dark` を `bg-primary` に変えて、色の変わり方を見る |
+| 何人かで同じアプリを作りたい | Git のブランチとプルリクエスト | 新しい機能を `main` とは別のブランチで作り、GitHub の画面で差分を見てから取り込む |
+
+pytest は配布の `pyproject.toml` の開発用の部品に入っていて、Day 3 の `poetry install` で入っています。手元で `poetry run pytest` を打つと、テストのファイルがまだ 1 本も無いので `no tests ran` で終わります。最初の 1 本を書くところから始められます。
+
+JavaScript の行は、この教材があえて使わなかった技術です。30 日の中では、ボタンを押すたびにフォームを送って画面ごと作り直す形にそろえました。この形のほうが、ブラウザ・Flask・データベースのやり取りを 1 往復ずつ追えるからです。
+
+#### SQL を 1 行だけ試す
+
+表の 2 行目は、今のアプリのまま試せます。`flask shell` から SQL（データベースに直接頼む命令の言葉）を送ります。
+
+```text
+poetry run flask shell
+```
+
+`>>>` の後ろに 1 行ずつ打ちます。
+
+```text
+>>> from app import db
+>>> db.session.execute(db.text("SELECT count(*) FROM task")).scalar()
+6
+>>> db.session.execute(db.text("SELECT status, count(*) FROM task GROUP BY status")).all()
+[('DONE', 2), ('IN_PROGRESS', 1), ('TODO', 3)]
+```
+
+数は手元のタスクの数で、人によって違います。上はタスクを 6 件入れた手元の結果です。
+
+1 行目は表 `task` の行の数を返します。2 行目は `status` の値ごとに組を作って数えます。Day 28 の `func.count` と `group_by` で書いた集計を、SQL で直接書いた形です。SQLAlchemy は Python の書き方をこの SQL に直してデータベースへ送っています。
+
+2 行目の結果は `DONE` のように大文字の名前で入っています。画面では「完了」と出る状態も、データベースの中では Enum の名前で保存されています。画面の言葉とデータベースの値の間で、モデルが訳しているのが分かります。確かめたら `exit()` で対話モードを終えます。
+
+#### 確認ポイント
+
+- 表から 1 行を選び、「次に学ぶこと」と「最初に試すこと」を 1 行で書ける
+- `flask shell` で `SELECT count(*) FROM task` を送ると、手元のタスクの数が返る
+
+#### よくあるエラー
+
+| エラーメッセージ | 原因 | 直し方 |
+|-----------------|------|--------|
+| `NameError: name 'db' is not defined` | `from app import db` を打たずに 2 行目を打った | `from app import db` を打ってから打ち直す |
+| `no such table: tasks` | 表の名前を `tasks` と打った | `task` に直す。表の名前はモデルの `__tablename__` で決まる |
+| `poetry run pytest` が `no tests ran` で終わる | テストのファイルがまだ無い | 正しい動き。最初のテストを書いてから打ち直す |
+
+## 今日手に入れたもの
+
+`flask routes` の 41 行とフォルダの並びを見比べて、どの URL がどのファイルのどの関数から出ているかをたどれるようになりました。どのビュー関数も「URL と権限を決める → データベースを使う → 画面を返すか別の URL へ送る」の形でできていることも確かめました。
+
+本番では、gunicorn と PostgreSQL の上で、登録からログアウトまでを 1 回通して使いました。次に学ぶことも 1 つ選びました。
+
+## 今日学んだ用語
+
+| 用語 | 意味 |
+|------|------|
+| `flask routes` | アプリが受け付ける URL と、受け持つビュー関数（エンドポイント）の一覧を出す命令 |
+| エンドポイント | `task.detail` のような、Blueprint の名前とビュー関数の名前を `.` でつないだ名前。`url_for` に渡す |
+| ページャー | 長い出力を 1 画面ずつ見せる仕組み。スペースキーで進み、`q` で終わる |
+| SQL | データベースに直接頼む命令の言葉。`SELECT count(*) FROM task` のように書く |
+| ドライバ | Python とデータベースの間で通訳をする部品。このアプリの PostgreSQL では psycopg |
+
+## 理解チェック
+
+今日出した一覧と、本番で操作した結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
+
+**Q1. タスクの詳細画面の見た目を変えたいとき、最初に開くファイルはどれですか。どうやって決めましたか。**
+
+A. `app/templates/task/detail.html` です。`flask routes` でタスクの詳細の URL が `task.detail` だと分かります。`task` の Blueprint は `app/routes/task.py` にあり、その `detail` の関数が `render_template("task/detail.html", …)` で画面を作っているからです。
+
+**Q2. 手元の `flask run --debug` では全部の画面が開けました。それでも本番で通して確かめたのはなぜですか。**
+
+A. 手元と本番では動いている部品が違うからです。本番は gunicorn と PostgreSQL で動き、`DATABASE_URL` の書き換えや `https://` だけで送る Cookie のように、手元では通らない道を通ります。手元で開けたことは、その道が動くことの証拠になりません。
+
+**Q3. 本番でログアウトした後に `/dashboard/` を開くと、ログイン画面へ送られました。どの行がそうさせていますか。**
+
+A. ダッシュボードのビュー関数に付けた `@login_required` です。ログアウトで Cookie からログインの記録が消えたので、`@login_required` がログイン画面へ送り、戻り先を `next` に入れました。
+
+## おわりに
+
+30 日間おつかれさまでした。Day 1 で Python を入れて版を表示したところから始まり、今は本番の URL で動くアプリと、Day 4 からの記録がそろっています。
+
+教材はここで終わりです。アプリはまだ終わりではありません。Step 3 で選んだ 1 つを、機能を足す順番に沿って試してみてください。
+
+---
+
+## 次に読むもの
+
+- 前の日: [Day 29](./day29_作業レポートとナビの仕上げ.md)
+- 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
+
+<!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
+
+---
+
+## 奥付
+
+| | |
+|---|---|
+| タイトル | Day 30: 祝賀と総まとめ |
+| 著者 | 磯貝光佑 |
+| 版 | 第1版（2026年10月31日） |
+
+© 2026 磯貝光佑
+
+本書は購入者個人の利用に限ります。本書に掲載されたコードの写経、および自分のプロジェクトへの転用・改変は自由です。本書（PDF・Markdown）および付属コードの再配布・転売・第三者との共有は、形態を問わず禁止します。
+
+<!-- textlint-enable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
