@@ -255,6 +255,7 @@ SELF_TESTS=(
   test_check_day_budget
   test_scaffold_manifest
   test_flask_snapshots
+  test_material_filepath_frame
   test_loop_runner
 )
 

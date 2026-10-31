@@ -74,19 +74,20 @@ mkdir -p "${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)"
 touch "${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)/<セッションID>"
 ```
 
-## filepath 一致検査の枠（material_filepath_frame.py）
+## filepath 一致検査（material_filepath_frame.py）
 
 ゲートが印を確かめて通した Write / Edit / MultiEdit のうち、書き込み先が
 `material/30days-curriculum/dayNN_*.md` のものだけ、`material_filepath_frame.py` を起動する。
-枠がやるのは次の4つまで。
+規則は `material/_meta/fence-spec.md` の §6 で、判定の実装は `scripts/curriculum-qa/flask_snapshots.py` を呼ぶ。
 
 1. 入力の解析（Write は `content` 全体、Edit / MultiEdit は現ファイルに置換を当てて適用後の内容を組み立て直す）
 2. filepath 付きブロックの抽出（Edit / MultiEdit は変わった行に触れるブロックだけ）
 3. 対象 Day の特定（ファイル名の `dayNN_`）
-4. 照合先の解決（`build/reader-tree` の tag `day-NN-end`、無ければ reader-tree の HEAD）
+4. 照合先の解決（`build/reader-tree` の tag `day-NN-end`、無ければ reader-tree の HEAD。そこから `day-(NN-1)-end` までの Step の commit も照合先）
+5. 包含判定（(a) は全体一致、(b) は印と省略記号を外した断片が照合先の連続した行に在るか）
 
-包含判定（ブロックが照合先ファイルと一致するか）はまだしない。fence-spec（Phase 3.8）が決まるまで、
-結果を additionalContext の warn と `${TMPDIR:-/tmp}/redmine-clone-filepath-frame-<uid>.log`（JSON Lines）に出すだけで、
-書き込みは止めない。枠が例外で落ちても書き込みは止めない（ゲートが `|| true` で呼ぶ）。
+一致しないブロックが1つでもあれば deny する（Phase 3.8 で warn から切り替えた）。検査が例外で止まったときも deny する。
+結果は `${TMPDIR:-/tmp}/redmine-clone-filepath-frame-<uid>.log`（JSON Lines）にも残る。自己テストは
+`scripts/curriculum-qa/test_material_filepath_frame.py`（check_quality.sh の SELF_TESTS）。
 
-枠だけを外すには `material_filepath_frame.py` を消す。ゲートはファイルが無ければ呼ばない。
+検査だけを外すには `material_filepath_frame.py` を消す。ゲートはファイルが無ければ呼ばない。

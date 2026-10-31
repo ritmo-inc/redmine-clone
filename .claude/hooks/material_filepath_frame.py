@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""filepath 一致検査の枠（Phase 3）。material-writing-gate.sh から、スキルを読んだセッションの
+"""filepath 一致検査（プラン §3-2）。material-writing-gate.sh から、スキルを読んだセッションの
 Day ファイルへの Write / Edit / MultiEdit のときだけ呼ばれる。
 
 教材に載せるコードは作業ツリーの実ファイルから写す（AGENTS.md の恒久ルール）。それを機械で
@@ -7,28 +7,31 @@ Day ファイルへの Write / Edit / MultiEdit のときだけ呼ばれる。
 ツリー、tag が無ければ reader-tree の HEAD である。本体の `app/` は完成形なので、途中の Day の
 コードとは一致しない。
 
-## 今の段階でやること（枠）
+前処理と判定の規則は material/_meta/fence-spec.md の §6 だけが定義で、実装は差し込みエンジン
+（scripts/curriculum-qa/flask_snapshots.py の scan_fences・contained）を呼ぶ。ループとフックで
+規則が割れないようにするため。
+
+## やること
 
 1. 入力の解析。Write は `content` 全体、Edit / MultiEdit は現ファイルに置換を当てて適用後の
    内容を組み立て直す。
 2. filepath 付きブロックの抽出。Write は全ブロック、Edit / MultiEdit は変わった行に触れる
    ブロックだけ。
 3. 対象 Day の特定（ファイル名の `dayNN_`）。
-4. 照合先の解決（reader-tree の tag か HEAD。各ブロックのパスが照合先に在るか）。
+4. 照合先の解決。`day-NN-end`（無ければ HEAD）と、そこから `day-(NN-1)-end` までの間の commit。
+5. 包含判定。(a) は全体一致、(b) は断片ごとの連続部分列。fence-spec に合わないブロックもここで落とす。
 
-包含判定（ブロックが照合先の連続部分列か）はまだしない。アンカー印と省略記号の書式を決める
-fence-spec が Phase 3.8 で確定するまで、判定は「fence-spec 未確定のため warn」とし、
-書き込みは止めない。判定の本体は fence-spec の確定後、Day01〜03 の試作より前に入れる。
+一致しないブロックが1つでもあれば deny する（permissionDecision）。
 
 ## 出力
 
-- stdout: PreToolUse の JSON（`additionalContext` に warn の要約）。permissionDecision は付けない。
+- stdout: PreToolUse の JSON。deny のときは permissionDecision と理由、通るときは additionalContext に要約。
 - ログ: `${TMPDIR:-/tmp}/redmine-clone-filepath-frame-<uid>.log` に1件1行の JSON。
-  実セッションで枠が起動したことの証跡にする。
 
 ## 契約
 
-例外で落ちても書き込みは止めない（呼び出し側が `|| true`）。判定できない入力は何も出さずに終わる。
+例外で落ちたときも deny する（判定できないまま通すと、手で打ったコードが黙って教材に入る）。
+理由に例外の中身と、緊急停止（.claude/disable-material-writing-gate）を書く。
 """
 
 from __future__ import annotations
@@ -46,11 +49,10 @@ ROOT = Path(os.environ.get("ROOT") or os.environ.get("CLAUDE_PROJECT_DIR") or ".
 CURRICULUM = ROOT / "material" / "30days-curriculum"
 READER_TREE = ROOT / "build" / "reader-tree"
 DAY_FILE = re.compile(r"^day(\d{2})_.*\.md$")
+LOG = Path(os.environ.get("TMPDIR", "/tmp")) / f"redmine-clone-filepath-frame-{os.getuid()}.log"
 
-# 目印の書式は curriculum_blocks の1か所に置く（検査と枠で判定を割らないため）。
 sys.path.insert(0, str(ROOT / "scripts" / "curriculum-qa"))
-from curriculum_blocks import FILEPATH, filepath_value  # noqa: E402
-from markdown_scan import fence_states  # noqa: E402
+fs = None  # main() の中で読む。読めないときも下の例外処理で deny にするため
 
 
 def apply_edits(before: str, edits: list[dict]) -> str | None:
@@ -82,46 +84,68 @@ def changed_lines(before: str, after: str) -> set[int]:
     return out
 
 
-def blocks(text: str) -> list[dict]:
-    """filepath 付きのフェンスを (開始行, 終了行, 言語, パス) で返す。"""
-    out: list[dict] = []
-    cur: dict | None = None
-    for lineno, line, state, fence in fence_states(text):
-        if state == "open":
-            cur = {"start": lineno, "lang": fence.lang if fence else "", "path": None}
-            continue
-        if state == "inside" and cur is not None and cur["path"] is None:
-            m = FILEPATH.match(line)
-            if m:
-                cur["path"] = re.split(r"[（(]", filepath_value(m).strip())[0].strip()
-            continue
-        if state == "close" and cur is not None:
-            cur["end"] = lineno
-            if cur["path"]:
-                out.append(cur)
-            cur = None
-    return out
-
-
 def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", "-C", str(READER_TREE), *args], capture_output=True, text=True, timeout=10
-    )
+    return subprocess.run(["git", "-C", str(READER_TREE), *args], capture_output=True, text=True, timeout=20)
 
 
 def resolve_target(day: int) -> dict:
-    """照合先を決める。reader-tree の day-NN-end tag、無ければ HEAD。"""
+    """照合先を決める。day-NN-end tag（無ければ HEAD）と、前の Day の tag からそこまでの commit。"""
     if not (READER_TREE / ".git").exists():
-        return {"ref": None, "status": "reader-tree 未作成（build/reader-tree。Phase 3.8 で作る）"}
+        return {"ref": None, "commits": [], "status": "reader-tree がありません（python3 scripts/loop-runner/loop_runner.py init で作る）"}
     tag = f"day-{day:02d}-end"
     if git("rev-parse", "-q", "--verify", f"refs/tags/{tag}").returncode == 0:
-        return {"ref": tag, "status": "tag"}
-    if git("rev-parse", "-q", "--verify", "HEAD").returncode == 0:
-        return {"ref": "HEAD", "status": f"tag {tag} が無いので HEAD"}
-    return {"ref": None, "status": "reader-tree に commit が無い"}
+        ref, status = tag, "tag"
+    elif git("rev-parse", "-q", "--verify", "HEAD").returncode == 0:
+        ref, status = "HEAD", f"tag {tag} が無いので HEAD"
+    else:
+        return {"ref": None, "commits": [], "status": "reader-tree に commit がありません"}
+    head = git("rev-parse", ref).stdout.strip()
+    commits = [head]
+    prev = f"day-{day - 1:02d}-end"
+    if day > 0 and git("rev-parse", "-q", "--verify", f"refs/tags/{prev}").returncode == 0:
+        if git("merge-base", "--is-ancestor", prev, ref).returncode == 0:
+            commits += [c for c in git("rev-list", f"{prev}..{ref}").stdout.split() if c != head]
+    return {"ref": ref, "commits": commits, "status": status}
+
+
+def judge(sc: fs.Scanned, target: dict) -> tuple[bool, str]:
+    if sc.error is not None:
+        return False, f"fence-spec に合いません: {sc.error}"
+    assert sc.fence is not None
+    if target["ref"] is None:
+        return False, f"照合先がありません: {target['status']}"
+    seen_file = False
+    last = ""
+    for c in target["commits"]:
+        shown = git("show", f"{c}:{sc.fence.path}")
+        if shown.returncode != 0:
+            continue
+        seen_file = True
+        ok, why = fs.contained(sc.fence, shown.stdout)
+        if ok:
+            return True, f"{why}（{c[:10]}）"
+        last = why
+    if not seen_file:
+        return False, f"照合先（{target['ref']}）に {sc.fence.path} がありません。reader-tree で先にコードを書いて commit します"
+    return False, f"{last}。照合先（{target['ref']} と、この Day の Step の commit）と一致しません。reader-tree の実ファイルから写します"
+
+
+def emit(record: dict, deny: bool, lines: list[str]) -> None:
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    out: dict = {"hookEventName": "PreToolUse"}
+    if deny:
+        out["permissionDecision"] = "deny"
+        out["permissionDecisionReason"] = "\n".join(lines)
+    else:
+        out["additionalContext"] = "\n".join(lines)
+    print(json.dumps({"hookSpecificOutput": out}, ensure_ascii=False))
 
 
 def main() -> int:
+    global fs
+    import flask_snapshots as fs  # noqa: PLC0415
+
     payload = json.loads(sys.stdin.read() or "{}")
     tool = payload.get("tool_name", "")
     ti = payload.get("tool_input") or {}
@@ -150,60 +174,51 @@ def main() -> int:
             return 0
         touched = changed_lines(before, after)
 
-    found = blocks(after)
+    found = fs.scan_fences(after, path.name)
     if touched is not None:
-        found = [b for b in found if any(b["start"] <= n <= b["end"] for n in touched)]
+        found = [b for b in found if any(b.start <= n <= b.end for n in touched)]
 
     target = resolve_target(day)
-    for b in found:
-        if target["ref"] is None:
-            b["resolved"] = "照合先なし"
-        else:
-            ok = git("cat-file", "-e", f"{target['ref']}:{b['path']}").returncode == 0
-            b["resolved"] = "照合先に在る" if ok else "照合先に無い"
-
+    judged = [(b, *judge(b, target)) for b in found]
+    bad = [(b, why) for b, ok, why in judged if not ok]
     record = {
         "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "session_id": payload.get("session_id"),
         "tool": tool,
         "file": str(path.relative_to(ROOT)),
         "day": day,
-        "target": target,
-        "blocks": [
-            {k: b[k] for k in ("start", "end", "lang", "path", "resolved")} for b in found
-        ],
-        "judgement": "warn: fence-spec 未確定のため包含判定は保留（Phase 3.8 で本体を入れる）",
+        "target": {"ref": target["ref"], "status": target["status"], "commits": len(target["commits"])},
+        "blocks": [{"start": b.start, "end": b.end, "path": b.target, "ok": ok, "why": why} for b, ok, why in judged],
+        "judgement": "deny" if bad else "allow",
     }
-    log = Path(os.environ.get("TMPDIR", "/tmp")) / f"redmine-clone-filepath-frame-{os.getuid()}.log"
-    with log.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
-
-    lines = [
-        f"[filepath-frame] {tool} {record['file']}（Day {day:02d}）",
-        f"照合先: {target['ref'] or 'なし'}（{target['status']}）",
-        f"対象ブロック {len(found)} 件"
-        + ("" if found else "（filepath 付きブロックに触れていない）"),
+    head = [
+        f"[filepath 一致検査] {tool} {record['file']}（Day {day:02d}）",
+        f"照合先: {target['ref'] or 'なし'}（{target['status']}）、対象ブロック {len(found)} 件",
     ]
-    for b in found:
-        lines.append(f"- L{b['start']}-{b['end']} {b['lang'] or '-'} {b['path']}: {b['resolved']}")
-    lines.append(record["judgement"])
-    print(json.dumps({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "additionalContext": "\n".join(lines),
-        }
-    }, ensure_ascii=False))
+    if bad:
+        lines = head + [f"- L{b.start}-{b.end} {b.target}: {why}" for b, why in bad] + [
+            "",
+            "教材のコードは reader-tree（build/reader-tree）の実ファイルから写します（fence-spec §6）。",
+            "過去の Day を直すときは、reader-tree で Step を直し、後続の Day を rebase して tag を打ち直してから教材を直します。",
+        ]
+        emit(record, True, lines)
+        return 0
+    if found:
+        emit(record, False, head + [f"- L{b.start}-{b.end} {b.target}: {why}" for b, _ok, why in judged])
     return 0
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception as exc:  # noqa: BLE001 — 枠の失敗で書き込みを止めない（呼び出し側の契約）
-        # 握りつぶさない。stderr とログの両方に残し、書き込みだけは通す。
-        msg = f"[filepath-frame] 枠が例外で終了: {exc!r}"
+    except Exception as exc:  # noqa: BLE001 — 判定できないまま通さない（契約）
+        msg = f"[filepath 一致検査] 検査が例外で止まりました: {exc!r}"
         print(msg, file=sys.stderr)
-        log = Path(os.environ.get("TMPDIR", "/tmp")) / f"redmine-clone-filepath-frame-{os.getuid()}.log"
-        with log.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"error": msg}, ensure_ascii=False) + "\n")
+        try:
+            with LOG.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"error": msg}, ensure_ascii=False) + "\n")
+        except OSError as log_error:
+            print(f"[filepath 一致検査] ログにも書けません: {log_error!r}", file=sys.stderr)
+        reason = msg + "\n検査を直すまで止める場合は .claude/disable-material-writing-gate を作ります（同じチェックアウトの他セッションにも効きます）。"
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}, ensure_ascii=False))
         sys.exit(0)

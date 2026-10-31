@@ -1,7 +1,7 @@
 #!/bin/bash
 # material-writing-gate.sh
 # PreToolUse hook (matcher: Write|Edit|MultiEdit|Bash): 文体スペックを読まずに教材へ書くのを止める。
-# あわせて、教材の Day ファイルへの書き込みでは filepath 一致検査の枠（material_filepath_frame.py）を起動する。
+# あわせて、教材の Day ファイルへの書き込みでは filepath 一致検査（material_filepath_frame.py）を起動する。
 #
 # WHY: 同じディレクトリの material-writing-reminder.sh は、自分でも書いているとおり
 #   「書いた後に届く安全網」である。PreToolUse の additionalContext はツール結果の隣に
@@ -103,8 +103,9 @@ SESSION="$(printf '%s' "$INPUT" | jq -r '.session_id // empty' 2>/dev/null || tr
 # 先に作った利用者の 0755 ディレクトリへ後の利用者が書けない（codex 指摘）。
 MARKER_DIR="${TMPDIR:-/tmp}/redmine-clone-material-writing-loaded-$(id -u)"
 if [[ -f "$MARKER_DIR/$SESSION" ]]; then
-  # スキルを読んだセッションの Day ファイルへの書き込みだけ、filepath 一致検査の枠を通す。
-  # 枠は判定を warn で返す（fence-spec が決まるまで deny しない）。枠が落ちても書き込みは止めない。
+  # スキルを読んだセッションの Day ファイルへの書き込みだけ、filepath 一致検査（fence-spec §6）を通す。
+  # 照合先の reader-tree と一致しないブロックがあれば、検査が deny の JSON を出す（Phase 3.8 で warn から切り替えた）。
+  # 検査が例外で止まったときも、検査側が deny を出す。
   case "$TOOL" in
     Write|Edit|MultiEdit)
       FRAME="$ROOT/.claude/hooks/material_filepath_frame.py"
