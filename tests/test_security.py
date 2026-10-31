@@ -3,7 +3,7 @@
 import pytest
 
 
-@pytest.mark.day(12)
+@pytest.mark.day(18)
 def test_unauthorized_access(client):
     """未認証ユーザーのアクセス制限テスト"""
     response = client.get("/projects/1/")
@@ -12,7 +12,7 @@ def test_unauthorized_access(client):
     assert "/login" in response.headers["Location"]
 
 
-@pytest.mark.day(13)
+@pytest.mark.day(21)
 def test_project_access_control(client, app):
     """プロジェクトアクセス制御テスト"""
     with app.app_context():

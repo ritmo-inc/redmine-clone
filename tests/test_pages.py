@@ -44,7 +44,7 @@ def _get_urls(app, scenario):
     return urls + ["/search/?keyword=report"]
 
 
-@pytest.mark.day(20)
+@pytest.mark.day(29)
 @pytest.mark.parametrize("who", ["admin", "member", "outsider"])
 def test_every_get_page_renders(app, client, scenario, who):
     from app import db

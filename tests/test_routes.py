@@ -9,21 +9,21 @@ from tests.conftest import TestDataFactory
 class TestAuthRoutes:
     """認証関連のルートテスト"""
 
-    @pytest.mark.day(10)
+    @pytest.mark.day(12)
     def test_login_page_accessible(self, client):
         """ログインページにアクセスできる"""
         response = client.get("/login")
         assert response.status_code == 200
         assert b"login" in response.data.lower()
 
-    @pytest.mark.day(8)
+    @pytest.mark.day(13)
     def test_register_page_accessible(self, client):
         """登録ページにアクセスできる"""
         response = client.get("/register")
         assert response.status_code == 200
         assert b"register" in response.data.lower()
 
-    @pytest.mark.day(10)
+    @pytest.mark.day(12)
     def test_valid_login(self, client, app):
         """有効なログイン情報でログインできる"""
         with app.app_context():
@@ -36,7 +36,7 @@ class TestAuthRoutes:
         )
         assert response.status_code == 302
 
-    @pytest.mark.day(10)
+    @pytest.mark.day(12)
     def test_invalid_login(self, client, app):
         """無効なログイン情報でログインできない"""
         response = client.post(
@@ -45,7 +45,7 @@ class TestAuthRoutes:
         assert response.status_code == 200
         assert b"error" in response.data.lower() or b"invalid" in response.data.lower()
 
-    @pytest.mark.day(10)
+    @pytest.mark.day(13)
     def test_logout(self, client, authenticated_user):
         """ログアウトできる"""
         response = client.get("/logout")
@@ -55,13 +55,13 @@ class TestAuthRoutes:
 class TestProjectRoutes:
     """プロジェクト関連のルートテスト"""
 
-    @pytest.mark.day(12)
+    @pytest.mark.day(18)
     def test_projects_list_requires_login(self, client):
         """プロジェクト一覧にはログインが必要"""
         response = client.get("/projects/")
         assert response.status_code == 302
 
-    @pytest.mark.day(12)
+    @pytest.mark.day(18)
     def test_projects_list_authenticated(self, client, authenticated_user, app):
         """認証済みユーザーはプロジェクト一覧を見れる"""
         with app.app_context():
@@ -74,13 +74,13 @@ class TestProjectRoutes:
         assert response.status_code == 200
         assert b"Test Project" in response.data
 
-    @pytest.mark.day(12)
+    @pytest.mark.day(18)
     def test_create_project_get(self, client, authenticated_user):
         """プロジェクト作成ページにアクセスできる"""
         response = client.get("/projects/create/")
         assert response.status_code == 200
 
-    @pytest.mark.day(12)
+    @pytest.mark.day(18)
     def test_create_project_post(self, client, authenticated_user, app):
         """プロジェクトを作成できる"""
         from app.models import Project
@@ -101,7 +101,7 @@ class TestProjectRoutes:
             assert project is not None
             assert project.description == "New project description"
 
-    @pytest.mark.day(13)
+    @pytest.mark.day(21)
     def test_project_detail(self, client, authenticated_user, app):
         """プロジェクト詳細を表示できる"""
         with app.app_context():
@@ -119,13 +119,13 @@ class TestProjectRoutes:
 class TestTaskRoutes:
     """タスク関連のルートテスト"""
 
-    @pytest.mark.day(16)
+    @pytest.mark.day(22)
     def test_tasks_list_requires_login(self, client):
         """タスク一覧にはログインが必要"""
         response = client.get("/tasks/")
         assert response.status_code == 302
 
-    @pytest.mark.day(16)
+    @pytest.mark.day(22)
     def test_tasks_list_authenticated(self, client, authenticated_user, app):
         """認証済みユーザーはタスク一覧を見れる"""
         with app.test_request_context():
@@ -142,7 +142,7 @@ class TestTaskRoutes:
         assert response.status_code == 200
         assert b"Test Task" in response.data
 
-    @pytest.mark.day(14)
+    @pytest.mark.day(19)
     def test_create_task_get(self, client, authenticated_user, app):
         """タスク作成ページにアクセスできる"""
         # リクエストコンテキストを使ってプロジェクト作成
@@ -153,7 +153,7 @@ class TestTaskRoutes:
         response = client.get("/tasks/create/")
         assert response.status_code == 200
 
-    @pytest.mark.day(14)
+    @pytest.mark.day(19)
     def test_create_task_post(self, client, authenticated_user, app):
         """タスクを作成できる"""
         from app.models import Task
@@ -181,7 +181,7 @@ class TestTaskRoutes:
             assert task.description == "New task description"
             assert task.project_id == project_id
 
-    @pytest.mark.day(15)
+    @pytest.mark.day(20)
     def test_task_detail(self, client, authenticated_user, app):
         """タスク詳細を表示できる"""
         with app.test_request_context():
@@ -199,7 +199,7 @@ class TestTaskRoutes:
         assert response.status_code == 200
         assert b"Detail Task" in response.data
 
-    @pytest.mark.day(15)
+    @pytest.mark.day(20)
     def test_edit_task(self, client, authenticated_user, app):
         """タスクを編集できる"""
         from app.models import Task
@@ -239,14 +239,14 @@ class TestTaskRoutes:
 class TestDashboardRoutes:
     """ダッシュボード関連のルートテスト"""
 
-    @pytest.mark.day(20)
+    @pytest.mark.day(28)
     def test_dashboard_requires_login(self, client):
         """ダッシュボードにはログインが必要"""
         # "/" はダッシュボードへの redirect ではなく案内ページになった（S16）
         response = client.get("/dashboard/")
         assert response.status_code == 302
 
-    @pytest.mark.day(20)
+    @pytest.mark.day(28)
     def test_dashboard_authenticated(self, client, authenticated_user):
         """認証済みユーザーはダッシュボードを見れる"""
         response = client.get("/dashboard/")
@@ -259,19 +259,19 @@ class TestDashboardRoutes:
 class TestReportRoutes:
     """レポート関連のルートテスト"""
 
-    @pytest.mark.day(20)
+    @pytest.mark.day(29)
     def test_reports_requires_login(self, client):
         """レポートにはログインが必要"""
         response = client.get("/report/")
         assert response.status_code == 302
 
-    @pytest.mark.day(20)
+    @pytest.mark.day(29)
     def test_reports_authenticated(self, client, authenticated_user):
         """認証済みユーザーはレポートを見れる"""
         response = client.get("/report/")
         assert response.status_code == 200
 
-    @pytest.mark.day(20)
+    @pytest.mark.day(29)
     def test_task_report(self, client, authenticated_user, app):
         """タスクレポートを表示できる"""
         with app.app_context():
@@ -286,7 +286,7 @@ class TestReportRoutes:
         assert response.status_code == 200
 
 
-@pytest.mark.day(15)
+@pytest.mark.day(20)
 def test_create_and_edit_task_with_due_date(client, scenario):
     # 期限は <input type="date"> の形（YYYY-MM-DD）で届く。作成と編集で同じ TaskForm を使う（S11）
     from app.models import Task
@@ -322,7 +322,7 @@ def test_create_and_edit_task_with_due_date(client, scenario):
     assert db.session.get(Task, task.id).due_date.strftime("%Y-%m-%d") == "2099-03-04"
 
 
-@pytest.mark.day(14)
+@pytest.mark.day(19)
 def test_create_task_rejects_project_outside_membership(client, scenario):
     # 選択肢（見られるプロジェクト）に無い project_id は作れない
     from app.models import Task
@@ -341,7 +341,7 @@ def test_create_task_rejects_project_outside_membership(client, scenario):
     )
 
 
-@pytest.mark.day(12)
+@pytest.mark.day(18)
 def test_project_delete_is_post_form_with_confirm(client, scenario):
     # 削除はモーダルと JS ではなく、confirm 付きの POST フォーム（S13）。一覧の削除も POST で送る
     from app.models import Project

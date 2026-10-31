@@ -3,14 +3,14 @@
 import pytest
 
 
-@pytest.mark.day(9)
+@pytest.mark.day(8)
 def test_unknown_url_shows_404_page(client):
     response = client.get("/no-such-page")
     assert response.status_code == 404
     assert "ページが見つかりません" in response.get_data(as_text=True)
 
 
-@pytest.mark.day(17)
+@pytest.mark.day(25)
 def test_editing_other_user_shows_403_page(client, scenario):
     scenario.login(client, "member")
     response = client.get(f"/users/{scenario.outsider_id}/edit")
@@ -18,7 +18,7 @@ def test_editing_other_user_shows_403_page(client, scenario):
     assert "アクセスできません" in response.get_data(as_text=True)
 
 
-@pytest.mark.day(9)
+@pytest.mark.day(8)
 def test_unhandled_exception_shows_500_page(app, client):
     # TESTING では例外がそのまま上がるので、本番と同じく 500 のページを返す設定にする
     app.config["PROPAGATE_EXCEPTIONS"] = False

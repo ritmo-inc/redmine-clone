@@ -5,7 +5,7 @@ import pytest
 from app import db
 
 
-@pytest.mark.day(17)
+@pytest.mark.day(25)
 def test_admin_sees_user_list_with_links(client, scenario):
     # 修正前は未定義の user.admin_edit_user で例外になり、一覧が一度も表示されなかった
     scenario.login(client, "admin")
@@ -17,7 +17,7 @@ def test_admin_sees_user_list_with_links(client, scenario):
     assert f"/{scenario.member_id}/edit" in html
 
 
-@pytest.mark.day(17)
+@pytest.mark.day(25)
 def test_user_list_filters(client, scenario):
     scenario.login(client, "admin")
     html = client.get("/users?role=admin").get_data(as_text=True)
@@ -26,7 +26,7 @@ def test_user_list_filters(client, scenario):
     assert "outsider@example.com" in html and "member@example.com" not in html
 
 
-@pytest.mark.day(17)
+@pytest.mark.day(25)
 def test_non_admin_is_redirected_from_user_list(client, scenario):
     scenario.login(client, "member")
     response = client.get("/users")
@@ -35,7 +35,7 @@ def test_non_admin_is_redirected_from_user_list(client, scenario):
     assert response.headers["Location"] == "/"
 
 
-@pytest.mark.day(17)
+@pytest.mark.day(25)
 def test_user_detail_page(client, scenario):
     scenario.login(client, "admin")
     response = client.get(f"/user/{scenario.member_id}")
@@ -43,7 +43,7 @@ def test_user_detail_page(client, scenario):
     assert "member@example.com" in response.get_data(as_text=True)
 
 
-@pytest.mark.day(11)
+@pytest.mark.day(16)
 def test_profile_and_edit_profile(client, scenario):
     # 修正前は user/profile.html・user/edit_profile.html が無く 500
     from app.models.user import User
@@ -60,7 +60,7 @@ def test_profile_and_edit_profile(client, scenario):
     assert (user.name, user.email) == ("member2", "member2@example.com")
 
 
-@pytest.mark.day(11)
+@pytest.mark.day(16)
 def test_edit_profile_rejects_duplicate_email(client, scenario):
     from app.models.user import User
 
@@ -73,7 +73,7 @@ def test_edit_profile_rejects_duplicate_email(client, scenario):
     assert db.session.get(User, scenario.member_id).email == "member@example.com"
 
 
-@pytest.mark.day(8)
+@pytest.mark.day(13)
 def test_register_stores_name_without_html_escape(client):
     # 保存時にエスケープすると、表示時の自動エスケープと二重になって &amp; が画面に出る
     from app.models.user import User
@@ -93,7 +93,7 @@ def test_register_stores_name_without_html_escape(client):
     assert user.name == "A&B"
 
 
-@pytest.mark.day(12)
+@pytest.mark.day(21)
 def test_project_name_is_escaped_once(client, scenario):
     from app.models.project import Project
 
@@ -111,7 +111,7 @@ def test_project_name_is_escaped_once(client, scenario):
     assert "&amp;amp;" not in html
 
 
-@pytest.mark.day(8)
+@pytest.mark.day(16)
 @pytest.mark.parametrize(
     "data",
     [
@@ -133,7 +133,7 @@ def test_register_rejects_invalid_input(client, scenario, data):
     assert db.session.scalar(db.select(db.func.count(User.id))) == before
 
 
-@pytest.mark.day(8)
+@pytest.mark.day(13)
 def test_register_rejects_mismatched_password_confirm(client):
     response = client.post(
         "/register",
@@ -148,7 +148,7 @@ def test_register_rejects_mismatched_password_confirm(client):
     assert "パスワードが一致しません" in response.get_data(as_text=True)
 
 
-@pytest.mark.day(10)
+@pytest.mark.day(16)
 def test_login_with_malformed_email_does_not_log_in(client, scenario):
     response = client.post("/login", data={"email": "member", "password": "testpass"})
     assert response.status_code == 200

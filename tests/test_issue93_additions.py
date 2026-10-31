@@ -6,7 +6,7 @@ from app import db
 from tests.conftest import TestDataFactory
 
 
-@pytest.mark.day(14)
+@pytest.mark.day(21)
 def test_project_stats_enum(client, authenticated_user, app):
     """プロジェクト統計が Enum 比較で正しく算出される"""
     from app.models.task import TaskStatus
@@ -50,7 +50,7 @@ def test_project_stats_enum(client, authenticated_user, app):
     assert "2" in body
 
 
-@pytest.mark.day(15)
+@pytest.mark.day(21)
 def test_task_title_length_boundary(client, authenticated_user, app):
     """タイトル100文字はOK / 101文字はNG"""
     from app.models.task import Task
@@ -98,7 +98,7 @@ def test_task_title_length_boundary(client, authenticated_user, app):
     assert b"100\xe6\x96\x87" in res_ng.data or b"100" in res_ng.data
 
 
-@pytest.mark.day(15)
+@pytest.mark.day(20)
 def test_toggle_task_complete(client, authenticated_user, app):
     """完了トグル: done/in_progress 切替"""
     from app.models.task import Task, TaskStatus

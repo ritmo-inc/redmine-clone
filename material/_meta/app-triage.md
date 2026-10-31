@@ -98,7 +98,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 列の約束:
 - **Workdock との差**: Workdock のリポジトリは 403 で読めないので、どの行も「不明」。仕様の根拠には使わない（AGENTS.md「正本と歴史的経緯」）。
   以下の表ではこの列を省き、ここにまとめて書く。
-- **教材の Day**: 暫定値。Phase 3.6 の日割りで確定する（テストの `@pytest.mark.day(N)` も同じ値で、確定時に直す）。
+- **教材の Day**: 21日の下書きのときの暫定値で、今は使わない。30日の Day は `material/_meta/day-budget.json` の days が正本（テストの `@pytest.mark.day(N)` もそちらに合わせた。Phase 3.6b）。
 - **量予算への影響**: 写経の候補になる行数の増減。§4 の数え方（使用中テンプレ＋Python）で、修正前 40ddd31 は Python 4,202行・テンプレ 58本 10,398行（うち使用中 27本 4,799行）、
   修正後 a5b73f2 は Python 3,779行・テンプレ 26本 3,330行（すべて使用中）。
 - **配布の区分**: 写経（教材で読者が書く）・配布（scaffold に最初から入れる）・除外（ZIP にも scaffold にも入れない）・削除。Phase 3.7 の scaffold-manifest.json はこの列から作る。
@@ -345,3 +345,13 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
 - SQLite と PostgreSQL 16 で `flask db upgrade`・`db check`（差分なし）・`downgrade base`・`seed`（`p36b/final/db_check.log`。Postgres は停止して消滅を確認）
 - 本番と同じ gunicorn（CSRF 有効・Secure Cookie）を scratch の写しで起動し、Playwright で 30項目（ログイン → トップ、15画面の GET、プロジェクト作成、期限つきタスク作成、コメントのエスケープ、タイマー開始・停止、一括完了、ナビの検索欄、タスクのあるプロジェクトの削除が失敗のフラッシュになる、404、ログアウト、5xx 0件）が全部通った（`p36b/ui/ui-result.json`・スクリーンショット3枚）。起動したプロセスグループは0件になったことを確認
 - `scripts/check-root-triage.sh` は rc=1。原因は c49c494 で足された `scripts/curriculum-qa/test_check_day_budget.py:873` の `with_file("wsgi.py", ...)`（削除したファイル名への参照として数えられる）。この段の変更とは関係なく、直していない
+
+## 30日の日割り（Phase 3.6b、2026-10-30 のユーザー決定）
+
+- 日割りの正本は `material/_meta/day-budget.json`。Day1〜3 は写経なし（Python 入門・Poetry・HTTP と HTML）、Day4〜29 で機能、Day30 は祝賀。
+  行数は scratchpad の `p36b/budget30/gen30.py` が作業ツリーの実ファイルから数え、全部のアンカーに unit か range が入っている。
+- 行・概念・ファイルの上限は全 Day で守れた。見積もり分（120 分）だけは Day12・13・17〜19・21〜26・28 の12日が超える（合計 200 分、最大 152 分）。
+  合計 3,109 分は Day4〜29 の枠 3,120 分に収まるが、Day4〜12 は1日3概念で埋まって時間が余り、その時間に回せる行が無い。
+  over の accepted に理由を書き、Phase 3.8 の試作で時間を測って係数を置き換えるまでの間だけ、ゲートで受け入れる。
+- 学習者向けの `render.yaml`（Phase 3.7 の scaffold で配るもの）は `branch: main` にする。redmine-clone 本体の `render.yaml` は `develop` のまま（2026-10-30 のユーザー決定）。
+
