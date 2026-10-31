@@ -235,9 +235,30 @@
       "loop_replay": "replay --all Day1〜4・付録 0 件",
       "checks_aligned": "day-budget の Day4 checks に本文の確認方法の p の文（The requested URL was not found on the server.）を足した",
       "evidence": "flask routes・flask run --debug の起動の文・アクセス記録・404 の HTML・エラー文（Could not locate / Failed to find … factory（関数名違い・return 無し・__init__.py 無し）/ ImportError の Did you mean / Address already in use）は reader-tree の venv（Python 3.14.6・Flask 3.1.3・Werkzeug 3.1.9）で採った。AirPlay の行は werkzeug/serving.py のソースで確かめた。Git の出力（Untracked・Author identity unknown・root-commit・log・LF will be replaced by CRLF・Aborting commit due to empty commit message.）は git 2.43.0 と空の HOME で day-03-end の展開ツリーから採った。画像 3 枚（not-found・flask-run・git-first-commit）は headless Chromium と term.py",
-      "not_verified": "winget install --id Git.Git・Git for Windows のインストーラー・macOS のコマンドライン・デベロッパ・ツールの画面とその文言（xcrun: error: invalid active developer path・ソフトウェアは現在入手できないため）・AirPlay レシーバーの設定の場所は実機で未確認。Gate 3 未実施",
+      "not_verified": "winget install --id Git.Git・Git for Windows のインストーラー・macOS のコマンドライン・デベロッパ・ツールの画面とその文言（xcrun: error: invalid active developer path・ソフトウェアは現在入手できないため）・AirPlay レシーバーの設定の場所は実機で未確認・winget 初回の source agreements の問い（文言は実機未確認）・screenshots/day04 の 3 枚が本文と合うか（このセッションでは画像フォルダの Read が権限で拒否され未確認）",
       "found_outside_scope": "app/static/favicon.ico が ICO ではなく base64 の文字列（6997 バイトの ASCII）で、ブラウザで開くと壊れた画像になる（068dee0 から）。Day4 では読者に開かせない形にして、直していない",
-      "handoff_next_day": "Day4 の終わりの app/__init__.py は 7 行（from flask import Flask, current_app／空行2／def create_app(config_object=None, instance_path=None):／app = Flask(__name__, instance_path=instance_path)／空行／return app）。current_app と config_object は Day4 では使わず、本文で『後の Day で使う・行を書き直さないために最後の形で書く』と説明した。Day5 の import に追加の足場は from flask import Flask, current_app の行。読者は Day4 の Step 2 と Step 4 で git commit を 2 回している（Day5 以降の終わりの commit は 3 回目から）。flask は --app 無しの poetry run flask run --debug で起動させている（.env の FLASK_APP は Day5）"
+      "handoff_next_day": "Day4 の終わりの app/__init__.py は 7 行（from flask import Flask, current_app／空行2／def create_app(config_object=None, instance_path=None):／app = Flask(__name__, instance_path=instance_path)／空行／return app）。current_app と config_object は Day4 では使わず、本文で『後の Day で使う・行を書き直さないために最後の形で書く』と説明した。Day5 の import に追加の足場は from flask import Flask, current_app の行。読者は Day4 の Step 2 と Step 4 で git commit を 2 回している（Day5 以降の終わりの commit は 3 回目から）。flask は --app 無しの poetry run flask run --debug で起動させている（.env の FLASK_APP は Day5）",
+      "gate3": "冷えた読み手の通し読み（workflow の verifier）を実施。learner tree で本文どおりに打ち、day-04-end と TREE_IDENTICAL・全出力が本文と一致・blocker 0。指摘は fix pass で処置（review_fix）",
+      "review_fix": {
+        "date": "2026-10-31",
+        "fixed": [
+          "Step 3 エラー表: Could not locate a Flask application の原因を『redmine-clone の中の app などのフォルダで打った』に直し、外で打ったときの Poetry could not find a pyproject.toml の行を足した（scratchpad の day-04-end の写しで app/ では rc=2・外では rc=1 を再現）",
+          "Step 3 エラー表の前に『エラーの文は出力の最後の行に出る。Usage: の 2 行や Traceback の後でも最後の行を表と比べる（Day 1 と同じ読み方）』を足した",
+          "Step 4 エラー表: __pycache__ が並ぶ原因から起こりえない『外に __init__.py を作った』を消し、.gitignore の 2 行目を直す手順にした",
+          "『関数の名前は create_app でなければならない』を『Flask の命令が探す関数名は create_app と make_app の 2 つだけ』に直した（flask.cli.find_best_app のソースで確認）。Q1 の答えも合わせた",
+          "git init -b を『2.28 より新しい版』から『2.28 以降』に直した（本文と Step 2 のエラー表）",
+          "ブランチ（branch）を注釈し、git status の On branch main の意味を書いた",
+          "Day 3 の ls -a の比較文を、Windows の ls -Force も含め、.venv があるのに一覧に無いという比較に書き直した",
+          "アプリケーションファクトリの理由を『設定の違うアプリを作り分けるため。モジュール直下の app = Flask() は import 時に 1 つ・設定も 1 通り。完成形では試験用のプログラムが config_object で DB の置き場所だけ変えたアプリを作る』に書き直した",
+          "並列以外の読点（ので、は、と、など）を約 45 か所、文を分けるか読点を外して減らした",
+          "winget の初回に出る source agreements の同意（Y）を 1 文足した（実機未確認）"
+        ],
+        "rejected": [
+          "フェンスの言語（powershell / bash / text）の不揃い: Day 1〜3 と同じ使い分け（Windows 専用 powershell・macOS 専用 bash・両方 text）で、揃っている"
+        ],
+        "code_changed": false,
+        "gates": "textlint 0・check_quality ALL PASS（Day4 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_day_budget rc=0・verify 4 問題 0・replay --all 0・ci-fast rc=0・filepath フック（Write 全体）一致。ログは scratchpad の p4/day04/final/"
+      }
     }
   },
   "decisions_prototype": {
