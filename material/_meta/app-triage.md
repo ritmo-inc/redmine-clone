@@ -421,6 +421,7 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   `toggle_task_complete` などは `datetime.utcnow()` で、Task・User・Project の created_at/updated_at の既定値も `utcnow` なので、`edit` を `utcnow` にそろえた
   （日本時間の機械では edit だけ9時間先の時刻が入っていた）。`toggle_task_complete` は例外の文面を flash に出していたので、「タスクの状態を変更できませんでした。」を
   flash し、文面は `current_app.logger.error` に回した（bulk_complete と同じ形）。テストを先に足して赤を確かめた（3 failed: ValidationError・
-  TZ=Asia/Tokyo で updated_at が9時間先・画面に例外の文面）。create は Day 19、edit と toggle は Day 20。`pytest` 135 passed。
+  TZ=Asia/Tokyo で updated_at が9時間先・画面に例外の文面）。create は Day 19、edit と toggle は Day 20。説明の上限の validates は Day 20 で入るので、
+  create の 500 は Day 20 から起きる。3件のテストはどれも Day 20 に置いた（Day 19 に置くと validates が無く 302 になり verify 19 が落ちた）。`pytest` 135 passed。
   reader-tree は `fix-step 19 2`（create）と `fix-step 20 1`（edit・toggle）。Day 19 Step 2 の写経が 4 行増え、見積もりは 135→137 分（了承済みの超過の内）。
   Day 20 Step 1 は 1 行増え、見積もりの分は変わらない。

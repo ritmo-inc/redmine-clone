@@ -2989,7 +2989,6 @@
         "tests/test_routes.py::TestTaskRoutes::test_create_task_post",
         "tests/test_routes.py::TestTaskRoutes::test_task_detail",
         "tests/test_routes.py::test_create_task_rejects_project_outside_membership",
-        "tests/test_routes.py::test_create_task_with_too_long_description_shows_error",
         "tests/test_routes.py::test_create_task_without_project_goes_to_project_list",
         "tests/test_routes.py::test_task_detail_of_other_project_goes_to_project_list"
       ],
@@ -3137,6 +3136,7 @@
         "tests/test_issue93_additions.py::test_toggle_task_complete",
         "tests/test_routes.py::TestTaskRoutes::test_edit_task",
         "tests/test_routes.py::test_create_and_edit_task_with_due_date",
+        "tests/test_routes.py::test_create_task_with_too_long_description_shows_error",
         "tests/test_routes.py::test_delete_task_returns_to_its_project",
         "tests/test_routes.py::test_edit_task_sets_updated_at_in_utc",
         "tests/test_routes.py::test_toggle_task_complete_hides_exception_text"

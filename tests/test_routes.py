@@ -445,9 +445,9 @@ def test_delete_task_returns_to_its_project(client, scenario):
     assert db.session.get(Task, scenario.task_id) is None
 
 
-@pytest.mark.day(19)
+@pytest.mark.day(20)
 def test_create_task_with_too_long_description_shows_error(client, scenario):
-    # 説明の1000文字の上限はモデルの validates が見る。作成でも 500 にせず、フォームに戻して知らせる
+    # 説明の1000文字の上限は Day 20 で足すモデルの validates が見る。作成でも 500 にせず、フォームに戻して知らせる
     from app.models.task import Task
 
     scenario.login(client, "member")
