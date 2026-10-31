@@ -77,7 +77,7 @@ DAYS = [
          post_steps=[("flask shell で app.test_request_context(method='POST', data=…) を開き、request.form に入った値でフォームの validate() の結果とエラーを見る", 15)]),
     dict(day=12, title="ログインと、本番の PostgreSQL の URL", features=["users_auth（ログイン）", "deploy（DATABASE_URL）"],
          concepts=["sec.csrf", "flask.url_for_redirect", "deploy.postgres"], use=["flask.flash"],
-         files=[(UR, W, "user_bp と login", r(1, (3, 13), (15, 17), (19, 20)) + u("login"), "user_bp と login を書く"),
+         files=[(UR, W, "user_bp と login", r(1, (3, 15), (17, 19), (21, 22)) + u("login"), "user_bp と login を書く"),
                 ("app/templates/user/login.html", W, None, "all", "ログイン画面を書く"),
                 (I, A, "CSRFProtect・user_bp の登録・_postgres_url", r(2, 9, 31, (34, 36), 112, 153, 157) + u("_postgres_url"), "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す"),
                 (BASE, A, NAV + ": ログイン", r(38), "ナビにログインを足す")]),
@@ -222,7 +222,7 @@ DAYS = [
 _T = {
  8: ['test_basic_auth.py::TestBasicAuth::test_app_loads', 'test_errors.py::test_unhandled_exception_shows_500_page', 'test_errors.py::test_unknown_url_shows_404_page', 'test_main.py::test_error_page_links_to_top_page'],
  10: ['test_basic_auth.py::TestBasicAuth::test_basic_user_creation', 'test_models.py::TestUserModel::test_user_admin_property', 'test_models.py::TestUserModel::test_user_creation', 'test_models.py::TestUserModel::test_user_password_hashing'],
- 12: ['test_basic_auth.py::TestBasicAuth::test_login_page_loads', 'test_database_config.py::test_default_sqlite_creates_instance_and_db_file', 'test_database_config.py::test_postgres_url_is_normalized_and_engine_builds', 'test_database_config.py::test_sqlite_absolute_path_is_kept', 'test_database_config.py::test_sqlite_memory_is_kept', 'test_database_config.py::test_sqlite_relative_path_starts_from_project_root', 'test_database_config.py::test_unsupported_url_error_hides_password', 'test_database_config.py::test_unsupported_url_fails_loudly', 'test_routes.py::TestAuthRoutes::test_invalid_login', 'test_routes.py::TestAuthRoutes::test_login_page_accessible', 'test_routes.py::TestAuthRoutes::test_valid_login'],
+ 12: ['test_basic_auth.py::TestBasicAuth::test_login_page_loads', 'test_database_config.py::test_default_sqlite_creates_instance_and_db_file', 'test_database_config.py::test_postgres_url_is_normalized_and_engine_builds', 'test_database_config.py::test_sqlite_absolute_path_is_kept', 'test_database_config.py::test_sqlite_memory_is_kept', 'test_database_config.py::test_sqlite_relative_path_starts_from_project_root', 'test_database_config.py::test_unsupported_url_error_hides_password', 'test_database_config.py::test_unsupported_url_fails_loudly', 'test_routes.py::TestAuthRoutes::test_invalid_login', 'test_routes.py::TestAuthRoutes::test_login_form_posts_next_back', 'test_routes.py::TestAuthRoutes::test_login_ignores_external_next', 'test_routes.py::TestAuthRoutes::test_login_page_accessible', 'test_routes.py::TestAuthRoutes::test_login_redirects_to_next', 'test_routes.py::TestAuthRoutes::test_valid_login'],
  13: ['test_basic_auth.py::TestBasicAuth::test_register_page_loads', 'test_routes.py::TestAuthRoutes::test_logout', 'test_routes.py::TestAuthRoutes::test_register_page_accessible', 'test_users.py::test_register_rejects_mismatched_password_confirm', 'test_users.py::test_register_stores_name_without_html_escape'],
  14: ['test_main.py::test_top_page_is_guide_for_guest'],
  15: ['test_models.py::TestProjectModel::test_project_creation'],

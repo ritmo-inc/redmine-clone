@@ -1,5 +1,8 @@
 """ルートの包括的なテスト"""
 
+import re
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 
 from app import db
@@ -44,6 +47,60 @@ class TestAuthRoutes:
         )
         assert response.status_code == 200
         assert b"error" in response.data.lower() or b"invalid" in response.data.lower()
+
+    @pytest.mark.day(12)
+    def test_login_form_posts_next_back(self, client):
+        """ログイン画面のフォームは ?next= を付けたまま POST する"""
+        # 修正前は action が /login だけで、POST の時点で next が消えていた
+        html = client.get("/login?next=/profile").get_data(as_text=True)
+        action = re.search(r'<form method="POST" action="([^"]*)"', html)
+        assert action is not None
+        parts = urlsplit(action.group(1).replace("&amp;", "&"))
+        assert parts.path == "/login"
+        assert parse_qs(parts.query) == {"next": ["/profile"]}
+
+    @pytest.mark.day(12)
+    def test_login_redirects_to_next(self, client, app):
+        """?next= にサイトの中のパスがあれば、ログイン後にそこへ戻す"""
+        with app.app_context():
+            user = TestDataFactory.create_user(email="test@example.com")
+            user.set_password("testpass")
+            TestDataFactory.commit()
+
+        response = client.post(
+            "/login?next=/profile?tab=1",
+            data={"email": "test@example.com", "password": "testpass"},
+        )
+        assert response.status_code == 302
+        assert response.headers["Location"] == "/profile?tab=1"
+
+    @pytest.mark.day(12)
+    @pytest.mark.parametrize(
+        "next_url",
+        [
+            "https://evil.example/",
+            "//evil.example/",
+            "/\\evil.example/",
+            "\\\\evil.example/",
+            "/\t/evil.example/",
+            "javascript:alert(1)",
+            "profile",
+        ],
+    )
+    def test_login_ignores_external_next(self, client, app, next_url):
+        """?next= が外のサイトを指すときは使わず、トップへ戻す（オープンリダイレクトを防ぐ）"""
+        with app.app_context():
+            user = TestDataFactory.create_user(email="test@example.com")
+            user.set_password("testpass")
+            TestDataFactory.commit()
+
+        response = client.post(
+            "/login",
+            query_string={"next": next_url},
+            data={"email": "test@example.com", "password": "testpass"},
+        )
+        assert response.status_code == 302
+        assert response.headers["Location"] == "/"
 
     @pytest.mark.day(13)
     def test_logout(self, client, authenticated_user):

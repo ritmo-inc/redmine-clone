@@ -2,7 +2,7 @@
 content %}
 <div class="container mt-4" style="max-width: 32rem">
   <h1 class="h3 mb-3">ログイン</h1>
-  <form method="POST" action="{{ url_for('user.login') }}">
+  <form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">
     {{ form.hidden_tag() }}
     {% for field in [form.email, form.password] %}
     <div class="mb-3">

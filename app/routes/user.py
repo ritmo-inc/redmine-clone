@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from urllib.parse import urlsplit
+
 from flask import (
     Blueprint,
     abort,
@@ -65,8 +67,16 @@ def login():
             flash(f"おかえりなさい、{user.name}さん！", "success")
 
             # ログイン後のリダイレクト先を決定
-            next_page = request.args.get("next")
-            if next_page:
+            # next はこのサイトの中のパス（/ で始まる）だけ使う。https://… や //… を通すと、
+            # このログイン画面が外のサイトへ飛ばす踏み台になる（オープンリダイレクト）。
+            # urlsplit はブラウザと同じくタブと改行を捨てて読むので "/\t/…" も外と分かる。
+            # \ はブラウザが / と読むので断る
+            next_page = request.args.get("next", "")
+            if (
+                next_page.startswith("/")
+                and not urlsplit(next_page).netloc
+                and "\\" not in next_page
+            ):
                 return redirect(next_page)
             return redirect(url_for("main.index"))
 

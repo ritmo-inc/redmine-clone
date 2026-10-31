@@ -401,3 +401,11 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   Day 5 の本文が「消しても動くが残してください」と、何もしない行を説明する羽目になっていた（Day 5 の verifier の指摘）。
   `poetry run pytest` 122 passed、black・flake8 は config.py で rc=0。reader-tree は `loop_runner.py fix-step 5 2` で Day 5 Step 2 の commit を書き換えた。
   day-budget の `lines`（空でない行を数える）は 11 のまま。
+- F1（ログイン後の `next`）: `user/login.html` のフォームが `url_for('user.login')` へ POST していて `?next=` を落としていたので、
+  `user.login` の「next へ戻す」分岐が画面からは一度も動かなかった（`@login_required` で `/login?next=%2Fprofile` へ送られた人が、
+  ログイン後に `/` へ行く）。action に `next=request.args.get('next')` を付けた（next が無ければ `url_for` は `?next=` を付けない）。
+  あわせて `redirect(next_page)` が外のサイトの URL も通していた（オープンリダイレクト）ので、`/` で始まり・`urlsplit` の netloc が空で・
+  `\` を含まないときだけ使い、それ以外はトップへ戻す。`urlsplit` はブラウザと同じくタブと改行を捨てて読むので `/\t/evil` も外と判定する。
+  テストを先に足して赤を確かめた（`test_login_form_posts_next_back`・`test_login_ignores_external_next` ×7 で 8 failed）。`test_login_redirects_to_next` は
+  直接 POST すれば変更前も緑（壊れていたのはフォームと検査の側）。3件とも Day 12。`poetry run pytest` 131 passed・ci-fast rc=0。
+  reader-tree は `fix-step 12 1`（user.py）と `fix-step 12 2`（login.html）。Day 12 Step 1 の写経が 9 行増え、見積もりは 128→132 分（了承済みの超過の内）。
