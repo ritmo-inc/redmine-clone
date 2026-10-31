@@ -45,8 +45,8 @@
 報告に書くこと: Day と Step の番号・今のコード（`git --git-dir=build/reader-tree.git show day-NN-end:<path> | cat -n` の行番号つき）・
 直したい形と理由・それで変わる後の Day（`grep` で同じ名前を使う Day を探した結果）。
 
-統合担当がすること（直列）: app/ を直して pytest → day-budget を gen30.py で数え直し（出力を丸ごと写さない。checks と approved が落ちる。
-行数と range の差だけを写す）→ `commit-lock.sh run python3 scripts/loop-runner/loop_runner.py fix-step N K --begin` → reader-tree を直す →
+統合担当がすること（直列）: app/ を直して pytest → day-budget を `scripts/loop-runner/day-budget/gen30.py` で数え直し（出力を丸ごと写さない。checks と approved が落ちる。
+行数と range の差だけを写す。同じフォルダの README.md）→ `commit-lock.sh run python3 scripts/loop-runner/loop_runner.py fix-step N K --begin` → reader-tree を直す →
 `… fix-step N K --finish`（後の Day の commit を全部 rebase、retag、bare へ --force-with-lease、progress の reader_commit を更新）→
 `replay --all` で落ちた Day の書き手に「新しい day-NN-end から写し直す」と知らせる。
 
@@ -78,7 +78,8 @@ python3 scripts/loop-runner/progress_update.py --day NN --patch p4/dayNN/progres
   （step・title・minutes・reader_commit か why_no_commit）。gates はキーごとに混ぜる（入れ子の dict も混ぜ、list は置き換え）。
   それ以外のキーは断る。6 プロセスが同時に 15 回ずつ書いても消えないことを自己テストで確かめてある。
 - メッセージの例: `docs(curriculum): Day NN を書く（…）`、`chore(_meta): progress.json に Day NN の教材の commit を記録する`。
-  最後の2行は `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` と `Claude-Session: https://claude.ai/code/session_01NbhkQwfav3hegEsCrZMMz1`。
+  最後の2行（`Co-Authored-By: …` と `Claude-Session: …`）は、**そのセッションのシステムが指定する文面をそのまま写す**。
+  セッションの URL はセッションごとに違うので、前の commit やこのファイルから写さない。
 
 ## 4. 確かめ方（Day N の合格条件）
 

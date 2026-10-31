@@ -20,7 +20,8 @@ description: redmine-clone で何のために何をしているか・どこま�
 完全未経験の学習者が、販売 ZIP（配布物 = Day0 のツリー）を受け取り、教材だけを読んで30日（1日おおむね2時間）写経すると、
 作業ツリーの `app/` と同じアプリが手元で動く。これを次の全部で示す。
 
-1. Day01〜30 の教材が全部あり、Day ごとに: textlint 0・`check_quality.sh` 緑・writing-lint FATAL 0/未処置 0・`check_day_budget` 緑・`loop_runner.py verify N` と `replay N` 問題 0。
+1. Day01〜30 の教材が全部あり、Day ごとに: textlint 0・`check_quality.sh` 緑・writing-lint FATAL 0/未処置 0・`check_day_budget` 緑・`loop_runner.py verify N` と `replay N` 問題 0・
+   予備知識の無い初心者役のエージェントがその Day を読んで BLOCKER 0（報告に Step の見積もり分の合計を書く。120分超は §3 で了承した14日だけ）。
 2. `replay --all` が全 Day で問題 0、day-30-end のツリーと `app/` の差が 0（差してよい物は理由付きで記録）。
 3. `poetry run pytest` 全件・`bash script/ci-fast.sh` rc=0。
 4. 予備知識の無いエージェントが通しで読み（Gate 3）、詰まり（BLOCKER）が 0。
@@ -50,8 +51,11 @@ description: redmine-clone で何のために何をしているか・どこま�
 
 ## 4. 制約（破らない）
 
-- **本番に触らない。** Render・本番 DB・secrets・deploy の操作はしない。develop と main へ push しない（settings.json の deny）。PR を merge しない。
-- push は作業ブランチだけ: `git push origin HEAD:refs/heads/ccr-2d4474a7-dcepn3`。push の前に `bash script/ci-fast.sh`・`poetry run pytest`・`bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/` を通す。並行の書き手は push しない（まとめ役だけ）。
+- **本番に触らない。** Render・本番 DB・secrets・deploy の操作はしない。develop と main へ push しない（settings.json の deny が止めるのは develop だけ。main は deny に無いので自分で守る）。PR を merge しない。
+- push は作業ブランチだけ: `git push origin HEAD:refs/heads/ccr-2d4474a7-dcepn3`。push の直前に `git rev-parse --abbrev-ref HEAD` と `git rev-parse --abbrev-ref @{u}` が作業ブランチを指すことを確かめる。
+  push の前に `bash script/ci-fast.sh`・`poetry run pytest`・`bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/` を通す（環境は roadmap.md の「環境」）。並行の書き手は push しない（まとめ役だけ）。
+  merge_pull_request・update_pull_request_branch・automerge ラベルは使わない。
+- PR #144 の本文の冒頭に必ず残す事項: この PR 全体を develop へマージすると Render 本番へのデプロイになるのでマージ禁止、#118 だけ取り込むなら C-118 の commit を develop 向けの別 PR に `git cherry-pick` する手順（別 PR はレビューする側が作る）、draft を外すと有料の claude-code-review が動くこと、`Refs #118`（`Closes` は使わない）。本文を書き直すときもこれを消さない。
 - PR #144 は **draft のまま**。draft を外すと有料の自動レビューが動く。PR 本文・commit に `@claude` などのボットを呼ぶ語を書かない。
 - Issue の起票・Project 盤の操作・コメントは、ユーザーに頼まれたときだけ。盤を読むのは構わない。
 - commit: Conventional Commits・日本語・最後にそのセッションのシステムが指定する trailer（Co-Authored-By と Claude-Session）。
@@ -77,6 +81,10 @@ roadmap.md の「次の一手」を読む
 ```
 
 - 「続けて」「次なにやる」だけなら、上の手順で選んだ物をそのまま始める。聞き返さない。
+- **自分の役の決め方:** 起動のプロンプトで「Day NN を書く」のように1つの Day（か1つの確かめ）を割り当てられたなら**書き手**で、
+  parallel-protocol.md の §1 の範囲だけを触る。それ以外（ユーザーが直接始めたセッション・「続けて」・指示なし）は**まとめ役**で、
+  書き手を起動してよく、`app/`・reader-tree・push・progress.json の全体の欄・roadmap.md を触ってよいのはまとめ役だけ。
+  まとめ役が同時に2つ動かないよう、別のまとめ役が動いている印（roadmap.md の「現在地」に書かれた動いている Workflow と、未 commit の変更）があれば、その作業には触らず報告する。
 - 種類ごとの手順の正本:
   - Day の教材を書く → [parallel-protocol.md](../../../material/_meta/parallel-protocol.md) と material-writing の SKILL.md
   - 写経の差し込み・照合・過去の Day の修正 → [fence-spec.md](../../../material/_meta/fence-spec.md)
