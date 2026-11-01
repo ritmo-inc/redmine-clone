@@ -436,3 +436,32 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   `test_delete_project_with_tasks_deletes_its_tasks` は Day 18、コメントの2件は Day 23。`pytest` 138 passed・ci-fast rc=0・verify 16/18/20/23/24 問題 0・
   day-30-end の app/ と app/ は一致。reader-tree は `fix-step 16 3`（project.py）と `fix-step 23 2`（task.py）。どちらも写経が 2 行増え、Day 23 の見積もりは 105→106 分。
   Day 16・23 の教材は新しい day-NN-end から写し直しが要る（replay で落ちる）。
+
+## F1〜F7 の敵対検証で見つけて直した `app/`（2026-11-01）
+
+F1〜F7 を、直した本人と別のエージェントが壊す側から試した（scratchpad の使い捨てテスト、SQLite と PostgreSQL 16）。
+F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れなかった。壊れた物と、近くで見つかった 500 を直した。
+新しいテストは、直す前のコードの写し（`git archive HEAD`）で 7 件が赤になることを確かめてから入れた。
+
+- F8（F1 の残り・オープンリダイレクト）: `next=////evil.com` は `urlsplit` が netloc を空と読むので検査を通り、ブラウザは `http://evil.com/` へ行った。
+  改行を含む `next` は Location の組み立てで `ValueError` になり 500 だった。判定を「`/` で始まる・`//` で始まらない・`\` を含まない・
+  `str.isprintable()`（タブ・改行など表示できない文字を含まない）」にして、`urlsplit` の import を消した。初心者に「なぜ断るか」を1行ずつ説明できる形にした。
+  テストは `test_login_ignores_external_next` に2つの形を足した（Day 12）。reader-tree は `fix-step 12 1`。
+- F9（名前とメールの長さ）: `user.name`・`user.email` は 120 文字の列で、登録の名前だけが `Length(max=50)` を見ていた。プロフィール編集・管理者の編集で
+  長い名前を、登録で長いメールを送ると、PostgreSQL が保存で `StringDataRightTruncation` を出して 500 になった（SQLite は長さを見ないのでテストでは見えなかった）。
+  edit_profile・edit_user に「名前は50文字以内、メールアドレスは120文字以内」の検査を、`RegistrationForm.email` に `Length(max=120)` を足した。
+  テストは `test_edit_profile_rejects_too_long_name`・`test_register_rejects_too_long_email`（Day 13）。reader-tree は `fix-step 11 1`（forms/user.py）・`fix-step 13 1`・`fix-step 25 1`。
+- F10（F2 で残した管理者の編集の名前の重複）: `user.edit_user` に edit_profile と同じ名前の重複検査を足した（`test_admin_edit_user_rejects_duplicate_name`、Day 25。F9 と同じ `fix-step 25 1`）。
+- F11（F6 の退行と検索の 500）: `date_to=9999-12-31` は「翌日の 0 時」を作るときに `OverflowError` で 500 になった（F6 で入った退行）。
+  `datetime.combine(終了日, time.max)` 以下で比べる形にした。URL を手で書き換えた `priority=abc` は `int()` で、`status=xyz` は PostgreSQL の enum で 500 になったので、
+  検索の前に `form.validate()` を通す（選択肢に無い値・読めない日付は検索しない）。GET で何も保存しないので `meta={"csrf": False}` にした。
+  Day 27 の写経は 200 行の上限ちょうど（コメントを詰めた）。テストは2本（Day 27）。reader-tree は `fix-step 27 2`。Day 27 はまだ教材が無いので、写し直しは無い。
+- テスト `test_keyword_ignores_case_with_ilike` は SQL に `lower(` があることを見ていたが、PostgreSQL では `ILIKE` がそのまま出るので落ちた。どちらも受けるようにした。
+  リポジトリの全テストを PostgreSQL 16 に向けた写しで回し、151 passed。
+
+残した物（直していない。局長確認に載せる）:
+
+- `datetime.utcnow()` は Python 3.12 から非推奨で、pytest で 1,229 件の警告が出る。`Comment` だけ `datetime.now`（その機械の時刻）で、他は UTC。
+  直すと Day 8〜29 の多くの写経が変わる。
+- 検索のキーワードの `%`・`_` はそのまま LIKE の記号として効く（全件に当たる）。500 にはならない。
+- 名前の重複検査と保存の間に別の人が同じ名前を取ると、一意制約で 500 になる余地がある（同時に操作したときだけ）。

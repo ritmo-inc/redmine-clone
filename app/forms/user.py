@@ -28,7 +28,7 @@ class RegistrationForm(FlaskForm):
     )
     email = StringField(
         "メールアドレス",
-        validators=[DataRequired(), Email()],
+        validators=[DataRequired(), Email(), Length(max=120)],
         render_kw={"placeholder": "メールアドレスを入力"},
     )
     password = PasswordField(

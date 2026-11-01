@@ -99,7 +99,7 @@ def test_date_to_includes_the_whole_end_date(client, scenario):
 @pytest.mark.day(27)
 def test_keyword_ignores_case_with_ilike(app, client, scenario):
     # SQLite の LIKE は ASCII の大文字小文字を区別しないので、結果だけでは PostgreSQL の差が見えない。
-    # ilike が出す lower() が SQL に入っていることも確かめる
+    # ilike が出す lower() が SQL に入っていることも確かめる（PostgreSQL では ILIKE がそのまま出る）
     from sqlalchemy import event
 
     from app import db
@@ -120,6 +120,23 @@ def test_keyword_ignores_case_with_ilike(app, client, scenario):
         assert "Alpha Project" in html
     finally:
         event.remove(engine, "before_cursor_execute", record)
-    searches = [s for s in statements if " LIKE " in s.upper()]
+    searches = [s for s in statements if "LIKE " in s.upper()]
     assert searches
-    assert all("lower(" in s for s in searches)
+    assert all("lower(" in s or " ILIKE " in s.upper() for s in searches)
+
+
+@pytest.mark.day(27)
+def test_date_to_at_the_last_day_of_the_calendar_does_not_fail(client, scenario):
+    # 修正前は 9999-12-31 に1日足して OverflowError になり 500 を返していた
+    scenario.login(client, "member")
+    assert client.get("/search/?date_to=9999-12-31").status_code == 200
+
+
+@pytest.mark.day(27)
+@pytest.mark.parametrize("query", ["status=xyz", "priority=abc", "date_from=abc"])
+def test_value_outside_the_choices_shows_form_without_search(client, scenario, query):
+    # URL を手で書き換えた値は検索に使わない（修正前は PostgreSQL と int() で 500）
+    scenario.login(client, "member")
+    response = client.get(f"/search/?{query}")
+    assert response.status_code == 200
+    assert "Write report" not in response.get_data(as_text=True)

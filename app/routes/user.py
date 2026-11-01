@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from urllib.parse import urlsplit
-
 from flask import (
     Blueprint,
     abort,
@@ -69,13 +67,14 @@ def login():
             # ログイン後のリダイレクト先を決定
             # next はこのサイトの中のパス（/ で始まる）だけ使う。https://… や //… を通すと、
             # このログイン画面が外のサイトへ飛ばす踏み台になる（オープンリダイレクト）。
-            # urlsplit はブラウザと同じくタブと改行を捨てて読むので "/\t/…" も外と分かる。
-            # \ はブラウザが / と読むので断る
+            # ブラウザは //… と、/ が3本以上続く形を「別のサイト」と読み、\ を / と読み、
+            # タブや改行を捨てて読む。だから // で始まる物・\ を含む物・表示できない文字を含む物を断る
             next_page = request.args.get("next", "")
             if (
                 next_page.startswith("/")
-                and not urlsplit(next_page).netloc
+                and not next_page.startswith("//")
                 and "\\" not in next_page
+                and next_page.isprintable()
             ):
                 return redirect(next_page)
             return redirect(url_for("main.index"))
@@ -106,6 +105,15 @@ def edit_profile():
 
         if not name or not email:
             flash("名前とメールアドレスを入力してください。", "error")
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # 表の列の長さ（name は登録画面と同じ50文字、email は120文字）を超えると、
+        # PostgreSQL は保存のときにエラーを出して 500 になるので、先に断る
+        if len(name) > 50 or len(email) > 120:
+            flash(
+                "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
+                "error",
+            )
             return render_template("user/edit_profile.html", user=current_user)
 
         # ユーザー名の重複チェック（自分以外）
@@ -191,6 +199,23 @@ def edit_user(user_id):
 
         if not name or not email:
             flash("名前とメールアドレスを入力してください。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # 表の列の長さ（name は登録画面と同じ50文字、email は120文字）を超えると、
+        # PostgreSQL は保存のときにエラーを出して 500 になるので、先に断る
+        if len(name) > 50 or len(email) > 120:
+            flash(
+                "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
+                "error",
+            )
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー名の重複チェック（編集される人以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.name == name, User.id != user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このユーザー名は既に使用されています。", "error")
             return render_template("user/edit_user.html", user=user)
 
         # メールアドレスの重複チェック（自分以外）

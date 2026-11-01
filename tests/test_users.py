@@ -181,3 +181,51 @@ def test_login_with_malformed_email_does_not_log_in(client, scenario):
     response = client.post("/login", data={"email": "member", "password": "testpass"})
     assert response.status_code == 200
     assert client.get("/profile").status_code == 302
+
+
+@pytest.mark.day(13)
+def test_edit_profile_rejects_too_long_name(client, scenario):
+    # 修正前は name の列（120文字）を超えると PostgreSQL が保存で断り 500 を返していた
+    from app.models.user import User
+
+    scenario.login(client, "member")
+    response = client.post(
+        "/profile/edit", data={"name": "a" * 121, "email": "member@example.com"}
+    )
+    assert response.status_code == 200
+    assert "名前は50文字以内" in response.get_data(as_text=True)
+    db.session.expire_all()
+    assert db.session.get(User, scenario.member_id).name == "member"
+
+
+@pytest.mark.day(13)
+def test_register_rejects_too_long_email(client):
+    from app.models.user import User
+
+    response = client.post(
+        "/register",
+        data={
+            "name": "taro",
+            "email": "a" * 110 + "@example.com",
+            "password": "password123",
+            "password_confirm": "password123",
+        },
+    )
+    assert response.status_code == 200
+    assert db.session.execute(db.select(User)).first() is None
+
+
+@pytest.mark.day(25)
+def test_admin_edit_user_rejects_duplicate_name(client, scenario):
+    # 修正前は user.name の UNIQUE 制約で IntegrityError になり 500 を返していた
+    from app.models.user import User
+
+    scenario.login(client, "admin")
+    response = client.post(
+        f"/users/{scenario.member_id}/edit",
+        data={"name": "outsider", "email": "member@example.com"},
+    )
+    assert response.status_code == 200
+    assert "このユーザー名は既に使用されています。" in response.get_data(as_text=True)
+    db.session.expire_all()
+    assert db.session.get(User, scenario.member_id).name == "member"

@@ -83,6 +83,10 @@ class TestAuthRoutes:
             "/\\evil.example/",
             "\\\\evil.example/",
             "/\t/evil.example/",
+            # / が4本以上続く形は、ブラウザが「//evil.example」と同じに読む
+            "////evil.example/",
+            # 改行を含む値は、そのまま redirect すると Location の組み立てで 500 になる
+            "/profile\r\nSet-Cookie: x=1",
             "javascript:alert(1)",
             "profile",
         ],
