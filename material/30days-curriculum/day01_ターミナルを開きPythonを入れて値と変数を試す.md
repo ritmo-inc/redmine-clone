@@ -410,6 +410,8 @@ Day 2 も対話モードを使います。今日は 1 行ずつ値を作りま�
 ## 次に読むもの
 
 - 次の日: [Day 2](./day02_if・for・関数・importを対話モードで試す.md)
+- 30 日分の目次: [付録 1: 目次](./appendix_01_目次.md)
+- 用語の意味を引く: [付録 2: 用語集](./appendix_02_用語集.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
 

@@ -888,7 +888,7 @@ The method is not allowed for the requested URL.
 
 #### taro から見る
 
-右上の「ログアウト」を押し、taro でログインし直します（taro は Day 22 で社内報のメンバーにしました）。同じタスクの詳細画面を開きます。
+右上の「ログアウト」を押し、taro でログインし直します（taro は Day 22 で`社内ポータルの改修（第2期）`のメンバーにしました）。同じタスクの詳細画面を開きます。
 
 | コメント | taro の画面 |
 |---------|-----------|
@@ -925,7 +925,7 @@ The method is not allowed for the requested URL.
 | `400 Bad Request` と `The CSRF token is missing.` の画面 | 投稿か削除のフォームに `<input type="hidden" name="csrf_token" …>` が無い | Step 3 のコードのとおり、`<form …>` のすぐ下に合言葉の欄を足す |
 | 2 行で打ったコメントが 1 行につながって出る | `{{ comment.content|nl2br }}` の `|nl2br` が無い | Step 3 の 1 つ目のコードの `<div>{{ comment.content|nl2br }}</div>` と見比べる |
 | taro で hanako のコメントに「編集」が出る | Step 3 の `{% if %}` の `comment.user_id == current_user.id` が別の条件になっている。または taro が管理者 | Step 3 の 1 つ目のコードの `{% if … %}` の行と見比べる |
-| taro で詳細画面を開くと「このタスクにはアクセスできません。」 | taro が社内報のメンバーでない | hanako でログインし、社内報のメンバー画面で taro を足す（Day 22） |
+| taro で詳細画面を開くと「このタスクにはアクセスできません。」 | taro が`社内ポータルの改修（第2期）`のメンバーでない | hanako でログインし、そのプロジェクトのメンバー画面で taro を足す（Day 22） |
 
 ### Step 7: commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く（20分）
 

@@ -221,7 +221,7 @@ poetry run flask run --debug
 | 画面の部分 | 出しているファイル | 作った日 |
 |------|------|------|
 | 上の黒いナビのリンク | `templates/base.html` | Day 10 から Day 29 まで少しずつ足した |
-| 「社内報」の見出しと「active」の札 | `templates/project/detail.html` | Day 17 |
+| プロジェクトの名前の見出し（画像では「社内報」）と「active」の札 | `templates/project/detail.html` | Day 17 |
 | メンバー・編集・削除のボタン | `templates/project/detail.html` | Day 22 |
 | タスクの表 | `templates/task/_table.html` | Day 21（部品にした）・Day 22（ここに置いた） |
 | 総作業時間 `1:30` の書き方 | `format_time` のフィルター（`app/__init__.py`） | Day 17 |
@@ -475,6 +475,8 @@ A. ダッシュボードのビュー関数に付けた `@login_required` です�
 
 - 前の日: [Day 29](./day29_作業レポートとナビの仕上げ.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
+- 30 日分の目次: [付録 1: 目次](./appendix_01_目次.md)
+- 用語の意味を引く: [付録 2: 用語集](./appendix_02_用語集.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
 

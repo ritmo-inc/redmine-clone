@@ -643,6 +643,7 @@ A. ログインしていない人として扱います。`current_user.is_authen
 ## 次に読むもの
 
 - 前の日: [Day 9](./day09_マイグレーションで表を作りユーザーを入れて取り出す.md)
+- 次の日: [Day 11](./day11_ログイン・登録・パスワード変更のフォームクラスを作る.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

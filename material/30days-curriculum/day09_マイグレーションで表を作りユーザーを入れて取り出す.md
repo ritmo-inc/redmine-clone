@@ -757,6 +757,7 @@ A. `poetry run flask db migrate -m "説明"` で差を記録し、`poetry run fl
 ## 次に読むもの
 
 - 前の日: [Day 8](./day08_データベースとUserモデル.md)
+- 次の日: [Day 10](./day10_パスワードのハッシュとLoginManager.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

@@ -863,6 +863,7 @@ A. POST の結果の画面で再読み込みを押すと、同じ POST がもう
 ## 次に読むもの
 
 - 前の日: [Day 12](./day12_ログインと本番のPostgreSQLのURL.md)
+- 次の日: [Day 14](./day14_ナビの仕上げ・Projectモデル・gunicorn.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

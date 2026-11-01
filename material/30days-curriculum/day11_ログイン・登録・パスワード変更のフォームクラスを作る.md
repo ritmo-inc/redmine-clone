@@ -696,6 +696,7 @@ A. `None` です。`abc` は数に直せないので、エラーにはせずに 
 ## 次に読むもの
 
 - 前の日: [Day 10](./day10_パスワードのハッシュとLoginManager.md)
+- 次の日: [Day 12](./day12_ログインと本番のPostgreSQLのURL.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
