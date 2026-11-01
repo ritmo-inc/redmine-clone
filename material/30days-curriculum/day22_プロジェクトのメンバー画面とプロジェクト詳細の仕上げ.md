@@ -525,7 +525,7 @@ flowchart LR
 poetry run flask run --debug
 ```
 
-ログインし、ナビの「プロジェクト」から`社内ポータルの改修（第2期）`を開きます。アドレスバーの URL の最後に `members/` を足して開きます（`http://127.0.0.1:5000/projects/1/` なら `http://127.0.0.1:5000/projects/1/members/`）。
+Day 21 の最後にログアウトしたので、ナビの「ログイン」から、プロジェクトを作ったはなこ（`hanako@example.com`・パスワード `aikotoba456`）でログインします。ナビの「プロジェクト」から`社内ポータルの改修（第2期）`を開きます。アドレスバーの URL の最後に `members/` を足して開きます（`http://127.0.0.1:5000/projects/1/` なら `http://127.0.0.1:5000/projects/1/members/`）。
 
 ![メンバーの表に hanako（作成者）が 1 行あり、その下にメンバー追加の見出しと taro を選んだ選択欄が出たメンバー画面](./screenshots/day22/members.png)
 
@@ -543,6 +543,7 @@ poetry run flask run --debug
 | `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endblock'.` の後に `looking for 'endfor'` と続く文 | `{% endfor %}` が無い | 2 つ目のコードの `{% endfor %}` の行を足す |
 | `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'project.remove_members'` で始まる文 | `url_for` の名前が関数の名前と違う | 末尾の `Did you mean` の後の名前を見て、`project.remove_member` に直す |
 | 「メンバー追加」の見出しが出ない | Step 1 の `render_template` に `can_manage=can_manage` が無い | 「members の骨組みを書く」のコードの最後の 3 行と見比べる |
+| `/login` を開いても、ログイン画面にならずトップページに移る | 誰かでログインしたまま。Day 12 の `login` は、ログイン中の人をトップページへ送る | ナビの右端の名前を見る。`はなこ` ならそのまま進む。`taro` なら「ログアウト」を押し、はなこでログインし直す |
 | 選択欄が出ず「追加できるユーザーがいません。」と出る | taro（Day 12 に `flask shell` で入れたユーザー）がいないか、もうメンバーに入っている | 表に taro の行があれば、もう入っている。無ければログアウトしてナビの「登録」から、ユーザー名 `taro`・メールアドレス `taro@example.com` で登録し、自分のユーザーでログインし直す |
 
 ### Step 3: プロジェクト詳細にボタンとタスクの表を足す（13分）
