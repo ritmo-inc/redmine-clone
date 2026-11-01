@@ -266,6 +266,8 @@ sequenceDiagram
 | `except (ValueError, TypeError)` | `'abc'` のように整数に直せない値が届いたとき、`int` が例外を起こす。受け止めてログに残し、`None` を返す |
 | `except Exception` | データベースが読めないなど、ほかの例外もまとめて受け止める |
 
+`except Exception` の下のコメントの末尾にある `（重複除去）` は、同じ 3 行が 2 回続けて書かれていたのを作者が 1 回にまとめたときのメモです。動きには関係しません。
+
 `None` を返すと Flask-Login は「ログインしていない人」として扱います。書き換えられた Cookie やデータベースの不調でアプリが 500 の画面を出すより、ログイン画面へ回すほうが利用者は困りません。記録を残す `current_app.logger` は、今動いているアプリの記録係です。Day 7 で見た `app.logger` と同じ物です。何が起きたかを記録してから `None` を返します。
 
 #### flask shell でログインとログアウトを試す
@@ -358,9 +360,11 @@ b'{"_user_id":"1"}'
 
 `signer` は Flask が Cookie を作るときと読むときに使う道具です。`dumps` はセッションの中身から Cookie の文字を作り、`loads` は Cookie の文字から中身を取り出します。
 
-Cookie の文字は `.` で 3 つに区切られています。1 つ目は中身を Base64（文字を英数字と一部の記号だけの形に置き換える決まった変換）にしたものです。`base64.urlsafe_b64decode` で戻すと `{"_user_id":"1"}` が読めました。中身は誰でも読めます。だからセッションにパスワードのような秘密は入れません。2 つ目は作った時刻、3 つ目が署名です。
+Cookie の文字は `.` で 3 つに区切られています。1 つ目は中身を Base64（文字を英数字と一部の記号だけの形に置き換える決まった変換）にしたものです。`base64.urlsafe_b64decode` で戻すと `{"_user_id":"1"}` が読めました。中身は誰でも読めます。
 
-続けて、1 つ目の区切りの `"1"` に当たる部分を `"2"` に書き換えた Cookie を作り、読ませます。
+`urlsafe_b64decode` へ渡す前に、1 つ目の区切りの後ろへ `==` を足しました。Base64 の文字は 4 文字ずつで 1 組になる決まりで、足りない分は `=` で埋めます。Cookie の 1 つ目の区切りは 22 文字で、Cookie を短くするために `=` を省いてあります。`==` を足さずに戻そうとすると `binascii.Error: Incorrect padding`（埋める文字が合わない）のエラーになります。だからセッションにパスワードのような秘密は入れません。2 つ目は作った時刻、3 つ目が署名です。
+
+続けて、1 つ目の区切りの `"1"` に当たる部分を `"2"` に書き換えた Cookie を作り、読ませます。Base64 は元の 3 文字を 4 文字に置き換えます。`{"_user_id":` はちょうど 12 文字（3 文字の組が 4 つ）なので、その次の `"1"` の 3 文字が 4 文字の `IjEi` になります。`"2"` の 3 文字は `IjIi` です。`IjEi` を `IjIi` に変えれば、中身の `"1"` が `"2"` に変わります。
 
 ```text
 >>> forged = cookie.replace("IjEi", "IjIi")
@@ -385,7 +389,7 @@ itsdangerous.exc.BadTimeSignature: Signature b'wLpyId-D2CFhPoqNVfOwMeI9fuM' does
 
 ![flask shell で Cookie の署名を確かめた結果](./screenshots/day10/shell-cookie.png)
 
-最後の行は「署名が合わない」という例外です。署名は中身と `SECRET_KEY` から計算した文字です。中身を書き換えると計算し直した署名が 3 つ目の文字と合わなくなり、`loads` は中身を渡しません。正しい署名を作り直すには `SECRET_KEY` が要ります。Day 5 で `SECRET_KEY` を `.env` に書いて Git の記録から外したのは、この鍵を誰にも渡さないためです。
+途中の行の `itsdangerous` は、Flask が Cookie の署名で使っている部品の名前です。Day 3 の `poetry install` で Flask と一緒に入りました。最後の行は「署名が合わない」という例外です。署名は中身と `SECRET_KEY` から計算した文字です。中身を書き換えると計算し直した署名が 3 つ目の文字と合わなくなり、`loads` は中身を渡しません。正しい署名を作り直すには `SECRET_KEY` が要ります。Day 5 で `SECRET_KEY` を `.env` に書いて Git の記録から外したのは、この鍵を誰にも渡さないためです。
 
 本物のアプリでは、署名の合わない Cookie は例外にならず、セッションが空として扱われます。書き換えた人はログインしていない人になります。
 
@@ -406,7 +410,7 @@ Cookie の文字の 2 つ目と 3 つ目は、作るたびに変わります。�
 | `Exception: Missing user_loader or request_loader.` で始まる文 | `@login_manager.user_loader` の行が無いか、`load_user` を `create_app` の中に書いた | `load_user` の `def` を行頭に戻し、すぐ上に `@login_manager.user_loader` を書く |
 | `AttributeError: 'NoneType' object has no attribute 'is_authenticated'` | `ctx.push()` を打つ前に `current_user.is_authenticated` を打った。その前の `current_user` も何も表示しない | `ctx = app.test_request_context("/")` と `ctx.push()` を打ってからやり直す |
 | `RuntimeError: Working outside of request context.` で始まる文 | `ctx.push()` を打つ前か `ctx.pop()` の後に `login_user` を打った | `ctx.push()` を打ってから `login_user(taro)` を打ち直す |
-| `sqlalchemy.exc.IntegrityError:` で始まり `UNIQUE constraint failed: user.name` を含む文 | 前に入れた taro が表に残っている | `db.session.rollback()` を打ち、`taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()` で取り出して続ける |
+| `sqlalchemy.exc.IntegrityError:` で始まり `UNIQUE constraint failed: user.name` を含む文 | 前に入れた taro が表に残っている | `db.session.rollback()` を打ち、`taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()` で取り出して続ける。`scalar_one()` は 1 件ならその `User` を返し、0 件ならエラーにする（`scalar_one_or_none()` は 0 件で `None`） |
 
 ### Step 3: ナビにログイン状態の枠を足す（9分）
 
