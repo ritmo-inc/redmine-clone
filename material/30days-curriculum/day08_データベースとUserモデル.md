@@ -152,6 +152,8 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
 
 #### create_app で URL を決める
 
+次のコードの印も `# ◆ create_app を置き換え` ですが、Day 6・Day 7 と同じく関数は打ち直しません。`# ...` の行は今の行をそのまま残す印です。足す場所は、`app.config.from_object(config_object)` の行と `# 403・404・500 のエラーページ` の行の間です。足すのは `# データベース設定` から `f"sqlite:///{db_path}"` までの行だけです。
+
 ```python
 # filepath: app/__init__.py
 # ◆ create_app を置き換え
@@ -198,6 +200,8 @@ flowchart TB
 `os.makedirs(app.instance_path, exist_ok=True)` は `redmine-clone` の中に `instance` フォルダを作ります。`exist_ok=True` は「もうあれば何もしない」という指定です。これが無いと 2 回目の起動で「もうある」というエラーになります。
 
 #### db をアプリにつなぐ
+
+このコードも同じ印で、足すのは `# 基本設定の初期化` と `db.init_app(app)` の 2 行だけです。ほかの行は今のまま残します。
 
 ```python
 # filepath: app/__init__.py
@@ -261,7 +265,7 @@ NameError: name '_postgres_url' is not defined
 True
 ```
 
-`app.extensions` は、`init_app` でアプリにつないだものの一覧です。中身は Day 5 で見た辞書です。Flask-SQLAlchemy はつながったときに `"sqlalchemy"` という鍵を足します。`"鍵" in 辞書` は「辞書にその鍵があるか」を `True` か `False` で返す書き方です。`True` なら `db` はアプリにつながっています。確かめたら `exit()` で閉じます。
+`app.extensions` は、`init_app` でアプリにつないだものの一覧です。中身は Day 5 で見た辞書です。Flask-SQLAlchemy はつながったときに `"sqlalchemy"` というキーを足します。`"キー" in 辞書` は「辞書にそのキーがあるか」を `True` か `False` で返す書き方です。`True` なら `db` はアプリにつながっています。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -483,7 +487,7 @@ User('taro', 'taro@example.com')
 None None
 ```
 
-`User(name=…, email=…)` は `User` クラスから値を 1 つ作ります。この値をインスタンス（クラスを型紙にして作った 1 つの値）と呼びます。`taro` を打つと `__repr__` が返した形で表示されました。
+`User(name=…, email=…)` は `User` クラスから値を 1 つ作ります。この値をインスタンス（クラスを型紙にして作った 1 つの値）と呼びます。`taro` を打つと `__repr__` が返した形で表示されました。Step 1 の `instance` フォルダ（`app.instance_path`）とは名前が似ていますが、関係はありません。あちらは Flask がデータベースのファイルなどを置くフォルダの名前です。
 
 `taro.id` も `taro.is_admin` も `None` です。主キーの番号と既定値はデータベースに行を足すときに入るからです。今の `taro` は Python の変数の中にいるだけで、表にはまだいません。行を足すのは明日です。確かめたら `exit()` で閉じます。
 
@@ -554,7 +558,7 @@ ValueError: DATABASE_URL の形が違います
 
 ![対話モードで例外を try と except で受け止めた結果](./screenshots/day08/repl-exception.png)
 
-後の Day でデータベースに行を足す画面を作るときは、`try` と `except` を `db.session.rollback()` と組で使います。行を足す途中で例外が起きたら、書きかけの変更を取り消して元に戻すためです。この組は今日の書き方の続きで読めます。
+後の Day でデータベースに行を足す画面を作るときは、`try` と `except` を `db.session.rollback()` と組で使います。行を足す途中で例外が起きたら、書きかけの変更を取り消して元に戻すためです。この組は今日の書き方の続きで読めます。`db.session` は、データベースへ送る前の変更をためておく所の名前です。Day 5 の `.env` のメモにあったセッション（ブラウザとのやり取りをまたいで覚えておく情報）とは別のものです。
 
 #### 確認ポイント
 
