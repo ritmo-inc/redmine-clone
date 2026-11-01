@@ -10,7 +10,7 @@ Day 8 を終えると `User` クラスから作られる表の形を対話モー
 
 ![対話モードで User の表を作る命令を表示した結果](./screenshots/day08/repl-user-table.png)
 
-- [ ] `app/__init__.py` にデータベースの部品 `db` を作り、`create_app` でアプリにつなぐ
+- [ ] `app/__init__.py` にデータベースとのやり取りを受け持つ `db` を作り、`create_app` でアプリにつなぐ
 - [ ] `app/models/user.py` に `User` クラスを書き、対話モードで表の形を見る
 - [ ] 対話モードでエラーを起こし、`try` と `except` で受け止める
 - [ ] `flask run --debug` で起動し、`/` と `/no-such-page` が昨日と同じに出ることを確かめる
@@ -57,11 +57,11 @@ Python の変数に入れた値はプログラムが動いている間しか残�
 
 **合計時間**: 約 54 分です。
 
-表の分は手を動かす時間です。今日はデータベースとクラスの説明を読む時間が長くなります。エラーを直す時間と合わせて 50 分ほどを足してください。全部で約 104 分です。
+表と見出しの DB はデータベース（英語の database）の略です。表の分は手を動かす時間です。今日はデータベースとクラスの説明を読む時間が長くなります。エラーを直す時間と合わせて 50 分ほどを足してください。全部で約 104 分です。
 
 ### Step 1: create_app に DB をつなぐ（22分）
 
-アプリからデータベースを使うための部品 `db` を作り、`create_app` の中でアプリにつなぎます。
+アプリからデータベースを使うための値 `db` を作り、`create_app` の中でアプリにつなぎます。
 
 Python からデータベースを使うには SQLAlchemy（エスキューエル・アルケミー。Python のクラスとデータベースの表を対応させる部品）を使います。Flask-SQLAlchemy は SQLAlchemy を Flask から使いやすくした部品です。どちらも Day 3 の `poetry install` で入っています。
 
@@ -103,17 +103,17 @@ flowchart TB
 
 #### Base と db が受け持つこと
 
-`class Base(DeclarativeBase):` はクラスを作る行です。Day 5 の `class Config:` と違い、名前の後ろの `()` に別のクラスの名前があります。`class 子(親):` と書くと、子のクラスは親のクラスの属性と関数を全部受け継ぎます。これを継承（けいしょう）と呼びます。`Base` は中身が `pass`（何もしない行）だけです。それでも親の `DeclarativeBase` から「表の形を書くクラスの親になる力」を受け継いでいます。
+`class Base(DeclarativeBase):` はクラスを作る行です。Day 5 の `class Config:` と違い、名前の後ろの `()` に別のクラスの名前があります。`class 子(親):` と書くと、子のクラスは親のクラスの属性と関数を全部受け継ぎます。これを継承（けいしょう）と呼びます。`Base` は中身が `pass`（何もしない行）だけです。それでも親の `DeclarativeBase` の働きを受け継いでいます。`Base` を親にしたクラスを書くと、SQLAlchemy はそのクラスの属性を 1 つずつ読み、表の列の一覧を組み立てます。Step 2 の `User` クラスがこの働きを使います。
 
 上の 2 行のコメントは mypy（型の書き間違いを探す道具。作者が使い、あなたは使いません）向けの事情です。今は「後で書くモデルのクラスは全部 `Base` を親にする」とだけ読めば足ります。
 
-`db` はデータベースとのやり取りを全部引き受ける部品です。後の Day で表を作る・行を足す・行を探すときは、どれも `db.` から始まる書き方をします。
+`db` は `SQLAlchemy` クラスから作った値で、データベースとのやり取りを全部引き受けます。後の Day で表を作る・行を足す・行を探すときは、どれも `db.` から始まる書き方をします。
 
 `db: SQLAlchemy = …` の `: SQLAlchemy` は型ヒント（変数にどの型の値が入るかを書いておく印）です。Python は型ヒントを見て動きを変えません。読む人と mypy のための注記です。
 
 コメントの「ログインマネージャー」はログインの機能を作る Day にこの近くへ足す部品のことです。今日の時点ではまだありません。
 
-`db` を `create_app` の外に置くのには理由があります。Step 2 で書く `User` クラスは `db` を使います。`create_app` の中で作ると、アプリを作る前の `User` クラスから `db` が見えません。そこで部品だけを先に作り、アプリとは後でつなぎます。アプリを作る関数の中で部品をつなぐこの形は、アプリケーションファクトリでよく使う書き方です。
+`db` を `create_app` の外に置くのには理由があります。Step 2 で書く `User` クラスは `db` を使います。`create_app` の中で作ると、アプリを作る前の `User` クラスから `db` が見えません。そこで `db` だけを先に作り、アプリとは後でつなぎます。アプリを作る関数の中で `db` のような値をつなぐこの形は、アプリケーションファクトリでよく使う書き方です。
 
 #### DB の URL を直す関数を書く
 
@@ -140,7 +140,7 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
 
 | 渡した URL | 通る行 | 返す URL |
 |-----------|--------|---------|
-| `sqlite:///:memory:` | 1 つ目の `if` | そのまま（ファイルを作らず、メモリの中だけに置くデータベース） |
+| `sqlite:///:memory:` | 1 つ目の `if` | そのまま。ファイルを作らず、メモリの中だけに置くデータベースになる。メモリはプログラムが動いている間だけ値を置いておく場所で、止めると中身が消える |
 | `sqlite:///instance/site.db` | 2 つ目の `if` | `sqlite:///` の後ろに `redmine-clone` までの場所を付けたもの |
 | `postgresql://…` | 最後の `return` | 明日以降の Day で書く関数に任せる |
 
@@ -240,6 +240,8 @@ NameError: name '_postgres_url' is not defined
 
 3 行目の結果は `.env` の相対パスに `redmine-clone` までの場所が付いた URL です。`/Users/taro/projects` の部分はあなたのパソコンの場所になります。Windows では `'sqlite:///C:\\Users\\taro\\projects\\redmine-clone\\instance/site.db'` のような形です。対話モードは文字の中の `\` を `\\` と 2 つ重ねて見せます。
 
+2 行目の `create_app()` を呼んだこの時点で、`redmine-clone` の中に空の `instance` フォルダができています。`create_app` の中の `os.makedirs` が作りました。中身は Step 3 で確かめます。
+
 ![対話モードで DB の URL を確かめた結果](./screenshots/day08/repl-database-url.png)
 
 最後の命令は PostgreSQL の URL を渡しました。`_postgres_url` がまだ無いので止まりました。このように Python が先へ進めなくなったときに出す知らせを例外と呼びます。`Traceback` から下が例外の報告です。
@@ -250,12 +252,22 @@ NameError: name '_postgres_url' is not defined
 | `File "…/app/__init__.py", line 31` | 止まった場所。`app/__init__.py` の 31 行目 |
 | `File "<python-input-4>", line 1` | 対話モードで打った命令。ここから 31 行目へ呼び出しが進んだ |
 
-報告は下から読みます。最後の行を見ると何が起きたかが分かります。その上の `File` の行を見るとどこで起きたかが分かります。今日のアプリでは SQLite の URL しか渡さないので、この例外は起きません。確かめたら `exit()` で閉じます。
+報告は下から読みます。最後の行を見ると何が起きたかが分かります。その上の `File` の行を見るとどこで起きたかが分かります。今日のアプリでは SQLite の URL しか渡さないので、この例外は起きません。
+
+閉じる前に、`db.init_app(app)` の行が働いたかも確かめます。この行が抜けていても今日の画面はエラーにならず、明日データベースを使うときに初めて止まります。だから今日のうちに見ておきます。続けて次の 1 行を打ちます。
+
+```text
+>>> "sqlalchemy" in app.extensions
+True
+```
+
+`app.extensions` は、`init_app` でアプリにつないだものの一覧です。中身は Day 5 で見た辞書です。Flask-SQLAlchemy はつながったときに `"sqlalchemy"` という鍵を足します。`"鍵" in 辞書` は「辞書にその鍵があるか」を `True` か `False` で返す書き方です。`True` なら `db` はアプリにつながっています。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
 - `app = create_app()` がエラーにならない
 - `app.config["SQLALCHEMY_DATABASE_URI"]` が `sqlite:///` で始まり `instance/site.db` で終わる文字を返す
+- `"sqlalchemy" in app.extensions` が `True` を返す
 
 #### よくあるエラー
 
@@ -266,6 +278,7 @@ NameError: name '_postgres_url' is not defined
 | `NameError: name 'db' is not defined` | `db: SQLAlchemy = SQLAlchemy(model_class=Base)` の行が無い | 1 つ目のブロックを見直して足す |
 | `NameError: name 'normalize_database_url' is not defined.` で始まる文 | 2 つ目のブロックの関数が無いか、`def` の行の綴りが違う | `def normalize_database_url(` の行を上のコードと 1 文字ずつ見比べる |
 | `RuntimeError: Either 'SQLALCHEMY_DATABASE_URI' or 'SQLALCHEMY_BINDS' must be set.` | `db.init_app(app)` を URL を決める行より上に書いた | `db.init_app(app)` を `f"sqlite:///{db_path}"` の行より下へ移す |
+| `"sqlalchemy" in app.extensions` が `False` を返す | `db.init_app(app)` の行が無いか、書いた後に保存していない。このままだと明日 `RuntimeError: The current Flask app is not registered with this 'SQLAlchemy' instance.` で止まる | 4 つ目のブロックのとおり `db.init_app(app)` を足して保存し、`exit()` で閉じてから対話モードを開き直す |
 | `NameError: name '_postgres_url' is not defined` が `create_app()` で出る | `.env` の `DATABASE_URL` を `postgresql://` で始まる値に書き換えた | `.env` の行を `DATABASE_URL=sqlite:///instance/site.db` に戻す |
 
 ### Step 2: User モデルを書く（19分）
@@ -319,7 +332,7 @@ class User(UserMixin, Base):
 
 `from app import Base, db` は Step 1 で `app/__init__.py` に作った `Base` と `db` を読み込む行です。`class User(UserMixin, Base):` で `Base` を親にしたので、`User` は表の形を書くクラスになります。
 
-`()` の中には親を 2 つ並べられます。もう 1 つの `UserMixin` はログインの機能が使う部品です。ログイン画面を作る Day で説明します。今日の動きには関わりません。
+`()` の中には親を 2 つ並べられます。もう 1 つの `UserMixin` は、Flask-Login（ログインの機能を作る部品集。Day 3 の `poetry install` で入っています）のクラスです。ログイン画面を作る Day で説明します。今日の動きには関わりません。
 
 `__tablename__ = "user"` はデータベースの中での表の名前です。前後の `__`（アンダースコア 2 つ）は SQLAlchemy が読む決まった名前の印です。
 
@@ -458,6 +471,8 @@ erDiagram
     }
 ```
 
+図の `PK` は主キー（primary key）、`UK` は同じ値の行を 2 つ作れない列（unique key）の略です。表の `primary_key=True` と `unique=True` にあたります。
+
 続けて同じ対話モードでユーザーを 1 人作ります。
 
 ```text
@@ -552,6 +567,7 @@ ValueError: DATABASE_URL の形が違います
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `ModuleNotFoundError: No module named 'app.models'` | フォルダの名前が `models` ではない（`model` など）か、`app` の外に作った | VS Code の一覧でフォルダを右クリックし、`Rename...` で `models` に直す |
+| `ModuleNotFoundError: No module named 'flask_logn'` のように名前が出る | `from flask_login import UserMixin` の `flask_login` の綴りが違う | 出た名前を `flask_login` と 1 文字ずつ見比べて直す。`flask` と `login` の間の記号は `_`（アンダースコア） |
 | `ImportError: cannot import name 'base' from 'app'` で始まる文 | `from app import Base, db` の `Base` を小文字で打った | 大文字の `B` で `Base` と打ち直す |
 | `sqlalchemy.exc.InvalidRequestError: Class <class 'app.models.user.User'> does not have a __table__ or __tablename__ specified` で始まる文 | `__tablename__` の綴りが違うか、前後の `_` が 2 つずつではない | `__tablename__` を上のコードと 1 文字ずつ見比べる |
 | `sqlalchemy.exc.ArgumentError: Mapper Mapper[User(user)] could not assemble any primary key columns` で始まる文 | `id` の行の `primary_key=True` が抜けている | `id` の行の最後を `primary_key=True)` にする |
@@ -585,7 +601,7 @@ Chrome か Edge で 2 つの URL を順に開きます。
 127.0.0.1 - - [31/Oct/2026 06:12:31] "GET /no-such-page HTTP/1.1" 404 -
 ```
 
-![flask run で / と /no-such-page を開いた記録](./screenshots/day08/flask-run.png)
+![flask run で / と /no-such-page を開いたログ](./screenshots/day08/flask-run.png)
 
 時刻と `Debugger PIN` の数字はあなたの画面と違います。
 
@@ -605,12 +621,12 @@ sequenceDiagram
 
 #### instance フォルダを見る
 
-VS Code の左の一覧を見ると `redmine-clone` の中に `instance` フォルダが増えています。`create_app` の `os.makedirs` が作りました。中はまだ空です。
+VS Code の左の一覧を見ると `redmine-clone` の中に `instance` フォルダがあります。Step 1 の対話モードで `create_app()` を呼んだときに、`os.makedirs` が作りました。`flask run` も起動のたびに `create_app()` を呼びますが、フォルダがもうあるので何もしません。中はまだ空です。
 
 ```text
 redmine-clone/
 ├── app/
-├── instance/        ← 起動したときに増えた（中は空）
+├── instance/        ← Step 1 で create_app() を呼んだときにできた（中は空）
 ├── config.py
 └── pyproject.toml など
 ```
@@ -669,7 +685,7 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-`app/__init__.py` は書き足したので `modified:` に並びます。`app/models/` は今日作ったフォルダです。Step 3 でできた `instance` フォルダは `.gitignore` で外しているので並びません。
+`app/__init__.py` は書き足したので `modified:` に並びます。`app/models/` は今日作ったフォルダです。Step 1 でできた `instance` フォルダは `.gitignore` で外しているので並びません。
 
 ```mermaid
 flowchart LR
@@ -709,7 +725,7 @@ git log --oneline -1
 
 ## 今日手に入れたもの
 
-アプリにデータベースの部品 `db` がつながりました。つなぐ先は `.env` の `DATABASE_URL` で決まり、どのフォルダで起動しても `redmine-clone/instance/site.db` を指します。
+アプリにデータベースとのやり取りを受け持つ `db` がつながりました。つなぐ先は `.env` の `DATABASE_URL` で決まり、どのフォルダで起動しても `redmine-clone/instance/site.db` を指します。
 
 ユーザーの表の形は `User` クラスに 10 個の列として書いてあります。表を作る命令はこのクラスから組み立てられることも対話モードで見ました。
 
@@ -744,7 +760,7 @@ A. 受け止められずに `Traceback` が出て止まります。`except` は�
 
 ## 次回予告
 
-明日は今日書いた `User` クラスから本物の表を作ります。
+明日は今日書いた `User` クラスから本物の表を作ります。表を作るときは、マイグレーション（データベースの表の変更を 1 回分ずつ書いたファイル）を使います。
 
 表ができたら、対話モードからユーザーを 1 人入れて取り出します。入れたユーザーは `instance/site.db` のファイルに残ります。
 
@@ -753,6 +769,7 @@ A. 受け止められずに `Traceback` が出て止まります。`except` は�
 ## 次に読むもの
 
 - 前の日: [Day 7](./day07_エラーページ403・404・500.md)
+- 次の日: [Day 9](./day09_マイグレーションで表を作りユーザーを入れて取り出す.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
