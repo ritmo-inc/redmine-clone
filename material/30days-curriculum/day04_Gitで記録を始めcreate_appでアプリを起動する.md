@@ -19,7 +19,7 @@ Day 4 を終えると `redmine-clone` の変更を Git で記録できるよう�
 
 明日から毎日コードを書き足します。打ち間違いで動かなくなったら昨日の終わりから変えた所を Git で調べます。そうすれば探す場所は今日書いた行だけに絞れます。Git は「いつ・どのファイルを・どう変えたか」を記録する道具です。記録はこのパソコンの `redmine-clone` の中だけに残り、インターネットには送られません。
 
-Flask の命令は `app` フォルダの中の `create_app` という名前の関数を呼んでアプリを作ります。今日はその関数を書きます。画面を返す部品はまだ 1 つも登録しません。だからブラウザには `404` が返ります。Day 3 の `404` は「そのファイルが無い」でした。今日の `404` は「その URL を受け持つ関数が無い」です。この違いをアプリの側から確かめます。
+Flask の命令は `app` フォルダの中の `create_app` という名前の関数を呼んでアプリを作ります。今日はその関数を書きます。URL を受け持って画面を返す関数は、まだ 1 つも登録しません。だからブラウザには `404` が返ります。Day 3 の `404` は「そのファイルが無い」でした。今日の `404` は「その URL を受け持つ関数が無い」です。この違いをアプリの側から確かめます。
 
 ### 新しく学ぶ概念
 
@@ -188,7 +188,9 @@ ENV/
 
 #### 記録に入れるものを選び、記録する
 
-記録は 2 段階で行います。
+記録は 2 段階で行います。次の図は、矢印で手順の順番を示しています。
+
+VS Code のプレビューでは、この図が `flowchart LR` で始まる文字のまま出ることがあります。この形の図は、PDF やブラウザで開くと箱と矢印の絵になります。文字のままでも、`-->` が矢印、`|git add|` が矢印に添える言葉、`["…"]` が箱の中の文字と読めます。
 
 ```mermaid
 flowchart LR
@@ -249,7 +251,7 @@ flowchart LR
 
 #### app フォルダにパッケージの入口のファイルを作る
 
-Day 2 では `__init__.py` を置いたフォルダがパッケージになり、`import` で読み込めると学びました。`app` フォルダに `__init__.py` を作ると `app` は `import app` で読み込めるパッケージになります。Flask の命令が読み込むのはこのファイルです。
+Day 2 で見たとおり、パッケージのフォルダには入口のファイルとして `__init__.py` を置くことができます。`import app` で `app` を読み込むと、Python は最初に `app/__init__.py` を実行します。Flask の命令が `create_app` を探すのもこのファイルです。だから `app` には `__init__.py` を作ります。
 
 VS Code の左の一覧で `app` フォルダを右クリックし、`New File...` を選んで `__init__.py` と打ちます。`init` の前と後ろに `_`（アンダースコア）を 2 つずつ付けます。
 
@@ -264,7 +266,9 @@ redmine-clone/
 └── pyproject.toml など
 ```
 
-作ったファイルに次の 7 行を書きます。1 行目の `# filepath:` は書き込み先を示す印です。この行は打ちません。
+作ったファイルに次の 7 行を書きます。コードの 1 行目の `# filepath:` は書き込み先を示す印です。この行は打ちません。だから、あなたのファイルの 1 行目は `from flask import Flask, current_app` になります。
+
+この教材で「ファイルの 3 行目」のように行の番号を書くときは、`# filepath:` の行を数えない、あなたのファイルの行番号です。VS Code の左端に出る番号と同じです。
 
 ```python
 # filepath: app/__init__.py
@@ -283,7 +287,7 @@ def create_app(config_object=None, instance_path=None):
 
 `Flask(__name__, ...)` の `__name__` は、このファイル自身のモジュール名に置き換わる特別な変数です。このファイルでは `"app"` になります。Flask はこの名前から `app` フォルダの場所を知り、その中の `static` フォルダと `templates` フォルダを見つけます。
 
-`config_object=None` と `instance_path=None` は Day 2 で見た既定値つきの引数です。Flask の命令は引数を渡さずに `create_app()` を呼びます。だから今日はどちらも `None` のままです。`instance_path` は `Flask(...)` にそのまま渡しています。`None` を渡すと Flask が決まった場所を使います。`config_object` は今日は使いません。明日、設定を受け取るために使います。
+`config_object=None` と `instance_path=None` は Day 2 で見た既定値つきの引数です。Flask の命令は引数を渡さずに `create_app()` を呼びます。だから今日はどちらも `None` のままです。`instance_path` は `Flask(...)` にそのまま渡しています。instance フォルダ（データベースのファイルのように、このパソコンだけで使い、Git の記録に入れないファイルを置くフォルダ）の場所の指定です。`None` を渡すと Flask が決まった場所を使います。このアプリでは `redmine-clone` の中の `instance` です。フォルダを作って使い始めるのは Day 8 です。`config_object` は今日は使いません。明日、設定を受け取るために使います。
 
 `current_app` も今日は使いません。後の Day でアプリを動かしている最中にログ（Day 3 で見た、ターミナルに 1 行ずつ出る知らせ）を書く関数が使う名前です。後の Day で同じ `from flask import` の行を書き直さずに済むよう今日のうちに最後の形で書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。これはエラーではありません。
 
@@ -357,7 +361,7 @@ Press CTRL+C to quit
 | `Error: Could not locate a Flask application.` で始まる文 | `redmine-clone` の中の `app` などのフォルダに入ったまま打った | `cd ~/projects/redmine-clone` で `redmine-clone` の直下に戻ってから打ち直す |
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | `Error: Failed to find Flask application or factory in module 'app'.` で始まる文 | 関数名のつづりが `create_app` と違う。`return app` の行が無い。ファイル名が `__init__.py` と違う、のどれか | 上のコードと 1 文字ずつ見比べる。VS Code の左の一覧でファイル名の `_` が前後 2 つずつあるかも見る |
-| `ImportError: cannot import name 'flask' from 'flask'` で始まる文 | `Flask` の `F` を小文字で打った | 1 行目を `from flask import Flask, current_app` に直す。`Did you mean: 'Flask'?` が正しい名前を示している |
+| `ImportError: cannot import name 'flask' from 'flask'` で始まる文 | `Flask` の `F` を小文字で打った | ファイルの 1 行目（コードでは `# filepath:` の次の行）を `from flask import Flask, current_app` に直す。`Did you mean: 'Flask'?` が正しい名前を示している |
 | `Address already in use` と `Port 5000 is in use by another program.` | 別のターミナルで `flask run` が動いている | そのターミナルで Ctrl+C を押して止める |
 | 上の行の後に `On macOS, try disabling the 'AirPlay Receiver' service` が続く（macOS） | macOS の AirPlay レシーバー（画面を受け取る機能）が 5000 番を使っている | システム設定の「一般」→「AirDrop と Handoff」で「AirPlay レシーバー」をオフにしてから起動し直す |
 
@@ -428,7 +432,7 @@ git log --oneline
 9a736e1 配布物を展開した直後の状態
 ```
 
-行の先頭の 7 文字は例です。あなたの画面では違う文字になります。上の例は Day 5 以降の例と同じ記録から採りました。Step 2 の画像の `b265638` は、同じ一言の記録を別の日に作り直したときの番号です。
+行の先頭の 7 文字は例です。あなたの画面では違う文字になります。番号は記録を作った時刻からも計算されるので、同じ内容を記録しても作るたびに変わります。この教材の例の番号も、作者が記録を作った回によって違います。上の `9a736e1` と Step 2 の画像の `b265638` は、どちらも「配布物を展開した直後の状態」の記録を別の回に作ったときの番号です。番号が教材と合わなくても、一言が同じなら正しく記録できています。
 
 この教材では、1 日の終わりに毎日この 2 段階で記録します。明日のコードで動かなくなったら `git status` を打ちます。今日の記録から変えたファイルが分かります。
 
