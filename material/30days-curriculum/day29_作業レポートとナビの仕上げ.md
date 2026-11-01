@@ -76,7 +76,7 @@ app/
     └── user.py
 ```
 
-82 行あるので、6 つのコードに分けて書きます。前の 4 つは作業レポートの `index`、後の 2 つは今週のレポートの `weekly_report` の分です。
+83 行あるので、6 つのコードに分けて書きます。前の 4 つは作業レポートの `index`、後の 2 つは今週のレポートの `weekly_report` の分です。
 
 #### Blueprint を作る
 
@@ -219,9 +219,10 @@ flowchart TD
 @login_required
 def weekly_report():
 
-    # 今週の開始日を計算
-    today = datetime.now()
-    week_start = today - timedelta(days=today.weekday())
+    # 今週の月曜 0 時を計算（created_at・updated_at と同じ UTC で比べる）
+    today = datetime.utcnow()
+    monday = today - timedelta(days=today.weekday())
+    week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
 
     # 今週作成されたタスク
     tasks_created_this_week = db.session.scalar(
@@ -239,18 +240,41 @@ def weekly_report():
     )
 ```
 
+今週の始まりの `week_start` は、3 行で「今週の月曜日の 0 時 0 分」にします。
+
 `today.weekday()` は、その日が月曜日から数えて何日目かを返します。月曜日が `0`、土曜日が `5`、日曜日が `6` です。今日から `weekday()` の日数を引くと、今週の月曜日に戻ります。`timedelta(days=…)` は日数の長さを表す値です。
 
-| 今日 | `weekday()` | 引く長さ | `week_start` |
-|------|------------|---------|-------------|
-| 10月31日（土） | `5` | 5 日 | 10月26日（月） |
-| 10月26日（月） | `0` | 0 日 | 10月26日（月） |
+引くのは日数だけなので、`monday` の時刻は今と同じままです。そこで `monday.replace(hour=0, minute=0, second=0, microsecond=0)` で、時・分・秒・マイクロ秒（100 万分の 1 秒）を 0 に入れ替えます。`replace` は、指定した部分だけを入れ替えた新しい日時を返すメソッドです。
 
-時刻は引かないので、`week_start` は月曜日の、今と同じ時刻になります。
+土曜日の 10 月 31 日 7 時 13 分に開いたときの計算です。
+
+| 行 | 変数 | 値 |
+|----|------|----|
+| `datetime.utcnow()` | `today` | 10月31日（土） 7:13:06 |
+| `today.weekday()` | なし | `5` |
+| `today - timedelta(days=5)` | `monday` | 10月26日（月） 7:13:06 |
+| `monday.replace(hour=0, …)` | `week_start` | 10月26日（月） 0:00:00 |
+
+月曜日に開いたときは `weekday()` が `0` なので、`monday` はその日のままです。`replace` でその日の 0 時になります。
+
+`replace` の行が無いと、`week_start` は月曜日の 7 時 13 分です。月曜日の朝 7 時に作ったタスクは「今週」に入りません。開く時刻によって数が変わってしまうので、時刻を 0 時にそろえます。
 
 `db.select(func.count(Task.id))` は「条件に合う行が何件あるか」をデータベースに数えさせる書き方です。`index` のようにタスクを全部取り出してから `len()` で数えるのと違い、届くのは件数の数 1 つだけです。今週のレポートで要るのは件数だけなので、こちらを使います。
 
 `db.session.scalar(…)` は、結果の 1 つ目の値を 1 つだけ返します。件数は 1 つの数なので、`.scalars().all()` でリストにする必要がありません。
+
+#### なぜ utcnow で数えるのか
+
+`today` は `datetime.now()` ではなく `datetime.utcnow()`（世界標準時、UTC の今の時刻）で取ります。比べる相手の `created_at` と `updated_at` が、UTC で入っているからです。Task のモデルの既定値も、Day 20 の `edit` と完了の切り替えも、`datetime.utcnow()` で時刻を入れました。
+
+比べる 2 つの時刻は、同じ基準でそろえる必要があります。日本時間は UTC より 9 時間進んでいるので、混ぜると 9 時間ずれます。日本時間の 10 月 26 日（月）8 時に作ったタスクで考えます。
+
+| 値 | 中身 |
+|----|------|
+| タスクの `created_at`（UTC で入る） | 10月25日（日） 23:00 |
+| `week_start`（UTC で計算） | 10月26日（月） 0:00 |
+
+`created_at` は `week_start` より前なので、このタスクは今週に入りません。UTC ではまだ日曜日だからです。日本時間で見ると、今週は月曜日の朝 9 時（UTC の月曜 0 時）から始まります。基準を UTC にそろえたので、日本で開いても本番のサーバーで開いても同じ数になります。
 
 #### 今週完了したタスクを数える
 
@@ -295,15 +319,18 @@ def weekly_report():
 >>> report_bp.name, report_bp.url_prefix
 ('report', '/report')
 >>> from datetime import datetime, timedelta
->>> today = datetime.now()
+>>> today = datetime.utcnow()
 >>> today.weekday()
 5
->>> week_start = today - timedelta(days=today.weekday())
->>> week_start
+>>> monday = today - timedelta(days=today.weekday())
+>>> monday
 datetime.datetime(2026, 10, 26, 7, 13, 6, 129041)
+>>> week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
+>>> week_start
+datetime.datetime(2026, 10, 26, 0, 0)
 ```
 
-1 行目がエラーなく通れば、`report.py` に Python の書き間違いはありません。`weekday()` の数と `week_start` の日時は、試した日によって変わります。上は土曜日に試した結果で、`week_start` がその週の月曜日になりました。
+1 行目がエラーなく通れば、`report.py` に Python の書き間違いはありません。`weekday()` の数と日時は、試した日によって変わります。上は UTC の土曜日（10 月 31 日 7 時 13 分）に試した結果です。`monday` は月曜日の 7 時 13 分で、`replace` の後の `week_start` は月曜日の 0 時になりました。`datetime.datetime(2026, 10, 26, 0, 0)` の最後の 2 つの `0` が時と分です。秒とマイクロ秒も 0 なので、表示が省かれています。
 
 続けて、ビュー関数の中と同じ条件で数えます。`1` は自分のユーザーの番号です（最初に登録したユーザーは `1`）。
 
@@ -323,7 +350,7 @@ datetime.datetime(2026, 10, 26, 7, 13, 6, 129041)
 
 - `from app.routes.report import report_bp` がエラーなく通る
 - `report_bp.url_prefix` が `'/report'` になる
-- `week_start` が、試した週の月曜日の日時になる
+- `week_start` が、試した週の月曜日の 0 時（`datetime.datetime(年, 月, 日, 0, 0)` の形）になる
 
 #### よくあるエラー
 
