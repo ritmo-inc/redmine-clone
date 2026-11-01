@@ -50,18 +50,18 @@ PostgreSQL の準備を今日するのは、`app/__init__.py` に CSRF の保護
 
 | ステップ | 作業内容 | 所要時間 |
 |---------|---------|---------|
-| Step 1 | user_bp と login を書く | 26分 |
+| Step 1 | user_bp と login を書く | 30分 |
 | Step 2 | ログイン画面を書く | 17分 |
 | Step 3 | CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す | 19分 |
 | Step 4 | ナビにログインを足す | 8分 |
 | Step 5 | flask run で画面を開いて確かめる | 10分 |
 | Step 6 | git add と git commit でこの Day の終わりを残す | 3分 |
 
-**合計時間**: 約 83 分です。
+**合計時間**: 約 87 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 110 行あり、CSRF と PostgreSQL の説明を読む時間も長くなります。エラーを直す時間と合わせて 45 分ほどを足してください。全部で約 128 分です。2 回に分けるなら、Step 3 の前で区切ると区切りやすいです。
+表の分は手を動かす時間です。今日は写すコードが 106 行あり、CSRF と PostgreSQL の説明を読む時間も長くなります。エラーを直す時間と合わせて 45 分ほどを足してください。全部で約 132 分です。2 回に分けるなら、Step 3 の前で区切ると区切りやすいです。
 
-### Step 1: user_bp と login を書く（26分）
+### Step 1: user_bp と login を書く（30分）
 
 ログインの画面の URL `/login` を受け持つビュー関数 `login` を書きます。ユーザーにかかわる画面（ログイン・登録・パスワード変更）は、`user_bp` という Blueprint（Day 6 で作った、ルートをまとめる入れ物）に集めます。登録とパスワード変更の画面は Day 13 で同じファイルに足します。
 
@@ -210,9 +210,9 @@ flowchart TB
 
 `is_active` は Day 8 で作った列です。Day 10 で見たとおり、`False` の人は `login_user` でログインできません。その前に理由を知らせます。
 
-#### 4 つ目のブロック: ログインして別の画面へ送る
+#### 4 つ目のブロック: ログインしてトップページへ送る
 
-最後に、ログインできる場合を書きます。
+ログインできる場合を書きます。
 
 ```python
 # filepath: app/routes/user.py
@@ -226,17 +226,12 @@ flowchart TB
         else:
             login_user(user, remember=form.remember.data)
             flash(f"おかえりなさい、{user.name}さん！", "success")
-
-            # ログイン後のリダイレクト先を決定
-            next_page = request.args.get("next")
-            if next_page:
-                return redirect(next_page)
             return redirect(url_for("main.index"))
 
     return render_template("user/login.html", form=form)
 ```
 
-`elif` から `"error",` と `)` までの 5 行は 3 つ目のブロックと同じです。その下に `else:` から 2 つ目の `return redirect(…)` までを足します。`else:` の行の先頭は、`if`・`elif` の行と同じ空白 8 つです。
+`elif` から `"error",` と `)` までの 5 行は 3 つ目のブロックと同じです。その下に `else:` から `return redirect(url_for("main.index"))` までの 4 行を足します。`else:` の行の先頭は、`if`・`elif` の行と同じ空白 8 つです。
 
 `login_user(user, remember=…)` は Day 10 の `flask shell` で試した関数で、ログインの状態をセッションの Cookie に書きます。`remember` は画面の「ログインを記憶する」のチェックの値です。`True` ならブラウザを閉じてもログインが続く別の Cookie も渡します。
 
@@ -253,9 +248,54 @@ sequenceDiagram
     Note over B: 再読み込みは GET / をもう1回送るだけ
 ```
 
-`request.args.get("next")` は Day 11 で見た、URL の `?` の後ろの値を読む書き方です。`/login?next=/projects` のように `next` が付いた URL へ POST が届いたときは、そのページへ送ります。Day 13 で、ログインの要るページを開いた人をログインの画面へ送る仕組みを作ります。その仕組みが `next` を付けます。今日の画面は `next` の付かない `/login` へ送るので、ログインした後はいつもトップページへ移ります。
-
 `url_for("main.index")` を使い、`"/"` と直接書かないのは、URL を後で変えてもこの行を直さずに済むからです。エンドポイントの名前さえ合っていれば、`url_for` が今の URL を探してきます。
+
+#### 5 つ目のブロック: 戻り先の next を確かめてから送る
+
+Day 13 では、ログインの要るページを開いた人を `/login?next=/profile` のような URL へ送る仕組みを作ります。`next` は「ログインが済んだら戻りたい場所」です。ログインの後で、その場所へ送り返せるようにしておきます。
+
+ただし `next` の中身は、URL を作った人が自由に書けます。悪い人が `http://127.0.0.1:5000/login?next=https://evil.example/` のようなリンクをメールで配ったとします。開いた人には本物のログイン画面が出るので、安心してログインします。`next` をそのまま使うと、ログインの直後に悪いサイト `evil.example` へ移ります。そこに本物そっくりの「パスワードが違います」の画面があれば、パスワードをもう一度打ってしまうかもしれません。自分のサイトの転送を使って外のサイトへ送られてしまうこの弱点を、オープンリダイレクトと呼びます。そこで、このサイトの中のパスだけを `next` として使います。
+
+```python
+# filepath: app/routes/user.py
+# ◆ login を置き換え
+# ...
+            flash(f"おかえりなさい、{user.name}さん！", "success")
+
+            # ログイン後のリダイレクト先を決定
+            # next はこのサイトの中のパス（/ で始まる）だけ使う。https://… や //… を通すと、
+            # このログイン画面が外のサイトへ飛ばす踏み台になる（オープンリダイレクト）。
+            # ブラウザは //… と、/ が3本以上続く形を「別のサイト」と読み、\ を / と読み、
+            # タブや改行を捨てて読む。だから // で始まる物・\ を含む物・表示できない文字を含む物を断る
+            next_page = request.args.get("next", "")
+            if (
+                next_page.startswith("/")
+                and not next_page.startswith("//")
+                and "\\" not in next_page
+                and next_page.isprintable()
+            ):
+                return redirect(next_page)
+            return redirect(url_for("main.index"))
+
+    return render_template("user/login.html", form=form)
+```
+
+`flash(f"おかえりなさい…` の行と `return redirect(url_for("main.index"))` の行の間に、空行を 1 行あけて 13 行を足します。コメントの 5 行から `return redirect(next_page)` までです。最後の `return redirect(url_for("main.index"))` と `return render_template(…)` は 4 つ目のブロックのままです。
+
+`request.args.get("next", "")` は Day 11 で見た、URL の `?` の後ろの値を読む書き方です。2 つ目の `""` は、`next` が無いときに返す代わりの値です。値が `None` のままだと、次の `.startswith(…)` が `AttributeError` を出して止まります。そこで空の文字を返させます。
+
+`if (` の後ろの丸括弧は、長い条件を何行かに分けて書くためのものです。括弧が閉じるまでは 1 行の続きとして読まれます。4 つの条件を `and` でつないでいるので、4 つとも `True` のときだけ `next` の場所へ送ります。1 つでも `False` なら、最後の行でトップページへ送ります。
+
+| 条件 | 断る `next` の例 | 断る理由 |
+|------|-----------------|---------|
+| `next_page.startswith("/")` | `https://evil.example/` | このサイトの中のパスは `/` で始まる。`https://` で始まる URL は別のサイトを指せる |
+| `not next_page.startswith("//")` | `//evil.example/`・`///evil.example/` | ブラウザは `//` で始まる URL を「今と同じ `http:` のまま、`//` の後ろの名前のサイトへ行く」と読む。`/` が 3 本以上続いても同じに読む |
+| `"\\" not in next_page` | `/\evil.example/` | ブラウザは URL の中の `\` を `/` と読み替える。`/\evil.example/` は `//evil.example/` と同じになる |
+| `next_page.isprintable()` | `/` とタブの後ろに `/evil.example/` が続く値 | ブラウザは URL の中のタブと改行を捨てて読む。捨てた後は `//evil.example/` になる |
+
+Python の文字列で `"\\"` と書くと、中身は `\` の 1 文字です。`\` は `"\n"`（改行）のように次の文字と組んで特別な文字を表すので、`\` そのものは 2 つ重ねて書きます。`isprintable()` は、文字列が画面に表示できる文字だけでできていれば `True` を返す文字列のメソッドです。タブ（`\t`）や改行（`\r`・`\n`）が 1 つでも入っていると `False` を返します。日本語も表示できる文字なので、`/プロジェクト` のような値は通ります。
+
+今日のログイン画面には `next` が付きません。`next_page` は `""` になり、1 つ目の条件が `False` なので、ログインした後はいつもトップページへ移ります。
 
 #### 確認方法
 
@@ -273,12 +313,28 @@ poetry run flask shell
 <function login at 0x7fdf1a808e00>
 ```
 
-`import` が何も出さずに終われば、打ち間違いはありません。`0x7fdf…` の数字は、あなたの画面では違う値になります。確かめたら `exit()` で閉じます。
+`import` が何も出さずに終われば、打ち間違いはありません。`0x7fdf…` の数字は、あなたの画面では違う値になります。
+
+続けて、5 つ目のブロックの 4 つの条件のうち 2 つを、同じ `flask shell` で試します。
+
+```text
+>>> "/projects".startswith("//")
+False
+>>> "//evil.example/".startswith("//")
+True
+>>> "/projects".isprintable()
+True
+>>> "/\t/evil.example/".isprintable()
+False
+```
+
+`"/\t/evil.example/"` の `\t` はタブの 1 文字です。タブが入った値は `isprintable()` が `False` になるので、`login` はこの値を `next` として使わず、トップページへ送ります。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
 - `from app.routes.user import user_bp, login` がエラーを出さない
 - `user_bp.name` が `'user'` を返す
+- `"//evil.example/".startswith("//")` が `True`、`"/\t/evil.example/".isprintable()` が `False` を返す
 
 #### よくあるエラー
 
@@ -286,7 +342,8 @@ poetry run flask shell
 |-----------------|------|--------|
 | `ImportError: cannot import name 'LoginFrom' from 'app.forms.user'` | `LoginForm` の綴りが違う | `from app.forms.user import LoginForm, PasswordChangeForm, RegistrationForm` と見比べる |
 | `IndentationError: unindent does not match any outer indentation level` | `else:` の行の空白が `if` と `elif` の行と違う | `if`・`elif`・`else` の 3 行の先頭を空白 8 つにそろえる |
-| `SyntaxError: '(' was never closed` | `flash(` の後ろの `)` の行を写し忘れた | 3 つ目と 4 つ目のブロックの `flash(` から `)` までの 4 行を見比べる |
+| `SyntaxError: '(' was never closed` | `flash(` の後ろの `)` か、`if (` の後ろの `):` の行を写し忘れた | 3 つ目と 4 つ目のブロックの `flash(` から `)` までの 4 行と、5 つ目のブロックの `if (` から `):` までの 6 行を見比べる |
+| ログインした後に `AttributeError: 'NoneType' object has no attribute 'startswith'` が出る（Step 5 で試したとき） | `request.args.get("next", "")` の `, ""` を写し忘れた | 5 つ目のブロックの `next_page = …` の行と見比べる |
 
 ### Step 2: ログイン画面を書く（17分）
 
@@ -319,7 +376,7 @@ app/templates/
 content %}
 <div class="container mt-4" style="max-width: 32rem">
   <h1 class="h3 mb-3">ログイン</h1>
-  <form method="POST" action="{{ url_for('user.login') }}">
+  <form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">
     {{ form.hidden_tag() }}
     {% for field in [form.email, form.password] %}
     <div class="mb-3">
@@ -346,7 +403,7 @@ content %}
 
 | 部分 | 意味 |
 |------|------|
-| `<form method="POST" action="{{ url_for('user.login') }}">` | ボタンを押したら、入力を POST で `/login` へ送る |
+| `<form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">` | ボタンを押したら、入力を POST で `/login` へ送る。画面を開いた URL に `?next=` があれば、送り先にも同じ `next` を付ける |
 | `{{ form.hidden_tag() }}` | 画面に見えない入力欄を出す。中身は CSRF トークン（合言葉） |
 | `{% for field in [form.email, form.password] %}` | メールアドレスとパスワードの 2 つの欄に、同じ HTML を繰り返す |
 | `{{ field.label(class="form-label") }}` | 欄の見出し（`<label>`）。文字は `LoginForm` に書いた「メールアドレス」など |
@@ -358,6 +415,15 @@ content %}
 `form.hidden_tag()` が今日の安全の要です。Day 11 では、画面を通らずに送ったので `csrf_token` が無いと断られました。この 1 行が画面を開くたびに合言葉を作り、`<input type="hidden" name="csrf_token" value="…">` として埋め込みます。合言葉がどう攻撃を防ぐかは Step 3 で説明します。
 
 ログインのボタンは `<button>` を直接書いています。Day 11 で `LoginForm` に送信ボタンの欄を作らなかったのはこのためです。
+
+`action=` の `url_for` に `next=request.args.get('next')` を渡しているのは、Step 1 の 5 つ目のブロックのためです。`login` が `next` を読むのは、ボタンを押したときの POST の URL からです。`/login?next=/profile` で画面を開いても、送り先が `?next=` の無い `/login` だと、POST には `next` が付いていきません。そこで、画面を開いた URL の `next` を読み、送り先の URL にも付け直します。`request` は Flask がどのテンプレートにも最初から渡している名前なので、テンプレートの中でもそのまま使えます。
+
+| 画面を開いた URL | `action=` に入る送り先 |
+|-----------------|----------------------|
+| `/login` | `/login`（`next` が `None` なので、`url_for` は `?next=` を付けない） |
+| `/login?next=/profile` | `/login?next=/profile` |
+
+ここで付け直した `next` が外のサイトを指していても、Step 1 の 4 つの条件が POST を受けたときに断ります。
 
 #### 確認方法
 
@@ -858,13 +924,13 @@ git log --oneline -1
 
 ```text
 [main 461c76a] ログイン画面とPostgreSQLのURLの書き換えを足す
- 4 files changed, 110 insertions(+)
+ 4 files changed, 119 insertions(+)
  create mode 100644 app/routes/user.py
  create mode 100644 app/templates/user/login.html
 461c76a ログイン画面とPostgreSQLのURLの書き換えを足す
 ```
 
-`4 files changed, 110 insertions(+)` は、4 つのファイルに足した 110 行です。先頭の 7 文字はあなたの画面では違う文字になります。
+`4 files changed, 119 insertions(+)` は、4 つのファイルに足した 119 行です。空行も 1 行に数えるので、上の「写すコードが 106 行」より多くなります。先頭の 7 文字はあなたの画面では違う文字になります。
 
 ![git status から git log までの結果](./screenshots/day12/git-commit.png)
 
@@ -898,6 +964,8 @@ POST には合言葉が要るようになりました。自分の画面から送
 | `url_for("エンドポイント")` | エンドポイントの名前から URL を作る関数 |
 | `redirect(URL)` | ブラウザに「次はこの URL を開いて」と返す関数。ステータスコードは 302 |
 | `flash(文, 種類)` | 次に表示する画面に 1 回だけ出す知らせを積む関数 |
+| オープンリダイレクト | 自分のサイトの転送（`redirect`）を使って、外のサイトへ人を送られてしまう弱点。`next` をこのサイトの中のパスに限って防ぐ |
+| `isprintable()` | 文字列が画面に表示できる文字だけでできていれば `True` を返すメソッド。タブや改行が入ると `False` |
 | PostgreSQL | サーバーで動かすデータベース。アプリはネットワーク越しに URL で接続する |
 | スキーム | URL の `://` より前の、URL の種類を表す部分 |
 | ドライバ | Python から特定のデータベースと話すための部品。PostgreSQL には psycopg を使う |
