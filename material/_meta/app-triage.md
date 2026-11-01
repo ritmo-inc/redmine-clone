@@ -89,6 +89,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `Migrate()` | `Migrate(render_as_batch=True)` | SQLite は ALTER TABLE でできることが少ないので、列の変更を「作り直してコピー」の形で生成させる（`migrations/env.py` の configure_args 経由で効く） | なし | モデルを初めて作る Day | 1行 | 写経 |
 | `.gitignore` の `migrations/*` | `!migrations/versions/` を足す | versions/ が除外され、migration が1本も commit されていなかった | なし | — | — | — |
 | `migrations/versions/a746d6870e5f_…` | 作業用の初回 migration を追加（Phase 4 で Day ごとの連鎖に置き換える） | autogenerate のままだと、モデルの `ForeignKey(use_alter=True)` を `op.create_table` が作らず、PostgreSQL で外部キーが6本抜けた（`flask db check` rc=1、psql で4本）。参照先を先に作る順に並べ、user ↔ task の輪の `user.run_task_id` だけ後から `batch_alter_table` で足した（10本） | なし | — | Day ごとの連鎖にするとき、use_alter をモデルから外すか（輪は user ↔ task の1か所だけ）を決める | 写経（Day ごとの連鎖になった後） |
+| `migrations/versions/day09〜day23_*.py`（2026-11-01） | a746d6870e5f を消し、reader-tree の day-30-end と同じ5本（revision day09・day14・day15・day16・day23）に置き換えた | 完了の定義 §2 の6（migrations を Day ごとの連鎖にする）。S3 で user ↔ task の輪が消えたので use_alter が要らず、autogenerate のままで外部キーが揃う。SQLite と PostgreSQL 16 の空の DB で `flask db upgrade` → `flask db check`「No new upgrade operations detected」→ `flask seed` が通り、PostgreSQL の外部キーはモデルの `ForeignKey` 8本と同じ8本 | 本番 DB に a746d6870e5f が当たっていれば、revision の名前が変わるので `flask db stamp` か作り直しが要る（develop には `migrations/versions` が無いので、まだ当たっていない見込み） | — | — | — |
 
 ## 壊れの仕分け（U3、Phase 3.5 で実施）
 

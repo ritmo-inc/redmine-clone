@@ -4591,9 +4591,9 @@
     },
     {
       "path": "migrations/versions/*.py",
-      "lines_now": 106,
+      "lines_now": 206,
       "kind": "コマンドで生成（写経しない）",
-      "reason": "flask db migrate が作る。読者の手元では Day9・14・15・16・23 の5本になるが、app/ は1本（a746d6870e5f）。app/ 側を Day 単位の revision に分け直すか、diff 0 の対象から外すかは未決（concepts の F2。Phase 3.8 で決める）"
+      "reason": "flask db migrate が作る。読者の手元では Day9・14・15・16・23 の5本になる。app/ も reader-tree の day-30-end と同じ5本（revision day09〜day23）に置き換えた（2026-11-01）"
     },
     {
       "path": ".editorconfig・.flake8・mypy.ini",

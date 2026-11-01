@@ -309,8 +309,7 @@ def _distributed(old):
         elif p == "pyproject.toml・poetry.lock・poetry.toml":
             e["reason"] = e["reason"].replace("Day3", "Day3")
         elif p == "migrations/versions/*.py":
-            e["reason"] = ("flask db migrate が作る。読者の手元では Day9・14・15・16・23 の5本になるが、app/ は1本（a746d6870e5f）。"
-                           "app/ 側を Day 単位の revision に分け直すか、diff 0 の対象から外すかは未決（concepts の F2。Phase 3.8 で決める）")
+            e["reason"] = ("flask db migrate が作る。読者の手元では Day9・14・15・16・23 の5本になる。app/ も reader-tree の day-30-end と同じ5本（revision day09〜day23）に置き換えた（2026-11-01）")
         elif p == "tests/":
             e["reason"] = ("test.pytest は backstage（AGENTS.md「テストコードは教材に載せない」）。各 Day の最後の確認は flask run と画面で行い、"
                            "test_markers は Phase 3.8 の verify_day が Day の時点のツリーで回す。conftest の app fixture が db を使うので、"
