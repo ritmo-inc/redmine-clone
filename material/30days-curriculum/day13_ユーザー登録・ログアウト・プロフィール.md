@@ -50,7 +50,7 @@ Day 10 で `login_manager` に書いた 3 行（`login_view`・`login_message`�
 
 | ステップ | 作業内容 | 所要時間 |
 |---------|---------|---------|
-| Step 1 | 5 つのビューを書く | 34分 |
+| Step 1 | 5 つのビューを書く | 40分 |
 | Step 2 | 登録画面を書く | 16分 |
 | Step 3 | プロフィール画面を書く | 14分 |
 | Step 4 | プロフィール編集画面を書く | 16分 |
@@ -58,11 +58,11 @@ Day 10 で `login_manager` に書いた 3 行（`login_view`・`login_message`�
 | Step 6 | flask run で画面を開いて確かめる | 10分 |
 | Step 7 | git add と git commit でこの Day の終わりを残す | 3分 |
 
-**合計時間**: 約 109 分です。
+**合計時間**: 約 115 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 160 行あります。読む時間とエラーを直す時間で 20 分ほどを足してください。全部で約 129 分です。2 回に分けるなら、Step 3 の確認が終わったところで区切れます。
+表の分は手を動かす時間です。今日は写すコードが 152 行あります。読む時間とエラーを直す時間で 20 分ほどを足してください。全部で約 135 分です。2 回に分けるなら、Step 3 の確認が終わったところで区切れます。
 
-### Step 1: 5つのビューを書く（34分）
+### Step 1: 5つのビューを書く（40分）
 
 `app/routes/user.py` に、今日の 5 つの画面のビュー関数を足します。テンプレートは Step 2 から 1 つずつ書きます。ビュー関数を先にそろえるのは、どの URL がどの関数につながり、どれにログインが要るかを先に一覧で見ておくためです。
 
@@ -73,8 +73,8 @@ flowchart TB
     A["import の並びと user_bp（Day 12 から）"] --> B["register（1 つ目のブロック）"]
     B --> C["login（Day 12 から）"]
     C --> D["logout と profile（2 つ目のブロック）"]
-    D --> E["edit_profile（3 つ目と 4 つ目のブロック）"]
-    E --> F["change_password（5 つ目のブロック）"]
+    D --> E["edit_profile（3 つ目から 6 つ目のブロック）"]
+    E --> F["change_password（7 つ目のブロック）"]
 ```
 
 import の並びは変えません。`flash`・`login_required`・`logout_user`・`check_password_hash` などの今日使う名前は、昨日の import の並びに入っています。
@@ -161,7 +161,7 @@ flowchart BT
 
 #### 3 つ目のブロック: プロフィールの編集（保存まで）
 
-`edit_profile` は長いので 2 回に分けて書きます。先に「受け取って保存する」までを書き、4 つ目のブロックで「ほかの人と同じメールアドレスなら断る」を間に足します。
+`edit_profile` は長いので 4 回に分けて書きます。先に「受け取って保存する」までを書き、4 つ目から 6 つ目のブロックで、保存の前に断る場合を 1 つずつ間に足します。長すぎる値・ほかの人と同じ名前・ほかの人と同じメールアドレスの 3 つです。
 
 ```python
 # filepath: app/routes/user.py
@@ -194,13 +194,74 @@ def edit_profile():
 
 保存の行は `db.session.add` を呼びません。`current_user` は表から取り出した行そのものなので、属性を書き換えて `commit` すれば表の行が書き換わります。Day 9 で見た「取り出して書き換えて commit」と同じ形です。
 
-#### 4 つ目のブロック: ほかの人と同じメールアドレスを断る
+#### 4 つ目のブロック: 長すぎる名前とメールアドレスを断る
 
 ```python
 # filepath: app/routes/user.py
 # ◆ edit_profile を置き換え
     # ...
             flash("名前とメールアドレスを入力してください。", "error")
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # 表の列の長さ（name は登録画面と同じ50文字、email は120文字）を超えると、
+        # PostgreSQL は保存のときにエラーを出して 500 になるので、先に断る
+        if len(name) > 50 or len(email) > 120:
+            flash(
+                "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
+                "error",
+            )
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # ユーザー情報を更新
+    # ...
+```
+
+`# ◆ edit_profile を置き換え` と `# ...` は Day 10 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 9 行を足します。`# ...` の行は打ちません。
+
+`len(name)` は文字の数を返します。`len(name) > 50 or len(email) > 120` は「名前が 50 文字より多い、またはメールアドレスが 120 文字より多い」です。登録画面は Day 11 の `RegistrationForm` の `Length(min=2, max=50)` と `Length(max=120)` で長さを確かめていました。この画面はフォームクラスを使わないので、同じ上限をここで確かめます。
+
+上限を超えた値をそのまま `commit` すると、どうなるでしょうか。手元の SQLite は列の長さを確かめずに保存します。公開に使う PostgreSQL は保存の時点でエラーを出し、利用者の画面は 500 のエラーページになります。先に断れば、どちらのデータベースでも「何文字までか」を赤い枠で知らせられます。
+
+#### 5 つ目のブロック: ほかの人と同じ名前を断る
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_profile を置き換え
+    # ...
+                "error",
+            )
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # ユーザー名の重複チェック（自分以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.name == name, User.id != current_user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このユーザー名は既に使用されています。", "error")
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # ユーザー情報を更新
+    # ...
+```
+
+4 つ目のブロックの `"error",`・`)`・`return` の 3 行が目印です。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 7 行を足します。
+
+足した 7 行は、「自分以外の人で、同じ名前の人」を表から探します。`filter` に 2 つの条件を並べると、両方を満たす行だけが選ばれます。
+
+| 条件 | 意味 |
+|------|------|
+| `User.name == name` | 名前が、今送られてきたものと同じ |
+| `User.id != current_user.id` | 自分ではない（`!=` は「等しくない」） |
+
+Day 8 で `User` の `name` 列に `unique=True`（同じ値を 2 つ入れない決まり）を付けました。ほかの人と同じ名前のまま `commit` すると、データベースが保存を断り、画面は 500 のエラーページになります。表へ入れる前に自分で探しておけば、`このユーザー名は既に使用されています。` と知らせて画面を出し直せます。
+
+#### 6 つ目のブロック: ほかの人と同じメールアドレスを断る
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_profile を置き換え
+    # ...
+            flash("このユーザー名は既に使用されています。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
         # メールアドレスの重複チェック（自分以外）
@@ -215,18 +276,13 @@ def edit_profile():
     # ...
 ```
 
-`# ◆ edit_profile を置き換え` と `# ...` は Day 10 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 8 行を足します。`# ...` の行は打ちません。
+5 つ目のブロックの `flash("このユーザー名は…` と `return` の 2 行が目印です。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 7 行を足します。
 
-足した 8 行は、「自分以外の人で、同じメールアドレスの人」を表から探します。`filter` に 2 つの条件を並べると、両方を満たす行だけが選ばれます。
+形は 5 つ目のブロックと同じで、比べる列が `User.email` に変わりました。`email` の列にも `unique=True` が付いています。
 
-| 条件 | 意味 |
-|------|------|
-| `User.email == email` | メールアドレスが、今送られてきたものと同じ |
-| `User.id != current_user.id` | 自分ではない（`!=` は「等しくない」） |
+2 つの探し方のどちらにも `User.id != current_user.id` を付けています。この条件が無いとどうなるか考えてみてください。メールアドレスを変えずに名前だけ変えて保存すると、表には「同じメールアドレスの人」として自分が見つかります。自分のアドレスなのに `このメールアドレスは既に使用されています。` と断られてしまいます。
 
-2 つ目の条件が無いとどうなるか考えてみてください。メールアドレスを変えずに名前だけ変えて保存すると、表には「同じメールアドレスの人」として自分が見つかります。自分のアドレスなのに `このメールアドレスは既に使用されています。` と断られてしまいます。
-
-#### 5 つ目のブロック: パスワード変更
+#### 7 つ目のブロック: パスワード変更
 
 ```python
 # filepath: app/routes/user.py
@@ -449,7 +505,22 @@ app/templates/user/
 
 ![ログインした hanako のプロフィール画面](./screenshots/day13/profile.png)
 
-Step 1 の確認でログイン画面のアドレス欄に `?next=%2Fprofile` が付いていました。その画面からログインしても、移る先はトップページです。Day 12 の `login` は `request.args.get("next")` で戻り先を読みます。ところがログイン画面のフォームの送り先は `url_for('user.login')` で、`?next=…` の付かない `/login` です。ボタンを押したときの POST には `next` が付いていかないので、戻り先が見つからずトップページへ移ります。
+今度は `next` が働くところを見ます。右上の「ログアウト」はまだ無いので、アドレス欄に `http://127.0.0.1:5000/logout` を打ってログアウトします。続けて `http://127.0.0.1:5000/profile` を開くと、Step 1 の確認と同じく `/login?next=%2Fprofile` のログイン画面へ回されます。この画面で hanako としてログインすると、トップページではなく `/profile` へ移り、プロフィールの画面が出ます。
+
+戻り先へ移れるのは、Day 12 で書いた 2 か所が組になっているからです。
+
+```mermaid
+sequenceDiagram
+    participant B as ブラウザ
+    participant L as login（Day 12）
+    B->>L: GET /login?next=/profile
+    L-->>B: ログイン画面（送り先は /login?next=/profile）
+    B->>L: POST /login?next=/profile（メールアドレスとパスワード）
+    L->>L: next の 4 つの条件を確かめる
+    L-->>B: 302 で /profile へ
+```
+
+1 か所目は `login.html` の `action="{{ url_for('user.login', next=request.args.get('next')) }}"` です。画面を開いた URL の `next` を、ボタンを押したときの送り先にも付け直します。2 か所目は `login` の 5 つ目のブロックです。POST の URL から `next` を読み、このサイトの中のパスだけに送ります。`/login?next=https://evil.example/` のように外のサイトを指す `next` でログインした場合は、トップページへ移ります。
 
 登録日は登録した日の日付です。あなたの画面では違う日付になります。
 
@@ -457,6 +528,7 @@ Step 1 の確認でログイン画面のアドレス欄に `?next=%2Fprofile` �
 
 - `/profile` に hanako の名前とメールアドレスが出る
 - 役割が「一般ユーザー」、担当タスクが「0 件」になる
+- ログアウトしてから `/profile` を開き、回されたログイン画面でログインすると `/profile` に移る
 
 #### よくあるエラー
 
@@ -518,17 +590,20 @@ hanako でログインしたまま、`http://127.0.0.1:5000/profile` の「プ�
 
 ![ほかの人のメールアドレスにすると断られ、入力した文字は残る](./screenshots/day13/edit-profile-error.png)
 
-赤い枠で `このメールアドレスは既に使用されています。` が出ます。Step 2 で作った taro のアドレスなので、4 つ目のブロックの 8 行が断りました。メールアドレスの欄には、送った `taro@example.com` が残っています。
+赤い枠で `このメールアドレスは既に使用されています。` が出ます。Step 2 で作った taro のアドレスなので、6 つ目のブロックの 7 行が断りました。メールアドレスの欄には、送った `taro@example.com` が残っています。
+
+メールアドレスを `hanako@example.com` に戻し、今度は名前を `taro` にして「保存」を押します。赤い枠で `このユーザー名は既に使用されています。` が出ます。5 つ目のブロックが、taro という名前の別の人を見つけて断りました。
 
 名前を `はなこ`、メールアドレスを `Hanako@Example.com` にして、もう一度「保存」を押します。
 
 ![保存するとプロフィール画面へ移り、新しい名前が出る](./screenshots/day13/edit-profile-done.png)
 
-プロフィール画面へ移り、緑の枠で「プロフィールを更新しました。」が出ます。名前は `はなこ` に変わりました。メールアドレスは小文字の `hanako@example.com` で保存されています。`edit_profile` の `.lower()` が小文字に直しました。自分のアドレスのままでも断られないのは、4 つ目のブロックの `User.id != current_user.id` のおかげです。
+プロフィール画面へ移り、緑の枠で「プロフィールを更新しました。」が出ます。名前は `はなこ` に変わりました。メールアドレスは小文字の `hanako@example.com` で保存されています。`edit_profile` の `.lower()` が小文字に直しました。自分のアドレスのままでも断られないのは、6 つ目のブロックの `User.id != current_user.id` のおかげです。
 
 #### 確認ポイント
 
 - `taro@example.com` に変えると赤い枠で断られ、入力した文字が残る
+- 名前を `taro` に変えると、その名前は使われているという赤い枠の知らせが出る
 - 名前を変えて保存すると `/profile` に移り、新しい名前が出る
 
 #### よくあるエラー
@@ -697,7 +772,7 @@ git log --oneline -1
 
 ```text
 [main 1ef0615] ユーザー登録・ログアウト・プロフィールの画面を作る
- 5 files changed, 160 insertions(+)
+ 5 files changed, 177 insertions(+)
  create mode 100644 app/templates/user/edit_profile.html
  create mode 100644 app/templates/user/password_change.html
  create mode 100644 app/templates/user/profile.html
@@ -705,7 +780,7 @@ git log --oneline -1
 1ef0615 ユーザー登録・ログアウト・プロフィールの画面を作る
 ```
 
-`160 insertions(+)` は今日書いた 160 行です。先頭の 7 文字はあなたの画面では違う文字になります。
+`177 insertions(+)` は今日書いた 177 行です。空行も 1 行に数えるので、上の「写すコードが 152 行」より多くなります。先頭の 7 文字はあなたの画面では違う文字になります。
 
 ![git status から git log までの結果](./screenshots/day13/git-commit.png)
 
@@ -725,14 +800,15 @@ git log --oneline -1
 
 ブラウザから自分でアカウントを作り、ログインし、ログアウトできるようになりました。ログインした人は自分のプロフィールを見て、名前とメールアドレスとパスワードを変えられます。
 
-`@login_required` を付けた 4 つの URL は、ログインしていない人をログイン画面へ回します。回すときに付く `?next=` も見ました。明日からのタスクやプロジェクトの画面も、ログインの要る画面には同じ 1 行を `@user_bp.route` と `def` の間に置きます。
+`@login_required` を付けた 4 つの URL は、ログインしていない人をログイン画面へ回します。回すときに付く `?next=` のおかげで、ログインの後は元の画面へ戻れます。明日からのタスクやプロジェクトの画面も、ログインの要る画面には同じ 1 行を `@user_bp.route` と `def` の間に置きます。
 
 ## 今日学んだ用語
 
 | 用語 | 意味 |
 |------|------|
 | `@login_required` | ログインしていない人のリクエストを止めて `login_view` の画面へ回すデコレーター。`@…route` と `def` の間に置く |
-| `next` | `@login_required` が回すときに付ける、元の行き先の URL |
+| `next` | `@login_required` が回すときに付ける、元の行き先の URL。ログインの後、Day 12 の `login` がこのサイトの中のパスのときだけそこへ送る |
+| `len(…)` | 文字列の文字の数（リストなら中身の数）を返す関数。`edit_profile` で名前とメールアドレスの長さを確かめる |
 | `flash` | 知らせの文を次のリクエストまでセッションに預ける関数。2 つ目の引数が知らせの種類（`success`・`info`・`warning`・`error`） |
 | `request.method` | 届いたリクエストが `"GET"` か `"POST"` かを表す文字 |
 | `csrf_token()` | CSRF の合言葉の文字を返す、テンプレートで使える関数。フォームクラスを使わない画面で `<input type="hidden">` に入れる |
