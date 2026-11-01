@@ -472,3 +472,9 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
 どれも今の `app/` と合わず、新しい教材の材料にもしていない（AGENTS.md の決まり）。`material/sample/` の PDF と md は prompt が参照するので残した。
 参照の後始末: AGENTS.md の該当行（と写しの .gemini・.github の2本）、`stale-allowlist.txt` の4項目、`generate_pdf.sh`・`generate_html.sh` の使い方の例。
 `check-stale-refs.sh`・`check-root-triage.sh`・`sync-ai-rules.sh --check` は緑。
+
+## 通し読み（Gate 3）で見つけた `app/` の残り（2026-11-01）
+
+- `CommentEditForm.cancel`（`SubmitField`）を消した。編集画面は「キャンセル」をリンク（タスク詳細へ戻る）で出していて、この欄はどこにも描かれず、
+  `edit_comment` も読んでいなかった。Day 23 の本文は「cancel が届いたら保存せずに戻る」と、実装の無い動きを約束していた（通し読みの指摘）。
+  使っていない欄なので消した（決定「残骸は消す」）。pytest 151 passed・ci-fast rc=0・check_day_budget 緑。reader-tree は Day 23 の forms/comment.py の Step を fix-step で直した。

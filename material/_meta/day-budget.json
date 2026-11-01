@@ -1,7 +1,7 @@
 {
   "meta": {
     "status": "30日の日割り（Phase 3.6b）。2026-10-30 のユーザー決定（30日・機能は全部残す・1日の上限は変えない・S1〜S21 を app/ に入れる）を反映した。行数は scratchpad の gen30.py が作業ツリーの実ファイルから数えている。ゲート（引数なし）で app/・tests/ と突き合わせる",
-    "repo_head": "63c3867",
+    "repo_head": "b5ee5e5",
     "measured_on": "2026-10-30",
     "limits": {
       "copy_lines": 200,
@@ -28,9 +28,9 @@
       }
     },
     "totals": {
-      "nonblank_now": 2778,
-      "physical_now": 3288,
-      "nonblank_planned": 2745,
+      "nonblank_now": 2777,
+      "physical_now": 3287,
+      "nonblank_planned": 2744,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
     },
@@ -50,8 +50,8 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2745,
-      "lines_per_coding_day": 105.6,
+      "lines_total": 2744,
+      "lines_per_coding_day": 105.5,
       "minutes_needed": 3189,
       "minutes_capacity": 3120,
       "minutes_over_total": 287,
@@ -3567,12 +3567,12 @@
           "path": "app/forms/comment.py",
           "mode": "whole",
           "anchor": null,
-          "lines": 30,
-          "file_lines_now": 30,
-          "file_lines_planned": 30
+          "lines": 29,
+          "file_lines_now": 29,
+          "file_lines_planned": 29
         }
       ],
-      "copy_lines": 78,
+      "copy_lines": 77,
       "file_count": 5,
       "test_markers": [
         "tests/test_comments.py::test_delete_project_with_commented_task_deletes_comments",
