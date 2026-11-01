@@ -506,3 +506,10 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
   直す前のコード（origin/ccr-2d4474a7-dcepn3）では 22 件中 15 件が落ち、境目を1つずらした6通りの書き換えでもそれぞれ1〜3件が落ちることを確かめた。
 - 長さの検査のコメントが「名前の列は50文字」と読めた（名前の列は String(120)。50文字は登録画面に合わせた上限）。
   「名前は登録画面と同じ50文字まで。メールは列の長さの120文字まで。列より長い値は PostgreSQL が保存のときに断って 500 になる」に直した（Critic の指摘）。
+- F12（hm-breaker の指摘、2026-11-01）: 登録画面で、名前の最後に空白を付けると重複の検査をすり抜け、保存のときに空白が落ちて
+  表の「同じ名前は1人だけ」に当たり 500 になった。メールの `İ` のように小文字にすると長くなる文字は、長さの検査を通ってから
+  121 文字以上になり、PostgreSQL で 500 になった。`RegistrationForm` の name・email に WTForms の `filters` を付け、
+  保存と同じ値（空白を落とした名前・小文字のメール）で長さと重複を見るようにした。テストは Day 13 の2本
+  （`test_register_refuses_name_that_matches_after_strip`・`test_register_counts_email_length_after_lower`。直す前のコードではどちらも落ちる）。reader-tree は fix-step 11 1。
+- 同じ hm-breaker の指摘のうち、NUL 文字（`\x00`）で PostgreSQL が 500 になる件（前からある）と、PostgreSQL で day16 より前へ
+  downgrade してから upgrade し直すと Enum の型が残っていて止まる件は、この PR では直さず PR #144 の「局長確認:」の 16・17 に載せた。
