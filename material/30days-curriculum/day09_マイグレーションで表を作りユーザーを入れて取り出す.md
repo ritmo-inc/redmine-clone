@@ -178,7 +178,7 @@ Commands:
 
 今の `app/models` フォルダには `user.py` しかありません。`__init__.py` が無いフォルダも `import` できることは Day 6 で見ました。ただし読み込んでもフォルダの中のファイルは 1 つも実行されません。`user.py` が実行されないので、`User` クラスはアプリに知られないままです。
 
-このままだと次の Step の `flask db migrate` が `user` の表を見つけられません。試しに `__init__.py` を作る前に実行すると、次のように「変更は見つからなかった」と出ます。
+このままだと次の Step の `flask db migrate` が `user` の表を見つけられません。Step 3 で `flask db init` を打ち、`__init__.py` が無いまま `flask db migrate` を打つと、最後の行に次の「変更は見つからなかった」が出ます。今はまだ `flask db init` を打っていないので、ここでは試しません。
 
 ```text
 INFO  [alembic.env] No changes in schema detected.
@@ -226,7 +226,7 @@ from app.models.user import User
 ['user']
 ```
 
-`sorted(…)` は中身を名前の順に並べたリストを返します。`['user']` が出れば、アプリは `user` の表を知っています。`__init__.py` が無いときに同じ行を打つと `[]`（空のリスト）でした。確かめたら `exit()` で閉じます。
+`sorted(…)` は中身を名前の順に並べたリストを返します。`['user']` が出れば、アプリは `user` の表を知っています。`__init__.py` が無いと、同じ行は `[]`（空のリスト）を返します。`user.py` が読み込まれず、`User` の表が `db.metadata` に載らないからです。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
