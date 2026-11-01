@@ -594,7 +594,7 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
         <td class="d-flex gap-1">
           <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">編集</a>
           <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
-            onsubmit="return confirm('本当に削除しますか？')">
+            onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
           </form>
@@ -614,7 +614,7 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 
 削除のフォームは `ProjectForm` のような入力欄のクラスを持たないので、`form.hidden_tag()` を使えません。代わりに `csrf_token()` で合言葉を作り、見えない入力欄に入れて送ります。Day 12 で付けた CSRF の保護は、合言葉の無い POST を全部断ります。この 1 行を忘れると、削除のボタンは `400 Bad Request` の画面になります。
 
-`onsubmit="return confirm('本当に削除しますか？')"` は、フォームを送る直前に動く JavaScript（ブラウザの中で動くプログラム）です。`confirm` は「OK」と「キャンセル」のボタンがある確認の小窓を出します。OK なら送り、キャンセルなら送るのをやめます。押し間違いの削除を、サーバーへ届く前に止めます。
+`onsubmit="return confirm('…')"` は、フォームを送る直前に動く JavaScript（ブラウザの中で動くプログラム）です。`confirm` は「OK」と「キャンセル」のボタンがある確認の小窓を出します。OK なら送り、キャンセルなら送るのをやめます。押し間違いの削除を、サーバーへ届く前に止めます。小窓の文に「中のタスクも一緒に」と書くのは、Day 16 で `Project` の `tasks` に `cascade` を付けたので、プロジェクトを消すとそのタスクも消えるからです。押す前に、何が消えるかを知らせます。
 
 `class="d-flex gap-1"` は、中の 2 つのボタンを横に並べて少し間を空ける Bootstrap の class です。何も付けないと削除の `<form>` が次の行に回り込みます。
 
@@ -674,7 +674,7 @@ POST の返事が `302`（別の URL へ移ってほしいという返事）で�
 
 #### 消す
 
-一覧に戻り、`営業資料の整理` の行の「削除」を押します。「本当に削除しますか？」の小窓が出ます。
+一覧に戻り、`営業資料の整理` の行の「削除」を押します。「このプロジェクトを、中のタスクも一緒に削除します。取り消せません。」の小窓が出ます。
 
 まず「キャンセル」を押します。何も起きず、行は 2 つのままです。ターミナルにも行は増えません。`confirm` が送るのを止めたので、サーバーには何も届いていません。
 
