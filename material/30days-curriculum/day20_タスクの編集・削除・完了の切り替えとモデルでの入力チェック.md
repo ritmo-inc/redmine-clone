@@ -161,7 +161,7 @@ def edit(task_id):
             task.status = form.status_id.data
             task.priority = form.priority.data
             task.due_date = form.due_date.data
-            task.updated_at = datetime.now()
+            task.updated_at = datetime.utcnow()
 
             # データベースに保存
 # ...
@@ -173,7 +173,16 @@ def edit(task_id):
 
 `task.status` にはフォームの `"in_progress"` のような文字をそのまま入れます。`TaskStatus` は `str` を継いだ Enum（Day 15）なので、文字の `"in_progress"` と `TaskStatus.IN_PROGRESS` は同じものとして扱われます。
 
-`datetime.now()` は今の時刻です。更新日時を書き換えた時刻にします。
+最後の行で、更新日時を書き換えた時刻にします。`datetime.utcnow()` は世界標準時（UTC）の今の時刻です。日本の時刻（日本時間）は UTC より 9 時間進んでいます。
+
+手元の時計の時刻を返す `datetime.now()` を使わないのは、作成日時とそろえるためです。Day 19 で見たとおり、Task のモデルは作成日時を `datetime.utcnow` で入れます。日本のパソコンで `now()` を使うと、2 つの日時が次のように食い違います。
+
+| 操作 | 日本時間 | `utcnow()` で入る値 | `now()` で入る値 |
+|------|---------|--------------------|-----------------|
+| 作る（モデルが入れる） | 11 月 1 日 14:00 | 11 月 1 日 05:00 | なし |
+| 10 分後に直す | 11 月 1 日 14:10 | 11 月 1 日 05:10 | 11 月 1 日 14:10 |
+
+`now()` だと、10 分後に直しただけなのに更新日時が作成日時の 9 時間 10 分後になります。どちらも UTC で入れておけば、作成から 10 分後に直したことが日時の差でそのまま分かります。
 
 #### 開いたときに今の値を入れる
 
@@ -278,7 +287,8 @@ def toggle_task_complete(task_id):
 
     except Exception as e:
         db.session.rollback()
-        flash(f"エラーが発生しました: {str(e)}", "error")
+        flash("タスクの状態を変更できませんでした。", "error")
+        current_app.logger.error(f"完了の切り替えに失敗しました: {e}")
         return redirect(url_for("task.detail", task_id=task_id))
 ```
 
@@ -286,9 +296,16 @@ def toggle_task_complete(task_id):
 
 完了の切り替えは状態を変える操作なので、`edit` と同じ `_can_edit_task` で権限を確かめます。こちらは画面を持たず、どの道を通っても最後は詳細の画面へ送り返します。
 
-`except Exception as e` の `as e` は、起きたエラーを `e` という名前で受け取る書き方です。`str(e)` でエラーの文を取り出し、赤い枠に出します。
+`except Exception as e` の `as e` は、起きたエラーを `e` という名前で受け取る書き方です。受け取ったエラーは、画面と記録（ログ）に分けて出します。
 
-`datetime.utcnow()` は世界標準時（UTC）の今の時刻です。`edit` の `datetime.now()` は手元のパソコンの時計の時刻なので、日本では 2 つが 9 時間ずれます。Step 6 で更新日時の表示の違いとして見えます。
+| 行 | 誰に見せるか | 中身 |
+|----|-------------|------|
+| `flash("タスクの状態を変更できませんでした。", "error")` | 画面の前の利用者 | いつも同じ文 |
+| `current_app.logger.error(f"…: {e}")` | アプリを動かしている人（`flask run` のターミナル） | `e` に入ったエラーの文 |
+
+エラーの文には、データベースの表の名前や SQL の文が入ることがあります。利用者が読んでも直せない内容です。他の人に知られたくないアプリの中身でもあります。そこで画面には決まった文だけを出し、エラーの文はターミナルに残します。`current_app` は、今動いているアプリを指す名前です（Day 19 で import だけしておいたもの）。`logger.error(…)` はターミナルに `ERROR` の印つきで 1 行を書きます。
+
+この関数でも更新日時は `datetime.utcnow()` で入れます。`edit` と同じく、作成日時と同じ UTC にそろえるためです。
 
 #### 状態を切り替える
 
@@ -785,7 +802,7 @@ poetry run flask run --debug
 
 「再開する」を押すと「タスクを進行中に変更しました」が出て、バッジが「進行中」に戻ります。
 
-日本で試していると、完了の切り替えの後は表の更新日時が 9 時間前の時刻になります。Step 1 で見たとおり、`toggle_task_complete` は世界標準時、`edit` は手元の時計の時刻を入れるからです。作成日時も世界標準時で出ています（Day 19）。
+詳細の表の更新日時は、直したときも完了を切り替えたときも世界標準時（UTC）で出ます。日本で試しているなら、時計より 9 時間前の時刻です。Step 1 で `edit` と `toggle_task_complete` の両方を `datetime.utcnow()` にしたので、作成日時（Day 19）と同じ基準で並びます。作成日時より更新日時が後になっていれば正しい形です。
 
 #### 消す
 
@@ -812,6 +829,7 @@ poetry run flask run --debug
 | `400 Bad Request` と `The CSRF token is missing.` の画面（完了にする・削除を押したとき） | ボタンのフォームに `csrf_token` の見えない欄が無い | Step 3 のコードの `<input type="hidden" name="csrf_token" …>` の行を足す |
 | `405 Method Not Allowed` の画面 | ボタンの `<form>` に `method="post"` が無い | Step 3 のコードと見比べて足す |
 | 「タスクの更新に失敗しました。」が赤い枠で出る | `commit` か、Step 5 の入力チェックで止まった | 説明を 1000 文字以内にして、もう一度「更新」を押す |
+| 「タスクの状態を変更できませんでした。」が赤い枠で出る | `toggle_task_complete` の `try` の中で例外が起きた | ターミナルの `ERROR` で始まる行の「完了の切り替えに失敗しました:」の後ろを読み、そこに出た名前や綴りを Step 1 のコードと見比べる |
 | 「再開する」を押しても完了のまま | Step 3 の `value="in_progress"` の綴りが違い、`done` 扱いになった | `in_progress`（下線 1 本）と打ち直す |
 | 削除の後に `werkzeug.routing.exceptions.BuildError` で始まる文 | Step 1 の `url_for("project.detail", …)` の名前の綴りが違う。タスクは消えている | 末尾の `Did you mean` の後の名前に直す |
 
