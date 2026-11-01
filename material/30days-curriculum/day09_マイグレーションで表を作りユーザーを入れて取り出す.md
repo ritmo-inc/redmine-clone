@@ -578,7 +578,7 @@ werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on 
 | `sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: user` | Step 3 の `flask db upgrade` を打っていない | `exit()` で閉じ、`poetry run flask db upgrade` を打ってから開き直す |
 | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: user.password_hash` | `User(…)` に `password_hash="dummy"` を書き忘れた | `db.session.rollback()` を打ち、`password_hash="dummy"` を足した行を打ち直す |
 | `sqlalchemy.exc.PendingRollbackError` で始まる文 | エラーの後で `rollback` を打たずに続けた | `db.session.rollback()` を打ってから続ける |
-| `taro.id` が `1` ではなく `3` などになる | この Step を前にも試して、ユーザーを入れたことがある | そのまま進んで構わない。番号はデータベースが付けるので、入れた回数で変わる |
+| 最初の `db.session.commit()` が `UNIQUE constraint failed: user.name` で失敗する | この Step を前に途中まで試し、最後に 2 人を消す前に `flask shell` を閉じた。表に taro が残っている | `db.session.rollback()` を打つ。続けて、この Step の最後の `for` の 3 行と `db.session.commit()` で表を空にしてから、`taro = User(…)` の行から打ち直す。表が空に戻れば、番号はまた `1` から付く |
 | `IndentationError: expected an indented block` | `...` の後ろに空白 4 つを打たずに `db.session.delete(user)` を打った | もう一度 `for` の行から打ち、`...` の後ろに空白 4 つを入れる |
 
 ### Step 5: flask run で画面を開いて確かめる（10分）
