@@ -201,7 +201,9 @@ def edit_user(user_id):
 
 `view_user` の関数の下に 2 行空けて書きます。
 
-`@user_bp.route` が 2 行あります。`/user/2/edit` と `/users/2/edit` のどちらを開いても、同じ `edit_user` が動きます。2 行目の `# テスト互換性` は、作者が動作の確認に使っているプログラムが `/users/…` の形で開くために残した行です。画面のリンクから開く限り、2 つの URL に違いはありません。
+`@user_bp.route` が 2 行あります。`/user/2/edit` と `/users/2/edit` のどちらを開いても、同じ `edit_user` が動きます。
+
+あなたのアプリの画面のリンクは、どれも 1 行目の `/user/…` の形を使います。2 行目の `/users/…` を開くリンクは、画面のどこにもありません。それでもこの行を打つのは、作者がアプリを自動で動かして確かめるプログラム（テスト）が、`/users/2/edit` の形で開くからです。コメントの「テスト互換性」は「テストのプログラムが使う URL でも開けるようにしておく」という意味です。この行の有る無しで、画面の動きは変わりません。写すコードと 1 字ずつ見比べやすいように、この行もそのまま打ちます。
 
 編集してよいのは、本人と管理者です。どちらでもなければ `abort(403)`（Day 7）で 403 の画面を出します。一覧のように「トップページへ戻す」にしなかったのは、ここが本人なら開ける画面だからです。開けない理由が「管理者でない」ではなく「他人のページを開いた」なので、権限が無いことを示す 403 を返します。
 
@@ -913,7 +915,7 @@ git push
 
 ```text
 [main 5c1e0a7] 管理者のユーザー管理の画面を足す
- 5 files changed, 176 insertions(+)
+ 5 files changed, 193 insertions(+)
  create mode 100644 app/templates/user/detail.html
  create mode 100644 app/templates/user/edit_user.html
  create mode 100644 app/templates/user/list.html
@@ -948,7 +950,7 @@ Render のダッシュボードでサービスを開くと、デプロイの一�
 
 #### 確認ポイント
 
-- `git commit` の出力に `5 files changed, 176 insertions(+)` が出る
+- `git commit` の出力に `5 files changed, 193 insertions(+)` が出る
 - 本番の URL の `/users` を開くと、トップページに「管理者権限が必要です」のお知らせが出る
 
 #### よくあるエラー
