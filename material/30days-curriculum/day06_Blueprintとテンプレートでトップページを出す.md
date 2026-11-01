@@ -66,7 +66,7 @@ redmine-clone/
 
 `routes` には `__init__.py` を作りません。Day 2 では `__init__.py` を置いたフォルダがパッケージになると学びました。今の Python は `__init__.py` が無いフォルダも `import` で読み込めます。この教材では `routes` の中に入口の処理が要らないので、ファイルを増やさずにおきます。
 
-作った `main.py` に次の内容を書きます。1 行目の `# filepath:` の行は打ちません。
+作った `main.py` に次の内容を書きます。コードの 1 行目の `# filepath:` の行は打ちません。下の説明の「〜行目」は、Day 4 と同じく `# filepath:` の行を数えない、あなたのファイルの行番号です。
 
 ```python
 # filepath: app/routes/main.py
@@ -88,7 +88,7 @@ def index():
 
 #### 上から順に読む
 
-1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読みます。動きは変わりませんが、日本語のコメントを含むファイルだと一目で分かるように書いておきます。
+ファイルの 1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読みます。動きは変わりませんが、日本語のコメントを含むファイルだと一目で分かるように書いておきます。
 
 `from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作るクラス（Day 5 で見た、値と関数をまとめたもの）、`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリの状態を確かめる URL を作るときに使う名前です。Day 4 の `app/__init__.py` と同じく、後で `import` の行を書き直さずに済むように今日のうちに書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
 
@@ -100,7 +100,7 @@ def index():
 
 ```mermaid
 flowchart LR
-    A["@main_bp.route(#quot;/#quot;)"] -->|書き留める| B["main_bp の控え<br>/ → index"]
+    A["@main_bp.route(#quot;/#quot;)"] -->|書き留める| B["main_bp の中の<br>ルートの一覧<br>/ → index"]
     B -.->|Step 3 で登録するまで<br>アプリは知らない| C["アプリの<br>ルートの一覧"]
 ```
 
@@ -245,6 +245,10 @@ Step 1 で作った `main_bp` を、`create_app` の中でアプリに登録し�
 
 #### create_app に 3 行足す
 
+次のコードの印は Day 5 と同じ `# ◆ create_app を置き換え` です。ただし今日は関数を打ち直しません。コードの中の `# ...` は「ここにある今の行はそのまま残す」という印で、`def create_app` の次の行から `elif config_object is not None:` の手前までの Day 5 の行を指しています。
+
+あなたがすることは、`app.config.from_object(config_object)` の行の下に 3 行を足すことだけです。関数を消してこのコードを丸ごと貼ると、Day 5 の行が消えて Step 3 のよくあるエラーの表の 1 行目のエラーになります。
+
 ```python
 # filepath: app/__init__.py
 # ◆ create_app を置き換え
@@ -259,7 +263,7 @@ def create_app(config_object=None, instance_path=None):
     return app
 ```
 
-今日のコードには `# ...` という行が入っています。これは「元の行をそのまま残す」という印で、打たない行です。`def create_app` の行から `elif config_object is not None:` の行の手前までは、Day 5 で書いた行を 1 字も変えません。
+`# ...` の行は打ちません。`def create_app` の行から `elif config_object is not None:` の行の手前までは、Day 5 で書いた行を 1 字も変えません。`# ...` の前後に載せた `def create_app` の行と `elif` の行は、足す場所を探すための目印です。
 
 足すのは `app.config.from_object(config_object)` の下の 3 行です。`from app.routes.main import main_bp` と、空行と、`app.register_blueprint(main_bp)` です。`return app` の行は Day 5 のまま残します。足す行の字下げは空白 4 つで、`elif` の行と同じ深さです。`if` の中ではなく `create_app` の中に入れるためです。
 
@@ -292,7 +296,7 @@ sequenceDiagram
     participant M as app/routes/main.py
     C->>A: create_app() を呼ぶ
     A->>M: from app.routes.main import main_bp
-    M-->>A: main_bp（/ → index の控え）
+    M-->>A: main_bp（中のルートの一覧に / → index）
     A->>A: register_blueprint(main_bp)<br>ルートの一覧に main.index を足す
     A-->>C: app を返す
 ```
@@ -305,6 +309,7 @@ sequenceDiagram
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
+| `SyntaxError: invalid syntax` で、その上に `elif config_object is not None:` の行と `^^^^` が出る | `create_app` を消して上のコードを丸ごと貼った。`# ...` の行が Day 5 の行の代わりに入り、`if` の無い `elif` が残った | Day 5 の Step 3 のコードで `create_app` を書き直し、`app.config.from_object(config_object)` の行の下に 3 行だけを足す |
 | `NameError: name 'main_bp' is not defined` | `from app.routes.main import main_bp` の行が無い | `register_blueprint` の行の上に `import` の行を足す |
 | `UnboundLocalError: cannot access local variable 'main_bp' where it is not associated with a value` | `import` の行だけを、すぐ上の `app.config.from_object` の行と同じ空白 8 つで字下げした。`import` の行が `elif` の中に入り、設定を渡されないときは実行されない | 足した行を `elif` の行と同じ空白 4 つにそろえる |
 | 表が `static` の 1 行のまま | `app.register_blueprint(main_bp)` の行が無い。足した 3 行を全部空白 8 つで字下げして `elif` の中に入れたときと、保存していないときも同じになる | 行を足して空白 4 つにそろえ、保存してから `flask routes` を打ち直す |
@@ -474,7 +479,7 @@ git log --oneline
 
 **Q1. Step 1 の後に `flask routes` を打っても `/` の行が出なかったのはなぜですか。**
 
-A. `main.py` に `@main_bp.route("/")` を書いても、書き留めた先は `main_bp` の控えだけです。アプリのルートの一覧に写すのは `create_app` の `app.register_blueprint(main_bp)` で、その行は Step 3 まで無かったからです。
+A. `main.py` に `@main_bp.route("/")` を書いても、書き留めた先は `main_bp` の中のルートの一覧だけです。アプリのルートの一覧に写すのは `create_app` の `app.register_blueprint(main_bp)` で、その行は Step 3 まで無かったからです。
 
 **Q2. `index.html` には `<html>` も黒い帯も書いていません。それでもブラウザに黒い帯が出たのはなぜですか。**
 
