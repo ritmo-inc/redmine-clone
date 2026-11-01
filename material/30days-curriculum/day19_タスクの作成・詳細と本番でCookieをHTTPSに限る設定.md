@@ -93,7 +93,7 @@ Cookie の設定は今日の画面とつながっていません。Day 10 でロ
 
 #### task_bp の 2 行
 
-`from app.routes.task import task_bp` は、Step 2 で作る `app/routes/task.py` から `task_bp` を読み込む行です。`app.register_blueprint(task_bp)` で、タスクの URL をアプリに登録します。Blueprint は URL をドメインごとにまとめる入れ物です。プロジェクトの `project_bp` と同じ形で並べます。
+`from app.routes.task import task_bp` は、Step 2 で作る `app/routes/task.py` から `task_bp` を読み込む行です。`app.register_blueprint(task_bp)` で、タスクの URL をアプリに登録します。Blueprint は URL を、扱う物（ユーザー・プロジェクト・タスク）ごとにまとめる入れ物です。プロジェクトの `project_bp` と同じ形で並べます。
 
 #### 確認方法
 
@@ -245,7 +245,7 @@ flowchart TD
 
 `_can_access_task(task)` はこのファイルの下のほうに書く関数です。まだ書いていない関数を呼んでいます。Python が関数の名前を探すのは、その行が実際に動いたときです。ブラウザから URL が開かれる頃にはファイルの最後まで読み込み済みなので、名前は見つかります。
 
-`hasattr(task, "comments")` は「`task` に `comments` という名前の属性があるか」を `True` か `False` で返します。コメントの機能はまだ作っていないので `False` です。`comments` は空のリストのまま画面に渡ります。コメントの表を足す日には、何も書き換えずにコメントが並びます。`sorted(…, key=lambda x: x.created_at)` は書いた日時の古い順に並べ替える書き方です。`lambda x: x.created_at` は「`x` を受け取って `x.created_at` を返す」小さな関数を 1 行で書いたものです。
+`hasattr(task, "comments")` は「`task` に `comments` という名前の属性があるか」を `True` か `False` で返します。コメントの機能はまだ作っていないので `False` です。`comments` は空のリストのまま画面に渡ります。Day 23 でコメントの表を足すと、この行は書き換えないまま、そのタスクのコメントを取り出して `comments` へ入れるようになります。画面に並べるのは、テンプレートにコメント欄を書く Day 24 です。`sorted(…, key=lambda x: x.created_at)` は書いた日時の古い順に並べ替える書き方です。`lambda x: x.created_at` は「`x` を受け取って `x.created_at` を返す」小さな関数を 1 行で書いたものです。
 
 `can_edit` と `can_delete` は、編集と削除のボタンを出してよいかの印です。ボタンは明日の Day 20 で詳細画面に足します。今日の画面ではまだ使いません。
 
@@ -771,7 +771,7 @@ POST の返事は `302` です。Step 2 の `redirect` が「`/tasks/1/` を開�
 
 #### Cookie の Secure を見る
 
-`--debug` で起動したまま、ブラウザで F12 を押して開発者ツールを開きます。上の「Application」（日本語の画面では「アプリケーション」）を選び、左の「Cookies」の下の `http://127.0.0.1:5000` を選びます。
+`--debug` で起動したまま、ブラウザで F12 を押して開発者ツールを開きます。上の「Application」（日本語の画面では「アプリケーション」）を選び、左の「Cookies」の下の `http://127.0.0.1:5000` を選びます。上のタブの並びに「Application」が見当たらないときは、並びの右端の `>>` を押すと、隠れているタブの一覧が出ます。右に Cookie の表が出て、`session` の行があります。表の列の名前と値は次のとおりです。
 
 | 列 | `session` の行の値 | 意味 |
 |----|-------------------|------|
@@ -825,6 +825,9 @@ False
 | 作成画面に戻り、赤い枠で「タスクの作成に失敗しました。」と出る | `create` の `try:` の中のどこかで例外が起きた。よくあるのは `url_for("task.detail", …)` の綴り違い（`task.detial` など）で、このときタスクは `commit` で保存済み | `try:` の中の行を Step 2 のコードと 1 字ずつ見比べて直す。`/tasks/1/` を開くと、保存済みかどうかが分かる |
 | プロジェクト一覧に戻され「このタスクにはアクセスできません。」と出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
 | 「404 ページが見つかりません」の画面 | その番号のタスクが無い | ターミナルの `GET /tasks/…/` の番号を見直す |
+| 開発者ツールの「Cookies」の下に `http://127.0.0.1:5000` が無い。または表に `session` の行が無い | 開発者ツールを、アプリを開いていない別のタブで開いた。または `http://localhost:5000` で開いた | 同じタブで `http://127.0.0.1:5000/tasks/create/` を開いてから F12 を押し直す |
+| `session` の行の Secure に ✓ が付いている | 前に `--debug` を付けずに `flask run` を起動し、そのときの Cookie が残っている | `poetry run flask run --debug` で起動していることを確かめ、右上の「ログアウト」を押してからログインし直す。Cookie が送り直され、Secure が空になる |
+| `--debug` を付けない `flask shell` でも `app.config["SESSION_COOKIE_SECURE"]` が `False` | Step 1 の `SESSION_COOKIE_SECURE` の行が無いか、`not` が抜けている | Step 1 のコードと見比べて直し、`flask shell` を開き直す |
 
 ### Step 7: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -931,6 +934,8 @@ A. なりません。保存の後に `redirect` で `/tasks/1/` へ送ったの�
 
 ## 次に読むもの
 
+- 前の日: [Day 18](./day18_プロジェクトの作成・編集・削除とGitHubへのpush.md)
+- 次の日: [Day 20](./day20_タスクの編集・削除・完了の切り替えとモデルでの入力チェック.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
