@@ -473,7 +473,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Project(project)]' has no pro
 | `cascade=` なし | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` で止まる |
 | `cascade="all, delete-orphan"` | プロジェクトと一緒に、そのタスクも消える |
 
-上の表の結果は、Day 16 を終えたツリーで表を作り、プロジェクトとタスクを 1 件ずつ保存してから消して確かめたものです。プロジェクトを消す画面は後の Day で作ります。この 1 行が無いと、タスクの入ったプロジェクトはその画面からも消せません。データベースが `project_id` を空にするのを断るからです。
+上の表の結果は、Day 16 を終えた時点のファイル一式で表を作り、プロジェクトとタスクを 1 件ずつ保存してから消して確かめたものです。プロジェクトを消す画面は後の Day で作ります。この 1 行が無いと、タスクの入ったプロジェクトはその画面からも消せません。データベースが `project_id` を空にするのを断るからです。
 
 `all` は、プロジェクトに対する保存や削除の操作を、そのタスクにも続けて行うという意味です。`delete-orphan` の orphan は「親のいないもの」です。`p.tasks` のリストから外したタスクは親のプロジェクトを失うので、それも消します。どちらも、プロジェクトの無いタスクを表に残さないための指定です。
 
@@ -579,7 +579,7 @@ from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
 ```
 
-`# ◆ import に追加` は印で、打ちません。`project` の行と `user` の行の間に、`from app.models.task import …` の 1 行を足します。名前の順（`project`・`task`・`user`）で並べる決まりです。
+`# ◆ import に追加` は印で、打ちません。`project` の行と `user` の行の間に、`from app.models.task import …` の 1 行を足します。名前の順（`project`・`task`・`user`）に並べるのは、isort（import の並びをそろえる道具）の並べ方に合わせているからです。この教材のコードは、その並べ方にそろえてあります。順番が違っても、プログラムの動きは変わりません。
 
 ```mermaid
 flowchart LR
@@ -1035,11 +1035,15 @@ Day 13 で書いた `profile.html` には `{{ user.assigned_tasks|length }}` の
 poetry run flask run --debug
 ```
 
-Chrome か Edge で `http://127.0.0.1:5000/login` を開き、`taro@example.com` と `himitsu123` でログインします。トップページに移ったら、ナビの右端の `taro` を押します。
+Chrome か Edge で `http://127.0.0.1:5000/` を開き、ナビの右端を見ます。Day 15 の最後に、はなこ（`hanako@example.com`）でログインしました。ブラウザを開いたままなら、右端に `はなこ` と「ログアウト」が出ます。この状態で `/login` を開いても、Day 12 の `login` がトップページへ送り返すので、taro に切り替わりません。
+
+1. 右端に `はなこ` と「ログアウト」が出ていたら「ログアウト」を押す（ログイン画面に移り「ログアウトしました。」が出る）。「ログイン」と「登録」が出ていたら「ログイン」を押す
+2. ログイン画面で `taro@example.com` と `himitsu123` を入れて送る
+3. トップページに移ったら、ナビの右端の `taro` を押す
 
 見出し「プロフィール」の画面が開き、「担当タスク」の欄に `1 件` と出ます。Step 6 で taro が受け持った「表紙を決める」の 1 件です。taro が作った「原稿を集める」は、担当がはなこなので数えません。今日のゴールの画像の画面です。
 
-ターミナルには次の記録が出ます。
+ターミナルには、1 でログアウトした人なら `GET /logout` の `302` の行が先に出て、その後に次の記録が出ます。
 
 ```text
 127.0.0.1 - - [31/Oct/2026 16:14:42] "GET /login HTTP/1.1" 200 -
@@ -1092,6 +1096,7 @@ poetry run flask shell
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
+| `/login` を開いても、ログイン画面にならずトップページに移る | はなこでログインしたまま。`login` はログイン中の人をトップページへ送る | ナビの右端の「ログアウト」を押し、移ったログイン画面で taro としてログインする |
 | ログインした後の画面が `InvalidRequestError: When initializing mapper …` になる | Step 4 の 1 行が無い | Step 4 をやり直し、`flask run` を起動し直す |
 | 「担当タスク」が `0 件` のまま | Step 6 の `t2` に `assignee=taro` を書かなかった、またはまだ保存していない | Step 6 の `flask shell` をやり直す |
 | 片付けの `commit()` で `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` が出る | Step 3 の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Step 3 の 1 つ目のブロックと見比べて足し、保存してから `flask shell` を開き直して `p = …` の行から打ち直す |
