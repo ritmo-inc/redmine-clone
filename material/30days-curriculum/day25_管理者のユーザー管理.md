@@ -612,6 +612,8 @@ poetry run flask run --debug
 
 表に自分と taro が並び、自分の行の役割が「管理者」になっていれば正しく動いています（今日のゴールの画像）。担当タスクの件数は、Day 24 までに作ったタスクによって画像と違います。
 
+並ぶ順は、Step 1 の `order_by(User.name)` で決まる名前の順です。この教材の手順どおりなら、1 行目が `taro`、2 行目が `はなこ` です。英字の名前は、ひらがなの名前より前に並びます。画像は作者の手元で撮ったもので、自分のユーザーの名前が英字の `hanako` なので、`hanako` が 1 行目に来ています。
+
 続けて、言葉の入力欄に `taro` と打って「絞り込む」を押します。
 
 ![言葉の欄に taro が残り、表が taro の 1 行だけになったユーザー一覧](./screenshots/day25/users-filter.png)
@@ -687,7 +689,7 @@ poetry run flask run --debug
 
 ![見出しが taro で、メールアドレスと編集のボタンが並んだユーザー詳細](./screenshots/day25/user-detail.png)
 
-見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `hanako (Admin)` になります。確かめたら Ctrl+C で止めます。
+見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `はなこ (Admin)` になります。自分のユーザーの名前の後ろに ` (Admin)` が付いた形です。作者の手元の名前は `hanako` なので、`hanako (Admin)` と出ました。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -854,7 +856,7 @@ poetry run flask run --debug
 
 ナビに「ユーザー」が出ません。アドレスバーに `http://127.0.0.1:5000/users` と打つと、トップページに戻されて「管理者権限が必要です。」が出ます。
 
-次に hanako の編集画面を直接開きます。hanako の番号が 1 なら `http://127.0.0.1:5000/user/1/edit` です。hanako の番号は、hanako でログインしたときの一覧の「詳細」のリンクの URL で分かります。
+次に、はなこの編集画面を直接開きます。はなこの番号は、はなこでログインしたときの一覧の「詳細」のリンクの URL で分かります。この教材の手順どおりなら、Day 12 の taro が 1 番、Day 13 に登録したはなこが 2 番（Day 23 で見た `user_id` の `2`）なので、`http://127.0.0.1:5000/user/2/edit` です。下の画像とターミナルの記録は作者の手元のもので、自分のユーザーが 1 番だったため `/user/1/edit` になっています。
 
 ![赤い枠で「他のユーザーのプロフィールは編集できません。」が出た 403 アクセスできませんの画面](./screenshots/day25/edit-403.png)
 
@@ -864,7 +866,7 @@ poetry run flask run --debug
 127.0.0.1 - - [31/Oct/2026 06:49:40] "GET /user/1/edit HTTP/1.1" 403 -
 ```
 
-最後に `http://127.0.0.1:5000/user/2/edit` のように taro 自身の番号で開くと、編集画面が開きます。本人は自分を直せます。確かめたら Ctrl+C で止めます。
+最後に taro 自身の番号（この教材の手順どおりなら 1。`http://127.0.0.1:5000/user/1/edit`）で開くと、編集画面が開きます。本人は自分を直せます。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -883,6 +885,8 @@ poetry run flask run --debug
 ### Step 7: commit・push して Render の自動デプロイを待つ（5分）
 
 今日の変更を記録して GitHub に送ります。送ると Render が新しいコードで本番を作り直します。
+
+Day 24 で本番に載せられず、「本番に載せられないときの進め方」で手元に切り替えた人は、`git push` までを打ち、下の「確認方法」の本番の URL を開くところから後は飛ばします。
 
 ```text
 git status
@@ -957,7 +961,7 @@ Render のダッシュボードでサービスを開くと、デプロイの一�
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| 10 分以上待っても本番の `/users` が 404 のまま | Render の作り直しが失敗し、前の版が動き続けている | ダッシュボードでサービスのログを開き、赤い行の最初のエラーを読む。手元の `poetry run flask run --debug` で同じエラーが出ないかも確かめる |
+| 10 分以上待っても本番の `/users` が 404 のまま | Render の作り直しが失敗し、前の版が動き続けている | ダッシュボードでサービスのログを開き、いちばん上のエラーの行を読む。赤い色で見つからなければ、`Traceback` か `Error` を含む行を探す。手元の `poetry run flask run --debug` で同じエラーが出ないかも確かめる |
 | `git push` の後も Render のデプロイの一覧が増えない | `render.yaml` の `branch` が `main` でない | 手元の `render.yaml` を開いて `branch:` の行を `branch: main` に直し、commit・push する |
 | `fatal: The current branch main has no upstream branch.` | Day 18 の `git push` で `-u` を付けなかった | `git push -u origin main` を打つ |
 
@@ -1005,6 +1009,8 @@ A. 本番のデータベースは手元の `instance/site.db` と別のものだ
 
 ## 次に読むもの
 
+- 前の日: [Day 24](./day24_コメントの投稿・編集・削除とRenderへの公開.md)
+- 次の日: [Day 26](./day26_作業時間の記録.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
