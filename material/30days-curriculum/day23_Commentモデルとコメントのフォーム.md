@@ -825,7 +825,7 @@ taro はコメントを書いた人でもタスクを作った人でもないの
 poetry run flask run --debug
 ```
 
-ログインして、ナビの「タスク」から `11月号の原稿を書く` を開きます。
+Day 22 の最後に taro でログインしました。ブラウザを開いたままなら、ナビの右端に `taro` と「ログアウト」が出ています。今日の画面は、タスクを作ったはなこで見ます。右端が `taro` なら「ログアウト」を押し、移ったログイン画面で、はなこ（`hanako@example.com`・パスワード `aikotoba456`）としてログインします。右端が「ログイン」なら、それを押してから、はなことしてログインします。ナビの右端が `はなこ` になったら、ナビの「タスク」から `11月号の原稿を書く` を開きます。
 
 ![タスクの詳細画面。見出し「11月号の原稿を書く」と未対応の札、編集・完了にする・削除のボタン、詳細の表が並ぶ](./screenshots/day23/task-detail.png)
 
@@ -846,6 +846,8 @@ poetry run flask run --debug
 | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: comments.task_id` | `Comment(…)` に `task=task` を渡し忘れた | `db.session.rollback()` を打ってから、`task=task` を入れて作り直す |
 | `AttributeError: 'NoneType' object has no attribute 'comments'` | 番号 1 のタスクが無い（消した） | 一覧の画面にあるタスクの番号で `db.session.get(Task, 番号)` を打つ |
 | 詳細画面が `OperationalError` で始まる文になる | Step 6 の `flask db upgrade` を打っていない | Ctrl+C で止め、`poetry run flask db upgrade` を打ってから起動し直す |
+| 詳細画面に「編集」「完了にする」「削除」のボタンが出ない | taro でログインしたまま。taro はこのタスクを作った人でも担当でもない | ナビの右端の「ログアウト」を押し、はなこでログインし直す |
+| `/login` を開いても、ログイン画面にならずトップページに移る | taro でログインしたまま。Day 12 の `login` は、ログイン中の人をトップページへ送る | ナビの右端の「ログアウト」を押してから、はなこでログインする |
 
 ### Step 8: git add と git commit でこの Day の終わりを残す（3分）
 
