@@ -183,7 +183,7 @@
       "27": {
         "tag": "day-27-end",
         "reader_commit": "a12d6d9bd412f51170ce53fd8ec548da32dfea15",
-        "material_commit": null,
+        "material_commit": "359d73d",
         "at": "2026-11-01T00:27:54+00:00"
       },
       "28": {
@@ -1395,6 +1395,50 @@
         "minutes": 20,
         "reader_commit": null,
         "why_no_commit": "選ぶことと flask shell で SQL を読むだけで、ファイルは変わらない"
+      }
+    ],
+    "27": [
+      {
+        "step": "1",
+        "title": "検索フォームを書く",
+        "minutes": 30,
+        "reader_commit": "b429694",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "検索のビューを書く",
+        "minutes": 49,
+        "reader_commit": "3a8fee1",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "検索画面を書く",
+        "minutes": 24,
+        "reader_commit": "729a02f",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "search_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "19229c1",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザで確かめる Step。読者のツリーのファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "git commit と push の Step。読者のツリーのファイルは変わらない"
       }
     ]
   },
