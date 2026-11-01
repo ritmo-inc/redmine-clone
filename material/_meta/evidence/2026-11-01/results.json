@@ -3,13 +3,13 @@
     "name": "01_login_next",
     "step": "1a",
     "ok": true,
-    "detail": "url=http://localhost:33343/profile Location=/profile"
+    "detail": "url=http://localhost:44521/profile Location=/profile"
   },
   {
     "name": "01_login_next",
     "step": "1b",
     "ok": true,
-    "detail": "url=http://localhost:33343/ Location=/"
+    "detail": "url=http://localhost:44521/ Location=/"
   },
   {
     "name": "02_profile_name_length",
@@ -46,5 +46,11 @@
     "step": "5",
     "ok": true,
     "detail": "dialog=このプロジェクトを、中のタスクも一緒に削除します。取り消せません。 alert=プロジェクトが削除されました。 listed=0 searchRows=0 t1=0"
+  },
+  {
+    "name": "06_project_list_delete",
+    "step": "6",
+    "ok": true,
+    "detail": "dialog=このプロジェクトを、中のタスクも一緒に削除します。取り消せません。 alert=プロジェクトが削除されました。 listed=0 before=1 after=0 task=/tasks/3/:404"
   }
 ]

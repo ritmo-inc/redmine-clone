@@ -347,10 +347,81 @@ async function flow5(browser) {
   await finish(ctx, page, name);
 }
 
+// 6. プロジェクト一覧（/projects/）の「削除」
+async function flow6(browser) {
+  const name = '06_project_list_delete';
+  const { ctx, page } = await newPage(browser, name);
+  // テストプロジェクト2 は user1 が作り、タスク3 を持つ。一覧は自分がメンバーのプロジェクトだけを出すので user1 で入る
+  await login(page, USER1, BASE + '/login');
+  let r = await page.goto(BASE + '/search/?keyword=' + encodeURIComponent('タスク3'));
+  const beforeRows = await page.locator('table tbody tr').count();
+  const taskHref = await page.locator('table a', { hasText: 'タスク3' }).first().getAttribute('href').catch(() => null);
+  await setBanner(page, {
+    title: `手順6 の準備: 削除の前は「タスク3」で検索すると ${beforeRows} 行出る`,
+    body: 'タスク3 はテストプロジェクト2 の中のタスク',
+    extra: `タスク3 の URL: ${taskHref}`,
+  });
+  await pause(page, 1800);
+  await page.goto(BASE + '/projects/');
+  const row = page.locator('table tbody tr', { hasText: 'テストプロジェクト2' });
+  let dialogText = null;
+  let accept = false;
+  page.on('dialog', async (d) => {
+    dialogText = d.message();
+    if (accept) await d.accept();
+    else await d.dismiss();
+  });
+  await setBanner(page, {
+    title: '手順6: プロジェクト一覧で、テストプロジェクト2 の行の「削除」を押す（1回目はキャンセル）',
+    body: '期待: 「このプロジェクトを、中のタスクも一緒に削除します。取り消せません。」の確かめが出る',
+  });
+  await pause(page);
+  await row.locator('form[action$="/delete/"] button').click();
+  await page.waitForTimeout(800);
+  const firstText = dialogText;
+  const stayed = /\/projects\/?$/.test(new URL(page.url()).pathname) && (await row.count()) === 1;
+  await setBanner(page, {
+    title: `手順6: 確かめのダイアログが出た ${firstText ? '✅' : '❌'}（キャンセルしたので一覧に残っている: ${stayed ? '✅' : '❌'}）`,
+    body: `ダイアログの文: ${firstText}`,
+    extra: 'つぎに、もう一度「削除」を押して OK する。期待: プロジェクトとタスクが消える',
+  });
+  await pause(page, 2600);
+  accept = true;
+  await Promise.all([
+    page.waitForResponse((x) => x.request().method() === 'POST' && x.url().includes('/delete/')),
+    row.locator('form[action$="/delete/"] button').click(),
+  ]);
+  await page.waitForLoadState('load');
+  const okDialog = dialogText === 'このプロジェクトを、中のタスクも一緒に削除します。取り消せません。';
+  const alertText = (await page.locator('.alert').allInnerTexts()).join(' / ');
+  const stillListed = await page.locator('table a', { hasText: 'テストプロジェクト2' }).count();
+  await setBanner(page, {
+    title: `手順6 の結果 ${okDialog && stillListed === 0 ? '✅' : '❌'}: 一覧からテストプロジェクト2 が消えた`,
+    body: `ダイアログの文: ${dialogText}`,
+    extra: `表示: ${alertText} ／ 一覧に残った数: ${stillListed}`,
+  });
+  await pause(page, 2200);
+  r = await page.goto(BASE + '/search/?keyword=' + encodeURIComponent('タスク3'));
+  const afterRows = await page.locator('table tbody tr').count();
+  let taskStatus = null;
+  if (taskHref) {
+    const tr = await page.request.get(BASE + taskHref, { maxRedirects: 0 });
+    taskStatus = tr.status();
+  }
+  const ok = okDialog && firstText === dialogText && stayed && stillListed === 0 && beforeRows > 0 && afterRows === 0 && taskStatus === 404;
+  record(name, '6', ok, `dialog=${dialogText} alert=${alertText} listed=${stillListed} before=${beforeRows} after=${afterRows} task=${taskHref}:${taskStatus}`);
+  await setBanner(page, {
+    title: `手順6 の確認 ${ok ? '✅' : '❌'}: 「タスク3」で検索しても出ない（前 ${beforeRows} 行 → 今 ${afterRows} 行）`,
+    body: `タスク3 の URL（${taskHref}）を開くと HTTP ${taskStatus}`,
+    extra: `ダイアログの文: ${dialogText}`,
+  });
+  await finish(ctx, page, name);
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const f of [flow1, flow2, flow3, flow4, flow5]) await f(browser);
+    for (const f of [flow1, flow2, flow3, flow4, flow5, flow6]) await f(browser);
   } finally {
     await browser.close();
     fs.rmSync(RAW, { recursive: true, force: true });
