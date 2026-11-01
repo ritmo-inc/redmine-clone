@@ -285,9 +285,13 @@ Task のモデルに、そのタスクのコメントを取り出す `comments` 
 ```python
 # filepath: app/models/task.py
 # ◆ Task.project の後に追加
-    # コメント機能のリレーションシップ
-    comments = relationship("Comment", back_populates="task", lazy="dynamic")
+    # comments.task_id は空にできないので、タスクを消すときはコメントも一緒に消す
+    comments = relationship(
+        "Comment", back_populates="task", lazy="dynamic", cascade="all, delete-orphan"
+    )
 ```
+
+`relationship(…)` の中身が長いので、かっこの中で改行して 3 行に分けています。1 行で書いても動きは同じです。
 
 `back_populates="task"` は、Comment の側の `task` と対になるという指定です。2 つの `back_populates` は、お互いの名前を指し合います。
 
@@ -297,6 +301,33 @@ Task のモデルに、そのタスクのコメントを取り出す `comments` 
 | Task | `comments` | Comment の `task` |
 
 `lazy="dynamic"` は「`task.comments` を読んだ時点ではコメントを取り出さず、取り出すための問い合わせ（クエリ）を返す」という指定です。`.all()` を付けると全件のリスト、`.count()` を付けると件数が返ります。コメントが 100 件付いたタスクでも、件数だけ欲しいときに 100 件を読み込まずに済みます。
+
+#### タスクを消すとき、コメントも一緒に消す
+
+`cascade="all, delete-orphan"` は、タスクに対してした操作をコメントにも及ぼす指定です。cascade（カスケード）は「次々に流れ落ちる」という意味の英語です。この指定が要るのは、Day 20 で作ったタスクの削除のためです。
+
+コメントが 2 件付いたタスクを消す場面で考えます。Step 1 で、Comment の `task_id` は `nullable=False`（空にできない）にしました。
+
+| `cascade` | `db.session.delete(task)` の後に SQLAlchemy がすること | 結果 |
+|-----------|------------------------------------------------|------|
+| 書かない | 2 件のコメントの `task_id` を空にしようとする | `NOT NULL constraint failed: comments.task_id` のエラーで止まる。画面には「タスクの削除に失敗しました。」が出て、タスクも残る |
+| `"all, delete-orphan"` | 2 件のコメントも消してから、タスクを消す | タスクとコメントがそろって消える |
+
+```mermaid
+flowchart LR
+    A["db.session.delete(task)"] --> B["task.comments の<br>コメントを全部消す"]
+    B --> C["task を消す"]
+    C --> D["commit"]
+```
+
+指定の中身は 2 つの語でできています。
+
+| 語 | 意味 |
+|----|------|
+| `all` | タスクを消す・セッションに入れるなどの操作を、そのタスクのコメントにもそのまま行う |
+| `delete-orphan` | タスクから外されたコメント（orphan は「みなしご」）も消す。どのタスクにも付いていないコメントを残さない |
+
+コメントはタスクの中でしか意味を持ちません。タスクが無くなった後にコメントだけ残っても、どこにも表示されません。だからタスクと一緒に消します。
 
 #### 確認方法
 
