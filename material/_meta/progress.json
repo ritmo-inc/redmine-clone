@@ -117,49 +117,49 @@
       "16": {
         "tag": "day-16-end",
         "reader_commit": "eb24627ddc01b740c5175982fca86f4e0c5b749d",
-        "material_commit": "45d1f33",
+        "material_commit": "24306899da2c9df7fb49fc0ec487cd54b0a0d34b",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "17": {
         "tag": "day-17-end",
         "reader_commit": "7be66a97860e5b3891b8d30e9c523941dc8eae5d",
-        "material_commit": "966bfea0e276",
+        "material_commit": "8a3a838b16b9bfb2657343a8074d58a2f23d3877",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "18": {
         "tag": "day-18-end",
         "reader_commit": "4c6839f5c095e8aff13096f73d31c650f2ec5478",
-        "material_commit": "8b2ed0e",
+        "material_commit": "b7c6721c11180f11aff672c0f3a14f86c8b1b8be",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "19": {
         "tag": "day-19-end",
         "reader_commit": "984035d91d42b297486d0bad00cd1ce793abacac",
-        "material_commit": "77dcf3e",
+        "material_commit": "4e136c5a7a77770d3a62803cbc486e759b9d0403",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "20": {
         "tag": "day-20-end",
         "reader_commit": "2c44598b850d6f395b8ea9fb462247e599e2276d",
-        "material_commit": "cbcb6fb",
+        "material_commit": "afb5fbbeb110a3e77366ee7bab4325891dcb2e1d",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "21": {
         "tag": "day-21-end",
         "reader_commit": "48e1be5ce56f03f07d07d23f9fc21cf15a6a0ef3",
-        "material_commit": "8581b06",
+        "material_commit": "0d6740b32bdfc2935be3fb746f64cfe834b9dff0",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "22": {
         "tag": "day-22-end",
         "reader_commit": "4977878cc483de169d20ba6be479251ad740083b",
-        "material_commit": "1c0e68f",
+        "material_commit": "808f26a2e8476524971ca1f428c01d46c867298f",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "23": {
         "tag": "day-23-end",
         "reader_commit": "e46f48a848cc3e94d41da8171e74968ece5e00a3",
-        "material_commit": "49f4997",
+        "material_commit": "e55d5d18a140a61f4bafe7a8ebb6b89692bc6163",
         "at": "2026-11-01T01:11:23+00:00"
       },
       "24": {
