@@ -1,6 +1,6 @@
 # PR #145 の画面の変更の証拠（2026-11-01）
 
-撮ったときの head: `d7fb3fdef186170d4684f39f1ec6f6e099541757`（branch `claude/redmine-clone-teaching-material-ewgl8o`）
+撮ったときの head: `df003a99f6ef3b0416c09ff4c79b9906951f3cdb`（branch `claude/redmine-clone-teaching-material-ewgl8o`）
 
 動画（webm）と、最後の画面の PNG が、流れごとに1組ずつある。画面の上の黄色い帯に、手順の番号・何をするか・どうなるはずか・今の URL を出し、結果が出たら帯を ✅／❌ つきの結果に書き換えている。
 
@@ -10,14 +10,14 @@
 
 ```bash
 S=<作業用のフォルダ>
-git archive d7fb3fdef186170d4684f39f1ec6f6e099541757 | tar -x -C $S/app
+git archive df003a99f6ef3b0416c09ff4c79b9906951f3cdb | tar -x -C $S/app
 cd $S/app
 export DATABASE_URL=sqlite:///$S/evidence.db SECRET_KEY=evidence-secret-xyz
 flask --app app:create_app db upgrade
 flask --app app:create_app seed          # admin@example.com / Admin123!、user1@example.com / User123! など（app/seed.py）
 PORT=$(python3 scripts/loop-runner/loop_runner.py free-port)
 PORT=$PORT gunicorn -c gunicorn.conf.py "app:create_app()"   # 本番と同じ起動。CSRF は有効
-node record.js http://localhost:$PORT <出力フォルダ> d7fb3fdef186170d4684f39f1ec6f6e099541757
+node record.js http://localhost:$PORT <出力フォルダ> df003a99f6ef3b0416c09ff4c79b9906951f3cdb
 ```
 
 - `record.js` はこのフォルダに入れてある。Playwright 1.63（Node）の Chromium、`locale: ja-JP`、画面 1280x720、`recordVideo` で録った
@@ -26,7 +26,7 @@ node record.js http://localhost:$PORT <出力フォルダ> d7fb3fdef186170d4684f
 
 ## ファイルと、何を示すか
 
-| ファイル | 示すこと | 対応するコード（head d7fb3fd の行） | 結果 |
+| ファイル | 示すこと | 対応するコード（head df003a9 の行） | 結果 |
 |---|---|---|---|
 | `01_login_next.webm` / `.png` | (a) `/login?next=/profile` でログインすると `/profile` に着く。(b) `/login?next=////evil.example/` でログインすると、外のサイトではなく `/` に着く。(c) `page.on('response')` で見たログインの応答の Location ヘッダーは、(a) が `/profile`、(b) が `/` | `app/routes/user.py:72-79`（`/` で始まり、`//` で始まらず、`\` を含まず、表示できない文字を含まないときだけ next を使う） | ✅ |
 | `02_profile_name_length.webm` / `.png` | プロフィールの名前に51文字（「あ」×51）を入れて保存すると「名前は50文字以内、メールアドレスは120文字以内で入力してください。」が出る（HTTP 200）。読み直しても名前は `user1` のまま | `app/routes/user.py:112-117`（`edit_profile` の長さの検査） | ✅ |

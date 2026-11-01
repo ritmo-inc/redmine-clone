@@ -3,13 +3,13 @@
     "name": "01_login_next",
     "step": "1a",
     "ok": true,
-    "detail": "url=http://localhost:44521/profile Location=/profile"
+    "detail": "url=http://localhost:57353/profile Location=/profile"
   },
   {
     "name": "01_login_next",
     "step": "1b",
     "ok": true,
-    "detail": "url=http://localhost:44521/ Location=/"
+    "detail": "url=http://localhost:57353/ Location=/"
   },
   {
     "name": "02_profile_name_length",
