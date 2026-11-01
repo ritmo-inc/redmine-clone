@@ -465,3 +465,10 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
   直すと Day 8〜29 の多くの写経が変わる。
 - 検索のキーワードの `%`・`_` はそのまま LIKE の記号として効く（全件に当たる）。500 にはならない。
 - 名前の重複検査と保存の間に別の人が同じ名前を取ると、一意制約で 500 になる余地がある（同時に操作したときだけ）。
+
+## 旧教材の削除（2026-11-01）
+
+完了の定義 §2 の5。`material/` 直下の旧形式の教材 32 本（21日版の各 Day・入門ガイド・FAQ・改善メモなど）を削除した。
+どれも今の `app/` と合わず、新しい教材の材料にもしていない（AGENTS.md の決まり）。`material/sample/` の PDF と md は prompt が参照するので残した。
+参照の後始末: AGENTS.md の該当行（と写しの .gemini・.github の2本）、`stale-allowlist.txt` の4項目、`generate_pdf.sh`・`generate_html.sh` の使い方の例。
+`check-stale-refs.sh`・`check-root-triage.sh`・`sync-ai-rules.sh --check` は緑。
