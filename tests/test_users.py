@@ -184,18 +184,28 @@ def test_login_with_malformed_email_does_not_log_in(client, scenario):
 
 
 @pytest.mark.day(13)
-def test_edit_profile_rejects_too_long_name(client, scenario):
-    # 修正前は name の列（120文字）を超えると PostgreSQL が保存で断り 500 を返していた
+def test_edit_profile_rejects_too_long_name(client):
+    # 修正前は name の列（120文字）を超えると PostgreSQL が保存で断り 500 を返していた。
+    # scenario は Task を作るので Day 16 より前では使えない。/register で1人作る
     from app.models.user import User
 
-    scenario.login(client, "member")
+    client.post(
+        "/register",
+        data={
+            "name": "taro",
+            "email": "taro@example.com",
+            "password": "password123",
+            "password_confirm": "password123",
+        },
+    )
+    client.post("/login", data={"email": "taro@example.com", "password": "password123"})
     response = client.post(
-        "/profile/edit", data={"name": "a" * 121, "email": "member@example.com"}
+        "/profile/edit", data={"name": "a" * 121, "email": "taro@example.com"}
     )
     assert response.status_code == 200
     assert "名前は50文字以内" in response.get_data(as_text=True)
     db.session.expire_all()
-    assert db.session.get(User, scenario.member_id).name == "member"
+    assert db.session.execute(db.select(User.name)).scalar_one() == "taro"
 
 
 @pytest.mark.day(13)
