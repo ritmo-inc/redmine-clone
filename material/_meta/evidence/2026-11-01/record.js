@@ -418,10 +418,245 @@ async function flow6(browser) {
   await finish(ctx, page, name);
 }
 
+// 07〜09 で使う。長い文字列をバナーで読める形にする
+const desc = (s) => {
+  const m = /^(.)\1*/.exec(s);
+  const run = m ? m[0].length : 0;
+  return run > 3 ? `「${s[0]}」×${run}${s.slice(run)}（${s.length}文字）` : `${s}（${s.length}文字）`;
+};
+const LEN_MSG = '名前は50文字以内、メールアドレスは120文字以内で入力してください。';
+
+async function submitAndRead(page, pathRe) {
+  const [resp] = await Promise.all([
+    page.waitForResponse((r) => pathRe.test(new URL(r.url()).pathname) && r.request().method() === 'POST'),
+    page.click('button[type=submit]'),
+  ]);
+  await page.waitForLoadState('load');
+  const alertText = (await page.locator('.alert').allInnerTexts()).join(' / ');
+  return { status: resp.status(), alertText };
+}
+
+// 7. プロフィール編集のメールと名前の長さ（ちょうどの長さは通り、1文字多いと断られる）
+async function flow7(browser) {
+  const name = '07_profile_email_length';
+  const { ctx, page } = await newPage(browser, name);
+  await login(page, USER1, BASE + '/login');
+  const steps = [];
+  const email120 = 'a'.repeat(108) + '@example.com';
+  const email121 = 'a'.repeat(109) + '@example.com';
+  const name50 = 'あ'.repeat(50);
+  const name51 = 'あ'.repeat(51);
+
+  async function trySave(step, field, value, expectOk, otherNote) {
+    await page.goto(BASE + '/profile/edit');
+    const before = await page.inputValue(field);
+    await setBanner(page, {
+      title: `手順${step}: プロフィールの${field === '#email' ? 'メールアドレス' : '名前'}に ${value.length} 文字を入れて保存する`,
+      body: expectOk ? '期待: ちょうど上限なので保存され「プロフィールを更新しました。」が出る' : `期待: 1文字多いので「…${LEN_MSG.slice(-22)}」が出て、値は変わらない`,
+      extra: `入れる値: ${desc(value)}${otherNote ? ' ／ ' + otherNote : ''}`,
+    });
+    await pause(page, 1100);
+    await page.fill(field, value);
+    await pause(page, 500);
+    const { status, alertText } = await submitAndRead(page, /\/profile\/edit$/);
+    const shown = expectOk
+      ? alertText.includes('プロフィールを更新しました。') && new URL(page.url()).pathname === '/profile'
+      : status === 200 && alertText.includes(LEN_MSG);
+    await setBanner(page, {
+      title: `手順${step} の結果 ${shown ? '✅' : '❌'}: HTTP ${status}（今は ${new URL(page.url()).pathname}）`,
+      body: `表示: ${alertText}`,
+    });
+    await pause(page, 1500);
+    await page.goto(BASE + '/profile/edit');
+    const after = await page.inputValue(field);
+    const okAfter = expectOk ? after === value : after === before;
+    const ok = shown && okAfter;
+    record(name, step, ok, `status=${status} alert=${alertText} sent=${value.length} before=${before.length} after=${after.length}`);
+    steps.push(`${step} ${ok ? '✅' : '❌'}`);
+    await setBanner(page, {
+      title: `手順${step} の確認 ${ok ? '✅' : '❌'}: 読み直した${field === '#email' ? 'メールアドレス' : '名前'}は ${desc(after)}`,
+      body: expectOk ? `送った値（${value.length}文字）と同じ` : `保存の前（${before.length}文字）のまま。送った ${value.length} 文字は入っていない`,
+    });
+    await pause(page, 1500);
+  }
+
+  await trySave('7a', '#email', email120, true);
+  await trySave('7b', '#email', email121, false);
+  await trySave('7c', '#name', name50, true);
+  await trySave('7d', '#name', name51, false);
+  await setBanner(page, {
+    title: `手順7 のまとめ: ${steps.join(' ／ ')}`,
+    body: `今のプロフィール: 名前 ${desc(await page.inputValue('#name'))}`,
+    extra: `メールアドレス ${desc(await page.inputValue('#email'))}`,
+  });
+  await finish(ctx, page, name);
+}
+
+// 8. 管理者が別の人を編集するときの長さ
+async function flow8(browser) {
+  const name = '08_admin_edit_length';
+  const { ctx, page } = await newPage(browser, name);
+  await login(page, ADMIN, BASE + '/login');
+  await page.goto(BASE + '/users');
+  const href = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('tr')].filter((tr) => tr.innerText.includes('user2@example.com'));
+    const a = rows.length && [...rows[0].querySelectorAll('a')].find((x) => /edit/.test(x.getAttribute('href')));
+    return a ? a.getAttribute('href') : null;
+  });
+  const editUrl = BASE + (href || '/user/3/edit');
+  const steps = [];
+  // 07 で user1 のメールを "a"×108+@example.com にしたので、重複の検査に当たらないよう c を使う
+  const email120 = 'c'.repeat(108) + '@example.com';
+  const email121 = 'c'.repeat(109) + '@example.com';
+  const name50 = 'い'.repeat(50);
+  const name51 = 'い'.repeat(51);
+
+  async function trySave(step, values, expectOk) {
+    await page.goto(editUrl);
+    const before = { name: await page.inputValue('#name'), email: await page.inputValue('#email') };
+    const what = Object.entries(values).map(([k, v]) => `${k === 'name' ? '名前' : 'メール'} ${desc(v)}`).join(' ／ ');
+    await setBanner(page, {
+      title: `手順${step}: 管理者が user2 を編集し、${Object.entries(values).map(([k, v]) => `${k === 'name' ? '名前' : 'メール'}に${v.length}文字`).join('・')}を入れて保存する`,
+      body: expectOk ? '期待: ちょうど上限なので保存され「ユーザー情報を更新しました。」が出る' : `期待: 「${LEN_MSG}」が出て、値は変わらない`,
+      extra: `入れる値: ${what}`,
+    });
+    await pause(page, 1100);
+    for (const [k, v] of Object.entries(values)) await page.fill('#' + k, v);
+    await pause(page, 500);
+    const { status, alertText } = await submitAndRead(page, /\/edit$/);
+    const shown = expectOk
+      ? alertText.includes('ユーザー情報を更新しました。') && /^\/user\/\d+$/.test(new URL(page.url()).pathname)
+      : status === 200 && alertText.includes(LEN_MSG);
+    await setBanner(page, {
+      title: `手順${step} の結果 ${shown ? '✅' : '❌'}: HTTP ${status}（今は ${new URL(page.url()).pathname}）`,
+      body: `表示: ${alertText}`,
+    });
+    await pause(page, 1400);
+    await page.goto(editUrl);
+    const after = { name: await page.inputValue('#name'), email: await page.inputValue('#email') };
+    const okAfter = expectOk
+      ? Object.entries(values).every(([k, v]) => after[k] === v)
+      : after.name === before.name && after.email === before.email;
+    const ok = shown && okAfter;
+    record(name, step, ok, `status=${status} alert=${alertText} after.name=${after.name}(${after.name.length}) after.email=${after.email.length}chars`);
+    steps.push(`${step} ${ok ? '✅' : '❌'}`);
+    await setBanner(page, {
+      title: `手順${step} の確認 ${ok ? '✅' : '❌'}: 読み直すと ${expectOk ? '送った値が入っている' : '前の値のまま'}`,
+      body: `名前 ${desc(after.name)}`,
+      extra: `メール ${desc(after.email)}`,
+    });
+    await pause(page, 1400);
+  }
+
+  await trySave('8a', { name: name51 }, false);
+  await trySave('8b', { email: email121 }, false);
+  await trySave('8c', { name: name50, email: email120 }, true);
+  await setBanner(page, {
+    title: `手順8 のまとめ: ${steps.join(' ／ ')}`,
+    body: `user2 の今の名前: ${desc(await page.inputValue('#name'))}`,
+    extra: `メール: ${desc(await page.inputValue('#email'))}（${page.url()}）`,
+  });
+  await finish(ctx, page, name);
+}
+
+// 9. 登録画面のメールの長さ（RegistrationForm の Length(max=120)）
+async function flow9(browser) {
+  const name = '09_register_email_length';
+  const { ctx, page } = await newPage(browser, name);
+  // 07 で user1 のメールを "a"×108+@example.com にしたので、重複の検査に当たらないよう b を使う
+  const email121 = 'b'.repeat(109) + '@example.com';
+  const email120 = 'b'.repeat(108) + '@example.com';
+  const pw = 'Regist123!';
+
+  async function fillRegister(nm, em) {
+    await page.fill('#name', nm);
+    await page.fill('#email', em);
+    await page.fill('#password', pw);
+    await page.fill('#password_confirm', pw);
+  }
+  async function tryLogin(em) {
+    await page.goto(BASE + '/login');
+    await page.fill('input[name=email]', em);
+    await page.fill('input[name=password]', pw);
+    await Promise.all([page.waitForLoadState('load'), page.click('button[type=submit]')]);
+    await page.waitForTimeout(300);
+    return { path: new URL(page.url()).pathname, alert: (await page.locator('.alert').allInnerTexts()).join(' / ') };
+  }
+
+  await page.goto(BASE + '/register');
+  await setBanner(page, {
+    title: '手順9a: /register でメールアドレスに121文字を入れて登録する',
+    body: '期待: 登録画面のまま、メールの欄に WTForms の長さのエラーが出る。ユーザーは作られない',
+    extra: `名前: reg121 ／ メール: ${desc(email121)}`,
+  });
+  await pause(page, 1100);
+  // メールの欄には Length(max=120) から maxlength="120" が付くので、ブラウザは121文字目を入れさせない。
+  // サーバーの検査を見るため、欄の maxlength を外してから入れる（ブラウザを通さずに送るのと同じ）
+  const maxlen = await page.getAttribute('#email', 'maxlength');
+  await page.fill('#email', email121);
+  const clipped = (await page.inputValue('#email')).length;
+  await setBanner(page, {
+    title: `手順9a の前置き: メールの欄は maxlength="${maxlen}" なので、ブラウザでは ${clipped} 文字で止まる`,
+    body: 'サーバーの検査を見るため、欄の maxlength を外して121文字を入れる（ブラウザを通さずに送るのと同じ）',
+    extra: `名前: reg121 ／ メール: ${desc(email121)}`,
+  });
+  await pause(page, 2000);
+  await page.evaluate(() => document.getElementById('email').removeAttribute('maxlength'));
+  await fillRegister('reg121', email121);
+  const sentLen = (await page.inputValue('#email')).length;
+  await pause(page, 500);
+  let { status } = await submitAndRead(page, /\/register$/);
+  const err = (await page.locator('#email ~ .text-danger').allInnerTexts()).join(' / ');
+  const stayed = new URL(page.url()).pathname === '/register';
+  const okA1 = status === 200 && stayed && err.length > 0;
+  await setBanner(page, {
+    title: `手順9a の結果 ${okA1 ? '✅' : '❌'}: HTTP ${status}、登録画面のまま（${new URL(page.url()).pathname}）`,
+    body: `メールの欄のエラー: ${err}`,
+    extra: `送ったメールは ${sentLen} 文字（ブラウザの maxlength="${maxlen}" では ${clipped} 文字で止まる）`,
+  });
+  await page.locator('#email').scrollIntoViewIfNeeded();
+  await pause(page, 2200);
+  const l1 = await tryLogin(email121);
+  const okA2 = l1.path === '/login' && l1.alert.includes('正しくありません');
+  record(name, '9a', okA1 && okA2 && clipped === 120 && sentLen === 121, `maxlength=${maxlen} clipped=${clipped} sent=${sentLen} status=${status} path=${stayed ? '/register' : page.url()} error=${err} login121=${l1.path} ${l1.alert}`);
+  await setBanner(page, {
+    title: `手順9a の確認 ${okA2 ? '✅' : '❌'}: その121文字のメールでログインすると断られる（ユーザーが作られていない）`,
+    body: `表示: ${l1.alert}`,
+  });
+  await pause(page, 2000);
+
+  await page.goto(BASE + '/register');
+  await setBanner(page, {
+    title: '手順9b: /register でメールアドレスに120文字を入れて登録する',
+    body: '期待: 登録できて /login へ移り「アカウントが正常に作成されました。ログインしてください。」が出る',
+    extra: `名前: reg120 ／ メール: ${desc(email120)}`,
+  });
+  await pause(page, 1100);
+  await fillRegister('reg120', email120);
+  await pause(page, 500);
+  await Promise.all([page.waitForURL('**/login'), page.click('button[type=submit]')]);
+  const flashB = (await page.locator('.alert').allInnerTexts()).join(' / ');
+  const okB1 = new URL(page.url()).pathname === '/login' && flashB.includes('アカウントが正常に作成されました。');
+  await setBanner(page, {
+    title: `手順9b の結果 ${okB1 ? '✅' : '❌'}: /login へ移った`,
+    body: `表示: ${flashB}`,
+  });
+  await pause(page, 2000);
+  const l2 = await tryLogin(email120);
+  const okB2 = l2.path === '/';
+  record(name, '9b', okB1 && okB2, `flash=${flashB} login120=${l2.path} ${l2.alert}`);
+  await setBanner(page, {
+    title: `手順9b の確認 ${okB2 ? '✅' : '❌'}: その120文字のメールでログインできた（${l2.path}）`,
+    body: `表示: ${l2.alert}`,
+    extra: `9a ${okA1 && okA2 ? '✅' : '❌'}（121文字は作られない） ／ 9b ${okB1 && okB2 ? '✅' : '❌'}（120文字は作られる）`,
+  });
+  await finish(ctx, page, name);
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const f of [flow1, flow2, flow3, flow4, flow5, flow6]) await f(browser);
+    for (const f of [flow1, flow2, flow3, flow4, flow5, flow6, flow7, flow8, flow9]) await f(browser);
   } finally {
     await browser.close();
     fs.rmSync(RAW, { recursive: true, force: true });

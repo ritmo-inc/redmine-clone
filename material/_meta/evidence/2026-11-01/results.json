@@ -3,13 +3,13 @@
     "name": "01_login_next",
     "step": "1a",
     "ok": true,
-    "detail": "url=http://localhost:57353/profile Location=/profile"
+    "detail": "url=http://localhost:33597/profile Location=/profile"
   },
   {
     "name": "01_login_next",
     "step": "1b",
     "ok": true,
-    "detail": "url=http://localhost:57353/ Location=/"
+    "detail": "url=http://localhost:33597/ Location=/"
   },
   {
     "name": "02_profile_name_length",
@@ -52,5 +52,59 @@
     "step": "6",
     "ok": true,
     "detail": "dialog=このプロジェクトを、中のタスクも一緒に削除します。取り消せません。 alert=プロジェクトが削除されました。 listed=0 before=1 after=0 task=/tasks/3/:404"
+  },
+  {
+    "name": "07_profile_email_length",
+    "step": "7a",
+    "ok": true,
+    "detail": "status=302 alert=プロフィールを更新しました。 sent=120 before=17 after=120"
+  },
+  {
+    "name": "07_profile_email_length",
+    "step": "7b",
+    "ok": true,
+    "detail": "status=200 alert=名前は50文字以内、メールアドレスは120文字以内で入力してください。 sent=121 before=120 after=120"
+  },
+  {
+    "name": "07_profile_email_length",
+    "step": "7c",
+    "ok": true,
+    "detail": "status=302 alert=プロフィールを更新しました。 sent=50 before=5 after=50"
+  },
+  {
+    "name": "07_profile_email_length",
+    "step": "7d",
+    "ok": true,
+    "detail": "status=200 alert=名前は50文字以内、メールアドレスは120文字以内で入力してください。 sent=51 before=50 after=50"
+  },
+  {
+    "name": "08_admin_edit_length",
+    "step": "8a",
+    "ok": true,
+    "detail": "status=200 alert=名前は50文字以内、メールアドレスは120文字以内で入力してください。 after.name=user2(5) after.email=17chars"
+  },
+  {
+    "name": "08_admin_edit_length",
+    "step": "8b",
+    "ok": true,
+    "detail": "status=200 alert=名前は50文字以内、メールアドレスは120文字以内で入力してください。 after.name=user2(5) after.email=17chars"
+  },
+  {
+    "name": "08_admin_edit_length",
+    "step": "8c",
+    "ok": true,
+    "detail": "status=302 alert=ユーザー情報を更新しました。 after.name=いいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいい(50) after.email=120chars"
+  },
+  {
+    "name": "09_register_email_length",
+    "step": "9a",
+    "ok": true,
+    "detail": "maxlength=120 clipped=120 sent=121 status=200 path=/register error=Field cannot be longer than 120 characters. login121=/login メールアドレスまたはパスワードが正しくありません。Invalid credentials."
+  },
+  {
+    "name": "09_register_email_length",
+    "step": "9b",
+    "ok": true,
+    "detail": "flash=アカウントが正常に作成されました。ログインしてください。 login120=/ おかえりなさい、reg120さん！"
   }
 ]
