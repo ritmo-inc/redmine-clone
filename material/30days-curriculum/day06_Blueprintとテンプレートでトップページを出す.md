@@ -90,7 +90,7 @@ def index():
 
 1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読みます。動きは変わりませんが、日本語のコメントを含むファイルだと一目で分かるように書いておきます。
 
-`from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作る部品、`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリの状態を確かめる URL を作るときに使う名前です。Day 4 の `app/__init__.py` と同じく、後で `import` の行を書き直さずに済むように今日のうちに書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
+`from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作るクラス（Day 5 で見た、値と関数をまとめたもの）、`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリの状態を確かめる URL を作るときに使う名前です。Day 4 の `app/__init__.py` と同じく、後で `import` の行を書き直さずに済むように今日のうちに書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
 
 `main_bp = Blueprint("main", __name__)` で Blueprint を 1 つ作り、変数 `main_bp` に入れます。1 つ目の `"main"` はこの Blueprint の名前です。中の関数は `main.index` のように「Blueprint の名前.関数の名前」で呼ばれます。この呼び名をエンドポイント（URL を受け持つ関数に付いた名前）と呼びます。Day 4 の `flask routes` の表の `Endpoint` の列に出ていた名前です。2 つ目の `__name__` は Day 4 の `Flask(__name__, ...)` と同じで、このファイルのモジュール名 `app.routes.main` に置き換わります。
 
@@ -107,6 +107,8 @@ flowchart LR
 書き留める先はアプリではなく `main_bp` です。後の Day で作るタスク用の Blueprint は、`url_prefix="/tasks"` という引数を足して作ります。そうすると中の関数の URL の頭に `/tasks` がそろって付きます。`main_bp` はトップページの `/` を受け持つので、頭に何も付けません。
 
 `index` の中身は `render_template("main/index.html")` の結果を返す 1 行です。`render_template` は `app/templates` の中から `main/index.html` を探し、HTML の文字の並びにして返します。返した HTML がそのままブラウザへの返事になります。そのファイルは次の Step で作ります。
+
+`index` の上のメモにある redirect は、Day 3 の表で見た `302` の返事を返し、ブラウザを別の URL へ移らせることです。トップページを開いたら、タスクの一覧のような別の画面へすぐ移す作り方もあります。その一覧の画面は後の Day まで作りません。そこでこのアプリのトップページは移さずに、その場で案内の画面を返します。
 
 #### 対話モードで main_bp を取り出す
 
@@ -321,9 +323,9 @@ Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯�
 
 黒い帯の左の `Redmine Clone` をクリックすると、同じトップページが開き直します。帯の右側のメニューはまだ空です。説明の文にある「上のメニュー」は、ログインやタスクの画面ができた日に 1 つずつ並びます。
 
-![flask routes と flask run の結果と、ブラウザから頼まれた記録](./screenshots/day06/flask-run.png)
+![flask routes と flask run の結果と、ブラウザから頼まれたときのログ](./screenshots/day06/flask-run.png)
 
-ターミナルの下の 2 行がブラウザから頼まれた記録です。`"GET / HTTP/1.1" 200` は「`/` を `GET` で頼まれ、`200`（うまく返せた）を返した」という意味です。Day 5 まではここが `404` でした。`/favicon.ico` は今日もルートが無いので `404` のままです。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
+ターミナルの下の 2 行がブラウザから頼まれたときのログです。`"GET / HTTP/1.1" 200` は「`/` を `GET` で頼まれ、`200`（うまく返せた）を返した」という意味です。Day 5 まではここが `404` でした。`/favicon.ico` は今日もルートが無いので `404` のままです。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
 
 #### ページのソースで {% %} が消えたことを見る
 
@@ -493,6 +495,7 @@ A. エラーの画面になります。エンドポイントが `top.index` に�
 ## 次に読むもの
 
 - 前の日: [Day 5](./day05_設定をconfig.pyとenvファイルに分ける.md)
+- 次の日: [Day 7](./day07_エラーページ403・404・500.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
