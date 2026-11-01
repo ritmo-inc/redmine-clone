@@ -68,7 +68,7 @@ erDiagram
 
 **合計時間**: 約 120 分です。
 
-表の分は手を動かす時間です。今日写すコードは 137 行あり、これまででいちばん多い日です。外部キーと Enum の説明を読む時間と、エラーを直す時間で 30 分ほどを足してください。全部で約 150 分です。
+表の分は手を動かす時間です。今日写すコードは 139 行あり、これまででいちばん多い日です。外部キーと Enum の説明を読む時間と、エラーを直す時間で 30 分ほどを足してください。全部で約 150 分です。
 
 2 回に分けるなら、Step 4 の確認が終わったところか、Step 5 の確認が終わったところで区切れます。Step 2 から Step 4 は続けて進めます。Step 2 だけで止めると、Step 4 を終えるまでログインした画面がエラーになるからです。
 
@@ -456,13 +456,26 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Project(project)]' has no pro
 ```python
 # filepath: app/models/project.py
 # ◆ Project.members の後に追加
-    # プロジェクトのタスク（一対多の関係）
-    tasks = db.relationship("Task", back_populates="project", lazy=True)
+    # プロジェクトのタスク（一対多）。task.project_id は空にできないので、プロジェクトと一緒に消す
+    tasks = db.relationship(
+        "Task", back_populates="project", lazy=True, cascade="all, delete-orphan"
+    )
 ```
 
-`# ◆ Project.members の後に追加` は印で、打ちません。昨日書いた `members` の閉じ括弧 `)` の下に空行を 1 行あけ、2 行を足します。その下に空行を 1 行あけて、`def __repr__` が続きます。
+`# ◆ Project.members の後に追加` は印で、打ちません。昨日書いた `members` の閉じ括弧 `)` の下に空行を 1 行あけ、コメントから閉じ括弧 `)` までの 4 行を足します。その下に空行を 1 行あけて、`def __repr__` が続きます。
 
 `Project` の表を指す列は `task` の表に 1 本だけなので、`foreign_keys=` は要りません。1 つのプロジェクトに何件ものタスクが入るので、`p.tasks` はタスクのリストです。
+
+`cascade="all, delete-orphan"` は、プロジェクトを消すときにタスクをどう扱うかを SQLAlchemy に教える指定です。Step 1 の `project_id` にも `ondelete="CASCADE"` を書きました。あちらはデータベースの表に付く決まりです。アプリからプロジェクトを消すときは、先に SQLAlchemy が動きます。SQLAlchemy は何も指定が無いと、プロジェクトを消す前に、そのタスクの `project_id` を空にしようとします。ところが `project_id` は `nullable=False` で、空にできません。
+
+| `tasks` の書き方 | `db.session.delete(p)` の後に `commit()` すると |
+|------------------|---------------------------------------------|
+| `cascade=` なし | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` で止まる |
+| `cascade="all, delete-orphan"` | プロジェクトと一緒に、そのタスクも消える |
+
+上の表の結果は、Day 16 を終えたツリーで表を作り、プロジェクトとタスクを 1 件ずつ保存してから消して確かめたものです。プロジェクトを消す画面は後の Day で作ります。この 1 行が無いと、タスクの入ったプロジェクトを消したときにエラーの画面（500）になります。
+
+`all` は、プロジェクトに対する保存や削除の操作を、そのタスクにも続けて行うという意味です。`delete-orphan` の orphan は「親のいないもの」です。`p.tasks` のリストから外したタスクは親のプロジェクトを失うので、それも消します。どちらも、プロジェクトの無いタスクを表に残さないための指定です。
 
 #### 2 つ目のブロック: 進み具合
 
@@ -1131,13 +1144,13 @@ git log --oneline -1
 
 ```text
 [main 2888ad6] Taskモデルとタスクのフォームを足す
- 6 files changed, 206 insertions(+)
+ 6 files changed, 208 insertions(+)
  create mode 100644 app/forms/task.py
  create mode 100644 migrations/versions/feb8216450b6_create_task_table.py
 2888ad6 Taskモデルとタスクのフォームを足す
 ```
 
-`206 insertions(+)` の 206 行には、コマンドが作った記録のファイルの行も入っています。先頭の 7 文字と記録の番号は、あなたの画面では違う文字になります。
+`208 insertions(+)` の 208 行には、コマンドが作った記録のファイルの行も入っています。先頭の 7 文字と記録の番号は、あなたの画面では違う文字になります。
 
 ![git status から git log までの結果](./screenshots/day16/git-commit.png)
 
@@ -1170,6 +1183,7 @@ git log --oneline -1
 | Enum 列 | 決まった一覧の値しか入れられない列。`SQLAlchemyEnum(TaskStatus)` で作る。表には値の名前（`TODO`）が入る |
 | `as` | 読み込む名前に別の名前を付ける書き方。`from sqlalchemy import Enum as SQLAlchemyEnum` |
 | `ondelete="CASCADE"` | 指している相手の行が消えたら、自分の行も一緒に消す決まり |
+| `cascade="all, delete-orphan"` | `relationship` に書く指定。親（プロジェクト）を SQLAlchemy で消すとき、子（タスク）も一緒に消す |
 | `TaskPriority(2)` | 値から Enum を引く書き方。`TaskPriority.MEDIUM` が返る |
 | `db.session.add_all` | リストに入れたものをまとめて `add` するメソッド |
 | SQL | データベースへの命令の言葉。`db.text("…")` でそのまま送れる |
