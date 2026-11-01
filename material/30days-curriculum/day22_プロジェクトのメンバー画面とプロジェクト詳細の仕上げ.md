@@ -559,7 +559,7 @@ Day 17 で作ったプロジェクトの詳細画面には、見出しの右に�
       <a href="{{ url_for('project.members', project_id=project.id) }}" class="btn btn-outline-secondary btn-sm">メンバー</a>
       <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
       <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
-        onsubmit="return confirm('このプロジェクトを、タスクとコメントも一緒に削除します。取り消せません。')">
+        onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <button type="submit" class="btn btn-outline-danger btn-sm">削除</button>
       </form>
@@ -576,7 +576,7 @@ Day 17 で作ったプロジェクトの詳細画面には、見出しの右に�
 
 3 つのボタンは、詳細画面を見られる人全員に出ます。メンバーの taro にも「編集」と「削除」が見えます。押したときは Day 18 の `edit` と `delete` が作成者か管理者かを確かめ、違えば「このプロジェクトを編集する権限がありません。」を出して詳細画面へ戻します。
 
-確認の小窓の文は「このプロジェクトを、タスクとコメントも一緒に削除します。」です。「OK」を押したときに何が消えるかを、押す前に知らせるためです。中で起きることは次の図のとおりです。
+確認の小窓の文は「このプロジェクトを、中のタスクも一緒に削除します。」です。「OK」を押したときに何が消えるかを、押す前に知らせるためです。中で起きることは次の図のとおりです。
 
 ```mermaid
 sequenceDiagram
@@ -589,7 +589,7 @@ sequenceDiagram
     F->>F: commit して「プロジェクトが削除されました。」
 ```
 
-Day 16 で `Project` の `tasks` に `cascade="all, delete-orphan"` を書きました。だから「OK」を押すと、タスクの入ったプロジェクトでも消え、そのタスクも一緒に消えます。Day 16 と Day 17 の片付けで、`db.session.delete(p)` だけでタスクの表まで空になったのと同じ動きです。タスクが残っているから断られる、ということは起きません。小窓の文に「タスクとコメントも一緒に」と書いてあるのは、このためです。消したくないプロジェクトでは「キャンセル」を押します。
+Day 16 で `Project` の `tasks` に `cascade="all, delete-orphan"` を書きました。だから「OK」を押すと、タスクの入ったプロジェクトでも消え、そのタスクも一緒に消えます。Day 16 と Day 17 の片付けで、`db.session.delete(p)` だけでタスクの表まで空になったのと同じ動きです。タスクが残っているから断られる、ということは起きません。小窓の文に「中のタスクも一緒に」と書いてあるのは、このためです。消したくないプロジェクトでは「キャンセル」を押します。
 
 #### タスクの表を置く
 
