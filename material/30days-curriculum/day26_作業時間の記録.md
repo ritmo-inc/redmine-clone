@@ -280,7 +280,7 @@ class TimeTrackingForm(FlaskForm):
 
 単位を「時間」にしたのは、人が作業を振り返るときは「1.5 時間」と時間で数えることが多いからです。データベースに入れるときは、Step 3 のビュー関数が 60 を掛けて分に直します。
 
-`render_kw` の `min` と `max` を付けると、ブラウザは範囲の外の数を送る前に止めます。それでも `NumberRange` を残すのは、ブラウザを通さずに送られた注文も断るためです。
+`render_kw` の `min` と `max` を付けると、ブラウザは範囲の外の数を送る前に止めます。それでも `NumberRange` を残すのは、ブラウザを通さずに送られたリクエストも断るためです。
 
 #### 選択肢から選ぶフォーム
 
@@ -319,7 +319,7 @@ class QuickTimeForm(FlaskForm):
 
 #### 確認方法
 
-`poetry run flask shell` を開きます。Day 23 のコメントのフォームと同じく、`test_request_context()`（ブラウザから注文が届いている最中の状態）を作ってからフォームを作ります。
+`poetry run flask shell` を開きます。Day 23 のコメントのフォームと同じく、`test_request_context()`（ブラウザからリクエストが届いている最中の状態）を作ってからフォームを作ります。
 
 ```text
 >>> from app.forms.time_tracking import QuickTimeForm, TimeTrackingForm
@@ -336,7 +336,7 @@ Markup('<input id="hours" max="24" min="0.1" name="hours" placeholder="例: 2.5"
 
 `type="number"` は数だけを打てる入力欄です。`render_kw` に書いた `min`・`max`・`step` と、`DataRequired` から付いた `required` が並んでいます。
 
-次に、`0` と `30` を送った注文をまねます。`meta={"csrf": False}` は、`flask shell` で試すときだけ合言葉（`csrf_token`）の確かめを外す書き方です（Day 11）。
+次に、`0` と `30` を送ったリクエストをまねます。`meta={"csrf": False}` は、`flask shell` で試すときだけ合言葉（`csrf_token`）の確かめを外す書き方です（Day 11）。
 
 ```text
 >>> ctx = app.test_request_context(method="POST", data={"hours": "0"})
@@ -405,7 +405,7 @@ False
 
 作業時間を書き込む 4 つのビュー関数を `app/routes/task.py` に書きます。
 
-| ビュー関数 | URL | 受け取る注文 | すること |
+| ビュー関数 | URL | 受け取るリクエスト | すること |
 |-----------|-----|-------------|---------|
 | `time_tracking` | `/tasks/<番号>/time-tracking` | GET・POST | 記録画面を出す。送られた時間を分に直して足す |
 | `quick_time_add` | `/tasks/<番号>/quick-time` | POST だけ | `+30分` などのボタンの分を足す |

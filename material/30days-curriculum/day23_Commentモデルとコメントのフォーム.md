@@ -564,7 +564,7 @@ class CommentEditForm(FlaskForm):
 
 #### 確認方法
 
-`poetry run flask shell` を開き直します。Day 11 と同じく、`test_request_context()`（ブラウザから注文が届いている最中の状態）を作ってからフォームを作ります。
+`poetry run flask shell` を開き直します。Day 11 と同じく、`test_request_context()`（ブラウザからリクエストが届いている最中の状態）を作ってからフォームを作ります。
 
 ```text
 >>> from app.forms.comment import CommentForm
@@ -582,7 +582,7 @@ Markup('<input id="submit" name="submit" type="submit" value="💬 コメント�
 
 `task_id` の欄は `type="hidden"` になりました。
 
-続けて、本文が空のまま送られた注文をまねます。`meta={"csrf": False}` は、`flask shell` で試すときだけ合言葉（`csrf_token`）の確かめを外す書き方です（Day 11）。
+続けて、本文が空のまま送られたリクエストをまねます。`meta={"csrf": False}` は、`flask shell` で試すときだけ合言葉（`csrf_token`）の確かめを外す書き方です（Day 11）。
 
 ```text
 >>> data = {"task_id": "1", "content": ""}
@@ -613,11 +613,11 @@ True
 >>> exit()
 ```
 
-![flask shell でコメントのフォームに空の本文と本文ありの注文を読ませた結果](./screenshots/day23/shell-form.png)
+![flask shell でコメントのフォームに空の本文と本文ありのリクエストを読ませた結果](./screenshots/day23/shell-form.png)
 
 `True` が返り、2 つの欄の値を `.data` で読めました。`form.task_id.data` は `'1'` と `'` で囲まれた文字です。`HiddenField` は届いた値を文字のまま持ちます。
 
-編集のフォームも確かめます。`poetry run flask shell` を開き直し、1001 文字の本文が送られた注文をまねます。`"あ" * 1001` は「あ」を 1001 個つなげた文字です（Day 20）。
+編集のフォームも確かめます。`poetry run flask shell` を開き直し、1001 文字の本文が送られたリクエストをまねます。`"あ" * 1001` は「あ」を 1001 個つなげた文字です（Day 20）。
 
 ```text
 >>> from app.forms.comment import CommentEditForm

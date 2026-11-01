@@ -221,7 +221,7 @@ class SearchForm(FlaskForm):
 
 #### 確認方法
 
-`poetry run flask shell` を開きます。Day 26 の作業時間のフォームと同じく、`test_request_context()`（ブラウザから注文が届いている最中の状態）を作ってからフォームを作ります。今日は URL の `?` より後ろに条件を書いた GET の注文をまねます。
+`poetry run flask shell` を開きます。Day 26 の作業時間のフォームと同じく、`test_request_context()`（ブラウザからリクエストが届いている最中の状態）を作ってからフォームを作ります。今日は URL の `?` より後ろに条件を書いた GET のリクエストをまねます。
 
 ```text
 >>> from flask import request
@@ -259,7 +259,7 @@ True
 >>> ctx.pop()
 ```
 
-最後に、URL を手で書き換えた注文をまねます。`status=xyz` は選択肢に無い値、`date_to=2026-13-01` は 13 月です。
+最後に、URL を手で書き換えたリクエストをまねます。`status=xyz` は選択肢に無い値、`date_to=2026-13-01` は 13 月です。
 
 ```text
 >>> ctx = app.test_request_context("/search/?status=xyz&date_to=2026-13-01")
@@ -384,7 +384,7 @@ def index():
 
 `meta={"csrf": False}` で合言葉の確かめを外すのには、2 つの理由があります。
 
-1 つ目は、守る物が無いことです。CSRF の保護（Day 12）は、他人が作ったページからの「書き換え」の注文を止めるためのものです。検索は何も書き換えないので、止める物がありません。
+1 つ目は、守る物が無いことです。CSRF の保護（Day 12）は、他人が作ったページからの「書き換え」のリクエストを止めるためのものです。検索は何も書き換えないので、止める物がありません。
 
 2 つ目は、確かめると検索が使えなくなることです。合言葉を確かめると、URL に合言葉の欄が無い GET はいつも `validate()` で断られます。合言葉を URL に入れれば通りますが、ブラウザの履歴に合言葉が残ってしまいます。
 
@@ -693,7 +693,7 @@ True
 >>> ctx.pop()
 ```
 
-`login_user(hanako)`（Day 10）で、この注文を hanako がログインして送ったことにしています。`search_tasks` は `current_user` を使うので、ログインした状態でないと呼べません。
+`login_user(hanako)`（Day 10）で、このリクエストを hanako がログインして送ったことにしています。`search_tasks` は `current_user` を使うので、ログインした状態でないと呼べません。
 
 `setup_form_choices` が担当者の選択欄に `hanako` と `taro` を入れたので、今度は `validate()` が `True` になりました。`search_tasks` はタイトルに「原稿」を含む `11月号の原稿を書く` と、説明に「原稿」を含む `表紙の写真を選ぶ`（Day 21 で作ったタスク）を返しています。名前・番号・件数は、あなたのデータベースの中身によって違います。
 
