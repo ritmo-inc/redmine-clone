@@ -239,3 +239,45 @@ def test_admin_edit_user_rejects_duplicate_name(client, scenario):
     assert "このユーザー名は既に使用されています。" in response.get_data(as_text=True)
     db.session.expire_all()
     assert db.session.get(User, scenario.member_id).name == "member"
+
+
+@pytest.mark.day(13)
+def test_edit_profile_rejects_too_long_email(client):
+    from app.models.user import User
+
+    client.post(
+        "/register",
+        data={
+            "name": "taro",
+            "email": "taro@example.com",
+            "password": "password123",
+            "password_confirm": "password123",
+        },
+    )
+    client.post("/login", data={"email": "taro@example.com", "password": "password123"})
+    response = client.post(
+        "/profile/edit", data={"name": "taro", "email": "a" * 110 + "@example.com"}
+    )
+    assert response.status_code == 200
+    assert "メールアドレスは120文字以内" in response.get_data(as_text=True)
+    db.session.expire_all()
+    assert db.session.execute(db.select(User.email)).scalar_one() == "taro@example.com"
+
+
+@pytest.mark.day(25)
+@pytest.mark.parametrize(
+    "name,email",
+    [("a" * 51, "member@example.com"), ("member", "a" * 110 + "@example.com")],
+)
+def test_admin_edit_user_rejects_too_long_values(client, scenario, name, email):
+    from app.models.user import User
+
+    scenario.login(client, "admin")
+    response = client.post(
+        f"/users/{scenario.member_id}/edit", data={"name": name, "email": email}
+    )
+    assert response.status_code == 200
+    assert "名前は50文字以内" in response.get_data(as_text=True)
+    db.session.expire_all()
+    user = db.session.get(User, scenario.member_id)
+    assert (user.name, user.email) == ("member", "member@example.com")

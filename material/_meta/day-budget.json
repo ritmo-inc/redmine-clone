@@ -1854,6 +1854,7 @@
         "tests/test_routes.py::TestAuthRoutes::test_logout",
         "tests/test_routes.py::TestAuthRoutes::test_register_page_accessible",
         "tests/test_users.py::test_edit_profile_rejects_duplicate_name",
+        "tests/test_users.py::test_edit_profile_rejects_too_long_email",
         "tests/test_users.py::test_edit_profile_rejects_too_long_name",
         "tests/test_users.py::test_register_rejects_mismatched_password_confirm",
         "tests/test_users.py::test_register_rejects_too_long_email",
@@ -3854,6 +3855,7 @@
       "test_markers": [
         "tests/test_errors.py::test_editing_other_user_shows_403_page",
         "tests/test_users.py::test_admin_edit_user_rejects_duplicate_name",
+        "tests/test_users.py::test_admin_edit_user_rejects_too_long_values",
         "tests/test_users.py::test_admin_sees_user_list_with_links",
         "tests/test_users.py::test_non_admin_is_redirected_from_user_list",
         "tests/test_users.py::test_user_detail_page",

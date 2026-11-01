@@ -481,3 +481,13 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
 - プロジェクト詳細の削除の確認の文（`project/detail.html`）が「タスクがあるプロジェクトは削除できません。」のままだった。F4 で `Project.tasks` に
   cascade を付けてからは、タスクとコメントも一緒に消える。押した人が「消えない」と思って押すと、タスクが消える。文を
   「このプロジェクトを、中のタスクも一緒に削除します。取り消せません。」にした（通し読みの指摘）。コメントを書かないのは、Day 22 の時点ではまだコメントの表が無いため（2回目の通し読みの指摘。タスクを消せばコメントも Day 23 の cascade で消える）。行数は変わらない。reader-tree は Day 22 Step 3 を fix-step で直した。
+
+## 自己レビュー（敵対レビュー）で見つけて、直さずに残した物（2026-11-01）
+
+- PostgreSQL で `flask db downgrade` すると、day16 の migration は `task` の表を消すが、`taskstatus` の型（enum）は消さない。
+  そのあと upgrade し直すと型が既にあって止まる見込み（SQL の出力で確かめた。実際の PostgreSQL での再 upgrade は未確認）。
+  migration は読者が `flask db migrate` で作る物と同じにしておく（day-30-end と差 0）ため、手で書き足していない。downgrade は教材で教えず、`.claude/settings.json` でも止めている。
+- 検索で URL を手で書き換えた値（選択肢に無い値・読めない日付・101 文字以上のキーワード）は、検索せずに「検索結果が見つかりませんでした」を出す。
+  入力の誤りだとは表示しない。表示を足すと Day 27 の写経が 200 行の上限を超えるので、足していない。普通の画面操作では起きない。
+- `test_value_outside_the_choices_shows_form_without_search` の `status=xyz` は、SQLite では `validate()` が無くても通る
+  （SQLite は 'xyz' を文字列として比べて 0 件になる）。500 になるのは PostgreSQL だけ。`priority=abc`・`date_from=abc` は `validate()` を外すと落ちることを確かめた。

@@ -135,8 +135,9 @@ def test_date_to_at_the_last_day_of_the_calendar_does_not_fail(client, scenario)
 @pytest.mark.day(27)
 @pytest.mark.parametrize("query", ["status=xyz", "priority=abc", "date_from=abc"])
 def test_value_outside_the_choices_shows_form_without_search(client, scenario, query):
-    # URL を手で書き換えた値は検索に使わない（修正前は PostgreSQL と int() で 500）
+    # URL を手で書き換えた値は検索に使わない（修正前は PostgreSQL と int() で 500）。
+    # keyword=report だけなら Write report が見つかるので、validate() を外すとこのテストは落ちる
     scenario.login(client, "member")
-    response = client.get(f"/search/?{query}")
+    response = client.get(f"/search/?keyword=report&{query}")
     assert response.status_code == 200
     assert "Write report" not in response.get_data(as_text=True)
