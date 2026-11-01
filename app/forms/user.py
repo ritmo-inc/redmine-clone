@@ -23,11 +23,15 @@ class RegistrationForm(FlaskForm):
 
     name = StringField(
         "ユーザー名",
+        # 検証の前に前後の空白を落とす。保存する値と同じ値で長さと重複を見るため
+        filters=[lambda value: (value or "").strip()],
         validators=[DataRequired(), Length(min=2, max=50)],
         render_kw={"placeholder": "ユーザー名を入力"},
     )
     email = StringField(
         "メールアドレス",
+        # 小文字にすると長くなる文字もあるので、小文字にしてから長さを数える
+        filters=[lambda value: (value or "").strip().lower()],
         validators=[DataRequired(), Email(), Length(max=120)],
         render_kw={"placeholder": "メールアドレスを入力"},
     )

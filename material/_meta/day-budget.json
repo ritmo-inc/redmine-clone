@@ -1,7 +1,7 @@
 {
   "meta": {
     "status": "30日の日割り（Phase 3.6b）。2026-10-30 のユーザー決定（30日・機能は全部残す・1日の上限は変えない・S1〜S21 を app/ に入れる）を反映した。行数は scratchpad の gen30.py が作業ツリーの実ファイルから数えている。ゲート（引数なし）で app/・tests/ と突き合わせる",
-    "repo_head": "b5ee5e5",
+    "repo_head": "8fd99c0",
     "measured_on": "2026-10-30",
     "limits": {
       "copy_lines": 200,
@@ -28,9 +28,9 @@
       }
     },
     "totals": {
-      "nonblank_now": 2777,
-      "physical_now": 3287,
-      "nonblank_planned": 2744,
+      "nonblank_now": 2781,
+      "physical_now": 3291,
+      "nonblank_planned": 2748,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
     },
@@ -50,14 +50,14 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2744,
-      "lines_per_coding_day": 105.5,
-      "minutes_needed": 3189,
+      "lines_total": 2748,
+      "lines_per_coding_day": 105.7,
+      "minutes_needed": 3190,
       "minutes_capacity": 3120,
       "minutes_over_total": 287,
-      "minutes_left_on_other_days": 218,
+      "minutes_left_on_other_days": 217,
       "concepts_on_coding_days": 43,
-      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3189 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
+      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3190 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
     },
     "policy": {
       "celebration_day": 30,
@@ -1550,18 +1550,18 @@
           "path": "app/forms/user.py",
           "mode": "whole",
           "anchor": null,
-          "lines": 74,
-          "file_lines_now": 74,
-          "file_lines_planned": 74
+          "lines": 78,
+          "file_lines_now": 78,
+          "file_lines_planned": 78
         }
       ],
-      "copy_lines": 74,
+      "copy_lines": 78,
       "file_count": 1,
       "test_markers": [],
       "steps": [
         {
           "title": "3つのフォームクラスを書く",
-          "minutes": 38
+          "minutes": 39
         },
         {
           "title": "flask shell で app.test_request_context(method='POST', data=…) を開き、request.form に入った値でフォームの validate() の結果とエラーを見る",
@@ -1589,7 +1589,7 @@
         }
       ],
       "minutes_overhead": 40,
-      "minutes_total": 106
+      "minutes_total": 107
     },
     {
       "day": 12,
@@ -1854,7 +1854,9 @@
       "test_markers": [
         "tests/test_basic_auth.py::TestBasicAuth::test_register_page_loads",
         "tests/test_boundaries.py::test_edit_profile_length_boundary",
+        "tests/test_boundaries.py::test_register_counts_email_length_after_lower",
         "tests/test_boundaries.py::test_register_email_boundary",
+        "tests/test_boundaries.py::test_register_refuses_name_that_matches_after_strip",
         "tests/test_routes.py::TestAuthRoutes::test_logout",
         "tests/test_routes.py::TestAuthRoutes::test_register_page_accessible",
         "tests/test_users.py::test_edit_profile_rejects_duplicate_name",

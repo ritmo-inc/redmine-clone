@@ -210,3 +210,27 @@ def test_migrations_chain_matches_models(tmp_path):
         with db.engine.connect() as conn:
             context = MigrationContext.configure(conn)
             assert compare_metadata(context, db.metadata) == []
+
+
+@pytest.mark.day(13)
+def test_register_refuses_name_that_matches_after_strip(client):
+    # 登録の重複検査が、保存するのと同じ（空白を落とした）値を見る
+    from app.models.user import User
+
+    _register(client, "Taro", "taro@example.com")
+    response = _register(client, "Taro ", "taro2@example.com")
+    assert response.status_code == 200
+    assert "このユーザー名は既に使用されています。" in response.get_data(as_text=True)
+    assert db.session.execute(db.select(User)).scalars().all()[0].name == "Taro"
+    assert len(db.session.execute(db.select(User)).scalars().all()) == 1
+
+
+@pytest.mark.day(13)
+def test_register_counts_email_length_after_lower(client):
+    # "İ" は小文字にすると2文字になる。小文字にした後で 120 文字を超えるなら断る
+    from app.models.user import User
+
+    email = "İ" * 60 + "@example.com"  # 72 文字、小文字にすると 132 文字
+    assert len(email.lower()) > 120
+    assert _register(client, "taro", email).status_code == 200
+    assert db.session.execute(db.select(User)).first() is None
