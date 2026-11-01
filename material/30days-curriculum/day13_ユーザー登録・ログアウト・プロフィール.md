@@ -216,7 +216,7 @@ def edit_profile():
     # ...
 ```
 
-`# ◆ edit_profile を置き換え` と `# ...` は Day 10 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 9 行を足します。`# ...` の行は打ちません。
+`# ◆ edit_profile を置き換え` と `# ...` は Day 8 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 9 行を足します。`# ...` の行は打ちません。
 
 `len(name)` は文字の数を返します。`len(name) > 50 or len(email) > 120` は「名前が 50 文字より多い、またはメールアドレスが 120 文字より多い」です。登録画面は Day 11 の `RegistrationForm` の `Length(min=2, max=50)` と `Length(max=120)` で長さを確かめていました。この画面はフォームクラスを使わないので、同じ上限をここで確かめます。
 
@@ -346,11 +346,18 @@ user.register         GET, POST  /register
 
 `user.` で始まる行が 7 行になりました。`user.change_password` は URL が 2 つあるので 2 行あります。
 
-続けて `poetry run flask run --debug` で起動し、ログインしていない状態で `http://127.0.0.1:5000/profile` を開きます。ブラウザのアドレス欄が `http://127.0.0.1:5000/login?next=%2Fprofile` に変わり、黄色の枠の知らせが付いたログイン画面が出ます。
+続けて `poetry run flask run --debug` で起動します。Day 12 の終わりに taro でログインしたので、ブラウザはまだ taro のセッションの Cookie を持っています。先に、2 つ目のブロックで書いた `logout` を使ってログアウトします。アドレス欄に `http://127.0.0.1:5000/logout` を打って開きます。
+
+| 出た画面 | 意味 |
+|---------|------|
+| ログイン画面に水色の枠で「ログアウトしました。」 | taro のままだったので、`logout_user()` でログアウトした |
+| ログイン画面に黄色の枠で「このページにアクセスするにはログインが必要です。」 | ブラウザを閉じたときなどに Cookie が消え、もうログアウトしていた。`@login_required` がログイン画面へ回した |
+
+どちらの画面でも、ここからはログインしていない状態です。続けて `http://127.0.0.1:5000/profile` を開きます。ブラウザのアドレス欄が `http://127.0.0.1:5000/login?next=%2Fprofile` に変わり、黄色の枠の知らせが付いたログイン画面が出ます。
 
 ![ログインせずに /profile を開くとログイン画面へ回される](./screenshots/day13/s1-login-required.png)
 
-アドレス欄の `?next=%2Fprofile` が、`@login_required` が付けた「元の行き先」のメモです。`%2F` は `/` を URL の中で書くときの形で、読むと `next=/profile` です。黄色の枠の文は Day 10 の `login_message`、黄色は `login_message_category` の `"warning"` です。ターミナルには次の 2 行が出ます。
+アドレス欄の `?next=%2Fprofile` が、`@login_required` が付けた「元の行き先」のメモです。`%2F` は `/` を URL の中で書くときの形で、読むと `next=/profile` です。黄色の枠の文は Day 10 の `login_message`、黄色は `login_message_category` の `"warning"` です。`/profile` を開いたとき、ターミナルには次の 2 行が出ます。
 
 ```text
 127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile HTTP/1.1" 302 -
@@ -364,7 +371,8 @@ user.register         GET, POST  /register
 #### 確認ポイント
 
 - `flask routes` に `user.register`・`user.logout`・`user.profile`・`user.edit_profile`・`user.change_password` が出る
-- ログインせずに `/profile` を開くと、アドレス欄が `/login?next=%2Fprofile` になり、黄色の知らせが出る
+- `/logout` を開くとログイン画面に移り、水色か黄色の枠の知らせが出る
+- ログアウトした後に `/profile` を開くと、アドレス欄が `/login?next=%2Fprofile` になり、黄色の知らせが出る
 
 #### よくあるエラー
 
@@ -374,6 +382,7 @@ user.register         GET, POST  /register
 | `AssertionError: View function mapping is overwriting an existing endpoint function: user.profile` | 同じ名前の関数を 2 回書いた | `def profile` などを検索して、2 つ目を消す |
 | ログインせずに `/profile` を開くと `jinja2.exceptions.UndefinedError: 'werkzeug.local.LocalProxy object' has no attribute 'created_at'` が出る（Step 3 の後） | `@login_required` を `@user_bp.route` の上に書いた | `@login_required` を `@user_bp.route` と `def` の間に移す |
 | `NameError: name 'login_required' is not defined` | Day 12 の import の並びの `from flask_login import` の行が違う | `from flask_login import current_user, login_required, login_user, logout_user` の 1 行になっているか見比べる |
+| `/profile` を開くと `jinja2.exceptions.TemplateNotFound: user/profile.html` が出る | Day 12 の taro でログインしたままなので、見張りを通って `profile` が動き、まだ無いテンプレートを探した | `http://127.0.0.1:5000/logout` を開いてログアウトしてから、`/profile` を開き直す |
 
 ### Step 2: 登録画面を書く（16分）
 
@@ -440,9 +449,9 @@ app/templates/user/
 
 ログイン画面へ移り、緑の枠で「アカウントが正常に作成されました。ログインしてください。」が出ます。`flash` の 2 つ目の引数の `"success"` が、`base.html` で `alert-success`（緑の枠）になりました。
 
-続けて `http://127.0.0.1:5000/register` をもう一度開き、2 人目を作ります。ユーザー名 `taro`、メールアドレス `taro@example.com`、パスワードは 2 つとも `himitsu123` です。Step 4 でメールアドレスの重複を試すときに使います。
+表には、Day 12 に `flask shell` で入れた taro（`taro@example.com`）もいます。これで 2 人です。taro は Step 4 でメールアドレスの重複を試すときに使うので、登録画面で作り直しません。
 
-最後に、同じメールアドレスで 3 人目を作ろうとしてみます。ユーザー名 `jiro`、メールアドレス `Taro@Example.com`、パスワードは 2 つとも `himitsu123` で送ります。メールアドレスの欄の下に `このメールアドレスは既に登録されています。` が出ます。大文字の `Taro@Example.com` でも断られたのは、`RegistrationForm` の `validate_email` が小文字に直してから表を探すからです。
+最後に、taro と同じメールアドレスで 3 人目を作ろうとしてみます。ユーザー名 `jiro`、メールアドレス `Taro@Example.com`、パスワードは 2 つとも `himitsu123` で送ります。メールアドレスの欄の下に `このメールアドレスは既に登録されています。` が出ます。大文字の `Taro@Example.com` でも断られたのは、`RegistrationForm` の `validate_email` が小文字に直してから表を探すからです。
 
 #### 確認ポイント
 
@@ -457,6 +466,8 @@ app/templates/user/
 | `jinja2.exceptions.TemplateNotFound: user/register.html` | ファイルの名前か置き場が違う | `app/templates/user/register.html` になっているか確かめる。`templates` の `s` の抜けにも気をつける |
 | 「登録」を押すと `Bad Request` と `The CSRF token is missing.` の画面になる | `{{ form.hidden_tag() }}` の行が無い | `<form …>` の次の行に `{{ form.hidden_tag() }}` を足す |
 | `jinja2.exceptions.UndefinedError: 'app.forms.user.RegistrationForm object' has no attribute 'pasword_confirm'` のように欄の名前が出る | `for` の `[…]` の中の欄の名前を打ち間違えた | Day 11 の `RegistrationForm` の欄の名前と見比べる |
+| 正しく送ると、ログイン画面ではなくトップページに移り、緑の枠の知らせが出る | taro でログインしたままだった。登録の後に開いた `/login` が、ログイン中の人をトップページへ送った | hanako の登録は済んでいる。`http://127.0.0.1:5000/logout` を開いてログアウトし、Step 3 へ進む。登録をやり直すと `このメールアドレスは既に登録されています。` で断られる |
+| ユーザー名 `taro` で登録すると `このユーザー名は既に使用されています。` が出る | taro は Day 12 に入れてあり、表にもういる | taro は作り直さずに先へ進む |
 
 ### Step 3: プロフィール画面を書く（14分）
 
@@ -537,6 +548,7 @@ sequenceDiagram
 | `jinja2.exceptions.TemplateSyntaxError: unexpected '}'` で始まる文 | `{{` と `}}` の組の片方が欠けた | エラーに出る行番号の行の `{{` と `}}` を数えてそろえる |
 | `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'user.edit_profiles'` のようにエンドポイントの名前が出る | `url_for` の中の名前を打ち間違えた | `user.edit_profile` と `user.change_password` に直す。Step 1 の `flask routes` の `Endpoint` の列と同じ名前にする |
 | 登録日の欄が `2026-10-31 06:43:26.705343` のように時刻まで出る | `.strftime('%Y-%m-%d')` を書き忘れた | `{{ user.created_at.strftime('%Y-%m-%d') }}` に直す |
+| hanako でログインしようとして `/login` を開くと、すぐトップページに移る。または `おかえりなさい、taroさん！` のまま変わらない | taro でログインしたままなので、`login` の最初の 2 行がトップページへ送り返した | `http://127.0.0.1:5000/logout` を開いてログアウトしてから、hanako でログインし直す |
 
 ### Step 4: プロフィール編集画面を書く（16分）
 
@@ -590,7 +602,7 @@ hanako でログインしたまま、`http://127.0.0.1:5000/profile` の「プ�
 
 ![ほかの人のメールアドレスにすると断られ、入力した文字は残る](./screenshots/day13/edit-profile-error.png)
 
-赤い枠で `このメールアドレスは既に使用されています。` が出ます。Step 2 で作った taro のアドレスなので、6 つ目のブロックの 7 行が断りました。メールアドレスの欄には、送った `taro@example.com` が残っています。
+赤い枠で `このメールアドレスは既に使用されています。` が出ます。Day 12 に `flask shell` で入れた taro のアドレスなので、6 つ目のブロックの 7 行が断りました。メールアドレスの欄には、送った `taro@example.com` が残っています。
 
 メールアドレスを `hanako@example.com` に戻し、今度は名前を `taro` にして「保存」を押します。赤い枠で `このユーザー名は既に使用されています。` が出ます。5 つ目のブロックが、taro という名前の別の人を見つけて断りました。
 
@@ -685,13 +697,13 @@ Step 5 のあと、hanako でログインしたままの状態から始めます
 3. `http://127.0.0.1:5000/profile` を開く
 4. 出たログイン画面で、`hanako@example.com` と古いパスワード `himitsu123` を送る
 5. 同じ画面で、新しいパスワード `aikotoba456` を送る
-6. `/profile`・`/profile/edit`・`/change_password` を順に開く
+6. `/profile/edit`・`/change_password` を順に開く
 
 1 の `/logout` を開くと、ログイン画面に移り、水色の枠で「ログアウトしました。」が出ます。水色は `flash` の `"info"` です。
 
 ![ログアウトするとログイン画面に移る](./screenshots/day13/logout.png)
 
-2 の `/register` は、見出し「登録」の画面です。3 の `/profile` はログアウトした後なので、Step 1 と同じくログイン画面へ回されます。4 は「メールアドレスまたはパスワードが正しくありません。」で断られます。5 はトップページへ移り「おかえりなさい、はなこさん！」が出ます。6 の 3 つは、それぞれ見出し「プロフィール」「プロフィールの編集」「パスワード変更」の画面です。
+2 の `/register` は、見出し「登録」の画面です。3 の `/profile` はログアウトした後なので、Step 1 と同じくログイン画面へ回されます。アドレス欄は `/login?next=%2Fprofile` です。4 は「メールアドレスまたはパスワードが正しくありません。Invalid credentials.」で断られます。5 は Step 3 で見た `next` のとおり `/profile` へ移り、見出し「プロフィール」の画面に「おかえりなさい、はなこさん！」が出ます。6 の 2 つは、それぞれ見出し「プロフィールの編集」「パスワード変更」の画面です。
 
 ターミナルには次の記録が出ます。
 
@@ -701,9 +713,8 @@ Step 5 のあと、hanako でログインしたままの状態から始めます
 127.0.0.1 - - [31/Oct/2026 06:43:28] "GET /register HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile HTTP/1.1" 302 -
 127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /login?next=/profile HTTP/1.1" 200 -
-127.0.0.1 - - [31/Oct/2026 06:43:29] "POST /login HTTP/1.1" 200 -
-127.0.0.1 - - [31/Oct/2026 06:43:29] "POST /login HTTP/1.1" 302 -
-127.0.0.1 - - [31/Oct/2026 06:43:29] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "POST /login?next=/profile HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "POST /login?next=/profile HTTP/1.1" 302 -
 127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile/edit HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /change_password HTTP/1.1" 200 -
@@ -713,7 +724,7 @@ Step 5 のあと、hanako でログインしたままの状態から始めます
 
 同じ `GET /profile` が 2 回あり、1 回目は `302`、2 回目は `200` です。違いはログインしているかどうかだけです。`@login_required` は URL ではなく「今ログインしているか」で通すかを決めます。
 
-`POST /login` も 2 回あります。古いパスワードの 1 回目は `200` で、断りの知らせを付けてログイン画面を出し直しました。新しいパスワードの 2 回目は `302` でトップページへ移りました。Step 5 で表のハッシュが新しいパスワードのものに書き換わったからです。
+`POST /login?next=/profile` も 2 回あります。送り先に `?next=/profile` が付いているのは、`login.html` の `action` が画面を開いた URL の `next` を付け直したからです。古いパスワードの 1 回目は `200` で、断りの知らせを付けてログイン画面を出し直しました。新しいパスワードの 2 回目は `302` で、`next` の `/profile` へ移りました。新しいパスワードで入れたのは、Step 5 で表のハッシュが新しいパスワードのものに書き換わったからです。
 
 時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
 
@@ -729,7 +740,7 @@ Step 5 のあと、hanako でログインしたままの状態から始めます
 |-----------------|------|--------|
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 | `/logout` を開くと「このページにアクセスするにはログインが必要です。」が出る | もうログアウトしていた | そのまま 2 から進める。`@login_required` が付いているので、ログインしていない人の `/logout` はログイン画面へ回される |
-| 5 で「メールアドレスまたはパスワードが正しくありません。」が出る | Step 5 のパスワード変更が終わっていない | 古いパスワード `himitsu123` でログインし、Step 5 の確認方法をやり直す |
+| 5 で「メールアドレスまたはパスワードが正しくありません。Invalid credentials.」が出る | Step 5 のパスワード変更が終わっていない | 古いパスワード `himitsu123` でログインし、Step 5 の確認方法をやり直す |
 
 ### Step 7: git add と git commit でこの Day の終わりを残す（3分）
 
