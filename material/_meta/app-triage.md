@@ -480,4 +480,4 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
   使っていない欄なので消した（決定「残骸は消す」）。pytest 151 passed・ci-fast rc=0・check_day_budget 緑。reader-tree は Day 23 の forms/comment.py の Step を fix-step で直した。
 - プロジェクト詳細の削除の確認の文（`project/detail.html`）が「タスクがあるプロジェクトは削除できません。」のままだった。F4 で `Project.tasks` に
   cascade を付けてからは、タスクとコメントも一緒に消える。押した人が「消えない」と思って押すと、タスクが消える。文を
-  「このプロジェクトを、タスクとコメントも一緒に削除します。取り消せません。」にした（通し読みの指摘）。行数は変わらない。reader-tree は Day 22 Step 3 を fix-step で直した。
+  「このプロジェクトを、中のタスクも一緒に削除します。取り消せません。」にした（通し読みの指摘）。コメントを書かないのは、Day 22 の時点ではまだコメントの表が無いため（2回目の通し読みの指摘。タスクを消せばコメントも Day 23 の cascade で消える）。行数は変わらない。reader-tree は Day 22 Step 3 を fix-step で直した。
