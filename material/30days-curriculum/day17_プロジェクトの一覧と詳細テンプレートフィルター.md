@@ -442,7 +442,7 @@ redmine-clone/
 
 `<nav class="breadcrumb">` はパンくずリスト（今いる画面までの道筋を「ホーム / プロジェクト一覧 / 社内報の作成」のように並べたリンク）です。一覧へ戻るリンクをここに置きます。
 
-中が空の `<div class="d-flex gap-2">` は、Day 18 で編集・削除のボタンを置く場所です。
+中が空の `<div class="d-flex gap-2">` は、Day 22 でメンバー・編集・削除のボタンを置く場所です。明日の Day 18 で作る編集と削除のボタンは、プロジェクトの一覧の各行に並べます。
 
 説明の行は、2 つのフィルターを左から順に通します。
 
@@ -759,21 +759,20 @@ sequenceDiagram
 
 #### 入れたプロジェクトを消す
 
-確かめに使ったプロジェクトとタスクを消して、表を空に戻します。Day 18 では画面からプロジェクトを作るので、ここで残すと一覧に混ざります。`poetry run flask shell` を開いて 1 行ずつ打ちます。`for` の行の後は `...` が出るので、空白 4 つの後に `db.session.delete(task)` を打ち、次の `...` で Enter だけを押します。
+確かめに使ったプロジェクトとタスクを消して、表を空に戻します。Day 18 では画面からプロジェクトを作るので、ここで残すと一覧に混ざります。`poetry run flask shell` を開いて 1 行ずつ打ちます。
 
 ```text
 >>> p = db.session.get(Project, 1)
->>> for task in p.tasks:
-...     db.session.delete(task)
-...
 >>> db.session.delete(p)
 >>> db.session.commit()
 >>> db.session.execute(db.select(Project)).scalars().all()
 []
+>>> db.session.execute(db.select(Task)).scalars().all()
+[]
 >>> exit()
 ```
 
-タスクを先に消すのは、タスクの `project_id` の列が空にできない決まりだからです。プロジェクトだけを先に消そうとすると、SQLAlchemy はタスクの `project_id` を空にしようとして、データベースに断られます。最後の `[]` は、プロジェクトの表が空に戻った印です。
+消したのはプロジェクトだけですが、2 件のタスクも消えました。Day 16 で `Project` の `tasks` に `cascade="all, delete-orphan"` を書いたので、プロジェクトを消すとそのタスクも一緒に消えます。最後の 2 つの `[]` は、プロジェクトとタスクの表が空に戻った印です。
 
 #### 確認ポイント
 
@@ -790,7 +789,8 @@ sequenceDiagram
 | hanako の一覧に何も出ない | Step 1 の確認方法で `p.add_member(hanako)` を打っていない | `flask shell` で `p = db.session.get(Project, 1)`・`p.add_member(hanako)`・`db.session.commit()` を打つ |
 | 詳細で `ZeroDivisionError: division by zero` が出る | `completion_rate` の `if total_tasks > 0 else 0` が無い | Step 1 の 5 つ目のブロックと見比べて足す |
 | 説明の `<b>締め切り</b>` が太字になる | `nl2br_filter` で `escape` を通していないか、テンプレートに `\|safe` を書いた | Step 4 の 2 つ目のブロックと見比べ、`escape(line)` の形に直す |
-| 消すときに `IntegrityError: NOT NULL constraint failed: task.project_id` が出る | タスクより先にプロジェクトを消した | `db.session.rollback()` を打ってから、`for` の 3 行でタスクを先に消す |
+| 消すときに `IntegrityError: NOT NULL constraint failed: task.project_id` が出る | Day 16 の `Project` の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Day 16 の Step 3 の 1 つ目のブロックのとおりに `tasks` へ `cascade="all, delete-orphan"` を足して保存し、`flask shell` を開き直して `p = …` の行から打つ |
+| 1 行目の後の `p` が `None` で、`delete` で `UnmappedInstanceError` が出る | 番号 1 のプロジェクトが無い（前に消した） | 最後の 2 行を打ち、どちらも `[]` なら片付けは済んでいる |
 
 ### Step 6: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -905,6 +905,7 @@ A. 総作業時間は `0:00`、帯は幅 0 で `0.0%` が出ます。`total_minu
 
 ## 次に読むもの
 
+- 前の日: [Day 16](./day16_Taskモデル・作成者と担当者・タスクのフォーム.md)
 - 次の日: [Day 18](./day18_プロジェクトの作成・編集・削除とGitHubへのpush.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
