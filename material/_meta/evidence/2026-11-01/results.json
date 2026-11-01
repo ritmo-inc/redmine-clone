@@ -1,0 +1,50 @@
+[
+  {
+    "name": "01_login_next",
+    "step": "1a",
+    "ok": true,
+    "detail": "url=http://localhost:33343/profile Location=/profile"
+  },
+  {
+    "name": "01_login_next",
+    "step": "1b",
+    "ok": true,
+    "detail": "url=http://localhost:33343/ Location=/"
+  },
+  {
+    "name": "02_profile_name_length",
+    "step": "2",
+    "ok": true,
+    "detail": "status=200 alert=名前は50文字以内、メールアドレスは120文字以内で入力してください。 before=user1 after=user1"
+  },
+  {
+    "name": "03_admin_edit_duplicate_name",
+    "step": "3",
+    "ok": true,
+    "detail": "status=200 alert=このユーザー名は既に使用されています。 before=user2 after=user2"
+  },
+  {
+    "name": "04_search",
+    "step": "4a",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "04_search",
+    "step": "4b",
+    "ok": true,
+    "detail": "status=200 rows=0 msg=検索結果が見つかりませんでした。条件を変えてもう一度お試しください。"
+  },
+  {
+    "name": "04_search",
+    "step": "4c",
+    "ok": true,
+    "detail": "status=200 rows=2 total=2"
+  },
+  {
+    "name": "05_project_delete",
+    "step": "5",
+    "ok": true,
+    "detail": "dialog=このプロジェクトを、中のタスクも一緒に削除します。取り消せません。 alert=プロジェクトが削除されました。 listed=0 searchRows=0 t1=0"
+  }
+]
