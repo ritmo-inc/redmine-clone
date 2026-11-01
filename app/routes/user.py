@@ -218,7 +218,7 @@ def edit_user(user_id):
             flash("このユーザー名は既に使用されています。", "error")
             return render_template("user/edit_user.html", user=user)
 
-        # メールアドレスの重複チェック（自分以外）
+        # メールアドレスの重複チェック（編集される人以外）
         existing_user = db.session.execute(
             db.select(User).filter(User.email == email, User.id != user.id)
         ).scalar_one_or_none()

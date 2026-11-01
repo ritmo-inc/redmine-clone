@@ -491,3 +491,7 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
   入力の誤りだとは表示しない。表示を足すと Day 27 の写経が 200 行の上限を超えるので、足していない。普通の画面操作では起きない。
 - `test_value_outside_the_choices_shows_form_without_search` の `status=xyz` は、SQLite では `validate()` が無くても通る
   （SQLite は 'xyz' を文字列として比べて 0 件になる）。500 になるのは PostgreSQL だけ。`priority=abc`・`date_from=abc` は `validate()` を外すと落ちることを確かめた。
+- `user.edit_user` のメールの重複検査のコメントが「（自分以外）」のままで、すぐ上の名前の検査の「（編集される人以外）」と食い違っていた。
+  管理者が他の人を編集する画面なので「編集される人以外」が正しい。コメントだけを直した（code-review の指摘 #2、P2）。
+  同じ指摘の #1（名前50文字・メール120文字の検査が edit_profile と edit_user の2か所にある）は直していない。写経する読者が追いやすい形を保ち、
+  抽象にするのは編集画面が3つ目になったとき（code-design の §0）。
