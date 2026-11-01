@@ -165,7 +165,7 @@
       "24": {
         "tag": "day-24-end",
         "reader_commit": "116fe6b0cf2df436c414c5129a5c40dc659109b1",
-        "material_commit": null,
+        "material_commit": "0d36ed7",
         "at": "2026-11-01T00:27:52+00:00"
       },
       "25": {
@@ -1440,6 +1440,57 @@
         "reader_commit": null,
         "why_no_commit": "git commit と push の Step。読者のツリーのファイルは変わらない"
       }
+    ],
+    "24": [
+      {
+        "step": "1",
+        "title": "コメントのビューを書く",
+        "minutes": 34,
+        "reader_commit": "217ede6",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "コメント編集画面を書く",
+        "minutes": 15,
+        "reader_commit": "3de7040",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスク詳細にコメント欄を足す",
+        "minutes": 18,
+        "reader_commit": "392f747",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "comment_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "ca09284",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "render.yaml を書く（branch は main）",
+        "minutes": 24,
+        "reader_commit": "b239a5c",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く",
+        "minutes": 20,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作と Render の画面の操作だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1968,6 +2019,26 @@
         "checks_aligned": "day-budget の Day 30 は checks が無く、files も 0。確認方法は flask routes の出力・手元の画面・本番の通しの操作で、日割りの変更は要らない",
         "evidence": "コードは写していない（filepath 行のブロック 0）。flask routes の 44 行・detail の 25 行は day-30-end の archive（p4/day30/tree）から写した。画像 project-detail・task-detail は同じツリーに Day 28 と同じ作者データを入れて flask run --debug し Playwright で撮った。Step 2 の表 1〜10 と prod-task.png は、day-30-end を空の PostgreSQL 16（unshare で起動）・DATABASE_URL=postgres://…・FLASK_ENV=production・POETRY_VIRTUALENVS_CREATE=false で startCommand（flask db upgrade && gunicorn -c gunicorn.conf.py）どおり起動し、Playwright で登録→ログイン→プロジェクト→タスク→コメント→+30分→完了→ダッシュボード→レポート→週次→検索→ログアウト→/dashboard/ を通して採った（p4/day30/walk.log。Secure の Cookie は 127.0.0.1 で送られた）。This field is required. はプロジェクト未選択の保存で採った。flask shell の SQL（count 6・status ごとの数）と pytest の no tests ran は同じツリーで採った",
         "unverified": "Render の画面と本番の URL そのもの（本文に明記）、buildCommand の poetry install（Phase 3.5 の検証に依存し今回は reader-tree の .venv を使った）、Windows・macOS の実機、Gate 3"
+      }
+    },
+    "24": {
+      "24": {
+        "date": "2026-11-01",
+        "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
+        "minutes_total": 150,
+        "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。Render の画面を読む時間とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "ALL CHECKS PASS（day24 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・member GET /tasks/1/ DOM 2/2・/comments/1/edit DOM 1/1）",
+        "loop_replay": "replay 24 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（/tasks/<id>/ の h2 コメントと button コメント投稿、/comments/<id>/edit の h1 コメント編集）は Step 4・6 の確認方法と画像に合わせた",
+        "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5 ブロック、edit.html 1、detail.html 2、__init__.py 1、render.yaml 2）。flask routes・flask shell・flask run のログ・画面の文言（投稿・空白だけの投稿・1001 文字・編集・削除・taro の権限エラー・GET の削除が 405・<b> が文字のまま・改行が <br>）は day-24-end の写しで flask run --debug と urllib・test_client で採った。Step 3 の BuildError は 392f747 の写しで採った。startCommand の手元の再現（flask db upgrade && gunicorn）は day-24-end の写しで PORT を空きポートにして採り、本文は 8000 と書いた。画像 3 枚は headless Chrome。git status・commit・push の出力は bare の origin を持つ写しで採った。本番のログの Context impl PostgresqlImpl は material/_meta/smoke/render-build/after-renderlayout/postgres/start.txt から。Flask 3.1.3 が FLASK_ENV を読まないことは site-packages の grep で確かめた",
+        "not_verified": "Render の画面とログそのもの（登録・GitHub の許可・Blueprint の作成と適用・plan の表示・ログの出方・URL の表示位置・所要時間）、本番の PostgreSQL での動作、ipAllowList: [] の意味、Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+        "for_integrator": "app/ の気になる点（直さずに本文で説明した）: detail.html の削除ボタンの条件は投稿者か管理者で、can_delete が許すタスク作成者にはボタンが出ない。Day 23 の本文は『cancel が届いたら保存せずに戻る』と書くが、edit_comment は cancel を見ず、edit.html は form.cancel を出さずにリンクでキャンセルする（Day 24 の本文でリンクで戻ると説明した）。render.yaml の FLASK_ENV は Flask 3.1 では効かない。mkdir の logs・uploads は今のアプリで使っていない"
       }
     }
   },
