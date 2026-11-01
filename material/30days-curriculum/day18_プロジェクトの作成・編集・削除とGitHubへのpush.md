@@ -140,7 +140,14 @@ branch 'main' set up to track 'origin/main'.
 
 GitHub のリポジトリの画面を開き直すと、`app` や `config.py` が並びます。`.env` と `instance` は並びません。Day 4 で読んだ `.gitignore` が記録から外しているので、GitHub にも送られません。鍵と手元のデータベースは手元にだけ残ります。
 
-この Step の GitHub 側の画面（アカウント作成・リポジトリ作成・認証）は、教材を作る環境から操作して確かめていません。`git remote` と `git push -u` の出力は、手元に作った送り先で同じ命令を打って確かめたものです。
+この Step の GitHub 側の画面（アカウント作成・リポジトリ作成・認証）は、教材を作る環境から操作して確かめていません。`git remote` と `git push -u` の出力は、手元に作った送り先で同じ命令を打って確かめたものです。GitHub の画面の文字は変わることがあるので、各段階が済んだかは、次の表の「画面の文字に頼らない目安」で見分けます。
+
+| 段階 | 済んだときの目安 | 画面の文字に頼らない目安 |
+|------|----------------|------------------------|
+| アカウントを作る | 確認コードを入れた後、GitHub の画面の右上に自分のアイコンが出る | `https://github.com/<ユーザー名>` を開くと、自分のページが出る |
+| 空のリポジトリを作る | `https://github.com/<ユーザー名>/redmine-clone.git` の形の URL が出る | `https://github.com/<ユーザー名>/redmine-clone` を開くと、404 の画面にならない |
+| 本人の確かめ（Windows） | ブラウザで許可のボタンを押した後、ターミナルに `Enumerating objects` などの行が流れ始める | `git push -u origin main` の最後の行が `branch 'main' set up to track 'origin/main'.` になる |
+| 本人の確かめ（macOS） | トークンを貼って Enter を押した後、ターミナルに `Enumerating objects` などの行が流れ始める | 同上 |
 
 #### 確認ポイント
 
@@ -155,6 +162,9 @@ GitHub のリポジトリの画面を開き直すと、`app` や `config.py` が
 | `error: remote origin already exists.` | `git remote add` を 2 回打った | `git remote set-url origin <URL>` で URL を打ち直す |
 | `! [rejected]` と `(fetch first)` を含む行 | リポジトリを作るときに README などを追加した | GitHub のリポジトリの `Settings` の最下部の `Delete this repository` で消し、何も追加せずに作り直す |
 | `fatal: Authentication failed for` で始まる文 | macOS でトークンではなくパスワードを入れた。またはトークンの `repo` にチェックが無い | トークンを作り直し、`git push -u origin main` を打ち直して新しいトークンを貼る |
+| Windows で `fatal: Authentication failed for` で始まる文 | Git Credential Manager の画面を閉じた、ブラウザで許可を押さなかった、または前に覚えさせた古い認証が残っている | スタートメニューで「資格情報マネージャー」を開き、「Windows 資格情報」の一覧に `git:https://github.com` があれば「削除」を押す。`git push -u origin main` を打ち直し、出た画面で `Sign in with your browser` からやり直す |
+| Windows で Git Credential Manager の画面が出ず、ターミナルに `Username for 'https://github.com':` が出る | Git for Windows を入れるときに Git Credential Manager を選ばなかった | macOS の行と同じく、ユーザー名を打ち、`Password for` には上の手順で作ったトークンを貼る |
+| Windows でブラウザが開かないまま止まる | 既定のブラウザが決まっていない、または開いたブラウザの画面が裏に隠れている | タスクバーにブラウザが増えていないか見る。見つからなければ Ctrl+C で止め、Chrome か Edge を開いてから `git push -u origin main` を打ち直す |
 | `remote: Repository not found.` | URL の綴りが違う。または別のアカウントでログインした | `git remote -v` で URL を見比べ、違えば `git remote set-url origin <URL>` で直す |
 | `error: src refspec main does not match any` | ブランチの名前が `main` ではない | `git branch` で名前を確かめ、Day 4 の `git init -b main` で付けた名前かを見る |
 
@@ -510,7 +520,9 @@ flowchart TB
 
 #### 確認ポイント
 
-`poetry run flask run --debug` で起動し、ログインしてから `http://127.0.0.1:5000/projects/create/` を開きます。
+`poetry run flask run --debug` で起動し、`http://127.0.0.1:5000/` を開いてナビの右端を見ます。Day 17 の最後に taro でログインしたので、ブラウザを開いたままなら `taro` と「ログアウト」が出ます。今日のプロジェクトは、はなこで作ります。`taro` が出ていたら「ログアウト」を押し、移ったログイン画面で、はなこ（`hanako@example.com`・パスワード `aikotoba456`）としてログインします。「ログイン」と「登録」が出ていたら、「ログイン」を押して、はなこでログインします。
+
+ナビの右端が `はなこ` になったら、`http://127.0.0.1:5000/projects/create/` を開きます。
 
 ![新しいプロジェクトの見出しと 3 つの入力欄、保存とキャンセルのボタンが並んだ作成画面](./screenshots/day18/project-new.png)
 
@@ -524,6 +536,7 @@ flowchart TB
 | `jinja2.exceptions.TemplateNotFound: project/_form.html` | Step 3 のファイル名が違う。または `project` の外に作った | VS Code の一覧で `app/templates/project/_form.html` の場所と綴りを確かめる |
 | `jinja2.exceptions.TemplateNotFound: project/new.html` | このファイルの名前か置き場が違う | `app/templates/project/new.html` に置き直す |
 | ログインの画面に送られる | ログインしていない。`create` には `@login_required` が付いている | ログインしてから開き直す |
+| `/login` を開いても、ログイン画面にならずトップページに移る | taro でログインしたまま。Day 12 の `login` は、ログイン中の人をトップページへ送る | ナビの右端の「ログアウト」を押し、移ったログイン画面で、はなこでログインする |
 
 ### Step 5: 編集画面を書く（12分）
 
@@ -625,7 +638,7 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 poetry run flask run --debug
 ```
 
-Chrome か Edge で `http://127.0.0.1:5000/login` を開きます。Day 13 の登録画面から作ったユーザーでログインします。
+Chrome か Edge で `http://127.0.0.1:5000/` を開き、ナビの右端が `はなこ` になっていることを確かめます。Day 13 の登録画面から作り、名前を `はなこ` に変えたユーザーです（メールアドレス `hanako@example.com`、パスワード `aikotoba456`）。今日作るプロジェクトは、Day 22 までこのユーザーのプロジェクトとして使います。`taro` が出ていたら「ログアウト」を押し、はなこでログインし直します。「ログイン」が出ていたら、それを押して、はなこでログインします。
 
 #### 作る
 
@@ -682,6 +695,7 @@ POST の返事が `302`（別の URL へ移ってほしいという返事）で�
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
+| `/login` を開くと、ログイン画面にならずトップページに移る | 誰かでログインしたまま。`login` はログイン中の人をトップページへ送る | ナビの右端の名前を見る。`はなこ` ならそのまま進む。`taro` なら「ログアウト」を押し、はなこでログインし直す |
 | 作ったプロジェクトが一覧に出ない | Step 2 の `project.members.append(current_user)` の行が無い | 行を足してから、新しくもう 1 つ作る |
 | 編集を押すと詳細に戻り「このプロジェクトを編集する権限がありません。」が出る | 別のユーザーで作ったプロジェクトを開いた。編集できるのは作った人と管理者だけ | 今日の画面から作ったプロジェクトで試す |
 | 保存を押すと赤い枠で「プロジェクトの作成に失敗しました。」が出る | `commit` で失敗した。ターミナルに `Project creation failed:` で始まる行が出ている | その行の後ろの文を読む。`no such table` を含むなら `poetry run flask db upgrade` を打ち直す |
@@ -752,6 +766,7 @@ flowchart LR
 |-----------------|------|--------|
 | `fatal: The current branch main has no upstream branch.` | Step 1 の `git push` で `-u` を付けなかった | `git push -u origin main` を打つ。次からは `git push` だけで送れる |
 | `fatal: Authentication failed for` で始まる文 | macOS でトークンの期限が切れた | Step 1 の手順でトークンを作り直し、聞かれたら新しいトークンを貼る |
+| Windows で `fatal: Authentication failed for` で始まる文 | Git Credential Manager が覚えた認証が使えなくなった | Step 1 のよくあるエラーの Windows の行のとおり、「資格情報マネージャー」で `git:https://github.com` を削除してから `git push` を打ち直す |
 
 ## 今日手に入れたもの
 
