@@ -4,13 +4,19 @@
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
 - 最終更新: 2026-11-01（作業ブランチ `claude/redmine-clone-teaching-material-ewgl8o`。PR #144 の branch `ccr-2d4474a7-dcepn3` の上に重ねた draft PR #145）
-- push 済み。どこまで push したかは PR #144 の「引き継ぎ:」のコメントの head を見る
-- 新しいセッションでは build/ が無い。`loop_runner.py init` → Day4・5 を教材から当てる → `prebuild --days 6-30` で作り直す（2026-11-01 に実際にこの順で戻した）
+- push 先はこの作業ブランチ（#145）。`ccr-2d4474a7-dcepn3`（#144）へ直接 push しない。どこまで push したかは PR #144 の「引き継ぎ:」のコメントの head を見る
+- 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
+  1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
+  2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
+  3. Day4・5 は日割りから作れない（Git の Step があるため）。教材の Step のブロックを1つずつ当てる:
+     Step の節だけを切り出した md を `python3 scripts/curriculum-qa/flask_snapshots.py apply <md> build/reader-tree` → `loop_runner.py step N K 題` → Day の終わりに `verify N --worktree` と `snapshot N`
+  4. `loop_runner.py --python <venv の python> prebuild --days 6-30`
+  5. `loop_runner.py replay --all` が問題 0 になれば戻った
 
 **この入口が届く範囲（大事）:** この skill・roadmap・SessionStart フック・AGENTS.md の「最初に読むもの」は、作業ブランチの
 ローカル commit にしかまだ無い。届くのは次の2つだけ。
 - この機械で、作業ブランチを checkout したまま cwd=/home/user/redmine-clone で始めたセッション
-- push した後に、作業ブランチ `ccr-2d4474a7-dcepn3` を指定して始めた cloud セッション
+- push した後に、作業ブランチ（上の「最終更新」の行）を指定して始めた cloud セッション
 
 develop（既定のブランチ）で始まる cloud セッションには、merge されるまで何も入らない（merge は禁止なので当面は入らない）。
 cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_PROJECT_DIR` が親になり、このフックは動かない。
@@ -36,10 +42,11 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 - 教材: Day01〜30 の本文と付録2本（`appendix_01_目次.md`・`appendix_02_用語集.md`）が commit 済み。`replay --all` は全 Day と付録で問題 0
 - `app/`: F8〜F11（next のオープンリダイレクトの残り・長い名前とメールの 500・管理者の編集の名前の重複・検索の 500）、
   使っていない `CommentEditForm.cancel` の削除、プロジェクト削除の確認の文を直した（app-triage.md の末尾3節）
-- migrations: Day ごとの5本の連鎖（day09〜day23）。day-30-end の `app/`・`tests/` と作業ツリーの差は 0
+- migrations: Day ごとの5本の連鎖（day09〜day23）。day-30-end の `app/` と作業ツリーの差は 0（`tests/` は読者に配らないので reader-tree に無い。差がある設定ファイルは scaffold-manifest の learner_edits）
 - 旧教材32本を削除した
-- Gate 3（予備知識の無い読み手の通し読み）を Day1〜8・9〜15・16〜23・24〜30 の4本で回し、BLOCKER 5件と MINOR を直した。
-  直した後の2回目の通し読みはまだ
+- Gate 3（予備知識の無い読み手の通し読み）を Day1〜8・9〜15・16〜23・24〜30＋付録の4本ずつ2回回した。
+  1回目は BLOCKER 5件、2回目は BLOCKER 1件（Day16〜18 のログイン状態）で、どれも直した。MINOR も直した（commit 2dbf33e〜057cb3e）。
+  その後の先回りの点検（読者のデータの名前・次の日へのリンク・用語集の言葉）も直した
 - 1 Day の流れ: 書き手1人 → 確かめ役（初心者役・読むだけ）→ 直し手1人。書き手と直し手はコードを変えず、変えたくなったら止めて報告する
 
 **動いているかの見分け方**: `git status --short` で教材のフォルダに未 commit の Day がある、
@@ -47,7 +54,7 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. Gate 3 の2回目（直した後の本文を、別の読み手で通しで読む）。BLOCKER 0 まで直す
+1. 局長確認の答えを待つ間にできること: Gate 3 の3回目（BLOCKER 0 を確かめる。直し続けた後なので、新しい読み手で読む）
 2. 局長確認（PR #144 のコメント）の答えを反映する。とくに #145 の取り込み方、healthCheckPath を Day 28 で足すか、utcnow を直すか、コメントの削除ボタンと can_delete の食い違い
 3. Render・Windows・macOS の実物で確かめる（局長のアカウントと機械が要る）。確かめられていない物は progress.json の各 Day の not_verified
 4. 全検査（pytest・ci-fast・check_quality の corpus・replay --all・check_day_budget・全 Day の verify・`make zip-export`）の後に push し、PR の本文を更新する（draft のまま）

@@ -2,7 +2,7 @@
      <scratchpad> と p4/… はそのセッションの作業用フォルダ（消えてよい物）を指す。 -->
 # Day を並行で書く決まり（Phase 4、Day06〜30）
 
-対象: redmine-clone（cwd=/home/user/redmine-clone、ブランチ ccr-2d4474a7-dcepn3）。push しない。GitHub に書かない。
+対象: redmine-clone（cwd=/home/user/redmine-clone、ブランチは roadmap.md の「最終更新」の行に書いた作業ブランチ）。書き手は push しない。GitHub に書かない。
 
 ## 0. 前提（2026-10-31 に整えたこと）
 
