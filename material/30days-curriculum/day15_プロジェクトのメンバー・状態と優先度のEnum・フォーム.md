@@ -206,7 +206,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[User(user)]' has no property 
 
 `project_members.columns.keys()` は表の列の名前の一覧です。書いた 3 つの列が出ました。
 
-3 行目は hanako をメールアドレスで探す行です。Day 13 のプロフィールの編集で名前を `はなこ` に変えたので、名前ではなくメールアドレスで探します。この行は、わざとエラーになる状態で打っています。最後の行の `has no property 'member_projects'` は「`User` に `member_projects` という属性が無い」という意味です。`members` の `back_populates="member_projects"` が、まだ書いていない `User` 側の属性を名指ししているからです。
+3 行目は hanako をメールアドレスで探す行です。Day 13 のプロフィールの編集で名前を `はなこ` に変えたので、名前ではなくメールアドレスで探します。行の最後の `scalar_one()` は、Day 9 の `scalar_one_or_none()` と同じく 1 件ならその `User` を返します。違うのは 0 件のときで、`None` を返さずに `NoResultFound` のエラーで止まります。hanako は必ず表にいるはずなので、いなければその場で気づけるこちらを使います。この行は、わざとエラーになる状態で打っています。最後の行の `has no property 'member_projects'` は「`User` に `member_projects` という属性が無い」という意味です。`members` の `back_populates="member_projects"` が、まだ書いていない `User` 側の属性を名指ししているからです。
 
 SQLAlchemy は、どれかのモデルで最初に表を読むときに、全部のモデルの `relationship` の対がそろっているかを確かめます。`User` を読もうとした時点で、`Project` の `members` の相手が見つからずに止まりました。Step 2 で `User` 側を書くと、同じ行が通ります。`exit()` で閉じてから Step 2 へ進みます。
 
@@ -319,9 +319,9 @@ class TaskStatus(str, Enum):
 
 `app/models/task.py` を新しく作って書きます。1 行目の `# filepath: …` の行は打ちません。
 
-クラスの継承は Day 5 で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐと、クラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので、`TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
+クラスの継承は Day 8 の `class Base(DeclarativeBase):` で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐと、クラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので、`TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
 
-英語のコメントの行は「レビュー中の状態は使っていないので外した」という作者の記録です。コメントなので動きは変わりません。このまま写します。
+英語のコメントの行は「レビュー中の状態は使っていないので外した」という作者の記録です。最後の `YAGNI`（ヤグニ）は You Aren't Gonna Need It（それは要らなくなる）の頭文字で、「今使わない物は作らない」という考え方を指します。コメントなので動きは変わりません。このまま写します。
 
 `@property`（メソッドを属性のように読ませるデコレーター）を付けた `label` は、`TaskStatus.TODO.label` のように `()` を付けずに呼べます。中身は辞書（Day 7 の `{}`）で、鍵が状態、値が画面に出す日本語です。`[self]` で自分の状態を鍵にして日本語を引きます。
 
@@ -546,7 +546,7 @@ True
 
 ![フォームを flask shell で試す](./screenshots/day15/s4-form.png)
 
-1 行目は内包表記（リストを 1 行で作る書き方）です。表の全員について `(番号, 名前)` の組を集めたリストを作ります。`choices` の番号はあなたの表と違うことがあります。`data={"user_id": "2"}` の `2` は、hanako の番号に変えて打ちます。
+1 行目は内包表記（リストを 1 行で作る書き方）です。表の全員について `(番号, 名前)` の組を集めたリストを作ります。`db.session.scalars(db.select(User))` は Day 9 の `db.session.execute(db.select(User)).scalars()` の短い形です。同じく各行を `User` にして返します。`choices` の番号はあなたの表と違うことがあります。`data={"user_id": "2"}` の `2` は、hanako の番号に変えて打ちます。
 
 `choices` を入れる前の `validate_on_submit()` は `TypeError: Choices cannot be None.` で止まりました。選択肢が無いと、届いた値が選べる値かどうかを決められないからです。メンバーの画面のビュー関数が毎回 `choices` を入れるのは、このためです。
 
@@ -722,7 +722,7 @@ sequenceDiagram
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | ログインで `Internal Server Error` の画面になる | Step 1 と Step 2 の `back_populates` の名前が合っていない | ターミナルの最後の行の `has no property '…'` の名前を見て、Step 1 か Step 2 の名前を直す |
-| 「メールアドレスまたはパスワードが正しくありません。」が出る | hanako のパスワードを Day 13 で変えていない | 古いパスワード `himitsu123` で送る |
+| 「メールアドレスまたはパスワードが正しくありません。Invalid credentials.」が出る | hanako のパスワードを Day 13 で変えていない | 古いパスワード `himitsu123` で送る |
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
 ### Step 7: git add と git commit でこの Day の終わりを残す（3分）
