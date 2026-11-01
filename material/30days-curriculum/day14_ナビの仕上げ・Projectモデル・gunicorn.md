@@ -345,7 +345,7 @@ None
 
 Step 2 で止まった `Project(…)` が、今度は作れました。`p.creator` は taro の `User` を返します。`created_by` が `None` なのは、番号を書き込むのが保存するときだからです。Step 6 で表を作った後に保存して、番号が入るところを見ます。`exit()` で閉じます。
 
-taro は Day 13 の Step 2 で登録した人です。taro が見つからないと `taro` は `None` のままで、`p.creator` も何も表示しません。そのときは Day 13 の登録画面で taro を作り直してから進めます。
+taro は Day 12 に `flask shell` で入れた人です。taro が見つからないと `taro` は `None` のままで、`p.creator` も何も表示しません。そのときは Day 13 の登録画面で、ユーザー名 `taro`・メールアドレス `taro@example.com`・パスワード `himitsu123` の taro を作ってから進めます。
 
 #### 確認ポイント
 
@@ -385,7 +385,7 @@ from app.models.project import Project
 from app.models.user import User
 ```
 
-`# ◆ import に追加` は印で、打ちません。`from app.models.user import User` の行の上に、`from app.models.project import Project` の 1 行を足します。上に置くのは、`import` の行を名前の順（`project` は `user` より前）で並べる決まりがあるからです。
+`# ◆ import に追加` は印で、打ちません。`from app.models.user import User` の行の上に、`from app.models.project import Project` の 1 行を足します。上に置くのは、`import` の行を名前の順（`project` は `user` より前）で並べる決まりがあるからです。この決まりは、配布の `pyproject.toml` の `[tool.isort]` に設定が書いてある isort（アイソート。`import` の並びを整える道具）の決まりで、作者はこの道具で並びをそろえています。逆の順に書いても Python は 2 つのクラスを読み込み、動きは変わりません。後の Day でこのファイルに足す行も名前の順の位置に入るので、ここでも名前の順にそろえておきます。
 
 ```mermaid
 flowchart LR
@@ -734,7 +734,7 @@ URL を 1 度も打っていないのに、`/logout`・`/register`・`/login`・
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | ログインした後のどの画面も `InvalidRequestError: When initializing mapper Mapper[User(user)] …` になる | Step 4 の 1 行が無い | Step 4 をやり直し、`flask run` を起動し直す |
-| 「メールアドレスまたはパスワードが正しくありません。」が出る | taro がいない、またはパスワードが違う | Day 13 の Step 2 と同じく「登録」から taro を作ってからログインする |
+| 「メールアドレスまたはパスワードが正しくありません。Invalid credentials.」が出る | taro がいない、またはパスワードが違う | パスワードは Day 12 に入れた `himitsu123` で打ち直す。それでも入れなければ、ナビの「登録」からユーザー名 `taro`・メールアドレス `taro@example.com`・パスワード `himitsu123` で作ってからログインする |
 | ナビに名前ではなく何も無いリンクが出る | `{{ current_user.name }}` の綴りが違う | Step 1 のブロックと見比べる |
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
