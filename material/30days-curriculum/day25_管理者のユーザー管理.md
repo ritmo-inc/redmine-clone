@@ -53,7 +53,7 @@ flowchart LR
 
 **合計時間**: 約 119 分です。
 
-表の分は手を動かす時間です。説明を読む時間とエラーを直す時間に 20 分ほどを足して、全部で約 139 分を見込んでください。Step 1 で 77 行、Step 2 で 67 行を書きます。Step 2 の後で一度休むと続けやすくなります。
+表の分は手を動かす時間です。説明を読む時間とエラーを直す時間に 20 分ほどを足して、全部で約 139 分を見込んでください。Step 1 で 94 行、Step 2 で 67 行を書きます。Step 2 の後で一度休むと続けやすくなります。
 
 ### Step 1: ユーザー管理のビューを書く（33分）
 
@@ -238,12 +238,80 @@ def edit_user(user_id):
 
 メールアドレスは `.lower()` で小文字にそろえます。ログインのときも小文字にして探すので（Day 12）、大文字で保存すると誰もログインできなくなります。
 
+#### 長すぎる名前とメールアドレスを止める
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_user を置き換え
+# ...
+            return render_template("user/edit_user.html", user=user)
+
+        # 表の列の長さ（name は登録画面と同じ50文字、email は120文字）を超えると、
+        # PostgreSQL は保存のときにエラーを出して 500 になるので、先に断る
+        if len(name) > 50 or len(email) > 120:
+            flash(
+                "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
+                "error",
+            )
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー情報を更新
+# ...
+```
+
+空のときの `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に、空行と 2 行のコメントから 2 つ目の `return` までを差し込みます。`len(name)` は名前の文字数です。
+
+この画面の値は、`request.form.get(…)` で直接読んでいます。登録画面のようなフォームのクラス（Day 11）を通らないので、文字数の決まりはこの関数の中に書きます。上限は次の 2 つから決めました。
+
+| 欄 | 上限 | 決めた元 |
+|----|------|---------|
+| 名前 | 50 文字 | 登録画面のフォームが名前を 50 文字までにしている。編集で、登録できない長さの名前にできないようにそろえる |
+| メールアドレス | 120 文字 | ユーザーの表の `email` の列が `db.String(120)`（120 文字まで）になっている |
+
+手元で試すと、この `if` が無くても 121 文字のメールアドレスは保存できてしまいます。手元の SQLite は `String(120)` の長さを確かめずに、そのまま入れるからです。ところが本番の PostgreSQL（Day 12・Day 24）は列の長さを守ります。`commit` のときに `value too long for type character varying(120)` のエラーを出し、画面は 500 になります。
+
+| データベース | 121 文字のメールアドレスを `commit` すると |
+|-------------|------------------------------------------|
+| 手元の SQLite | そのまま保存される |
+| 本番の PostgreSQL | エラーで止まり、500 の画面になる |
+
+手元では保存できても本番では 500 になる値です。そこで、データベースへ渡す前に断ります。断ったときは赤い枠で理由を出し、編集画面をもう一度返します。
+
+#### ほかの人と同じ名前を止める
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_user を置き換え
+# ...
+                "error",
+            )
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー名の重複チェック（編集される人以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.name == name, User.id != user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このユーザー名は既に使用されています。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー情報を更新
+# ...
+```
+
+長さの `if` の最後の `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に差し込みます。`"error",` と `)` の 2 行は、今ある行で足す場所の目印です。
+
+ユーザーの表の `name` の列は `unique=True`（Day 8）で、同じ名前を 2 人に付けられません。確かめずに `commit` すると、データベースが `UNIQUE constraint failed: user.name` のエラーで断り、画面は 500 になります。こちらは SQLite でも PostgreSQL でも同じです。そこで `commit` の前に同じ名前の人を探し、いれば赤い枠で知らせて止めます。
+
+`scalar_one_or_none()` は、見つかればその 1 人を、いなければ `None` を返します。`if existing_user:` は「誰か見つかった」ときだけ進みます。
+
 #### メールアドレスの重なりを止める
 
 ```python
 # filepath: app/routes/user.py
 # ◆ edit_user を置き換え
 # ...
+            flash("このユーザー名は既に使用されています。", "error")
             return render_template("user/edit_user.html", user=user)
 
         # メールアドレスの重複チェック（自分以外）
@@ -258,7 +326,22 @@ def edit_user(user_id):
 # ...
 ```
 
-空のときの `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に、空行と `# メールアドレスの重複チェック…` から 2 つ目の `return` までを差し込みます。
+名前の重なりの `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に、空行と `# メールアドレスの重複チェック…` から 2 つ目の `return` までを差し込みます。名前の確かめと同じ形で、探す列が `email` に変わります。
+
+`edit_user` に入った値は、上から次の順に確かめます。どれかで止まれば、残りは通りません。
+
+```mermaid
+flowchart TD
+    A["POST で名前とメールアドレスが届く"] --> B{"空ではない？"}
+    B -- 空 --> X["赤い枠で知らせて<br>編集画面を返す"]
+    B -- 入っている --> C{"50 文字・120 文字以内？"}
+    C -- 超えた --> X
+    C -- 以内 --> D{"同じ名前の人がいない？"}
+    D -- いる --> X
+    D -- いない --> E{"同じメールアドレスの人がいない？"}
+    E -- いる --> X
+    E -- いない --> F["commit して詳細画面へ"]
+```
 
 ログインはメールアドレスで人を探します。同じメールアドレスの人が 2 人いると、どちらでログインするかが決まりません。そこで、ほかの人がもう使っているメールアドレスには直せないようにします。
 
@@ -314,6 +397,7 @@ poetry run flask run --debug
 | `AssertionError: View function mapping is overwriting an existing endpoint function: user.list_users` | `list_users` を 2 回書いた | ファイルの中で `def list_users` を探し、1 つだけ残す |
 | `jinja2.exceptions.TemplateNotFound: user/list.html` | 自分のユーザーがもう管理者になっている | Step 2 でテンプレートを作れば出なくなる。そのまま Step 2 へ進む |
 | `NameError: name 'or_' is not defined. Did you mean: 'ord'?`（Step 2 で絞り込んだときに出る） | `db.or_` の `db.` が抜けている | `db.or_(User.name.ilike(pattern), …)` に直す |
+| `SyntaxError: '(' was never closed` | 長さの `if` の `flash(` を閉じる `)` の行が無い | `"error",` の下に、字下げ 12 個で `)` の行を足す |
 | `TypeError: '<' not supported between instances of 'str' and 'int'`（Step 2 でページの番号を押したときに出る） | `request.args.get("page", 1, type=int)` の `type=int` が無い | 「list_users の骨組みを書く」のコードと見比べて足す |
 
 ### Step 2: ユーザー一覧を書く（34分）
