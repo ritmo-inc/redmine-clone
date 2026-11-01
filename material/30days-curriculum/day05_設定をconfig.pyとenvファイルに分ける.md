@@ -16,7 +16,7 @@ Day 5 を終えると `create_app` が `config.py` と `.env` の両方から設
 
 ## なぜこれをやるのか
 
-明日からのアプリはログインの記録を Cookie（ブラウザがサイトごとに預かる小さなデータ）に入れます。Cookie はブラウザの側で書き換えられます。そこで Flask は Cookie の中身に「署名」を付けます。署名は `SECRET_KEY` という鍵の値から計算します。鍵を知らない人は正しい署名を作れません。だから書き換えた Cookie はアプリに見破られます。
+後の Day で作るログインでは、誰がログインしているかを Cookie（ブラウザがサイトごとに預かる小さなデータ）に入れます。Cookie はブラウザの側で書き換えられます。そこで Flask は Cookie の中身に「署名」を付けます。署名は `SECRET_KEY` という鍵の値から計算します。鍵を知らない人は正しい署名を作れません。だから書き換えた Cookie はアプリに見破られます。
 
 この鍵は人に見られた時点で役に立たなくなります。鍵をコードに直接書けば Git の記録を見た人にも鍵が見えます。Day 4 で `.gitignore` の `*.env*` の行を読みました。あの行は今日作る `.env` を記録から外すためのものです。
 
@@ -50,21 +50,23 @@ Day 5 を終えると `create_app` が `config.py` と `.env` の両方から設
 
 #### 見本を写す
 
-`redmine-clone` の中で次の 1 行を打ちます。どちらも「`.env.example` を写して `.env` という名前で置く」命令です。何も表示されなければ成功です。
+`redmine-clone` の中で次の 1 行を打ちます。OS ごとに打つ命令が違います。どちらも「`.env.example` を写して `.env` という名前で置く」命令です。何も表示されなければ成功です。
+
+Windows の PowerShell では次の 1 行を打ちます。
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
+macOS と Linux のターミナルでは次の 1 行を打ちます。
+
 ```bash
 cp .env.example .env
 ```
 
-上が Windows の PowerShell、下が macOS と Linux のターミナルの命令です。
-
 #### 鍵にする値を作る
 
-鍵には人が思いつかない長い文字の並びを使います。Python の `secrets` モジュール（推測されにくい乱数を作る部品）に作らせます。
+鍵には人が思いつかない長い文字の並びを使います。Python に最初から入っている `secrets` モジュール（推測されにくい乱数を作る関数をまとめたもの）に作らせます。
 
 ```text
 poetry run python -c "import secrets; print(secrets.token_hex(32))"
@@ -97,7 +99,15 @@ DATABASE_URL=sqlite:///instance/site.db
 |------|---------|-------------|
 | `FLASK_APP` | Flask の命令が読み込むアプリ。`app` は `app` フォルダのこと | 今日（Step 4 で確かめる） |
 | `SECRET_KEY` | Cookie の署名に使う鍵 | 今日（Step 3 で読み込む） |
-| `DATABASE_URL` | データを入れておく置き場の場所 | データベースを作る日 |
+| `DATABASE_URL` | データベース（データを表の形で残しておく場所）の場所。手元では SQLite（1 つのファイルに表を全部書き込むデータベース）のファイルを指す | Day 8 |
+
+メモの行に出てくる言葉も確かめておきます。
+
+| メモの言葉 | 意味 | 今日の扱い |
+|-----------|------|-----------|
+| セッション | ブラウザとの何回ものやり取りをまたいで、アプリが覚えておく情報。ログインしている人が誰かを覚えておくのに使う。Flask はこの情報を Cookie に入れてブラウザに持たせる | 署名の鍵だけを今日入れる |
+| 本番 | アプリをインターネットに公開し、実際に人が使うサーバー。今は自分のパソコンだけで動かしている | 後の Day で公開する |
+| PostgreSQL | 本番のサーバーで使うデータベース。手元の SQLite と違い、ファイルではなく別のプログラムとして動く | 使わない。手元は SQLite |
 
 #### 確認ポイント
 
@@ -109,6 +119,7 @@ DATABASE_URL=sqlite:///instance/site.db
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `Cannot find path` を含む文（Windows） | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+| `zsh: command not found: Copy-Item`（macOS） | Windows の PowerShell 用の命令を macOS のターミナルで打った | macOS 用の `cp .env.example .env` を打つ |
 | `No such file or directory` を含む文（macOS・Linux） | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外で `poetry run` を打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | VS Code の一覧に `.env` が見えない | 写す命令を打つ前の一覧のまま | 一覧の上にある丸い矢印（Refresh Explorer）を押して表示し直す |
@@ -196,7 +207,7 @@ AttributeError: type object 'Config' has no attribute 'SECRET_KEY'
 
 `16 * 1024 * 1024` は計算した結果の `16777216` で返ってきました。クラスの中の行は `config.py` を読み込んだときに 1 回だけ実行されます。属性には実行した結果の値が入ります。
 
-最後の `AttributeError` は「`Config` にその名前の属性は無い」というエラーです。`SECRET_KEY` を書かなかったので正しい結果です。確かめたら `exit()` と打って対話モードを閉じます。
+最後の `AttributeError` は「`Config` にその名前の属性は無い」というエラーです。`SECRET_KEY` を書かなかったので正しい結果です。確かめたら `exit()` と打って対話モードを閉じます。`exit()` は Day 1 の `exit` に括弧を付けた形で、どちらでも閉じられます。
 
 #### 確認ポイント
 
@@ -373,9 +384,9 @@ sequenceDiagram
 
 画面は Day 4 と変わりません。今日足したのは設定だけです。URL を受け持つルートは足していません。設定はブラウザの画面には出ません。値が入ったことは Step 3 の対話モードで確かめました。ここで確かめるのは「設定の行を足してもアプリが起動し、頼まれた URL に返事ができる」ことです。
 
-![flask run の 1 行目に Serving Flask app が出て、GET / に 404 を返した記録](./screenshots/day05/flask-run.png)
+![flask run の 1 行目に Serving Flask app が出て、GET / に 404 を返したログ](./screenshots/day05/flask-run.png)
 
-ターミナルの下の 2 行がブラウザから頼まれた記録です。頼まれた URL は `/` と `/favicon.ico` です。返事はどちらも Day 4 のときのまま `404` です。時刻と `Debugger PIN` の数字はあなたの画面と違います。確かめたら Ctrl+C で止めます。
+ターミナルの下の 2 行がブラウザから頼まれたときのログです。頼まれた URL は `/` と `/favicon.ico` です。返事はどちらも Day 4 のときのまま `404` です。時刻と `Debugger PIN` の数字はあなたの画面と違います。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -439,7 +450,7 @@ git log --oneline
 
 `2 files changed` は 2 つのファイルを記録に入れたという意味です。入ったのは `config.py` と `app/__init__.py` です。`.env` は入っていません。`create mode` の行は `config.py` が今回初めて記録に入ったファイルだという印です。
 
-`git log --oneline` には記録が 3 行並びます。行の先頭の 7 文字はあなたの画面では違う文字になります。
+`git log --oneline` には記録が 3 行並びます。行の先頭の 7 文字は例で、あなたの画面では違う文字になります。下の 2 行は Day 4 の例と同じ番号です。
 
 ```text
 019453c 設定を config.py と .env に分ける
@@ -496,7 +507,7 @@ A. `16777216` のままです。`from_object` が写すのは大文字の名前�
 
 ## 次回予告
 
-明日の Day 6 ではブラウザで `/` を開いたときに出るトップページを作ります。
+明日の Day 6 ではブラウザで `/` を開いたときに出るトップページを作ります。使うのは Blueprint（URL を受け持つ関数を機能ごとにまとめた入れ物）とテンプレートです。
 
 今日まで `Not Found` だった画面に Day 3 で読んだ `base.html` の見た目が付きます。
 
@@ -505,6 +516,7 @@ A. `16777216` のままです。`from_object` が写すのは大文字の名前�
 ## 次に読むもの
 
 - 前の日: [Day 4](./day04_Gitで記録を始めcreate_appでアプリを起動する.md)
+- 次の日: [Day 6](./day06_Blueprintとテンプレートでトップページを出す.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
