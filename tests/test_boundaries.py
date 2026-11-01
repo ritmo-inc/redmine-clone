@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from app import db
+from tests.conftest import TestDataFactory
 
 NAME_OK = "a" * 50
 NAME_NG = "a" * 51
@@ -24,13 +25,20 @@ def _register(client, name, email):
     )
 
 
+def _login_user(client):
+    # Day 12 にはまだ /register が無いので、表に直接1人入れる
+    user = TestDataFactory.create_user(email="taro@example.com")
+    user.set_password("password123")
+    TestDataFactory.commit()
+
+
 @pytest.mark.day(12)
 @pytest.mark.parametrize(
     "next_url", ["///evil.example/", "/\x00/evil.example/", "/\x7f", "/\x0b/evil"]
 )
 def test_login_refuses_more_outside_next(client, next_url):
     # / が3本・表示できない文字を含む next はトップへ戻す
-    _register(client, "taro", "taro@example.com")
+    _login_user(client)
     response = client.post(
         "/login",
         query_string={"next": next_url},
@@ -43,7 +51,7 @@ def test_login_refuses_more_outside_next(client, next_url):
 @pytest.mark.day(12)
 def test_login_keeps_inside_next_with_japanese(client):
     # 日本語を含むサイトの中のパスは isprintable() が真なので、そのまま戻す
-    _register(client, "taro", "taro@example.com")
+    _login_user(client)
     response = client.post(
         "/login",
         query_string={"next": "/profile?q=原稿"},
