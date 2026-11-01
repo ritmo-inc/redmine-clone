@@ -38,16 +38,16 @@ Day 12 で、ログインの画面から CSRF トークンの見えない入力�
 
 ### `progress` と `progress-bar`
 
-Day 29 で、タスクを 1 件完了にした後の作業レポートです。外側の灰色の枠が `progress`、中の青い棒が `progress-bar` です。完了率が 66.7% なので、棒は枠の 3 分の 2 まで伸びています。
+Day 29 で、タスクを 1 件完了にした後の作業レポートです。外側の灰色の枠が `progress`、中の青い帯が `progress-bar` です。完了率が 66.7% なので、帯は枠の 3 分の 2 まで伸びています。プロジェクトの詳細（Day 17）とダッシュボード（Day 28）の帯は、`bg-success` の class を付けたので緑です。
 
-![タスクを1件完了にした後の作業レポート。総タスク数 3 件・完了タスク 2 件・完了率 66.7% で、青い棒が 3 分の 2 まで伸びている](./screenshots/day29/report-after.png)
+![タスクを1件完了にした後の作業レポート。総タスク数 3 件・完了タスク 2 件・完了率 66.7% で、青い帯が 3 分の 2 まで伸びている](./screenshots/day29/report-after.png)
 
 ## 記号・数字で始まる語
 
 | 用語 | 意味 | 初めて説明した Day |
 |---|---|---|
 | `0.0.0.0` | このパソコンのすべての入口で待ち受けることを表す書き方 | Day 14 |
-| 405 Method Not Allowed | その URL が受け付けない方法（POST だけの URL への GET など）で開いたときの返事 | Day 21 |
+| 405 Method Not Allowed | その URL が受け付けない方法（POST だけの URL への GET など）で開いたときの返事 | Day 18 |
 | 503 | 「今は応じられない」を表す返事の番号 | Day 28 |
 | `&&` | 左の命令が成功したときだけ、右の命令を動かす印 | Day 24 |
 | `{{ }}` | 中の式を実行し、結果をその場所に書き込む Jinja の印 | Day 6 |
@@ -164,7 +164,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `poetry run` | 後ろの命令を仮想環境の Python で実行する | Day 3 |
 | `POETRY_VIRTUALENVS_CREATE` | `false` にすると、Poetry が `.venv` を作らず、動いている Python へ部品を入れる | Day 24 |
 | PostgreSQL | サーバーで動かすデータベース。アプリはネットワーク越しに URL で接続する | Day 12 |
-| `progress` と `progress-bar` | Bootstrap の進み具合の棒。内側の棒が `width` の割合まで伸びる | Day 17 |
+| `progress` と `progress-bar` | Bootstrap の進み具合の帯。内側の帯が `width` の割合まで伸びる。色の class が無ければ青 | Day 17 |
 | `project.members.append` / `remove` | 中間テーブルに組の行を足す・消す書き方。`commit` で書き込まれる | Day 15 |
 | `@property` | メソッドを `()` 無しの属性のように読ませるデコレーター | Day 15 |
 | Python install manager | Windows で Python の版を入れ分ける道具。`py` 命令を用意する | Day 1 |
