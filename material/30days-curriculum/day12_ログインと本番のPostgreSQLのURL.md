@@ -126,7 +126,7 @@ user_bp = Blueprint("user", __name__)
 | `current_user`・`login_user` | ログイン中の人を見る・ログインの状態を Cookie に覚える |
 | `db`・`LoginForm`・`User` | 表を探す・届いた値を確かめる |
 
-残りの 7 つは今日は使いません。`abort`・`login_required`・`logout_user`・`check_password_hash`・`generate_password_hash`・`PasswordChangeForm`・`RegistrationForm` です。Day 13 でこのファイルに登録・ログアウト・パスワード変更を足すときに使います。VS Code が薄い色で出しても、そのまま進みます。
+残りの 7 つは今日は使いません。`abort`・`login_required`・`logout_user`・`check_password_hash`・`generate_password_hash`・`PasswordChangeForm`・`RegistrationForm` です。`abort` 以外の 6 つは、Day 13 でこのファイルに登録・ログアウト・パスワード変更を足すときに使います。`abort` を使うのは、Day 25 でこのファイルに管理者の画面を足すときです。VS Code が薄い色で出しても、そのまま進みます。
 
 `Blueprint("user", __name__)` の `"user"` は Blueprint の名前です。このファイルの関数のエンドポイントは `user.関数の名前` になります。`login` 関数なら `user.login` です。Day 10 で `login_manager.login_view = "user.login"` と書いたのは、この名前を先に決めていたからです。
 
@@ -157,9 +157,9 @@ def login():
 
 `# ◆ user_bp を置き換え` は「`user_bp` の行（真上のコメントを含む）を、ブロックの中身で置き換える」という印で、打ちません。最初の 2 行は 1 つ目のブロックと同じです。その下に空行を 2 行あけて `login` を書きます。
 
-`methods=["GET", "POST"]` が今日の新しい部分です。Day 6 の `main_bp` のトップページは GET だけでした。ログインの画面は 2 通りの注文を受けます。画面を開くときの GET と、ボタンを押して値を送るときの POST です。1 つの関数が両方を受け、`form.validate_on_submit()` で分けます。
+`methods=["GET", "POST"]` が今日の新しい部分です。Day 6 の `main_bp` のトップページは GET だけでした。ログインの画面は 2 通りのリクエストを受けます。画面を開くときの GET と、ボタンを押して値を送るときの POST です。1 つの関数が両方を受け、`form.validate_on_submit()` で分けます。
 
-| 注文 | `validate_on_submit()` | 通る行 |
+| リクエスト | `validate_on_submit()` | 通る行 |
 |------|------------------------|--------|
 | GET（画面を開いた） | `False`（Day 11 で見たとおり GET では確かめない） | 最後の `render_template` で空の画面を返す |
 | POST で決まりを満たさない | `False` | 最後の `render_template` でエラーの文つきの画面を返す |
@@ -412,7 +412,7 @@ content %}
 | `{{ field(class="form-control", required=True) }}` | 入力欄（`<input>`）。`class` と `required` を足して出す |
 | `{% for error in field.errors %}` | その欄が決まりを満たさなかったときの文を赤い小さな字で出す |
 
-`field(…)` の括弧の中に書いた `class="form-control"` は、出てくる `<input>` にそのまま属性として付きます。Bootstrap の `form-control` は入力欄を横いっぱいの枠にする class です。`required=True` は `required` 属性になり、空のまま押すとブラウザが送る前に止めます。サーバーの `DataRequired()` と二重になりますが、ブラウザで止まれば注文を 1 回減らせます。
+`field(…)` の括弧の中に書いた `class="form-control"` は、出てくる `<input>` にそのまま属性として付きます。Bootstrap の `form-control` は入力欄を横いっぱいの枠にする class です。`required=True` は `required` 属性になり、空のまま押すとブラウザが送る前に止めます。サーバーの `DataRequired()` と二重になりますが、ブラウザで止まればリクエストを 1 回減らせます。
 
 `form.hidden_tag()` が今日の安全の要です。Day 11 では、画面を通らずに送ったので `csrf_token` が無いと断られました。この 1 行が画面を開くたびに合言葉を作り、`<input type="hidden" name="csrf_token" value="…">` として埋め込みます。合言葉がどう攻撃を防ぐかは Step 3 で説明します。
 
@@ -461,9 +461,9 @@ poetry run flask shell
 
 #### CSRF とは何か
 
-Day 10 で見たとおり、ログインするとブラウザはセッションの Cookie を持ちます。ブラウザはこのアプリへ注文を送るたびに、その Cookie を自動で付けます。注文がどの画面から出たかは問いません。
+Day 10 で見たとおり、ログインするとブラウザはセッションの Cookie を持ちます。ブラウザはこのアプリへリクエストを送るたびに、その Cookie を自動で付けます。リクエストがどの画面から出たかは問いません。
 
-そこを突くのが CSRF（クロスサイト・リクエスト・フォージェリ。別のサイトから注文を偽って送らせる攻撃）です。悪い人が自分のサイトに、このアプリの `/tasks/1/delete/`（後の Day で作るタスクの削除）へ POST するフォームを置いたとします。あなたがログインしたままそのサイトを開くと、フォームが勝手に送られます。注文にはあなたの Cookie が付いているので、アプリから見るとあなたの操作と区別できません。
+そこを突くのが CSRF（クロスサイト・リクエスト・フォージェリ。別のサイトからリクエストを偽って送らせる攻撃）です。悪い人が自分のサイトに、このアプリの `/tasks/1/delete/`（後の Day で作るタスクの削除）へ POST するフォームを置いたとします。あなたがログインしたままそのサイトを開くと、フォームが勝手に送られます。リクエストにはあなたの Cookie が付いているので、アプリから見るとあなたの操作と区別できません。
 
 ```mermaid
 sequenceDiagram
@@ -476,7 +476,7 @@ sequenceDiagram
     A-->>B: 400 The CSRF token is missing.
 ```
 
-対策が CSRF トークン（合言葉）です。アプリは自分の画面を返すときだけ、`hidden_tag()` で合言葉を入れておきます。合言葉はセッションと組で確かめられるので、悪いサイトは正しい値を用意できません。POST に正しい合言葉が無ければ、ビュー関数を動かす前に 400（Bad Request。注文の形が正しくない）で断ります。Day 5 の `SESSION_COOKIE_SAMESITE = "Lax"`（別のサイトからの POST に Cookie を付けない設定）と合わせて二重の守りになります。
+対策が CSRF トークン（合言葉）です。アプリは自分の画面を返すときだけ、`hidden_tag()` で合言葉を入れておきます。合言葉はセッションと組で確かめられるので、悪いサイトは正しい値を用意できません。POST に正しい合言葉が無ければ、ビュー関数を動かす前に 400（Bad Request。リクエストの形が正しくない）で断ります。Day 5 の `SESSION_COOKIE_SAMESITE = "Lax"`（別のサイトからの POST に Cookie を付けない設定）と合わせて二重の守りになります。
 
 #### CSRF の保護をつなぐ
 
@@ -502,7 +502,7 @@ csrf: CSRFProtect = CSRFProtect()
 
 `CSRFProtect` は、アプリに届く POST を全部、ビュー関数より先に確かめる部品です。Day 11 の `FlaskForm` も自分のフォームの合言葉は確かめます。ただ、それは `validate_on_submit()` を呼んだときだけです。後の Day で作る削除のボタンのように、フォームクラスを使わない POST もあります。`CSRFProtect` を 1 か所つなげば、そうした POST も合言葉が無ければ断れます。`db`・`login_manager` と同じく、部品を `create_app` の外で作り、中でアプリとつなぎます。
 
-作者が使うテストでは、設定の `WTF_CSRF_ENABLED` を `False` にして合言葉の確かめを切っています。テストは画面を開かずに POST を直接送るので、合言葉を受け取る手順がありません。Day 11 の `flask shell` で `meta={"csrf": False}` を渡したのと同じ理由です。ブラウザで使うときは、確かめはずっと有効です。
+この教材の作者は、アプリが正しく動くかを自動で確かめるプログラム（テスト）を別に持っています。テストはあなたの ZIP には入っていないので、あなたが打つことも動かすこともありません。そのテストでは、設定の `WTF_CSRF_ENABLED` を `False` にして合言葉の確かめを切っています。テストは画面を開かずに POST を直接送るので、合言葉を受け取る手順がありません。Day 11 の `flask shell` で `meta={"csrf": False}` を渡したのと同じ理由です。ブラウザで使うときは、確かめはずっと有効です。
 
 #### create_app に CSRF の保護と user_bp をつなぐ
 
@@ -749,7 +749,7 @@ poetry run flask shell
 True
 ```
 
-`app.test_request_context()` は Day 10 と Day 11 で使った「注文が 1 回届いている最中」の状態です。`render_template("main/index.html")` は `base.html` を外枠にしたトップページの HTML を文字列で返します。その中に `/login` があるので `True` です。`with` の中は Step 3 と同じく、空白 4 つを打ってから書き、Enter を 2 回押します。確かめたら `exit()` で閉じます。
+`app.test_request_context()` は Day 10 と Day 11 で使った「リクエストが 1 回届いている最中」の状態です。`render_template("main/index.html")` は `base.html` を外枠にしたトップページの HTML を文字列で返します。その中に `/login` があるので `True` です。`with` の中は Step 3 と同じく、空白 4 つを打ってから書き、Enter を 2 回押します。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -954,7 +954,7 @@ git log --oneline -1
 
 ブラウザでログインできるようになりました。画面を開く GET と、値を送る POST を 1 つのビュー関数で受け、成功したら `redirect` でトップページへ送ります。パスワードが違えば `flash` の知らせを出して画面を返し直します。
 
-POST には合言葉が要るようになりました。自分の画面から送られた注文だけを受け付けます。合言葉を消して送ると 400 で断られることも、自分の手で確かめました。
+POST には合言葉が要るようになりました。自分の画面から送られたリクエストだけを受け付けます。合言葉を消して送ると 400 で断られることも、自分の手で確かめました。
 
 `DATABASE_URL` に `postgres://` や `postgresql://` の URL が来ても、`postgresql+psycopg://` に直してドライバ付きで接続口を作れます。アプリを公開する日に、コードを直す必要はありません。
 
@@ -962,7 +962,7 @@ POST には合言葉が要るようになりました。自分の画面から送
 
 | 用語 | 意味 |
 |------|------|
-| CSRF | 別のサイトから、ログイン中の人のブラウザに注文を偽って送らせる攻撃 |
+| CSRF | 別のサイトから、ログイン中の人のブラウザにリクエストを偽って送らせる攻撃 |
 | CSRF トークン | 自分の画面にだけ入れる合言葉。`form.hidden_tag()` が見えない入力欄として出す |
 | `CSRFProtect` | アプリに届く POST を全部、ビュー関数より先に確かめる部品。合言葉が無ければ 400 で断る |
 | `url_for("エンドポイント")` | エンドポイントの名前から URL を作る関数 |
