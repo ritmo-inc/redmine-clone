@@ -149,7 +149,7 @@ class RegistrationForm(FlaskForm):
     )
     email = StringField(
         "メールアドレス",
-        validators=[DataRequired(), Email()],
+        validators=[DataRequired(), Email(), Length(max=120)],
         render_kw={"placeholder": "メールアドレスを入力"},
     )
     password = PasswordField(
@@ -169,10 +169,13 @@ class RegistrationForm(FlaskForm):
 | 新しく出たもの | 意味 |
 |---------------|------|
 | `Length(min=2, max=50)` | 2 文字以上 50 文字以下であること |
+| `Length(max=120)` | 120 文字以下であること。`min=` を書かなければ、下の限りは決めない |
 | `message="…"` | 決まりを満たさないときのエラーの文。書かなければ `Field must be at least 8 characters long.` のような英語の文になる |
 | `render_kw={"placeholder": "…"}` | 画面の入力欄に HTML の属性を足す。`placeholder` は空の欄に薄く出る見本の文字 |
 
 登録のフォームのメールアドレスは `EmailField` ではなく `StringField` です。2 つの違いは、画面の入力欄の `type` だけです。`EmailField` は `type="email"` になり、ブラウザが送る前に形を確かめます。ただしブラウザの確かめは、送る人が外すこともできます。だからどちらの欄にも `Email()` を付け、サーバーの側でも必ず確かめます。
+
+メールアドレスの `Length(max=120)` は、Day 8 の `User` の `email` 列が `db.String(120)` だからです。形の合った長いメールアドレスは `Email()` を通ります。そのまま表に入れると列の長さを超えます。公開に使うデータベース（Day 12 で準備する PostgreSQL）は、保存の時点でエラーを出します。フォームで 120 文字を超える値を断っておけば、表へ入れる前に、どの欄が長すぎたかを画面で知らせられます。
 
 #### 3 つ目のブロック: 確認用のパスワードと送信ボタン
 
