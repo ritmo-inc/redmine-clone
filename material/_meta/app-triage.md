@@ -478,3 +478,6 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
 - `CommentEditForm.cancel`（`SubmitField`）を消した。編集画面は「キャンセル」をリンク（タスク詳細へ戻る）で出していて、この欄はどこにも描かれず、
   `edit_comment` も読んでいなかった。Day 23 の本文は「cancel が届いたら保存せずに戻る」と、実装の無い動きを約束していた（通し読みの指摘）。
   使っていない欄なので消した（決定「残骸は消す」）。pytest 151 passed・ci-fast rc=0・check_day_budget 緑。reader-tree は Day 23 の forms/comment.py の Step を fix-step で直した。
+- プロジェクト詳細の削除の確認の文（`project/detail.html`）が「タスクがあるプロジェクトは削除できません。」のままだった。F4 で `Project.tasks` に
+  cascade を付けてからは、タスクとコメントも一緒に消える。押した人が「消えない」と思って押すと、タスクが消える。文を
+  「このプロジェクトを、タスクとコメントも一緒に削除します。取り消せません。」にした（通し読みの指摘）。行数は変わらない。reader-tree は Day 22 Step 3 を fix-step で直した。
