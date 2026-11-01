@@ -107,8 +107,8 @@ def edit_profile():
             flash("名前とメールアドレスを入力してください。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
-        # 表の列の長さ（name は登録画面と同じ50文字、email は120文字）を超えると、
-        # PostgreSQL は保存のときにエラーを出して 500 になるので、先に断る
+        # 名前は登録画面と同じ50文字まで。メールは列の長さの120文字まで。列より長い値は
+        # PostgreSQL が保存のときに断って 500 になるので、保存の前に断る
         if len(name) > 50 or len(email) > 120:
             flash(
                 "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
@@ -201,8 +201,8 @@ def edit_user(user_id):
             flash("名前とメールアドレスを入力してください。", "error")
             return render_template("user/edit_user.html", user=user)
 
-        # 表の列の長さ（name は登録画面と同じ50文字、email は120文字）を超えると、
-        # PostgreSQL は保存のときにエラーを出して 500 になるので、先に断る
+        # 名前は登録画面と同じ50文字まで。メールは列の長さの120文字まで。列より長い値は
+        # PostgreSQL が保存のときに断って 500 になるので、保存の前に断る
         if len(name) > 50 or len(email) > 120:
             flash(
                 "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
