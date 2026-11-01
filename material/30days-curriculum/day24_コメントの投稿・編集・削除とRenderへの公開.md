@@ -418,7 +418,7 @@ app/
 {# ... #}
 ```
 
-`{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 19 行を差し込みます。
+`{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 18 行を差し込みます。
 
 `{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
 
@@ -497,7 +497,7 @@ sequenceDiagram
 
 #### 確認方法
 
-`poetry run flask run --debug` で起動し、ログインして、ナビの「タスク」から `11月号の原稿を書く` を開きます。まだ `comment_bp` を登録していないので、画面はエラーになります。
+`poetry run flask run --debug` で起動し、はなこ（`hanako@example.com`）でログインして、ナビの「タスク」から `11月号の原稿を書く` を開きます。まだ `comment_bp` を登録していないので、画面はエラーになります。
 
 ```text
 werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'comment.edit_comment' with values ['comment_id']. Did you mean 'project.edit' instead?
@@ -578,7 +578,7 @@ main.index                 GET        /
 |-----------------|------|--------|
 | 詳細画面が `BuildError` のまま | `app.register_blueprint(comment_bp)` の行が無い。またはファイルを保存していない | 保存して起動し直す。Ctrl+C で止めてから `poetry run flask run --debug` を打ち直す |
 | `NameError: name 'comment_bp' is not defined` | `register_blueprint` の行だけ足して、`from app.routes.comment import comment_bp` の行が無い | `from app.routes.main …` の行の上に import の行を足す |
-| `ValueError: The name 'comment' is already registered for a different blueprint.` で始まる文 | `register_blueprint(comment_bp)` の行を 2 回書いた | 2 行のうち 1 行を消す |
+| `ValueError: The name 'comment' is already registered for this blueprint.` で始まる文 | `register_blueprint(comment_bp)` の行を 2 回書いた | 2 行のうち 1 行を消す |
 
 ### Step 5: render.yaml を書く（branch は main）（24分）
 
@@ -661,8 +661,12 @@ services:
 | `type` | `web` | ブラウザから開ける web サービスを作る |
 | `name` | `redmine-clone` | Render の画面でサービスを見分ける名前 |
 | `runtime` | `python` | Python が入ったサーバーを使う |
-| `plan` | `free` | 料金のかからない plan で作る。使える範囲に制限があり、その中身は Render の説明書にある |
+| `plan` | `free` | 料金のかからない plan で作る。使える範囲に制限がある（下で説明する） |
 | `branch` | `main` | GitHub のどのブランチのコードを使うか |
+
+free の plan で何がどこまで使えるかは、Render の料金の案内のページ（Pricing）と、説明書（Docs）の free の plan を説明したページに書いてあります。中身は Render の都合で変わるので、この教材には写しません。ファイルの下のほうの `databases:` の `plan: free` も同じで、無料のデータベースには、使える量の制限や、一定の期間で使えなくなる期限が付くことがあります。
+
+Render の画面で、有料の plan へ切り替えるように求められたり、支払いの情報を入れるように求められたりしても、お金を払う必要はありません。そこで本番の作業を止めて、Step 7 の「本番に載せられないときの進め方」のとおり、手元で続けます。Day 25 から Day 30 の機能は、どれも手元の `flask run` で作って確かめられます。
 
 `main` は、Day 18 に GitHub へ送ったブランチの名前です。手元の `git status` の 1 行目が `On branch main` なら、このままで合っています。違うブランチの名前を書くと、push しても Render はそのコードを使いません。
 
@@ -843,7 +847,7 @@ Press CTRL+C to quit
 
 #### hanako で投稿する
 
-自分のユーザーでログインし、`11月号の原稿を書く` の詳細画面を開きます。入力欄に次の 2 行を打ち、「コメント投稿」を押します。1 行目の後で Enter を押して改行します。
+自分のユーザー（はなこ、`hanako@example.com`）でログインし、`11月号の原稿を書く` の詳細画面を開きます。Day 23 の最後のままなら、もうはなこでログインしています。ナビの右端が `taro` なら「ログアウト」を押してから、はなこでログインし直します。入力欄に次の 2 行を打ち、「コメント投稿」を押します。1 行目の後で Enter を押して改行します。
 
 ```text
 1行目です
@@ -1063,8 +1067,10 @@ Render がデータベースを作り、web サービスの build と起動を�
 | build | `Poetry (version 2.5.1)` | `POETRY_VERSION` の版が使われた |
 | build | `poetry install` の後に、エラーの赤い行が出ない | 部品が入った |
 | 起動 | `Context impl PostgresqlImpl.` | `flask db upgrade` が PostgreSQL につないだ |
-| 起動 | `Running upgrade` で始まる行が 5 行 | Day 9・14・15・16・23 の記録が順に当たった |
-| 起動 | `Listening at: http://0.0.0.0:` で始まる行と `Booting worker` が 2 行 | gunicorn が起動した |
+| 起動 | `Running upgrade` を含む行が 5 行 | Day 9・14・15・16・23 の記録が順に当たった |
+| 起動 | `Listening at: http://0.0.0.0:` を含む行と、`Booting worker` を含む行が 2 行 | gunicorn が起動した |
+
+Render のログの行の頭には、時刻などが付くことがあります。だから探す文字が行のどこかに含まれていれば、その行が出たと見ます。
 
 `Context impl` の行は、手元の Step 5 では `SQLiteImpl` でした。本番では `PostgresqlImpl` になります。`DATABASE_URL` に Render のデータベースの URL が入り、Day 12 の関数で PostgreSQL の接続口ができた印です。`Running upgrade` の行の番号は、Day 23 までに手元で `flask db migrate` が作った記録の番号です。
 
@@ -1082,7 +1088,14 @@ free の plan では、最初の表示に時間がかかることがあります
 
 #### 本番に載せられないときの進め方
 
-次の 3 つのどれかで止まったときは、今日は本番への公開をしません。plan が free にならないとき、支払いの情報を求められたとき、Blueprint のメニューが見つからないときです。Render の画面は閉じ、支払いの情報は入れないままにします。
+次の 4 つのどれかで止まったときは、今日は本番への公開をしません。
+
+1. plan が free にならない
+2. 支払いの情報を求められた
+3. Blueprint のメニューが見つからない
+4. build や起動が失敗し、下の「よくあるエラー」の表に当てはまる行が無い。または表の直し方を試しても、同じ赤い行が出続ける
+
+Render の画面は閉じ、支払いの情報は入れないままにします。4 で止まったときは、ログの最初のエラーの行を書き写しておきます。手元の `render.yaml` が Step 5 のコードと 1 行ずつ同じになっているかを確かめ、違いがあれば直して commit・push しておくと、後で公開し直すときに同じ所で止まりにくくなります。
 
 アプリの機能を作る作業は、すべて手元の `http://127.0.0.1:5000` で進められます。Day 25〜30 の手元で動かす Step は、そのまま進めます。`git push` も今までどおり打ちます。GitHub に記録が残るので、後で公開するときにそのまま使えます。
 
@@ -1102,7 +1115,7 @@ free の plan では、最初の表示に時間がかかることがあります
 
 #### よくあるエラー
 
-最初に、ログの中で最初に出た赤い行（エラーの行）を探して読みます。後ろの行は、最初のエラーに引きずられて出ていることが多いからです。その行を、次の表と `render.yaml` に照らします。
+最初に、ログの中でいちばん上に出たエラーの行を探して読みます。エラーの行は赤い色で出ることが多いですが、色が付かないこともあります。色で見つからなければ、`Traceback` か `Error` を含む行を上から探します。後ろの行は、最初のエラーに引きずられて出ていることが多いからです。その行を、次の表と `render.yaml` に照らします。
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
@@ -1114,7 +1127,8 @@ free の plan では、最初の表示に時間がかかることがあります
 | 起動のログに `ValueError: DATABASE_URL の` で始まる行 | `DATABASE_URL` の `fromDatabase` の `name` と、`databases:` の `name` が違う | 2 か所の名前を `redmine-db` にそろえて commit・push する |
 | 本番の詳細画面で `500 問題が発生しました` と出て、ログの最後に `relation "comments" does not exist` を含む行がある | Day 23 の `migrations/versions` の記録を commit していない | 手元で `git status` を打ち、`migrations/versions` の記録のファイルを commit・push する |
 | 本番でログインしても、すぐログイン画面に戻される | 本番の URL を `http://` で開いている | アドレスバーの URL を `https://` で始まる形に直して開き直す |
-| 本番の URL を開いても、画面が白いまま長く変わらない | free の plan で、最初の表示に時間がかかっている | しばらく待ってから再読み込みする。何度読み込み直しても開かなければ、ログの最初の赤い行を読む |
+| 本番の URL を開いても、画面が白いまま長く変わらない | free の plan で、最初の表示に時間がかかっている | しばらく待ってから再読み込みする。何度読み込み直しても開かなければ、ログの最初のエラーの行を読む |
+| ログの最初のエラーの行が、この表のどれにも当てはまらない | この教材を作るときに起きなかった失敗 | 手元の `render.yaml` が Step 5 のコードと 1 行ずつ同じかを確かめ、違いがあれば直して commit・push する。それでも同じ行が出るなら、本番の作業はそこで止め、「本番に載せられないときの進め方」のとおり手元で続ける |
 
 ## 今日手に入れたもの
 
@@ -1166,6 +1180,8 @@ A. `&&` は左の命令が成功したときだけ右を動かすので、gunico
 
 ## 次に読むもの
 
+- 前の日: [Day 23](./day23_Commentモデルとコメントのフォーム.md)
+- 次の日: [Day 25](./day25_管理者のユーザー管理.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
