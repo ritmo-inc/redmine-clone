@@ -303,7 +303,7 @@ def create():
 
 #### 送られた内容でタスクを作る
 
-`create` を置き換えて、保存の処理を足します。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 16 行が入ります。
+`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みです。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 16 行が入ります。
 
 ```python
 # filepath: app/routes/task.py
@@ -311,23 +311,40 @@ def create():
 # ...
     form = _task_form(projects)
     if form.validate_on_submit():
-        new_task = Task()
-        new_task.title = form.title.data
-        new_task.description = form.description.data
-        new_task.project_id = form.project_id.data
-        new_task.created_by = current_user.id
-        new_task.assignee_id = form.assignee_id.data or None
-        new_task.status = TaskStatus(form.status_id.data)
-        new_task.priority = form.priority.data
-        new_task.due_date = form.due_date.data
+        try:
+            new_task = Task()
+            new_task.title = form.title.data
+            new_task.description = form.description.data
 
-        db.session.add(new_task)
-        db.session.commit()
+            db.session.add(new_task)
+            db.session.commit()
 
-        flash("タスクが作成されました。", "success")
-        return redirect(url_for("task.detail", task_id=new_task.id))
+            flash("タスクが作成されました。", "success")
+            return redirect(url_for("task.detail", task_id=new_task.id))
+
+        except Exception:
+            db.session.rollback()
+            flash("タスクの作成に失敗しました。", "error")
 
     return render_template("task/new.html", form=form)
+```
+
+2 回目は、残りの項目を入れる 6 行です。`new_task.description = …` の行と、空行をはさんだ `db.session.add(new_task)` の行の間に入ります。
+
+```python
+# filepath: app/routes/task.py
+# ◆ create を置き換え
+# ...
+            new_task.description = form.description.data
+            new_task.project_id = form.project_id.data
+            new_task.created_by = current_user.id
+            new_task.assignee_id = form.assignee_id.data or None
+            new_task.status = TaskStatus(form.status_id.data)
+            new_task.priority = form.priority.data
+            new_task.due_date = form.due_date.data
+
+            db.session.add(new_task)
+# ...
 ```
 
 1 つの `create` が、画面を出す GET と保存する POST の両方を受けます。どちらも上から順に同じ行を通ります。分かれ道は `validate_on_submit()` の結果の 1 か所です。
@@ -359,6 +376,36 @@ sequenceDiagram
 | `TaskStatus(form.status_id.data)` | フォームから来るのは `"todo"` の文字。`TaskStatus`（Day 16）の値に直してから入れる |
 
 保存の後は `redirect` で詳細画面へ送ります。保存した直後の画面で再読み込みを押しても、送られるのは詳細画面の GET です。同じタスクが 2 件できることはありません。`new_task.id` は `commit` の時点でデータベースが振った番号です。
+
+#### 保存に失敗したら作成画面に戻す
+
+値を入れる行から `redirect` までは、すべて `try:` の中にあります。Day 18 のプロジェクトの作成と同じ形です。`try:` の中のどこかで例外（Python が「この先へ進めない」と知らせるエラー）が起きると、残りの行を飛ばして `except Exception:` の下へ進みます。うまくいったときは `try:` の中の `return redirect(…)` で関数を抜けるので、`except` の行は通りません。
+
+```mermaid
+flowchart TD
+    A["validate_on_submit が True"] --> B["try の中で値を入れ、<br>add・commit"]
+    B -- 最後まで進んだ --> C["詳細画面へ redirect"]
+    B -- 途中で例外 --> D["except で rollback し、<br>失敗を flash"]
+    D --> E["作成画面を出し直す<br>（入力した値は残る）"]
+```
+
+例外が起きうる場所は 2 つあります。
+
+| どこで | 何が起きるか |
+|--------|-------------|
+| `db.session.commit()` | データベースのファイルに書き込めないなどの理由で、保存が止まる |
+| `new_task.description = …` のような値を入れる行 | 明日の Day 20 で、モデルに入力の決まり（説明は 1000 文字まで、など）を足します。決まりに外れた値を入れた行で例外になります |
+
+2 つ目は具体的に考えてみましょう。`TaskForm` の説明の欄には文字数の決まりがありません。そのため説明に 1001 文字を貼って送ると、`validate_on_submit()` は `True` を返します。Day 20 の後は、`new_task.description = …` の行でモデルの検査が例外を投げます。`try` と `except` が無いと、ブラウザには「Internal Server Error」（500 のエラー）の画面が出ます。入力した内容も消えます。
+
+`except` の下の 2 行で、その事態を防ぎます。
+
+| 行 | 何をするか |
+|----|-----------|
+| `db.session.rollback()` | `add` までした書きかけの変更を取り消す。取り消さないと、失敗した変更が次の保存に混ざる |
+| `flash("タスクの作成に失敗しました。", "error")` | 赤い枠で失敗を知らせる |
+
+`except` の後は関数の最後の `render_template` に進み、入力した値の入った作成画面を返します。説明を短くすれば、そのままもう一度「保存」を押せます。
 
 #### 権限を判定する 4 つの関数
 
@@ -465,6 +512,8 @@ Step 1 のエラーが消え、`task.create` と `task.detail` の 2 行が増�
 | `ImportError: cannot import name 'task_bp' from 'app.routes.task'` | `task_bp = Blueprint(…)` の行が無いか、名前の綴りが違う | 最初のコードの最後の行を見直す |
 | `ImportError: cannot import name 'TaskForm' from 'app.forms.task'` | `app/forms/task.py`（Day 16）のクラス名が違う | `class TaskForm(FlaskForm):` になっているかを見る |
 | `AssertionError: View function mapping is overwriting an existing endpoint function: task.detail` | `detail` を 2 回書いた | 同じ名前の `def detail` が 2 つ無いかを探し、片方を消す |
+| `SyntaxError: expected 'except' or 'finally' block` | `create` の `try:` の下に `except Exception:` が無い。または `except` の字下げが `try:` とずれた | `try:` と `except Exception:` の行頭を空白 8 つでそろえる |
+| `IndentationError: expected an indented block after 'try' statement` | `try:` の下の行を、`try:` より深く字下げしていない | `new_task = Task()` から `return redirect(…)` までを空白 12 個にそろえる |
 
 ### Step 3: 共通フォームを書く（12分）
 
@@ -773,7 +822,7 @@ False
 | プロジェクトの欄の下に `This field is required.` | プロジェクトを選ばずに保存した。「プロジェクトを選択」は `0` で、空と同じに扱われる | プロジェクトを選んで保存し直す |
 | 期限の欄の下に `期限は現在日付より後に設定してください` | 期限に今日より前の日を入れた | 今日より後の日付にする |
 | タイトルの欄から入力を促す吹き出しが出て、送信されない（英語の画面では `Please fill out this field.`） | タイトルが空。ブラウザが送る前に止めた | タイトルを入れる |
-| `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'task.detial'` で始まる文 | `url_for` の中の名前の綴りが違う。タスクは保存されている | 末尾の `Did you mean 'task.detail' instead?` を見て綴りを直す |
+| 作成画面に戻り、赤い枠で「タスクの作成に失敗しました。」と出る | `create` の `try:` の中のどこかで例外が起きた。よくあるのは `url_for("task.detail", …)` の綴り違い（`task.detial` など）で、このときタスクは `commit` で保存済み | `try:` の中の行を Step 2 のコードと 1 字ずつ見比べて直す。`/tasks/1/` を開くと、保存済みかどうかが分かる |
 | プロジェクト一覧に戻され「このタスクにはアクセスできません。」と出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
 | 「404 ページが見つかりません」の画面 | その番号のタスクが無い | ターミナルの `GET /tasks/…/` の番号を見直す |
 
