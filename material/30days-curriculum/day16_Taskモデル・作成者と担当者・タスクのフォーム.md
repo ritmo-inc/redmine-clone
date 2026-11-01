@@ -473,7 +473,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Project(project)]' has no pro
 | `cascade=` なし | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` で止まる |
 | `cascade="all, delete-orphan"` | プロジェクトと一緒に、そのタスクも消える |
 
-上の表の結果は、Day 16 を終えたツリーで表を作り、プロジェクトとタスクを 1 件ずつ保存してから消して確かめたものです。プロジェクトを消す画面は後の Day で作ります。この 1 行が無いと、タスクの入ったプロジェクトを消したときにエラーの画面（500）になります。
+上の表の結果は、Day 16 を終えたツリーで表を作り、プロジェクトとタスクを 1 件ずつ保存してから消して確かめたものです。プロジェクトを消す画面は後の Day で作ります。この 1 行が無いと、タスクの入ったプロジェクトはその画面からも消せません。データベースが `project_id` を空にするのを断るからです。
 
 `all` は、プロジェクトに対する保存や削除の操作を、そのタスクにも続けて行うという意味です。`delete-orphan` の orphan は「親のいないもの」です。`p.tasks` のリストから外したタスクは親のプロジェクトを失うので、それも消します。どちらも、プロジェクトの無いタスクを表に残さないための指定です。
 
@@ -1073,9 +1073,6 @@ poetry run flask shell
 
 ```text
 >>> p = db.session.execute(db.select(Project).filter_by(name="社内報の作成")).scalar_one()
->>> for t in p.tasks:
-...     db.session.delete(t)
-...
 >>> db.session.delete(p)
 >>> db.session.commit()
 >>> db.session.execute(db.select(Task)).scalars().all()
@@ -1084,9 +1081,7 @@ poetry run flask shell
 []
 ```
 
-`for` の次の行は空白 4 つを打ってから書き、Enter を 2 回押します。
-
-タスクを先に消してから、プロジェクトを消しています。順番を逆にすると、SQLAlchemy は残ったタスクの `project_id` を空にしようとします。`project_id` は空にできない列なので、`NOT NULL constraint failed: task.project_id` で止まります。後の Day で作るプロジェクトの削除の画面も、タスクが残っているプロジェクトは消せません。最後の 2 行の `[]` で、表が空に戻ったことを確かめました。`exit()` で閉じます。
+消すように頼んだのはプロジェクトだけです。それでもタスクの表まで `[]` になりました。Step 3 で `tasks` に書いた `cascade="all, delete-orphan"` が、プロジェクトの 2 件のタスクも一緒に消したからです。後の Day で作るプロジェクトの削除の画面も同じ動きで、タスクの入ったプロジェクトを消すと、そのタスクもまとめて消えます。最後の 2 行の `[]` で、表が空に戻ったことを確かめました。`exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -1099,7 +1094,8 @@ poetry run flask shell
 |-----------------|------|--------|
 | ログインした後の画面が `InvalidRequestError: When initializing mapper …` になる | Step 4 の 1 行が無い | Step 4 をやり直し、`flask run` を起動し直す |
 | 「担当タスク」が `0 件` のまま | Step 6 の `t2` に `assignee=taro` を書かなかった、またはまだ保存していない | Step 6 の `flask shell` をやり直す |
-| `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` | タスクより先にプロジェクトを消した | `db.session.rollback()` を打ち、`p = …` の行から打ち直す |
+| 片付けの `commit()` で `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` が出る | Step 3 の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Step 3 の 1 つ目のブロックと見比べて足し、保存してから `flask shell` を開き直して `p = …` の行から打ち直す |
+| 片付けの 1 行目が `sqlalchemy.exc.NoResultFound` で止まる | Step 6 のプロジェクトがもう無い（前に片付けを済ませた） | 最後の 2 行を打ち、どちらも `[]` なら片付けは済んでいる |
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
 ### Step 8: git add と git commit でこの Day の終わりを残す（3分）
@@ -1212,6 +1208,8 @@ A. `'DONE'` です。SQLAlchemy の Enum 列は、Enum の値（`'done'`）で�
 
 ## 次に読むもの
 
+- 前の日: [Day 15](./day15_プロジェクトのメンバー・状態と優先度のEnum・フォーム.md)
+- 次の日: [Day 17](./day17_プロジェクトの一覧と詳細テンプレートフィルター.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
