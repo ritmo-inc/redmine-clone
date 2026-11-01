@@ -144,21 +144,17 @@ class RegistrationForm(FlaskForm):
 
     name = StringField(
         "ユーザー名",
+        # 検証の前に前後の空白を落とす。保存する値と同じ値で長さと重複を見るため
+        filters=[lambda value: (value or "").strip()],
         validators=[DataRequired(), Length(min=2, max=50)],
         render_kw={"placeholder": "ユーザー名を入力"},
     )
     email = StringField(
         "メールアドレス",
+        # 小文字にすると長くなる文字もあるので、小文字にしてから長さを数える
+        filters=[lambda value: (value or "").strip().lower()],
         validators=[DataRequired(), Email(), Length(max=120)],
         render_kw={"placeholder": "メールアドレスを入力"},
-    )
-    password = PasswordField(
-        "パスワード",
-        validators=[
-            DataRequired(),
-            Length(min=8, message="パスワードは最低8文字以上必要です"),
-        ],
-        render_kw={"placeholder": "パスワードを入力"},
     )
 ```
 
@@ -170,20 +166,32 @@ class RegistrationForm(FlaskForm):
 |---------------|------|
 | `Length(min=2, max=50)` | 2 文字以上 50 文字以下であること |
 | `Length(max=120)` | 120 文字以下であること。`min=` を書かなければ、下の限りは決めない |
-| `message="…"` | 決まりを満たさないときのエラーの文。書かなければ `Field must be at least 8 characters long.` のような英語の文になる |
+| `filters=[…]` | 届いた値を、決まりで確かめる前に作り直す処理の並び。作り直した値が `form.name.data` に入る |
+| `lambda value: …` | 名前を付けない小さな関数。`value` を受け取り、`:` の右の式の結果を返す |
+| `(value or "")` | 欄が送られてこなかったとき `value` は `None` になる。そのときは空の文字に代える |
 | `render_kw={"placeholder": "…"}` | 画面の入力欄に HTML の属性を足す。`placeholder` は空の欄に薄く出る見本の文字 |
 
 登録のフォームのメールアドレスは `EmailField` ではなく `StringField` です。2 つの違いは、画面の入力欄の `type` だけです。`EmailField` は `type="email"` になり、ブラウザが送る前に形を確かめます。ただしブラウザの確かめは、送る人が外すこともできます。だからどちらの欄にも `Email()` を付け、サーバーの側でも必ず確かめます。
 
 メールアドレスの `Length(max=120)` は、Day 8 の `User` の `email` 列が `db.String(120)` だからです。形の合った長いメールアドレスは `Email()` を通ります。そのまま表に入れると列の長さを超えます。公開に使うデータベース（Day 12 で準備する PostgreSQL）は、保存の時点でエラーを出します。フォームで 120 文字を超える値を断っておけば、表へ入れる前に、どの欄が長すぎたかを画面で知らせられます。
 
-#### 3 つ目のブロック: 確認用のパスワードと送信ボタン
+`filters` を付けるのは、確かめる値と表に入れる値を同じにするためです。Day 13 の登録の処理は、名前の前後の空白を落とし、メールアドレスを小文字にしてから表に入れます。`filters` が無いと、`Taro ` と最後に空白を付けた名前は、表にいる `Taro` と別の名前として重複の確かめを通ります。保存するときに空白が落ちて同じ名前になり、表の「同じ名前は 1 人だけ」の決まりに当たって 500 のエラーになります。メールアドレスの `İ` のように、小文字にすると 2 文字に増える文字もあります。小文字にしてから長さを数えれば、120 文字を超える値を画面で断れます。
 
-`password` の欄の下に 2 つの欄を足します。
+#### 3 つ目のブロック: パスワード・確認用のパスワード・送信ボタン
+
+`email` の欄の下に 3 つの欄を足します。
 
 ```python
 # filepath: app/forms/user.py
-# ◆ RegistrationForm.password の後に追加
+# ◆ RegistrationForm.email の後に追加
+    password = PasswordField(
+        "パスワード",
+        validators=[
+            DataRequired(),
+            Length(min=8, message="パスワードは最低8文字以上必要です"),
+        ],
+        render_kw={"placeholder": "パスワードを入力"},
+    )
     password_confirm = PasswordField(
         "パスワードを確認",
         validators=[
@@ -195,7 +203,9 @@ class RegistrationForm(FlaskForm):
     submit = SubmitField("登録")
 ```
 
-`# ◆ RegistrationForm.password の後に追加` は「`RegistrationForm` の中の `password` の欄の下に足す」という印です。`クラス名.欄の名前` でクラスの中の 1 つの欄を指します。`password` の欄の最後の `)` のすぐ下に、空行をあけずに `password_confirm` の行を書きます。
+`# ◆ RegistrationForm.email の後に追加` は「`RegistrationForm` の中の `email` の欄の下に足す」という印です。`クラス名.欄の名前` でクラスの中の 1 つの欄を指します。`email` の欄の最後の `)` のすぐ下に、空行をあけずに `password` の行を書きます。
+
+`message="…"` は、決まりを満たさないときのエラーの文です。書かなければ `Field must be at least 8 characters long.` のような英語の文になります。
 
 `EqualTo("password", …)` は「`password` という名前の欄と同じ値であること」という決まりです。打ち間違えたパスワードで登録すると、本人も次からログインできません。同じものを 2 回打たせて、食い違えば登録させないようにします。`"password"` は欄の名前を文字で書いたもので、上の `password = …` の名前と 1 字でも違えば比べる相手が見つかりません。
 

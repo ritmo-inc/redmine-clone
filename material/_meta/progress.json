@@ -86,123 +86,123 @@
       },
       "11": {
         "tag": "day-11-end",
-        "reader_commit": "3ddbcb4e578d059ad7ff0c1296d6bb89275c936b",
+        "reader_commit": "66025635b9da33f97eae57ed74d5cdcf0182be6a",
         "material_commit": "fb607f7",
-        "at": "2026-11-01T00:27:48+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "12": {
         "tag": "day-12-end",
-        "reader_commit": "dbe8fbf335922b507d41ce148aae0bc2c75aafdf",
+        "reader_commit": "3a7a844ca85462dc62f503a1ed16bdde76940dce",
         "material_commit": "d6d3978",
-        "at": "2026-11-01T00:27:50+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "13": {
         "tag": "day-13-end",
-        "reader_commit": "df45bfbc5022a71bfa4192a0da6d74cbd89656a8",
+        "reader_commit": "6496af98c8545bf80923b9053a83e8064a40b3a3",
         "material_commit": "bbd9bf9",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "14": {
         "tag": "day-14-end",
-        "reader_commit": "735da9e9fb785256c93a87a0606a7615d507b801",
+        "reader_commit": "0bf98f949e97970bebf2fb80bf84ab2d4893f070",
         "material_commit": "9c3446a",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "15": {
         "tag": "day-15-end",
-        "reader_commit": "95fcd832f9db6950768f0c5fa31664a4bfe4a669",
+        "reader_commit": "e3c8f2cec96e08d32d5c4502bb6fb3438c8d1f3d",
         "material_commit": "022b143",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "16": {
         "tag": "day-16-end",
-        "reader_commit": "d1bc4e671e5dd135ff124a0bfea1af5f3b78b1ba",
+        "reader_commit": "86d3153846998b790328051d04de83ffa7158e9a",
         "material_commit": "9e97f919ef48fdd17256c098fdb73a9ddd51e696",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "17": {
         "tag": "day-17-end",
-        "reader_commit": "5764818015439b4457ce04bf319e07bf8f3d0493",
+        "reader_commit": "31a9c1e24c0bf1d3568f7d6cd08118a0b74fda05",
         "material_commit": "e65a47286594dab34899bd1abc0621eadc56a54e",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "18": {
         "tag": "day-18-end",
-        "reader_commit": "3356b98623c1aaa7257b59e11c416954ff3b9d26",
+        "reader_commit": "548d4b51b12df5e64b6848a3d624483538acd064",
         "material_commit": "341d213c45b96f3c9724ebf4faa64a98ce6c2658",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "19": {
         "tag": "day-19-end",
-        "reader_commit": "0ee953e5562e439ba6d71a179162ef820f0d70cc",
+        "reader_commit": "7cbc64338760914f1e4c23eeb541dd5654f3fbfd",
         "material_commit": "d14fdd5de4509622b53ac126d138ee5a320c1451",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "20": {
         "tag": "day-20-end",
-        "reader_commit": "226274cc2f3999040c6ad7d9f50a1a2ed2a888c7",
+        "reader_commit": "99def9c36440238de90a68e42a52a5fe6c200f8f",
         "material_commit": "9442ef6a0421b0dcb7fa882b06e1192ac5a8c525",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "21": {
         "tag": "day-21-end",
-        "reader_commit": "c93faca4685625fbf07344c3f2a2890ef77c0427",
+        "reader_commit": "8494d05d5feb552f8caf611a3be612e9e4cdb96d",
         "material_commit": "c3764e6a20a97bad8aa286bb5216acf1266177e8",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "22": {
         "tag": "day-22-end",
-        "reader_commit": "56bb3540a7c0766c07ed51f934460f863df31101",
+        "reader_commit": "0feb86f408a772a8bc0280a91dc2318fe1883b97",
         "material_commit": "2e88861cc3af78f26c3be2522253206f6c91affc",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "23": {
         "tag": "day-23-end",
-        "reader_commit": "8721561e3897deed53eefb2a27f49bbbc20c09f9",
+        "reader_commit": "d16eb5630899a95cdd3aed2905ebc07237cae758",
         "material_commit": "bd98d17c320ab138ae988300d297b11d588093dd",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "24": {
         "tag": "day-24-end",
-        "reader_commit": "57f925581a82bab1221458b895db61fa51fb62fa",
+        "reader_commit": "694e8c3a266bc76315ff40ef6e1ef96847197912",
         "material_commit": "4d87f0422f4a76fe241e0ba44816aa0163c8f9fe",
-        "at": "2026-11-01T04:13:14+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "25": {
         "tag": "day-25-end",
-        "reader_commit": "f92a87b8e09ab39b184bb80ecfd1305c691f720a",
+        "reader_commit": "77b2ff8afa40e0f3f31b88107fdb980fe3ce8944",
         "material_commit": "270f3b114c7f6d44096e89fc5ddc49baae50bd39",
-        "at": "2026-11-01T04:13:15+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "26": {
         "tag": "day-26-end",
-        "reader_commit": "7ae92e5f78c34276c2a67a11a6c03d8e32609800",
+        "reader_commit": "85c851458a8921da5df9fa27a679b336be5b9d15",
         "material_commit": "cd6f6b3bf4adf8dd081892a69c46ebfa5aaaabf0",
-        "at": "2026-11-01T04:13:15+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "27": {
         "tag": "day-27-end",
-        "reader_commit": "ceaf2c60144540b278900473df0ae64fef9ff9ea",
+        "reader_commit": "2fe8c550b0c7ffc9fd8b32c7871c08d2c90c94a3",
         "material_commit": "0106296eed425df401ad2f98bffb13397c13e2cf",
-        "at": "2026-11-01T04:13:15+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "28": {
         "tag": "day-28-end",
-        "reader_commit": "3c130b05002c91dbcac531e0eb610394d5759b43",
+        "reader_commit": "bf377b20a0cb5f5ea3270ff22ac6814262844a26",
         "material_commit": "8c10ae29623f706db502563caeae8c5a466093a0",
-        "at": "2026-11-01T04:13:15+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "29": {
         "tag": "day-29-end",
-        "reader_commit": "d0efed01a9605e380a6d439953e13aac95221520",
+        "reader_commit": "404089cb2305b58058c23cf337108f3f91f9cfd0",
         "material_commit": "752764e105d5be2f566acf5f623cbe144c492b5a",
-        "at": "2026-11-01T04:13:15+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "30": {
         "tag": "day-30-end",
-        "reader_commit": "e958885ca318fb3d5a6744a6bc54b60e1b928169",
+        "reader_commit": "5ac75de01b3d978dd1778380eb5657aecf87abeb",
         "material_commit": "604587e1f4b366e2a896c40f02952055f92eacce",
-        "at": "2026-11-01T04:13:15+00:00"
+        "at": "2026-11-01T05:55:06+00:00"
       }
     }
   },
@@ -1798,7 +1798,7 @@
       "loop_replay": "replay 11 問題 0 件",
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day11 checks（/ の h1 Redmine Clone）は本文 Step 3 の確認ポイントと一致。変更なし",
-      "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.password の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
+      "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.email の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
     },
     "22": {
       "date": "2026-10-31",
