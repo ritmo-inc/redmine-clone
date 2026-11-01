@@ -539,7 +539,7 @@ False
 | `TypeError: Field.__init__() got an unexpected keyword argument 'validator'. Did you mean 'validators'?` | Step 1 のコードで `validators=` の `s` が抜けている | `exit()` で閉じ、`user.py` の `validator=` を `validators=` に直して保存し、`flask shell` を開き直す |
 | `form.errors` に `["Invalid field name 'pasword'."]` が出る | `EqualTo("password", …)` の欄の名前を打ち間違えた | `user.py` を直して保存し、`flask shell` を開き直す |
 | `form.errors` が `{'csrf_token': ['The CSRF token is missing.']}` だけになる | `meta={"csrf": False}` を付け忘れた | `LoginForm(meta={"csrf": False})` で作り直す |
-| `sqlalchemy.exc.IntegrityError` で始まる文（`db.session.commit()` のとき） | 前に試した `taro` が表に残っている | `db.session.rollback()` を打ち、`taro` を入れる 4 行を飛ばして `data = {` から続ける。最後の `db.session.delete(taro)` の前に `taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()` を打つ |
+| `sqlalchemy.exc.IntegrityError` で始まる文（`db.session.commit()` のとき） | 前に試した `taro` が表に残っている | `db.session.rollback()` を打ち、`taro` を入れる 4 行を飛ばして `data = {` から続ける。最後の `db.session.delete(taro)` の前に `taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()` を打つ。`scalar_one()` は 1 件ならその `User` を返し、0 件ならエラーにする（`scalar_one_or_none()` は 0 件で `None`） |
 
 ### Step 3: flask run で画面を開いて確かめる（10分）
 
@@ -593,7 +593,7 @@ flowchart LR
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
-| ターミナルに `Traceback` が出て起動しない | 今日触らないはずの `app/__init__.py` などを書き換えて保存した | `git status` の `modified:` に出たファイルを `git restore ファイルの名前` で昨日の記録の状態に戻す |
+| ターミナルに `Traceback` が出て起動しない | 今日触らないはずの `app/__init__.py` などを書き換えて保存した | `git status` の `modified:` に出たファイルを `git restore ファイルの名前` で昨日の記録の状態に戻す。`git restore` は、ファイルを最後の commit の中身に戻す命令で、commit の後に書き換えた分は消える |
 
 ### Step 4: git add と git commit でこの Day の終わりを残す（3分）
 
