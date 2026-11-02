@@ -129,7 +129,7 @@
       "18": {
         "tag": "day-18-end",
         "reader_commit": "2771fba255c3c95d4038aeda1fbca5a34865b0c6",
-        "material_commit": "8b2ed0e",
+        "material_commit": "229a341",
         "at": "2026-10-31T09:21:23+00:00"
       },
       "19": {
@@ -1788,7 +1788,20 @@
       "checks_aligned": "day-budget の Day18 checks（一覧の新規プロジェクト・編集・削除、作成画面の h1 と name 欄、編集画面の h1）は Step 7 の確認ポイントと一致。変更なし",
       "evidence": "コードは reader-tree の day 18 step 2〜6 の commit から写した。create（39 行）と edit（43 行）は 25 行以内に収めるため、detail の後に追加→create を置き換え（省略記号）、create の後に追加→edit を置き換え 2 回の節に分けた。day-17-end に教材の全ブロックを当てた結果が day-18-end と一致（diff -r なし）。flask routes・画面 5 枚・ログ行・GET delete の 405・csrf_token なしの POST の 400 The CSRF token is missing.・required で空の名前が送られないことは day-17-end + .env の学習者の写しを port 5000 で flask run --debug して playwright で採った。git remote -v・git push -u の最後の 3 行・git status の up to date / ahead by 1 commit・git push の a..b 行は手元の bare リポジトリへの送信で採った",
       "unverified": "GitHub 側の画面（アカウント作成・New repository・Tokens (classic) の手順・Git Credential Manager のブラウザ認証・macOS の Username/Password の聞き方・Repository not found 等のサーバー側の文）は GitHub に書き込まない決まりのため操作していない。手順は docs.github.com（2026-10-31 閲覧: creating-a-new-repository・managing-your-personal-access-tokens・caching-your-github-credentials-in-git）に合わせた。macOS は Homebrew の GCM ではなく classic トークンを貼る方法にした",
-      "canary": "p4/canary-day18.txt に MW-CANARY-REDMINE-623a48"
+      "canary": "p4/canary-day18.txt に MW-CANARY-REDMINE-623a48",
+      "refix_2026_11_02": {
+        "material_commit": "229a341",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 18 問題 0 件",
+        "loop_replay": "replay 18 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "code_blocks": "python/html の 11 ブロックは前の版と同一",
+        "note": "レビューの MUST 2件（Address already in use・並列以外の読点）と SUGGEST の文章側を直した。コード側の要望と概念数・148分は統合担当へ"
+      }
     },
     "19": {
       "date": "2026-10-31",
