@@ -159,7 +159,7 @@
       "23": {
         "tag": "day-23-end",
         "reader_commit": "eac142f8f15f76f3ff30e1e4f374271bf4bb68f8",
-        "material_commit": "ba08d39",
+        "material_commit": "c42e679",
         "at": "2026-10-31T09:21:31+00:00"
       },
       "24": {
@@ -811,42 +811,42 @@
         "step": "1",
         "title": "Comment モデルを書く",
         "minutes": 24,
-        "reader_commit": "64c2aca",
+        "reader_commit": "3823168",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "Task 側の関係を足す",
-        "minutes": 9,
-        "reader_commit": "329038b",
+        "minutes": 10,
+        "reader_commit": "bd04dc4",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "User 側の関係を足す",
         "minutes": 9,
-        "reader_commit": "1fc6060",
+        "reader_commit": "629891d",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "models パッケージに Comment を足す",
         "minutes": 8,
-        "reader_commit": "9608b50",
+        "reader_commit": "a44fc26",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "コメントのフォームを書く",
         "minutes": 20,
-        "reader_commit": "c2faf49",
+        "reader_commit": "089cb53",
         "why_no_commit": null
       },
       {
         "step": "6",
         "title": "flask db migrate・upgrade で表を足す",
         "minutes": 12,
-        "reader_commit": "c69a4d0",
+        "reader_commit": "b1285e9",
         "why_no_commit": null
       },
       {
@@ -1726,21 +1726,22 @@
       "for_integrator": "app/ の気になる点（直さずに本文で説明した）: プロジェクト詳細の編集・削除のボタンは作成者以外にも出る（押すとビューが権限エラーの flash で戻す）。add_member は選択肢に無い番号が送られると flash なしでメンバー画面に戻る"
     },
     "23": {
-      "date": "2026-10-31",
+      "date": "2026-11-02",
       "material": "day23_Commentモデルとコメントのフォーム.md",
       "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day23.txt）",
-      "minutes_total": 105,
-      "minutes_note": "Step の見出しと表の分は 24+9+9+8+20+12+10+3=95（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 105 分を本文に書いた。人の実測ではない",
+      "minutes_total": 106,
+      "minutes_note": "Step の見出しと表の分は 24+10+9+8+20+12+10+3=96（日割りと同じ。fix-step で Step 2 が 9→10 分）。エラーを直す分 10 分を足した約 106 分を本文に書いた。人の実測ではない",
       "textlint": 0,
-      "check_quality": "ALL CHECKS PASS（day23 単体。replay Day 23 0 件を含む）",
+      "check_quality": "day23 の検査は全部緑・replay Day 23 0 件。corpus の replay --all は Day 29（別の書き手の再同期待ち）だけで落ちる",
       "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
       "check_day_budget": "rc=0",
-      "loop_verify": "verify 23 問題 0 件（day-23-end を取り出したツリー・pytest 83 passed・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
-      "loop_replay": "replay 23 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
-      "ci_fast": "rc=0",
+      "loop_verify": "verify 23 問題 0 件（2026-11-02、day-23-end eac142f を取り出したツリー・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
+      "loop_replay": "replay 23 問題 0 件（2026-11-02 の再同期後）",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
       "checks_aligned": "day-budget の checks（member で /tasks/<task_id>/ の h1）は本文の Step 7 の確認ポイント「タスクの詳細画面が、見出しにタスクのタイトルを出して開く」と一致。変更なし",
       "evidence": "コードは reader-tree の day 23 step 1〜5 の commit から写した（models/comment.py 5 ブロック・models/task.py 1・models/user.py 1・models/__init__.py 1・forms/comment.py 3）。day-22-end の写しに Step の commit を1本ずつ重ね、Step 1 と 2 の has no property 'comments'（Task・User）、Step 3 の AppenderQuery と SQL、Step 4 の前後の db.metadata と No changes in schema detected、Step 5 のフォームの HTML と errors、Step 6 の migrate・upgrade、Step 7 のコメント作成と両側のたどり・can_edit/can_delete を reader-tree の venv で採った。エラー文（NameError Text・taks・Coment・HiddenField・Working outside of request context・NOT NULL comments.task_id）は day-23-end の写しを1か所ずつ壊して採った。詳細画面の画像は Playwright（Chromium）、ターミナルの画像 3 枚は採った出力を term.py で描いた（migrate の Generating のパスは Day 09 と同じく /Users/taro/projects/redmine-clone に置き換え）。git status と commit の出力は day-22-end を commit・push した写しで採った",
-      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測"
+      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測",
+      "resync_2026_11_02": "fix-step で day 23 step 2 の Task.comments に cascade=\"all, delete-orphan\" とコメントが入った。Step 2 のブロックを bd04dc4 から写し直し、cascade の説明（無いとタスク削除が IntegrityError NOT NULL comments.task_id、有ればコメントも消えて 0 件。day-23-end の写しで cascade を外した版と比べて採った）・綴り違いの ArgumentError Invalid cascade option(s): delete-orphans（Step 2 の写しで採った）・Step 3 で User 側に cascade を付けない理由（app/ にユーザーを消す処理が無い。grep session.delete で確認）を足した。Step 2 の確認方法の出力（Mapper[User(user)] has no property comments）は bd04dc4 の写しで採り直して変わらないことを確かめた"
     },
     "12": {
       "date": "2026-11-02",
