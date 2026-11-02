@@ -201,7 +201,7 @@
       "30": {
         "tag": "day-30-end",
         "reader_commit": "c515b8fe65f0fd41c4449b6b22a9cdb3428d7272",
-        "material_commit": "d115ebe",
+        "material_commit": "1696125",
         "at": "2026-10-31T13:54:15+00:00"
       }
     }
@@ -2242,6 +2242,20 @@
         "checks_aligned": "day-budget の Day 30 は checks が無く、files も 0。確認方法は flask routes の出力・手元の画面・本番の通しの操作で、日割りの変更は要らない",
         "evidence": "コードは写していない（filepath 行のブロック 0）。flask routes の 44 行・detail の 25 行は day-30-end の archive（p4/day30/tree）から写した。画像 project-detail・task-detail は同じツリーに Day 28 と同じ作者データを入れて flask run --debug し Playwright で撮った。Step 2 の表 1〜10 と prod-task.png は、day-30-end を空の PostgreSQL 16（unshare で起動）・DATABASE_URL=postgres://…・FLASK_ENV=production・POETRY_VIRTUALENVS_CREATE=false で startCommand（flask db upgrade && gunicorn -c gunicorn.conf.py）どおり起動し、Playwright で登録→ログイン→プロジェクト→タスク→コメント→+30分→完了→ダッシュボード→レポート→週次→検索→ログアウト→/dashboard/ を通して採った（p4/day30/walk.log。Secure の Cookie は 127.0.0.1 で送られた）。This field is required. はプロジェクト未選択の保存で採った。flask shell の SQL（count 6・status ごとの数）と pytest の no tests ran は同じツリーで採った",
         "unverified": "Render の画面と本番の URL そのもの（本文に明記）、buildCommand の poetry install（Phase 3.5 の検証に依存し今回は reader-tree の .venv を使った）、Windows・macOS の実機、Gate 3"
+      },
+      "refix": {
+        "date": "2026-11-02",
+        "commit": "1696125",
+        "findings": "MUST 5 件と SUGGEST を直した（23 行・static を除いた 41 行・flask shell の db・/health の 503 と 1 分の読み込み・読点・部品/道/地図/取り出す・作業記録の段落・本番の URL の探し方・新しいタスクのボタン）。Render が /health を見る件は読者の render.yaml に healthCheckPath が無く、本文から外して統合担当へ報告",
+        "textlint": "npm run lint:text rc=0",
+        "check_quality": "day30 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 30: 写経の無い Day（問題 0）",
+        "loop_replay": "replay 30 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "measured": "day-29-end の写しで flask shell に db と Task が import なしで入ることを確かめた"
       }
     },
     "27": {
