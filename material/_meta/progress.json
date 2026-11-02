@@ -75,7 +75,7 @@
       "09": {
         "tag": "day-09-end",
         "reader_commit": "f5e1bc52349c51527f09989d191412c0ade86291",
-        "material_commit": "dc3dcf9",
+        "material_commit": "1b65e3d",
         "at": "2026-10-31T05:28:10+00:00"
       },
       "10": {
@@ -1851,7 +1851,8 @@
       "loop_replay": "replay 9 問題 0 件",
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day9 checks（/ の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
-      "evidence": "app/__init__.py は ファイル全体を置き換え＋省略記号の 1 ブロック、models/__init__.py はファイル全体の 1 ブロックで step 1・2 の commit から写し、day-08-end の写しに当てて day-09-end と一致を確かめた。flask db init/migrate/upgrade/current・flask shell（pty で採った add/commit/select/get/IntegrityError/PendingRollbackError/rollback/get_or_404/delete）・flask run・git の出力は day-08-end から作った学習者の写しで採り、パスの前半だけ /Users/taro に置き換えた。models/__init__.py が無いときの No changes in schema detected と metadata が [] になること、from app import models を先頭に置いたときの ImportError、各よくあるエラーは写しを壊して実際に出した。Windows 実機は未確認。Gate 3 は未実施"
+      "evidence": "app/__init__.py は ファイル全体を置き換え＋省略記号の 1 ブロック、models/__init__.py はファイル全体の 1 ブロックで step 1・2 の commit から写し、day-08-end の写しに当てて day-09-end と一致を確かめた。flask db init/migrate/upgrade/current・flask shell（pty で採った add/commit/select/get/IntegrityError/PendingRollbackError/rollback/get_or_404/delete）・flask run・git の出力は day-08-end から作った学習者の写しで採り、パスの前半だけ /Users/taro に置き換えた。models/__init__.py が無いときの No changes in schema detected と metadata が [] になること、from app import models を先頭に置いたときの ImportError、各よくあるエラーは写しを壊して実際に出した。Windows 実機は未確認。Gate 3 は未実施",
+      "refix_2026-11-02": "レビュー指摘（MUST 3・SUGGEST 9）を直した。textlint は Day09 単体で 0（残る1件は day10 の書きかけ）・check_quality ALL CHECKS PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 9 問題 0・replay 9 問題 0・ci-fast rc=0（env314）。コードブロックは前の版と同一"
     },
     "20": {
       "date": "2026-10-31",
