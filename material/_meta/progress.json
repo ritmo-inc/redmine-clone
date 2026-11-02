@@ -189,7 +189,7 @@
       "28": {
         "tag": "day-28-end",
         "reader_commit": "d568b5f2d41087bd177ae86dc3970ee13a6f4c3f",
-        "material_commit": "8bd6acf",
+        "material_commit": "89d788e",
         "at": "2026-10-31T13:49:20+00:00"
       },
       "29": {
@@ -2161,6 +2161,19 @@
         "checks_aligned": "day-budget の checks（member の /dashboard/ の h1、/health）は Step 4・5・6 の確認方法と確認ポイントに合っている。変更なし",
         "evidence": "コードは reader-tree の day 28 step 1〜5 の commit から写した（__init__.py 1 ブロック、dashboard_service.py 6、dashboard.py 1、index.html 3、main.py 1）。Step 1 の ModuleNotFoundError は step 1 の commit のツリー、Step 2 の対話モードの出力は step 2 のツリー、flask routes・flask seed（既存の DB と空の DB）・TemplateNotFound は step 3 のツリーで採った。画像 3 枚とダッシュボードの数・/health の JSON・ターミナルのログ（308・302）は day-28-end の写しを flask run --debug して Playwright（Chromium）で採った。503 は開けない SQLite を DATABASE_URL に指定して test_client で確かめた。エラー文は壊した写しで採った（NameError func、AttributeError done_tasks、UndefinedError stats、TemplateSyntaxError endfor、BuildError project.list、/health の db 無し・text 無しの 503）。git の出力は day-27-end→day-28-end の写しで採った。Render の説明書 https://render.com/docs/health-checks を 2026-10-31 に読んだ",
         "unverified": "Render のダッシュボードと本番での確認（Day 24 の healthCheckPath と /health の止め所の決着しだいで Step 5・7 の文言が変わる）、Windows・macOS の実機、Gate 3"
+      },
+      "refix_2026-11-02": {
+        "commit": "89d788e",
+        "findings": "MUST A healthCheckPath（教材側で読者の render.yaml に無いことに合わせて書き直し。render.yaml への行の追加は統合担当へ）・MUST A データ（Day 21 のデータで表・例・画像2枚を撮り直し）・MUST A エラー表（func・label の出る Step と文面を実測）・MUST B 読点（並列以外を外した）・SUGGEST 全件（本番の /health の実測だけは本番に触らない制約で未実施）",
+        "textlint": "0",
+        "check_quality": "ALL CHECKS PASS",
+        "check_tone": "PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 28 問題 0 件",
+        "loop_replay": "replay 28 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "open": "reader-tree の render.yaml に healthCheckPath: /health が無い（day-24-end〜day-30-end、本体の render.yaml だけにある）。main.py のコメントもこの設定を指す。統合担当が Day 24 か Day 28 に足して reader-tree を作り直したら、Day 28 の Step 5・7・Q3 を『Render が /health を見る』説明に戻す"
       }
     },
     "29": {
