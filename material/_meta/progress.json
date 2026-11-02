@@ -153,7 +153,7 @@
       "22": {
         "tag": "day-22-end",
         "reader_commit": "c04c7df7ea951791c83706e962157b5ca35726fd",
-        "material_commit": "1c0e68f",
+        "material_commit": "60b1249",
         "at": "2026-10-31T09:21:23+00:00"
       },
       "23": {
@@ -1978,7 +1978,20 @@
       "checks_aligned": "day-budget の checks（/projects/<id>/members/ の h2 メンバー追加、/projects/<id>/ の h2 タスク一覧）は Step 2・3・5 の確認方法と確認ポイントに合わせた。変更なし",
       "evidence": "コードは reader-tree の day 22 step 1〜4 の commit から写した（project.py 8 ブロック、members.html 4、detail.html 2、new.html 1）。flask routes は step 1 の commit のツリーで採った。画像 6 枚と画面の文言（追加・外すの flash、外すの確認の小窓の文、追加できるユーザーがいません、taro での一覧・メンバー画面・編集の権限エラー、タスクのあるプロジェクトの削除が『プロジェクトの削除に失敗しました。』、キャンセルで /tasks/）は day-22-end の写しを flask run --debug して Playwright（Chromium）で採った。削除の失敗の原因が IntegrityError NOT NULL constraint failed: task.project_id であることは flask の app_context で確かめた。エラー文（TypeError Choices cannot be None、BuildError remove_members・member・task.list、TemplateSyntaxError endfor・endwith、AssertionError members の二重、IndentationError、AttributeError not_in_）は day-22-end の写しを1か所ずつ壊して採った。すでにメンバーの人の番号を送ると flash なしで戻ることも test_client で確かめた。git status・commit の出力（4 files changed, 170 insertions）は bare の origin を持つ写しで採った",
       "not_verified": "Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
-      "for_integrator": "app/ の気になる点（直さずに本文で説明した）: プロジェクト詳細の編集・削除のボタンは作成者以外にも出る（押すとビューが権限エラーの flash で戻す）。add_member は選択肢に無い番号が送られると flash なしでメンバー画面に戻る"
+      "for_integrator": "app/ の気になる点（直さずに本文で説明した）: プロジェクト詳細の編集・削除のボタンは作成者以外にも出る（押すとビューが権限エラーの flash で戻す）。add_member は選択肢に無い番号が送られると flash なしでメンバー画面に戻る",
+      "refix_2026-11-02": {
+        "commit": "60b1249",
+        "findings": "MUST A（削除の説明を cascade に合わせた。confirm 文のコードは統合担当へ）・MUST B（並列以外の読点）・SUGGEST 全件",
+        "textlint": "day22 は 0（全体の残り 2 件は day25 の書きかけ）",
+        "check_quality": "ALL CHECKS PASS",
+        "check_tone": "PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 22 問題 0 件",
+        "loop_replay": "replay 22 問題 0 件",
+        "ci_fast": "rc=0",
+        "open": "app/templates/project/detail.html の confirm 文『タスクがあるプロジェクトは削除できません。』が cascade と食い違う。app→reader-tree(day 22 step 3)→教材 L562 の順で統合担当が直す"
+      }
     },
     "23": {
       "date": "2026-11-02",
