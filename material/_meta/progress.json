@@ -123,7 +123,7 @@
       "17": {
         "tag": "day-17-end",
         "reader_commit": "6fcceb80356b0fab5bf6515ee8021a45de3bbcae",
-        "material_commit": "966bfea0e276",
+        "material_commit": "c900fc4",
         "at": "2026-10-31T09:21:23+00:00"
       },
       "18": {
@@ -2180,7 +2180,19 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day17 checks（member が一覧と詳細を見られる・outsider の一覧に出ない）は本文 Step 5 の hanako（メンバー）と taro（メンバーでない）の確認方法と同じ形。プロジェクト名は本文が社内報の作成、verify が Alpha。変更なし",
       "evidence": "コードは reader-tree の step 1〜4 の commit から写した。学習者の写し（day-16-end を取り出し、taro・hanako を入れた手元）で Step 1・2・3・4 の flask shell と flask routes、Step 5 の flask run と Playwright（hanako・taro）、Step 6 の git を実行して出力と画像を採った",
-      "gate3": "冷えた初心者の通し読み（Gate 3）は未実施"
+      "gate3": "冷えた初心者の通し読み（Gate 3）は未実施",
+      "17": {
+        "date": "2026-11-02",
+        "refix": "レビュー指摘（MUST 4・SUGGEST 12）を c900fc4 で反映。判定の条件を 2 つ目に訂正・片付けを cascade に・NameError を TaskStatus に・読点を全体で手直し。コードの変更が要る SUGGEST 2 件（L595 の折り返し・Enum のコメント）は統合担当へ報告",
+        "textlint": "npm run lint:text 0",
+        "check_quality": "Day17 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 17 問題 0 件",
+        "loop_replay": "replay 17 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "evidence_refix": "day-17-end の写しで flask shell を実行: TaskStatus の import を抜くと NameError: name 'TaskStatus'・作成者の hanako は 2 つ目の条件で True・メンバーでない作成者は一覧に出ない・p だけ消すとタスクも [] ・get が None のとき UnmappedInstanceError"
+      }
     },
     "30": {
       "30": {
