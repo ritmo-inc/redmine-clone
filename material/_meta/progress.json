@@ -147,7 +147,7 @@
       "21": {
         "tag": "day-21-end",
         "reader_commit": "a54a7dbc2bea3d45b347181b532b58d54d1a96f5",
-        "material_commit": "8581b06",
+        "material_commit": "5cbde02",
         "at": "2026-10-31T09:21:23+00:00"
       },
       "22": {
@@ -1879,16 +1879,18 @@
       "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day21.txt）",
       "minutes_total": 153,
       "minutes_note": "Step の見出しと表の分は 44+34+23+9+10+10+3=133（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 153 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
-      "textlint": 0,
-      "check_quality": "ALL CHECKS PASS（day21 単体。replay Day 21 0 件を含む）",
-      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "textlint": "npm run lint:text: day21 のエラー 0。全体の rc=1 は書きかけの day18（作業ツリーの未 commit）の 2 件（2026-11-02）",
+      "check_quality": "ALL CHECKS PASS（day21 単体、2026-11-02）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（30 ファイル。day21 の --emit-pending は []）",
       "check_day_budget": "rc=0",
-      "loop_verify": "verify 21 問題 0 件（day-21-end を取り出したツリー・pytest 81 passed・db upgrade/check・member GET /tasks/ DOM 2/2・/tasks/my_tasks/ DOM 1/1・/ DOM 2/2）",
-      "loop_replay": "replay 21 問題 0 件（16 ブロックすべて Step の commit の親に当てて一致）",
-      "ci_fast": "rc=0",
+      "loop_verify": "verify 21 問題 0 件（2026-11-02）",
+      "loop_replay": "replay 21 問題 0 件（2026-11-02）",
+      "ci_fast": "rc=0（env314 の Python 3.14、2026-11-02）",
       "checks_aligned": "day-budget の checks（/tasks/ の h1 タスク一覧 と table a、/tasks/my_tasks/ の h1 マイタスク、ナビの プロジェクト・タスク）は本文の Step 6 の確認ポイントと一致。変更なし",
       "evidence": "コードは reader-tree の day 21 step 1〜5 の commit から写した（task.py 8 ブロック・list.html 4・_table.html 2・models/task.py 1・base.html 1）。flask routes と whereclause（step 1 の commit の写し）、is_doing の flask shell（day-21-end の写し）、TemplateNotFound task/_table.html（step 2 の写し）、is_doing が無い間も一覧が 200 で出ること（step 3 の写し）は reader-tree の venv で採った。画像 4 枚と画面の文言（一覧・キーワード原稿で 2 件・未対応かつ高で 2 件・未選択の flash・1個のタスクを完了・既に完了・マイタスクの選択欄・未ログインの login?next=）は Playwright（Chromium）で day-21-end の flask run --debug から採った。エラー文（endwith 抜け・endfor 抜け・BuildError list_task・CSRF token missing・AttributeError is_doing）は day-21-end の写しを1か所ずつ壊して採った。git status と commit の出力は day-20-end を commit した写しに day-21-end の app を重ねて採った",
-      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測"
+      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測",
+      "refix_2026_11_02": "レビューの指摘で直した（5cbde02）。MUST A: Day 20 の終わり（タスク 0 件）から始まるよう Step 3 の確認で 11月号の原稿を書く を作り直す手順を足し、Step 4 の flask shell をそのタスクの番号に、Step 6 の件数・並び・絞り込み結果を実測に合わせ、画像 4 枚を撮り直した（Day 20 で作って消した後に作ると番号 1 が再び使われることを実測）。MUST B: 並列でない読点を文の分割と語順で除いた。SUGGEST: 管理者の例外の差・担当者「自分」・説明「空のまま」・マイタスクに出ないときの直し方（Day 22）・挿入行数を空行抜きの 13/16/10/6 行にそろえた。コードブロック 16 本は直す前と一致",
+      "check_tone": "PASS"
     },
     "10": {
       "date": "2026-10-31",
