@@ -111,7 +111,7 @@
       "15": {
         "tag": "day-15-end",
         "reader_commit": "f369b8aa9c540cd8ee9fbdfb600314b12192d24f",
-        "material_commit": "29c05b0",
+        "material_commit": "ff179e0",
         "at": "2026-10-31T09:08:25+00:00"
       },
       "16": {
@@ -2098,7 +2098,20 @@
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day15 checks（member の /profile の h1 プロフィール）は本文 Step 6 の確認方法と一致。変更なし",
       "evidence": "project.py は step 1 の commit から写し、ファイル全体を置き換え（省略記号つきで中間テーブル。import の後に追加・Project の前に追加は空行が 2 行になって一致しないため。27 行で長さの例外の印）と Project.creator・Project.__repr__ の後に追加の 2 ブロック。user.py は User.created_projects の後に追加。task.py はファイル全体（import と TaskStatus.label まで）・TaskStatus.label の後に追加・TaskStatus の後に追加の 3 ブロック。forms/project.py はファイル全体（ProjectForm まで 25 行）と ProjectForm の後に追加。flask shell の出力・migrate の出力・画面・git の出力は day-14-end から作った学習者の写し（Day 13 で hanako の名前を はなこ に変えた状態にそろえた）と step の commit のツリーで採った。よくあるエラーは写しを壊して出した（NoForeignKeysError・has no property 'member'・failed to locate a name・@property 落ちの bound method・TextareaField の ImportError・choices 不一致の Not a valid choice）。Windows 実機は未確認。Gate 3 は未実施",
-      "app_defects_reported": "なし（任意の提案: app/models/project.py の import の後の空行を 2 行にすると、中間テーブルのブロックを import の後に追加で 20 行に収められ、長さの例外が要らなくなる。教えられないコードではないので止めずに例外で書いた）"
+      "app_defects_reported": "なし（任意の提案: app/models/project.py の import の後の空行を 2 行にすると、中間テーブルのブロックを import の後に追加で 20 行に収められ、長さの例外が要らなくなる。教えられないコードではないので止めずに例外で書いた）",
+      "refix_2026_11_02": {
+        "commit": "ff179e0",
+        "applied": "MUST: 地の文の並列以外の読点（は/が/ので/ると/れば/ても/なのに の後）を文の分割と語順で外した（残りは並列と連用の接続だけ）。SUGGEST: hanako の番号の指示をブロックの前へ・印の行と末尾の # ... を打たない説明・coding 行の1行説明・lazy を変えた理由（権限の確認で members を毎回見る）・Mac/Windows のパスと upgrade の INFO 2 行（実測）・UTC の時刻・新しい概念を3つにそろえ用語を9語・101 文字の PostgreSQL/SQLite の違い・back_populates の文・Python 3.14 の版の記述を外した・POST /login はビューが User を読み、以後は user_loader が Cookie から読む",
+        "not_applied": "IN_REVIEW の英語コメントと coding 行を app/ と reader-tree から消す案はコードの変更なので統合担当へ（教材は説明を足して残した）。長さの例外の印は 27 行のまま（import の後に追加・Project の前に追加は空行が合わない）",
+        "textlint": "Day15 単体 0（npm run lint:text の残りは Day17 の書きかけ 5 件で自分の判定から外した）",
+        "check_quality": "ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 15 問題 0 件",
+        "loop_replay": "replay 15 問題 0 件",
+        "ci_fast": "rc=0（env314 のシェルで実行、commit は別のシェル）"
+      }
     },
     "28": {
       "28": {
