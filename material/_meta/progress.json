@@ -171,7 +171,7 @@
       "25": {
         "tag": "day-25-end",
         "reader_commit": "330026f29aa01e26533111e603e2697e819ae6db",
-        "material_commit": "7435514",
+        "material_commit": "dc07335",
         "at": "2026-10-31T09:34:13+00:00"
       },
       "26": {
@@ -2059,7 +2059,9 @@
         "ci_fast": "rc=0",
         "checks_aligned": "day-budget の checks（/users の h1 と td、/user/<id> の h1、管理者だけナビにユーザー）は Step 2・3・5・6 の確認方法と確認ポイントに合っている。変更なし",
         "evidence": "コードは reader-tree の day 25 step 1〜5 の commit から写した（user.py 6 ブロック、list.html 5、detail.html 1、edit_user.html 1、base.html 1）。flask routes は step 1 の commit のツリーで採った。画像 8 枚と画面の文言は day-25-end の写しを flask run --debug して Playwright（Chromium）で採った。flask shell の出力は pty で採った。エラー文は壊した写しで採った（UndefinedError filters、NameError or_、TemplateSyntaxError endfor/endif、TemplateNotFound、CSRF 400、BuildError user.users、TypeError page）。Render の画面は未確認（本文に明記）",
-        "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3"
+        "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3",
+        "refix_2026_11_02": "レビュー指摘の MUST 4 件のうち 3 件（日付の参照・abort の説明・権限の説明・息継ぎの読点）と SUGGEST 9 件を本文で直した。MUST の edit_user の名前の重なり（IntegrityError）は app/ の変更が要るので未対応で統合担当へ。コードブロックは reader-tree と同じ（filepath のブロック 14 本が前の版と一致）。textlint 0・check_quality ALL PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 25 問題 0・replay 25 問題 0・ci-fast rc=0。非アクティブの絞り込みと taro のログインが止まること、flask shell の is_active/is_admin の出力は day-25-end の写しで採った",
+        "material_commit_refix": "dc07335"
       }
     },
     "26": {
