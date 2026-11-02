@@ -117,7 +117,7 @@
       "16": {
         "tag": "day-16-end",
         "reader_commit": "570eeac4859defee3548d78818948e29b7c6091c",
-        "material_commit": "ba7af82",
+        "material_commit": "cc70fd9",
         "at": "2026-10-31T09:21:23+00:00"
       },
       "17": {
@@ -1277,42 +1277,42 @@
         "step": "1",
         "title": "Task モデルを書く",
         "minutes": 34,
-        "reader_commit": "2aa9fd0",
+        "reader_commit": "ed5563e",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "User 側の関係を足す",
         "minutes": 11,
-        "reader_commit": "7efa53b",
+        "reader_commit": "1d51be9",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "Project 側の関係を足す",
         "minutes": 12,
-        "reader_commit": "dda1e24",
+        "reader_commit": "1b87ccd",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "models パッケージに Task を足す",
         "minutes": 8,
-        "reader_commit": "31255c2",
+        "reader_commit": "6f43a90",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "タスクのフォームを書く",
         "minutes": 30,
-        "reader_commit": "9876507",
+        "reader_commit": "f0d72c5",
         "why_no_commit": null
       },
       {
         "step": "6",
         "title": "flask db migrate・upgrade で表を足す",
         "minutes": 12,
-        "reader_commit": "54f6f84",
+        "reader_commit": "f4408ae",
         "why_no_commit": null
       },
       {
@@ -1878,19 +1878,20 @@
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
     },
     "16": {
-      "date": "2026-10-31",
+      "date": "2026-11-02",
       "material": "day16_Taskモデル・作成者と担当者・タスクのフォーム.md",
       "minutes_total": 150,
       "minutes_note": "Step の見出しと表の分は 34+11+12+8+30+12+10+3=120（日割りと同じ）。説明とエラーの分 30 分を足した約 150 分を本文に書いた（minutes_overhead、120 分超はユーザー承認済み）。人の実測ではない",
-      "textlint": "Day16 単体で 0。npm run lint:text（全 Day）は書きかけの day17 の 9 件だけで rc=1（Day16 は 0）",
-      "check_quality": "Day16 単体で ALL CHECKS PASS（Step 8 の既出用語の再出 9 件は WARNING）",
-      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（27 ファイル。Day16 の処置の追加なし、--emit-pending は []）",
+      "textlint": "npm run lint:text（全 Day）rc=0（2026-11-02）",
+      "check_quality": "Day16 単体の検査は全部通過。corpus の replay --all だけが他の Day（20・23・29 の写し直し待ち）で落ちる。Day 16 は replay 問題 0（2026-11-02）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（28 ファイル。Day16 の --emit-pending は []）",
       "check_day_budget": "rc=0",
-      "loop_verify": "verify 16 問題 0 件（day-16-end を取り出したツリー・pytest 49 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
-      "loop_replay": "replay 16 問題 0 件",
-      "ci_fast": "rc=0",
+      "loop_verify": "verify 16 問題 0 件（2026-11-02、day-16-end を取り出したツリー・pytest 59 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
+      "loop_replay": "replay 16 問題 0 件（2026-11-02、fix-step 16 3 で Project.tasks に cascade が付いた day-16-end に写し直した後）",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
       "checks_aligned": "day-budget の Day16 checks（member の /profile の h1 プロフィール）は本文 Step 7 の確認ポイント（taro でプロフィールを開くと見出しがプロフィール）と一致。変更なし",
-      "evidence": "task.py は ファイル全体を置き換え（import の並びと class TaskStatus の行・省略記号。import に追加は元の空行を食い class の上の空行が消えるため）＋TaskPriority の後に追加＋Task.project_id の後に追加＋Task を置き換え（省略記号）＋Task.__repr__ の後に追加＋Task.priority_badge_color の後に追加の 6 ブロック。user.py は User.updated_at を置き換え、project.py は Project.members の後に追加と Project.__repr__ の後に追加、models/__init__.py は import に追加、forms/task.py は (a) の import とファイル全体を置き換え（省略記号。import の後に追加は空行 0 になるため）＋3 つの の後に追加。出力は day-15-end から作った学習者の写しで Step の commit ごとに採った（Step 1 の has no property 'assigned_tasks'、Step 2 で Project の tasks に変わる、foreign_keys 無しの AmbiguousForeignKeysError（Task.assignee・User.assigned_tasks の両方）、Step 4 前の failed to locate a name ('Task')、フォームの True/False と 4 つのエラー、Choices cannot be None、coerce=int の誤りで ステータスは必須です、as 無しの object of type 'type' has no len()、migrate の Detected added table 'task' と記録ファイル（reader-tree の day16 と upgrade 部分一致）、保存後の created_tasks 2 件・assigned_tasks 1 件ずつ、is_overdue、progress 50、表の status が 'TODO'/'DONE' の名前、/profile の担当タスク 1 件、プロジェクトを先に消すと NOT NULL constraint failed: task.project_id）。本文の時刻は +0900、ポートは 5000、パスは /Users/taro、upgrade の down の番号は Day15 の下書きの 2131eae4fbf9 に置き換えた。Gate 3 は未実施"
+      "evidence": "task.py は ファイル全体を置き換え（import の並びと class TaskStatus の行・省略記号。import に追加は元の空行を食い class の上の空行が消えるため）＋TaskPriority の後に追加＋Task.project_id の後に追加＋Task を置き換え（省略記号）＋Task.__repr__ の後に追加＋Task.priority_badge_color の後に追加の 6 ブロック。user.py は User.updated_at を置き換え、project.py は Project.members の後に追加と Project.__repr__ の後に追加、models/__init__.py は import に追加、forms/task.py は (a) の import とファイル全体を置き換え（省略記号。import の後に追加は空行 0 になるため）＋3 つの の後に追加。出力は day-15-end から作った学習者の写しで Step の commit ごとに採った（Step 1 の has no property 'assigned_tasks'、Step 2 で Project の tasks に変わる、foreign_keys 無しの AmbiguousForeignKeysError（Task.assignee・User.assigned_tasks の両方）、Step 4 前の failed to locate a name ('Task')、フォームの True/False と 4 つのエラー、Choices cannot be None、coerce=int の誤りで ステータスは必須です、as 無しの object of type 'type' has no len()、migrate の Detected added table 'task' と記録ファイル（reader-tree の day16 と upgrade 部分一致）、保存後の created_tasks 2 件・assigned_tasks 1 件ずつ、is_overdue、progress 50、表の status が 'TODO'/'DONE' の名前、/profile の担当タスク 1 件、プロジェクトを先に消すと NOT NULL constraint failed: task.project_id）。本文の時刻は +0900、ポートは 5000、パスは /Users/taro、upgrade の down の番号は Day15 の下書きの 2131eae4fbf9 に置き換えた。Gate 3 は未実施",
+      "resync_2026_11_02": "Step 3 の 1 つ目のブロックを day-16-end（1b87ccd）から写し直し、cascade の説明と表を足した。Step 7 の片付けを delete(p) だけにし、学習者の写し（day-16-end）で p.tasks 2 件→delete(p)→Task・Project とも [] を確かめた。写経の行数 137→139、Day 13（144 行）の次に多い日に直した。Step の分は日割りと同じで変更なし"
     },
     "17": {
       "date": "2026-10-31",
