@@ -69,7 +69,7 @@
       "08": {
         "tag": "day-08-end",
         "reader_commit": "02a38114df4f55a003c7398e155b84e2cdfa3956",
-        "material_commit": "67a8dd0",
+        "material_commit": "461459b",
         "at": "2026-10-31T05:27:59+00:00"
       },
       "09": {
@@ -1822,7 +1822,20 @@
       "loop_replay": "replay 8 問題 0 件",
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day8 checks は本文 Step 3 の確認ポイントと一致。変更なし",
-      "evidence": "app/__init__.py は import に追加＋create_app の前に追加／db の後に追加／create_app を置き換え（省略記号）×2 の 4 ブロック、user.py はファイル全体＋User を置き換え×2 の 3 ブロック（各 25 行以内）で step 1・2 の commit から写した。対話モードの出力（DB の URL・NameError _postgres_url・CreateTable・インスタンスの id/is_admin が None・TypeError と try/except・raise ValueError）は pty の Python 3.14 REPL で day-08 step1／end の写しから採り、パスの前半だけ /Users/taro に置き換えた。各エラー（ModuleNotFoundError・NameError Base/db/normalize_database_url・RuntimeError SQLALCHEMY_DATABASE_URI・ImportError base・InvalidRequestError・ArgumentError・MappedAnnotationError・AttributeError string）は写しを壊して実際に出した。Windows の URL の形は ntpath で計算したもので Windows 実機は未確認。Gate 3 は未実施"
+      "evidence": "app/__init__.py は import に追加＋create_app の前に追加／db の後に追加／create_app を置き換え（省略記号）×2 の 4 ブロック、user.py はファイル全体＋User を置き換え×2 の 3 ブロック（各 25 行以内）で step 1・2 の commit から写した。対話モードの出力（DB の URL・NameError _postgres_url・CreateTable・インスタンスの id/is_admin が None・TypeError と try/except・raise ValueError）は pty の Python 3.14 REPL で day-08 step1／end の写しから採り、パスの前半だけ /Users/taro に置き換えた。各エラー（ModuleNotFoundError・NameError Base/db/normalize_database_url・RuntimeError SQLALCHEMY_DATABASE_URI・ImportError base・InvalidRequestError・ArgumentError・MappedAnnotationError・AttributeError string）は写しを壊して実際に出した。Windows の URL の形は ntpath で計算したもので Windows 実機は未確認。Gate 3 は未実施",
+      "refix_2026_11_02": {
+        "material_commit": "461459b",
+        "applied": "レビュー指摘 MUST 2件（L37 の name の重複と unique=True の矛盾・並列以外の読点を全体で外した）と SUGGEST 全件を反映（class Base の置き場・置き換えの印と省略記号の読み方・instance は Step 1 で作られる・git status に出ない主因は空のフォルダで起きないエラー行を削除・.gitignore の 31〜37 行目・favicon の行・位置 10 の数え方とスライスの空白・sqlite:// の行・Day 12 にそろえた・__init__.py の無いフォルダ・utcnow の DeprecationWarning・\"user\" の引用符・Windows のパス・部品を具体化・内包表記の column.name）。コードブロックは変更なし",
+        "textlint": "npm run lint:text 全体 0",
+        "check_quality": "ALL CHECKS PASS（Day08 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 8 問題 0 件（day-08-end 02a3811）",
+        "loop_replay": "replay 8 問題 0 件",
+        "ci_fast": "rc=0（env314.sh で Python 3.14）",
+        "evidence": "utcnow の DeprecationWarning は reader-tree の Python 3.14 で、モジュールの中から呼ぶと対話モードに表示されないことを確かめた。login は email で行うこと（app/routes/user.py 52 行目）を確かめて L37 から『ログインに使う名前』を外した"
+      }
     },
     "09": {
       "09": null,
