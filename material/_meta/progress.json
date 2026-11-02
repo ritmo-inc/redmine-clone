@@ -51,7 +51,7 @@
       "05": {
         "tag": "day-05-end",
         "reader_commit": "a906b4afc91f7872119ea92d1f6c4b9bb136f78c",
-        "material_commit": "128733b",
+        "material_commit": "85bec19",
         "at": "2026-10-31T05:17:08+00:00"
       },
       "06": {
@@ -1685,6 +1685,21 @@
         "code_changed": true,
         "gates": "textlint 0・check_quality ALL PASS（Day5 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 5 問題 0・replay --all 0（付録も）・ci-fast rc=0。ログは scratchpad の p4/day05/refix2/",
         "material_commit": "128733b"
+      },
+      "05": {
+        "refix_2026_11_02": {
+          "commit": "85bec19",
+          "findings": "review MUST 3（対話モードの開き直し・Cookie の日・辞書の概念）と SUGGEST 16 を反映。コードブロックは変えていない",
+          "textlint": "npm run lint:text エラー 0",
+          "check_quality": "ALL CHECKS PASS（Day 5 単体）",
+          "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+          "check_tone": "PASS",
+          "check_day_budget": "rc=0",
+          "loop_verify": "verify 5 問題 0 件",
+          "loop_replay": "replay 5 問題 0 件",
+          "ci_fast": "rc=0（scratchpad の env314.sh、別シェル）",
+          "not_verified": "Windows・macOS の実機の挙動（CRLF の warning・AirPlay の行は Day 4 と Werkzeug の文面から写した）。画像 3 枚は変えていない"
+        }
       }
     },
     "06": {
