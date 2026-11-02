@@ -1,34 +1,36 @@
 # Day 6: Blueprint とテンプレートでトップページを出す
 
-Day 5 では `create_app` に設定を読み込ませました。ブラウザで `http://127.0.0.1:5000/` を開くと、まだ `Not Found` が出ます。`/` を受け持つ関数がアプリのどこにも無いからです。
+Day 5 では `create_app` に設定を読み込ませました。今ブラウザで `http://127.0.0.1:5000/` を開くと、まだ `Not Found` が出ます。`/` を受け持つ関数がアプリのどこにも無いからです。
 
 今日はその関数を書きます。関数が返す画面は Day 3 で読んだ `base.html` を外枠にして作ります。
 
 ## 今日のゴール
 
-Day 6 を終えると `http://127.0.0.1:5000/` に黒い帯と `Redmine Clone` の見出しが付いたトップページが出ます。URL を受け持つ関数と画面のファイルを、決まったフォルダに分けて置けるようにもなります。
+Day 6 を終えると `http://127.0.0.1:5000/` に黒い帯と `Redmine Clone` の見出しが付いたトップページが出ます。URL を受け持つ関数と画面のファイルを決まったフォルダに分けて置けるようにもなります。
 
 - [ ] `app/routes/main.py` に `main_bp` と `/` を受け持つ関数 `index` を書く
 - [ ] `app/templates/main/index.html` に `base.html` を外枠にしたトップページを書く
-- [ ] `create_app` で `main_bp` をアプリに登録し、`flask routes` に `/` の行が増えたことを確かめる
-- [ ] `flask run --debug` で起動し、ブラウザでトップページとページのソースを確かめる
+- [ ] `create_app` で `main_bp` をアプリに登録する。`flask routes` に `/` の行が増えたことを確かめる
+- [ ] `flask run --debug` で起動する。ブラウザでトップページとページのソースを確かめる
 - [ ] 3 つのファイルを 4 回目の commit にする
 
 ## なぜこれをやるのか
 
 このアプリは最後にはログイン・プロジェクト・タスク・コメント・検索など 40 を超える URL を持ちます。それを全部 `app/__init__.py` に書くと、1 つのファイルが数百行になります。タスクの画面を直したいときに、関係の無いログインの行まで読むことになります。
 
-そこで URL を受け持つ関数を機能ごとのファイルに分けます。分けた 1 つのまとまりを Flask では Blueprint（ブループリント）と呼びます。今日はトップページ用の `main_bp` を 1 つ作ります。後の Day ではログイン用・タスク用と、機能を足すたびに同じ形で Blueprint を増やします。今日の形を覚えておけば、その日は中身の違いだけを読めば済みます。
+そこで URL を受け持つ関数を機能ごとのファイルに分けます。分けた 1 つのまとまりを Flask では Blueprint（ブループリント）と呼びます。今日はトップページ用の `main_bp` を 1 つ作ります。後の Day ではログイン用やタスク用の Blueprint を同じ形で増やします。今日の形を覚えておけば、その日は中身の違いだけを読めば済みます。
 
-画面の HTML も Python のコードとは別のファイルに置きます。Day 3 で読んだ `base.html` には `{% block content %}` という空きがありました。今日はその空きに入れる中身を書きます。黒い帯や下の帯は `base.html` に 1 回書いてあるので、トップページのファイルには中身の 4 行だけを書けば済みます。
+画面の HTML も Python のコードとは別のファイルに置きます。Day 3 で読んだ `base.html` には `{% block content %}` の空きがありました。今日はその空きに入れる中身を書きます。黒い帯や下の帯は `base.html` に 1 回だけ書いてあります。だからトップページのファイルには中身の 4 行だけを書けば済みます。
 
 ### 新しく学ぶ概念
 
 | 概念 | 読み方 | 役割 | 例え |
 |------|--------|------|------|
-| Blueprint | ブループリント | URL を受け持つ関数を機能ごとにまとめた入れ物。アプリに登録すると、中の関数がルートの一覧に加わる | 学校の教科ごとの時間割。国語の先生の受け持ちを 1 枚にまとめ、学校全体の時間割に貼り付ける |
-| テンプレートと `render_template` | テンプレート・レンダー・テンプレート | `app/templates` に置いた HTML のひな形を読み、`{{ }}` や `{% %}` を実行した結果の HTML を作る | 年賀状の印刷の型。決まった型に名前と住所を流し込んで 1 枚ずつ刷る |
-| テンプレートの継承 | けいしょう | `{% extends %}` で外枠のファイルを指定し、外枠の `{% block %}` の空きを自分の中身で埋める | お弁当箱。箱と仕切りは毎日同じで、仕切りの中のおかずだけを毎日入れ替える |
+| Blueprint | ブループリント | URL を受け持つ関数を機能ごとにまとめた入れ物。アプリに登録すると中の関数がルートの一覧に加わる | 学校の教科ごとの時間割。国語の先生の受け持ちを 1 枚にまとめ、学校全体の時間割に貼り付ける |
+| テンプレートと `render_template` | テンプレート・レンダー・テンプレート | `app/templates` に置いた HTML のひな形を読む。`{{ }}` や `{% %}` を実行した結果の HTML を作る | 年賀状の印刷の型。決まった型に名前と住所を流し込んで 1 枚ずつ刷る |
+| テンプレートの継承 | けいしょう | `{% extends %}` で外枠のファイルを指定する。外枠の `{% block %}` の空きを自分の中身で埋める | お弁当箱。箱と仕切りは毎日同じで、仕切りの中のおかずだけを毎日入れ替える |
+
+Step 1 で `@` で始まる行（デコレーター）も出てきます。これは Blueprint を使うときの決まった書き方として読むだけにします。デコレーターを自分で作る方法はこの教材では扱いません。
 
 ## 実装ステップ一覧
 
@@ -46,11 +48,11 @@ Day 6 を終えると `http://127.0.0.1:5000/` に黒い帯と `Redmine Clone` �
 
 ### Step 1: main_bp とトップのルートを書く（11分）
 
-`/` を受け持つ関数 `index` を、Blueprint の `main_bp` に入れて書きます。置き場は新しく作る `app/routes` フォルダです。URL を受け持つファイルを全部このフォルダに集めると、「URL の関数はどこか」と迷ったときに開く場所が 1 つに決まります。
+`/` を受け持つ関数 `index` を、Blueprint の `main_bp` に入れて書きます。置き場は新しく作る `app/routes` フォルダです。URL を受け持つファイルを全部このフォルダに集めます。そうすれば「URL の関数はどこか」と迷ったときに開く場所が 1 つに決まります。
 
 #### routes フォルダと main.py を作る
 
-VS Code の左の一覧で `app` フォルダを右クリックし、`New Folder...` を選んで `routes` と打ちます。できた `routes` を右クリックし、`New File...` を選んで `main.py` と打ちます。
+VS Code の左の一覧で `app` フォルダを右クリックします。`New Folder...` を選んで `routes` と打ちます。できた `routes` を右クリックして `New File...` を選び、`main.py` と打ちます。
 
 ```text
 redmine-clone/
@@ -64,7 +66,7 @@ redmine-clone/
 └── pyproject.toml など
 ```
 
-`routes` には `__init__.py` を作りません。Day 2 では `__init__.py` を置いたフォルダがパッケージになると学びました。今の Python は `__init__.py` が無いフォルダも `import` で読み込めます。この教材では `routes` の中に入口の処理が要らないので、ファイルを増やさずにおきます。
+`routes` には `__init__.py` を作りません。Day 2 では `__init__.py` を置いたフォルダをパッケージと呼びました。`app` に `__init__.py` があるのは、その中に `create_app` を書くためです。`routes` のほうには `__init__.py` に書くものがありません。今の Python は `__init__.py` が無いフォルダも `import` で読み込めます（名前空間パッケージと呼ぶ形です）。だからファイルを増やさずにおきます。
 
 作った `main.py` に次の内容を書きます。1 行目の `# filepath:` の行は打ちません。
 
@@ -88,11 +90,13 @@ def index():
 
 #### 上から順に読む
 
-1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読みます。動きは変わりませんが、日本語のコメントを含むファイルだと一目で分かるように書いておきます。
+1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読むので、この行で動きは変わりません。このアプリの Python のファイルはもとからこの行で始まる書き方をしています。それにそろえて書いておきます。
 
-`from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作る部品、`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリの状態を確かめる URL を作るときに使う名前です。Day 4 の `app/__init__.py` と同じく、後で `import` の行を書き直さずに済むように今日のうちに書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
+`from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作る部品です。`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリが DB につながっているかを確かめる URL を作るときに使う名前です。この教材では一度書いた行を後の Day で書き換えないようにしています。そのため後で使う名前も今日の `import` の行に入れておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
 
-`main_bp = Blueprint("main", __name__)` で Blueprint を 1 つ作り、変数 `main_bp` に入れます。1 つ目の `"main"` はこの Blueprint の名前です。中の関数は `main.index` のように「Blueprint の名前.関数の名前」で呼ばれます。この呼び名をエンドポイント（URL を受け持つ関数に付いた名前）と呼びます。Day 4 の `flask routes` の表の `Endpoint` の列に出ていた名前です。2 つ目の `__name__` は Day 4 の `Flask(__name__, ...)` と同じで、このファイルのモジュール名 `app.routes.main` に置き換わります。
+5 行目のコメントは次の行で Blueprint を作ることを書いたメモです。
+
+`main_bp = Blueprint("main", __name__)` で Blueprint を 1 つ作り、変数 `main_bp` に入れます。1 つ目の `"main"` はこの Blueprint の名前です。中の関数は `main.index` のように「Blueprint の名前.関数の名前」で呼ばれます。この呼び名をエンドポイント（URL を受け持つ関数に付いた名前）と呼びます。Day 4 の `flask routes` の表の `Endpoint` の列に出ていた名前です。2 つ目の `__name__` は Day 4 の `Flask(__name__, ...)` と同じです。このファイルのモジュール名 `app.routes.main` に置き換わります。
 
 #### @ で始まる行は関数に役目を付ける
 
@@ -104,13 +108,21 @@ flowchart LR
     B -.->|Step 3 で登録するまで<br>アプリは知らない| C["アプリの<br>ルートの一覧"]
 ```
 
-書き留める先はアプリではなく `main_bp` です。後の Day で作るタスク用の Blueprint は、`url_prefix="/tasks"` という引数を足して作ります。そうすると中の関数の URL の頭に `/tasks` がそろって付きます。`main_bp` はトップページの `/` を受け持つので、頭に何も付けません。
+書き留める先は `main_bp` です。この時点のアプリはまだ何も知りません。後の Day で作るタスク用の Blueprint は `url_prefix="/tasks"` の引数を足して作ります。そうすると中の関数の URL の頭に `/tasks` がそろって付きます。`main_bp` はトップページの `/` を受け持つので、頭に何も付けません。
 
-`index` の中身は `render_template("main/index.html")` の結果を返す 1 行です。`render_template` は `app/templates` の中から `main/index.html` を探し、HTML の文字の並びにして返します。返した HTML がそのままブラウザへの返事になります。そのファイルは次の Step で作ります。
+`index` の中身は `render_template("main/index.html")` の結果を返す 1 行です。`render_template` は `app/templates` の中から `main/index.html` を探します。見つけたファイルを HTML の文字の並びにして返します。返した HTML がそのままブラウザへの返事になります。そのファイルは次の Step で作ります。
+
+11 行目のコメントにある redirect（ブラウザに別の URL を開き直させる返事）は、ログインの画面ができた後で使う返し方です。トップページは Day 6 の時点で出せる画面にしたいので、ここでは画面のファイルを返します。
 
 #### 対話モードで main_bp を取り出す
 
-`redmine-clone` の中で `poetry run python` を打って対話モードを開きます。
+`redmine-clone` の中で次の命令を打って対話モードを開きます。
+
+```text
+poetry run python
+```
+
+`>>>` が出たら、その後ろに次の 4 行を 1 行ずつ打ちます。`>>>` は打ちません。`>>>` の付いていない行は Python が返した値です。
 
 ```text
 >>> from app.routes.main import main_bp
@@ -118,9 +130,10 @@ flowchart LR
 <Blueprint 'main'>
 >>> main_bp.name
 'main'
+>>> exit()
 ```
 
-`from app.routes.main import main_bp` は「`app` フォルダの `routes` フォルダの `main.py` から `main_bp` を取り出す」行です。フォルダの区切りを `.` で書きます。`<Blueprint 'main'>` は「名前が `main` の Blueprint」という表示です。確かめたら `exit()` で閉じます。
+`from app.routes.main import main_bp` は「`app` フォルダの `routes` フォルダの `main.py` から `main_bp` を取り出す」行です。フォルダの区切りを `.` で書きます。`.` がフォルダの区切りに使われているので、ファイル名の `.py` は書きません。`<Blueprint 'main'>` は「名前が `main` の Blueprint」という表示です。最後の `exit()` で対話モードを閉じます。
 
 続けてアプリのルートの一覧を見ます。
 
@@ -145,14 +158,15 @@ static    GET      /static/<path:filename>
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `ModuleNotFoundError: No module named 'app.routes'` | `routes` フォルダを `app` の中ではなく `redmine-clone` の直下に作った | VS Code の一覧で `routes` フォルダを `app` フォルダの上へドラッグして移す |
+| `ModuleNotFoundError: No module named 'app.routes'` | `routes` フォルダを `redmine-clone` の直下に作った。`app` の中にあるべきフォルダ | VS Code の一覧で `routes` フォルダを `app` フォルダの上へドラッグして移す |
 | `ModuleNotFoundError: No module named 'app.routes.main'` | ファイルの名前が `main.py` になっていない（`mian.py` など） | 一覧でファイルを右クリックし、`Rename...` で `main.py` に直す |
-| `NameError: name 'main_bp' is not defined. Did you mean:` で始まる文 | `main_bp =` の行の名前を打ち間違えた（`Did you mean:` の後ろに打った名前が出る） | 6 行目を `main_bp = Blueprint("main", __name__)` に直す |
+| `NameError: name 'main_bp' is not defined. Did you mean: 'mian_bp'?` のように `Did you mean:` の後ろに打ち間違えた名前が出る | 6 行目の `main_bp =` の名前を打ち間違えた | 6 行目を `main_bp = Blueprint("main", __name__)` に直す |
+| `NameError: name 'mian_bp' is not defined. Did you mean: 'main_bp'?` のように `Did you mean:` の後ろに正しい名前が出る | 9 行目の `@main_bp.route` の名前を打ち間違えた | 9 行目を `@main_bp.route("/")` に直す |
 | `SyntaxError: invalid syntax` の上に `@main_bp.route("/"):` の行が出る | `@` の行の最後に `:` を付けた | `@` の行の最後には何も付けない。`:` を付けるのは `def` の行だけ |
 
 ### Step 2: トップのテンプレートを書く（11分）
 
-`index` が返す画面のファイルを書きます。画面の HTML は Python のファイルとは分け、`app/templates` に置きます。Day 4 で見たとおり、`Flask(__name__, ...)` は `app` フォルダの中の `templates` フォルダを見つけます。`render_template` が探すのはこのフォルダの中だけです。
+`index` が返す画面のファイルを書きます。画面の HTML は Python のファイルと分けて `app/templates` に置きます。Day 4 で見たとおり、`Flask(__name__, ...)` は `app` フォルダの中の `templates` フォルダを見つけます。`render_template` が探すのはこのフォルダの中だけです。
 
 #### templates の中に main フォルダを作る
 
@@ -171,7 +185,7 @@ redmine-clone/
             └── index.html  ← 今作る
 ```
 
-`templates` の直下ではなく `main` フォルダに入れるのは、Blueprint ごとに画面のファイルを分けるためです。後の Day で作るタスクの一覧の画面は `task/list.html`、プロジェクトの一覧の画面は `project/list.html` になります。フォルダを分けておけば同じ `list.html` という名前でもぶつかりません。
+`index.html` は `templates` の中の `main` フォルダに入れます。Blueprint ごとに画面のファイルを分けるためです。後の Day で作るタスクの一覧の画面は `task/list.html` になります。プロジェクトの一覧の画面は `project/list.html` です。フォルダを分けておけば同じ `list.html` の名前でもぶつかりません。
 
 作った `index.html` に次の内容を書きます。1 行目の `{# filepath: … #}` の行は打ちません。
 
@@ -190,7 +204,7 @@ redmine-clone/
 
 #### extends と block で外枠に中身を入れる
 
-1 行目の `{% extends "base.html" %}` は「このファイルは `base.html` を外枠にする」という指定です。外枠を指定したファイルでは、`{% block 名前 %}` と `{% endblock %}` で囲んだ部分だけが使われます。囲んだ中身は、外枠の同じ名前の `{% block %}` の場所に入ります。
+1 行目の `{% extends "base.html" %}` は「このファイルは `base.html` を外枠にする」という指定です。外枠を指定したファイルで使われるのは、`{% block 名前 %}` と `{% endblock %}` で囲んだ部分だけです。囲んだ中身は外枠の同じ名前の `{% block %}` の場所に入ります。
 
 ```mermaid
 flowchart LR
@@ -212,13 +226,15 @@ flowchart LR
 | `title` | 6 行目の `<title>` の中。ブラウザのタブに出る | `Redmine Clone` |
 | `content` | 29 行目。黒い帯と下の帯の間 | 見出しと 1 行の説明 |
 
-1 行目には `{% extends %}` と `{% block title %}…{% endblock %}` の 2 つが並んでいます。タブの題名は 1 語なので、1 行に並べて書いています。改行して 2 行に分けても同じ画面になります。
+1 行目には `{% extends %}` と `{% block title %}…{% endblock %}` の 2 つが並んでいます。この並びは元のアプリのファイルの書き方のままです。Jinja は `{% %}` の間の空白や改行を区切りとして読むだけなので、2 行に分けても同じ画面になります。ただ確認ポイントで 1 行目を見比べるので、上のとおり 1 行に書いておきます。
 
 `base.html` の `title` の block には、もともと `Redmine Clone` が書いてありました。中身を入れなかった block は外枠に書いてあった中身のまま使われます。今日は同じ文字なので画面は変わりません。タスクの画面を作る日には、タブの題名をその画面の名前に入れ替えます。
 
-`<div class="container py-4">` の `container` は Bootstrap の class で、中身を画面の中央に寄せて左右に余白を付けます。`py-4` は上下の余白です。`h3` は `<h1>` の文字を `<h3>` の見出しと同じ大きさで表示する class です。
+`<div class="container py-4">` の `container` は Bootstrap の class です。中身を画面の中央に寄せて左右に余白を付けます。`py-4` は上下の余白です。`h3` は `<h1>` の文字を `<h3>` の見出しと同じ大きさで表示する class です。
 
-`index.html` には `<html>` も `<body>` も、黒い帯も書いていません。どれも `base.html` が持っています。新しい画面を作るたびに書くのは block の中身だけです。帯の色を変えたくなったら `base.html` の 1 か所を直せば、全部の画面に反映されます。
+見出しを `<h1>` にするのは、1 つのページのいちばん上の見出しは `<h1>` 1 つにする決まりがあるからです。ブラウザや検索サイトは `<h1>` をそのページの題名として読みます。ただ `<h1>` の大きさのままでは黒い帯の下で文字が大きすぎます。そこで見た目だけを `h3` の大きさに小さくしています。
+
+`index.html` には `<html>` も `<body>` も黒い帯も書いていません。どれも `base.html` が持っています。新しい画面を作るたびに書くのは block の中身だけです。帯の色を変えたくなったら `base.html` の 1 か所を直します。それだけで全部の画面に反映されます。
 
 #### 確認ポイント
 
@@ -229,25 +245,43 @@ flowchart LR
 
 #### よくあるエラー
 
-ここで書いた間違いは、Step 4 でブラウザを開いたときにエラーの画面として出ます。`--debug` で起動していると、画面のいちばん上にエラーの名前と文が出ます。その文を左の列と比べます。
+ここで書いた間違いは Step 4 でブラウザを開いたときにエラーの画面として出ます。`--debug` で起動していれば、画面のいちばん上にエラーの名前と文が出ます。その文を左の列と比べます。
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `jinja2.exceptions.TemplateNotFound: main/index.html` | `index.html` を `templates` の直下に作り、`main` フォルダに入れていない | 一覧で `index.html` を `main` フォルダの上へドラッグして移す |
+| `jinja2.exceptions.TemplateNotFound: main/index.html` | `index.html` を `templates` の直下に作った。`main` フォルダに入っていない | 一覧で `index.html` を `main` フォルダの上へドラッグして移す |
 | `jinja2.exceptions.TemplateNotFound: base.htm` のように名前が出る | `{% extends "…" %}` の中の名前を打ち間違えた | 出た名前を見て `"base.html"` に直す |
 | `jinja2.exceptions.TemplateSyntaxError: Unexpected end of template.` で始まる文 | 最後の `{% endblock %}` が無い | ファイルの最後に `{% endblock %}` の行を足す |
 
 ### Step 3: main_bp を登録する（9分）
 
-Step 1 で作った `main_bp` を、`create_app` の中でアプリに登録します。登録して初めて、`main_bp` に書き留めた `/ → index` がアプリのルートの一覧に写されます。
+Step 1 で作った `main_bp` を `create_app` の中でアプリに登録します。`main_bp` に書き留めた `/ → index` は、登録した時点でアプリのルートの一覧に写されます。
 
 #### create_app に 3 行足す
+
+足すのは `app.config.from_object(config_object)` の下の 3 行です。`from app.routes.main import main_bp` と空行と `app.register_blueprint(main_bp)` です。下のコードは 3 行を足した後の `create_app` の全体です。
+
+先頭の `# ◆ create_app を置き換え` は Day 5 と同じ意味です。`def create_app` の行から `return app` の行までを、下の中身に入れ替えます。Day 5 の行は 1 字も変えていません。なので全体を打ち直さずに 3 行だけを差し込んでもかまいません。どちらでもできあがりは同じです。
 
 ```python
 # filepath: app/__init__.py
 # ◆ create_app を置き換え
 def create_app(config_object=None, instance_path=None):
-    # ...
+    # .envファイルを読み込む
+    load_dotenv()
+
+    app = Flask(__name__, instance_path=instance_path)
+
+    # 基本設定（config.py の Config）。そのあと環境で決まる値を足す
+    app.config.from_object("config.Config")
+    # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
+    app.config["SECRET_KEY"] = os.environ.get(
+        "SECRET_KEY", "dev-key-change-in-production-warning"
+    )
+
+    # config_object（テストの設定など）が指定されていれば上書きする
+    if isinstance(config_object, dict):
+        app.config.update(config_object)
     elif config_object is not None:
         app.config.from_object(config_object)
     from app.routes.main import main_bp
@@ -257,16 +291,14 @@ def create_app(config_object=None, instance_path=None):
     return app
 ```
 
-今日のコードには `# ...` という行が入っています。これは「元の行をそのまま残す」という印で、打たない行です。`def create_app` の行から `elif config_object is not None:` の行の手前までは、Day 5 で書いた行を 1 字も変えません。
-
-足すのは `app.config.from_object(config_object)` の下の 3 行です。`from app.routes.main import main_bp` と、空行と、`app.register_blueprint(main_bp)` です。`return app` の行は Day 5 のまま残します。足す行の字下げは空白 4 つで、`elif` の行と同じ深さです。`if` の中ではなく `create_app` の中に入れるためです。
+足す行の字下げは空白 4 つで、`elif` の行と同じ深さです。空白 8 つにすると `elif` の中に入ってしまいます。`elif` の中の行は設定を渡されたときにしか実行されません。空白 4 つなら `create_app` の中の行になり、毎回実行されます。保存したら上のコードと 1 行ずつ見比べます。
 
 | 行 | 意味 |
 |----|------|
 | `from app.routes.main import main_bp` | Step 1 の対話モードで打ったのと同じ行。`main.py` を読み込み、`main_bp` を取り出す |
 | `app.register_blueprint(main_bp)` | `main_bp` に書き留めてあるルートを、アプリのルートの一覧に写す |
 
-`import` の行がファイルの先頭ではなく `create_app` の中にあるのには理由があります。後の Day では `main.py` の側が `from app import db` のように `app/__init__.py` から名前を取り出します。`app/__init__.py` の先頭で `main.py` を読み込むと、`app/__init__.py` を読んでいる途中で `main.py` が `app` から名前を取り出そうとします。その名前はまだ作られていないので、エラーになります。`create_app` の中に書けば、`create_app()` が呼ばれる時点で `app/__init__.py` は最後まで読み終わっています。
+`import` の行は `create_app` の中に置きます。ファイルの先頭に置くとエラーになる日が来るからです。後の Day では `main.py` の側が `from app import db` のように `app/__init__.py` から名前を取り出します。`app/__init__.py` の先頭で `main.py` を読み込むと、`app/__init__.py` を読んでいる途中で `main.py` が `app` から名前を取り出そうとします。その名前はまだ作られていないのでエラーになります。`create_app` の中に書いておきます。`create_app()` が呼ばれる時点では `app/__init__.py` は最後まで読み終わっています。
 
 #### flask routes で一覧が増えたことを見る
 
@@ -281,7 +313,7 @@ main.index  GET      /
 static      GET      /static/<path:filename>
 ```
 
-`main.index` の行が増えました。`Endpoint` は Step 1 で決めた Blueprint の名前 `main` と関数の名前 `index` をつないだもの、`Rule` は `@main_bp.route("/")` に書いた `/` です。`Methods` の `GET` は、`route` に頼み方を指定しなかったときの決まりの値です。
+`main.index` の行が増えました。`Endpoint` は Step 1 で決めた Blueprint の名前 `main` と関数の名前 `index` をつないだものです。`Rule` は `@main_bp.route("/")` に書いた `/` です。`Methods` の `GET` は、`route` に頼み方を指定しなかったときの決まりの値です。
 
 ```mermaid
 sequenceDiagram
@@ -301,11 +333,13 @@ sequenceDiagram
 
 #### よくあるエラー
 
+`flask routes` がエラーで止まると、`Traceback` から始まる 30 行ほどの文が出ます。途中には `click` や `flask/cli.py` のような自分で書いていないファイルの名前が並びます。エラーの名前と文は最後の行に出ます。読み方は Day 4 や Day 5 と同じです。最後の行を表の左の列と比べます。
+
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `NameError: name 'main_bp' is not defined` | `from app.routes.main import main_bp` の行が無い | `register_blueprint` の行の上に `import` の行を足す |
-| `UnboundLocalError: cannot access local variable 'main_bp' where it is not associated with a value` | `import` の行だけを、すぐ上の `app.config.from_object` の行と同じ空白 8 つで字下げした。`import` の行が `elif` の中に入り、設定を渡されないときは実行されない | 足した行を `elif` の行と同じ空白 4 つにそろえる |
-| 表が `static` の 1 行のまま | `app.register_blueprint(main_bp)` の行が無い。足した 3 行を全部空白 8 つで字下げして `elif` の中に入れたときと、保存していないときも同じになる | 行を足して空白 4 つにそろえ、保存してから `flask routes` を打ち直す |
+| `UnboundLocalError: cannot access local variable 'main_bp' where it is not associated with a value` | `import` の行だけを空白 8 つで字下げした。`import` の行が `elif` の中に入り、設定を渡されないときは実行されない | 足した行を `elif` の行と同じ空白 4 つにそろえる |
+| 表が `static` の 1 行のまま | `app.register_blueprint(main_bp)` の行が無い。足した 3 行を全部空白 8 つで字下げしたときと保存していないときも同じになる | 行を足して空白 4 つにそろえる。保存してから `flask routes` を打ち直す |
 
 ### Step 4: flask run で画面を開いて確かめる（10分）
 
@@ -315,7 +349,7 @@ sequenceDiagram
 poetry run flask run --debug
 ```
 
-Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯と `Redmine Clone` の文字、その下に `Redmine Clone` の見出しと 1 行の説明が出ます。
+Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯と `Redmine Clone` の文字が出ます。その下に `Redmine Clone` の見出しと 1 行の説明が出ます。
 
 ![Day 6 のトップページ](./screenshots/day06/top-page.png)
 
@@ -323,11 +357,11 @@ Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯�
 
 ![flask routes と flask run の結果と、ブラウザから頼まれた記録](./screenshots/day06/flask-run.png)
 
-ターミナルの下の 2 行がブラウザから頼まれた記録です。`"GET / HTTP/1.1" 200` は「`/` を `GET` で頼まれ、`200`（うまく返せた）を返した」という意味です。Day 5 まではここが `404` でした。`/favicon.ico` は今日もルートが無いので `404` のままです。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
+ターミナルの下の 2 行がブラウザから頼まれた記録です。`"GET / HTTP/1.1" 200` は「`/` を `GET` で頼まれ、`200`（うまく返せた）を返した」という意味です。Day 5 まではここが `404` でした。`/favicon.ico` は今日もルートが無いので `404` のままです。画像は Linux のパソコンで撮りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
 
 #### ページのソースで {% %} が消えたことを見る
 
-ページの何も無い所を右クリックし、`ページのソースを表示`（英語の画面では `View page source`）を選びます。ブラウザが受け取った HTML が新しいタブに出ます。その中から 3 か所を抜き出したのが次の行です。読むだけで、打ちません。
+ページの何も無い所を右クリックします。`ページのソースを表示`（英語の画面では `View page source`）を選びます。ブラウザが受け取った HTML が新しいタブに出ます。その中から 3 か所を抜き出したのが次の行です。読むだけで、打ちません。
 
 ```text
     <title>Redmine Clone</title>
@@ -343,7 +377,7 @@ Day 3 でファイルのまま開いた `base.html` には `{% block title %}` �
 | `{{ url_for('main.index') }}` | `/` | `{{ }}` の中を実行し、結果の値を書き込んだ |
 | `{% block content %}{% endblock %}` | `<h1 class="h3">Redmine Clone</h1>` ほか | `index.html` の block の中身が入った |
 
-`{{ }}` は「中の式を実行して、結果をその場所に書く」という Jinja の印です。`url_for('main.index')` は「エンドポイントが `main.index` の関数を受け持つ URL を返す」関数で、Step 3 の表から `/` を見つけて返しました。
+`{{ }}` は「中の式を実行して、結果をその場所に書く」という Jinja の印です。`url_for('main.index')` は「エンドポイントが `main.index` の関数を受け持つ URL を返す」関数です。Step 3 の表から `/` を見つけて返しました。
 
 ```mermaid
 sequenceDiagram
@@ -357,7 +391,7 @@ sequenceDiagram
     F-->>B: 200 と HTML
 ```
 
-確かめたら、ページのソースのタブを閉じ、ターミナルで Ctrl+C を押してアプリを止めます。
+確かめたらページのソースのタブを閉じます。ターミナルで Ctrl+C を押してアプリを止めます。
 
 #### 確認ポイント
 
@@ -374,13 +408,14 @@ sequenceDiagram
 |-----------------|------|--------|
 | `NameError: name 'render_template' is not defined` | `main.py` の `from flask import` の行に `render_template` が無い | 3 行目を `from flask import Blueprint, current_app, render_template` に直す |
 | `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'main.index'. Did you mean 'mian.index' instead?` | `Blueprint("…", __name__)` の名前を打ち間違えた（`'mian.index'` の部分に打った名前が出る） | `main.py` の 6 行目を `Blueprint("main", __name__)` に直す。`base.html` の `url_for('main.index')` はこの名前を使う |
-| `Not Found` の画面のまま | `@main_bp.route("/")` の行が無いか、Step 3 の `register_blueprint` の行が無い | `flask routes` を打ち、`main.index` の行が無ければ Step 1 と Step 3 のコードを見比べる |
+| `Not Found` の画面のまま | `@main_bp.route("/")` の行が無いか、Step 3 の `register_blueprint` の行が無い | `flask routes` を打つ。`main.index` の行が無ければ Step 1 と Step 3 のコードを見比べる |
 | `jinja2.exceptions.TemplateNotFound` で始まる文 | Step 2 のファイルの置き場か名前が違う | Step 2 のよくあるエラーの表を見る |
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
+| 上の行の後に `On macOS, try searching for and disabling 'AirPlay Receiver'` が続く（macOS） | macOS の AirPlay レシーバー（画面を受け取る機能）が 5000 番を使っている | Day 4 と同じ直し方です。システム設定の「一般」→「AirDrop と Handoff」で「AirPlay レシーバー」をオフにしてから起動し直す |
 
 ### Step 5: git add と git commit でこの Day の終わりを残す（3分）
 
-今日の変更を記録します。先に `git status` で、何が記録に入るかを見ます。
+今日の変更を記録します。先に `git status` で何が記録に入るかを見ます。
 
 ```text
 git status
@@ -401,7 +436,7 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-`Untracked files` にはファイルではなくフォルダの名前が並びます。`app/routes/` も `app/templates/main/` も、中身が全部初めて記録に入るものだからです。Git はそのときフォルダの名前だけを見せます。
+`Untracked files` にはフォルダの名前が並びます。`app/routes/` も `app/templates/main/` も、中身が全部初めて記録に入るものだからです。Git はそのときファイルの名前を出さず、フォルダの名前だけを見せます。
 
 ```mermaid
 flowchart LR
@@ -415,7 +450,7 @@ git commit -m "Blueprint とテンプレートでトップページを出す"
 git log --oneline
 ```
 
-`git commit` を打つと次の 4 行が出ます。
+`git commit` を打つと次の 4 行が出ます。Windows では、その前に `LF will be replaced by CRLF` を含む `warning:` の行が出ることがあります。Day 4 で見たとおりエラーではありません。そのまま進めます。
 
 ```text
 [main 30a09db] Blueprint とテンプレートでトップページを出す
@@ -447,7 +482,8 @@ git log --oneline
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `git log --oneline` に 3 行しか出ない | `git commit` の前に `git add .` を打たなかった | `git add .` を打ってから `git commit` を打ち直す |
-| `nothing to commit, working tree clean` | `git commit` をすでに打ち終えていて、記録に入れる変更が残っていない | `git log --oneline` を打ち、先頭の行が今日の記録なら何もしなくてよい |
+| `nothing to commit, working tree clean` | `git commit` をすでに打ち終えていて、記録に入れる変更が残っていない | `git log --oneline` を打つ。先頭の行が今日の記録なら何もしなくてよい |
+| `LF will be replaced by CRLF` を含む `warning:` の行（Windows） | Windows 用の Git が改行の書き方の違いを知らせている | エラーではない。そのまま進めてよい（Day 4 の Step 2 と同じ） |
 
 ## 今日手に入れたもの
 
@@ -486,7 +522,7 @@ A. エラーの画面になります。エンドポイントが `top.index` に�
 
 明日の Day 7 では、ページが見つからないときや、アプリの中で間違いが起きたときに出す画面を作ります。
 
-今日の `/favicon.ico` のように受け持ちの無い URL を開いたとき、英語の `Not Found` ではなく黒い帯の付いた画面が出るようになります。
+今日の `/favicon.ico` のように受け持ちの無い URL を開いたとき、英語の `Not Found` の代わりに黒い帯の付いた画面が出るようになります。
 
 ---
 
