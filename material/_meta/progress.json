@@ -195,7 +195,7 @@
       "29": {
         "tag": "day-29-end",
         "reader_commit": "fdb0b7ccccc93766f096486a8b03641b388360ef",
-        "material_commit": "6293af8",
+        "material_commit": "5f1a4ea",
         "at": "2026-10-31T13:54:15+00:00"
       },
       "30": {
@@ -1226,35 +1226,35 @@
         "step": "1",
         "title": "レポートのビューを書く",
         "minutes": 34,
-        "reader_commit": "2d3e897",
+        "reader_commit": "2207b18",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "統計画面を書く",
         "minutes": 15,
-        "reader_commit": "1e91ce0",
+        "reader_commit": "74c20c8",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "週次レポート画面を書く",
         "minutes": 16,
-        "reader_commit": "8cb9e74",
+        "reader_commit": "cdb830e",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "report_bp を登録する",
         "minutes": 9,
-        "reader_commit": "520fffc",
+        "reader_commit": "d9a9666",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "ナビにダッシュボード・レポート・検索を足す",
         "minutes": 11,
-        "reader_commit": "9e26738",
+        "reader_commit": "f284971",
         "why_no_commit": null
       },
       {
@@ -1959,21 +1959,22 @@
       }
     },
     "29": {
-      "date": "2026-10-31",
+      "date": "2026-11-02",
       "material": "day29_作業レポートとナビの仕上げ.md",
       "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day29.txt）",
       "minutes_total": 110,
       "minutes_note": "Step の分は 34+15+16+9+11+10+5=100（日割りと同じ）。エラーを直す分 10 分を足した約 110 分を本文に書いた。人の実測ではない",
-      "textlint": "day29 のファイルで 0。npm run lint:text 全体の 1 件は書きかけの day16 の文長（他の書き手）",
-      "check_quality": "day29 のファイルで ALL CHECKS PASS（corpus 検査・replay を含む、rc=0）",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day29 のファイルで ALL CHECKS PASS",
       "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 29 の処置の行なし）",
       "check_day_budget": "rc=0",
-      "loop_verify": "verify 29 問題 0 件（day-29-end を取り出したツリー・pytest 122 passed・db upgrade/check・member /report/ DOM 1/1・/report/weekly DOM 1/1・/ DOM 3/3）",
-      "loop_replay": "replay 29 問題 0 件（9 ブロックすべて Step の commit の親に当てて一致）",
-      "ci_fast": "rc=0",
+      "loop_verify": "verify 29 問題 0 件（day-29-end を取り出したツリー・pytest 142 passed・member /report/ DOM 1/1・/report/weekly DOM 1/1・/ DOM 3/3）",
+      "loop_replay": "replay 29 問題 0 件",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
       "checks_aligned": "day-budget の checks（/report/ の h1 作業レポート、/report/weekly の h1 今週のレポート、/ のナビのダッシュボード・レポートと keyword の欄）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
-      "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した（report.py 6 ブロック、dashboard.html・weekly.html 各 1、__init__.py 1、base.html 1）。flask shell・flask routes・画面・git の出力は Step の commit の写しと seed した DB で採った（p4/day29/capture.log・capture6.log・g）",
-      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
+      "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した。flask shell の report_bp の行は day-29-end の写し（p4/day29/tree）で採った。monday・week_start の出力は採った日が月曜（2026-11-02）なので、本文の土曜の例（2026-10-31 7:13:06）は同じ式を固定の日時に当てて確かめた値",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、本文の件数（4 件）は前回の seed の DB で採った値のまま（week_start が早まっても同じ DB では減らない）",
+      "resync": "app/ の直し（週次レポートを月曜 0 時・UTC に）で day 29 step 1 の commit が 2207b18 に変わった。report.py の weekly_report の骨組みのブロック・flask shell の確かめ方・確認ポイントを写し直し、replace と utcnow の理由、境目が日本の時刻で月曜 9 時になることを足した。Step 2〜5 の差分は前と同じ。Step の分は日割りと同じ（34+15+16+9+11+10+5=100）"
     },
     "16": {
       "date": "2026-11-02",
