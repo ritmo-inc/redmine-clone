@@ -1,6 +1,6 @@
 # Day 5: 設定を config.py と .env に分ける
 
-Day 4 では `create_app` を書いてアプリを起動しました。今のアプリは設定を 1 つも持っていません。今日はアプリに設定を持たせます。
+Day 4 では `create_app` を書いてアプリを起動しました。今のアプリは自分で決めた設定を 1 つも持っていません。今日はアプリに設定を持たせます。
 
 設定には 2 種類あります。誰が使っても同じ値と、パソコンごとに変える秘密の値です。前者は `config.py` に書いて Git の記録に入れます。後者は `.env` に書いて記録から外します。
 
@@ -16,18 +16,22 @@ Day 5 を終えると `create_app` が `config.py` と `.env` の両方から設
 
 ## なぜこれをやるのか
 
-明日からのアプリはログインの記録を Cookie（ブラウザがサイトごとに預かる小さなデータ）に入れます。Cookie はブラウザの側で書き換えられます。そこで Flask は Cookie の中身に「署名」を付けます。署名は `SECRET_KEY` という鍵の値から計算します。鍵を知らない人は正しい署名を作れません。だから書き換えた Cookie はアプリに見破られます。
+Day 12 から作るログインは、ログインした人の記録を Cookie（ブラウザがサイトごとに預かる小さなデータ）に入れます。Cookie はブラウザを使う人が自分で書き換えられます。そこで Flask は Cookie の中身に「署名」を付けます。署名は `SECRET_KEY` という鍵の値から計算します。鍵を知らない人は正しい署名を作れません。だから書き換えた Cookie はアプリに見破られます。
 
 この鍵は人に見られた時点で役に立たなくなります。鍵をコードに直接書けば Git の記録を見た人にも鍵が見えます。Day 4 で `.gitignore` の `*.env*` の行を読みました。あの行は今日作る `.env` を記録から外すためのものです。
 
-一方でアップロードの上限のような値は誰のパソコンでも同じです。秘密でもありません。こちらは `config.py` にまとめて記録に入れます。今日は 2 つの置き場を作り、`create_app` が両方を読む順番を決めます。
+ログインはまだ先です。それでも鍵を今日用意するのは、設定の置き場を今日作るからです。秘密の値の置き場と読み込む行を一度に作っておけば、Day 12 では鍵のことを考えずにログインの処理だけを書けます。
+
+一方でアップロードの上限のような値は誰のパソコンでも同じです。秘密でもありません。こちらは `config.py` にまとめて記録に入れます。今日は 2 つの置き場を作ります。そして `create_app` が両方を読む順番を決めます。
 
 ### 新しく学ぶ概念
 
 | 概念 | 読み方 | 役割 | 例え |
 |------|--------|------|------|
 | クラス | クラス | 名前の付いた値（属性）と関数をひとまとめにする入れ物。`class 名前:` で作る | 学校の時間割表。1 枚の表に「1 時間目は国語」のような項目がまとまっている |
-| アプリの設定（`app.config`） | アップ・コンフィグ | アプリの本体が持つ設定の一覧。名前を指定して値を取り出す | 家の決まりを書いた紙。冷蔵庫に貼っておけば家族の誰でも読める |
+| アプリの設定（`app.config`）と辞書（`dict`） | アップ・コンフィグ・じしょ | `app.config` はアプリの本体が持つ設定の一覧。辞書（`{"名前": 値}` で書き、`[]` に名前を入れて値を取り出す型）と同じ書き方で値を出し入れする | 家の決まりを書いた紙。冷蔵庫に貼っておけば家族の誰でも「ゴミ出しの曜日」のような項目の名前で読める |
+
+今日の辞書は `app.config` を読むための書き方です。だから `app.config` と 1 つの概念にまとめて学びます。辞書だけを使う場面は Day 7 にも出てきます。
 | 環境変数と `.env` | かんきょうへんすう・ドット・エンブ | 環境変数はプログラムの外からプログラムに渡す名前付きの値。`.env` はその値を書いておくファイル | 学校の連絡帳。家で書いた内容を学校で先生が読む。家がプログラムの外、学校がプログラムの中にあたる |
 
 ## 実装ステップ一覧
@@ -50,17 +54,19 @@ Day 5 を終えると `create_app` が `config.py` と `.env` の両方から設
 
 #### 見本を写す
 
-`redmine-clone` の中で次の 1 行を打ちます。どちらも「`.env.example` を写して `.env` という名前で置く」命令です。何も表示されなければ成功です。
+`redmine-clone` の中で次の 1 行を打ちます。OS ごとに打つ命令が違います。どちらも「`.env.example` を写して `.env` という名前で置く」命令です。何も表示されなければ成功です。
+
+Windows の PowerShell では次の命令を打ちます。
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
+macOS と Linux のターミナルでは次の命令を打ちます。
+
 ```bash
 cp .env.example .env
 ```
-
-上が Windows の PowerShell、下が macOS と Linux のターミナルの命令です。
 
 #### 鍵にする値を作る
 
@@ -78,7 +84,7 @@ af7d0a5a667636f0d7f356e4da649f487173d6c12ecd591c3eef46cdce19ae91
 
 #### .env を書き換える
 
-VS Code の左の一覧で `.env` を開きます。`.env` の名前は薄い色で表示されます。`.gitignore` に当てはまって記録に入らないファイルを VS Code はこの色で示します。4 行目の `your-secret-key-here` を消し、さっき出た 64 文字を貼り付けて保存します。
+VS Code の左の一覧で `.env` を開きます。`.env` の名前は薄い色で表示されます。`.gitignore` に当てはまって記録に入らないファイルを VS Code はこの色で示します。4 行目の `your-secret-key-here` を消します。そこへさっき出た 64 文字を貼り付けて保存します。
 
 ```text
 # flask コマンドが読み込むアプリ（app/ パッケージの create_app）
@@ -123,7 +129,7 @@ Day 2 で書いた関数は「処理」に名前を付けました。クラス�
 
 #### config.py を作る
 
-`config.py` は `app` フォルダの中ではなく `redmine-clone` の直下に作ります。VS Code の左の一覧で何も無い所を右クリックし、`New File...` を選んで `config.py` と打ちます。
+`config.py` は `app` フォルダの中ではなく `redmine-clone` の直下に作ります。VS Code の左の一覧で何も無い所を右クリックします。出てきたメニューで `New File...` を選んで `config.py` と打ちます。
 
 ```text
 redmine-clone/
@@ -163,7 +169,7 @@ class Config:
 
 | 属性 | 値 | 意味 |
 |------|----|------|
-| `SQLALCHEMY_TRACK_MODIFICATIONS` | `False` | データベースの部品が持つ「データの書き換えを 1 件ずつ見張って知らせる」機能を切る。この教材ではその知らせを使わないので切っておく。データベースの部品を入れた日から読まれる |
+| `SQLALCHEMY_TRACK_MODIFICATIONS` | `False` | データベースの部品が持つ「データの書き換えを 1 件ずつ見張って知らせる」機能を切る。この教材ではその知らせを使わないので切っておく。データベースの部品をアプリに組み込む日（Day 8）から読まれる |
 | `PERMANENT_SESSION_LIFETIME` | `timedelta(days=1)` | ログインが続く長さ。`timedelta` は「時間の長さ」を表す型で、ここでは 1 日 |
 | `SESSION_COOKIE_HTTPONLY` | `True` | ページの中で動くプログラム（JavaScript）からログインの Cookie を読ませない |
 | `SESSION_COOKIE_SAMESITE` | `"Lax"` | 別のサイトから送られてきたフォームの送信に、ログインの Cookie を付けない |
@@ -223,6 +229,8 @@ flowchart LR
     C --> D["config_object が<br>あれば上書きする"]
 ```
 
+環境変数の `SECRET_KEY` は `config.py` の後に読みます。だから同じ名前が両方にあれば環境変数の値が残ります。この順番なら本番のサーバーの設定画面で入れた鍵が `config.py` の値より優先されます。
+
 #### import に 2 行足す
 
 今日からすでにあるファイルの一部だけを変えるコードが出てきます。そのときはコードの 2 行目に `# ◆` で始まる印を置きます。印は「どこをどう変えるか」の指示です。この行も打ちません。
@@ -238,7 +246,7 @@ from flask import Flask, current_app
 
 `# ◆ import に追加` は「ファイルの先頭の `import` の並びにこの行を足す」という意味です。最後の `from flask import Flask, current_app` は Day 4 で書いた行です。足す場所の目印として載せています。この行の上に `import os` と空行と `from dotenv import load_dotenv` を足します。足した後の `app/__init__.py` の先頭は上のコードと同じ 4 行になります。
 
-`os` は Python に最初から入っているモジュールです。環境変数を読む `os.environ` を持っています。`dotenv` は Day 3 の `poetry install` が入れた部品です。`.env` の行を環境変数にする `load_dotenv` を持っています。Python に最初から入っているものを上に書き、空行を挟んで後から入れた部品を書きます。読む人が「どれを `poetry install` で入れたか」を見分けられるようにする並べ方です。
+`os` は Python に最初から入っているモジュールです。環境変数を読む `os.environ` を持っています。`dotenv` は Day 3 の `poetry install` が入れた部品です。`.env` の行を環境変数にする `load_dotenv` を持っています。Python に最初から入っているものを上に書きます。後から入れた部品は空行を挟んでその下に書きます。読む人が「どれを `poetry install` で入れたか」を見分けられるようにする並べ方です。
 
 #### create_app を置き換える
 
@@ -267,11 +275,11 @@ def create_app(config_object=None, instance_path=None):
     return app
 ```
 
-`# ◆ create_app を置き換え` は「`def create_app` の行から `return app` の行までをこの中身に入れ替える」という意味です。Day 4 の 4 行を消してからこの 20 行を書いても、足りない行を差し込んでも、できあがりは同じです。保存したら上のコードと 1 行ずつ見比べます。
+`# ◆ create_app を置き換え` は「`def create_app` の行から `return app` の行までをこの中身に入れ替える」という意味です。Day 4 の 4 行を消してからこの 20 行を書く方法と足りない行を差し込む方法があります。どちらでもできあがりは同じです。保存したら上のコードと 1 行ずつ見比べます。
 
 上から順に何をしているかを見ていきます。
 
-`load_dotenv()` は `.env` を探して `名前=値` の行を環境変数にします。環境変数はプログラムを起動した側から渡される値です。プログラムの中からは `os.environ` で読めます。`.env` の値をわざわざ環境変数に入れるのは本番のサーバーでも同じ書き方で鍵を読むためです。本番では `.env` を置かず、サーバーの設定画面で環境変数を直接入れます。その場合も `os.environ` から読む行はそのまま使えます。
+`load_dotenv()` は `.env` を探して `名前=値` の行を環境変数にします。環境変数はプログラムを起動した側から渡される値です。プログラムの中からは `os.environ` で読めます。`.env` の値をわざわざ環境変数に入れるのは本番のサーバーでも同じ書き方で鍵を読むためです。本番では `.env` を置きません。サーバーの設定画面で環境変数を直接入れます。その場合も `os.environ` から読む行はそのまま使えます。
 
 `app.config` はアプリの本体が持つ設定の一覧です。`app.config["名前"]` で値を出し入れします。`[]` の中に名前を書いて値を取り出す型を辞書（`dict`）と呼びます。`app.config` も辞書と同じ書き方で値を出し入れできます。
 
@@ -279,7 +287,7 @@ def create_app(config_object=None, instance_path=None):
 
 `os.environ.get("SECRET_KEY", "dev-key-…")` は環境変数の `SECRET_KEY` を読みます。見つからなければ 2 つ目の値を使います。`.env` を作り忘れても起動はします。そのかわり `dev-key-change-in-production-warning` という誰でも読める値が鍵になります。Step 1 で `.env` に自分の値を入れたのはこのためです。
 
-最後の `if` は Day 4 から待たせていた `config_object` の出番です。`isinstance(config_object, dict)` は「`config_object` が辞書かどうか」を `True` か `False` で返します。辞書なら `update` でその中身を上書きします。クラスなら `from_object` で写します。何も渡されなければ `None` です。そのときはどちらも行いません。この教材の完成形では試験用のプログラムがここに別の設定を渡します。上書きを最後に置くのは渡した値をほかのどの値よりも優先させるためです。
+最後の `if` で使うのは Day 4 で引数だけ用意した `config_object` です。`isinstance(config_object, dict)` は「`config_object` が辞書かどうか」を `True` か `False` で返します。辞書なら `update` でその中身を上書きします。クラスなら `from_object` で写します。何も渡されなければ `None` です。そのときはどちらも行いません。この教材の完成形では試験用のプログラムがここに別の設定を渡します。上書きを最後に置くのは渡した値をほかのどの値よりも優先させるためです。
 
 #### 対話モードで設定を確かめる
 
@@ -301,7 +309,7 @@ datetime.timedelta(days=1)
 False
 ```
 
-`SECRET_KEY` の値は Step 1 で `.env` に書いた 64 文字と同じです。`load_dotenv` と `os.environ.get` の行が働いたと分かります。`MAX_CONTENT_LENGTH` と `PERMANENT_SESSION_LIFETIME` は `config.py` の値です。`from_object` が写しました。
+`SECRET_KEY` の値は Step 1 で `.env` に書いた 64 文字と同じです。`.env` の 64 文字が `app.config["SECRET_KEY"]` に入ったと分かります。`MAX_CONTENT_LENGTH` と `PERMANENT_SESSION_LIFETIME` は `config.py` の値です。`from_object` が写しました。
 
 `create_app({"SECRET_KEY": "test"})` の `{"名前": 値}` は辞書の書き方です。辞書を渡して作った `test_app` だけが鍵を `test` にしました。最後の行の `False` は 2 つのアプリの鍵が違うことを示しています。`create_app` を関数にしておいたので設定の違うアプリを 2 つ同時に作れました。確かめたら `exit()` で閉じます。
 
@@ -318,6 +326,8 @@ False
 #### よくあるエラー
 
 エラーの文は最後の行を表の左の列と比べます。
+
+表の直し方でファイルを直しても、同じ対話モードのまま打ち直すと同じエラーが出ます。Python は一度読み込んだ `app/__init__.py` の中身を覚えています。同じ対話モードの中では直す前の中身を使い続けます。`exit()` で対話モードを閉じてから `poetry run python` で開き直します。そのあと `from app import create_app` から打ち直します。
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
@@ -348,9 +358,9 @@ Press CTRL+C to quit
  * Debugger PIN: 108-333-460
 ```
 
-Day 4 の出力と比べると 1 行目の `* Serving Flask app 'app'` が増えています。Flask の命令は起動するときに自分でも `.env` を探して読みます。`.env` の `FLASK_APP=app` から「読み込むアプリは `app`」と知って、その名前を表示しました。Day 4 の時点ではこの名前の指定が無く Flask が自分で `app` を探し当てていました。だからこの行は出ませんでした。
+Day 4 の出力と比べると 1 行目の `* Serving Flask app 'app'` が増えています。Flask の命令は起動するときに `create_app` とは別に `.env` を読みます。そして `FLASK_APP=app` の値から読み込むアプリを決めます。指定された名前を 1 行目に表示しました。Day 4 の時点では `FLASK_APP` がありませんでした。Flask の命令は決まった順番で `wsgi` と `app` の名前を試して `app` を見つけていました。だからこの行は出ませんでした。
 
-| 読む人 | いつ `.env` を読むか |
+| 読む側 | いつ `.env` を読むか |
 |--------|--------------------|
 | Flask の命令（`flask run`・`flask routes`） | 命令を打ったとき。`FLASK_APP` を知るため |
 | `create_app` の `load_dotenv()` | `create_app()` が呼ばれたとき。Step 3 の対話モードのように Flask の命令を使わない起動でも鍵を読むため |
@@ -371,7 +381,7 @@ sequenceDiagram
     F-->>B: 404 Not Found
 ```
 
-画面は Day 4 と変わりません。今日足したのは設定だけです。URL を受け持つルートは足していません。設定はブラウザの画面には出ません。値が入ったことは Step 3 の対話モードで確かめました。ここで確かめるのは「設定の行を足してもアプリが起動し、頼まれた URL に返事ができる」ことです。
+画面は Day 4 と変わりません。今日足したのは設定だけです。URL を受け持つルートは足していません。設定はブラウザの画面には出ません。値が入ったことは Step 3 の対話モードで確かめました。ここで確かめるのは 2 つです。設定の行を足してもアプリが起動することと、頼まれた URL に返事ができることです。
 
 ![flask run の 1 行目に Serving Flask app が出て、GET / に 404 を返した記録](./screenshots/day05/flask-run.png)
 
@@ -387,8 +397,10 @@ sequenceDiagram
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | 1 行目に `Serving Flask app` が出ない | `.env` が `redmine-clone` の直下に無い | Step 1 をやり直す |
-| `Traceback` の後の最後の行が `NameError` か `ImportError` で始まる | Step 3 のコードに打ち間違いがある | Step 3 のよくあるエラーの表で、最後の行と同じ文を探して直す |
-| `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
+| `Traceback` の後の最後の行が `NameError`・`ImportError`・`ModuleNotFoundError` のどれかで始まる | Step 3 のコードに打ち間違いがあるか、`config.py` が `redmine-clone` の直下に無い | Step 3 のよくあるエラーの表で、最後の行と同じ文を探して直す。直したら `poetry run flask run --debug` を打ち直す |
+| `Address already in use` と `Port 5000 is in use by another program.`（macOS・Linux） | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
+| `Port 5000 is in use by another program.` の前に `[WinError 10048]` の日本語の文が出る。またはエラーが出ずに 2 つ目の `flask run` も起動する（Windows） | 別のターミナルで `flask run` が動いたままになっている | どちらかのターミナルで Ctrl+C を押して止める。`flask run` は 1 つだけにする |
+| 上の行の後に `On macOS, try searching for and disabling 'AirPlay Receiver'` が続く（macOS） | macOS の AirPlay レシーバー（画面を受け取る機能）が 5000 番を使っている | システム設定の「一般」→「AirDrop と Handoff」で「AirPlay レシーバー」をオフにしてから起動し直す |
 
 ### Step 5: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -443,8 +455,8 @@ git log --oneline
 
 ```text
 019453c 設定を config.py と .env に分ける
-8f38123 create_app でアプリを起動できるようにする
-9a736e1 配布物を展開した直後の状態
+721e1df create_app でアプリを起動できるようにする
+b265638 配布物を展開した直後の状態
 ```
 
 ![git status から git log までの結果](./screenshots/day05/git-commit.png)
@@ -460,12 +472,19 @@ git log --oneline
 |-----------------|------|--------|
 | `git status` の一覧に `.env` が並ぶ | `.gitignore` の `*.env*` の行が消えたか、書き換わった | VS Code で `.gitignore` を開き、`*.env*` と `!.env.example` の 2 行があるかを見て直す |
 | `git log --oneline` に 2 行しか出ない | `git commit` の前に `git add .` を打たなかった | `git add .` を打ってから `git commit` を打ち直す |
+| `LF will be replaced by CRLF` を含む `warning:` の行（Windows） | Windows 用の Git が改行の書き方の違いを知らせている | エラーではない。そのまま進めてよい |
 
 ## 今日手に入れたもの
 
-`.env` に自分だけの `SECRET_KEY` を書きました。`config.py` には `Config` クラスを書きました。`create_app` は `.env`・`config.py`・`config_object` の順に設定を読み込みます。
+今日の終わりに手元でできるようになったことです。
 
-対話モードで作ったアプリから `app.config` の値を取り出しました。辞書を渡すと鍵だけが違うアプリをもう 1 つ作れることも確かめました。3 回目の記録も残りました。`.env` は `git status` に一度も出ていません。
+- 自分だけの 64 文字の `SECRET_KEY` を、Git の記録の外の `.env` に置いておける
+- 誰のパソコンでも同じ設定を `config.py` の `Config` クラスに大文字の名前で並べられる
+- `create_app` に `.env`・`config.py`・`config_object` の順で設定を読み込ませられる
+- 対話モードで `app.config["名前"]` から設定の値を取り出せる
+- 辞書を渡して、鍵だけが違うアプリをもう 1 つ作れる
+
+3 回目の記録には `config.py` と `app/__init__.py` が入りました。`.env` は `git status` の一覧に出ませんでした。
 
 ## 今日学んだ用語
 
