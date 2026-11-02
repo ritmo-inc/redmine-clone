@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from typing import List, Tuple
 
+
 def check_file(file_path: Path) -> List[Tuple[int, str]]:
     """
     マークダウンファイルをチェックして、問題があるステップを返す
@@ -19,12 +20,12 @@ def check_file(file_path: Path) -> List[Tuple[int, str]]:
     """
     issues = []
 
-    with open(file_path, 'r', encoding='utf-8') as f:
+    with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
-        lines = content.split('\n')
+        lines = content.split("\n")
 
     # ステップごとにチェック
-    step_pattern = re.compile(r'^###\s+Step\s+\d+\.\d+:', re.IGNORECASE)
+    step_pattern = re.compile(r"^###\s+Step\s+\d+\.\d+:", re.IGNORECASE)
 
     current_step_line = None
     current_step_content = []
@@ -33,8 +34,13 @@ def check_file(file_path: Path) -> List[Tuple[int, str]]:
         if step_pattern.match(line):
             # 前のステップをチェック
             if current_step_line is not None:
-                if not has_visual_element('\n'.join(current_step_content)):
-                    issues.append((current_step_line, f"ステップに視覚要素がありません: {lines[current_step_line-1][:50]}"))
+                if not has_visual_element("\n".join(current_step_content)):
+                    issues.append(
+                        (
+                            current_step_line,
+                            f"ステップに視覚要素がありません: {lines[current_step_line-1][:50]}",
+                        )
+                    )
 
             # 新しいステップ開始
             current_step_line = i
@@ -44,10 +50,16 @@ def check_file(file_path: Path) -> List[Tuple[int, str]]:
 
     # 最後のステップをチェック
     if current_step_line is not None:
-        if not has_visual_element('\n'.join(current_step_content)):
-            issues.append((current_step_line, f"ステップに視覚要素がありません: {lines[current_step_line-1][:50]}"))
+        if not has_visual_element("\n".join(current_step_content)):
+            issues.append(
+                (
+                    current_step_line,
+                    f"ステップに視覚要素がありません: {lines[current_step_line-1][:50]}",
+                )
+            )
 
     return issues
+
 
 def has_visual_element(content: str) -> bool:
     """
@@ -60,24 +72,25 @@ def has_visual_element(content: str) -> bool:
     - コードブロック
     """
     # mermaid図
-    if '```mermaid' in content:
+    if "```mermaid" in content:
         return True
 
     # 表（| で始まる行が3行以上）
-    table_lines = [line for line in content.split('\n') if line.strip().startswith('|')]
+    table_lines = [line for line in content.split("\n") if line.strip().startswith("|")]
     if len(table_lines) >= 3:
         return True
 
     # ディレクトリツリー（├── または └── を含む）
-    if '├──' in content or '└──' in content:
+    if "├──" in content or "└──" in content:
         return True
 
     # コードブロック（```で囲まれている）
-    code_blocks = re.findall(r'```[\s\S]*?```', content)
+    code_blocks = re.findall(r"```[\s\S]*?```", content)
     if len(code_blocks) > 0:
         return True
 
     return False
+
 
 def main():
     """メイン処理"""
@@ -103,5 +116,6 @@ def main():
         print("\n✅ すべてのステップに視覚要素があります")
         sys.exit(0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

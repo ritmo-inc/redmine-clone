@@ -49,6 +49,5 @@ ai-config:
       - any-glob-to-any-file:
           - 'prompt/**'
           - 'AGENTS.md'
-          - 'CLAUDE.md'
           - '.claude/**'
           - '.agents/**'
