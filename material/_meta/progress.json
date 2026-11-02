@@ -165,7 +165,7 @@
       "24": {
         "tag": "day-24-end",
         "reader_commit": "b4b08fd6a0ecc0e305e934b0cb5dc2f3d5e6b025",
-        "material_commit": null,
+        "material_commit": "f785b5e",
         "at": "2026-10-31T09:34:13+00:00"
       },
       "25": {
@@ -1440,6 +1440,57 @@
         "reader_commit": null,
         "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
       }
+    ],
+    "24": [
+      {
+        "step": "1",
+        "title": "コメントのビューを書く",
+        "minutes": 34,
+        "reader_commit": "5e24a31",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "コメント編集画面を書く",
+        "minutes": 15,
+        "reader_commit": "3e17ac9",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスク詳細にコメント欄を足す",
+        "minutes": 18,
+        "reader_commit": "972e14f",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "comment_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "2c53400",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "render.yaml を書く（branch は main）",
+        "minutes": 24,
+        "reader_commit": "bb0e318",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザで投稿・編集・削除を試すだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く",
+        "minutes": 20,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit・push と Render の画面の操作だけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1992,6 +2043,24 @@
       "checks_aligned": "day-budget の checks（member /search/?keyword=Write の h1 検索・h2 タスク（1件））は Step 4・5 の画面と同じ形。変更なし",
       "evidence": "コードは reader-tree の day 27 step 1〜4 の commit から写した。flask shell・flask routes・画面・git の出力は day-27-end（と day-26-end）を取り出した写しで採った（p4/day27/w/s1.out・s2.out・capture.log、w/g と w/remote.git）",
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ（日付の欄の表示）、Gate 3 の冷えた読み手、人の所要時間"
+    },
+    "24": {
+      "date": "2026-11-02",
+      "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
+      "minutes_total": 150,
+      "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "day24 単体の検査は全部 PASS。corpus の replay --all だけ Day 29 の 6 件（report.py 56 行目のコメント、Day 29 の書き手・統合担当の範囲）で FAIL。replay Day 24 は 0 件",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_tone": "PASS",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・db check ずれなし・member GET /tasks/1/ DOM 2/2・GET /comments/1/edit DOM 1/1）",
+      "loop_replay": "replay 24 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0（env314 の別シェル）",
+      "reader_tree_day_24_end": "b4b08fd（F5 の後。書き始めと書き終わりで同じ）",
+      "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5・edit.html 1・detail.html 3・__init__.py 1・render.yaml 3）。各 Step の commit を git archive した写しで、Step 1 の import、Step 2 の get_template、Step 3 の BuildError（Playwright の画像とテストクライアント）、Step 4 の flask routes、Step 5 の flask db upgrade && gunicorn（空きポートで起動して /login 200、本文は 8000 に）を reader-tree の venv で採った。Step 6 は day-24-end に hanako・taro（社内報のメンバー）・タスク・コメント 1 件を入れて Playwright（Chromium）で投稿・空白・編集・削除・taro・URL 直打ちを採った。エラー文（Jinja の endfor/endif/endblock・ImportError db・NameError comment_bp・CSRF missing・コメントするタスクがありません・gunicorn Connection in use）は写しを1か所ずつ壊して採った。git status/commit/push は day-23-end を commit・push した写しで採った（To の URL を GitHub の形に置き換え）。Render の事実は render.com/docs の free・infrastructure-as-code・blueprint-spec・python-version・poetry-version・environment-variables・health-checks・deploys を 2026-11-02 に読んだ",
+      "not_verified": "Render の画面と本番デプロイそのもの（アカウント未作成）・Render のログの実際の文言・Windows/macOS・Chromium 以外・Gate 3（冷えた読み手）・人の所要時間"
     }
   },
   "decisions_prototype": {
