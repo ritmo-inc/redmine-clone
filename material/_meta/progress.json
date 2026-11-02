@@ -63,7 +63,7 @@
       "07": {
         "tag": "day-07-end",
         "reader_commit": "a243395aeb5674bab6d32331f961d0f3dc8e9370",
-        "material_commit": "8992af4",
+        "material_commit": "9d71e45",
         "at": "2026-10-31T05:27:54+00:00"
       },
       "08": {
@@ -1757,7 +1757,21 @@
       "loop_replay": "replay 7 問題 0 件",
       "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
       "checks_aligned": "day-budget の Day7 checks（/ の h1 Redmine Clone、/no-such-page の 404 と h1）は本文の Step 3 の確認ポイントと一致。変更なし",
-      "evidence": "error_handler.py は Step 1 の commit からファイル全体（26 行。code-block-length-exception: complete-copy-unit）を写した。ERROR_PAGES の後に追加の印で関数を分けると関数の前の空行が 1 行になり replay が落ちたため 1 ブロックにした。app/__init__.py は日割りの生成と同じ『ファイル全体を置き換え』と省略記号で写した（import に追加では import と def の間が 1 行になり replay が落ちた）。対話モードの出力（ERROR_PAGES・Jinja の Template・app.logger.level 20）は pty の Python 3.14 REPL、flask run の記録・各エラー（ModuleNotFoundError app.core／app.core.error_handler・SyntaxError Perhaps you forgot a comma?・NameError register_error_handlers／setup_logging・英語の Not Found・TemplateNotFound・TypeError valid response tuple）は reader-tree の venv で day-06-end／day-07-end + .env の learner の写しから採った。error.code を返さないと 200 になることも test_client で確かめた。画像 4 枚（error-404 は free port の flask run --debug を headless Chromium で撮影、ほかは term.py で本物の出力を描き、ポート番号だけ 5000 に置き換えた）。git の出力は Day6 の状態を commit した写しに Day7 のファイルを置いて採った。Gate 3（冷えた初心者の通し読み）は未実施"
+      "evidence": "error_handler.py は Step 1 の commit からファイル全体（26 行。code-block-length-exception: complete-copy-unit）を写した。ERROR_PAGES の後に追加の印で関数を分けると関数の前の空行が 1 行になり replay が落ちたため 1 ブロックにした。app/__init__.py は日割りの生成と同じ『ファイル全体を置き換え』と省略記号で写した（import に追加では import と def の間が 1 行になり replay が落ちた）。対話モードの出力（ERROR_PAGES・Jinja の Template・app.logger.level 20）は pty の Python 3.14 REPL、flask run の記録・各エラー（ModuleNotFoundError app.core／app.core.error_handler・SyntaxError Perhaps you forgot a comma?・NameError register_error_handlers／setup_logging・英語の Not Found・TemplateNotFound・TypeError valid response tuple）は reader-tree の venv で day-06-end／day-07-end + .env の learner の写しから採った。error.code を返さないと 200 になることも test_client で確かめた。画像 4 枚（error-404 は free port の flask run --debug を headless Chromium で撮影、ほかは term.py で本物の出力を描き、ポート番号だけ 5000 に置き換えた）。git の出力は Day6 の状態を commit した写しに Day7 のファイルを置いて採った。Gate 3（冷えた初心者の通し読み）は未実施",
+      "refix_2026-11-02": {
+        "commit": "9d71e45",
+        "applied": "MUST 5 件すべて（# ... の言い方・ブロックの読み方をブロックの前へ・Step 4 の git add の原因と fatal 行・setLevel(INFO) の範囲・並列以外の読点）。SUGGEST: import を先頭に置ける理由・L149 の 200 の条件・/no-such-page の 2 行・app.testing・入れ子の関数の理由・python-input の数字・ModuleNotFoundError app と Poetry の行・def 直後の空行の説明・文の直し 4 件・abort(403) の紹介（day25 の参照に合わせる）",
+        "not_applied": "ブロックの 2 分割（ERROR_PAGES の後に追加 で関数前の空行が 1 行になり reader-tree と一致しない。engine で再現）。内包表記を Day 7 から外す（Day 8・16・17・19・21・27・28 が『Day 7 の内包表記』を参照している）",
+        "textlint": "Day07 単体 0（corpus の 2 件は day08 の書きかけ）",
+        "check_quality": "ALL CHECKS PASS（Day07 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 7 問題 0 件",
+        "loop_replay": "replay 7 問題 0 件",
+        "ci_fast": "rc=0（env314 の別シェル）",
+        "measured": "app/core で開いた python の import app は ModuleNotFoundError（day-07-end の archive で確認）"
+      }
     },
     "18": {
       "date": "2026-10-31",
