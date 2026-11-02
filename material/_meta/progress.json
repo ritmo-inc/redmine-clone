@@ -87,7 +87,7 @@
       "11": {
         "tag": "day-11-end",
         "reader_commit": "23dbc2fea7726ab04fe227e6218c2c0722862fff",
-        "material_commit": "52cb83a",
+        "material_commit": "ae67dd5",
         "at": "2026-10-31T05:28:25+00:00"
       },
       "12": {
@@ -1932,7 +1932,20 @@
       "loop_replay": "replay 11 問題 0 件",
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day11 checks（/ の h1 Redmine Clone）は本文 Step 3 の確認ポイントと一致。変更なし",
-      "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.password の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
+      "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.password の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施",
+      "11": {
+        "date": "2026-11-02",
+        "refix": "レビュー指摘（MUST 2・SUGGEST 15）を ae67dd5 で反映。MUST A は図と本文だけで直した（app/ の if は残した）。コードの変更が要る SUGGEST（重言のメッセージ・Step 2 を 25 分に）は統合担当へ",
+        "textlint": "Day11 単体で 0。npm run lint:text の 1 件は day14 の書きかけ（他の書き手）",
+        "check_quality": "Day11 単体の検査は全部通過。corpus の check_variants の 1 件は day14 の書きかけ（他の書き手）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 11 問題 0 件",
+        "loop_replay": "replay 11 問題 0 件（コードブロックは変えていない）",
+        "ci_fast": "rc=0",
+        "evidence_refix": "学習者の写し（day-11-end）で email='' と '   ' のとき validate_email が呼ばれず errors が This field is required. だけ、'taro' では Email() の後に validate_email が呼ばれることを確かめた。LoginForm(meta={'csrf': False}) はリクエストコンテキストの外でも作れ、LoginForm() は Working outside of request context を出した"
+      }
     },
     "22": {
       "date": "2026-10-31",
