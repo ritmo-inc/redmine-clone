@@ -76,7 +76,7 @@ app/
     └── user.py
 ```
 
-82 行あるので、6 つのコードに分けて書きます。前の 4 つは作業レポートの `index`、後の 2 つは今週のレポートの `weekly_report` の分です。
+83 行あるので、6 つのコードに分けて書きます。前の 4 つは作業レポートの `index`、後の 2 つは今週のレポートの `weekly_report` の分です。
 
 #### Blueprint を作る
 
@@ -219,9 +219,10 @@ flowchart TD
 @login_required
 def weekly_report():
 
-    # 今週の開始日を計算
-    today = datetime.now()
-    week_start = today - timedelta(days=today.weekday())
+    # 今週の月曜 0 時を計算（created_at・updated_at と同じ UTC で比べる）
+    today = datetime.utcnow()
+    monday = today - timedelta(days=today.weekday())
+    week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
 
     # 今週作成されたタスク
     tasks_created_this_week = db.session.scalar(
@@ -241,12 +242,18 @@ def weekly_report():
 
 `today.weekday()` は、その日が月曜日から数えて何日目かを返します。月曜日が `0`、土曜日が `5`、日曜日が `6` です。今日から `weekday()` の日数を引くと、今週の月曜日に戻ります。`timedelta(days=…)` は日数の長さを表す値です。
 
-| 今日 | `weekday()` | 引く長さ | `week_start` |
-|------|------------|---------|-------------|
-| 10月31日（土） | `5` | 5 日 | 10月26日（月） |
-| 10月26日（月） | `0` | 0 日 | 10月26日（月） |
+| 今日 | `weekday()` | 引く長さ | `monday` | `week_start` |
+|------|------------|---------|----------|-------------|
+| 10月31日（土）7時13分 | `5` | 5 日 | 10月26日（月）7時13分 | 10月26日（月）0時0分 |
+| 10月26日（月）7時13分 | `0` | 0 日 | 10月26日（月）7時13分 | 10月26日（月）0時0分 |
 
-時刻は引かないので、`week_start` は月曜日の、今と同じ時刻になります。
+日数を引いただけの `monday` は、月曜日の今と同じ時刻です。火曜日の 15 時に開くと `monday` は月曜日の 15 時です。これを境目として数えると、月曜日の朝に完了したタスクが今週の数から漏れます。
+
+そこで `replace(hour=0, minute=0, second=0, microsecond=0)` を通します。`replace` は、名前を付けて渡した部分だけを取り替えた日時を作ります。時・分・秒・マイクロ秒（100 万分の 1 秒）を 0 にするので、`week_start` は月曜日の 0 時ちょうどになります。
+
+今の時刻は `datetime.utcnow()`（世界標準時の今の時刻）で取ります。比べる相手の `created_at` と `updated_at` が、世界標準時で入っているからです（Day 19・Day 20）。日本のパソコンで `datetime.now()` を使うと、月曜日の 0 時から 9 時までは境目がまだ来ていない時刻になり、今週の数がどちらも 0 件になります。
+
+世界標準時にそろえたので、週の境目は日本の時刻で月曜日の朝 9 時です。画面に出す今日の日付も、朝 9 時までは前の日のままです。
 
 `db.select(func.count(Task.id))` は「条件に合う行が何件あるか」をデータベースに数えさせる書き方です。`index` のようにタスクを全部取り出してから `len()` で数えるのと違い、届くのは件数の数 1 つだけです。今週のレポートで要るのは件数だけなので、こちらを使います。
 
@@ -295,15 +302,18 @@ def weekly_report():
 >>> report_bp.name, report_bp.url_prefix
 ('report', '/report')
 >>> from datetime import datetime, timedelta
->>> today = datetime.now()
+>>> today = datetime.utcnow()
 >>> today.weekday()
 5
->>> week_start = today - timedelta(days=today.weekday())
->>> week_start
+>>> monday = today - timedelta(days=today.weekday())
+>>> monday
 datetime.datetime(2026, 10, 26, 7, 13, 6, 129041)
+>>> week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
+>>> week_start
+datetime.datetime(2026, 10, 26, 0, 0)
 ```
 
-1 行目がエラーなく通れば、`report.py` に Python の書き間違いはありません。`weekday()` の数と `week_start` の日時は、試した日によって変わります。上は土曜日に試した結果で、`week_start` がその週の月曜日になりました。
+1 行目がエラーなく通れば、`report.py` に Python の書き間違いはありません。`weekday()` の数と日時は、試した日によって変わります。上は土曜日に試した結果です。`monday` は月曜日の今と同じ時刻で、`week_start` はその月曜日の 0 時ちょうどになりました。`datetime(2026, 10, 26, 0, 0)` の後ろの 2 つが時と分で、秒から下が 0 のときは表示が省かれます。
 
 続けて、ビュー関数の中と同じ条件で数えます。`1` は自分のユーザーの番号です（最初に登録したユーザーは `1`）。
 
@@ -323,7 +333,7 @@ datetime.datetime(2026, 10, 26, 7, 13, 6, 129041)
 
 - `from app.routes.report import report_bp` がエラーなく通る
 - `report_bp.url_prefix` が `'/report'` になる
-- `week_start` が、試した週の月曜日の日時になる
+- `week_start` が試した週の月曜日の 0 時ちょうど（`datetime(…, 0, 0)`）になる
 
 #### よくあるエラー
 
@@ -800,6 +810,7 @@ flowchart LR
 | `len()` | リストの長さ（入っている数）を返す関数 |
 | `sum()` | 並んだ数を全部足す関数 |
 | `weekday()` | 日時が月曜日から数えて何日目かを返すメソッド。月曜日が `0`、日曜日が `6` |
+| 日時の `replace()` | 名前を付けて渡した部分（`hour=0` など）だけを取り替えた日時を作るメソッド |
 | `func.count` | データベースの中で、条件に合う行の数を数える SQL の関数 |
 | `db.session.scalar()` | 結果の 1 つ目の値だけを返す。件数のような 1 つの数を受け取るときに使う |
 | `get_template()` | テンプレートを読んで組み立てる。書き間違いがあればエラーになる |
