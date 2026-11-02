@@ -52,7 +52,7 @@ erDiagram
 | ステップ | 作業内容 | 所要時間 |
 |---------|---------|---------|
 | Step 1 | Comment モデルを書く | 24分 |
-| Step 2 | Task 側の関係を足す | 9分 |
+| Step 2 | Task 側の関係を足す | 10分 |
 | Step 3 | User 側の関係を足す | 9分 |
 | Step 4 | models パッケージに Comment を足す | 8分 |
 | Step 5 | コメントのフォームを書く | 20分 |
@@ -60,9 +60,9 @@ erDiagram
 | Step 7 | flask run で画面を開いて確かめる | 10分 |
 | Step 8 | git add と git commit でこの Day の終わりを残す | 3分 |
 
-**合計時間**: 約 95 分です。
+**合計時間**: 約 96 分です。
 
-表の分は手を動かす時間です。エラーを直す時間として 10 分ほどを足してください。全部で約 105 分です。2 回に分けるなら、Step 4 の確認が終わったところで区切ると、続きを始めやすくなります。
+表の分は手を動かす時間です。エラーを直す時間として 10 分ほどを足してください。全部で約 106 分です。2 回に分けるなら、Step 4 の確認が終わったところで区切ると、続きを始めやすくなります。
 
 ### Step 1: Comment モデルを書く（24分）
 
@@ -276,7 +276,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Task(task)]' has no property 
 | `ModuleNotFoundError: No module named 'app.models.comment'` | `comment.py` を `app/models` の外に作った。または名前が `comments.py` | VS Code の一覧で `app/models/comment.py` の場所と名前を見直す |
 | `IndentationError: unexpected indent` | 置き換えのコードで、`# ...` の行まで打った | `# ◆` の行と `# ...` の行は打たず、その間と後ろの行だけを打つ |
 
-### Step 2: Task 側の関係を足す（9分）
+### Step 2: Task 側の関係を足す（10分）
 
 Task のモデルに、そのタスクのコメントを取り出す `comments` を足します。Step 1 の `back_populates="comments"` の対になる側です。
 
@@ -285,8 +285,10 @@ Task のモデルに、そのタスクのコメントを取り出す `comments` 
 ```python
 # filepath: app/models/task.py
 # ◆ Task.project の後に追加
-    # コメント機能のリレーションシップ
-    comments = relationship("Comment", back_populates="task", lazy="dynamic")
+    # comments.task_id は空にできないので、タスクを消すときはコメントも一緒に消す
+    comments = relationship(
+        "Comment", back_populates="task", lazy="dynamic", cascade="all, delete-orphan"
+    )
 ```
 
 `back_populates="task"` は、Comment の側の `task` と対になるという指定です。2 つの `back_populates` は、お互いの名前を指し合います。
@@ -297,6 +299,21 @@ Task のモデルに、そのタスクのコメントを取り出す `comments` 
 | Task | `comments` | Comment の `task` |
 
 `lazy="dynamic"` は「`task.comments` を読んだ時点ではコメントを取り出さず、取り出すための問い合わせ（クエリ）を返す」という指定です。`.all()` を付けると全件のリスト、`.count()` を付けると件数が返ります。コメントが 100 件付いたタスクでも、件数だけ欲しいときに 100 件を読み込まずに済みます。
+
+`cascade="all, delete-orphan"` は、タスクを消すときにコメントをどう扱うかの決まりです。Day 20 の「削除」ボタンでタスクを消すと、そのタスクに付いたコメントも一緒に消えます。
+
+この指定が無いと、SQLAlchemy はコメントを消さずに `task_id` を空にしようとします。Step 1 で `task_id` に `nullable=False` を付けたので、データベースがその書き込みを断ります。`cascade` を外してコメントの付いたタスクを消すと、次のエラーになります。
+
+```text
+sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: comments.task_id
+```
+
+| `cascade` の指定 | コメントの付いたタスクを消すと |
+|-----------------|------------------------------|
+| 書かない | `task_id` を空にする書き込みが断られ、タスクも消えない |
+| `"all, delete-orphan"` | タスクとそのコメントが一緒に消える |
+
+`delete-orphan` の orphan は「親のいない子」という意味です。タスクから外れたコメントは、どの画面からも読めません。残しておく理由はありません。だから一緒に消します。
 
 #### 確認方法
 
@@ -326,6 +343,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[User(user)]' has no property 
 |-----------------|------|--------|
 | `sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Comment(comments)]' has no property 'taks'.` で始まる文 | `back_populates="task"` の綴りが違う。最後の `'taks'` が打った名前 | `back_populates="task"` に直す |
 | `Mapper 'Mapper[Task(task)]' has no property 'comments'` のまま変わらない | `comments = …` を `class Task` の外に書いた。または保存していない | 字下げを `project = …` と同じ空白 4 つにして保存し、`flask shell` を開き直す |
+| `sqlalchemy.exc.ArgumentError: Invalid cascade option(s): 'delete-orphans'` | `cascade="…"` の中の綴りが違う。最後の `'delete-orphans'` が打った語 | `cascade="all, delete-orphan"` に直す |
 
 ### Step 3: User 側の関係を足す（9分）
 
@@ -340,7 +358,9 @@ User のモデルにも `comments` を足します。その人が書いたコメ
     comments = relationship("Comment", back_populates="user", lazy="dynamic")
 ```
 
-Step 2 の行と比べると、`back_populates` が `"task"` から `"user"` に変わっただけです。Comment の `user` と対になります。
+Step 2 の行と比べると、`back_populates` が `"task"` から `"user"` に変わっています。Comment の `user` と対になります。
+
+`cascade` は付けません。このアプリにはユーザーを消す画面が無く、User の側で一緒に消すものを決める場面が来ないからです。
 
 これで Comment から出ている 2 本の `relationship` に、両方とも相手がそろいました。
 
