@@ -105,7 +105,7 @@
       "14": {
         "tag": "day-14-end",
         "reader_commit": "3300c4ad77e8a4baea8a24e94b29fff40308d25d",
-        "material_commit": "749957f",
+        "material_commit": "5e758b4",
         "at": "2026-10-31T09:08:25+00:00"
       },
       "15": {
@@ -2066,7 +2066,23 @@
       "loop_replay": "replay 14 問題 0 件",
       "ci_fast": "rc=0",
       "checks_aligned": "day-budget の Day14 checks（未ログインの / のナビにログイン・登録、member の / のナビに名前・ログアウトでログインは 0 個）は本文 Step 7 の確認ポイントと一致。変更なし",
-      "evidence": "base.html はファイル全体を置き換え（省略記号）、project.py は (a) と Project を置き換え（省略記号）の 2 ブロック（35 行を 25 行以内に分けた）、user.py は User.updated_at を置き換え（省略記号。の後に追加だと空行が 1 行入るため）、models/__init__.py は import に追加、gunicorn.conf.py は (a)。出力は day-13-end から作った学習者の写しで Step の commit ごとに採った（Step 2 の has no property 'created_projects'、Step 3 の Project 未読み込みの failed to locate a name、no such table: project、migrate の Detected added table/index、jiro を消すと created_by が None。SQLite では ORM が UPDATE で空にすることを SQL のログで確認）。gunicorn 21.2.0 は写しで起動し（Listening 0.0.0.0・worker 2）、設定を読まないと worker 1・Connection in use の繰り返しも実測。Windows の fcntl の ModuleNotFoundError は fcntl を隠して再現（Windows 実機は未確認）。本文の時刻は +0900、ポートは 5000/8000、UA は Mac の Chrome に置き換えた。BuildError・IndentationError・zsh の挙動は未再現（zsh の行は外した）。Gate 3 は未実施"
+      "evidence": "base.html はファイル全体を置き換え（省略記号）、project.py は (a) と Project を置き換え（省略記号）の 2 ブロック（35 行を 25 行以内に分けた）、user.py は User.updated_at を置き換え（省略記号。の後に追加だと空行が 1 行入るため）、models/__init__.py は import に追加、gunicorn.conf.py は (a)。出力は day-13-end から作った学習者の写しで Step の commit ごとに採った（Step 2 の has no property 'created_projects'、Step 3 の Project 未読み込みの failed to locate a name、no such table: project、migrate の Detected added table/index、jiro を消すと created_by が None。SQLite では ORM が UPDATE で空にすることを SQL のログで確認）。gunicorn 21.2.0 は写しで起動し（Listening 0.0.0.0・worker 2）、設定を読まないと worker 1・Connection in use の繰り返しも実測。Windows の fcntl の ModuleNotFoundError は fcntl を隠して再現（Windows 実機は未確認）。本文の時刻は +0900、ポートは 5000/8000、UA は Mac の Chrome に置き換えた。BuildError・IndentationError・zsh の挙動は未再現（zsh の行は外した）。Gate 3 は未実施",
+      "14": {
+        "refix_2026_11_02": {
+          "material_commit": "5e758b4",
+          "fixed": "MUST 2件（並列でない息継ぎの読点を本文と表で消した・Project が db.Column で User が Mapped の理由と次にどちらを使うかを Step 2 に書いた）と SUGGEST 17件（coding 宣言・onupdate・循環 import の ImportError 全文（day-14-end の写しで実測）・isort・bind 0.0.0.0 と macOS の受信確認・1520/1526 バイト・favicon 404・ログイン失敗の flash 全文（app/routes/user.py:57）・Step 5 の題・印の名前・rollback の欄・道の言い直し・題の（利用者）・対比の2文化）",
+          "textlint": "Day14 単体 0、npm run lint:text rc=0",
+          "check_quality": "Day14 単体 ALL CHECKS PASS",
+          "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（30 ファイル。処置の追加なし）",
+          "check_tone": "PASS",
+          "check_day_budget": "rc=0",
+          "loop_verify": "verify 14 問題 0 件",
+          "loop_replay": "replay 14 問題 0 件",
+          "ci_fast": "rc=0（py3.14 の env314 をサブシェルで読んで実行）",
+          "code_blocks": "filepath のブロックは変えていない（replay 14 が reader-tree の Step の commit と一致）。text のブロックを 1 本（循環 import のエラー文）足した",
+          "not_checked": "screenshots/day14 は変えていない。macOS のファイアウォールの確認の文面と、拒否しても 127.0.0.1 から開けることは実機で確かめていない"
+        }
+      }
     },
     "15": {
       "date": "2026-10-31",
