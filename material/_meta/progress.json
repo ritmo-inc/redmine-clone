@@ -177,7 +177,7 @@
       "26": {
         "tag": "day-26-end",
         "reader_commit": "30022e15bc4c4c615f5750a8e332a14cf6055e3f",
-        "material_commit": "22a08b6",
+        "material_commit": "68fc60c",
         "at": "2026-10-31T09:34:13+00:00"
       },
       "27": {
@@ -2081,7 +2081,8 @@
       "checks_aligned": "day-budget の checks（記録画面の h2 クイック記録、詳細の h2 作業時間と開始のボタン）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
       "evidence": "コードは reader-tree の day 26 step 1〜5 の commit から写した（task.py 2 ブロック、forms 2、routes 7、time_tracking.html 2、detail.html 2）。flask shell と画面の出力は day-25-end に Step ごとの commit のファイルを重ねた写しで採った（p4/day26/s1.out・s2.out・capture-s4.log・capture-s6.log）",
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare の送り先で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間",
-      "note_stray_key": "gates.26.26 は書き手の patch の形の誤り（gates を Day の番号で包んだ）で入った。progress_update の merge は鍵を消せないので null にした。統合担当が消してよい"
+      "note_stray_key": "gates.26.26 は書き手の patch の形の誤り（gates を Day の番号で包んだ）で入った。progress_update の merge は鍵を消せないので null にした。統合担当が消してよい",
+      "refix_2026_11_02": "レビューの MUST 3 件・SUGGEST 8 件を反映（68fc60c）。挿入位置と TypeError の行、前提のタスクは Day 21 Step 3 で作り直したものと書き直し、並列以外の読点を外した（地の文の読点 222→23、残りは並列と奥付）。再判定: lint:text rc=0・check_quality ALL CHECKS PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 26 問題 0・replay 26 問題 0・ci-fast rc=0（Python 3.14 の env）。コードブロックは変えていない"
     },
     "14": {
       "date": "2026-10-31",
