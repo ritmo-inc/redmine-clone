@@ -1,38 +1,41 @@
 # Day 28: ダッシュボードと /health
 
-Day 27 で、タスクとプロジェクトを言葉で探せるようになりました。探す画面は、知りたい物が決まっているときに役立ちます。一方で、ログインした直後に知りたいのは「自分の仕事はいくつ残っているか」です。今はタスク一覧を開いて、行を目で数えるしかありません。
+Day 27 でタスクとプロジェクトを言葉で探せるようになりました。探す画面が役立つのは知りたいものが決まっているときです。ログインした直後に知りたいのは「自分の仕事はいくつ残っているか」のほうです。今はタスク一覧を開いて行を目で数えるしかありません。
 
-今日は自分に関係する数をまとめて見る画面を作ります。数はデータベースに数えさせます。もう 1 つ、Render が本番のアプリの調子を確かめるための URL `/health` も作ります。
+今日は自分に関係する数をまとめて見る画面を作ります。数はデータベースに数えさせます。もう 1 つの URL `/health` も作ります。本番のアプリが返事をするかとデータベースにつながるかを 1 回で確かめる URL です。
 
 ## 今日のゴール
 
-Day 28 を終えると、`http://127.0.0.1:5000/dashboard/` を開いたときにダッシュボード（自分に関係する数と一覧をひと目で見る画面）が出ます。担当のタスクの数・完了の数・未完了の数が並び、プロジェクトごとの進み具合が緑の帯で出ます。`/health` を開くと、データベースにつながっているかが `{"status": "ok"}` の形で返ります。最後に今日の変更を本番へ届け、本番の `/health` を開きます。
+Day 28 を終えると `http://127.0.0.1:5000/dashboard/` でダッシュボード（自分に関係する数と一覧をひと目で見る画面）が開きます。札には担当のタスクの数・完了の数・未完了の数が並びます。プロジェクトごとの進み具合は緑の帯で出ます。`/health` を開くとデータベースにつながっているかが `{"status": "ok"}` の形で返ります。最後に今日の変更を本番へ届けて本番の `/health` を開きます。
 
-![ダッシュボード。上に「プロジェクト 2」「総タスク数 5」「完了タスク 2」「未完了タスク 3」の4枚の札、左下に新人歓迎会 50% と社内報 33% の緑の帯、右下にあなたのタスクの一覧](./screenshots/day28/dashboard-hanako.png)
+![ダッシュボード。上に「プロジェクト 1」「総タスク数 3」「完了タスク 2」「未完了タスク 1」の4枚の札、左下に社内報 66% の緑の帯、右下にあなたのタスクの一覧が3件](./screenshots/day28/dashboard-hanako.png)
 
 - [ ] `create_app` に `dashboard_bp` の登録と `flask seed` のコマンドを足す
 - [ ] 数を数える関数を `app/core/dashboard_service.py` にまとめて書く
 - [ ] ダッシュボードのビュー関数を書く
 - [ ] ダッシュボードのテンプレートを書く
 - [ ] `/health` のビュー関数を書く
-- [ ] hanako と taro でダッシュボードを開き、数の違いを確かめる
-- [ ] 今日の変更を commit・push し、本番の `/health` を開く
+- [ ] hanako と taro でダッシュボードを開いて数の違いを確かめる
+- [ ] 今日の変更を commit・push して本番の `/health` を開く
 
 ## なぜこれをやるのか
 
-数を出すだけなら、Day 25 のユーザー一覧のように `|length` で件数を数える方法もあります。ただ `|length` は、数える前に全部の行をデータベースから読み出します。タスクが 1,000 件ある人の「完了の数」を知るためだけに、1,000 件分の中身を Python へ運ぶことになります。
+Day 25 のユーザー一覧のように `|length` で件数を数える方法もあります。ただ `|length` は数える前に全部の行をデータベースから読み出します。タスクが 1,000 件ある人の「完了の数」を知るためだけに 1,000 件分の中身を Python へ運ぶことになります。
 
-今日は数えるところまでデータベースにやらせます。データベースは数えた結果の数を 1 つ返すだけなので、運ぶ量が減ります。
+今日は数えるところまでデータベースにやらせます。データベースは数えた結果の数を 1 つ返すだけなので運ぶ量が減ります。
 
-`/health` は、Render のためのページです。Render は新しい版を起動するたびに、決めた URL を開いて返事を確かめます。返事が来なければ、その版には切り替えません。
+`/health` は本番のアプリを外から確かめるためのページです。このページが返事をすればアプリは動いています。返事の中の `status` を見ればデータベースにつながっているかも分かります。
 
 ### 新しく学ぶ概念
 
 | 概念 | 読み方 | 役割 | 例え |
 |------|--------|------|------|
-| 集計（`func.count`・`func.sum` と `case`・`group_by`・`join`） | しゅうけい | 行を 1 件ずつ取り出さずに、データベースの中で数えたり足したりして、結果の数だけを受け取る | 学校の出欠。担任は名簿を全部職員室へ運ばず、「3 組は 30 人中 28 人出席」と数だけを届ける |
+| 集計（`func.count`・`func.sum` と `case`・`group_by`・`join`） | しゅうけい | 行を 1 件ずつ取り出さずにデータベースの中で数えたり足したりして結果の数だけを受け取る | 学校の出欠。担任は名簿を全部職員室へ運ばずに「3 組は 30 人中 28 人出席」と数だけを届ける |
+| ヘルスチェック（`/health`） | ヘルスチェック | サーバーが動いていて頼みごとに返事ができるかを決まった URL を開いて外から確かめる | 保健室の検温。熱を測れば授業に出られるかが 1 つの数で分かる |
 
 例えの「組ごとに」が `group_by`、「出席の人だけ数える」が `case` と `func.sum` に当たります。
+
+このほかに名前付きタプル（`namedtuple`）・`flask seed` のコマンド・JSON の返事・503 の番号も出てきます。どれも使い方を 1 つ覚えれば足りる道具です。使う Step でそのつど説明します。
 
 ```mermaid
 flowchart LR
@@ -56,13 +59,13 @@ flowchart LR
 
 **合計時間**: 約 114 分です。
 
-表の分は手を動かす時間です。今日は新しい書き方が多いので、説明を読む時間とエラーを直す時間に 30 分ほどを足して、全部で約 144 分を見込んでください。Step 2 は 38 分あり、今日の中で最も長い Step です。Step 2 の確認が終わったところで一度休むと、続きを始めやすくなります。
+表の分は手を動かす時間です。今日は新しい書き方が多いです。説明を読む時間とエラーを直す時間に 30 分ほどを足して全部で約 144 分を見込んでください。Step 2 は 38 分で今日の中で最も長い Step です。Step 2 の確認が終わったところで一度休むと続きを始めやすくなります。
 
-Step 1 で足す行は、Step 3 で作るファイルを読み込みます。Step 1 から Step 3 までの間は `flask run` が起動しません。Step 3 の確認方法で、初めて画面を開きます。
+Step 1 で足す行は Step 3 で作るファイルを読み込みます。Step 1 から Step 3 までの間は `flask run` が起動しません。Step 3 の確認方法で初めて画面を開きます。
 
 ### Step 1: dashboard_bp と seed コマンドを登録する（11分）
 
-`app/__init__.py` の `create_app` に、2 つのことを足します。ダッシュボードの Blueprint（Day 6 で作った、ルートを機能ごとにまとめる入れ物）の登録と、`flask seed` というコマンドの登録です。
+`app/__init__.py` の `create_app` に 2 つのことを足します。1 つ目はダッシュボードの Blueprint（Day 6 で作ったルートを機能ごとにまとめる入れ物）の登録です。2 つ目は `flask seed` というコマンドの登録です。
 
 ```text
 app/__init__.py の create_app の終わり
@@ -97,7 +100,7 @@ app/__init__.py の create_app の終わり
     return app
 ```
 
-`# ...` は「ここは今の行のまま」の印で、打ちません。足す場所は 3 か所です。
+`# ...` は「ここは今の行のまま」の印です。この行は打ちません。足す場所は 3 か所です。
 
 | 足す行 | 場所 |
 |------|------|
@@ -105,14 +108,16 @@ app/__init__.py の create_app の終わり
 | `app.register_blueprint(dashboard_bp)` | `main_bp` の登録の行と `user_bp` の登録の行の間 |
 | 空行と `# CLIコマンドの登録` から `app.logger.info(…)` まで | `search_bp` の登録の行と `return app` の行の間 |
 
-import の行は、ほかの Blueprint と同じく名前の順（アルファベット順）に並べます。`dashboard` の `d` は `comment` の `c` と `main` の `m` の間に入ります。
+import の行はほかの Blueprint と同じく名前の順（アルファベット順）に並べます。`dashboard` の `d` は `comment` の `c` と `main` の `m` の間に入ります。
 
-後半の 7 行が `flask seed` のコマンドです。`@app.cli.command()` を付けた関数は、`flask` の後ろに関数の名前を打つと動くコマンドになります。CLI（コマンドラインインターフェース。ターミナルに文字を打って動かす操作）のコマンドを、`flask db` や `flask routes` と同じ形で 1 つ増やしたことになります。
+後半の 7 行が `flask seed` のコマンドです。`@app.cli.command()` を付けた関数はコマンドになります。`flask` の後ろに関数の名前を打つと動きます。CLI（コマンドラインインターフェース。ターミナルに文字を打って動かす操作）のコマンドを `flask db` や `flask routes` と同じ形で 1 つ増やしたことになります。
 
-中で呼ぶ `seed_test_data` は、配布の `app/seed.py` にある関数です。中身は読むだけで、打ちません。ユーザーが 1 人もいないデータベースに、試しに使う人・プロジェクト・タスクを入れます。このように最初に入れておくデータをシードデータ（種まきのデータ）と呼びます。
+中で呼ぶ `seed_test_data` は配布の `app/seed.py` にある関数です。中身は読むだけで打ちません。ユーザーが 1 人もいないデータベースに試すための人・プロジェクト・タスクを入れます。このように最初に入れておくデータをシードデータ（種まきのデータ）と呼びます。
+
+このコマンドを今日足すのはダッシュボードが数を見せる画面だからです。データベースを作り直して空にすると札の数はすべて 0 になります。それでは何も確かめられません。`flask seed` を 1 回打てば担当者の決まったタスクが入ったデータがそろいます。今のあなたのデータベースには Day 27 までに作ったデータがあります。今日は打たずに済みます。
 
 ```text
-app/seed.py の先頭（読むだけで、打ちません）
+app/seed.py の seed_test_data の先頭（読むだけで打ちません）
 def seed_test_data() -> None:
     """テスト用のシードデータを作成する"""
     # 既存データがある場合は作成しない（ユニーク制約違反を防ぐ）
@@ -121,9 +126,9 @@ def seed_test_data() -> None:
         return
 ```
 
-ユーザーの数を数えて、1 人でもいれば何もせずに戻ります。同じメールアドレスの人を 2 回入れようとして、エラーで止まるのを防ぐためです。ここの `db.func.count` は、Step 2 で詳しく扱う数え方と同じものです。
+ユーザーの数を数えて 1 人でもいれば何もせずに戻ります。同じメールアドレスの人を 2 回入れようとしてエラーで止まるのを防ぐためです。ここの `db.func.count` は Step 2 で詳しく扱う数え方と同じものです。
 
-`from app.seed import …` を関数の中に書いたのには理由があります。`app/seed.py` は先頭で `from app import db` を読みます。`app/__init__.py` の先頭に書くと、`app` を読み終わる前にもう一度 `app` を読む形になり、読み込みが止まります。関数の中なら、コマンドを打ったときに初めて読むので、そのときには `app` を読み終わっています。
+`from app.seed import …` を関数の中に書いたのには理由があります。`app/seed.py` は先頭で `from app import db` を読みます。この import を `app/__init__.py` の先頭に書いたとします。すると `db` を作る行より前に `app/seed.py` が `db` を探しに来ます。そのときは `ImportError: cannot import name 'db' from 'app'` が出て `flask` のコマンドが 1 つも動かなくなります。関数の中に書けばコマンドを打ったときに初めて読みます。そのときには `db` ができています。
 
 #### 確認方法
 
@@ -139,14 +144,14 @@ poetry run flask routes
 ModuleNotFoundError: No module named 'app.routes.dashboard'
 ```
 
-長いエラーが出ます。上に載せたのは最後の 3 行です。`…` の部分はあなたのパソコンのフォルダの名前になります。
+長いエラーが出ます。上に載せたのは最後の 3 行です。`…` の部分はあなたのパソコンのフォルダの名前になります。Windows では `/` の代わりに `\` で区切られて出ます。`line` の後ろの数はあなたのファイルの行の数によって違うことがあります。
 
-`app.routes.dashboard` というモジュール（Python のファイル 1 つ分）がまだ無い、という意味です。今はこれが正しい状態です。Step 1 の import の行は、Step 3 で作る `app/routes/dashboard.py` を読みに行きます。最後の行に `app.routes.dashboard` と出ていれば、import の行の綴りは合っています。
+`app.routes.dashboard` というモジュール（Python のファイル 1 つ分）がまだ無いという意味です。今はこれが正しい状態です。Step 1 の import の行は Step 3 で作る `app/routes/dashboard.py` を読みに行きます。最後の行に `app.routes.dashboard` と出ていれば import の行の綴りは合っています。
 
 #### 確認ポイント
 
 - `ModuleNotFoundError: No module named 'app.routes.dashboard'` が出る
-- エラーの中の `line 147` の行に、今日足した import の行が出ている
+- エラーの中に今日足した `from app.routes.dashboard import dashboard_bp` の行が出ている
 
 #### よくあるエラー
 
@@ -158,7 +163,7 @@ ModuleNotFoundError: No module named 'app.routes.dashboard'
 
 ### Step 2: 集計の関数を書く（38分）
 
-ダッシュボードに出す数を数える関数を、新しいファイル `app/core/dashboard_service.py` にまとめます。ビュー関数（`app/routes/`）の中で数えずにファイルを分けたのは、数え方が長いからです。ビュー関数を「受け取って、数をもらって、画面に渡す」の 3 行にしておけば、画面の流れが読みやすくなります。
+ダッシュボードに出す数を数える関数を新しいファイル `app/core/dashboard_service.py` にまとめます。ビュー関数（`app/routes/`）の中で数えずにファイルを分けたのは数え方が長いからです。ビュー関数は「受け取って、数をもらって、画面に渡す」の 3 行にしておきます。そうすればビュー関数を読むだけで画面に何を渡しているかが分かります。
 
 ```text
 app/core/
@@ -168,7 +173,7 @@ app/core/
 └── exceptions.py
 ```
 
-関数は 3 つに分けます。1 つ目が残りの 2 つを呼んで、結果を 1 つにまとめます。
+関数は 3 つに分けます。1 つ目が残りの 2 つを呼んで結果を 1 つにまとめます。
 
 ```mermaid
 flowchart TD
@@ -177,7 +182,7 @@ flowchart TD
     A --> D["自分のタスク<br>期限の近い順に10件"]
 ```
 
-名前が `_` で始まる関数は、このファイルの中だけで使う印です。Python が止めるわけではありませんが、読む人に「外から呼ばない」と伝えます。
+名前が `_` で始まる関数はこのファイルの中だけで使う印です。Python が止めるわけではありません。読む人に「外から呼ばない」と伝えるための名前です。
 
 #### まとめ役の関数の骨組みを書く
 
@@ -209,25 +214,25 @@ def get_user_dashboard_data(user_id: int) -> Dict[str, Any]:
     stats["project_progress"] = _get_project_progress(user_id)
 ```
 
-`get_user_dashboard_data` の中で呼ぶ 2 つの関数は、まだ書いていません。エディタが名前に波線を引きますが、このまま進みます。この後のコードで 1 つずつ書きます。
+`get_user_dashboard_data` の中で呼ぶ 2 つの関数はまだ書いていません。エディタが名前に波線を引きます。このまま進んでかまいません。この後のコードで 1 つずつ書きます。
 
 import の行は 3 つのまとまりに分かれます。
 
 | import | 使い道 |
 |------|------|
 | `namedtuple`・`Any`・`Dict`・`List` | Python に最初から入っている道具。結果の入れ物と型の注釈に使う |
-| `case`・`func` | SQLAlchemy の集計の道具。この Step の中心 |
+| `case`・`func` | SQLAlchemy の集計の道具。`func` は SQL の `count` や `sum` を呼ぶ。`case` は行ごとに 1 か 0 の値を作る |
 | `db`・`Project`・`Task`・`TaskStatus` | このアプリの DB とモデル |
 
 `-> Dict[str, Any]` は型の注釈（戻り値がどんな形かを書いておくメモ）です。「キーが文字で、値は何でもよい辞書を返す」と読みます。Python は注釈を見て動きを変えません。読む人とエディタへの説明です。
 
-`ProjectProgress` は名前付きタプル（名前で中身を取り出せる、書き換えられない値の組）です。`namedtuple` に型の名前と、中身の名前の並びを渡して作ります。
+`ProjectProgress` は名前付きタプル（名前で中身を取り出せる、書き換えられない値の組）です。`namedtuple` に型の名前と中身の名前の並びを渡して作ります。
 
 | 作り方 | 取り出し方 |
 |------|------|
-| `ProjectProgress(project_name="社内報", total_tasks=3, done_tasks=1)` | `p.project_name` で `"社内報"`、`p.done_tasks` で `1` |
+| `ProjectProgress(project_name="社内報", total_tasks=3, done_tasks=2)` | `p.project_name` で `"社内報"`、`p.done_tasks` で `2` |
 
-Day 5 の `class` でも同じことはできます。ただ、属性を 3 つ持つだけでメソッドが要らない入れ物なら、`namedtuple` の 1 文で足ります。
+Day 5 の `class` でも同じことはできます。属性を 3 つ持つだけでメソッドが要らない入れ物には `namedtuple` の 1 文で足ります。
 
 #### 4 枚の札の数を数える
 
@@ -251,20 +256,20 @@ def _get_general_stats(user_id: int) -> Dict[str, Any]:
 
 `get_user_dashboard_data` の関数の下に 2 行空けて書きます。
 
-`func.count(Task.id)` が今日の中心です。SQL（データベースに頼みごとをするための言葉）の `count` を呼び、条件に合う行の数を数えます。`db.select(func.count(Task.id))` は「タスクの行を取ってくる」ではなく「タスクの行の数を 1 つ返す」問い合わせになります。
+`func.count(Task.id)` は今日の 4 枚の札のうち 3 枚の数を出す道具です。SQL（データベースに頼みごとをするための言葉）の `count` を呼んで条件に合う行の数を数えます。`db.select(func.count(Task.id))` は「タスクの行を取ってくる」ではなく「タスクの行の数を 1 つ返す」問い合わせになります。
 
-`db.session.scalar(…)` は、問い合わせの結果の最初の 1 つの値だけを返します。Day 9 の `scalars().all()` は行をリストで返しました。`scalar` は数を 1 つ返す問い合わせに使います。
+`db.session.scalar(…)` は問い合わせの結果の最初の 1 つの値だけを返します。Day 9 の `scalars().all()` は行をリストで返しました。`scalar` は数を 1 つ返す問い合わせに使います。
 
 | 書き方 | 返ってくるもの |
 |------|------|
 | `db.session.execute(db.select(Task)…).scalars().all()` | タスクのリスト。`[<Task 1>, <Task 2>, …]` |
 | `db.session.scalar(db.select(func.count(Task.id))…)` | 数が 1 つ。`5` |
 
-`project_ids` の問い合わせは、ここではまだ実行しません。`Project.id.in_(project_ids)` の中に入れると、Day 21 の `in_` と同じく「この中のどれか」の条件になります。中身が問い合わせなので、データベースが先に `project_ids` を調べてから、外側を数えます。
+`project_ids` の問い合わせはここではまだ実行しません。`Project.id.in_(project_ids)` の中に入れれば Day 21 の `in_` と同じく「この中のどれか」の条件になります。データベースは先に `project_ids` を調べてから外側を数えます。`in_` の中身が問い合わせだからです。
 
-`.distinct()` は、同じ値が何度出ても 1 回だけ残す指定です。担当のタスクが 3 つある社内報も、プロジェクトの番号としては 1 回だけになります。ここで数えるのは「担当のタスクがあるプロジェクト」です。メンバーでも、担当のタスクが無いプロジェクトは数えません。
+`.distinct()` は同じ値が何度出ても 1 回だけ残す指定です。担当のタスクが 3 つある社内報もプロジェクトの番号としては 1 回だけになります。ここで数えるのは「担当のタスクがあるプロジェクト」です。メンバーでも担当のタスクが無いプロジェクトは数えません。
 
-#### 完了と未完了を数え、辞書で返す
+#### 完了と未完了を数えて辞書で返す
 
 ```python
 # filepath: app/core/dashboard_service.py
@@ -288,13 +293,13 @@ def _get_general_stats(user_id: int) -> Dict[str, Any]:
     }
 ```
 
-先頭の `# ...` は打ちません。`total_tasks` を数える問い合わせの `db.select(…)` の行と、その下の `)` の行の後ろに、`done_tasks = …` から最後の `}` までを足します。
+先頭の `# ...` は打ちません。`total_tasks` を数える問い合わせは `db.select(…)` の行と `)` の行で終わります。その `)` の行の後ろに `done_tasks = …` から最後の `}` までを足します。
 
-完了の数は、総数の問い合わせに `Task.status == TaskStatus.DONE` の条件を 1 つ足したものです。`filter` にカンマで並べた条件は、両方を満たす行だけが残ります。
+完了の数は総数の問い合わせに `Task.status == TaskStatus.DONE` の条件を 1 つ足したものです。`filter` にカンマで並べた条件では両方を満たす行だけが残ります。
 
-未完了の数は、データベースへ聞かずに引き算で出します。もう手元にある 2 つの数から出せるので、もう 1 回問い合わせる必要がありません。
+未完了の数はデータベースへ聞かずに引き算で出します。もう手元にある 2 つの数から出せます。もう 1 回問い合わせる必要はありません。
 
-`(total_tasks or 0)` の `or 0` は、値が `None` のときに `0` を使う書き方です。`count` は行が無くても `0` を返します。それでも `db.session.scalar` は「値か `None`」を返す決まりなので、引き算の前に `None` を `0` に置き換えておきます。`None - 0` と書くと `TypeError` で止まります。
+`(total_tasks or 0)` の `or 0` は値が `None` のときに `0` を使う書き方です。`count` は行が無くても `0` を返します。それでも `db.session.scalar` は「値か `None`」を返す決まりです。だから引き算の前に `None` を `0` に置き換えておきます。`None - 0` と書くと `TypeError` で止まります。
 
 #### プロジェクトごとに数える
 
@@ -321,30 +326,28 @@ def _get_project_progress(user_id: int) -> List[ProjectProgress]:
 
 `_get_general_stats` の関数の下に 2 行空けて書きます。
 
-この問い合わせは、上から 4 つの部品でできています。
+この問い合わせは上から 4 つの部品でできています。
 
 | 部品 | 意味 |
 |------|------|
-| `.join(Task, Task.project_id == Project.id)` | プロジェクトの表とタスクの表を、番号が合う行どうしでつなげて 1 つの表にする |
-| `.filter(Task.assignee_id == user_id)` | つなげた表から、自分が担当の行だけを残す |
-| `.group_by(Project.id, Project.name)` | 残った行を、同じプロジェクトどうしの組にまとめる |
+| `.join(Task, Task.project_id == Project.id)` | 番号が合う行どうしでプロジェクトの表とタスクの表をつなげて 1 つの表にする |
+| `.filter(Task.assignee_id == user_id)` | つなげた表から自分が担当の行だけを残す |
+| `.group_by(Project.id, Project.name)` | 残った行を同じプロジェクトどうしの組にまとめる |
 | `func.count(…)`・`func.sum(…)` | 組ごとに数えたり足したりする |
 
-`join`（結合。2 つの表を、決めた列の値が合う行どうしで横につなげること）と `group_by`（同じ値の行を 1 つの組にまとめること）の動きを、hanako の場合の表で見ます。
+`join`（結合。決めた列の値が合う行どうしで 2 つの表を横につなげること）と `group_by`（同じ値の行を 1 つの組にまとめること）の動きを表で見ます。hanako が Day 21 で作った担当のタスクは社内報の 3 件です。
 
-| join と filter の後の行 | Project.name | Task.status |
-|------|------|------|
-| 1 | 社内報 | 未対応 |
-| 2 | 社内報 | 未対応 |
-| 3 | 社内報 | 完了 |
-| 4 | 新人歓迎会 | 完了 |
-| 5 | 新人歓迎会 | 未対応 |
+| join と filter の後の行 | Project.name | Task.title | Task.status |
+|------|------|------|------|
+| 1 | 社内報 | 11月号の原稿を書く | 未対応 |
+| 2 | 社内報 | 印刷所に入稿する | 完了 |
+| 3 | 社内報 | 先月号の感想を集める | 完了 |
 
-`group_by` の後は、社内報の組（3 行）と新人歓迎会の組（2 行）の 2 行になります。`func.count(Task.id)` は組の中の行を数えるので、社内報が `3`、新人歓迎会が `2` です。
+`group_by` の後は社内報の組の 1 行になります。担当のタスクが別のプロジェクトにもあれば組の行がもう 1 つ増えます。`func.count(Task.id)` は組の中の行を数えます。社内報は `3` です。
 
-完了の数は `case` と `func.sum` の組み合わせで数えます。`case((条件, 1), else_=0)` は、行ごとに「条件に合えば 1、合わなければ 0」の値を作ります。それを `func.sum` で組ごとに足すと、1 の数、つまり完了の行の数になります。社内報は `0 + 0 + 1` で `1` です。
+完了の数は `case` と `func.sum` の組み合わせで数えます。`case((条件, 1), else_=0)` は行ごとに「条件に合えば 1、合わなければ 0」の値を作ります。それを `func.sum` で組ごとに足した数は完了の行の数と同じです。社内報は `0 + 1 + 1` で `2` です。
 
-`.label("total_tasks")` は、数えた結果の列に名前を付けます。名前があると、後で `row.total_tasks` の形で取り出せます。
+`.label("total_tasks")` は数えた結果の列に名前を付けます。名前があると後で `row.total_tasks` の形で取り出せます。
 
 #### 行を ProjectProgress に詰め替える
 
@@ -364,15 +367,15 @@ def _get_project_progress(user_id: int) -> List[ProjectProgress]:
     ]
 ```
 
-先頭の `# ...` は打ちません。`).all()` の行の下に、空行と `return [` から最後の `]` までを足します。
+先頭の `# ...` は打ちません。`).all()` の行の下に空行と `return [` から最後の `]` までを足します。
 
-`project_data` の 1 行は、`row.name`・`row.total_tasks`・`row.done_tasks` で値を取り出せます。`row.name` だけ `label` が無いのは、`Project.name` の列の名前がそのまま使われるからです。
+`project_data` の 1 行は `row.name`・`row.total_tasks`・`row.done_tasks` で値を取り出せます。`row.name` だけ `label` が無いのは `Project.name` の列の名前がそのまま使われるからです。
 
-`[… for row in project_data]` は Day 7 で読んだ内包表記（リストを 1 文で作る書き方）です。行ごとに `ProjectProgress` を 1 つ作り、そのリストを返します。
+`[… for row in project_data]` は Day 7 で読んだ内包表記（リストを 1 文で作る書き方）です。行ごとに `ProjectProgress` を 1 つ作ってそのリストを返します。
 
-`int(…)` は、データベースから届いた値を Python の整数にそろえます。`row.done_tasks or 0` は、足す行が 1 つも無いときに `sum` が `None` を返す場合への備えです。
+`int(…)` はデータベースから届いた値を Python の整数にそろえます。`row.done_tasks or 0` は足す行が 1 つも無いときに `sum` が `None` を返す場合への備えです。
 
-#### 自分のタスクを足して、辞書で返す
+#### 自分のタスクを足して辞書で返す
 
 ```python
 # filepath: app/core/dashboard_service.py
@@ -398,22 +401,22 @@ def _get_project_progress(user_id: int) -> List[ProjectProgress]:
     }
 ```
 
-先頭の `# ...` は打ちません。`get_user_dashboard_data` の最後の `stats["project_progress"] = …` の行の下に、空行と `# 自分のタスク` から最後の `}` までを足します。
+先頭の `# ...` は打ちません。`get_user_dashboard_data` の最後の `stats["project_progress"] = …` の行の下に空行と `# 自分のタスク` から最後の `}` までを足します。
 
-自分のタスクは集計ではなく、タスクそのものを取り出します。新しいのは 2 つです。
+自分のタスクは集計せずにタスクそのものを取り出します。新しいのは 2 つです。
 
 | 書き方 | 意味 |
 |------|------|
 | `.order_by(Task.due_date.asc())` | 期限の早い順（asc は小さい方から）に並べる |
 | `.limit(10)` | 先頭から 10 件までにする |
 
-完了したタスクも一覧に入ります。期限の無いタスクは、手元の SQLite では先頭に、本番の PostgreSQL では最後に並びます。データベースの種類によって「値が無い」の並べ方の決まりが違うためです。
+完了したタスクも一覧に入ります。期限の無いタスクが並ぶ場所はデータベースの種類で変わります。手元の SQLite では先頭に、本番の PostgreSQL では最後に並びます。「値が無い」をどこに並べるかの決まりが違うためです。
 
-最後の `return` で、`stats`（4 つの数とプロジェクトごとの進み具合）と `my_tasks` を 1 つの辞書にまとめます。この辞書を Step 3 のビュー関数がテンプレートへ渡します。
+最後の `return` で `stats`（4 つの数とプロジェクトごとの進み具合）と `my_tasks` を 1 つの辞書にまとめます。この辞書を Step 3 のビュー関数がテンプレートへ渡します。
 
 #### 確認方法
 
-Step 3 まで `flask` のコマンドは動かないので、Python の対話モード（Day 1 で使った `>>>` の画面）で確かめます。
+Step 3 まで `flask` のコマンドは動きません。Python の対話モード（Day 1 で使った `>>>` の画面）で確かめます。
 
 ```text
 poetry run python
@@ -421,8 +424,8 @@ poetry run python
 
 ```text
 >>> import app.core.dashboard_service as s
->>> s.ProjectProgress("社内報", 3, 1)
-ProjectProgress(project_name='社内報', total_tasks=3, done_tasks=1)
+>>> s.ProjectProgress("社内報", 3, 2)
+ProjectProgress(project_name='社内報', total_tasks=3, done_tasks=2)
 >>> print(s.db.select(s.func.count(s.Task.id)).filter(s.Task.assignee_id == 1))
 SELECT count(task.id) AS count_1
 FROM task
@@ -430,7 +433,7 @@ WHERE task.assignee_id = :assignee_id_1
 >>> exit()
 ```
 
-1 行目の `import` がエラー無しで終われば、ファイルの中に打ち間違いはありません。`print` の結果は、`func.count` の問い合わせを SQLAlchemy が SQL の文に直したものです。`count(task.id)` の部分に、`func.count` が SQL の `count` になったことが出ています。`:assignee_id_1` には、実行するときに `1` が入ります。
+1 行目の `import` がエラー無しで終われば Python の文法の打ち間違いはありません。`print` の結果は `func.count` の問い合わせを SQLAlchemy が SQL の文に直したものです。`count(task.id)` の部分を見ると `func.count` が SQL の `count` になったと分かります。`:assignee_id_1` には実行するときに `1` が入ります。
 
 #### 確認ポイント
 
@@ -441,14 +444,16 @@ WHERE task.assignee_id = :assignee_id_1
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `ModuleNotFoundError: No module named 'app.core.dashboard_service'` | ファイルを `app/core` の外に作った、またはファイル名が違う | `app/core/dashboard_service.py` の場所と綴りを確かめる |
-| `NameError: name 'func' is not defined`（Step 6 で画面を開いたときに出る） | `from sqlalchemy import case, func` の `func` が抜けている | import の行を見比べて足す |
-| `AttributeError: done_tasks`（Step 6 で画面を開いたときに出る） | `func.sum(…)` の後ろの `.label("done_tasks")` が抜けている | 「プロジェクトごとに数える」のコードと見比べて足す |
+| `ModuleNotFoundError: No module named 'app.core.dashboard_service'` | ファイルを `app/core` の外に作った。またはファイル名が違う | `app/core/dashboard_service.py` の場所と綴りを確かめる |
+| `AttributeError: module 'app.core.dashboard_service' has no attribute 'func'`（上の `print` の行で出る） | `from sqlalchemy import case, func` の `func` が抜けている | import の行を見比べて足す |
+| `AttributeError: done_tasks`（Step 3 で `/dashboard/` を開いたときに `TemplateNotFound` の代わりに出る） | `func.sum(…)` の後ろの `.label("done_tasks")` が抜けている | 「プロジェクトごとに数える」のコードと見比べて足す |
 | `IndentationError: expected an indented block after function definition` | `def` の次の行が字下げされていない | 関数の中の行の先頭に 4 つの空白を入れる |
+
+`.label` が抜けてもこの確認方法ではエラーになりません。`_get_project_progress` を実際に動かすのは Step 3 で画面を開いたときだからです。
 
 ### Step 3: ダッシュボードのビューを書く（12分）
 
-ダッシュボードの URL と、そこで動くビュー関数を書きます。数えるのは Step 2 の関数に任せるので、ビュー関数は短くなります。
+ダッシュボードの URL とそこで動くビュー関数を書きます。数えるのは Step 2 の関数に任せます。だからビュー関数は短くなります。
 
 ```text
 app/routes/
@@ -482,13 +487,13 @@ def index():
     return render_template("dashboard/index.html", **dashboard_data)
 ```
 
-`url_prefix="/dashboard"` と `@dashboard_bp.route("/")` を合わせて、URL は `/dashboard/` になります。最後の `/` を付けずに `/dashboard` と打っても、Flask が `/dashboard/` へ送り直します。
+`url_prefix="/dashboard"` と `@dashboard_bp.route("/")` を合わせると URL は `/dashboard/` になります。最後の `/` を付けずに `/dashboard` と打っても Flask が `/dashboard/` へ送り直します。
 
-`@login_required`（Day 13）で、ログインしていない人はログイン画面へ送られます。ダッシュボードの数は「ログインしている人」の数なので、誰なのか分からない人には出せません。
+`@login_required`（Day 13）はログインしていない人をログイン画面へ送ります。ダッシュボードの数は「ログインしている人」の数です。誰なのか分からない人には出せません。
 
-ビュー関数は `current_user.id`（ログイン中の人の番号）を Step 2 の関数に渡すだけです。`current_user` そのものではなく番号を渡すのは、Step 2 の関数をログインの仕組みから切り離すためです。番号さえあれば、`flask shell` からでも `get_user_dashboard_data(1)` と呼んで試せます。
+ビュー関数は `current_user.id`（ログイン中の人の番号）を Step 2 の関数に渡すだけです。`current_user` そのものではなく番号を渡すのには理由があります。Flask-Login の `current_user` が無くても Step 2 の関数が動くからです。番号さえあれば `flask shell` からでも `get_user_dashboard_data(1)` と呼んで試せます。
 
-`**dashboard_data` は、Day 25 の `**filters` と同じ書き方です。辞書の中身を名前つきの引数に広げます。
+`**dashboard_data` は Day 25 の `**filters` と同じ書き方です。辞書の中身を名前つきの引数に広げます。
 
 | 書いたもの | 実際に渡る形 |
 |------|------|
@@ -498,7 +503,7 @@ def index():
 
 #### 確認方法
 
-Step 1 で足した import の行が読めるようになったので、`flask` のコマンドが動きます。
+Step 1 で足した import の行が読めるようになりました。これで `flask` のコマンドが動きます。
 
 ```text
 poetry run flask routes
@@ -524,9 +529,9 @@ poetry run flask seed
 [2026-10-31 07:11:11,704] INFO in __init__: シードデータを作成しました
 ```
 
-日付と時刻はあなたの画面では違います。あなたのデータベースには hanako と taro がいるので、1 行目のとおり何も入れずに戻ります。2 行目の「作成しました」は、`seed_test_data` から戻った後に必ず出る行です。何も作らなかったときにも出るので、作ったかどうかは 1 行目で判断します。
+日付と時刻はあなたの画面では違います。あなたのデータベースには hanako と taro がいます。だから 1 行目のとおり何も入れずに戻ります。2 行目の「作成しました」は `seed_test_data` から戻った後に必ず出る行です。何も作らなかったときにも出ます。作ったかどうかは 1 行目で判断します。
 
-ユーザーが 1 人もいないデータベースで打つと、次のように出てシードデータが入ります。手元のデータベースを作り直したときのための道具なので、今は打たなくてかまいません。
+ユーザーが 1 人もいないデータベースで打つと次のように出てシードデータが入ります。
 
 ```text
 [2026-10-31 07:11:21,070] INFO in seed: シードデータを作成しています...
@@ -535,7 +540,7 @@ poetry run flask seed
 [2026-10-31 07:11:21,454] INFO in __init__: シードデータを作成しました
 ```
 
-このコマンドは本番では打ちません。`app/seed.py` には、管理者 `admin@example.com` のパスワードがそのまま書いてあります。GitHub に送ったコードは誰でも読める場合があるので、本番に入れるとその管理者で誰でもログインできてしまいます。
+このコマンドは本番では打ちません。`app/seed.py` には管理者 `admin@example.com` のパスワードがそのまま書いてあります。GitHub に送ったコードは誰でも読める場合があります。本番に入れるとその管理者で誰でもログインできてしまいます。
 
 最後に画面を開きます。
 
@@ -543,11 +548,11 @@ poetry run flask seed
 poetry run flask run --debug
 ```
 
-hanako でログインし、アドレスバーに `http://127.0.0.1:5000/dashboard/` と打って開きます。
+hanako でログインしてアドレスバーに `http://127.0.0.1:5000/dashboard/` と打って開きます。
 
 ![赤字の大きな見出しで jinja2.exceptions.TemplateNotFound と出て、その下に dashboard/index.html と書かれた画面](./screenshots/day28/template-not-found.png)
 
-`jinja2.exceptions.TemplateNotFound: dashboard/index.html` が出れば、今は正しい状態です。ビュー関数は動き、Step 2 の関数が数え終わりました。そのあと、まだ無いテンプレートを探して止まりました。テンプレートは Step 4 で作ります。確かめたら Ctrl+C で止めます。
+`jinja2.exceptions.TemplateNotFound: dashboard/index.html` が出れば今は正しい状態です。ビュー関数が動いて Step 2 の関数が数え終わりました。そのあとでまだ無いテンプレートを探して止まりました。テンプレートは Step 4 で作ります。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -560,12 +565,12 @@ hanako でログインし、アドレスバーに `http://127.0.0.1:5000/dashboa
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `ImportError: cannot import name 'dashboard_bp' from 'app.routes.dashboard'` | `dashboard_bp = Blueprint(…)` の変数の名前が違う | `dashboard_bp` に直す |
-| `Error: No such command 'seed'.` | Step 1 の `def seed()` の名前が違う、または `@app.cli.command()` が無い | Step 1 のコードと見比べる |
-| `jinja2.exceptions.UndefinedError: 'stats' is undefined`（Step 4 の後に出る） | `**dashboard_data` の `**` が抜けて、`dashboard_data=dashboard_data` のように渡している | `render_template("dashboard/index.html", **dashboard_data)` に直す |
+| `Error: No such command 'seed'.` | Step 1 の `def seed()` の名前が違う。または `@app.cli.command()` が無い | Step 1 のコードと見比べる |
+| `jinja2.exceptions.UndefinedError: 'stats' is undefined`（Step 4 の後に出る） | `**dashboard_data` の `**` が抜けて `dashboard_data=dashboard_data` のように渡している | `render_template("dashboard/index.html", **dashboard_data)` に直す |
 
 ### Step 4: ダッシュボード画面を書く（26分）
 
-ダッシュボードのテンプレートを作ります。46 行あるので 3 回に分けて書きます。
+ダッシュボードのテンプレートを作ります。47 行あるので 3 回に分けて書きます。
 
 ```text
 app/templates/
@@ -580,7 +585,7 @@ app/templates/
 
 `app/templates` を右クリックして `New Folder...` で `dashboard` のフォルダを作ります。その中に `New File...` で `index.html` を作ります。
 
-画面は上の段と下の段に分かれ、下の段は左右に分かれます。
+画面は上の段と下の段に分かれます。下の段はさらに左右に分かれます。
 
 ```mermaid
 flowchart TD
@@ -611,9 +616,9 @@ flowchart TD
 {% endblock %}
 ```
 
-`{% for %}` の行は長いので 2 行に折り返しています。2 行目の `("完了タスク", …` も、同じ `{% for … %}` の続きです。
+`{% for %}` の行は長いので 2 行に折り返しています。2 行目の `("完了タスク", …` も同じ `{% for … %}` の続きです。
 
-`{% for %}` に渡しているのは、`(見出し, 数)` の組を 4 つ並べたリストです。`{% for label, value in … %}` と書くと、組の 1 つ目が `label`、2 つ目が `value` に入ります。
+`{% for %}` に渡しているのは `(見出し, 数)` の組を 4 つ並べたリストです。`{% for label, value in … %}` と書けば組の 1 つ目が `label` に、2 つ目が `value` に入ります。
 
 | 回目 | `label` | `value` |
 |------|------|------|
@@ -622,11 +627,11 @@ flowchart TD
 | 3 | `完了タスク` | `stats.done_tasks` |
 | 4 | `未完了タスク` | `stats.pending_tasks` |
 
-同じ形の札を 4 回書く代わりに、違うところ（見出しと数）だけをリストに集めました。札の見た目を直したくなっても、直すのは 1 か所で済みます。
+同じ形の札を 4 回書く代わりに違うところ（見出しと数）だけをリストに集めました。札の見た目を直したくなっても直すのは 1 か所で済みます。
 
 `stats.total_projects` は辞書のキーの取り出しです。Jinja では `stats["total_projects"]` を `stats.total_projects` とも書けます。
 
-`col-md-3` は Bootstrap の横幅のクラスで、12 に分けた横幅のうち 3 を使います。札 4 枚で 12 になり、横に 1 列で並びます。`card` と `card-body` は枠と内側の余白を付けるクラスです。
+`col-md-3` は Bootstrap の横幅のクラスです。12 に分けた横幅のうち 3 を使います。札 4 枚で 12 になります。だから横 1 列で並びます。`card` と `card-body` は枠と内側の余白を付けるクラスです。
 
 #### プロジェクトの進み具合を書く
 
@@ -656,23 +661,23 @@ flowchart TD
 {% endblock %}
 ```
 
-`{# ... #}` は Jinja の書き方の「今の行のまま」の印で、打ちません。札の `{% endfor %}` と、その下の `  </div>` の行の後ろに、空行と `<div class="row">` から始まる下の段を足します。最後の `</div>` と `{% endblock %}` は、もとからある 2 行です。
+`{# ... #}` は Jinja の書き方の「今の行のまま」の印です。この行は打ちません。札の `{% endfor %}` の下に `  </div>` の行があります。その後ろに空行と `<div class="row">` から始まる下の段を足します。最後の `</div>` と `{% endblock %}` はもとからある 2 行です。
 
-`stats.project_progress` は Step 2 の `ProjectProgress` のリストです。1 つずつ `p` に入れて、`p.project_name` のように名前で取り出します。
+`stats.project_progress` は Step 2 の `ProjectProgress` のリストです。1 つずつ `p` に入れて `p.project_name` のように名前で取り出します。
 
-`{% set percentage = … %}` は、テンプレートの中で変数を作る書き方です。完了の割合を百分率にします。
+`{% set percentage = … %}` はテンプレートの中で変数を作る書き方です。完了の割合を百分率にします。
 
 | 部分 | 意味 |
 |------|------|
-| `p.done_tasks * 100 / p.total_tasks` | 完了の数 × 100 ÷ 全部の数。社内報なら `1 * 100 / 3` で `33.33…` |
-| `\| int` | 小数点より下を切り捨てて `33` にする |
-| `if p.total_tasks > 0 else 0` | 全部の数が 0 なら、割り算をせずに `0` にする |
+| `p.done_tasks * 100 / p.total_tasks` | 完了の数 × 100 ÷ 全部の数。社内報なら `2 * 100 / 3` で `66.66…` |
+| `\| int` | 小数点より下を切り捨てて `66` にする |
+| `if p.total_tasks > 0 else 0` | 全部の数が 0 なら割り算をせずに `0` にする |
 
-最後の `if … else` は、0 で割るのを防ぐ書き方です。Python も Jinja も、0 で割ると `ZeroDivisionError` で止まります。
+最後の `if … else` は 0 で割るのを防ぐ書き方です。Python も Jinja も 0 で割ると `ZeroDivisionError` で止まります。
 
-緑の帯は、Bootstrap の `progress`（帯の外枠）と `progress-bar`（中の色の付いた部分）でできています。中の部分の `style="width: 33%"` が、外枠の 33% の幅まで色を塗ります。グラフを描く道具を使わずに、HTML と CSS の幅だけで進み具合を見せられます。
+緑の帯は Bootstrap の `progress`（帯の外枠）と `progress-bar`（中の色の付いた部分）でできています。中の部分の `style="width: 66%"` が外枠の 66% の幅まで色を塗ります。グラフを描く道具を使わずに HTML と CSS の幅だけで進み具合を見せられます。
 
-`{% for %}` の中の `{% else %}` は Day 22 と同じで、リストが空のときだけ「プロジェクトがありません。」を出します。
+`{% for %}` の中の `{% else %}` は Day 22 と同じです。リストが空のときだけ「プロジェクトがありません。」を出します。
 
 #### 自分のタスクの一覧を書く
 
@@ -700,11 +705,11 @@ flowchart TD
 {# ... #}
 ```
 
-「全プロジェクト表示」のリンクの下の `    </div>` と、下の段を閉じる `  </div>` の行の間に、`<div class="col-lg-6 mb-4">` から 2 つ目の `</div>` までを足します。
+「全プロジェクト表示」のリンクの下に `    </div>` の行があります。その行と下の段を閉じる `  </div>` の行の間に `<div class="col-lg-6 mb-4">` から 2 つ目の `</div>` までを足します。
 
-`col-lg-6` は 12 のうち 6、つまり半分の幅です。左の進み具合と右の一覧が、横に半分ずつ並びます。`lg` は「大きな画面のとき」の意味で、幅の狭い画面では上下に並びます。
+`col-lg-6` は 12 のうち 6 で半分の幅です。左の進み具合と右の一覧が横に半分ずつ並びます。`lg` は「大きな画面のとき」の意味です。幅の狭い画面では上下に並びます。
 
-`task.project.name` は、Task のモデルに書いた `project` の関係（タスクから、そのタスクが属するプロジェクトをたどる道）を使って、プロジェクトの名前を取り出しています。`badge` は小さな札のクラスで、どのプロジェクトのタスクかを右端に出します。
+`task.project.name` は Task のモデルに書いた `project` の関係（タスクからそのタスクが属するプロジェクトをたどる道）を使ってプロジェクトの名前を取り出しています。`badge` は小さな札のクラスです。どのプロジェクトのタスクかを右端に出します。
 
 #### 確認方法
 
@@ -712,51 +717,36 @@ flowchart TD
 poetry run flask run --debug
 ```
 
-hanako でログインし、`http://127.0.0.1:5000/dashboard/` を開きます。この Day の最初の「今日のゴール」の画像と同じ形の画面が出れば、正しく動いています。
+hanako でログインして `http://127.0.0.1:5000/dashboard/` を開きます。この Day の最初の「今日のゴール」の画像と同じ画面が出れば正しく動いています。
 
-画像の数は、この教材を作るときの手元のデータです。hanako が担当のタスクが、社内報に 3 件（うち完了 1 件）、新人歓迎会に 2 件（うち完了 1 件）あります。あなたの画面の数は、これまでに作ったタスクで変わります。タスク一覧（ナビの「タスク」）で自分が担当のタスクを数え、札の「総タスク数」と同じになるかを比べてみてください。
+hanako が担当のタスクは Day 21 で作った社内報の 3 件です。完了は「印刷所に入稿する」と「先月号の感想を集める」の 2 件です。だから札は左から 1・3・2・1 になります。社内報の帯は 66% です。Day 21 の後にタスクを足したり状態を変えたりしていれば数はそのぶん変わります。タスク一覧（ナビの「タスク」）で自分が担当のタスクを数えてみてください。札の「総タスク数」と同じなら正しく数えられています。
 
 確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
 - 見出しに「ダッシュボード」が出る
-- 4 枚の札に数が出て、「総タスク数」が「完了タスク」と「未完了タスク」の和になっている
-- 「プロジェクト進捗」に、担当のタスクがあるプロジェクトの名前と割合と緑の帯が出る
+- 4 枚の札に数が出て「総タスク数」が「完了タスク」と「未完了タスク」の和になっている
+- 「プロジェクト進捗」に担当のタスクがあるプロジェクトの名前・割合・緑の帯が出る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endblock'. … looking for 'endfor'.` | `{% endfor %}` が 1 つ足りない | `{% for %}` と `{% endfor %}` が同じ数あるかを数え、足りない所に足す |
+| `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endblock'.` の後に `currently looking for 'endfor' or 'else'.` | `{% endfor %}` が 1 つ足りない | `{% for %}` と `{% endfor %}` が同じ数あるかを数えて足りない所に足す |
 | `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'project.list'.` | `url_for` の名前が違う | `project.list_projects` と `task.list_tasks` に直す |
-| 札の数が出ず、空欄になる | `stats.total_projects` などの綴りが Step 2 の辞書のキーと違う | Step 2 の `return {…}` のキーと見比べる |
-| 帯が出ない、または幅いっぱいになる | `style="width: {{ percentage }}%"` の `%` が抜けている | `%"` で閉じる形に直す |
+| 札の数が出ずに空欄になる | `stats.total_projects` などの綴りが Step 2 の辞書のキーと違う | Step 2 の `return {…}` のキーと見比べる |
+| 帯が出ない。または幅いっぱいになる | `style="width: {{ percentage }}%"` の `%` が抜けている | `%"` で閉じる形に直す |
 
 ### Step 5: /health を書く（12分）
 
-Render が本番のアプリの調子を確かめるための URL `/health` を書きます。
+本番のアプリが返事をするかとデータベースにつながるかを 1 回で確かめる URL `/health` を書きます。
 
-公開のときに書いた `render.yaml` には、次の 1 行があります。
-
-```text
-render.yaml の終わりの方（読むだけで、打ちません）
-    autoDeploy: true
-    healthCheckPath: /health
-```
-
-`healthCheckPath` は、ヘルスチェック（サーバーが動いていて、頼みごとに返事ができるかを外から確かめること）に使う URL です。Render は新しい版を起動するたびに、この URL を開いて返事の番号を見ます。Render の説明書（[Health Checks](https://render.com/docs/health-checks)、2026 年 10 月 31 日に確認）には、次のように書かれています。
-
-| 返事の番号 | Render の受け取り方 |
-|------|------|
-| 200 番台・300 番台 | 正常。新しい版に切り替える |
-| 400 番台・500 番台 | 異常。15 分たっても正常にならなければ、新しい版を取りやめて前の版を動かし続ける |
-
-動いている版も見張られています。60 秒続けて異常なら、Render がサーバーを起動し直します。
+この URL を開くのはヘルスチェック（サーバーが動いていて頼みごとに返事ができるかを外から確かめること）をする人や道具です。今日はあなたがブラウザで開きます。Step 7 ではこの URL で本番の新しい版が動き出したかを確かめます。
 
 ```mermaid
 sequenceDiagram
-    participant R as Render
+    participant R as 開く人（ブラウザ）
     participant F as Flask の /health
     participant D as データベース
     R->>F: GET /health
@@ -791,15 +781,24 @@ def health():
 | 空行と `from app import db` | ファイルの上の `from flask import …` の行の下 |
 | `@main_bp.route("/health")` から最後の `return` まで | `index` の関数の下に 2 行空けて |
 
-`@login_required` を付けていないのには理由があります。Render はログインせずにこの URL を開きます。ログインを求めると、ログイン画面へ送る `302` が返ります。300 番台は正常の扱いなので、データベースが止まっていても「正常」になってしまいます。
+コメントの `healthCheckPath` は `render.yaml` に書ける Render の設定の名前です。この設定に `/health` を書いたとします。すると Render は新しい版を起動するたびにこの URL を開いて返事の番号を見ます。Render の説明書（[Health Checks](https://render.com/docs/health-checks)。2026 年 10 月 31 日に確認）には次の決まりが書かれています。
 
-`SELECT 1` は「1 を返して」とだけ頼む短い SQL の文です。表を読まないので速く、返事が来ればデータベースにつながっていると分かります。`db.text(…)` は、文字で書いた SQL を SQLAlchemy に渡すときの包み方です。包まずに `"SELECT 1"` を渡すと、SQLAlchemy が受け付けません。
+| 返事の番号 | Render の受け取り方 |
+|------|------|
+| 200 番台・300 番台 | 正常。新しい版に切り替える |
+| 400 番台・500 番台 | 異常。15 分たっても正常にならなければ新しい版を取りやめて前の版を動かし続ける |
 
-つながらなかったときは `except` の中に来ます。ログに理由を残し、`503` を返します。503 は「今は応じられない」の番号です。Day 7 の 500 はプログラムの誤りの番号なので、データベースが止まっているときの返事には 503 を使います。
+Day 24 で書いた `render.yaml` にはこの設定がありません。だから今のあなたの本番では Render が `/health` を自分から開くことはありません。開くのはあなたです。
 
-`except Exception` は、どんな種類の例外でも受け止める書き方です。多くの場面では、受け止める例外の種類を絞ります。ここでは理由を問わず「データベースが使えない」と答えるのが目的なので、全部を受け止めてログに理由を残します。
+`@login_required` を付けていないのには理由があります。ヘルスチェックをする人や道具はログインせずにこの URL を開きます。ログインを求めるとログイン画面へ送る `302` が返ります。上の表のとおり Render は 300 番台を正常と受け取ります。データベースが止まっていても「正常」と判断されてしまいます。
 
-ビュー関数が辞書を返すと、Flask は JSON（`{"キー": 値}` の形の、プログラムどうしでやり取りするための文字の書き方）に直して返します。`, 200` と `, 503` は返事の番号です。
+`SELECT 1` は「1 を返して」とだけ頼む短い SQL の文です。表を読まないので速く終わります。返事が来ればデータベースにつながっていると分かります。`db.text(…)` は文字で書いた SQL を SQLAlchemy に渡すときの包み方です。包まずに `"SELECT 1"` を渡すと SQLAlchemy が受け付けません。
+
+つながらなかったときは `except` の中に来ます。ログに理由を残して `503` を返します。503 は「今は応じられない」の番号です。Day 7 の 500 はプログラムの誤りの番号です。データベースが止まっているときの返事には 503 を使います。
+
+`except Exception` はどんな種類の例外でも受け止める書き方です。多くの場面では受け止める例外の種類を絞ります。ここでの目的は理由を問わず「データベースが使えない」と答えることです。だから全部を受け止めてログに理由を残します。
+
+ビュー関数が返した辞書を Flask は JSON（プログラムどうしでやり取りするための `{"キー": 値}` の形の文字の書き方）に直して返します。`, 200` と `, 503` は返事の番号です。
 
 #### 確認方法
 
@@ -815,7 +814,7 @@ poetry run flask run --debug
 }
 ```
 
-この形の文字が出れば、正しく動いています。Chrome や Edge では、上に `Pretty-print` のチェック欄が付くことがあります。ログインしていなくても開けることが、Render のための大事な点です。
+この形の文字が出れば正しく動いています。Chrome や Edge では上に `Pretty-print` のチェック欄が付くことがあります。ログアウトした状態で開くのはヘルスチェックをする道具と同じ条件で試すためです。ここでログイン画面へ送られるなら `@login_required` が付いています。
 
 ターミナルには次の 1 行が増えます。
 
@@ -825,7 +824,7 @@ poetry run flask run --debug
 
 確かめたら Ctrl+C で止めます。
 
-データベースにつながらないときの `503` は、手元では試しません。`instance/site.db` を消すと、これまでのデータも消えるからです。作者が確かめたときは、開けない場所の SQLite を `DATABASE_URL` に指定して、`503` と `{"database": "unavailable", "status": "error"}` が返ることを見ています。
+データベースにつながらないときの `503` は手元では試しません。`instance/site.db` を消すとこれまでのデータも消えるからです。作者が確かめたときは開けない場所の SQLite を `DATABASE_URL` に指定しました。そのときは `503` と `{"database": "unavailable", "status": "error"}` が返りました。
 
 #### 確認ポイント
 
@@ -836,14 +835,14 @@ poetry run flask run --debug
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `/health` が `{"database": "unavailable", "status": "error"}` を返し、ターミナルに `ヘルスチェックで DB に接続できませんでした: name 'db' is not defined` | `from app import db` の行が無い。`db` が無いことも `except` に受け止められ、503 になる | ファイルの上に `from app import db` を足す |
-| ターミナルに `… should be explicitly declared as text('SELECT 1')` | `db.text(…)` で包まずに `"SELECT 1"` を渡している | `db.session.execute(db.text("SELECT 1"))` に直す |
+| `/health` が `{"database": "unavailable", "status": "error"}` を返す。ターミナルには `ヘルスチェックで DB に接続できませんでした: name 'db' is not defined` が出る | `from app import db` の行が無い。`db` が無いことも `except` に受け止められて 503 になる | ファイルの上に `from app import db` を足す |
+| `/health` が `{"database": "unavailable", "status": "error"}` を返す。ターミナルには `ヘルスチェックで DB に接続できませんでした: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')` が出る | `db.text(…)` で包まずに `"SELECT 1"` を渡している。データベースは動いている。SQLAlchemy が断ったことも `except` に受け止められて 503 になる | `db.session.execute(db.text("SELECT 1"))` に直す |
 | `/health` を開くとログイン画面へ送られる | `@login_required` を付けた | `health` の上の `@login_required` の行を消す |
 | `404 ページが見つかりません` | `@main_bp.route("/health")` の綴りが違う | `"/health"` に直す |
 
 ### Step 6: flask run で画面を開いて確かめる（10分）
 
-2 人のユーザーでダッシュボードを開き、数が人によって変わることを確かめます。
+2 人のユーザーでダッシュボードを開きます。人によって数が変わることを確かめます。
 
 ```text
 poetry run flask run --debug
@@ -853,7 +852,7 @@ poetry run flask run --debug
 
 ログアウトした状態で `http://127.0.0.1:5000/dashboard` を開きます。最後の `/` を付けずに打ちます。
 
-ログイン画面へ送られ、黄色の枠で「このページにアクセスするにはログインが必要です。」が出ます。ターミナルには次の 3 行が増えます。
+ログイン画面へ送られて黄色の枠で「このページにアクセスするにはログインが必要です。」が出ます。ターミナルには次の 3 行が増えます。
 
 ```text
 127.0.0.1 - - [31/Oct/2026 07:11:52] "GET /dashboard HTTP/1.1" 308 -
@@ -861,40 +860,40 @@ poetry run flask run --debug
 127.0.0.1 - - [31/Oct/2026 07:11:52] "GET /login?next=/dashboard/ HTTP/1.1" 200 -
 ```
 
-1 行目の `308` は、Flask が `/dashboard` を `/dashboard/` へ送り直した返事です。2 行目の `302` は、`@login_required` がログイン画面へ送った返事です。`next=/dashboard/` に、ログインの後に戻る先が入っています。
+1 行目の `308` は Flask が `/dashboard` を `/dashboard/` へ送り直した返事です。2 行目の `302` は `@login_required` がログイン画面へ送った返事です。`next=/dashboard/` にはログインの後に戻る先が入っています。
 
 #### hanako で開く
 
-そのまま hanako でログインすると、`next` の URL に従ってダッシュボードが開きます。「今日のゴール」の画像と同じ形の画面です。
+そのまま hanako でログインすると `next` の URL に従ってダッシュボードが開きます。「今日のゴール」の画像と同じ画面です。
 
-「あなたのタスク」の一覧のタスクの名前を押すと、そのタスクの詳細画面が開きます。「全プロジェクト表示」はプロジェクト一覧へ、「全タスク表示」はタスク一覧へ進みます。
+「あなたのタスク」の一覧でタスクの名前を押すとそのタスクの詳細画面が開きます。「全プロジェクト表示」はプロジェクト一覧へ、「全タスク表示」はタスク一覧へ進みます。
 
 #### taro で開く
 
-ログアウトして taro でログインし、もう一度 `/dashboard/` を開きます。
+ログアウトして taro でログインします。もう一度 `/dashboard/` を開きます。
 
 ![taro のダッシュボード。「プロジェクト 1」「総タスク数 1」「完了タスク 0」「未完了タスク 1」の札、社内報 0% の帯、あなたのタスクに表紙の写真を選ぶ](./screenshots/day28/dashboard-taro.png)
 
-同じ URL なのに、数が hanako と違います。ビュー関数が `current_user.id` を渡し、Step 2 の問い合わせがすべて `assignee_id == user_id` で絞っているからです。
+同じ URL なのに数が hanako と違います。ビュー関数は `current_user.id` を渡します。Step 2 の問い合わせはすべて `assignee_id == user_id` で絞っています。だから人によって数が変わります。
 
-社内報には hanako のタスクもありますが、taro の帯は `0%` です。taro が担当のタスク 1 件のうち、完了が 0 件だからです。進み具合は、プロジェクト全体ではなく自分の担当の分だけで数えています。
+hanako の帯は 66% でした。同じ社内報なのに taro の帯は `0%` です。taro が担当のタスクは「表紙の写真を選ぶ」の 1 件だけです。これがまだ進行中なので 0% になります。進み具合はプロジェクト全体ではなく自分の担当の分だけで数えています。
 
 #### /health を開く
 
-ログアウトして `http://127.0.0.1:5000/health` を開き、`"status": "ok"` が出ることをもう一度確かめます。確かめたら Ctrl+C で止めます。
+ログアウトして `http://127.0.0.1:5000/health` を開きます。`"status": "ok"` が出ることをもう一度確かめます。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
 - ログインしていないと `/dashboard/` はログイン画面へ送られる
-- 2 人目のユーザーでログインして `/dashboard/` を開くと、見出しに「ダッシュボード」が出て、数が 1 人目と変わる
+- 2 人目のユーザーで `/dashboard/` を開くと数が 1 人目と変わる
 - ログアウトした状態で `/health` を開くと `"status": "ok"` が出る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| 2 人の数が同じになる | Step 2 の問い合わせの `user_id` を、決まった数（`1` など）に書き換えている | `Task.assignee_id == user_id` の形に戻す |
-| taro の札がすべて `0` | taro が担当のタスクが無い | タスクの編集画面で、担当者を taro にしたタスクを 1 つ作ってから開き直す |
+| 2 人の数が同じになる | Step 2 の問い合わせの `user_id` を決まった数（`1` など）に書き換えている | `Task.assignee_id == user_id` の形に戻す |
+| taro の札がすべて `0` | taro が担当のタスクが無い | タスク一覧の「新しいタスク」で担当者を taro にしたタスクを 1 つ作ってから開き直す |
 
 ### Step 7: commit・push して Render の自動デプロイを待ち、/health を開く（5分）
 
@@ -942,26 +941,29 @@ git push
 ```mermaid
 flowchart LR
     A["git push"] --> B["GitHub の main"]
-    B -->|autoDeploy: true| C["Render が新しい版を起動"]
-    C --> D{"GET /health"}
-    D -->|200| E["新しい版に切り替わる"]
-    D -->|"404・503"| F["前の版が動き続ける"]
+    B -->|autoDeploy: true| C["Render が build し直す"]
+    C --> D["新しい版に切り替わる"]
+    D --> E{"本番の /health を開く"}
+    E -->|"status: ok"| F["今日の版が動いている"]
+    E -->|404| G["まだ前の版。数分待って開き直す"]
 ```
 
-今日の版から、Render のヘルスチェックの相手が Step 5 の `health` の関数になります。新しい版が起動して `/health` が `200` を返せば、Render は新しい版に切り替えます。
+前の版には `/health` がありません。だから本番で `/health` が開ければ今日の版に切り替わったと分かります。
 
 #### 確認方法
 
-本番の URL（`https://` から始まり、`.onrender.com` で終わるもの）の最後に `/health` を足して開きます。この教材を作るときには、Render の画面と本番の URL での表示そのものは確かめられていません。手元で確かめた動きから、次のように判断します。
+本番の URL（`https://` から始まり `.onrender.com` で終わるもの）の最後に `/health` を足して開きます。この教材を作るときには Render の画面と本番の URL での表示そのものは確かめられていません。手元で確かめた動きから次のように判断します。
 
 | 画面 | 動いている版 |
 |------|------|
 | `{"status":"ok"}` | 今日の版。データベースにもつながっている |
 | `404 ページが見つかりません` | 前の版。数分待って開き直す |
 
-本番は `--debug` を付けずに動くので、JSON は改行の無い 1 行で返ります。手元と見た目が違っても、中身が同じなら正しく動いています。
+本番は `--debug` を付けずに動きます。JSON は改行の無い 1 行で返ります。手元と見た目が違っても中身が同じなら正しく動いています。
 
-本番に登録したユーザーでログインし、URL の最後を `/dashboard/` にして開くと、本番のデータで数えたダッシュボードも出ます。本番のデータベースは手元の `instance/site.db` とは別のものなので、数は手元と違います。
+Render の無料のプランでは 15 分のあいだ誰も開かないと Web サービスが止まります（Day 24）。止まった後の最初の 1 回は動き出すまで 1 分ほど待たされます。その間は Render の読み込み中の画面が出ます。すぐに `/health` の返事が来なくても 1 分ほど待ってから判断します。
+
+本番に登録したユーザーでログインして URL の最後を `/dashboard/` にします。本番のデータで数えたダッシュボードが出ます。本番のデータベースは手元の `instance/site.db` とは別のものです。数は手元と違います。
 
 #### 確認ポイント
 
@@ -972,54 +974,55 @@ flowchart LR
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| 20 分以上待っても本番の `/health` が 404 のまま | 新しい版のヘルスチェックが通らず、Render が取りやめた | Render のダッシュボードでサービスのログを開き、赤い行の最初のエラーを読む。手元の `poetry run flask run --debug` で `/health` が開けるかも確かめる |
-| 本番の `/health` が `{"database":"unavailable","status":"error"}` | 本番のアプリが PostgreSQL につながっていない | Render のダッシュボードで、データベースが動いているかと、サービスの環境変数に `DATABASE_URL` があるかを確かめる |
+| 20 分以上待っても本番の `/health` が 404 のまま | Render の作り直しが失敗して前の版が動き続けている | Render のダッシュボードでサービスのログを開いて赤い行の最初のエラーを読む。手元の `poetry run flask run --debug` で `/health` が開けるかも確かめる |
+| 本番の `/health` が `{"database":"unavailable","status":"error"}` | 本番のアプリが PostgreSQL につながっていない | Render のダッシュボードでデータベースが動いているかとサービスの環境変数に `DATABASE_URL` があるかを確かめる |
 | `fatal: The current branch main has no upstream branch.` | `git push` の送り先が決まっていない | `git push -u origin main` を打つ |
 
 ## 今日手に入れたもの
 
-`/dashboard/` を開くと、自分が担当のタスクの数・完了の数・未完了の数と、プロジェクトごとの進み具合が出るようになりました。数はどれもデータベースの中で数え、結果の数だけを受け取っています。
+`/dashboard/` を開くと自分が担当のタスクの数・完了の数・未完了の数とプロジェクトごとの進み具合が出るようになりました。数はどれもデータベースの中で数えています。受け取るのは結果の数だけです。
 
-`/health` は、ログインせずに開けてデータベースにつながっているかを返します。Render は新しい版をこの URL で確かめてから切り替えます。
+`/health` はログインせずに開けます。返事を見ればデータベースにつながっているかが分かります。本番が今日の版に切り替わったかもこの URL を開けば分かります。
 
 ## 今日学んだ用語
 
 | 用語 | 意味 |
 |------|------|
-| ダッシュボード | 自分に関係する数と一覧を、ひと目で見られるようにまとめた画面 |
-| 集計 | 行を 1 件ずつ取り出さずに、データベースの中で数えたり足したりすること |
+| ダッシュボード | 自分に関係する数と一覧をひと目で見られるようにまとめた画面 |
+| 集計 | 行を 1 件ずつ取り出さずにデータベースの中で数えたり足したりすること |
 | `func.count` / `func.sum` | SQL の `count`（行の数）と `sum`（値の合計）を呼ぶ SQLAlchemy の書き方 |
-| `case((条件, 1), else_=0)` | 行ごとに、条件に合えば 1、合わなければ 0 の値を作る |
-| `group_by` | 同じ値の行を 1 つの組にまとめ、組ごとに数えられるようにする |
-| `join`（結合） | 2 つの表を、決めた列の値が合う行どうしで横につなげる |
+| `case((条件, 1), else_=0)` | 行ごとに「条件に合えば 1、合わなければ 0」の値を作る |
+| `group_by` | 同じ値の行を 1 つの組にまとめて組ごとに数えられるようにする |
+| `join`（結合） | 決めた列の値が合う行どうしで 2 つの表を横につなげる |
 | `db.session.scalar` | 問い合わせの結果の最初の値を 1 つだけ返す |
 | 名前付きタプル（`namedtuple`） | 名前で中身を取り出せる、書き換えられない値の組 |
-| シードデータ | 空のデータベースに最初に入れておく、試すためのデータ |
-| ヘルスチェック | サーバーが動いていて返事ができるかを、外から決まった URL で確かめること |
-| JSON | `{"キー": 値}` の形の、プログラムどうしでやり取りするための文字の書き方 |
+| シードデータ | 空のデータベースに最初に入れておく試すためのデータ |
+| ヘルスチェック | サーバーが動いていて返事ができるかを外から決まった URL で確かめること |
+| `healthCheckPath` | `render.yaml` に書ける Render の設定。書いた URL を Render が新しい版のヘルスチェックに使う |
+| JSON | プログラムどうしでやり取りするための `{"キー": 値}` の形の文字の書き方 |
 | 503 | 「今は応じられない」を表す返事の番号 |
 
 ## 理解チェック
 
-今日書いたコードと、画面に出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
+今日書いたコードと画面に出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
 
-**Q1. 完了の数を `len(current_user.assigned_tasks)` のように Python で数えず、`func.count` でデータベースに数えさせたのはなぜですか。**
+**Q1. 完了の数を `len(current_user.assigned_tasks)` のように Python で数えずに `func.count` でデータベースへ数えさせたのはなぜですか。**
 
-A. Python で数えると、数える前に全部の行の中身をデータベースから読み出すからです。`func.count` なら、データベースは数を 1 つ返すだけです。タスクが増えても、受け取る量は変わりません。
+A. Python で数えると数える前に全部の行の中身をデータベースから読み出すからです。`func.count` ならデータベースは数を 1 つ返すだけです。タスクが増えても受け取る量は変わりません。
 
-**Q2. taro のダッシュボードで、社内報の帯が `0%` だったのはなぜですか。社内報には完了したタスクがあります。**
+**Q2. taro のダッシュボードで社内報の帯が `0%` だったのはなぜですか。社内報には完了したタスクがあります。**
 
-A. `_get_project_progress` が `Task.assignee_id == user_id` で、taro が担当の行だけを残してから `group_by` で数えているからです。完了した「先月号の感想を集める」は hanako の担当なので、taro の組には入りません。
+A. `_get_project_progress` は `Task.assignee_id == user_id` で taro が担当の行だけを残してから `group_by` で数えているからです。完了した「印刷所に入稿する」と「先月号の感想を集める」は hanako の担当です。taro の組には入りません。
 
 **Q3. `/health` に `@login_required` を付けないのはなぜですか。**
 
-A. Render はログインせずに `/health` を開くからです。付けるとログイン画面へ送る `302` が返ります。Render は 300 番台を正常と見るので、データベースが止まっていても新しい版に切り替わってしまいます。
+A. ヘルスチェックをする人や道具はログインせずに `/health` を開くからです。付けるとログイン画面へ送る `302` が返ります。Render は 300 番台を正常と受け取ります。`healthCheckPath` に `/health` を書いた本番ではデータベースが止まっていても新しい版に切り替わってしまいます。
 
 ## 次回予告
 
-明日の Day 29 では、作業の統計と週ごとのレポートの画面を作り、ナビを仕上げます。
+明日の Day 29 では作業の統計と週ごとのレポートの画面を作ってナビを仕上げます。
 
-今日のダッシュボードは、アドレスバーに URL を打たないと開けませんでした。明日はナビに「ダッシュボード」のリンクを足して、ログインした人がいつでも開けるようにします。
+今日のダッシュボードはアドレスバーに URL を打たないと開けませんでした。明日はナビに「ダッシュボード」のリンクを足します。ログインした人がいつでも開けるようになります。
 
 ---
 
