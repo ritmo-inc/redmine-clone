@@ -8,7 +8,8 @@
 import re
 import sys
 from pathlib import Path
-from typing import List, Tuple
+from typing import List
+
 
 def check_file(file_path: Path) -> List[str]:
     """
@@ -19,11 +20,11 @@ def check_file(file_path: Path) -> List[str]:
     """
     issues = []
 
-    with open(file_path, 'r', encoding='utf-8') as f:
+    with open(file_path, "r", encoding="utf-8") as f:
         lines = f.readlines()
 
     # ステップ番号を抽出
-    step_pattern = re.compile(r'^###\s+Step\s+(\d+)\.(\d+):', re.IGNORECASE)
+    step_pattern = re.compile(r"^###\s+Step\s+(\d+)\.(\d+):", re.IGNORECASE)
     steps = []
 
     for i, line in enumerate(lines, 1):
@@ -61,18 +62,21 @@ def check_file(file_path: Path) -> List[str]:
             if next_minor != current_minor + 1:
                 issues.append(
                     f"行{next_line}: マイナーステップが飛んでいます "
-                    f"(Step {current_major}.{current_minor} → Step {next_major}.{next_minor})\n  {next_text}"
+                    f"(Step {current_major}.{current_minor} "
+                    f"→ Step {next_major}.{next_minor})\n  {next_text}"
                 )
 
     # 最初のステップが1.1から始まっているかチェック
     first_line, first_major, first_minor, first_text = steps[0]
     if first_major != 1 or first_minor != 1:
-        issues.insert(0,
+        issues.insert(
+            0,
             f"行{first_line}: 最初のステップがStep 1.1から始まっていません "
-            f"(Step {first_major}.{first_minor})\n  {first_text}"
+            f"(Step {first_major}.{first_minor})\n  {first_text}",
         )
 
     return issues
+
 
 def main():
     """メイン処理"""
@@ -98,5 +102,6 @@ def main():
         print("\n✅ すべてのステップが連続しています")
         sys.exit(0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()
