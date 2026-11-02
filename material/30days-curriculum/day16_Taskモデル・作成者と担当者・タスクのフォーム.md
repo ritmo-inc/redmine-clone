@@ -68,7 +68,7 @@ erDiagram
 
 **合計時間**: 約 120 分です。
 
-表の分は手を動かす時間です。今日写すコードは 137 行あり、これまででいちばん多い日です。外部キーと Enum の説明を読む時間と、エラーを直す時間で 30 分ほどを足してください。全部で約 150 分です。
+表の分は手を動かす時間です。今日写すコードは 139 行あり、Day 13 の次に多い日です。外部キーと Enum の説明を読む時間と、エラーを直す時間で 30 分ほどを足してください。全部で約 150 分です。
 
 2 回に分けるなら、Step 4 の確認が終わったところか、Step 5 の確認が終わったところで区切れます。Step 2 から Step 4 は続けて進めます。Step 2 だけで止めると、Step 4 を終えるまでログインした画面がエラーになるからです。
 
@@ -456,13 +456,24 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Project(project)]' has no pro
 ```python
 # filepath: app/models/project.py
 # ◆ Project.members の後に追加
-    # プロジェクトのタスク（一対多の関係）
-    tasks = db.relationship("Task", back_populates="project", lazy=True)
+    # プロジェクトのタスク（一対多）。task.project_id は空にできないので、プロジェクトと一緒に消す
+    tasks = db.relationship(
+        "Task", back_populates="project", lazy=True, cascade="all, delete-orphan"
+    )
 ```
 
-`# ◆ Project.members の後に追加` は印で、打ちません。昨日書いた `members` の閉じ括弧 `)` の下に空行を 1 行あけ、2 行を足します。その下に空行を 1 行あけて、`def __repr__` が続きます。
+`# ◆ Project.members の後に追加` は印で、打ちません。昨日書いた `members` の閉じ括弧 `)` の下に空行を 1 行あけ、4 行を足します。その下に空行を 1 行あけて、`def __repr__` が続きます。
 
 `Project` の表を指す列は `task` の表に 1 本だけなので、`foreign_keys=` は要りません。1 つのプロジェクトに何件ものタスクが入るので、`p.tasks` はタスクのリストです。
+
+最後の `cascade="all, delete-orphan"` は、プロジェクトを消すときに中のタスクも一緒に消す設定です（cascade は「つられて動く」という意味の言葉）。この設定が無いと、SQLAlchemy はプロジェクトを消す前に、残ったタスクの `project_id` を空に書き換えようとします。Step 1 で `project_id` は `nullable=False`（空にできない列）にしました。だから `NOT NULL constraint failed: task.project_id` のエラーで止まり、タスクが 1 件でもあるプロジェクトは消せなくなります。
+
+Step 1 の `ondelete="CASCADE"` も「一緒に消す」決まりでした。あちらはデータベースの側の決まりです。手元の SQLite は、初期設定のままでは外部キーの決まりを見ません。`cascade=` は SQLAlchemy の側の決まりなので、どのデータベースでも一緒に消えます。`delete-orphan` の orphan は「親のいない子」です。`p.tasks` のリストから外したタスクも、親のいないタスクとして消します。
+
+| プロジェクトを消したとき | 中のタスク |
+|----|----|
+| `cascade=` が無い | `project_id` を空にしようとしてエラー。プロジェクトも消えない |
+| `cascade="all, delete-orphan"` | タスクも一緒に消える |
 
 #### 2 つ目のブロック: 進み具合
 
@@ -1060,9 +1071,8 @@ poetry run flask shell
 
 ```text
 >>> p = db.session.execute(db.select(Project).filter_by(name="社内報の作成")).scalar_one()
->>> for t in p.tasks:
-...     db.session.delete(t)
-...
+>>> p.tasks
+[<Task 1 原稿を集める>, <Task 2 表紙を決める>]
 >>> db.session.delete(p)
 >>> db.session.commit()
 >>> db.session.execute(db.select(Task)).scalars().all()
@@ -1071,9 +1081,7 @@ poetry run flask shell
 []
 ```
 
-`for` の次の行は空白 4 つを打ってから書き、Enter を 2 回押します。
-
-タスクを先に消してから、プロジェクトを消しています。順番を逆にすると、SQLAlchemy は残ったタスクの `project_id` を空にしようとします。`project_id` は空にできない列なので、`NOT NULL constraint failed: task.project_id` で止まります。後の Day で作るプロジェクトの削除の画面も、タスクが残っているプロジェクトは消せません。最後の 2 行の `[]` で、表が空に戻ったことを確かめました。`exit()` で閉じます。
+消したのはプロジェクトの `p` だけです。それでもタスクの表まで空になりました。Step 3 で `tasks` に書いた `cascade="all, delete-orphan"` が、`p.tasks` の 2 件を一緒に消したからです。後の Day で作るプロジェクトの削除の画面も、この設定のおかげでタスクごと消せます。最後の 2 行の `[]` で、表が空に戻ったことを確かめました。`exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -1086,7 +1094,7 @@ poetry run flask shell
 |-----------------|------|--------|
 | ログインした後の画面が `InvalidRequestError: When initializing mapper …` になる | Step 4 の 1 行が無い | Step 4 をやり直し、`flask run` を起動し直す |
 | 「担当タスク」が `0 件` のまま | Step 6 の `t2` に `assignee=taro` を書かなかった、またはまだ保存していない | Step 6 の `flask shell` をやり直す |
-| `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` | タスクより先にプロジェクトを消した | `db.session.rollback()` を打ち、`p = …` の行から打ち直す |
+| `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` | Step 3 の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Step 3 の 1 つ目のブロックと見比べて直し、保存してから `p = …` の行から打ち直す |
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
 ### Step 8: git add と git commit でこの Day の終わりを残す（3分）
@@ -1169,7 +1177,8 @@ git log --oneline -1
 | `foreign_keys=` | `relationship` に「どの外部キーの列でたどるか」を教える引数。同じ相手を指す列が 2 本あると、無いと `AmbiguousForeignKeysError` になる |
 | Enum 列 | 決まった一覧の値しか入れられない列。`SQLAlchemyEnum(TaskStatus)` で作る。表には値の名前（`TODO`）が入る |
 | `as` | 読み込む名前に別の名前を付ける書き方。`from sqlalchemy import Enum as SQLAlchemyEnum` |
-| `ondelete="CASCADE"` | 指している相手の行が消えたら、自分の行も一緒に消す決まり |
+| `ondelete="CASCADE"` | 指している相手の行が消えたら、自分の行も一緒に消す決まり。データベースの側の決まりで、手元の SQLite は初期設定では見ない |
+| `cascade="all, delete-orphan"` | 親を消したら子も一緒に消す、SQLAlchemy の側の決まり。`Project.tasks` に書き、プロジェクトを消すとタスクも消える |
 | `TaskPriority(2)` | 値から Enum を引く書き方。`TaskPriority.MEDIUM` が返る |
 | `db.session.add_all` | リストに入れたものをまとめて `add` するメソッド |
 | SQL | データベースへの命令の言葉。`db.text("…")` でそのまま送れる |
