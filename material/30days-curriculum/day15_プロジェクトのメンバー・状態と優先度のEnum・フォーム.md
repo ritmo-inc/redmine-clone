@@ -1,14 +1,14 @@
 # Day 15: プロジェクトのメンバー（多対多）、状態・優先度の Enum、プロジェクトのフォーム
 
-昨日は `Project` モデルを書き、プロジェクトを作った人を `created_by` の列で覚えるようにしました。作った人は 1 人なので、列 1 つで足ります。
+昨日は `Project` モデルを書きました。プロジェクトを作った人は `created_by` の列で覚えます。作った人は 1 人なので列 1 つで足ります。
 
-プロジェクトに参加する人は 1 人ではありません。taro と hanako が「社内報の作成」に入り、hanako は別のプロジェクトにも入る、ということが起きます。今日はこの「メンバー」を表に覚えさせます。あわせて、明日からのタスクとプロジェクトの画面で使う部品を 2 つ用意します。タスクの状態と優先度の決まった値の一覧と、プロジェクトの入力フォームです。
+プロジェクトに参加する人は 1 人ではありません。taro と hanako が「社内報の作成」に入り、hanako は「新人研修」にも入ることがあります。今日はこの「メンバー」を表に覚えさせます。あわせて明日からのタスクとプロジェクトの画面で使う部品を 2 つ用意します。1 つはタスクの状態と優先度に入れてよい値の一覧です。もう 1 つはプロジェクトの入力フォームです。
 
 今日は画面が増えません。書いたものは `flask shell` で 1 つずつ動かして確かめます。
 
 ## 今日のゴール
 
-Day 15 を終えると、`flask shell` でプロジェクトにメンバーを足したり外したりできるようになります。プロジェクトから「メンバーの一覧」を、ユーザーから「入っているプロジェクトの一覧」を、どちらの向きからも取り出せます。
+Day 15 を終えると `flask shell` でプロジェクトにメンバーを足したり外したりできるようになります。プロジェクトからは「メンバーの一覧」を取り出せます。ユーザーからは「入っているプロジェクトの一覧」を取り出せます。
 
 ![flask shell でプロジェクトにメンバーを足して外す](./screenshots/day15/s5-members.png)
 
@@ -22,7 +22,7 @@ Day 15 を終えると、`flask shell` でプロジェクトにメンバーを�
 
 ## なぜこれをやるのか
 
-プロジェクトとメンバーの関係を、表の行で考えてみます。
+プロジェクトとメンバーの関係を表の行で考えてみます。
 
 | プロジェクト | メンバー |
 |---|---|
@@ -31,7 +31,7 @@ Day 15 を終えると、`flask shell` でプロジェクトにメンバーを�
 
 1 つのプロジェクトに何人も入ります。1 人の人も何個ものプロジェクトに入ります。このような関係を多対多（たたいた）と呼びます。
 
-昨日の `created_by` のように `project` の表へ列を 1 つ足しても、入れられる人の番号は 1 つです。`member1`・`member2` と列を並べると、入れられる人数の上限を先に決めなければなりません。そこで、プロジェクトと人の組を 1 行ずつ書く表を別に作ります。この表を中間テーブルと呼びます。
+`project` の表へ列を 1 つ足す形では人の番号を 1 つしか入れられません。昨日の `created_by` と同じです。`member1`・`member2` と列を並べる形では人数の上限を先に決めなければなりません。そこでプロジェクトと人の組を 1 行ずつ書く表を別に作ります。この表を中間テーブルと呼びます。
 
 | project_id | user_id |
 |---|---|
@@ -60,17 +60,17 @@ erDiagram
     }
 ```
 
-`project_members` から見ると、`user` と `project` の両方へ一対多の線が出ています。多対多は、中間テーブルを挟んだ 2 本の一対多でできています。
+`project_members` からは `user` と `project` の両方へ一対多の線が出ています。多対多は中間テーブルを挟んだ 2 本の一対多でできています。
 
 ### 新しく学ぶ概念
 
 | 概念 | 読み方 | 役割 | 例え |
 |------|--------|------|------|
-| 多対多 | たたいた | 片方の 1 行が相手の何行ともつながり、相手の 1 行もこちらの何行ともつながる関係 | 生徒と部活。1 人が 2 つの部に入り、1 つの部に何人もいる |
-| 中間テーブル | ちゅうかんテーブル | 多対多の組を 1 行ずつ書く表。今日の `project_members` | 部活の入部届の束。1 枚に「誰が・どの部に」を 1 組だけ書く |
-| `secondary` | セカンダリー | `relationship` に「この中間テーブルを通って相手を探す」と教える引数 | 名簿係に「入部届の束を見て」と伝えること |
+| 多対多と中間テーブル | たたいた・ちゅうかんテーブル | 片方の 1 行が相手の何行ともつながる関係。組を 1 行ずつ書く表（今日の `project_members`）を挟んで表す | 生徒と部活。1 人が 2 つの部に入り、1 つの部に何人もいる。入部届の束が中間テーブル |
+| Enum | イーナム | 選べる値を名前つきで固定するクラス。一覧に無い値はエラーになる | 食券機のボタン。並んだボタンの品しか頼めない |
+| `@property` | プロパティ | メソッドを `()` 無しで属性のように読ませる書き方 | レシートの合計の欄。自分で足し算しなくても見れば分かる |
 
-Enum と `@property` は Step 3 で使う Python の書き方です。今日は使い方を見る程度にとどめます。
+多対多は Step 1 と Step 2 で、Enum と `@property` は Step 3 で書きながら説明します。
 
 ## 実装ステップ一覧
 
@@ -86,11 +86,11 @@ Enum と `@property` は Step 3 で使う Python の書き方です。今日は�
 
 **合計時間**: 約 98 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 102 行あります。読む時間とエラーを直す時間で 30 分ほどを足してください。全部で約 128 分です。2 回に分けるなら、Step 3 の確認が終わったところで区切れます。Step 1 と Step 2 の間では区切らないでください。Step 1 の確認方法で見るとおり、Step 1 だけを書いた状態ではログインの画面が動きません。
+表の分は手を動かす時間です。今日は写すコードが 102 行あります。読む時間とエラーを直す時間で 30 分ほどを足してください。全部で約 128 分です。2 回に分けるなら Step 3 の確認が終わったところで区切れます。Step 1 と Step 2 の間では区切らないでください。Step 1 だけを書いた状態ではログインの画面が動かないからです。Step 1 の確認方法で見ます。
 
 ### Step 1: 中間テーブルとメンバーのメソッドを足す（21分）
 
-`app/models/project.py` に、中間テーブル `project_members` と、メンバーを読み書きする 3 つのメソッドを足します。メンバーを足す・外す・入っているか調べる、の 3 つをモデルに持たせておくと、後の Day の画面からは 1 行で呼べます。
+`app/models/project.py` に中間テーブル `project_members` とメンバーを読み書きする 3 つのメソッドを足します。メソッドは足す・外す・入っているか調べるの 3 つです。モデルに持たせておけば後の Day の画面から 1 行で呼べます。
 
 #### 1 つ目のブロック: 中間テーブル
 
@@ -125,11 +125,13 @@ class Project(Base):
 # ...
 ```
 
-`# ◆ ファイル全体を置き換え` の印の下の `# ...` は「ここまでの行は今のまま」という印です。打つのは `from app import Base, db` の下に 1 行あけて書く `# プロジェクトメンバーシップの中間テーブル` から `)` までの 18 行です。`)` の後は 2 行あけて、昨日の `class Project(Base):` に続けます。
+`# ◆ ファイル全体を置き換え` は印の行です。打ちません。2 つの `# ...` も打ちません。上の `# ...` は「ここまでの行は今のまま」という印です。下の `# ...` は「ここから後ろも今のまま」という印です。`class Project(Base):` から下は昨日のまま 1 文字も変えません。
 
-`project_members` はクラスではありません。`db.Table`（クラスを作らずに表だけを決める書き方）で作ります。この表の 1 行は「どのプロジェクトに誰が入っているか」の組で、行そのものに名前を付けて画面に出すことはありません。属性もメソッドも要らないので、クラスにせず表の形だけを書きます。
+打つのは `from app import Base, db` の下に 1 行あけて書く `# プロジェクトメンバーシップの中間テーブル` から `)` までの 18 行です。`)` の後は 2 行あけて昨日の `class Project(Base):` に続けます。
 
-1 行目の `"project_members"` は、データベースの中の表の名前です。続く `db.Column` は列で、Day 8 の `User` の列と同じく「列の名前・型・決まり」の順に書きます。
+`project_members` はクラスではありません。`db.Table`（クラスを作らずに表だけを決める書き方）で作ります。この表の 1 行は「どのプロジェクトに誰が入っているか」の組です。行そのものに名前を付けて画面に出すことはありません。属性もメソッドも要らないのでクラスにせず表の形だけを書きます。
+
+1 行目の `"project_members"` はデータベースの中の表の名前です。続く `db.Column` は列です。Day 8 の `User` の列と同じく「列の名前・型・決まり」の順に書きます。
 
 | 列 | していること |
 |----|--------------|
@@ -137,9 +139,9 @@ class Project(Base):
 | `user_id` | `ForeignKey("user.id")` で `user` の表の `id` を指す |
 | `created_at` | 組を作った時刻。Day 8 と同じ `datetime.utcnow` で、行を足すときに自動で入る |
 
-`ForeignKey`（外部キー）は「この列の値は、あの表の `id` のどれか」という決まりです。`project_id` と `user_id` の両方に `primary_key=True` を付けています。2 つの列の組で主キーにする、という意味です。同じプロジェクトと同じ人の組は表に 1 行しか入りません。同じ人を 2 回足そうとすると、データベースが断ります。
+`ForeignKey`（外部キー）は「この列の値はあの表の `id` のどれか」という決まりです。`project_id` と `user_id` の両方に `primary_key=True` を付けています。2 つの列の組で主キーにするという意味です。同じプロジェクトと同じ人の組は表に 1 行しか入りません。同じ人を 2 回足そうとするとデータベースが断ります。
 
-`ondelete="CASCADE"` は「指している先の行が消えたら、この組の行も一緒に消す」という決まりです。プロジェクトを消したのに、そのプロジェクトの番号を指す組の行が残ると、どこにも無いプロジェクトのメンバーが表に残ります。
+`ondelete="CASCADE"` は「指している先の行が消えたらこの組の行も一緒に消す」という決まりです。この決まりが無ければプロジェクトを消した後も組の行が残ります。どこにも無いプロジェクトのメンバーが表に残ってしまいます。
 
 #### 2 つ目のブロック: メンバーの関係と 3 つのメソッド
 
@@ -167,9 +169,9 @@ class Project(Base):
         return user in self.members
 ```
 
-印が 2 つあります。上の印で、昨日の `creator = db.relationship(…)` の下に `members` を足します。下の印で、`__repr__` の下に 3 つのメソッドを足します。どちらも `class Project` の中なので、行の頭に空白 4 つを入れます。間の空行は 1 行です。
+印が 2 つあります。どちらも打ちません。上の印で昨日の `creator = db.relationship(…)` の下に `members` を足します。下の印で `__repr__` の下に 3 つのメソッドを足します。どちらも `class Project` の中なので行の頭に空白 4 つを入れます。間の空行は 1 行です。
 
-`members` は、昨日の `creator` と同じ `db.relationship`（ほかの表の行を属性として読む書き方）です。違うのは `secondary=project_members` の 1 行です。これで SQLAlchemy は、`project` から `user` を探すときに `project_members` の表を通ります。
+`members` は昨日の `creator` と同じ `db.relationship`（ほかの表の行を属性として読む書き方）です。違うのは `secondary=project_members` の 1 行です。この 1 行があるので SQLAlchemy は `project` から `user` を探すときに `project_members` の表を通ります。
 
 ```mermaid
 flowchart LR
@@ -184,9 +186,9 @@ flowchart LR
 | `lazy="subquery"` | プロジェクトを表から取り出すときに、メンバーも一緒に取り出す。`members` はふつうのリストになる |
 | `back_populates="member_projects"` | 相手の `User` 側の対になる属性の名前。Step 2 で書く |
 
-3 つのメソッドは、リストの操作だけでできています。`in` は「リストに入っているか」を `True` か `False` で返します。`append` はリストの最後に足し、`remove` はリストから取り除きます。`members` のリストに人を足して `commit` すると、SQLAlchemy が `project_members` に組の行を 1 つ書きます。
+3 つのメソッドはリストの操作だけでできています。`in` は「リストに入っているか」を `True` か `False` で返します。`append` はリストの最後に足し、`remove` はリストから取り除きます。`members` のリストに人を足して `commit` すれば SQLAlchemy が `project_members` に組の行を 1 つ書きます。
 
-`add_member` は、足す前に `if user not in self.members:` で「まだ入っていないか」を見ます。1 つ目のブロックで決めたとおり、同じ組は表に 2 行入りません。確かめずに足すと、`commit` のときにデータベースが断ってエラーになります。`remove_member` も同じで、入っていない人を `remove` するとエラーになるので先に確かめます。
+`add_member` は足す前に `if user not in self.members:` で「まだ入っていないか」を見ます。同じ組は表に 2 行入りません。1 つ目のブロックで決めたとおりです。確かめずに足すと `commit` のときにデータベースが断ってエラーになります。`remove_member` も同じです。入っていない人を `remove` するとエラーになるので先に確かめます。
 
 #### 確認方法
 
@@ -206,11 +208,11 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[User(user)]' has no property 
 
 `project_members.columns.keys()` は表の列の名前の一覧です。書いた 3 つの列が出ました。
 
-3 行目は hanako をメールアドレスで探す行です。Day 13 のプロフィールの編集で名前を `はなこ` に変えたので、名前ではなくメールアドレスで探します。この行は、わざとエラーになる状態で打っています。最後の行の `has no property 'member_projects'` は「`User` に `member_projects` という属性が無い」という意味です。`members` の `back_populates="member_projects"` が、まだ書いていない `User` 側の属性を名指ししているからです。
+3 行目は hanako をメールアドレスで探す行です。Day 13 のプロフィールの編集で名前を `はなこ` に変えたので名前ではなくメールアドレスで探します。この行はわざとエラーになる状態で打っています。最後の行の `has no property 'member_projects'` は「`User` に `member_projects` という属性が無い」という意味です。`members` の `back_populates="member_projects"` がまだ書いていない `User` 側の属性を名指ししているからです。
 
-SQLAlchemy は、どれかのモデルで最初に表を読むときに、全部のモデルの `relationship` の対がそろっているかを確かめます。`User` を読もうとした時点で、`Project` の `members` の相手が見つからずに止まりました。Step 2 で `User` 側を書くと、同じ行が通ります。`exit()` で閉じてから Step 2 へ進みます。
+どれかのモデルで最初に表を読む時点で SQLAlchemy は全部のモデルの `relationship` の対がそろっているかを確かめます。今回は `User` を読もうとした時点で `Project` の `members` の相手が見つからずに止まりました。Step 2 で `User` 側を書くと同じ行が通ります。`exit()` で閉じてから Step 2 へ進みます。
 
-この状態で `flask run` してログインすると、ログインの処理で `User` を読むところで同じエラーになります。ブラウザで確かめるのは Step 6 にします。
+この状態で `flask run` してログインしても同じエラーになります。ログインの処理が `User` を読むからです。ブラウザで確かめるのは Step 6 にします。
 
 #### 確認ポイント
 
@@ -226,7 +228,7 @@ SQLAlchemy は、どれかのモデルで最初に表を読むときに、全部
 
 ### Step 2: User 側の関係を足す（11分）
 
-`app/models/user.py` に、ユーザーから「自分が入っているプロジェクト」を読む属性 `member_projects` を足します。Step 1 の `members` はプロジェクトから人を見る向きでした。人からプロジェクトを見る向きも、同じ中間テーブルで読めるようにします。
+`app/models/user.py` にユーザーから「自分が入っているプロジェクト」を読む属性 `member_projects` を足します。Step 1 の `members` はプロジェクトから人を見る向きでした。今度は人からプロジェクトを見る向きを同じ中間テーブルで読めるようにします。
 
 ```python
 # filepath: app/models/user.py
@@ -240,9 +242,9 @@ SQLAlchemy は、どれかのモデルで最初に表を読むときに、全部
     )
 ```
 
-昨日書いた `created_projects = relationship(…)` の下に、空行を 1 行あけて足します。`class User` の中なので、行の頭に空白 4 つを入れます。
+印の行は打ちません。昨日書いた `created_projects = relationship(…)` の下に空行を 1 行あけて足します。`class User` の中なので行の頭に空白 4 つを入れます。
 
-Step 1 の `members` と並べると、2 つの属性が対になっていることが分かります。
+Step 1 の `members` と並べると 2 つの属性が対になっていることが分かります。
 
 | | `Project.members` | `User.member_projects` |
 |---|---|---|
@@ -251,15 +253,15 @@ Step 1 の `members` と並べると、2 つの属性が対になっているこ
 | `back_populates` | `"member_projects"` | `"members"` |
 | `lazy` | `"subquery"` | `"dynamic"` |
 
-`back_populates` は互いに相手の属性の名前を指します。片方を書き換えると、もう片方も SQLAlchemy が合わせます。`p.members` に hanako を足すと、`hanako.member_projects` にもそのプロジェクトが現れます。
+`back_populates` は互いに相手の属性の名前を指します。片方を書き換えればもう片方は SQLAlchemy が合わせます。たとえば `p.members` に hanako を足せば `hanako.member_projects` にもそのプロジェクトが現れます。
 
-`secondary` が文字の `"project_members"` になっているのは、`user.py` が `project_members` の変数を import していないからです。表の名前を文字で書くと、SQLAlchemy が全部のモデルを読み終えた後で名前から表を探します。`user.py` から `project.py` を import しなくて済みます。
+`secondary` が文字の `"project_members"` になっている理由は `user.py` が `project_members` の変数を import していないことです。表の名前を文字で書けば SQLAlchemy が全部のモデルを読み終えた後で名前から表を探します。`user.py` から `project.py` を import しなくて済みます。
 
-`lazy="dynamic"` は、属性を読んだ時点では表を読まず、「探し方」だけを返す指定です。1 人が何十ものプロジェクトに入ることもあるので、要るときだけ `.all()` を付けて取り出します。Step 1 の `lazy="subquery"` はプロジェクトと一緒にメンバーを全部取り出すので、2 つの属性で読み方が違います。
+`lazy="dynamic"` は「探し方」だけを返す指定です。属性を読んだ時点では表を読みません。2 つの属性で読み方を変えたのは使われ方が違うからです。プロジェクトの画面を開くたびにアプリは見ている人がメンバーかどうかを `members` の全員と照らして確かめます。プロジェクトを開けばメンバーは必ず要るので `lazy="subquery"` で一緒に取り出しておきます。ユーザーが入っているプロジェクトの一覧を使う画面は一部だけです。だから `lazy="dynamic"` にして要るときだけ `.all()` を付けて取り出します。
 
 #### 確認方法
 
-`poetry run flask shell` を開き直して、Step 1 でエラーになった行をもう一度打ちます。
+`poetry run flask shell` を開き直してから Step 1 でエラーになった行をもう一度打ちます。
 
 ```text
 >>> hanako = db.session.execute(db.select(User).filter_by(email="hanako@example.com")).scalar_one()
@@ -273,7 +275,7 @@ User('はなこ', 'hanako@example.com')
 
 hanako が取り出せました。`relationship` の対がそろったからです。
 
-`hanako.member_projects` はリストではなく `AppenderQuery`（まだ表を読んでいない、探し方の入れ物）が出ます。これが `lazy="dynamic"` の動きです。`0x7f…` の部分はあなたの画面では違う文字です。ここで `.all()` を付けると `no such table: project_members` のエラーになります。中間テーブルはまだデータベースに無いからです。表は Step 5 で作ります。`exit()` で閉じます。
+`hanako.member_projects` を打つと出るのはリストではなく `AppenderQuery`（まだ表を読んでいない探し方の入れ物）です。これが `lazy="dynamic"` の動きです。`0x7f…` の部分はあなたの画面では違う文字です。ここで `.all()` を付けると `no such table: project_members` のエラーになります。中間テーブルはまだデータベースに無いからです。表は Step 5 で作ります。`exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -290,9 +292,9 @@ hanako が取り出せました。`relationship` の対がそろったからで�
 
 ### Step 3: 状態と優先度の Enum を書く（24分）
 
-`app/models/task.py` を作り、タスクの状態（未対応・進行中・完了）と優先度（低・中・高）を書きます。タスクの表は明日作ります。表より先に、状態と優先度に入れてよい値の一覧を決めておきます。
+`app/models/task.py` を作り、タスクの状態（未対応・進行中・完了）と優先度（低・中・高）を書きます。タスクの表は明日作ります。表より先に状態と優先度に入れてよい値の一覧を決めておきます。
 
-状態をただの文字で持つと、ある画面は `"done"`、別の画面は `"Done"` と書いても、Python はどちらも受け付けます。完了したタスクを `"done"` で探す絞り込みには、`"Done"` のタスクが出てきません。入れてよい値を一覧にしておけば、一覧に無い値は使った時点でエラーになります。この一覧を作る道具が Enum（イーナム。選べる値を名前つきで固定するクラス）です。
+状態をただの文字で持つ形を考えます。ある画面は `"done"`、別の画面は `"Done"` と書いても Python はどちらも受け付けます。完了したタスクを `"done"` で探す絞り込みには `"Done"` のタスクが出てきません。入れてよい値を一覧にしておけば一覧に無い値は使った時点でエラーになります。この一覧を作る道具が Enum（イーナム。選べる値を名前つきで固定するクラス）です。
 
 #### 1 つ目のブロック: 状態の値と日本語の名前
 
@@ -319,11 +321,11 @@ class TaskStatus(str, Enum):
 
 `app/models/task.py` を新しく作って書きます。1 行目の `# filepath: …` の行は打ちません。
 
-クラスの継承は Day 5 で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐと、クラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので、`TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
+クラスの継承は Day 5 で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐとクラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので `TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
 
-英語のコメントの行は「レビュー中の状態は使っていないので外した」という作者の記録です。コメントなので動きは変わりません。このまま写します。
+英語のコメントの行は作者の記録です。「レビュー中という状態はアプリで使わないので外した」と書いてあります。コメントなので動きは変わりません。このまま写します。
 
-`@property`（メソッドを属性のように読ませるデコレーター）を付けた `label` は、`TaskStatus.TODO.label` のように `()` を付けずに呼べます。中身は辞書（Day 7 の `{}`）で、鍵が状態、値が画面に出す日本語です。`[self]` で自分の状態を鍵にして日本語を引きます。
+`label` には `@property`（メソッドを属性のように読ませるデコレーター）を付けました。だから `TaskStatus.TODO.label` のように `()` を付けずに呼べます。中身は辞書（Day 7 の `{}`）です。鍵が状態で、値が画面に出す日本語です。`[self]` で自分の状態を鍵にして日本語を引きます。
 
 #### 2 つ目のブロック: 色の名前と文字への直し方
 
@@ -342,11 +344,11 @@ class TaskStatus(str, Enum):
         return self.value
 ```
 
-1 つ目のブロックの `label` の下に、空行を 1 行あけて足します。行の頭は空白 4 つです。
+印の行は打ちません。1 つ目のブロックの `label` の下に空行を 1 行あけて足します。行の頭は空白 4 つです。
 
-`badge_color` は Bootstrap（Day 3 で読んだ、class の名前で見た目を付ける部品）の色の名前を返します。`success` は緑、`primary` は青、`secondary` は灰色です。タスクの一覧の画面で、状態を色つきの札で出すときに使います。
+`badge_color` は Bootstrap（class の名前で見た目を付ける部品。Day 3 で読みました）の色の名前を返します。`success` は緑、`primary` は青、`secondary` は灰色です。タスクの一覧の画面で状態を色つきの札で出すときに使います。
 
-`__str__` は `str(…)` で文字に直したときの形を決めるメソッドです。Python 3.14 では、これが無いと `str(TaskStatus.DONE)` が `'TaskStatus.DONE'` になります。テンプレートの `{{ 値 }}` も同じ直し方で文字にするので、画面に `TaskStatus.DONE` と出てしまいます。`self.value` を返すと `'done'` になります。
+`__str__` は `str(…)` で文字に直したときの形を決めるメソッドです。これが無いと `str(TaskStatus.DONE)` は `'TaskStatus.DONE'` になります。テンプレートの `{{ 値 }}` も同じ直し方で文字にします。だから画面に `TaskStatus.DONE` と出てしまいます。`self.value` を返すと `'done'` になります。
 
 #### 3 つ目のブロック: 優先度
 
@@ -376,9 +378,9 @@ class TaskPriority(int, Enum):
         }[self]
 ```
 
-`TaskStatus` のクラスの下に、空行を 2 行あけて足します。こちらはクラスの外なので、`class` の行は行の頭から書きます。
+印の行は打ちません。`TaskStatus` のクラスの下に空行を 2 行あけて足します。こちらはクラスの外なので `class` の行は行の頭から書きます。
 
-`TaskStatus` と同じ形で、親が `str` ではなく `int` です。優先度は数なので、`TaskPriority.HIGH > TaskPriority.LOW` のように大きさを比べられます。この比べ方は、優先度の高い順で並べるときに使います。`TaskPriority` には `__str__` を書きません。表には `.value` の数を入れ、画面では `label` の「高」を使うので、Enum を文字に直す場面が無いからです。
+`TaskStatus` と同じ形です。違うのは親が `str` ではなく `int` なところです。優先度は数なので `TaskPriority.HIGH > TaskPriority.LOW` のように大きさを比べられます。この比べ方は優先度の高い順で並べるときに使います。`TaskPriority` には `__str__` を書きません。表には `.value` の数を入れ、画面では `label` の「高」を使います。Enum のまま文字に直す場面が無いのはこのためです。
 
 ```mermaid
 flowchart LR
@@ -387,7 +389,7 @@ flowchart LR
     A -->|".badge_color"| D["'success'<br>札の色"]
 ```
 
-1 つの値から、表に入れる文字・画面の日本語・色の 3 つを引けます。画面ごとに「done なら完了、緑」と書き分けずに済みます。
+1 つの値から表に入れる文字・画面の日本語・色の 3 つを引けます。画面ごとに「done なら完了で緑」と書き分けずに済みます。
 
 #### 確認方法
 
@@ -418,9 +420,9 @@ ValueError: 'review' is not a valid TaskStatus
 
 ![Enum を flask shell で試す](./screenshots/day15/s3-enum.png)
 
-`list(TaskStatus)` は選べる値の一覧で、書いた 3 つが出ます。`TaskStatus("done")` は文字から Enum の値を引く書き方です。表から読んだ `"done"` を、この形で `TaskStatus.DONE` に戻します。
+`list(TaskStatus)` は選べる値の一覧です。書いた 3 つが出ました。`TaskStatus("done")` は文字から Enum の値を引く書き方です。表から読んだ `"done"` をこの形で `TaskStatus.DONE` に戻します。
 
-最後の `TaskStatus("review")` は一覧に無い値なので `ValueError` で断られました。`Traceback` と最後の行の間には `File …` の行がいくつか出ます。打ち間違えた状態の名前は、使った時点でこのエラーになります。`exit()` で閉じます。
+最後の `TaskStatus("review")` は一覧に無い値なので `ValueError` で断られました。`Traceback` と最後の行の間には `File …` の行がいくつか出ます。打ち間違えた状態の名前は使った時点でこのエラーになります。`exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -437,7 +439,7 @@ ValueError: 'review' is not a valid TaskStatus
 
 ### Step 4: プロジェクトとメンバー追加のフォームを書く（17分）
 
-`app/forms/project.py` を作り、プロジェクトの入力フォームとメンバーを足すフォームの 2 つを書きます。画面はまだありません。Day 11 で `app/forms/user.py` を先に書いてから画面を作ったのと同じ順で、フォームを先にそろえます。
+`app/forms/project.py` を作り、プロジェクトの入力フォームとメンバーを足すフォームの 2 つを書きます。画面はまだありません。Day 11 で `app/forms/user.py` を先に書いてから画面を作ったのと同じ順です。フォームを先にそろえます。
 
 #### 1 つ目のブロック: プロジェクトのフォーム
 
@@ -471,7 +473,9 @@ class ProjectForm(FlaskForm):
 
 `app/forms/project.py` を新しく作って書きます。
 
-欄の決まりは、昨日の `Project` モデルの列に合わせてあります。
+最初に打つ `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8 で書いてある」と Python に伝える行です。今の Python は書かなくても UTF-8 として読みます。無くても動きは同じです。`app/models/project.py` の 1 行目にもある行です。そろえて写します。
+
+欄の決まりは昨日の `Project` モデルの列に合わせてあります。
 
 | 欄 | 決まり | 合わせた列 |
 |----|--------|-----------|
@@ -479,11 +483,11 @@ class ProjectForm(FlaskForm):
 | `description` | 空でもよい・1000 文字まで | `db.Text` |
 | `status` | `active` か `completed` のどちらか | `default="active"` の `status` |
 
-列が 100 文字までなのに、フォームが 101 文字を通すと、保存のときにデータベースの側で困ります。フォームで先に断れば、利用者は画面のエラーの文を見て直せます。
+列は 100 文字までです。フォームが 101 文字を通すと保存のときに困ります。本番の PostgreSQL は `value too long for type character varying(100)` のエラーで保存を断ります。手元の SQLite は長さを見ないので 101 文字のまま入ります。フォームで先に断れば利用者は画面のエラーの文を見て直せます。
 
-`TextAreaField` は複数行を打てる入力欄（`<textarea>`）です。`Optional()` は「空なら、この後ろの決まりを見ない」という決まりです。説明を書かずに送ると、`Length(max=1000)` を確かめずに通します。
+`TextAreaField` は複数行を打てる入力欄（`<textarea>`）です。`Optional()` は「空ならこの後ろの決まりを見ない」という決まりです。説明を書かずに送ると `Length(max=1000)` を確かめずに通します。
 
-`SelectField` は Day 11 で名前だけ出た、選択肢から選ぶ欄（`<select>`）です。`choices` の 1 組は `(送る値, 画面の文字)` です。画面には「進行中」「完了」が並び、選ぶと `active` か `completed` が届きます。`choices` に無い値が届くと断ります。
+`SelectField` は選択肢から選ぶ欄（`<select>`）です。Day 11 で名前だけ出ました。`choices` の 1 組は `(送る値, 画面の文字)` です。画面には「進行中」「完了」が並び、選ぶと `active` か `completed` が届きます。`choices` に無い値が届くと断ります。
 
 #### 2 つ目のブロック: メンバーを足すフォーム
 
@@ -499,15 +503,15 @@ class ProjectMemberForm(FlaskForm):
     submit = SubmitField("追加")
 ```
 
-`ProjectForm` のクラスの下に、空行を 2 行あけて足します。
+印の行は打ちません。`ProjectForm` のクラスの下に空行を 2 行あけて足します。
 
-`user_id` も `SelectField` ですが、`choices` を書いていません。選択肢は表に入っている人の一覧で、人が登録するたびに変わります。クラスに書いた値はアプリの起動のときに 1 回決まるだけなので、メンバーの画面を開くたびにビュー関数が `choices` を入れます。
+`user_id` も `SelectField` です。ただし `choices` を書いていません。選択肢は表に入っている人の一覧です。人が登録するたびに変わります。クラスに書いた値はアプリの起動のときに 1 回決まるだけです。だからメンバーの画面を開くたびにビュー関数が `choices` を入れます。
 
-`coerce=int` は、届いた文字を数へ直す指定です。ブラウザから届く値は `"2"` のような文字です。`User` の `id` は数なので、比べる前に数の `2` へ直します。
+`coerce=int` は届いた文字を数へ直す指定です。ブラウザから届く値は `"2"` のような文字です。`User` の `id` は数なので比べる前に数の `2` へ直します。
 
 #### 確認方法
 
-`poetry run flask shell` を開きます。Day 11 と同じく、POST で値が届いた状態を作り、`meta={"csrf": False}` で合言葉の確かめを外して試します。
+`poetry run flask shell` を開きます。Day 11 と同じく POST で値が届いた状態を作ります。`meta={"csrf": False}` で合言葉の確かめを外して試します。
 
 ```text
 >>> from app.forms.project import ProjectForm, ProjectMemberForm
@@ -522,9 +526,11 @@ False
 >>> ctx.pop()
 ```
 
-空の名前は `DataRequired()` に、`choices` に無い `archived` は `SelectField` に断られました。
+空の名前は `DataRequired()` に断られました。`choices` に無い `archived` は `SelectField` に断られました。
 
-続けて、メンバーを足すフォームを試します。先に表の人の一覧から選択肢を作ります。
+続けてメンバーを足すフォームを試します。先に表の人の一覧から選択肢を作ります。
+
+次のブロックの 1 行目は内包表記（リストを 1 行で作る書き方）です。表の全員について `(番号, 名前)` の組を集めたリストを作ります。`choices` の番号はあなたの表と違うことがあります。`ctx = …` の行の `"2"` には `choices` に出た hanako の番号を入れて打ちます。
 
 ```text
 >>> choices = [(u.id, u.name) for u in db.session.scalars(db.select(User)).all()]
@@ -546,11 +552,9 @@ True
 
 ![フォームを flask shell で試す](./screenshots/day15/s4-form.png)
 
-1 行目は内包表記（リストを 1 行で作る書き方）です。表の全員について `(番号, 名前)` の組を集めたリストを作ります。`choices` の番号はあなたの表と違うことがあります。`data={"user_id": "2"}` の `2` は、hanako の番号に変えて打ちます。
+`choices` を入れる前の `validate_on_submit()` は `TypeError: Choices cannot be None.` で止まりました。選択肢が無いと届いた値が選べる値かどうかを決められないからです。メンバーの画面のビュー関数が毎回 `choices` を入れるのはこのためです。
 
-`choices` を入れる前の `validate_on_submit()` は `TypeError: Choices cannot be None.` で止まりました。選択肢が無いと、届いた値が選べる値かどうかを決められないからです。メンバーの画面のビュー関数が毎回 `choices` を入れるのは、このためです。
-
-入れた後は `True` になり、`form.user_id.data` は文字の `"2"` ではなく数の `2` です。`coerce=int` が直しました。`exit()` で閉じます。
+入れた後は `True` になりました。`form.user_id.data` は文字の `"2"` ではなく数の `2` です。`coerce=int` が直しました。`exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -567,7 +571,7 @@ True
 
 ### Step 5: flask db migrate・upgrade で表を足す（12分）
 
-Step 1 で書いた `project_members` の表を、データベースに作ります。Day 9 と同じ 2 つの命令です。`flask db migrate` がモデルと今の表を比べて差を記録ファイルに書き、`flask db upgrade` がその記録をデータベースに当てます。
+Step 1 で書いた `project_members` の表をデータベースに作ります。Day 9 と同じ 2 つの命令です。`flask db migrate` がモデルと今の表を比べて差を記録ファイルに書き、`flask db upgrade` がその記録をデータベースに当てます。
 
 ```text
 poetry run flask db migrate -m "add project members"
@@ -578,23 +582,25 @@ INFO  [alembic.autogenerate.compare.tables] Detected added table 'project_member
 Generating /Users/taro/projects/redmine-clone/migrations/versions/2131eae4fbf9_add_project_members.py ...  done
 ```
 
-`INFO` の行はほかにもいくつか出ます。大事なのは上の 2 行です。`Detected added table 'project_members'` は「`project_members` の表がデータベースに無いので、足す記録を書く」という意味です。
+`INFO` の行はほかにもいくつか出ます。大事なのは上の 2 行です。`Detected added table 'project_members'` は「`project_members` の表がデータベースに無いので足す記録を書く」という意味です。`Generating` の後ろのパスはあなたが `redmine-clone` を置いた場所です。Windows では `C:\Users\…` で始まります。
 
-見つかった差は、この 1 つの表だけです。Step 3 の Enum は表ではないので記録に入りません。Step 4 のフォームも同じです。`members` と `member_projects` の 2 つの `relationship` も、表の列ではないので入りません。データベースに足すのは、組の行を入れる表 1 つです。
+見つかった差はこの 1 つの表だけです。Step 3 の Enum は表ではないので記録に入りません。Step 4 のフォームも同じです。`members` と `member_projects` の 2 つの `relationship` も表の列ではないので入りません。データベースに足すのは組の行を入れる表 1 つです。
 
 ```text
 poetry run flask db upgrade
 ```
 
 ```text
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade 5fbec48112af -> 2131eae4fbf9, add project members
 ```
 
 ![flask db migrate と upgrade の出力](./screenshots/day15/migrate.png)
 
-`5fbec48112af` は昨日の記録の番号、`2131eae4fbf9` は今作った記録の番号です。どちらもあなたの画面では違う文字になります。
+上の 2 行は SQLite のデータベースへ記録を当てるたびに出る知らせです。3 行目の `5fbec48112af` は昨日の記録の番号、`2131eae4fbf9` は今作った記録の番号です。どちらもあなたの画面では違う文字になります。
 
-作られた記録ファイルの中は、読むだけで打ちません。
+作られた記録ファイルの中は読むだけです。打ちません。
 
 ```text
 def upgrade():
@@ -609,11 +615,11 @@ def upgrade():
     )
 ```
 
-最後の `PrimaryKeyConstraint('project_id', 'user_id')` が、Step 1 の 2 つの `primary_key=True` から作られた「2 つの列の組で主キー」の決まりです。
+最後の `PrimaryKeyConstraint('project_id', 'user_id')` が Step 1 の 2 つの `primary_key=True` から作られた「2 つの列の組で主キー」の決まりです。
 
 #### 確認方法
 
-表ができたので、プロジェクトにメンバーを出し入れします。`poetry run flask shell` を開き、`>>>` の後ろを 1 行ずつ打ちます。
+表ができたのでプロジェクトにメンバーを出し入れします。`poetry run flask shell` を開き、`>>>` の後ろを 1 行ずつ打ちます。
 
 ```text
 >>> from app.models.project import project_members
@@ -635,13 +641,13 @@ True
 [(1, 1, datetime.datetime(2026, 10, 31, 7, 13, 38, 523188)), (1, 2, datetime.datetime(2026, 10, 31, 7, 13, 38, 523191))]
 ```
 
-hanako を 2 回足しましたが、`p.members` に hanako は 1 人です。2 回目は `add_member` の `if user not in self.members:` が足さずに抜けました。
+hanako を 2 回足しても `p.members` の hanako は 1 人です。2 回目は `add_member` の `if user not in self.members:` が足さずに抜けました。
 
-`hanako.member_projects.all()` に、プロジェクトの側から足した「社内報の作成」が出ました。`back_populates` の対が、反対の向きにも反映しています。
+`hanako.member_projects.all()` にはプロジェクトの側から足した「社内報の作成」が出ました。反対の向きの `member_projects` にも同じプロジェクトが出たのは `back_populates` で対にしたからです。
 
-最後の行は、中間テーブルの行をそのまま読んでいます。`(プロジェクトの番号, 人の番号, 足した時刻)` の組が 2 行あります。番号と時刻はあなたの画面では違います。
+最後の行は中間テーブルの行をそのまま読んでいます。`(プロジェクトの番号, 人の番号, 足した時刻)` の組が 2 行あります。番号と時刻はあなたの画面では違います。時刻は日本の時計より 9 時間前に見えます。`datetime.utcnow` が世界標準時（UTC）で時刻を入れるからです。
 
-続けて、hanako を外してから、プロジェクトを消します。
+続けて hanako を外してからプロジェクトを消します。
 
 ```text
 >>> p.remove_member(hanako)
@@ -656,9 +662,9 @@ False
 []
 ```
 
-外した hanako の組の行は消え、プロジェクトを消すと taro の組の行も消えました。手元の SQLite では、SQLAlchemy がプロジェクトを消す前に `project_members` の組の行を消す命令を送っています。本番の PostgreSQL では、表に書いた `ondelete="CASCADE"` の決まりも働きます。
+外した hanako の組の行は消え、プロジェクトを消すと taro の組の行も消えました。手元の SQLite で組の行を消しているのは SQLAlchemy です。プロジェクトを消す前に `project_members` の組の行を消す命令を送っています。本番の PostgreSQL では表に書いた `ondelete="CASCADE"` の決まりも働きます。
 
-中間テーブルが空に戻ったので、明日からの Day で作るプロジェクトと混ざりません。`exit()` で閉じます。
+中間テーブルが空に戻ったので明日からの Day で作るプロジェクトと混ざりません。`exit()` で閉じます。
 
 ```mermaid
 sequenceDiagram
@@ -688,14 +694,14 @@ sequenceDiagram
 
 ### Step 6: flask run で画面を開いて確かめる（10分）
 
-今日足した `relationship` を入れた状態で、昨日までの画面が動くことを確かめます。ログインすると、Flask-Login が Cookie の番号から `User` を表から読みます。Step 1 で見たとおり、`User` を読むときに全部のモデルの `relationship` の対が確かめられます。対が合っていなければ、ここでエラーの画面になります。
+今日足した `relationship` を入れた状態で昨日までの画面が動くことを確かめます。ログインの送信（`POST /login`）ではビュー関数がメールアドレスで `User` を表から読みます。ログインした後は画面を開くたびに Flask-Login が Cookie の番号から `User` を読みます。Step 1 で見たとおり `User` を読むときに全部のモデルの `relationship` の対が確かめられます。対が合っていなければここでエラーの画面になります。
 
 `poetry run flask run --debug` で起動し、次の順に開きます。
 
 1. `http://127.0.0.1:5000/login` を開き、`hanako@example.com` とパスワード `aikotoba456` で送る
 2. `http://127.0.0.1:5000/profile` を開く
 
-パスワードは Day 13 の Step 5 で変えたものです。1 はトップページへ移り「おかえりなさい、はなこさん！」の知らせが出ます。2 は見出し「プロフィール」の画面で、名前の `はなこ` とメールアドレスが表に出ます。
+パスワードは Day 13 の Step 5 で変えたものです。1 はトップページへ移り「おかえりなさい、はなこさん！」の知らせが出ます。2 は見出し「プロフィール」の画面です。名前の `はなこ` とメールアドレスが表に出ます。
 
 ![ログインした hanako のプロフィール](./screenshots/day15/profile.png)
 
@@ -710,7 +716,7 @@ sequenceDiagram
 
 ![ログインしてプロフィールを開いたときのターミナルの記録](./screenshots/day15/flask-run.png)
 
-`POST /login` の `302` は、ログインに成功してトップページへ移った印です。`GET /profile` の `200` は、ログインした hanako を表から読んでプロフィールを作れた印です。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
+`POST /login` の `302` はログインに成功してトップページへ移った印です。`GET /profile` の `200` は Cookie の番号から hanako を表から読んでプロフィールを作れた印です。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -750,7 +756,7 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-`modified:` は昨日の記録から書き換えたファイル、`Untracked files:` は今日作った新しいファイルです。`migrations/versions/` の記録ファイルも記録に入れます。Day 9 で見たとおり、記録ファイルが無いと、別のパソコンや本番のデータベースに同じ表を作れません。
+`modified:` は昨日の記録から書き換えたファイル、`Untracked files:` は今日作った新しいファイルです。`migrations/versions/` の記録ファイルも記録に入れます。記録ファイルが無いと別のパソコンや本番のデータベースに同じ表を作れません。Day 9 で見たとおりです。
 
 ```mermaid
 flowchart LR
@@ -791,9 +797,9 @@ git log --oneline -1
 
 ## 今日手に入れたもの
 
-プロジェクトにメンバーを何人でも足せるようになりました。プロジェクトから `members`、ユーザーから `member_projects` で、どちらの向きからも相手を読めます。足す・外す・入っているかを調べる 3 つのメソッドもモデルに入りました。
+プロジェクトにメンバーを何人でも足せるようになりました。プロジェクトからは `members` で、ユーザーからは `member_projects` で相手を読めます。足す・外す・入っているかを調べる 3 つのメソッドもモデルに入りました。
 
-タスクの状態と優先度は、`TaskStatus` と `TaskPriority` の一覧から選ぶ形になりました。1 つの値から、表に入れる文字・画面の日本語・札の色を引けます。プロジェクトの入力フォームとメンバーを足すフォームもそろいました。明日からの画面は、今日の部品を呼ぶ形で作ります。
+タスクの状態と優先度は `TaskStatus` と `TaskPriority` の一覧から選ぶ形になりました。1 つの値から表に入れる文字・画面の日本語・札の色を引けます。プロジェクトの入力フォームとメンバーを足すフォームもそろいました。明日からの画面は今日の部品を呼ぶ形で作ります。
 
 ## 今日学んだ用語
 
@@ -807,32 +813,29 @@ git log --oneline -1
 | `lazy="dynamic"` | 属性を読んだときは探し方だけを返す読み方。`.all()` で取り出す |
 | Enum | 選べる値を名前つきで固定するクラス。一覧に無い値は `ValueError` になる |
 | `@property` | メソッドを `()` 無しの属性のように読ませるデコレーター |
-| `__str__` | `str(…)` で文字に直したときの形を決めるメソッド |
 | `SelectField` | 選択肢から選ぶ欄。`choices` に `(送る値, 画面の文字)` の組を並べる |
-| `coerce=int` | 届いた文字を数に直す `SelectField` の指定 |
-| `Optional()` | 空なら後ろの決まりを見ずに通す決まり |
 
 ## 理解チェック
 
 今日書いたコードと出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
 
-**Q1. `project` の表に `member_id` の列を 1 つ足す形では、プロジェクトのメンバーを表せないのはなぜですか。**
+**Q1. `project` の表に `member_id` の列を 1 つ足す形でプロジェクトのメンバーを表せないのはなぜですか。**
 
-A. 1 つの列には人の番号を 1 つしか入れられないからです。メンバーは何人もいるので、プロジェクトと人の組を 1 行ずつ書く中間テーブルを別に作ります。
+A. 1 つの列には人の番号を 1 つしか入れられないからです。メンバーは何人もいるのでプロジェクトと人の組を 1 行ずつ書く中間テーブルを別に作ります。
 
-**Q2. `add_member` の `if user not in self.members:` を消して、同じ人を 2 回足してから `commit` すると何が起きますか。**
+**Q2. `add_member` の `if user not in self.members:` を消して同じ人を 2 回足してから `commit` すると何が起きますか。**
 
-A. 中間テーブルに同じ組の行を 2 つ書こうとして、データベースに断られます。`project_id` と `user_id` の組を主キーにしたので、同じ組は 1 行しか入りません。
+A. 中間テーブルに同じ組の行を 2 つ書こうとしてデータベースに断られます。`project_id` と `user_id` の組を主キーにしたので同じ組は 1 行しか入りません。
 
-**Q3. `TaskStatus` の `__str__` を消すと、テンプレートの `{{ status }}` に何が出ますか。**
+**Q3. `TaskStatus` の `__str__` を消すとテンプレートの `{{ status }}` に何が出ますか。**
 
-A. `done` ではなく `TaskStatus.DONE` が出ます。Python 3.14 の Enum を文字に直すと、クラスの名前と値の名前の形になるからです。
+A. `done` ではなく `TaskStatus.DONE` が出ます。`str` と `Enum` を継いだ値を `str()` で文字に直すとクラスの名前と値の名前の形になるからです。
 
 ## 次回予告
 
-今日の `TaskStatus` と `TaskPriority` は、まだどこからも使っていません。明日はタスクの表を作るモデルを書き、状態と優先度の列に今日の Enum をつなぎます。
+今日の `TaskStatus` と `TaskPriority` はまだどこからも使っていません。明日はタスクの表を作るモデルを書き、状態と優先度の列に今日の Enum をつなぎます。
 
-タスクは 1 つのプロジェクトに属し、担当の人が付きます。今日の多対多とは違う、一対多の線がタスクから何本も出ます。
+タスクは 1 つのプロジェクトに属し、担当の人が付きます。今日の多対多とは違う一対多の線がタスクから何本も出ます。
 
 ---
 
