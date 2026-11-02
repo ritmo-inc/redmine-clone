@@ -93,7 +93,7 @@
       "12": {
         "tag": "day-12-end",
         "reader_commit": "31b0f6b91f87d285bb63e09d111673266c8e0535",
-        "material_commit": "08b3d78",
+        "material_commit": "ab88f2d",
         "at": "2026-10-31T09:03:38+00:00"
       },
       "13": {
@@ -868,29 +868,29 @@
       {
         "step": "1",
         "title": "user_bp と login を書く",
-        "minutes": 26,
-        "reader_commit": "d3c946a",
+        "minutes": 30,
+        "reader_commit": "8e16ece",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "ログイン画面を書く",
         "minutes": 17,
-        "reader_commit": "6460ea0",
+        "reader_commit": "0812c54",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す",
         "minutes": 19,
-        "reader_commit": "a9d81f3",
+        "reader_commit": "36da264",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "ナビにログインを足す",
         "minutes": 8,
-        "reader_commit": "ef7fa7e",
+        "reader_commit": "06a046a",
         "why_no_commit": null
       },
       {
@@ -1741,19 +1741,19 @@
       "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測"
     },
     "12": {
-      "date": "2026-10-31",
+      "date": "2026-11-02",
       "material": "day12_ログインと本番のPostgreSQLのURL.md",
-      "minutes_total": 128,
-      "minutes_note": "Step の見出しと表の分は 26+17+19+8+10+3=83（日割りと同じ）。説明とエラーの分 45 分を足した約 128 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
-      "textlint": "Day12 単体で 0",
-      "check_quality": "Day12 単体の Step 1〜8 は PASS。corpus の検査の FAIL（check_variants・check_zip_reference・check_crossref・run_writing_lint の DENSITY 未処置 2）はどれも書きかけの day13 の行で、Day12 には無い",
-      "writing_lint": "Day12 は FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "minutes_total": 132,
+      "minutes_note": "fix-step 12 1・12 2 の後に写し直した。Step の見出しと表の分は 30+17+19+8+10+3=87（日割りと同じ）。説明とエラーの分 45 分を足した約 132 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
+      "textlint": "npm run lint:text 0",
+      "check_quality": "Day12 単体の Step 1〜8 は PASS。corpus の replay --all の FAIL は Day 16・19・20・23・29（fix-step 後の写し直し待ち）で、Day12 には無い",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
       "check_day_budget": "rc=0",
-      "loop_verify": "verify 12 問題 0 件（day-12-end を取り出したツリー・pytest 28 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
+      "loop_verify": "verify 12 問題 0 件（day-12-end 31b0f6b を取り出したツリー・pytest 37 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
       "loop_replay": "replay 12 問題 0 件",
-      "ci_fast": "rc=0",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
       "checks_aligned": "day-budget の Day12 checks（/login の h1 ログイン・csrf_token 1 個・email・password・ナビのログイン、member の / の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
-      "evidence": "app/routes/user.py は (a) と user_bp を置き換え・login を置き換え（省略記号）2 本の 4 ブロック、app/__init__.py は import に追加 2・migrate を置き換え・create_app を置き換え・csrf の後に追加・normalize_database_url の後に追加の 6 ブロック、base.html はファイル全体を置き換え（省略記号）。flask shell・flask routes・flask run・git の出力とブラウザの画像は day-11-end から作った学習者の写しで採った（パスワード違いの flash・合言葉を消した POST の 400 The CSRF token is missing.・ログイン後の 302・ログイン中の /login の 302）。よくあるエラーは写しを壊して実際に出した（NameError 2 種・BuildError 2 種・TemplateNotFound・TemplateSyntaxError・CSRF token missing・CSRF session token missing・IndentationError・SyntaxError）。Windows 実機は未確認。Gate 3 は未実施"
+      "evidence": "user.py は (a)・user_bp を置き換え・login を置き換え（省略記号）3 本の 5 ブロックに変えた（5 つ目が next の確かめ）。login.html の action に next を付けた。flask shell の urlsplit の netloc（'' / 'evil.example' / '/\\evil' は ''）、url_for('user.login', next=…) の '/login?next=/projects' と next=None の '/login'、import を消した写しの ImportError、): を消した SyntaxError、git commit の 4 files changed, 120 insertions(+) は day-11-end に day-12-end を重ねた学習者の写しで実測。git-commit.png は描き直した。ブラウザの画像と flask run の記録は next を通らないので変えていない。Windows 実機は未確認。Gate 3 は未実施"
     },
     "13": {
       "date": "2026-11-02",
