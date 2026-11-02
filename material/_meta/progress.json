@@ -57,7 +57,7 @@
       "06": {
         "tag": "day-06-end",
         "reader_commit": "f4df42a741b58c3d65fb801e1763883f3411ac13",
-        "material_commit": "832074f",
+        "material_commit": "a1ad49a",
         "at": "2026-10-31T05:27:53+00:00"
       },
       "07": {
@@ -1729,7 +1729,19 @@
       "loop_replay": "replay 6 問題 0 件",
       "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
       "checks_aligned": "day-budget の Day6 checks（h1 と a.navbar-brand が Redmine Clone）は本文の Step 4 の確認ポイントと一致。変更なし",
-      "evidence": "main.py・index.html・app/__init__.py は reader-tree の Step 1〜3 の commit から写した（create_app は省略記号つきの置き換え。フックと replay で一致）。flask routes の表（Step 1 の後は static だけ・Step 3 の後は main.index）・GET / の HTML・エラー文（NameError render_template・ModuleNotFoundError app.routes／app.routes.main・TemplateNotFound main/index.html／base.htm・TemplateSyntaxError・BuildError mian.index・NameError main_bp・UnboundLocalError・SyntaxError・登録なしで 404）は reader-tree の venv で day-05-end + .env の learner の写しから採った。画像 3 枚（top-page は 5000 番の flask run --debug を port5000.lock の中で headless Chromium で撮影、flask-run・git-commit は term.py で本物の出力を描いた）。git の出力は Day05 の 3 回の記録を持つ写しに Day6 のファイルを置いて採った"
+      "evidence": "main.py・index.html・app/__init__.py は reader-tree の Step 1〜3 の commit から写した（create_app は省略記号つきの置き換え。フックと replay で一致）。flask routes の表（Step 1 の後は static だけ・Step 3 の後は main.index）・GET / の HTML・エラー文（NameError render_template・ModuleNotFoundError app.routes／app.routes.main・TemplateNotFound main/index.html／base.htm・TemplateSyntaxError・BuildError mian.index・NameError main_bp・UnboundLocalError・SyntaxError・登録なしで 404）は reader-tree の venv で day-05-end + .env の learner の写しから採った。画像 3 枚（top-page は 5000 番の flask run --debug を port5000.lock の中で headless Chromium で撮影、flask-run・git-commit は term.py で本物の出力を描いた）。git の出力は Day05 の 3 回の記録を持つ写しに Day6 のファイルを置いて採った",
+      "refix_2026_11_02": {
+        "material_commit": "a1ad49a",
+        "applied": "レビュー指摘 MUST 2件（Step 3 の create_app を省略記号なしの全体に・並列以外の読点）と SUGGEST の文章の指摘を反映。コードの変更が要る SUGGEST（main.py の 5・11 行目のコメント、index.html 1 行目の並び）は統合担当へ報告",
+        "textlint": "npm run lint:text 全体 0",
+        "check_quality": "ALL CHECKS PASS（Day06 単体。corpus の検査も緑）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 06 問題 0 件（day-06-end f4df42a）",
+        "loop_replay": "replay 06 問題 0 件",
+        "ci_fast": "rc=0（env314.sh で Python 3.14）"
+      }
     },
     "07": {
       "07": null,
