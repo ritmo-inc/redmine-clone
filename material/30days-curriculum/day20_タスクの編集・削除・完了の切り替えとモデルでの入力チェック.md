@@ -161,7 +161,7 @@ def edit(task_id):
             task.status = form.status_id.data
             task.priority = form.priority.data
             task.due_date = form.due_date.data
-            task.updated_at = datetime.now()
+            task.updated_at = datetime.utcnow()
 
             # データベースに保存
 # ...
@@ -173,7 +173,7 @@ def edit(task_id):
 
 `task.status` にはフォームの `"in_progress"` のような文字をそのまま入れます。`TaskStatus` は `str` を継いだ Enum（Day 15）なので、文字の `"in_progress"` と `TaskStatus.IN_PROGRESS` は同じものとして扱われます。
 
-`datetime.now()` は今の時刻です。更新日時を書き換えた時刻にします。
+`datetime.utcnow()` は世界標準時（UTC）の今の時刻です。更新日時を書き換えた時刻にします。作成日時（Day 19）も世界標準時で入っています。同じ時計で入れておけば、作成日時と更新日時を並べたときに前後を正しく比べられます。手元のパソコンの時計（`datetime.now()`）で入れると、日本では更新日時だけが 9 時間進んで見えます。
 
 #### 開いたときに今の値を入れる
 
@@ -278,7 +278,8 @@ def toggle_task_complete(task_id):
 
     except Exception as e:
         db.session.rollback()
-        flash(f"エラーが発生しました: {str(e)}", "error")
+        flash("タスクの状態を変更できませんでした。", "error")
+        current_app.logger.error(f"完了の切り替えに失敗しました: {e}")
         return redirect(url_for("task.detail", task_id=task_id))
 ```
 
@@ -286,9 +287,11 @@ def toggle_task_complete(task_id):
 
 完了の切り替えは状態を変える操作なので、`edit` と同じ `_can_edit_task` で権限を確かめます。こちらは画面を持たず、どの道を通っても最後は詳細の画面へ送り返します。
 
-`except Exception as e` の `as e` は、起きたエラーを `e` という名前で受け取る書き方です。`str(e)` でエラーの文を取り出し、赤い枠に出します。
+`except Exception as e` の `as e` は、起きたエラーを `e` という名前で受け取る書き方です。画面の赤い枠には「タスクの状態を変更できませんでした。」という決まった文だけを出します。エラーの文 `e` は、Day 18 のプロジェクトの作成と同じ `current_app.logger.error` でターミナルの記録に書きます。
 
-`datetime.utcnow()` は世界標準時（UTC）の今の時刻です。`edit` の `datetime.now()` は手元のパソコンの時計の時刻なので、日本では 2 つが 9 時間ずれます。Step 6 で更新日時の表示の違いとして見えます。
+エラーの文を画面に出さないのは、そこにデータベースの表の名前や SQL の文が混ざることがあるからです。利用者には何が起きたかだけを伝え、直すための手がかりは作る人が読むターミナルに残します。
+
+`task.updated_at = datetime.utcnow()` は `edit` と同じく、更新日時を世界標準時の今の時刻にする行です。
 
 #### 状態を切り替える
 
@@ -785,7 +788,7 @@ poetry run flask run --debug
 
 「再開する」を押すと「タスクを進行中に変更しました」が出て、バッジが「進行中」に戻ります。
 
-日本で試していると、完了の切り替えの後は表の更新日時が 9 時間前の時刻になります。Step 1 で見たとおり、`toggle_task_complete` は世界標準時、`edit` は手元の時計の時刻を入れるからです。作成日時も世界標準時で出ています（Day 19）。
+日本で試していると、表の更新日時は時計より 9 時間前の時刻で出ます。Step 1 で見たとおり、`edit` も `toggle_task_complete` も世界標準時を入れるからです。作成日時も同じ世界標準時なので、2 つの前後はそのまま比べられます。
 
 #### 消す
 
@@ -858,7 +861,7 @@ git commit -m "タスクの編集・削除・完了の切り替えと、モデ�
 
 ```text
 [main 763a306] タスクの編集・削除・完了の切り替えと、モデルでの入力チェック
- 5 files changed, 185 insertions(+)
+ 5 files changed, 186 insertions(+)
  create mode 100644 app/core/exceptions.py
  create mode 100644 app/templates/task/edit.html
 ```
