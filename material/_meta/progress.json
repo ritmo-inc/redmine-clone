@@ -117,7 +117,7 @@
       "16": {
         "tag": "day-16-end",
         "reader_commit": "570eeac4859defee3548d78818948e29b7c6091c",
-        "material_commit": "cc70fd9",
+        "material_commit": "a8b7790",
         "at": "2026-10-31T09:21:23+00:00"
       },
       "17": {
@@ -2222,7 +2222,18 @@
       "ci_fast": "rc=0（env314 の Python 3.14）",
       "checks_aligned": "day-budget の Day16 checks（member の /profile の h1 プロフィール）は本文 Step 7 の確認ポイント（taro でプロフィールを開くと見出しがプロフィール）と一致。変更なし",
       "evidence": "task.py は ファイル全体を置き換え（import の並びと class TaskStatus の行・省略記号。import に追加は元の空行を食い class の上の空行が消えるため）＋TaskPriority の後に追加＋Task.project_id の後に追加＋Task を置き換え（省略記号）＋Task.__repr__ の後に追加＋Task.priority_badge_color の後に追加の 6 ブロック。user.py は User.updated_at を置き換え、project.py は Project.members の後に追加と Project.__repr__ の後に追加、models/__init__.py は import に追加、forms/task.py は (a) の import とファイル全体を置き換え（省略記号。import の後に追加は空行 0 になるため）＋3 つの の後に追加。出力は day-15-end から作った学習者の写しで Step の commit ごとに採った（Step 1 の has no property 'assigned_tasks'、Step 2 で Project の tasks に変わる、foreign_keys 無しの AmbiguousForeignKeysError（Task.assignee・User.assigned_tasks の両方）、Step 4 前の failed to locate a name ('Task')、フォームの True/False と 4 つのエラー、Choices cannot be None、coerce=int の誤りで ステータスは必須です、as 無しの object of type 'type' has no len()、migrate の Detected added table 'task' と記録ファイル（reader-tree の day16 と upgrade 部分一致）、保存後の created_tasks 2 件・assigned_tasks 1 件ずつ、is_overdue、progress 50、表の status が 'TODO'/'DONE' の名前、/profile の担当タスク 1 件、プロジェクトを先に消すと NOT NULL constraint failed: task.project_id）。本文の時刻は +0900、ポートは 5000、パスは /Users/taro、upgrade の down の番号は Day15 の下書きの 2131eae4fbf9 に置き換えた。Gate 3 は未実施",
-      "resync_2026_11_02": "Step 3 の 1 つ目のブロックを day-16-end（1b87ccd）から写し直し、cascade の説明と表を足した。Step 7 の片付けを delete(p) だけにし、学習者の写し（day-16-end）で p.tasks 2 件→delete(p)→Task・Project とも [] を確かめた。写経の行数 137→139、Day 13（144 行）の次に多い日に直した。Step の分は日割りと同じで変更なし"
+      "resync_2026_11_02": "Step 3 の 1 つ目のブロックを day-16-end（1b87ccd）から写し直し、cascade の説明と表を足した。Step 7 の片付けを delete(p) だけにし、学習者の写し（day-16-end）で p.tasks 2 件→delete(p)→Task・Project とも [] を確かめた。写経の行数 137→139、Day 13（144 行）の次に多い日に直した。Step の分は日割りと同じで変更なし",
+      "16": {
+        "refix_2026_11_02": "レビュー指摘（MUST 2・SUGGEST 9）を a8b7790 で反映。Optional の説明を DataRequired が無いので 0 も通るに直した（reader-tree の python で '0' は Optional の有無にかかわらず True、'' は Optional なしで Invalid Choice: could not coerce. を確認）。並列以外の読点（は、が、ので、ると、て、ば、）を 114 → 2（奥付の定型文と確認ポイント 1 行）。taro 削除の IntegrityError created_by・MultipleResultsFound・for 1 行の片付け・208 insertions・空行除き 139 行（Step 1 は 64 行）を実測で確認",
+        "textlint": "npm run lint:text（全 Day）rc=0（2026-11-02、refix 後）",
+        "check_quality": "check_quality.sh Day16 単体 ALL CHECKS PASS（2026-11-02、refix 後）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（30 ファイル、refix 後）",
+        "check_tone": "PASS（refix 後）",
+        "check_day_budget": "rc=0（refix 後）",
+        "loop_verify": "verify 16 問題 0 件（2026-11-02、refix 後。day-16-end 570eeac を取り出したツリー・flask db check ずれなし・member GET /profile DOM 1/1）",
+        "loop_replay": "replay 16 問題 0 件（2026-11-02、refix 後）",
+        "ci_fast": "rc=0（env314 の Python 3.14、refix 後）"
+      }
     },
     "17": {
       "date": "2026-10-31",
