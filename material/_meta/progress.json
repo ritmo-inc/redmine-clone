@@ -39,7 +39,7 @@
       "03": {
         "tag": "day-03-end",
         "reader_commit": "199552848f3153e07a7d25468db1dd892e8d5865",
-        "material_commit": "3b254e6",
+        "material_commit": "95586db",
         "at": "2026-10-31T04:08:30+00:00"
       },
       "04": {
@@ -1589,6 +1589,20 @@
         "loop_verify": "写経の無い Day",
         "loop_replay": "問題 0 件（付録も 0 件）",
         "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      },
+      "review_refix_2": {
+        "date": "2026-11-02",
+        "material_commit": "95586db",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day 03 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件",
+        "ci_fast": "rc=0",
+        "evidence": "http.server を day-02-end の写しで起動し、base.html に If-Modified-Since を付けると 304、/nothing の 404 の直前に code 404, message File not found の行が出ることを確認。unzip -d redmine-clone の 2 回目の問いが replace redmine-clone/poetry.lock? で始まることを確認。インストーラーの POST_MESSAGE_NOT_IN_PATH の文面を install.python-poetry.org のソースで確認。base.html の 3 つのコードブロックは day-03-end の base.html と一致",
+        "not_verified": "GUI ブラウザでの開発者ツールの日本語表示名（ネットワーク・ヘッダー・名前・要素・リクエスト URL など）、Ctrl+A で属性値の全体を選ぶ操作、Edge の初回の確認画面、Chrome の Mac 版のダウンロードボタンと dmg の画面の文言、python.org の Mac 版で python3 が 3.14 を指すこと、画像（screenshots/ は読めず、三本線のボタンが写っているかは未確認）"
       }
     },
     "04": {
