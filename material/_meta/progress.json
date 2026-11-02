@@ -27,7 +27,7 @@
       "01": {
         "tag": "day-01-end",
         "reader_commit": "dd9f620b4ba88df6460d6b35314f8ac36971433f",
-        "material_commit": "6e70914",
+        "material_commit": "64949f9",
         "at": "2026-10-31T03:56:19+00:00"
       },
       "02": {
@@ -1515,6 +1515,19 @@
         "loop_verify": "写経の無い Day",
         "loop_replay": "問題 0 件（付録も 0 件）",
         "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      },
+      "refix_review2": {
+        "date": "2026-11-02",
+        "commit": "64949f9",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day 01 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件",
+        "ci_fast": "rc=0",
+        "evidence": "U+3000・U+201D の SyntaxError と全角 ｛｝ の出力は Python 3.14.6 で実行して確かめた。deadsnakes の python3.14 / python3.14-venv（3.14.10, jammy・noble）は Launchpad API で確かめた。bash の mkdir/cd のエラー文は LANG=C で実行して確かめた"
       }
     },
     "02": {
