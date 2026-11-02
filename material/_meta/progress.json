@@ -93,7 +93,7 @@
       "12": {
         "tag": "day-12-end",
         "reader_commit": "31b0f6b91f87d285bb63e09d111673266c8e0535",
-        "material_commit": "ab88f2d",
+        "material_commit": "5f11292",
         "at": "2026-10-31T09:03:38+00:00"
       },
       "13": {
@@ -2017,14 +2017,16 @@
       "minutes_total": 132,
       "minutes_note": "fix-step 12 1・12 2 の後に写し直した。Step の見出しと表の分は 30+17+19+8+10+3=87（日割りと同じ）。説明とエラーの分 45 分を足した約 132 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
       "textlint": "npm run lint:text 0",
-      "check_quality": "Day12 単体の Step 1〜8 は PASS。corpus の replay --all の FAIL は Day 16・19・20・23・29（fix-step 後の写し直し待ち）で、Day12 には無い",
-      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_quality": "Day12 単体 ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day12 の処置待ちの行なし）",
       "check_day_budget": "rc=0",
-      "loop_verify": "verify 12 問題 0 件（day-12-end 31b0f6b を取り出したツリー・pytest 37 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
+      "loop_verify": "verify 12 問題 0 件（day-12-end 31b0f6b を取り出したツリー）",
       "loop_replay": "replay 12 問題 0 件",
       "ci_fast": "rc=0（env314 の Python 3.14）",
       "checks_aligned": "day-budget の Day12 checks（/login の h1 ログイン・csrf_token 1 個・email・password・ナビのログイン、member の / の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
-      "evidence": "user.py は (a)・user_bp を置き換え・login を置き換え（省略記号）3 本の 5 ブロックに変えた（5 つ目が next の確かめ）。login.html の action に next を付けた。flask shell の urlsplit の netloc（'' / 'evil.example' / '/\\evil' は ''）、url_for('user.login', next=…) の '/login?next=/projects' と next=None の '/login'、import を消した写しの ImportError、): を消した SyntaxError、git commit の 4 files changed, 120 insertions(+) は day-11-end に day-12-end を重ねた学習者の写しで実測。git-commit.png は描き直した。ブラウザの画像と flask run の記録は next を通らないので変えていない。Windows 実機は未確認。Gate 3 は未実施"
+      "evidence": "user.py は (a)・user_bp を置き換え・login を置き換え（省略記号）3 本の 5 ブロックに変えた（5 つ目が next の確かめ）。login.html の action に next を付けた。flask shell の urlsplit の netloc（'' / 'evil.example' / '/\\evil' は ''）、url_for('user.login', next=…) の '/login?next=/projects' と next=None の '/login'、import を消した写しの ImportError、): を消した SyntaxError、git commit の 4 files changed, 120 insertions(+) は day-11-end に day-12-end を重ねた学習者の写しで実測。git-commit.png は描き直した。ブラウザの画像と flask run の記録は next を通らないので変えていない。Windows 実機は未確認。Gate 3 は未実施",
+      "check_tone": "PASS",
+      "refix": "2026-11-02 レビュー指摘を直した（5f11292）。abort は Day 25 と書き分け、失敗の知らせを Invalid credentials. 付きに直して英語の理由を足した、macOS の DevTools、endfor 抜けの実際のエラー（jinja2 で再現）、DB の pw を合言葉からパスワードへ、並列以外の読点。flask-run.png は時刻を人の操作の間隔に直して term.py で描き直した（時刻は編集した値で実測ではない）。コードブロックは HEAD と同一（URL の図とログの text ブロックだけ変更）"
     },
     "13": {
       "date": "2026-11-02",
