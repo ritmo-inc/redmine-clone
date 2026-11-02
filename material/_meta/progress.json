@@ -183,7 +183,7 @@
       "27": {
         "tag": "day-27-end",
         "reader_commit": "53c41cea013d81dbc1a9fe5e7b5e6343de146910",
-        "material_commit": null,
+        "material_commit": "aeecc06",
         "at": "2026-10-31T13:49:20+00:00"
       },
       "28": {
@@ -1396,6 +1396,50 @@
         "reader_commit": null,
         "why_no_commit": "選ぶことと flask shell で SQL を読むだけで、ファイルは変わらない"
       }
+    ],
+    "27": [
+      {
+        "step": "1",
+        "title": "検索フォームを書く",
+        "minutes": 30,
+        "reader_commit": "8fbed83",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "検索のビューを書く",
+        "minutes": 49,
+        "reader_commit": "ec76049",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "検索画面を書く",
+        "minutes": 24,
+        "reader_commit": "06e46d2",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "search_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "e9e1a93",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
+      }
     ]
   },
   "gates": {
@@ -1930,6 +1974,24 @@
         "evidence": "コードは写していない（filepath 行のブロック 0）。flask routes の 44 行・detail の 25 行は day-30-end の archive（p4/day30/tree）から写した。画像 project-detail・task-detail は同じツリーに Day 28 と同じ作者データを入れて flask run --debug し Playwright で撮った。Step 2 の表 1〜10 と prod-task.png は、day-30-end を空の PostgreSQL 16（unshare で起動）・DATABASE_URL=postgres://…・FLASK_ENV=production・POETRY_VIRTUALENVS_CREATE=false で startCommand（flask db upgrade && gunicorn -c gunicorn.conf.py）どおり起動し、Playwright で登録→ログイン→プロジェクト→タスク→コメント→+30分→完了→ダッシュボード→レポート→週次→検索→ログアウト→/dashboard/ を通して採った（p4/day30/walk.log。Secure の Cookie は 127.0.0.1 で送られた）。This field is required. はプロジェクト未選択の保存で採った。flask shell の SQL（count 6・status ごとの数）と pytest の no tests ran は同じツリーで採った",
         "unverified": "Render の画面と本番の URL そのもの（本文に明記）、buildCommand の poetry install（Phase 3.5 の検証に依存し今回は reader-tree の .venv を使った）、Windows・macOS の実機、Gate 3"
       }
+    },
+    "27": {
+      "date": "2026-11-02",
+      "material": "day27_横断検索.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day27.txt）",
+      "minutes_total": 137,
+      "minutes_note": "Step の分は 30+49+24+9+10+5=127（日割りと同じ）。エラーを直す分 10 分を足した約 137 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day27 の単体の検査は全部 PASS。corpus 検査の replay --all は Day 29 の Step 1（report.py のコメント行）で落ちる。自分の Day の外なので判定から外した（protocol §4）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 27 の処置の行なし）",
+      "check_tone": "PASS",
+      "check_day_budget": "rc=0（Day 27 の 137 分は受け入れ済みの超過）",
+      "loop_verify": "verify 27 問題 0 件（day-27-end=53c41ce を取り出したツリー・pytest 130 passed・db upgrade/check・member /search/?keyword=Write DOM 2/2）",
+      "loop_replay": "replay 27 問題 0 件（forms 4・routes 9・index.html 3・__init__.py 1 の 17 ブロックを Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0（env314 の Python 3.14.6 / Poetry 2.5.1）",
+      "checks_aligned": "day-budget の checks（member /search/?keyword=Write の h1 検索・h2 タスク（1件））は Step 4・5 の画面と同じ形。変更なし",
+      "evidence": "コードは reader-tree の day 27 step 1〜4 の commit から写した。flask shell・flask routes・画面・git の出力は day-27-end（と day-26-end）を取り出した写しで採った（p4/day27/w/s1.out・s2.out・capture.log、w/g と w/remote.git）",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ（日付の欄の表示）、Gate 3 の冷えた読み手、人の所要時間"
     }
   },
   "decisions_prototype": {
