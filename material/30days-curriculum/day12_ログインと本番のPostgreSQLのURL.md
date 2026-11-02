@@ -50,18 +50,18 @@ PostgreSQL の準備を今日するのは、`app/__init__.py` に CSRF の保護
 
 | ステップ | 作業内容 | 所要時間 |
 |---------|---------|---------|
-| Step 1 | user_bp と login を書く | 26分 |
+| Step 1 | user_bp と login を書く | 30分 |
 | Step 2 | ログイン画面を書く | 17分 |
 | Step 3 | CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す | 19分 |
 | Step 4 | ナビにログインを足す | 8分 |
 | Step 5 | flask run で画面を開いて確かめる | 10分 |
 | Step 6 | git add と git commit でこの Day の終わりを残す | 3分 |
 
-**合計時間**: 約 83 分です。
+**合計時間**: 約 87 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 110 行あり、CSRF と PostgreSQL の説明を読む時間も長くなります。エラーを直す時間と合わせて 45 分ほどを足してください。全部で約 128 分です。2 回に分けるなら、Step 3 の前で区切ると区切りやすいです。
+表の分は手を動かす時間です。今日は写すコードが 120 行あり、CSRF と PostgreSQL の説明を読む時間も長くなります。エラーを直す時間と合わせて 45 分ほどを足してください。全部で約 132 分です。2 回に分けるなら、Step 3 の前で区切ると区切りやすいです。
 
-### Step 1: user_bp と login を書く（26分）
+### Step 1: user_bp と login を書く（30分）
 
 ログインの画面の URL `/login` を受け持つビュー関数 `login` を書きます。ユーザーにかかわる画面（ログイン・登録・パスワード変更）は、`user_bp` という Blueprint（Day 6 で作った、ルートをまとめる入れ物）に集めます。登録とパスワード変更の画面は Day 13 で同じファイルに足します。
 
@@ -93,6 +93,8 @@ redmine-clone/
 # filepath: app/routes/user.py
 # -*- coding: utf-8 -*-
 
+from urllib.parse import urlsplit
+
 from flask import (
     Blueprint,
     abort,
@@ -117,8 +119,11 @@ user_bp = Blueprint("user", __name__)
 
 最初の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8 で書いてある」と Python に伝えるコメントです。今の Python は書かなくても UTF-8 として読みます。古い Python に合わせて書く習慣が残った行で、動きは変わりません。
 
+import は空行で 3 つの組に分けています。1 つ目の `urllib.parse` は標準ライブラリ（Python を入れたときに最初から付いてくる部品）なので、`poetry add` で入れなくても使えます。2 つ目の組は `flask` のように後から入れた部品、3 つ目の組は `app` で始まる自分のファイルです。この順に並べておくと、どの部品がどこから来たかを上から読んで分かります。
+
 | 読み込むもの | 今日の使い道 |
 |-------------|-------------|
+| `urlsplit` | ログインの後に送る先が、このアプリの中のページかを調べる |
 | `Blueprint` | `user_bp` を作る |
 | `flash` | 「おかえりなさい」のような 1 回だけ出す知らせを積む |
 | `redirect`・`url_for` | 別の画面へ送る・エンドポイントの名前から URL を作る |
@@ -226,17 +231,12 @@ flowchart TB
         else:
             login_user(user, remember=form.remember.data)
             flash(f"おかえりなさい、{user.name}さん！", "success")
-
-            # ログイン後のリダイレクト先を決定
-            next_page = request.args.get("next")
-            if next_page:
-                return redirect(next_page)
             return redirect(url_for("main.index"))
 
     return render_template("user/login.html", form=form)
 ```
 
-`elif` から `"error",` と `)` までの 5 行は 3 つ目のブロックと同じです。その下に `else:` から 2 つ目の `return redirect(…)` までを足します。`else:` の行の先頭は、`if`・`elif` の行と同じ空白 8 つです。
+`elif` から `"error",` と `)` までの 5 行は 3 つ目のブロックと同じです。その下に `else:` から `return redirect(…)` までの 4 行を足します。`else:` の行の先頭は、`if`・`elif` の行と同じ空白 8 つです。
 
 `login_user(user, remember=…)` は Day 10 の `flask shell` で試した関数で、ログインの状態をセッションの Cookie に書きます。`remember` は画面の「ログインを記憶する」のチェックの値です。`True` ならブラウザを閉じてもログインが続く別の Cookie も渡します。
 
@@ -253,9 +253,52 @@ sequenceDiagram
     Note over B: 再読み込みは GET / をもう1回送るだけ
 ```
 
-`request.args.get("next")` は Day 11 で見た、URL の `?` の後ろの値を読む書き方です。`/login?next=/projects` のように `next` が付いた URL へ POST が届いたときは、そのページへ送ります。Day 13 で、ログインの要るページを開いた人をログインの画面へ送る仕組みを作ります。その仕組みが `next` を付けます。今日の画面は `next` の付かない `/login` へ送るので、ログインした後はいつもトップページへ移ります。
-
 `url_for("main.index")` を使い、`"/"` と直接書かないのは、URL を後で変えてもこの行を直さずに済むからです。エンドポイントの名前さえ合っていれば、`url_for` が今の URL を探してきます。
+
+#### 5 つ目のブロック: 戻り先の next を確かめてから送る
+
+ログインの後に、いつもトップページへ送るのでは困る場面があります。Day 13 では、ログインしていない人がログインの要るページ（例: `/profile`）を開いたときの動きを作ります。Flask-Login がその人を `/login?next=%2Fprofile` へ送ります（`%2F` は URL の中で `/` を表す書き方）。ログインできたら `/profile` へ戻せば、開きたかったページにそのまま着きます。この戻り先を読む行を足します。
+
+```python
+# filepath: app/routes/user.py
+# ◆ login を置き換え
+# ...
+            flash(f"おかえりなさい、{user.name}さん！", "success")
+
+            # ログイン後のリダイレクト先を決定
+            # next はこのサイトの中のパス（/ で始まる）だけ使う。https://… や //… を通すと、
+            # このログイン画面が外のサイトへ飛ばす踏み台になる（オープンリダイレクト）。
+            # urlsplit はブラウザと同じくタブと改行を捨てて読むので "/\t/…" も外と分かる。
+            # \ はブラウザが / と読むので断る
+            next_page = request.args.get("next", "")
+            if (
+                next_page.startswith("/")
+                and not urlsplit(next_page).netloc
+                and "\\" not in next_page
+            ):
+                return redirect(next_page)
+            return redirect(url_for("main.index"))
+
+    return render_template("user/login.html", form=form)
+```
+
+`flash(f"おかえりなさい…` の行は 4 つ目のブロックと同じです。その下に空行を 1 行あけ、コメントの 5 行から `return redirect(next_page)` までを足します。最後の 2 つの `return` は 4 つ目のブロックのままです。
+
+`request.args.get("next", "")` は Day 11 で見た、URL の `?` の後ろの値を読む書き方です。2 つ目の `""` は、`next` が無いときの代わりの値です。書かないと `None` が返り、次の `next_page.startswith("/")` が `AttributeError` で止まります。
+
+`next` の値は URL に書いてあるだけなので、誰でも好きな値にできます。悪い人が `http://127.0.0.1:5000/login?next=https://evil.example/login` というリンクをメールで送ってきたとします。開いた人が本物のログインの画面でログインすると、`redirect` が `https://evil.example/login` へ送ります。そこに本物そっくりの「パスワードが違います」の画面があれば、もう一度打ったパスワードは悪い人に届きます。自分のサイトの `redirect` を、外のサイトへ飛ばす踏み台に使われるこの穴をオープンリダイレクトと呼びます。
+
+そこで `if` の 3 つの条件が全部 `True` のときだけ `next` へ送り、それ以外はトップページへ送ります。条件が長いので `(` と `)` で囲んで 3 行に分けています。括弧の中なら、Python は改行をまたいでも 1 つの式として読みます。
+
+| 条件 | 断る値の例 | 断る理由 |
+|------|-----------|---------|
+| `next_page.startswith("/")` | `https://evil.example/` | このアプリの中のページは必ず `/` で始まる |
+| `not urlsplit(next_page).netloc` | `//evil.example/` | `/` で始まっていても、ブラウザは `//` で始まる URL を `https:` を省いた外のサイトと読む |
+| `"\\" not in next_page` | `/\evil.example/` | ブラウザは `\` を `/` と読み替えるので、`//evil.example/` と同じになる |
+
+`urlsplit` は URL をスキーム・`netloc`（サーバーの名前の部分）・パスなどに分ける関数です。`/projects` の `netloc` は空の文字列で、`//evil.example/` の `netloc` は `evil.example` です。Python の文字列の中では `\` が次の文字と組んで特別な意味を持つので、`\` 1 文字は `"\\"` と 2 つ重ねて書きます。コメントの 3 行目は、`/` の後ろにタブ（`\t`）を挟んだ値の話です。ブラウザはタブを捨てて `//evil.example/` と読みますが、`urlsplit` も同じくタブを捨ててから分けるので、この値も断れます。
+
+今日の時点では、`next` を付けて `/login` へ送る仕組みはまだありません。ナビの「ログイン」は `next` の付かない `/login` を開くので、今日はログインした後いつもトップページへ移ります。
 
 #### 確認方法
 
@@ -266,27 +309,35 @@ poetry run flask shell
 ```
 
 ```text
->>> from app.routes.user import user_bp, login
+>>> from app.routes.user import user_bp, login, urlsplit
 >>> user_bp.name
 'user'
 >>> login
-<function login at 0x7fdf1a808e00>
+<function login at 0x7f685681d9b0>
+>>> urlsplit("/projects").netloc
+''
+>>> urlsplit("//evil.example/").netloc
+'evil.example'
 ```
 
-`import` が何も出さずに終われば、打ち間違いはありません。`0x7fdf…` の数字は、あなたの画面では違う値になります。確かめたら `exit()` で閉じます。
+`import` が何も出さずに終われば、打ち間違いはありません。`urlsplit` も `user.py` から取り出せたので、1 つ目のブロックの `from urllib.parse import urlsplit` も写せています。`0x7f68…` の数字は、あなたの画面では違う値になります。
+
+最後の 2 行は 5 つ目のブロックの 2 つ目の条件を試しています。`/projects` の `netloc` は空なので通し、`//evil.example/` は `evil.example` が出るので断ります。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
-- `from app.routes.user import user_bp, login` がエラーを出さない
+- `from app.routes.user import user_bp, login, urlsplit` がエラーを出さない
 - `user_bp.name` が `'user'` を返す
+- `urlsplit("//evil.example/").netloc` が `'evil.example'` を返す
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `ImportError: cannot import name 'LoginFrom' from 'app.forms.user'` | `LoginForm` の綴りが違う | `from app.forms.user import LoginForm, PasswordChangeForm, RegistrationForm` と見比べる |
+| `ImportError: cannot import name 'urlsplit' from 'app.routes.user'` | 1 つ目のブロックの `from urllib.parse import urlsplit` が無い | `# -*- coding: utf-8 -*-` の下に空行をはさんで足す |
 | `IndentationError: unindent does not match any outer indentation level` | `else:` の行の空白が `if` と `elif` の行と違う | `if`・`elif`・`else` の 3 行の先頭を空白 8 つにそろえる |
-| `SyntaxError: '(' was never closed` | `flash(` の後ろの `)` の行を写し忘れた | 3 つ目と 4 つ目のブロックの `flash(` から `)` までの 4 行を見比べる |
+| `SyntaxError: '(' was never closed` | `flash(` の後ろの `)` の行か、`if (` に対応する `):` の行を写し忘れた | 3 つ目と 4 つ目のブロックの `flash(` から `)` までの 4 行と、5 つ目のブロックの `if (` から `):` までの 5 行を見比べる |
 
 ### Step 2: ログイン画面を書く（17分）
 
@@ -319,7 +370,7 @@ app/templates/
 content %}
 <div class="container mt-4" style="max-width: 32rem">
   <h1 class="h3 mb-3">ログイン</h1>
-  <form method="POST" action="{{ url_for('user.login') }}">
+  <form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">
     {{ form.hidden_tag() }}
     {% for field in [form.email, form.password] %}
     <div class="mb-3">
@@ -346,7 +397,7 @@ content %}
 
 | 部分 | 意味 |
 |------|------|
-| `<form method="POST" action="{{ url_for('user.login') }}">` | ボタンを押したら、入力を POST で `/login` へ送る |
+| `<form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">` | ボタンを押したら、入力を POST で `/login` へ送る。今の URL に `next` があれば、送り先にも付ける |
 | `{{ form.hidden_tag() }}` | 画面に見えない入力欄を出す。中身は CSRF トークン（合言葉） |
 | `{% for field in [form.email, form.password] %}` | メールアドレスとパスワードの 2 つの欄に、同じ HTML を繰り返す |
 | `{{ field.label(class="form-label") }}` | 欄の見出し（`<label>`）。文字は `LoginForm` に書いた「メールアドレス」など |
@@ -355,13 +406,15 @@ content %}
 
 `field(…)` の括弧の中に書いた `class="form-control"` は、出てくる `<input>` にそのまま属性として付きます。Bootstrap の `form-control` は入力欄を横いっぱいの枠にする class です。`required=True` は `required` 属性になり、空のまま押すとブラウザが送る前に止めます。サーバーの `DataRequired()` と二重になりますが、ブラウザで止まれば注文を 1 回減らせます。
 
+`action` の `next=request.args.get('next')` は、Step 1 の 5 つ目のブロックに `next` を届けるための引数です。ブラウザは `action` に書いた URL へ POST を送るので、ここで `next` を落とすと、`/login?next=%2Fprofile` で画面を開いても POST は `/login` に届きます。そうなると `login` の中の `request.args.get("next", "")` は空になり、ログインした人はいつもトップページへ移ります。`url_for` は、URL の決まりに無い名前の引数を `?` の後ろに付けます。`next` が `/projects` なら `/login?next=/projects` を作り、`next` が無い（`None` の）ときは `?next=` を付けずに `/login` だけを作ります。
+
 `form.hidden_tag()` が今日の安全の要です。Day 11 では、画面を通らずに送ったので `csrf_token` が無いと断られました。この 1 行が画面を開くたびに合言葉を作り、`<input type="hidden" name="csrf_token" value="…">` として埋め込みます。合言葉がどう攻撃を防ぐかは Step 3 で説明します。
 
 ログインのボタンは `<button>` を直接書いています。Day 11 で `LoginForm` に送信ボタンの欄を作らなかったのはこのためです。
 
 #### 確認方法
 
-テンプレートの中の `url_for('user.login')` は、Step 3 で `user_bp` を登録するまで URL を作れません。今は Jinja がファイルを文法として読めるかだけを確かめます。
+テンプレートの中の `url_for('user.login', …)` は、Step 3 で `user_bp` を登録するまで URL を作れません。今は Jinja がファイルを文法として読めるかだけを確かめます。
 
 ```text
 poetry run flask shell
@@ -858,13 +911,13 @@ git log --oneline -1
 
 ```text
 [main 461c76a] ログイン画面とPostgreSQLのURLの書き換えを足す
- 4 files changed, 110 insertions(+)
+ 4 files changed, 120 insertions(+)
  create mode 100644 app/routes/user.py
  create mode 100644 app/templates/user/login.html
 461c76a ログイン画面とPostgreSQLのURLの書き換えを足す
 ```
 
-`4 files changed, 110 insertions(+)` は、4 つのファイルに足した 110 行です。先頭の 7 文字はあなたの画面では違う文字になります。
+`4 files changed, 120 insertions(+)` は、4 つのファイルに足した 120 行です。先頭の 7 文字はあなたの画面では違う文字になります。
 
 ![git status から git log までの結果](./screenshots/day12/git-commit.png)
 
