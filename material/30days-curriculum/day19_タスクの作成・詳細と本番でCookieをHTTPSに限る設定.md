@@ -34,16 +34,16 @@ Cookie の設定は今日の画面とつながっていません。Day 10 でロ
 | ステップ | 作業内容 | 所要時間 |
 |---------|---------|---------|
 | Step 1 | task_bp を登録し、本番の Cookie 設定を足す | 10分 |
-| Step 2 | 作成と詳細のビューを書く | 48分 |
+| Step 2 | 作成と詳細のビューを書く | 50分 |
 | Step 3 | 共通フォームを書く | 12分 |
 | Step 4 | 作成画面を書く | 12分 |
 | Step 5 | 詳細画面を書く | 20分 |
 | Step 6 | flask run で画面を開いて確かめる | 10分 |
 | Step 7 | git add と git commit でこの Day の終わりを残す | 3分 |
 
-**合計時間**: 約 115 分です。
+**合計時間**: 約 117 分です。
 
-表の分は手を動かす時間です。今日は `task.py` に書く行が多く、権限の判定の説明を読む時間も要ります。エラーを直す時間と合わせて 20 分ほどを足してください。全部で約 135 分です。
+表の分は手を動かす時間です。今日は `task.py` に書く行が多く、権限の判定の説明を読む時間も要ります。エラーを直す時間と合わせて 20 分ほどを足してください。全部で約 137 分です。
 
 ### Step 1: task_bp を登録し、本番の Cookie 設定を足す（10分）
 
@@ -118,9 +118,9 @@ ModuleNotFoundError: No module named 'app.routes.task'
 | `NameError: name 'task_bp' is not defined` | `from app.routes.task import task_bp` の行を書き忘れた | `from app.routes.project import project_bp` の下に足す |
 | `IndentationError: unexpected indent` | 足した行の字下げが周りの行とずれた | `create_app` の中の行と同じ空白 4 つにそろえる |
 
-### Step 2: 作成と詳細のビューを書く（48分）
+### Step 2: 作成と詳細のビューを書く（50分）
 
-タスクの URL を受け持つ `app/routes/task.py` を作ります。今日書くファイルの中で行数が最も多いファイルです。8 つのコードに分けて、上から順に書き足していきます。
+タスクの URL を受け持つ `app/routes/task.py` を作ります。今日書くファイルの中で行数が最も多いファイルです。9 つのコードに分けて、上から順に書き足していきます。
 
 ```text
 redmine-clone/
@@ -303,7 +303,7 @@ def create():
 
 #### 送られた内容でタスクを作る
 
-`create` を置き換えて、保存の処理を足します。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 16 行が入ります。
+保存の処理は 2 回に分けて `create` を置き換えます。1 回目は保存の骨組みです。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 15 行が入ります。
 
 ```python
 # filepath: app/routes/task.py
@@ -311,24 +311,24 @@ def create():
 # ...
     form = _task_form(projects)
     if form.validate_on_submit():
-        new_task = Task()
-        new_task.title = form.title.data
-        new_task.description = form.description.data
-        new_task.project_id = form.project_id.data
-        new_task.created_by = current_user.id
-        new_task.assignee_id = form.assignee_id.data or None
-        new_task.status = TaskStatus(form.status_id.data)
-        new_task.priority = form.priority.data
-        new_task.due_date = form.due_date.data
+        try:
+            new_task = Task()
+            new_task.title = form.title.data
 
-        db.session.add(new_task)
-        db.session.commit()
+            db.session.add(new_task)
+            db.session.commit()
 
-        flash("タスクが作成されました。", "success")
-        return redirect(url_for("task.detail", task_id=new_task.id))
+            flash("タスクが作成されました。", "success")
+            return redirect(url_for("task.detail", task_id=new_task.id))
+
+        except Exception:
+            db.session.rollback()
+            flash("タスクの作成に失敗しました。", "error")
 
     return render_template("task/new.html", form=form)
 ```
+
+この時点ではまだ保存できません。タイトルのほかの欄を入れていないからです。動かすのは 2 回目のコードを書いてからにします。
 
 1 つの `create` が、画面を出す GET と保存する POST の両方を受けます。どちらも上から順に同じ行を通ります。分かれ道は `validate_on_submit()` の結果の 1 か所です。
 
@@ -349,6 +349,29 @@ sequenceDiagram
 `validate_on_submit()` は、POST で送られてきて入力が全部正しいときだけ `True` を返します。GET のときと入力に誤りがあるときは `False` です。どちらも最後の `render_template` に進んで作成画面を出します。誤りがあれば、画面には入力欄の下にエラーの文が付きます。
 
 `SelectField` は、送られてきた値が `choices` の中にあるかも確かめます。他の人のプロジェクトの番号を手で書き換えて送っても `Not a valid choice.` で弾かれます。選択肢を「その人が使えるプロジェクト」だけで作ったので、この確かめがそのまま権限の判定になります。
+
+`try:` の下の行の途中で例外（Python が処理を続けられなくなったときに出すエラー）が起きると、残りの行を飛ばして `except Exception:` の下に進みます。Day 18 のプロジェクトの作成と同じ形です。`rollback` は書きかけの変更を取り消す命令です。画面には赤の枠で失敗を伝え、`if` を抜けて入力の残った作成画面を返します。Day 18 と違い、エラーの中身をターミナルに出す行はありません。
+
+2 回目は、入力欄の値をタスクに移す行を足します。`new_task.title = …` の行と `db.session.add(new_task)` の行の間に 7 行が入ります。
+
+```python
+# filepath: app/routes/task.py
+# ◆ create を置き換え
+# ...
+            new_task.title = form.title.data
+            new_task.description = form.description.data
+            new_task.project_id = form.project_id.data
+            new_task.created_by = current_user.id
+            new_task.assignee_id = form.assignee_id.data or None
+            new_task.status = TaskStatus(form.status_id.data)
+            new_task.priority = form.priority.data
+            new_task.due_date = form.due_date.data
+
+            db.session.add(new_task)
+# ...
+```
+
+先頭と最後の `# ...` は打ちません。`new_task.title` の行と `db.session.add` の行は 1 回目に書いた行です。字下げは `try:` の中なので空白 12 個です。
 
 保存の行で気をつける所は 3 つです。
 
@@ -773,7 +796,7 @@ False
 | プロジェクトの欄の下に `This field is required.` | プロジェクトを選ばずに保存した。「プロジェクトを選択」は `0` で、空と同じに扱われる | プロジェクトを選んで保存し直す |
 | 期限の欄の下に `期限は現在日付より後に設定してください` | 期限に今日より前の日を入れた | 今日より後の日付にする |
 | タイトルの欄から入力を促す吹き出しが出て、送信されない（英語の画面では `Please fill out this field.`） | タイトルが空。ブラウザが送る前に止めた | タイトルを入れる |
-| `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'task.detial'` で始まる文 | `url_for` の中の名前の綴りが違う。タスクは保存されている | 末尾の `Did you mean 'task.detail' instead?` を見て綴りを直す |
+| 保存を押すと作成画面に戻り、赤い枠で「タスクの作成に失敗しました。」と出る。ターミナルの `POST /tasks/create/` の行が `302` ではなく `200` になる | `try:` の中の行で例外が起きた。多いのは `url_for("task.detial", …)` のような名前の綴り違いで、このときタスクは保存済み | Step 2 の `try:` から `except` の上までの行を 1 字ずつ見比べる。保存済みのタスクは `/tasks/1/` のように番号で開ける |
 | プロジェクト一覧に戻され「このタスクにはアクセスできません。」と出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
 | 「404 ページが見つかりません」の画面 | その番号のタスクが無い | ターミナルの `GET /tasks/…/` の番号を見直す |
 
