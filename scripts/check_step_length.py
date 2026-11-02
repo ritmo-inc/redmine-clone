@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from typing import List, Tuple
 
+
 def check_file(file_path: Path) -> List[Tuple[int, str, int]]:
     """
     マークダウンファイルをチェックして、問題があるステップを返す
@@ -19,12 +20,12 @@ def check_file(file_path: Path) -> List[Tuple[int, str, int]]:
     """
     issues = []
 
-    with open(file_path, 'r', encoding='utf-8') as f:
+    with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
-        lines = content.split('\n')
+        lines = content.split("\n")
 
     # ステップごとにチェック
-    step_pattern = re.compile(r'^###\s+Step\s+\d+\.\d+:\s*(.+)', re.IGNORECASE)
+    step_pattern = re.compile(r"^###\s+Step\s+\d+\.\d+:\s*(.+)", re.IGNORECASE)
 
     current_step_line = None
     current_step_name = None
@@ -35,7 +36,7 @@ def check_file(file_path: Path) -> List[Tuple[int, str, int]]:
         if match:
             # 前のステップをチェック
             if current_step_line is not None:
-                code_lines = count_code_lines('\n'.join(current_step_content))
+                code_lines = count_code_lines("\n".join(current_step_content))
                 if code_lines > 30:
                     issues.append((current_step_line, current_step_name, code_lines))
 
@@ -48,11 +49,12 @@ def check_file(file_path: Path) -> List[Tuple[int, str, int]]:
 
     # 最後のステップをチェック
     if current_step_line is not None:
-        code_lines = count_code_lines('\n'.join(current_step_content))
+        code_lines = count_code_lines("\n".join(current_step_content))
         if code_lines > 30:
             issues.append((current_step_line, current_step_name, code_lines))
 
     return issues
+
 
 def count_code_lines(content: str) -> int:
     """
@@ -60,17 +62,18 @@ def count_code_lines(content: str) -> int:
 
     ```で囲まれたコードブロックの行数を合計します（コメント行も含む）
     """
-    code_blocks = re.findall(r'```[\s\S]*?```', content)
+    code_blocks = re.findall(r"```[\s\S]*?```", content)
     total_lines = 0
 
     for block in code_blocks:
         # コードブロックの開始行（```python など）と終了行（```）を除外
-        lines = block.split('\n')[1:-1]
+        lines = block.split("\n")[1:-1]
         # 空行を除外
         code_lines = [line for line in lines if line.strip()]
         total_lines += len(code_lines)
 
     return total_lines
+
 
 def main():
     """メイン処理"""
@@ -97,5 +100,6 @@ def main():
         print("\n✅ すべてのステップが30行以内に収まっています")
         sys.exit(0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

@@ -8,7 +8,7 @@ zip-export:
 		-x ".git/*" \
 		-x ".github/*" \
 		-x ".claude/*" \
-		-x "CLAUDE.md" \
+		-x "AGENTS.md" \
 		-x ".devcontainer/*" \
 		-x ".tool-versions" \
 		-x "material/*" \

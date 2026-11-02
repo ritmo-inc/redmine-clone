@@ -19,6 +19,17 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const prAuthor = context.payload.pull_request.user.login;
+            try {
+              await github.rest.issues.checkUserCanBeAssigned({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                assignee: prAuthor
+              });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.notice(`PR author ${prAuthor} is not assignable; leaving assignees unchanged.`);
+              return;
+            }
             await github.rest.issues.addAssignees({
               owner: context.repo.owner,
               repo: context.repo.repo,
