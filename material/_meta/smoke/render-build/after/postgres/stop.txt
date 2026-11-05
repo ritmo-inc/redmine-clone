@@ -1,0 +1,2 @@
+start pid=7058（pgid も同じ）を TERM で止めた後、pgrep -g 7058:
+pgid 7058 のプロセスは 0 件

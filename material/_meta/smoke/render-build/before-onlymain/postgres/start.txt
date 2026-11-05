@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgres/start.log）
+[2026-10-30 16:28:51 +0000] [4881] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:28:51 +0000] [4881] [INFO] Listening at: http://0.0.0.0:60621 (4881)
+[2026-10-30 16:28:51 +0000] [4881] [INFO] Using worker: sync
+[2026-10-30 16:28:51 +0000] [4885] [INFO] Booting worker with pid: 4885
+[2026-10-30 16:28:51 +0000] [4886] [INFO] Booting worker with pid: 4886
+[2026-10-30 16:28:51 +0000] [4887] [INFO] Booting worker with pid: 4887
+[2026-10-30 16:28:51 +0000] [4888] [INFO] Booting worker with pid: 4888
+[2026-10-30 16:28:51 +0000] [4889] [INFO] Booting worker with pid: 4889
+[2026-10-30 16:28:51 +0000] [4890] [INFO] Booting worker with pid: 4890
+[2026-10-30 16:28:51 +0000] [4891] [INFO] Booting worker with pid: 4891
+[2026-10-30 16:28:51 +0000] [4892] [INFO] Booting worker with pid: 4892
+[2026-10-30 16:28:51 +0000] [4893] [INFO] Booting worker with pid: 4893
+[2026-10-30 16:28:52,430] INFO in error_handler: Application startup
+[2026-10-30 16:28:52,500] INFO in error_handler: Application startup
+127.0.0.1 - - [30/Oct/2026:16:28:52 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 16:28:52,802] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,214] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,363] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,369] INFO in error_handler: Application startup
+[2026-10-30 16:28:53,439] INFO in error_handler: Application startup
+# ……
+127.0.0.1 - - [30/Oct/2026:16:28:58 +0000] "GET /user/1 HTTP/1.1" 500 4326 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:28:58 +0000] "GET /change_password HTTP/1.1" 200 4580 "-" "Python-urllib/3.13"
+[2026-10-30 16:28:58 +0000] [4891] [INFO] Worker exiting (pid: 4891)
+[2026-10-30 16:28:58 +0000] [4893] [INFO] Worker exiting (pid: 4893)
+[2026-10-30 16:28:58 +0000] [4890] [INFO] Worker exiting (pid: 4890)
+[2026-10-30 16:28:58 +0000] [4885] [INFO] Worker exiting (pid: 4885)
+[2026-10-30 16:28:58 +0000] [4889] [INFO] Worker exiting (pid: 4889)
+[2026-10-30 16:28:58 +0000] [4892] [INFO] Worker exiting (pid: 4892)
+[2026-10-30 16:28:58 +0000] [4887] [INFO] Worker exiting (pid: 4887)
+[2026-10-30 16:28:58 +0000] [4881] [INFO] Handling signal: term
+[2026-10-30 16:28:58 +0000] [4886] [INFO] Worker exiting (pid: 4886)
+[2026-10-30 16:28:58 +0000] [4888] [INFO] Worker exiting (pid: 4888)
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4889) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4890) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4891) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4892) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4893) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4885) was sent SIGTERM!
+[2026-10-30 16:28:58 +0000] [4881] [ERROR] Worker (pid:4887) was sent SIGTERM!
+[2026-10-30 16:28:59 +0000] [4881] [INFO] Shutting down: Master

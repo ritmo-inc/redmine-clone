@@ -1,0 +1,166 @@
+{
+    "rule": [
+        {
+            "id": "ja-technical-writing/sentence-length",
+            "options": {
+                "max": 120
+            }
+        },
+        {
+            "id": "ja-technical-writing/max-comma",
+            "options": {
+                "max": 3
+            }
+        },
+        {
+            "id": "ja-technical-writing/max-ten",
+            "options": {
+                "max": 3
+            }
+        },
+        {
+            "id": "ja-technical-writing/max-kanji-continuous-len",
+            "options": {
+                "max": 6
+            }
+        },
+        {
+            "id": "ja-technical-writing/no-mix-dearu-desumasu",
+            "options": {
+                "preferInHeader": "",
+                "preferInBody": "ですます",
+                "preferInList": "である",
+                "strict": false
+            }
+        },
+        {
+            "id": "ja-technical-writing/no-doubled-conjunction",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-doubled-conjunctive-particle-ga",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-double-negative-ja",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-doubled-joshi",
+            "options": {
+                "strict": false,
+                "allow": [
+                    "か",
+                    "が",
+                    "は",
+                    "も"
+                ]
+            }
+        },
+        {
+            "id": "ja-technical-writing/no-dropping-the-ra",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-nfd",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-hankaku-kana",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-invalid-control-character",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/ja-no-successive-word",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/ja-no-abusage",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/ja-no-redundant-expression",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/ja-unnatural-alphabet",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-unmatched-pair",
+            "options": {}
+        },
+        {
+            "id": "ja-technical-writing/no-zero-width-spaces",
+            "options": {}
+        },
+        {
+            "id": "ja-spacing/ja-nakaguro-or-halfwidth-space-between-katakana",
+            "options": {}
+        },
+        {
+            "id": "ja-spacing/ja-no-space-around-parentheses",
+            "options": {}
+        },
+        {
+            "id": "ja-spacing/ja-no-space-between-full-width",
+            "options": {}
+        },
+        {
+            "id": "ja-spacing/ja-space-between-half-and-full-width",
+            "options": {
+                "space": "always"
+            }
+        },
+        {
+            "id": "ja-spacing/ja-space-after-exclamation",
+            "options": {}
+        },
+        {
+            "id": "ja-spacing/ja-space-after-question",
+            "options": {}
+        },
+        {
+            "id": "@textlint-ja/ai-writing/no-ai-list-formatting",
+            "options": {}
+        },
+        {
+            "id": "@textlint-ja/ai-writing/no-ai-hype-expressions",
+            "options": {}
+        },
+        {
+            "id": "@textlint-ja/ai-writing/no-ai-emphasis-patterns",
+            "options": {}
+        },
+        {
+            "id": "@textlint-ja/ai-writing/ai-tech-writing-guideline",
+            "options": {
+                "severity": "info"
+            }
+        },
+        {
+            "id": "@textlint-ja/ai-writing/no-ai-colon-continuation",
+            "options": {}
+        }
+    ],
+    "filterRule": [
+        {
+            "id": "comments",
+            "options": {}
+        }
+    ],
+    "plugin": [
+        {
+            "id": "@textlint/textlint-plugin-text",
+            "options": {}
+        },
+        {
+            "id": "@textlint/textlint-plugin-markdown",
+            "options": {}
+        }
+    ],
+    "configBaseDir": "/home/user/redmine-clone"
+}

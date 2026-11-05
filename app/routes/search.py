@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
-"""検索機能のルート - Day 11: 検索機能"""
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from datetime import datetime, time
+
+from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
-from sqlalchemy import and_, or_
+from sqlalchemy import or_
 
 from app import db
 from app.forms.search import SearchForm
-from app.models.project import Project, project_members
+from app.models.project import Project
 from app.models.task import Task
+from app.routes.task import _accessible_projects
 
 search_bp = Blueprint("search", __name__, url_prefix="/search")
 
@@ -16,8 +18,10 @@ search_bp = Blueprint("search", __name__, url_prefix="/search")
 @search_bp.route("/")
 @login_required
 def index():
-    """検索画面メイン"""
-    form = SearchForm()
+    # URL の値（request.args）を全部の欄に入れる。何も保存しない GET なので CSRF の検査は外す
+    form = SearchForm(request.args, meta={"csrf": False})
+    # 空白だけのキーワードは条件なしとして扱う
+    form.keyword.data = (form.keyword.data or "").strip()
 
     # フォーム選択肢の設定
     setup_form_choices(form)
@@ -27,28 +31,22 @@ def index():
     projects = []
     total_count = 0
 
-    # URLパラメータから検索条件を取得
-    keyword = request.args.get("keyword", "").strip()
-    project_id = request.args.get("project_id", type=int)
-    status = request.args.get("status", "all")
-    priority = request.args.get("priority", "all")
-    assigned_to = request.args.get("assigned_to", type=int)
-
-    # 検索条件が指定されている場合は検索実行
-    if keyword or project_id or (status != "all") or (priority != "all") or assigned_to:
-        # フォームに検索条件を設定
-        form.keyword.data = keyword
-        form.project_id.data = project_id
-        form.status.data = status
-        form.priority.data = priority
-        form.assigned_to.data = assigned_to
-
+    # 条件があれば検索する。validate() は選択肢に無い値（status=xyz）や読めない日付を断る
+    if form.validate() and (
+        form.keyword.data
+        or form.project_id.data
+        or form.status.data != "all"
+        or form.priority.data != "all"
+        or form.assigned_to.data
+        or form.date_from.data
+        or form.date_to.data
+    ):
         # タスク検索
         tasks = search_tasks(form)
 
         # プロジェクト検索（キーワードがある場合のみ）
-        if keyword:
-            projects = search_projects(keyword)
+        if form.keyword.data:
+            projects = search_projects(form.keyword.data)
 
         total_count = len(tasks) + len(projects)
 
@@ -61,148 +59,21 @@ def index():
     )
 
 
-@search_bp.route("/quick")
-@login_required
-def quick_search():
-    """クイック検索（ナビバーから）"""
-    keyword = request.args.get("q", "").strip()
-
-    if not keyword:
-        return redirect(url_for("search.index"))
-
-    # 簡易検索実行
-    tasks = (
-        Task.query.filter(
-            and_(
-                # 自分が関わるタスクのみ
-                or_(
-                    Task.assignee_id == current_user.id,
-                    Task.created_by == current_user.id,
-                ),
-                # キーワード検索
-                or_(Task.title.contains(keyword), Task.description.contains(keyword)),
-            )
-        )
-        .order_by(Task.updated_at.desc())
-        .limit(20)
-        .all()
-    )
-
-    projects = get_user_projects_with_keyword(keyword)
-
-    return render_template(
-        "search/quick_results.html",
-        keyword=keyword,
-        tasks=tasks,
-        projects=projects,
-        total_count=len(tasks) + len(projects),
-    )
-
-
 def setup_form_choices(form):
-    """フォームの選択肢を設定"""
-    # プロジェクト選択肢
-    projects = get_user_projects()
-    form.project_id.choices = [("", "すべてのプロジェクト")] + [
-        (p.id, p.title) for p in projects
+    projects = sorted(_accessible_projects(), key=lambda p: p.name)
+    form.project_id.choices = [(0, "すべてのプロジェクト")] + [
+        (p.id, p.name) for p in projects
     ]
 
-    # 担当者選択肢
-    users = get_project_members()
-    form.assigned_to.choices = [("", "すべての担当者")] + [
-        (u.id, u.display_name or u.username) for u in users
+    members = {member.id: member for p in projects for member in p.members}
+    users = sorted(members.values(), key=lambda u: u.display_name or u.name)
+    form.assigned_to.choices = [(0, "すべての担当者")] + [
+        (u.id, u.display_name or u.name) for u in users
     ]
-
-
-def get_user_projects():
-    """ユーザーが関わるプロジェクト一覧を取得"""
-    # 作成したプロジェクト
-    owned_projects = Project.query.filter_by(created_by=current_user.id).all()
-
-    # メンバーとして参加しているプロジェクト
-    member_projects = (
-        db.session.query(Project)
-        .join(project_members)
-        .filter(project_members.c.user_id == current_user.id)
-        .all()
-    )
-
-    # 重複除去
-    project_ids = set()
-    all_projects = []
-    for project in owned_projects + member_projects:
-        if project.id not in project_ids:
-            all_projects.append(project)
-            project_ids.add(project.id)
-
-    return sorted(all_projects, key=lambda p: p.title)
-
-
-def get_user_projects_with_keyword(keyword):
-    """キーワードでプロジェクト検索"""
-    search_term = f"%{keyword}%"
-
-    # 作成したプロジェクト
-    owned_projects = Project.query.filter(
-        and_(
-            Project.created_by == current_user.id,
-            or_(Project.title.like(search_term), Project.description.like(search_term)),
-        )
-    ).all()
-
-    # メンバーとして参加しているプロジェクト
-    member_projects = (
-        db.session.query(Project)
-        .join(project_members)
-        .filter(
-            and_(
-                project_members.c.user_id == current_user.id,
-                or_(
-                    Project.title.like(search_term),
-                    Project.description.like(search_term),
-                ),
-            )
-        )
-        .all()
-    )
-
-    # 重複除去
-    project_ids = set()
-    all_projects = []
-    for project in owned_projects + member_projects:
-        if project.id not in project_ids:
-            all_projects.append(project)
-            project_ids.add(project.id)
-
-    return sorted(all_projects, key=lambda p: p.updated_at, reverse=True)[:10]
-
-
-def get_project_members():
-    """プロジェクトメンバー一覧を取得"""
-    # ユーザーが関わるプロジェクトのメンバーを取得
-    projects = get_user_projects()
-
-    user_ids = set()
-    users = []
-
-    for project in projects:
-        # プロジェクト作成者
-        if project.creator and project.creator.id not in user_ids:
-            users.append(project.creator)
-            user_ids.add(project.creator.id)
-
-        # プロジェクトメンバー
-        for member in project.members:
-            if member.id not in user_ids:
-                users.append(member)
-                user_ids.add(member.id)
-
-    return sorted(users, key=lambda u: u.display_name or u.name)
 
 
 def search_tasks(form):
-    """タスク検索の実行"""
-    query = Task.query
+    query = db.select(Task)
 
     # 自分が関わるタスクのみ
     query = query.filter(
@@ -213,7 +84,7 @@ def search_tasks(form):
     if form.keyword.data:
         keyword = f"%{form.keyword.data}%"
         query = query.filter(
-            or_(Task.title.like(keyword), Task.description.like(keyword))
+            or_(Task.title.ilike(keyword), Task.description.ilike(keyword))
         )
 
     # プロジェクトフィルター
@@ -234,13 +105,26 @@ def search_tasks(form):
 
     # 期限フィルター
     if form.date_from.data:
-        query = query.filter(Task.due_at >= form.date_from.data)
+        query = query.filter(Task.due_date >= form.date_from.data)
     if form.date_to.data:
-        query = query.filter(Task.due_at <= form.date_to.data)
+        # due_date は日時なので、終了日の 23:59:59.999999（time.max）まで含めて比べる
+        end_of_day = datetime.combine(form.date_to.data, time.max)
+        query = query.filter(Task.due_date <= end_of_day)
 
-    return query.order_by(Task.updated_at.desc()).limit(100).all()
+    query = query.order_by(Task.updated_at.desc()).limit(100)
+    return db.session.execute(query).scalars().all()
 
 
 def search_projects(keyword):
-    """プロジェクト検索の実行"""
-    return get_user_projects_with_keyword(keyword)[:20]
+    pattern = f"%{keyword}%"
+    project_ids = [p.id for p in _accessible_projects()]
+    query = (
+        db.select(Project)
+        .filter(
+            Project.id.in_(project_ids),
+            or_(Project.name.ilike(pattern), Project.description.ilike(pattern)),
+        )
+        .order_by(Project.updated_at.desc())
+        .limit(10)
+    )
+    return db.session.execute(query).scalars().all()

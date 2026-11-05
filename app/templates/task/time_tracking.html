@@ -1,184 +1,29 @@
-{% extends "base.html" %}
-
+{% extends "base.html" %} {% block title %}作業時間の記録{% endblock %}
 {% block content %}
-<!-- 作業時間記録画面 - Day 15 -->
 <div class="container mt-4">
-    <div class="row">
-        <div class="col-md-8">
-            <!-- パンくずナビ -->
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{{ url_for('project.list') }}">プロジェクト一覧</a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <a href="{{ url_for('project.detail', project_id=task.project.id) }}">
-                            {{ task.project.name }}
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <a href="{{ url_for('task.detail', task_id=task.id) }}">
-                            {{ task.title }}
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item active">作業時間記録</li>
-                </ol>
-            </nav>
+  <nav class="breadcrumb">
+    <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
+    <a class="breadcrumb-item" href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
+    <span class="breadcrumb-item active">作業時間の記録</span>
+  </nav>
+  <p>現在の作業時間: <strong>{{ task.time_spent|format_time }}</strong>
+    ／ 担当者: {{ task.assignee.name if task.assignee else '未割り当て' }}</p>
 
-            <!-- タスク情報 -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-tasks"></i>
-                        タスク情報
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <h6>{{ task.title }}</h6>
-                    <p class="text-muted">{{ task.description or '説明なし' }}</p>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <small class="text-muted">現在の作業時間:</small>
-                            <strong class="d-block">{{ task.time_spent or 0 }}時間</strong>
-                        </div>
-                        <div class="col-md-6">
-                            <small class="text-muted">担当者:</small>
-                            <strong class="d-block">{{ task.assigned_user.username if task.assigned_user else '未割り当て' }}</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <form method="POST" class="mb-4">
+    {{ form.hidden_tag() }}
+    {{ form.hours.label(class="form-label") }}
+    {{ form.hours(class="form-control w-auto") }}
+    {% for error in form.hours.errors %}
+    <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary mt-2">{{ form.submit.label.text }}</button>
+  </form>
 
-            <!-- 作業時間記録フォーム -->
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-clock"></i>
-                        作業時間を記録
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <!-- 詳細フォーム -->
-                    <form method="POST" class="mb-4">
-                        {{ form.hidden_tag() }}
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    {{ form.hours.label(class="form-label") }}
-                                    {{ form.hours(class="form-control") }}
-                                    {% if form.hours.errors %}
-                                        <div class="invalid-feedback d-block">
-                                            {% for error in form.hours.errors %}
-                                                <div>{{ error }}</div>
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label class="form-label">クイック入力</label>
-                                    <div class="btn-group d-flex" role="group">
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="0.5">30分</button>
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="1">1時間</button>
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="2">2時間</button>
-                                        <button type="button" class="btn btn-outline-primary quick-time-btn" data-hours="4">4時間</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            {{ form.description.label(class="form-label") }}
-                            {{ form.description(class="form-control", rows="3", placeholder="何の作業をしましたか？（任意）") }}
-                            {% if form.description.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in form.description.errors %}
-                                        <div>{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ url_for('task.detail', task_id=task.id) }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-arrow-left"></i>
-                                戻る
-                            </a>
-                            <button type="submit" name="hours" class="btn btn-primary">
-                                <i class="fas fa-save"></i>
-                                作業時間を記録
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- サイドバー -->
-        <div class="col-md-4">
-            <!-- クイック作業時間記録 -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h6 class="mb-0">
-                        <i class="fas fa-stopwatch"></i>
-                        クイック記録
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <form method="POST" id="quickTimeForm">
-                        {{ quick_form.hidden_tag() }}
-
-                        <div class="form-group mb-3">
-                            {{ quick_form.quick_time.label(class="form-label") }}
-                            {{ quick_form.quick_time(class="form-select") }}
-                        </div>
-
-                        <button type="submit" name="quick_time" class="btn btn-success btn-sm w-100">
-                            <i class="fas fa-plus"></i>
-                            すぐに記録
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- 最近の作業時間記録 -->
-            <div class="card">
-                <div class="card-header">
-                    <h6 class="mb-0">
-                        <i class="fas fa-history"></i>
-                        作業履歴
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="text-center text-muted">
-                        <i class="fas fa-info-circle"></i>
-                        <small>作業履歴機能は今後追加予定です</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+  <h2 class="h5">クイック記録</h2>
+  <form method="POST" class="d-flex gap-2">
+    {{ quick_form.hidden_tag() }}
+    {{ quick_form.quick_time(class="form-select w-auto") }}
+    <button type="submit" class="btn btn-success">記録</button>
+  </form>
 </div>
-
-<!-- JavaScript for Quick Time Buttons -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // クイックタイムボタンの処理
-    const quickTimeBtns = document.querySelectorAll('.quick-time-btn');
-    const hoursInput = document.getElementById('hours');
-
-    quickTimeBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const hours = this.dataset.hours;
-            hoursInput.value = hours;
-
-            // アクティブ状態の管理
-            quickTimeBtns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-        });
-    });
-});
-</script>
 {% endblock %}

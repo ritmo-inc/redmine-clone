@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        python-version: ["3.11.11"]
+        python-version: ["3.14"]
 
     steps:
       - uses: actions/checkout@v4
@@ -30,9 +30,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # なぜ: lock を作った版と同じ Poetry にそろえる（版を変えるときは render.yaml の POETRY_VERSION と一緒に）。
       - name: Install Poetry
         run: |
-          curl -sSL https://install.python-poetry.org | python3 -
+          curl -sSL https://install.python-poetry.org | python3 - --version 2.5.1
 
       - name: Configure Poetry
         run: |

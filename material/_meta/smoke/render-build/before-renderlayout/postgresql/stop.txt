@@ -1,0 +1,2 @@
+start pid=4420（pgid も同じ）を TERM で止めた後、pgrep -g 4420:
+pgid 4420 のプロセスは 0 件

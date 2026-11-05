@@ -1,216 +1,49 @@
-{% extends "base.html" %} {% block title %}{{ project.title }} - メンバー管理{%
-endblock %} {% block content %}
+{% extends "base.html" %} {% block title %}{{ project.name }} - メンバー{% endblock %}
+{% block content %}
 <div class="container mt-4">
-  <!-- パンくずリスト -->
-  <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item">
-        <a href="{{ url_for('main.index') }}" class="text-decoration-none">
-          <i class="bi bi-house-door"></i> ホーム
-        </a>
-      </li>
-      <li class="breadcrumb-item">
-        <a
-          href="{{ url_for('project.list_projects') }}"
-          class="text-decoration-none"
-        >
-          <i class="bi bi-kanban"></i> プロジェクト一覧
-        </a>
-      </li>
-      <li class="breadcrumb-item">
-        <a
-          href="{{ url_for('project.detail', project_id=project.id) }}"
-          class="text-decoration-none"
-        >
-          {{ project.title }}
-        </a>
-      </li>
-      <li class="breadcrumb-item active" aria-current="page">メンバー管理</li>
-    </ol>
+  <nav class="breadcrumb">
+    <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
+    <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a>
+    <span class="breadcrumb-item active">メンバー</span>
   </nav>
 
-  <div class="row">
-    <div class="col-md-8">
-      <!-- プロジェクトメンバー一覧 -->
-      <div class="card shadow-sm mb-4">
-        <div
-          class="card-header d-flex justify-content-between align-items-center"
-        >
-          <h5 class="card-title mb-0">
-            <i class="bi bi-people"></i> プロジェクトメンバー
-          </h5>
-        </div>
-        <div class="card-body">
-          {% if project.members.count() > 0 %}
-          <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead class="table-light">
-                <tr>
-                  <th>メンバー</th>
-                  <th class="text-center">担当タスク</th>
-                  <th>役割</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for member in project.members %}
-                <tr>
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <div class="avatar-circle bg-primary text-white me-3">
-                        {{ member.name[0] }}
-                      </div>
-                      <div>
-                        <div class="fw-bold">{{ member.name }}</div>
-                        <small class="text-muted">{{ member.email }}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="text-center">
-                    {% set member_tasks = member.assigned_tasks.filter_by(project_id=project.id).count() %}
-                    <span class="badge bg-info">{{ member_tasks }}</span>
-                  </td>
-                  <td>
-                    {% if project.created_by == member.id %}
-                    <span class="badge bg-primary">作成者</span>
-                    {% else %}
-                    <span class="badge bg-secondary">メンバー</span>
-                    {% endif %}
-                  </td>
-                  <td class="text-end">
-                    {% if can_manage and project.created_by != member.id %}
-                    <form
-                      action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}"
-                      method="POST"
-                      onsubmit="return confirm('{{ member.name }}をプロジェクトから削除してもよろしいですか？');"
-                    >
-                      <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ csrf_token() }}"
-                      />
-                      <button
-                        type="submit"
-                        class="btn btn-sm btn-outline-danger"
-                      >
-                        <i class="bi bi-x-lg"></i> 削除
-                      </button>
-                    </form>
-                    {% endif %}
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% else %}
-          <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i>
-            プロジェクトにメンバーが登録されていません。
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <!-- メンバー追加フォーム -->
-      {% if can_manage and form.user_id.choices|length > 0 %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="bi bi-person-plus"></i> メンバー追加
-          </h5>
-        </div>
-        <div class="card-body">
-          <form
-            action="{{ url_for('project.add_member', project_id=project.id) }}"
-            method="POST"
-          >
-            {{ form.csrf_token }}
-
-            <div class="mb-3">
-              {{ form.user_id.label(class="form-label") }} {{
-              form.user_id(class="form-select") }} {% for error in
-              form.user_id.errors %}
-              <div class="invalid-feedback d-block">{{ error }}</div>
-              {% endfor %}
-            </div>
-
-            <div class="d-grid">{{ form.submit(class="btn btn-primary") }}</div>
+  <table class="table align-middle">
+    <thead>
+      <tr><th>メンバー</th><th>担当タスク</th><th>役割</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for member in project.members %}
+      <tr>
+        <td>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
+        <td>{{ member.assigned_tasks|selectattr("project_id", "equalto", project.id)|list|length }}</td>
+        <td>{{ "作成者" if project.created_by == member.id else "メンバー" }}</td>
+        <td>
+          {% if can_manage and project.created_by != member.id %}
+          <form action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}" method="POST"
+            onsubmit="return confirm('このメンバーをプロジェクトから外してもよろしいですか？')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-sm btn-outline-danger">外す</button>
           </form>
-        </div>
-      </div>
-      {% elif can_manage %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="bi bi-person-plus"></i> メンバー追加
-          </h5>
-        </div>
-        <div class="card-body">
-          <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i> 追加できるユーザーがいません。
-          </div>
-        </div>
-      </div>
-      {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-muted">メンバーが登録されていません。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 
-      <!-- プロジェクト情報 -->
-      <div class="card shadow-sm">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="bi bi-info-circle"></i> プロジェクト情報
-          </h5>
-        </div>
-        <div class="card-body">
-          <p><strong>プロジェクト名:</strong> {{ project.title }}</p>
-          <p>
-            <strong>ステータス:</strong>
-            <span
-              class="badge bg-{{ 'success' if project.status == 'completed' else 'primary' }}"
-            >
-              {{ project.status }}
-            </span>
-          </p>
-          <p>
-            <strong>作成者:</strong>
-            {% set creator =
-            project.members.filter_by(id=project.created_by).first() %} {% if
-            creator %}{{ creator.name }}{% else %}不明{% endif %}
-          </p>
-          <p><strong>メンバー数:</strong> {{ project.members.count() }}</p>
-          <p>
-            <strong>作成日:</strong> {{ project.created_at.strftime('%Y-%m-%d')
-            }}
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<style>
-.avatar-circle {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-}
-</style>
-{% endblock %}
-          <a
-            href="{{ url_for('project.detail', project_id=project.id) }}"
-            class="btn btn-outline-primary btn-sm"
-          >
-            <i class="bi bi-arrow-left"></i> プロジェクト詳細に戻る
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
+  {% if can_manage %}
+  <h2 class="h5">メンバー追加</h2>
+  {% if form.user_id.choices %}
+  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2">
+    {{ form.csrf_token }}
+    {{ form.user_id(class="form-select w-auto") }}
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+  {% else %}
+  <p class="text-muted">追加できるユーザーがいません。</p>
+  {% endif %}
+  {% endif %}
 </div>
 {% endblock %}

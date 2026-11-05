@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgresql/start.log）
+[2026-10-30 16:33:13,770] INFO in error_handler: Application startup
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> a746d6870e5f, create users projects tasks comments
+[2026-10-30 16:33:14,929] INFO in error_handler: Application startup
+[2026-10-30 16:33:14 +0000] [8710] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:33:14 +0000] [8710] [INFO] Listening at: http://0.0.0.0:46197 (8710)
+[2026-10-30 16:33:14 +0000] [8710] [INFO] Using worker: sync
+[2026-10-30 16:33:14 +0000] [8720] [INFO] Booting worker with pid: 8720
+[2026-10-30 16:33:15 +0000] [8721] [INFO] Booting worker with pid: 8721
+[2026-10-30 16:33:15 +0000] [8722] [INFO] Booting worker with pid: 8722
+[2026-10-30 16:33:15 +0000] [8723] [INFO] Booting worker with pid: 8723
+[2026-10-30 16:33:15 +0000] [8724] [INFO] Booting worker with pid: 8724
+[2026-10-30 16:33:15 +0000] [8725] [INFO] Booting worker with pid: 8725
+[2026-10-30 16:33:15 +0000] [8726] [INFO] Booting worker with pid: 8726
+[2026-10-30 16:33:15 +0000] [8727] [INFO] Booting worker with pid: 8727
+[2026-10-30 16:33:15 +0000] [8728] [INFO] Booting worker with pid: 8728
+127.0.0.1 - - [30/Oct/2026:16:33:15 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+127.0.0.1 - - [30/Oct/2026:16:33:20 +0000] "GET /health HTTP/1.1" 200 16 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:33:20 +0000] "GET /login HTTP/1.1" 200 3429 "-" "Python-urllib/3.13"
+# ……
+127.0.0.1 - - [30/Oct/2026:16:33:26 +0000] "GET /profile HTTP/1.1" 200 4120 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+127.0.0.1 - - [30/Oct/2026:16:33:26 +0000] "GET /profile/edit HTTP/1.1" 200 4335 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+127.0.0.1 - - [30/Oct/2026:16:33:26 +0000] "GET /users HTTP/1.1" 200 8829 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+127.0.0.1 - - [30/Oct/2026:16:33:26 +0000] "GET /user/1 HTTP/1.1" 200 3819 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+127.0.0.1 - - [30/Oct/2026:16:33:26 +0000] "GET /change_password HTTP/1.1" 200 5050 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36"
+[2026-10-30 16:33:27 +0000] [8728] [INFO] Worker exiting (pid: 8728)
+[2026-10-30 16:33:27 +0000] [8722] [INFO] Worker exiting (pid: 8722)
+[2026-10-30 16:33:27 +0000] [8726] [INFO] Worker exiting (pid: 8726)
+[2026-10-30 16:33:27 +0000] [8727] [INFO] Worker exiting (pid: 8727)
+[2026-10-30 16:33:27 +0000] [8710] [INFO] Handling signal: term
+[2026-10-30 16:33:27 +0000] [8723] [INFO] Worker exiting (pid: 8723)
+[2026-10-30 16:33:27 +0000] [8725] [INFO] Worker exiting (pid: 8725)
+[2026-10-30 16:33:27 +0000] [8710] [ERROR] Worker (pid:8727) was sent SIGTERM!
+[2026-10-30 16:33:27 +0000] [8710] [ERROR] Worker (pid:8728) was sent SIGTERM!
+[2026-10-30 16:33:27 +0000] [8710] [ERROR] Worker (pid:8726) was sent SIGTERM!
+[2026-10-30 16:33:27 +0000] [8721] [INFO] Worker exiting (pid: 8721)
+[2026-10-30 16:33:27 +0000] [8724] [INFO] Worker exiting (pid: 8724)
+[2026-10-30 16:33:27 +0000] [8720] [INFO] Worker exiting (pid: 8720)
+[2026-10-30 16:33:27 +0000] [8710] [ERROR] Worker (pid:8722) was sent SIGTERM!
+[2026-10-30 16:33:28 +0000] [8710] [INFO] Shutting down: Master

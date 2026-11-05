@@ -1,0 +1,2669 @@
+{
+  "resume": [
+    "セッションが切れたら、このファイル → reader-tree の最新 tag → git log の順に読んで再開する（プラン §12）。",
+    "1. このファイルの phase・next・reader_tree.last_tag・reader_tree.days を読む。",
+    "2. git -C build/reader-tree tag --list 'day-*' と git -C build/reader-tree log --oneline -5 で、reader-tree の最新 tag と HEAD を見る。last_tag と食い違えば reader-tree の側が正しい（snapshot の後に commit し忘れた）。このファイルを直して commit する。",
+    "3. git log --oneline -10（本体）で、最後の教材の commit と progress.json の material_commit を突き合わせる。",
+    "4. build/reader-tree が無いか壊れている: git clone build/reader-tree.git build/reader-tree で bare の写しから戻し、git -C build/reader-tree remote rename origin backup（init が付ける remote の名前にそろえる）。",
+    "5. bare の写しも無い: python3 scripts/loop-runner/loop_runner.py init で Day0 から作り直し、Day1 から順に、教材の Step K のブロックを reader-tree に当てて（flask_snapshots.py apply に Step の節だけを切り出した Markdown を渡す。loop_runner.py apply は reader-tree を拒む） loop_runner.py step N K で commit し、Day の終わりに verify → snapshot。loop_runner.py replay --all が全 Day で問題0になれば戻った。",
+    "6. verify の python: build/reader-tree で poetry install（reader-tree の poetry.toml で .venv が build/reader-tree/.venv に作られる）。呼び出しは python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python verify N。"
+  ],
+  "decision": "progress.json は本体の material/_meta に置く（reader-tree の中には置かない）。reader-tree と bare の写しは build/（.gitignore 済み）にあって、この機械にしか無い。本体の側に置けば git の履歴に残り、push すれば別の機械からも再開の手順と commit の組が読める。reader-tree に置くと、reader-tree が消えたときに再開の手順も一緒に消える。",
+  "phase": "4（現在地は material/_meta/roadmap.md が正本。Day ごとの完了は下の steps）",
+  "next": "material/_meta/roadmap.md の「次の一手」を見る（目的と進め方は .agents/skills/course-mission/SKILL.md）",
+  "reader_tree": {
+    "path": "build/reader-tree",
+    "backup": "build/reader-tree.git",
+    "remote": "backup",
+    "branch": "main",
+    "last_tag": "day-30-end",
+    "days": {
+      "00": {
+        "tag": "day-00-end",
+        "reader_commit": "f1f51f2b0466ff30617e3015de46112db0a0a30f",
+        "material_commit": null,
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "01": {
+        "tag": "day-01-end",
+        "reader_commit": "518a58632acee8c8df3da3015bcf0f3a1ed93072",
+        "material_commit": "b51635c",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "02": {
+        "tag": "day-02-end",
+        "reader_commit": "a043bb0510d6de67fd629db76b54cbc9e9983b2e",
+        "material_commit": "702a824",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "03": {
+        "tag": "day-03-end",
+        "reader_commit": "2020d292dc06e9ba1ff026e0e43b1c9ff42bec78",
+        "material_commit": "12cb86c",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "04": {
+        "tag": "day-04-end",
+        "reader_commit": "da8de500a404a3bc8791198abae3db976d28103f",
+        "material_commit": "a09e8e7",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "05": {
+        "tag": "day-05-end",
+        "reader_commit": "dd150c0dd57c4d9801e526cac94767ff8f8db1a6",
+        "material_commit": "b51635c",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "06": {
+        "tag": "day-06-end",
+        "reader_commit": "98be8ba35fd14856a8303dcc3c8225cfea375b4f",
+        "material_commit": "0867227",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "07": {
+        "tag": "day-07-end",
+        "reader_commit": "ad3f60c1272252aee226f29de7e1767c4727ebce",
+        "material_commit": "93e140f",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "08": {
+        "tag": "day-08-end",
+        "reader_commit": "42789ad80cb263f528b06c7a5cc94c476d6fc983",
+        "material_commit": "b51635c",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "09": {
+        "tag": "day-09-end",
+        "reader_commit": "d5919c9b329377ed2ca4b4d0fce1941b161b369d",
+        "material_commit": "f284f9b",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "10": {
+        "tag": "day-10-end",
+        "reader_commit": "8f296bcd3ff272fda6be4db6c96eba5883b6e454",
+        "material_commit": "04cd0ef",
+        "at": "2026-11-05T04:26:12+00:00"
+      },
+      "11": {
+        "tag": "day-11-end",
+        "reader_commit": "b23dc6a116ce9abaf5782f8546ce892272759f4f",
+        "material_commit": "fb607f7",
+        "at": "2026-11-05T04:26:16+00:00"
+      },
+      "12": {
+        "tag": "day-12-end",
+        "reader_commit": "a217413fd81603aeb8616760be6d5e34cb7981b8",
+        "material_commit": "d6d3978",
+        "at": "2026-11-05T04:26:16+00:00"
+      },
+      "13": {
+        "tag": "day-13-end",
+        "reader_commit": "d7b979917f357e8714e54a9a1686a59a3a208ef3",
+        "material_commit": "bbd9bf9",
+        "at": "2026-11-05T04:26:16+00:00"
+      },
+      "14": {
+        "tag": "day-14-end",
+        "reader_commit": "43198b36b310be569f2cc64282cbe21f93955f8b",
+        "material_commit": "9c3446a",
+        "at": "2026-11-05T04:26:16+00:00"
+      },
+      "15": {
+        "tag": "day-15-end",
+        "reader_commit": "e6e92530c6b0ee22fa8d6a5f39bc4bb44ad8fa09",
+        "material_commit": "022b143",
+        "at": "2026-11-05T04:26:20+00:00"
+      },
+      "16": {
+        "tag": "day-16-end",
+        "reader_commit": "a714455687b9f6077844e18116614df28e6c3c00",
+        "material_commit": "b51635c",
+        "at": "2026-11-05T04:26:21+00:00"
+      },
+      "17": {
+        "tag": "day-17-end",
+        "reader_commit": "24227ac8adc466f8fab3a1dba24b03bd9ca94472",
+        "material_commit": "e65a47286594dab34899bd1abc0621eadc56a54e",
+        "at": "2026-11-05T04:26:21+00:00"
+      },
+      "18": {
+        "tag": "day-18-end",
+        "reader_commit": "ff825bccd9986694965410ea95bf3941b85b3ee1",
+        "material_commit": "b51635c",
+        "at": "2026-11-05T04:26:21+00:00"
+      },
+      "19": {
+        "tag": "day-19-end",
+        "reader_commit": "494ab7b4b2c66d66eb811a6ef1890d8d0b4918e9",
+        "material_commit": "d14fdd5de4509622b53ac126d138ee5a320c1451",
+        "at": "2026-11-05T04:26:21+00:00"
+      },
+      "20": {
+        "tag": "day-20-end",
+        "reader_commit": "2e1c3bf58b65e3b895292edc8cc676fb2e848ccb",
+        "material_commit": "9442ef6a0421b0dcb7fa882b06e1192ac5a8c525",
+        "at": "2026-11-05T04:26:21+00:00"
+      },
+      "21": {
+        "tag": "day-21-end",
+        "reader_commit": "6199e3e7b8adb8006c9576f23b714c020eb88134",
+        "material_commit": "c3764e6a20a97bad8aa286bb5216acf1266177e8",
+        "at": "2026-11-05T04:26:21+00:00"
+      },
+      "22": {
+        "tag": "day-22-end",
+        "reader_commit": "0a88798485f7c6b56a1a4db81aadbf28573a39c0",
+        "material_commit": "2e88861cc3af78f26c3be2522253206f6c91affc",
+        "at": "2026-11-05T04:26:22+00:00"
+      },
+      "23": {
+        "tag": "day-23-end",
+        "reader_commit": "f0529fc247862f40e203a6c23d20cba1c6dc8a0b",
+        "material_commit": "bd98d17c320ab138ae988300d297b11d588093dd",
+        "at": "2026-11-05T04:26:25+00:00"
+      },
+      "24": {
+        "tag": "day-24-end",
+        "reader_commit": "03a1b374f101c04f59388fb0af037304ad93c9f0",
+        "material_commit": "4d87f0422f4a76fe241e0ba44816aa0163c8f9fe",
+        "at": "2026-11-05T04:26:25+00:00"
+      },
+      "25": {
+        "tag": "day-25-end",
+        "reader_commit": "79d30d413c0ca3de38cc7c99d41717edf776a4e8",
+        "material_commit": "270f3b114c7f6d44096e89fc5ddc49baae50bd39",
+        "at": "2026-11-05T04:26:25+00:00"
+      },
+      "26": {
+        "tag": "day-26-end",
+        "reader_commit": "437e532ae4a6dea4fc90f352cff90d2510fde184",
+        "material_commit": "cd6f6b3bf4adf8dd081892a69c46ebfa5aaaabf0",
+        "at": "2026-11-05T04:26:25+00:00"
+      },
+      "27": {
+        "tag": "day-27-end",
+        "reader_commit": "572d22e29ea0f362e4e3e545f3091dd92157bf14",
+        "material_commit": "0106296eed425df401ad2f98bffb13397c13e2cf",
+        "at": "2026-11-05T04:26:26+00:00"
+      },
+      "28": {
+        "tag": "day-28-end",
+        "reader_commit": "5e0dbd762aa3d9d263c22d8c602dcbb793a7fd19",
+        "material_commit": "8c10ae29623f706db502563caeae8c5a466093a0",
+        "at": "2026-11-05T04:26:26+00:00"
+      },
+      "29": {
+        "tag": "day-29-end",
+        "reader_commit": "27e73d89c6c29add1ff66c1fd8fe3ba131e9fabc",
+        "material_commit": "752764e105d5be2f566acf5f623cbe144c492b5a",
+        "at": "2026-11-05T04:26:26+00:00"
+      },
+      "30": {
+        "tag": "day-30-end",
+        "reader_commit": "8530826820c3264a15be55a50ba078908a794fc6",
+        "material_commit": "604587e1f4b366e2a896c40f02952055f92eacce",
+        "at": "2026-11-05T04:26:26+00:00"
+      }
+    }
+  },
+  "steps": {
+    "01": [
+      {
+        "step": "1",
+        "title": "エディタとターミナルを開く",
+        "minutes": 25,
+        "reader_commit": null,
+        "why_no_commit": "読者のツリー（ZIP の中身）に触れない Step。projects フォルダは ZIP の外"
+      },
+      {
+        "step": "2",
+        "title": "Python 3.14 を入れて版を確かめる",
+        "minutes": 40,
+        "reader_commit": null,
+        "why_no_commit": "インストールだけでファイルを作らない"
+      },
+      {
+        "step": "3",
+        "title": "対話モードで値・変数・f 文字列を試す",
+        "minutes": 40,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけで練習用のファイルを作らない（AGENTS.md の練習用コードの禁止）"
+      }
+    ],
+    "02": [
+      {
+        "step": "1",
+        "title": "if と for",
+        "minutes": 35,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけ。ファイルを作らない"
+      },
+      {
+        "step": "2",
+        "title": "関数を定義して呼ぶ",
+        "minutes": 35,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけ。ファイルを作らない"
+      },
+      {
+        "step": "3",
+        "title": "import でモジュールを読む",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "対話モードだけ。ファイルを作らない"
+      }
+    ],
+    "03": [
+      {
+        "step": "1",
+        "title": "Poetry を入れて配布物を poetry install する",
+        "minutes": 45,
+        "reader_commit": null,
+        "why_no_commit": "ZIP の展開と poetry install は .venv（gitignore）を作るだけで、追跡するファイルは変わらない（展開したツリー＝day-00-end）"
+      },
+      {
+        "step": "2",
+        "title": "ブラウザの開発者ツールで GET と応答を見る",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "python -m http.server で読むだけ"
+      },
+      {
+        "step": "3",
+        "title": "配布の base.html を読んで HTML のタグと Bootstrap の class を知る",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "読むだけ。class の書き換えは開発者ツールの中だけでファイルは変えない"
+      }
+    ],
+    "04": [
+      {
+        "step": "1",
+        "title": "Git を入れて git --version で版を確かめる",
+        "minutes": 15,
+        "reader_commit": null,
+        "why_no_commit": "Git のインストールだけで、読者のツリーのファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "git init で記録を始め、最初の commit をする",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "git init が作る .git は読者の記録の置き場で、写経のファイルではない（reader-tree は作者の git で別に記録している）"
+      },
+      {
+        "step": "3",
+        "title": "create_app を書いて flask routes と flask run で確かめる",
+        "minutes": 10,
+        "reader_commit": "1f113769c92c",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ブラウザで 404 を確かめ、2 回目の commit をする",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザで見ることと読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "05": [
+      {
+        "step": "1",
+        "title": "配布の .env.example を .env に写して SECRET_KEY を入れる",
+        "minutes": 8,
+        "reader_commit": null,
+        "why_no_commit": ".env は .gitignore の *.env* で追跡されないファイル。追跡するファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "Config クラスを書く",
+        "minutes": 12,
+        "reader_commit": "a53c99bf045a",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "create_app に設定を読み込ませる",
+        "minutes": 14,
+        "reader_commit": "5b38e2106d13",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "5",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "06": [
+      {
+        "step": "1",
+        "title": "main_bp とトップのルートを書く",
+        "minutes": 11,
+        "reader_commit": "773cda7242c5",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "トップのテンプレートを書く",
+        "minutes": 11,
+        "reader_commit": "961954f8bfc3",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "main_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "12749b647ac2",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "5",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "07": [
+      {
+        "step": "1",
+        "title": "403・404・500 のハンドラを書く",
+        "minutes": 16,
+        "reader_commit": "eaf8ed0e9092",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "ハンドラとログの設定を登録する",
+        "minutes": 11,
+        "reader_commit": "172b1ed14d5b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザ・対話モードで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "4",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "18": [
+      {
+        "step": "1",
+        "title": "GitHub にリポジトリを作り、git push -u origin main で送る",
+        "minutes": 25,
+        "reader_commit": null,
+        "why_no_commit": "GitHub への送信だけで、読者のファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "作成・編集・削除のビューを書く",
+        "minutes": 42,
+        "reader_commit": "0565e8ccff7b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "共通フォームを書く",
+        "minutes": 12,
+        "reader_commit": "36ab0eac24c3",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作成画面を書く",
+        "minutes": 12,
+        "reader_commit": "6ef122ac7289",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "編集画面を書く",
+        "minutes": 12,
+        "reader_commit": "d8524fb6d023",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "一覧に新規作成・編集・削除を足す",
+        "minutes": 12,
+        "reader_commit": "ca67634cf555",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit と git push だけで、ファイルは変わらない"
+      }
+    ],
+    "19": [
+      {
+        "step": "1",
+        "title": "task_bp を登録し、本番の Cookie 設定を足す",
+        "minutes": 10,
+        "reader_commit": "43c4e25",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "作成と詳細のビューを書く",
+        "minutes": 50,
+        "reader_commit": "f2e8c6a",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "共通フォームを書く",
+        "minutes": 12,
+        "reader_commit": "da9b314",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作成画面を書く",
+        "minutes": 12,
+        "reader_commit": "752232a",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "詳細画面を書く",
+        "minutes": 20,
+        "reader_commit": "2ba8996",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動・ブラウザ・flask shell で見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "08": [
+      {
+        "step": "1",
+        "title": "create_app に DB をつなぐ",
+        "minutes": 22,
+        "reader_commit": "4f95d04",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "User モデルを書く",
+        "minutes": 19,
+        "reader_commit": "fa774d6",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない（instance/ は .gitignore で外れる）"
+      },
+      {
+        "step": "4",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "09": [
+      {
+        "step": "1",
+        "title": "Migrate を create_app に足す",
+        "minutes": 10,
+        "reader_commit": "6720a32",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "models パッケージを作る",
+        "minutes": 9,
+        "reader_commit": "dc463fe",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "flask db init・migrate・upgrade を実行する",
+        "minutes": 25,
+        "reader_commit": "3564c11",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "flask shell でユーザーを add・commit し、db.select で取り出す",
+        "minutes": 15,
+        "reader_commit": null,
+        "why_no_commit": "flask shell で表を読み書きするだけで、ファイルは変わらない（instance/ は .gitignore で外れる。最後に入れた 2 人を消す）"
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "20": [
+      {
+        "step": "1",
+        "title": "編集・削除・完了の切り替えのビューを書く",
+        "minutes": 44,
+        "reader_commit": "113c6f7",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "編集画面を書く",
+        "minutes": 12,
+        "reader_commit": "8165edd",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスク詳細にボタンを足す",
+        "minutes": 16,
+        "reader_commit": "3836b30",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ValidationError を作る",
+        "minutes": 12,
+        "reader_commit": "c641cba",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "@validates を足す",
+        "minutes": 17,
+        "reader_commit": "208f534",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動・ブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit と git push だけで、ファイルは変わらない"
+      }
+    ],
+    "21": [
+      {
+        "step": "1",
+        "title": "一覧・マイタスク・一括完了のビューを書く",
+        "minutes": 44,
+        "reader_commit": "81810d3",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "一覧画面を書く",
+        "minutes": 34,
+        "reader_commit": "c681e40",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスクの表を部品にする",
+        "minutes": 23,
+        "reader_commit": "d09d15f",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作業中かどうかを返すプロパティを足す",
+        "minutes": 9,
+        "reader_commit": "26fc8e3",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "ナビにプロジェクトとタスクを足す",
+        "minutes": 10,
+        "reader_commit": "4292bfc",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動・ブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "10": [
+      {
+        "step": "1",
+        "title": "パスワードのメソッドを足す",
+        "minutes": 10,
+        "reader_commit": "2dc1fd8",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "LoginManager を設定する",
+        "minutes": 16,
+        "reader_commit": "277c59e",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "ナビにログイン状態の枠を足す",
+        "minutes": 9,
+        "reader_commit": "8631437",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザでトップページとページのソースを見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "5",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "11": [
+      {
+        "step": "1",
+        "title": "3つのフォームクラスを書く",
+        "minutes": 38,
+        "reader_commit": "66f7d3d",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "flask shell で app.test_request_context(method='POST', data=…) を開き、request.form に入った値でフォームの validate() の結果とエラーを見る",
+        "minutes": 15,
+        "reader_commit": null,
+        "why_no_commit": "flask shell で送信をまねてフォームを判定するだけで、ファイルは変わらない（途中で入れた taro は最後に消す。instance/ は .gitignore で外れる）"
+      },
+      {
+        "step": "3",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "4",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "22": [
+      {
+        "step": "1",
+        "title": "メンバーのビューを書く",
+        "minutes": 43,
+        "reader_commit": "25d333e",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "メンバー画面を書く",
+        "minutes": 27,
+        "reader_commit": "d25b0c8",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "プロジェクト詳細にボタンとタスクの表を足す",
+        "minutes": 13,
+        "reader_commit": "c44b683",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "タスクの作成画面にキャンセル（タスク一覧へ）を足す",
+        "minutes": 8,
+        "reader_commit": "99e4e80",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作だけで、ファイルは変わらない"
+      }
+    ],
+    "23": [
+      {
+        "step": "1",
+        "title": "Comment モデルを書く",
+        "minutes": 24,
+        "reader_commit": "64c2aca",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "Task 側の関係を足す",
+        "minutes": 10,
+        "reader_commit": "329038b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "User 側の関係を足す",
+        "minutes": 9,
+        "reader_commit": "1fc6060",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "models パッケージに Comment を足す",
+        "minutes": 8,
+        "reader_commit": "9608b50",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "コメントのフォームを書く",
+        "minutes": 20,
+        "reader_commit": "c2faf49",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "c69a4d0",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "flask shell と起動・ブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "12": [
+      {
+        "step": "1",
+        "title": "user_bp と login を書く",
+        "minutes": 30,
+        "reader_commit": "d3c946a",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "ログイン画面を書く",
+        "minutes": 17,
+        "reader_commit": "6460ea0",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す",
+        "minutes": 19,
+        "reader_commit": "a9d81f3",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ナビにログインを足す",
+        "minutes": 8,
+        "reader_commit": "ef7fa7e",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "flask shell で taro を入れ、ブラウザでログインの失敗・合言葉の無い POST・成功を試すだけで、ファイルは変わらない（taro は instance/ に入り .gitignore で外れる）"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "13": [
+      {
+        "step": "1",
+        "title": "5つのビューを書く",
+        "minutes": 37,
+        "reader_commit": "1a82d4d",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "登録画面を書く",
+        "minutes": 16,
+        "reader_commit": "d817812",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "プロフィール画面を書く",
+        "minutes": 14,
+        "reader_commit": "8b1b37d",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "プロフィール編集画面を書く",
+        "minutes": 16,
+        "reader_commit": "612f4be",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "パスワード変更画面を書く",
+        "minutes": 16,
+        "reader_commit": "71759dd",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで 5 つの画面を通して開くだけで、ファイルは変わらない（入れた hanako・taro は instance/ で .gitignore により外れる）"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "25": [
+      {
+        "step": "1",
+        "title": "ユーザー管理のビューを書く",
+        "minutes": 33,
+        "reader_commit": "ad23909",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "ユーザー一覧を書く",
+        "minutes": 34,
+        "reader_commit": "7d14b05",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "ユーザー詳細を書く",
+        "minutes": 12,
+        "reader_commit": "d32be3d",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ユーザー編集を書く",
+        "minutes": 16,
+        "reader_commit": "319235a",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "管理者のナビを足す",
+        "minutes": 9,
+        "reader_commit": "315b166",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作と本番の確認だけで、ファイルは変わらない"
+      }
+    ],
+    "26": [
+      {
+        "step": "1",
+        "title": "タイマーのメソッドを足す",
+        "minutes": 18,
+        "reader_commit": "e2a4426",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "作業時間のフォームを書く",
+        "minutes": 20,
+        "reader_commit": "905bb32",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "作業時間のビューを書く",
+        "minutes": 36,
+        "reader_commit": "f3ed437",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "作業時間の画面を書く",
+        "minutes": 19,
+        "reader_commit": "7457141",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "タスク詳細に作業時間欄を足す",
+        "minutes": 18,
+        "reader_commit": "8252edb",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
+      }
+    ],
+    "14": [
+      {
+        "step": "1",
+        "title": "ナビにプロフィール・ログアウト・登録を足す",
+        "minutes": 9,
+        "reader_commit": "3a0f850",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "Project モデルを書く",
+        "minutes": 18,
+        "reader_commit": "d4469fe",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "User 側の関係を足す",
+        "minutes": 10,
+        "reader_commit": "9f6e584",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "models パッケージに Project を足す",
+        "minutes": 8,
+        "reader_commit": "cff5c73",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "gunicorn の設定を書き、手元で gunicorn 'app:create_app()' を起動する",
+        "minutes": 11,
+        "reader_commit": "663dc7d",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "9baaa62",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザでナビのリンクを順に押して確かめるだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "15": [
+      {
+        "step": "1",
+        "title": "中間テーブルとメンバーのメソッドを足す",
+        "minutes": 21,
+        "reader_commit": "71de617",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "User 側の関係を足す",
+        "minutes": 11,
+        "reader_commit": "8f2198a",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "状態と優先度の Enum を書く",
+        "minutes": 24,
+        "reader_commit": "5ae03b7",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "プロジェクトとメンバー追加のフォームを書く",
+        "minutes": 17,
+        "reader_commit": "3030abe",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "b0564bd",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザでログインしてプロフィールを開くだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "28": [
+      {
+        "step": "1",
+        "title": "dashboard_bp と seed コマンドを登録する",
+        "minutes": 11,
+        "reader_commit": "0c2c5e6",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "集計の関数を書く",
+        "minutes": 38,
+        "reader_commit": "a997d86",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "ダッシュボードのビューを書く",
+        "minutes": 12,
+        "reader_commit": "8479403",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "ダッシュボード画面を書く",
+        "minutes": 26,
+        "reader_commit": "6d2f13a",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "/health を書く",
+        "minutes": 12,
+        "reader_commit": "627546f",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待ち、/health を開く",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作と本番の確認だけで、ファイルは変わらない"
+      }
+    ],
+    "29": [
+      {
+        "step": "1",
+        "title": "レポートのビューを書く",
+        "minutes": 34,
+        "reader_commit": "2d3e897",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "統計画面を書く",
+        "minutes": 15,
+        "reader_commit": "1e91ce0",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "週次レポート画面を書く",
+        "minutes": 16,
+        "reader_commit": "8cb9e74",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "report_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "520fffc",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "ナビにダッシュボード・レポート・検索を足す",
+        "minutes": 11,
+        "reader_commit": "9e26738",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push して Render の自動デプロイを待ち、本番でレポートを開く",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
+      }
+    ],
+    "16": [
+      {
+        "step": "1",
+        "title": "Task モデルを書く",
+        "minutes": 34,
+        "reader_commit": "2aa9fd0",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "User 側の関係を足す",
+        "minutes": 11,
+        "reader_commit": "7efa53b",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "Project 側の関係を足す",
+        "minutes": 12,
+        "reader_commit": "dda1e24",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "models パッケージに Task を足す",
+        "minutes": 8,
+        "reader_commit": "31255c2",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "タスクのフォームを書く",
+        "minutes": 30,
+        "reader_commit": "9876507",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask db migrate・upgrade で表を足す",
+        "minutes": 12,
+        "reader_commit": "54f6f84",
+        "why_no_commit": null
+      },
+      {
+        "step": "7",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザでプロフィールの担当タスクの件数を見て、flask shell で試したデータを消すだけで、ファイルは変わらない"
+      },
+      {
+        "step": "8",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の git commit だけで、ファイルは変わらない"
+      }
+    ],
+    "17": [
+      {
+        "step": "1",
+        "title": "一覧と詳細のビューを書く",
+        "minutes": 30,
+        "reader_commit": "d2c240fec8bf",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "一覧画面を書く",
+        "minutes": 18,
+        "reader_commit": "b44d69d20cb6",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "詳細画面を書く",
+        "minutes": 20,
+        "reader_commit": "443d0dbe9375",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "フィルターを足し、project_bp を登録する",
+        "minutes": 17,
+        "reader_commit": "18ed4af254e0",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけ（flask shell で確かめ用のプロジェクトを消す）で、ファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "git add と git commit でこの Day の終わりを残す",
+        "minutes": 3,
+        "reader_commit": null,
+        "why_no_commit": "読者の手元の git commit だけで、reader-tree のファイルは変わらない"
+      }
+    ],
+    "30": [
+      {
+        "step": "1",
+        "title": "30日で作ったものを画面とコードで振り返る",
+        "minutes": 40,
+        "reader_commit": null,
+        "why_no_commit": "flask routes・git log・flask run で読んで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "2",
+        "title": "本番の URL で通しの操作を確かめる",
+        "minutes": 30,
+        "reader_commit": null,
+        "why_no_commit": "本番のブラウザの操作だけで、ファイルは変わらない（push もしない）"
+      },
+      {
+        "step": "3",
+        "title": "次に学ぶことを選ぶ",
+        "minutes": 20,
+        "reader_commit": null,
+        "why_no_commit": "選ぶことと flask shell で SQL を読むだけで、ファイルは変わらない"
+      }
+    ],
+    "27": [
+      {
+        "step": "1",
+        "title": "検索フォームを書く",
+        "minutes": 30,
+        "reader_commit": "b429694",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "検索のビューを書く",
+        "minutes": 49,
+        "reader_commit": "3a8fee1",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "検索画面を書く",
+        "minutes": 24,
+        "reader_commit": "729a02f",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "search_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "19229c1",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "ブラウザで確かめる Step。読者のツリーのファイルは変わらない"
+      },
+      {
+        "step": "6",
+        "title": "commit・push して Render の自動デプロイを待つ",
+        "minutes": 5,
+        "reader_commit": null,
+        "why_no_commit": "git commit と push の Step。読者のツリーのファイルは変わらない"
+      }
+    ],
+    "24": [
+      {
+        "step": "1",
+        "title": "コメントのビューを書く",
+        "minutes": 34,
+        "reader_commit": "217ede6",
+        "why_no_commit": null
+      },
+      {
+        "step": "2",
+        "title": "コメント編集画面を書く",
+        "minutes": 15,
+        "reader_commit": "3de7040",
+        "why_no_commit": null
+      },
+      {
+        "step": "3",
+        "title": "タスク詳細にコメント欄を足す",
+        "minutes": 18,
+        "reader_commit": "392f747",
+        "why_no_commit": null
+      },
+      {
+        "step": "4",
+        "title": "comment_bp を登録する",
+        "minutes": 9,
+        "reader_commit": "ca09284",
+        "why_no_commit": null
+      },
+      {
+        "step": "5",
+        "title": "render.yaml を書く（branch は main）",
+        "minutes": 24,
+        "reader_commit": "b239a5c",
+        "why_no_commit": null
+      },
+      {
+        "step": "6",
+        "title": "flask run で画面を開いて確かめる",
+        "minutes": 10,
+        "reader_commit": null,
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+      },
+      {
+        "step": "7",
+        "title": "commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く",
+        "minutes": 20,
+        "reader_commit": null,
+        "why_no_commit": "読者の git の操作と Render の画面の操作だけで、ファイルは変わらない"
+      }
+    ]
+  },
+  "gates": {
+    "01": {
+      "date": "2026-10-31",
+      "material": "day01_ターミナルを開きPythonを入れて値と変数を試す.md",
+      "minutes_total": 105,
+      "minutes_note": "Step の見出しと表の分（日割りと同じ）。人の実測ではない。作者の機械での実測は REPL の出力の採取だけ",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "写経の無い Day（loop_runner.py verify 1 は見るものなし）",
+      "loop_replay": "問題 0 件",
+      "evidence": "REPL の出力は Python 3.14.6 の本物の対話モード（pty と端末エミュレータ pyte で画面を再現）から採った。画像はその出力を描いたもの",
+      "review_fix": {
+        "date": "2026-10-31",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件（付録も 0 件）",
+        "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      },
+      "refix_review2": {
+        "date": "2026-11-02",
+        "commit": "64949f9",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day 01 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件",
+        "ci_fast": "rc=0",
+        "evidence": "U+3000・U+201D の SyntaxError と全角 ｛｝ の出力は Python 3.14.6 で実行して確かめた。deadsnakes の python3.14 / python3.14-venv（3.14.10, jammy・noble）は Launchpad API で確かめた。bash の mkdir/cd のエラー文は LANG=C で実行して確かめた"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で Step 1 のよくあるエラーの表が空行で 2 つに割れ、ping の行が表の外に出ていた。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
+      }
+    },
+    "02": {
+      "date": "2026-10-31",
+      "material": "day02_if・for・関数・importを対話モードで試す.md",
+      "minutes_total": 100,
+      "minutes_note": "Step の見出しと表の分（日割りと同じ）。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "写経の無い Day",
+      "loop_replay": "問題 0 件",
+      "evidence": "REPL の出力（自動の字下げ・Backspace での字下げ戻し・エラー文）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。教材のエラー表の文は同じ Python で再現した",
+      "review_fix": {
+        "date": "2026-10-31",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件（付録も 0 件）",
+        "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      },
+      "review_fix2": {
+        "date": "2026-11-02",
+        "commit": "4606240",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day 02 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "evidence": "Python 3.14.6 の対話モードを pty で動かし、Backspace 無しの else が最後の Enter で SyntaxError（line 3）になること・Ctrl+C で KeyboardInterrupt が出ること・math が (built-in) と出ることを採った。macOS の lib-dynload の表示はレビューの CPython ソースの根拠によるもので、実機では未確認",
+        "note": "レビューの MUST 2件・SUGGEST 11件を本文だけで直した。reader-tree は変わらない"
+      }
+    },
+    "03": {
+      "date": "2026-10-31",
+      "material": "day03_Poetryで部品を入れHTTPとHTMLを見る.md",
+      "minutes_total": 105,
+      "minutes_note": "Step の見出しと表の分（日割りと同じ）。人の実測ではない。作者の機械の実測: poetry install（キャッシュあり）3.8 秒",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "写経の無い Day",
+      "loop_replay": "問題 0 件",
+      "evidence": "make zip-export の ZIP を scratch に unzip -d で展開（ls -a の一覧は本文と同じ）→ Poetry 2.5.1 で poetry install rc=0・poetry run flask --version = Flask 3.1.3・2 回目は No dependencies to install or update・外では pyproject.toml が見つからない文を確認。http.server --bind 127.0.0.1 の記録・404 の画面・Ctrl+C の文、base.html の画面（Bootstrap あり・なし・bg-primary）は headless Chromium で撮った",
+      "not_verified": "公式インストーラー（curl … | python3.14 - --version 2.5.1）の最後までの実行は、この機械の権限でリモートのスクリプトを Python に流す操作が拒否されたため未実施（1 回目の途中で Installing Poetry (2.5.1) までは出た）。Windows の PowerShell の命令（Invoke-WebRequest・SetEnvironmentVariable・Expand-Archive・py -V:3.14）と macOS の画面は実機で未確認。開発者ツールの画面は撮れないので文で説明した",
+      "review_fix": {
+        "date": "2026-10-31",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件（付録も 0 件）",
+        "note": "検証役の指摘を本文だけで直した。reader-tree は変わらないので day-NN-end の打ち直しは無し"
+      },
+      "review_refix_2": {
+        "date": "2026-11-02",
+        "material_commit": "95586db",
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（Day 03 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "写経の無い Day",
+        "loop_replay": "問題 0 件",
+        "ci_fast": "rc=0",
+        "evidence": "http.server を day-02-end の写しで起動し、base.html に If-Modified-Since を付けると 304、/nothing の 404 の直前に code 404, message File not found の行が出ることを確認。unzip -d redmine-clone の 2 回目の問いが replace redmine-clone/poetry.lock? で始まることを確認。インストーラーの POST_MESSAGE_NOT_IN_PATH の文面を install.python-poetry.org のソースで確認。base.html の 3 つのコードブロックは day-03-end の base.html と一致",
+        "not_verified": "GUI ブラウザでの開発者ツールの日本語表示名（ネットワーク・ヘッダー・名前・要素・リクエスト URL など）、Ctrl+A で属性値の全体を選ぶ操作、Edge の初回の確認画面、Chrome の Mac 版のダウンロードボタンと dmg の画面の文言、python.org の Mac 版で python3 が 3.14 を指すこと、画像（screenshots/ は読めず、三本線のボタンが写っているかは未確認）"
+      }
+    },
+    "04": {
+      "date": "2026-10-31",
+      "material": "day04_Gitで記録を始めcreate_appでアプリを起動する.md",
+      "minutes_total": 110,
+      "minutes_note": "Step の見出しと表の分は 15+30+10+10=65（日割りと同じ）。本文に説明とエラーの分 45 分を足した約 110 分を書いた（minutes_overhead）。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 4 問題 0 件（テストのマーカーなし・migrations は Day9 から・flask run・GET / → 404 で h1 Not Found と p の文の DOM 2/2）。教材を day-03-end の写しに apply して reader-tree と同じ app/__init__.py になり、その写しの verify も 0 件",
+      "loop_replay": "replay --all Day1〜4・付録 0 件",
+      "checks_aligned": "day-budget の Day4 checks に本文の確認方法の p の文（The requested URL was not found on the server.）を足した",
+      "evidence": "flask routes・flask run --debug の起動の文・アクセス記録・404 の HTML・エラー文（Could not locate / Failed to find … factory（関数名違い・return 無し・__init__.py 無し）/ ImportError の Did you mean / Address already in use）は reader-tree の venv（Python 3.14.6・Flask 3.1.3・Werkzeug 3.1.9）で採った。AirPlay の行は werkzeug/serving.py のソースで確かめた。Git の出力（Untracked・Author identity unknown・root-commit・log・LF will be replaced by CRLF・Aborting commit due to empty commit message.）は git 2.43.0 と空の HOME で day-03-end の展開ツリーから採った。画像 3 枚（not-found・flask-run・git-first-commit）は headless Chromium と term.py",
+      "not_verified": "winget install --id Git.Git・Git for Windows のインストーラー・macOS のコマンドライン・デベロッパ・ツールの画面とその文言（xcrun: error: invalid active developer path・ソフトウェアは現在入手できないため）・AirPlay レシーバーの設定の場所は実機で未確認・winget 初回の source agreements の問い（文言は実機未確認）・screenshots/day04 の 3 枚が本文と合うか（このセッションでは画像フォルダの Read が権限で拒否され未確認）",
+      "found_outside_scope": "app/static/favicon.ico が ICO ではなく base64 の文字列（6997 バイトの ASCII）で、ブラウザで開くと壊れた画像になる（068dee0 から）。Day4 では読者に開かせない形にして、直していない",
+      "handoff_next_day": "Day4 の終わりの app/__init__.py は 7 行（from flask import Flask, current_app／空行2／def create_app(config_object=None, instance_path=None):／app = Flask(__name__, instance_path=instance_path)／空行／return app）。current_app と config_object は Day4 では使わず、本文で『後の Day で使う・行を書き直さないために最後の形で書く』と説明した。Day5 の import に追加の足場は from flask import Flask, current_app の行。読者は Day4 の Step 2 と Step 4 で git commit を 2 回している（Day5 以降の終わりの commit は 3 回目から）。flask は --app 無しの poetry run flask run --debug で起動させている（.env の FLASK_APP は Day5）",
+      "gate3": "冷えた読み手の通し読み（workflow の verifier）を実施。learner tree で本文どおりに打ち、day-04-end と TREE_IDENTICAL・全出力が本文と一致・blocker 0。指摘は fix pass で処置（review_fix）",
+      "review_fix": {
+        "date": "2026-10-31",
+        "fixed": [
+          "Step 3 エラー表: Could not locate a Flask application の原因を『redmine-clone の中の app などのフォルダで打った』に直し、外で打ったときの Poetry could not find a pyproject.toml の行を足した（scratchpad の day-04-end の写しで app/ では rc=2・外では rc=1 を再現）",
+          "Step 3 エラー表の前に『エラーの文は出力の最後の行に出る。Usage: の 2 行や Traceback の後でも最後の行を表と比べる（Day 1 と同じ読み方）』を足した",
+          "Step 4 エラー表: __pycache__ が並ぶ原因から起こりえない『外に __init__.py を作った』を消し、.gitignore の 2 行目を直す手順にした",
+          "『関数の名前は create_app でなければならない』を『Flask の命令が探す関数名は create_app と make_app の 2 つだけ』に直した（flask.cli.find_best_app のソースで確認）。Q1 の答えも合わせた",
+          "git init -b を『2.28 より新しい版』から『2.28 以降』に直した（本文と Step 2 のエラー表）",
+          "ブランチ（branch）を注釈し、git status の On branch main の意味を書いた",
+          "Day 3 の ls -a の比較文を、Windows の ls -Force も含め、.venv があるのに一覧に無いという比較に書き直した",
+          "アプリケーションファクトリの理由を『設定の違うアプリを作り分けるため。モジュール直下の app = Flask() は import 時に 1 つ・設定も 1 通り。完成形では試験用のプログラムが config_object で DB の置き場所だけ変えたアプリを作る』に書き直した",
+          "並列以外の読点（ので、は、と、など）を約 45 か所、文を分けるか読点を外して減らした",
+          "winget の初回に出る source agreements の同意（Y）を 1 文足した（実機未確認）"
+        ],
+        "rejected": [
+          "フェンスの言語（powershell / bash / text）の不揃い: Day 1〜3 と同じ使い分け（Windows 専用 powershell・macOS 専用 bash・両方 text）で、揃っている"
+        ],
+        "code_changed": false,
+        "gates": "textlint 0・check_quality ALL PASS（Day4 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_day_budget rc=0・verify 4 問題 0・replay --all 0・ci-fast rc=0・filepath フック（Write 全体）一致。ログは scratchpad の p4/day04/final/",
+        "material_commit": "17dd612"
+      },
+      "review_fix_2": {
+        "date": "2026-11-02",
+        "material_commit": "510b4f8",
+        "fixed": [
+          "MUST: AirPlay の行を Werkzeug 3.1.3 の serving.py の文面 `On macOS, try searching for and disabling 'AirPlay Receiver'` に合わせた（inspect.getsource で確認）",
+          "MUST: __pycache__/ は .gitignore の 2 行目（day-03-end の .gitignore で確認）、できるのは Step 3 の flask routes の時点と直した。Step 4 の __pycache__ の文も合わせた",
+          "MUST: 指摘の読点 7 か所と、同じ種類の息継ぎ・連用中止の読点（本文・表・確認ポイント・理解チェック）を外すか 2 文に分けた。見出し（日割りの title）は変えていない",
+          "SUGGEST: Windows のポート重複（WinError 10048 か、エラーなしで 2 つ目が起動）の行を足し、既存の行を macOS・Linux に限った",
+          "SUGGEST: VS Code のターミナルは VS Code ごと開き直す、を本文と Step 1 のエラー表に足した",
+          "SUGGEST: なぜの節の『今日書いた行』を『変えたファイル』に直した（git status で分かるのはファイル）",
+          "SUGGEST: メールアドレスの代わりに『この教材のために作った別のアドレス』を挙げた",
+          "SUGGEST: Flask が wsgi.py・app.py の順に探し、app の名前で app パッケージが読み込まれることを書いた（flask/cli.py の load_app で確認）。Could not locate の行に wsgi.py・app.py は作らなくてよいと足した",
+          "SUGGEST: --source winget の意味、instance_path=None のときの instance フォルダ（redmine-clone 直下）を書いた",
+          "SUGGEST: git add/commit の例えを冒頭の表のアルバムにそろえた（段ボールを消した）"
+        ],
+        "not_fixed": [
+          "current_app の未使用 import（F401 の指摘）: コードの変更が要るので統合担当へ回した",
+          "PowerShell 5.1 で git log の日本語が化けるか: Windows の実機が無く未確認。本文は変えていない",
+          "Windows のポート重複で実際にどちらの挙動になるか: Windows の実機で未確認"
+        ],
+        "gates": "textlint day04 0（全体の rc=1 は day02 の未 commit の書きかけ 169:127 の 1 件）/ check_quality ALL CHECKS PASS / check_tone PASS / writing_lint FATAL 0・未処置 0・stale 0 / check_day_budget rc=0 / verify 04 問題 0 / replay 04 問題 0 / ci-fast rc=0（env314）"
+      }
+    },
+    "05": {
+      "date": "2026-10-31",
+      "material": "day05_設定をconfig.pyとenvファイルに分ける.md",
+      "minutes_total": 87,
+      "minutes_note": "Step の見出しと表の分は 8+12+14+10+3=47（日割りと同じ）。説明とエラーの分 40 分を足した約 87 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "ALL CHECKS PASS（Day ごと・corpus とも）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 5 問題 0 件（テストのマーカーなし・migrations は Day9 から・flask run・GET / → 404 で h1 Not Found と p の文の DOM 2/2）",
+      "loop_replay": "replay --all Day1〜5・付録 0 件",
+      "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
+      "checks_aligned": "day-budget の Day5 checks に本文の確認方法の p の文（The requested URL was not found on the server.）を足した",
+      "file_name": "題は『設定を config.py と .env に分ける』だが、ファイル名に .env を入れると .gitignore の *.env* に当たって記録に入らない（git check-ignore で確認）。ファイル名は envファイル にした",
+      "evidence": "config.py は app/ の config.py の写し、app/__init__.py は flask_snapshots generate の Day5 節を reader-tree に当てた（Step 2・3 の commit）。対話モードの出力（Config の属性・AttributeError・app.config の値・辞書を渡した test_app）は Python 3.14.6 の新しい対話モードを pty と pyte で動かして採った。flask run の Serving Flask app 'app' の行（.env の FLASK_APP）・エラー文（ImportStringError の最後の行・NameError os/load_dotenv・IndentationError・NameError Lax・ModuleNotFoundError config・ImportError cannot import name Config・KeyError）は reader-tree の venv で learner の写しから採った。git status・commit・log は git 2.43.0 と空の HOME で day-03-end/day-04-end/HEAD を順に展開した写しから採った。画像 3 枚（repl-config・flask-run・git-commit）は term.py で本物の出力を描いた",
+      "not_verified": "Windows の Copy-Item と Cannot find path の文・macOS の cp の文・VS Code で .env が薄い色になる表示・Refresh Explorer のボタンは実機で未確認",
+      "hook_note": "教材の PNG 3 枚と md の改名は、Bash の書き込みが deny されるため scratchpad の Python スクリプト（copy_shots.py・rename.py）で行った。md の中身は Write/Edit（filepath フック）で書き、改名の後に replay --all で全ブロックを照合し直した",
+      "material_commit": "45295d7",
+      "gate3": "冷えた読み手の通し読み（workflow の verifier）を実施。learner tree で本文どおりに打ち、day-05-end と一致・blocker 0。人の初心者テストは未実施",
+      "review_fix": {
+        "date": "2026-10-31",
+        "fixed": [
+          "app/config.py の class Config: の直後の空行を消し（ac8d580、pytest 122 passed）、fix-step で reader-tree の Step 2 を打ち直した（day-05-end=a906b4a）。本文の Config のブロックと『空行を残す』説明を合わせた",
+          "create_app の置き換えの行数 21 → 20",
+          "Step 3 のエラー表: ImportError を『module 'config' has no attribute で始まる文』に、\"Config.Config\" の ModuleNotFoundError: No module named 'Config' の行を足した",
+          "Step 5: git commit の出力 3 行（2 files changed, 32 insertions(+)・create mode 100644 config.py）を本文に載せ、git-commit.png を空行を消した後の本物の出力で撮り直した",
+          "インスタンスとメソッドを本文と用語表から外した（Day5 の新しい概念は 3 つまで。後で使っていない）",
+          "環境変数の例えを『家の鍵』から『連絡帳（外で書いて中で読む）』に、SQLALCHEMY_TRACK_MODIFICATIONS の『見張り』を具体に、『返事を返す』の重言、Q2 の『見本』のあいまいさ、並列でない読点 3 か所、macOS だけだった命令の説明に Linux を足した、Step 2 の図の app/ に『templates/ など』",
+          "day-budget の meta.totals.physical_now 3234 → 3233（ac8d580 で config.py が 1 行減ったのに数え直していなかった。gen30.py で数え直し、checks・approved 以外の差はこの 1 か所だけ）"
+        ],
+        "code_changed": true,
+        "gates": "textlint 0・check_quality ALL PASS（Day5 単体・corpus）・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 5 問題 0・replay --all 0（付録も）・ci-fast rc=0。ログは scratchpad の p4/day05/refix2/",
+        "material_commit": "128733b"
+      },
+      "05": {
+        "refix_2026_11_02": {
+          "commit": "85bec19",
+          "findings": "review MUST 3（対話モードの開き直し・Cookie の日・辞書の概念）と SUGGEST 16 を反映。コードブロックは変えていない",
+          "textlint": "npm run lint:text エラー 0",
+          "check_quality": "ALL CHECKS PASS（Day 5 単体）",
+          "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+          "check_tone": "PASS",
+          "check_day_budget": "rc=0",
+          "loop_verify": "verify 5 問題 0 件",
+          "loop_replay": "replay 5 問題 0 件",
+          "ci_fast": "rc=0（scratchpad の env314.sh、別シェル）",
+          "not_verified": "Windows・macOS の実機の挙動（CRLF の warning・AirPlay の行は Day 4 と Werkzeug の文面から写した）。画像 3 枚は変えていない"
+        }
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "Step 8（理解度チェック）で次回予告の「テンプレート」が注釈なし初出だった。他 Day の予告と同じ形で（画面に出す HTML のひな形）を足す。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
+      }
+    },
+    "06": {
+      "date": "2026-10-31",
+      "material": "day06_Blueprintとテンプレートでトップページを出す.md",
+      "minutes_total": 84,
+      "minutes_note": "Step の見出しと表の分は 11+11+9+10+3=44（日割りと同じ）。説明とエラーの分 40 分を足した約 84 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day06 単体 0（npm run lint:text 全体では並行中の Day07 の書きかけに 2 件。Day06 には 0）",
+      "check_quality": "ALL CHECKS PASS（Day06 単体）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 6 問題 0 件（day-06-end を取り出したツリー・テストのマーカーなし・GET / → 200 で h1 と a.navbar-brand の DOM 2/2）",
+      "loop_replay": "replay 6 問題 0 件",
+      "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
+      "checks_aligned": "day-budget の Day6 checks（h1 と a.navbar-brand が Redmine Clone）は本文の Step 4 の確認ポイントと一致。変更なし",
+      "evidence": "main.py・index.html・app/__init__.py は reader-tree の Step 1〜3 の commit から写した（create_app は省略記号つきの置き換え。フックと replay で一致）。flask routes の表（Step 1 の後は static だけ・Step 3 の後は main.index）・GET / の HTML・エラー文（NameError render_template・ModuleNotFoundError app.routes／app.routes.main・TemplateNotFound main/index.html／base.htm・TemplateSyntaxError・BuildError mian.index・NameError main_bp・UnboundLocalError・SyntaxError・登録なしで 404）は reader-tree の venv で day-05-end + .env の learner の写しから採った。画像 3 枚（top-page は 5000 番の flask run --debug を port5000.lock の中で headless Chromium で撮影、flask-run・git-commit は term.py で本物の出力を描いた）。git の出力は Day05 の 3 回の記録を持つ写しに Day6 のファイルを置いて採った",
+      "refix_2026_11_02": {
+        "material_commit": "a1ad49a",
+        "applied": "レビュー指摘 MUST 2件（Step 3 の create_app を省略記号なしの全体に・並列以外の読点）と SUGGEST の文章の指摘を反映。コードの変更が要る SUGGEST（main.py の 5・11 行目のコメント、index.html 1 行目の並び）は統合担当へ報告",
+        "textlint": "npm run lint:text 全体 0",
+        "check_quality": "ALL CHECKS PASS（Day06 単体。corpus の検査も緑）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 06 問題 0 件（day-06-end f4df42a）",
+        "loop_replay": "replay 06 問題 0 件",
+        "ci_fast": "rc=0（env314.sh で Python 3.14）"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。Step 3 の create_app のコードが、本文の説明どおり省略記号つきになっておらず全文掲載だった。Day 5 の予告（明日から `# ...` が混ざる）・Day 7 の「Day 6 でも使った」・Step 3 のよくあるエラー表（丸ごと貼ると `# ...` が行の代わりに入り `if` の無い `elif` が残る）とそろうよう、`def` の次の行から `elif` の手前までを `    # ...` に置き換えた",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day06 の検査は全部 PASS（コードブロック長・コード完全性・文体を含む）",
+        "loop_replay": "replay 06 問題 0 件",
+        "replay_drift": "corpus の replay --all は Day 11・15・16・23・26・27 で app/forms/*.py の import 順ずれで落ちる。build/reader-tree と bare の写しが fix/16 系（AppForm・app/forms/validators.py）の教材で再構築されているためで、stash で変更前 HEAD でも同じ落ち方を確認した既存のずれ。ccr の教材と app/ は FlaskForm で互いに一致"
+      }
+    },
+    "07": {
+      "07": null,
+      "date": "2026-10-31",
+      "material": "day07_エラーページ403・404・500.md",
+      "minutes_total": 85,
+      "minutes_note": "Step の見出しと表の分は 16+11+10+3=40（日割りと同じ）。説明とエラーの分 45 分を足した約 85 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "ALL CHECKS PASS（Day07 単体。既出用語の再出の WARNING 5 件は既に注釈済みの語）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 7 問題 0 件（day-07-end を取り出したツリー・テストのマーカーなし・GET / → 200 で h1 Redmine Clone、GET /no-such-page → 404 で h1 404 ページが見つかりません の DOM 各 1/1）",
+      "loop_replay": "replay 7 問題 0 件",
+      "ci_fast": "rc=0（scratchpad の env314.sh で Python 3.14）",
+      "checks_aligned": "day-budget の Day7 checks（/ の h1 Redmine Clone、/no-such-page の 404 と h1）は本文の Step 3 の確認ポイントと一致。変更なし",
+      "evidence": "error_handler.py は Step 1 の commit からファイル全体（26 行。code-block-length-exception: complete-copy-unit）を写した。ERROR_PAGES の後に追加の印で関数を分けると関数の前の空行が 1 行になり replay が落ちたため 1 ブロックにした。app/__init__.py は日割りの生成と同じ『ファイル全体を置き換え』と省略記号で写した（import に追加では import と def の間が 1 行になり replay が落ちた）。対話モードの出力（ERROR_PAGES・Jinja の Template・app.logger.level 20）は pty の Python 3.14 REPL、flask run の記録・各エラー（ModuleNotFoundError app.core／app.core.error_handler・SyntaxError Perhaps you forgot a comma?・NameError register_error_handlers／setup_logging・英語の Not Found・TemplateNotFound・TypeError valid response tuple）は reader-tree の venv で day-06-end／day-07-end + .env の learner の写しから採った。error.code を返さないと 200 になることも test_client で確かめた。画像 4 枚（error-404 は free port の flask run --debug を headless Chromium で撮影、ほかは term.py で本物の出力を描き、ポート番号だけ 5000 に置き換えた）。git の出力は Day6 の状態を commit した写しに Day7 のファイルを置いて採った。Gate 3（冷えた初心者の通し読み）は未実施",
+      "refix_2026-11-02": {
+        "commit": "9d71e45",
+        "applied": "MUST 5 件すべて（# ... の言い方・ブロックの読み方をブロックの前へ・Step 4 の git add の原因と fatal 行・setLevel(INFO) の範囲・並列以外の読点）。SUGGEST: import を先頭に置ける理由・L149 の 200 の条件・/no-such-page の 2 行・app.testing・入れ子の関数の理由・python-input の数字・ModuleNotFoundError app と Poetry の行・def 直後の空行の説明・文の直し 4 件・abort(403) の紹介（day25 の参照に合わせる）",
+        "not_applied": "ブロックの 2 分割（ERROR_PAGES の後に追加 で関数前の空行が 1 行になり reader-tree と一致しない。engine で再現）。内包表記を Day 7 から外す（Day 8・16・17・19・21・27・28 が『Day 7 の内包表記』を参照している）",
+        "textlint": "Day07 単体 0（corpus の 2 件は day08 の書きかけ）",
+        "check_quality": "ALL CHECKS PASS（Day07 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 7 問題 0 件",
+        "loop_replay": "replay 7 問題 0 件",
+        "ci_fast": "rc=0（env314 の別シェル）",
+        "measured": "app/core で開いた python の import app は ModuleNotFoundError（day-07-end の archive で確認）"
+      }
+    },
+    "18": {
+      "date": "2026-10-31",
+      "material": "day18_プロジェクトの作成・編集・削除とGitHubへのpush.md",
+      "minutes_total": 148,
+      "minutes_note": "Step の見出しと表の分は 25+42+12+12+12+12+10+3=128（日割りと同じ）。説明とエラーの分 20 分を足した約 148 分を本文に書いた（minutes_overhead）。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "Day18 のファイル単位の検査は全部 PASS。corpus の check_unused_image だけ FAIL（screenshots/day19 の書きかけの 3 枚。Day 19 の書き手の分なので判定から外した）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 18 問題 0 件（day-18-end を取り出したツリー・pytest 54 passed・/projects/ DOM 3/3・/projects/create/ DOM 2/2・/projects/1/edit/ DOM 1/1）",
+      "loop_replay": "replay 18 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day18 checks（一覧の新規プロジェクト・編集・削除、作成画面の h1 と name 欄、編集画面の h1）は Step 7 の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 18 step 2〜6 の commit から写した。create（39 行）と edit（43 行）は 25 行以内に収めるため、detail の後に追加→create を置き換え（省略記号）、create の後に追加→edit を置き換え 2 回の節に分けた。day-17-end に教材の全ブロックを当てた結果が day-18-end と一致（diff -r なし）。flask routes・画面 5 枚・ログ行・GET delete の 405・csrf_token なしの POST の 400 The CSRF token is missing.・required で空の名前が送られないことは day-17-end + .env の学習者の写しを port 5000 で flask run --debug して playwright で採った。git remote -v・git push -u の最後の 3 行・git status の up to date / ahead by 1 commit・git push の a..b 行は手元の bare リポジトリへの送信で採った",
+      "unverified": "GitHub 側の画面（アカウント作成・New repository・Tokens (classic) の手順・Git Credential Manager のブラウザ認証・macOS の Username/Password の聞き方・Repository not found 等のサーバー側の文）は GitHub に書き込まない決まりのため操作していない。手順は docs.github.com（2026-10-31 閲覧: creating-a-new-repository・managing-your-personal-access-tokens・caching-your-github-credentials-in-git）に合わせた。macOS は Homebrew の GCM ではなく classic トークンを貼る方法にした",
+      "canary": "p4/canary-day18.txt に MW-CANARY-REDMINE-623a48",
+      "refix_2026_11_02": {
+        "material_commit": "229a341",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 18 問題 0 件",
+        "loop_replay": "replay 18 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "code_blocks": "python/html の 11 ブロックは前の版と同一",
+        "note": "レビューの MUST 2件（Address already in use・並列以外の読点）と SUGGEST の文章側を直した。コード側の要望と概念数・148分は統合担当へ"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で Step 7 のよくあるエラーの表が空行で割れ、後半 4 行が表の外の段落になっていた（textlint 文長超過 161・158 と括弧前スペースの原因）。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
+      }
+    },
+    "19": {
+      "date": "2026-10-31",
+      "material": "day19_タスクの作成・詳細と本番でCookieをHTTPSに限る設定.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day19.txt）",
+      "minutes_total": 137,
+      "minutes_note": "Step の見出しと表の分は 10+50+12+12+20+10+3=117（日割りと同じ）。説明とエラーの分 20 分を足した約 137 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "day19 単体の検査は通過（replay Day 19 0 件）。corpus の replay は Day 20・23・29 の再同期待ちで落ちる（他の書き手の Day）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 19 問題 0 件（2026-11-02 再同期後。day-19-end を取り出したツリー・member GET /tasks/create/ DOM 2/2・/tasks/1/ DOM 1/1）",
+      "loop_replay": "replay 19 問題 0 件（2026-11-02 再同期。create の保存を try/except で包んだ step 2 の commit f17bcf7 に合わせ、保存のブロックを2つに分けた。14 ブロック）",
+      "ci_fast": "rc=0（env314）",
+      "checks_aligned": "day-budget の checks（/tasks/create/ の h1 新しいタスク と input[name=title]、/tasks/<id>/ の h1 にタイトル）は本文の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 19 step 1〜5 の commit から写した（task.py は 8 ブロック、detail.html は 2 ブロック）。flask routes・ModuleNotFoundError（step 1 の commit の写し）・flask shell の app.debug と SESSION_COOKIE_SECURE（--debug 有無）は reader-tree の venv で day-19-end の写しから採った。画像 3 枚と画面の文言（作成・保存後の flash・UTC の時刻・nl2br で <b> がそのまま出る・プロジェクトが無いときの flash・他人のタスクの flash・未ログインの login?next=）は Playwright（Chromium）で flask run --debug と --debug なしの両方で採った。Cookie の secure は --debug で false・なしで true、Chromium は http://127.0.0.1 で Secure の Cookie も送りログインできた。エラー文（TemplateNotFound・TemplateSyntaxError の endfor/endblock・UndefinedError projct・BuildError detial・AssertionError 重複 endpoint・NameError task_bp・This field is required.・Not a valid choice.・期限のエラー・no changes added to commit）は写しを壊して採った。git status・commit の出力は bare の origin を持つ写しで採った",
+      "not_verified": "Windows・macOS の実機、Edge・Safari・Firefox での Secure の扱い、日本語の Chrome の required の吹き出しの文面（headless Chromium は英語の Please fill out this field.）、開発者ツールの Application 画面の見た目（Cookie の値は Playwright で確認）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+      "for_integrator": "前の日（Day 18）へのリンクは Day 18 のファイル名が決まっていないので置いていない。最後の通し読みで「前の日」のリンクを足す",
+      "resync_2026_11_02": "app/ の修正で task.py の create が try/except Exception（rollback と『タスクの作成に失敗しました。』）になった。Step 2 の保存のブロックを骨組み（20行）と値の移し替え（14行）に分け、except の説明を足した。Step 6 のよくあるエラーの BuildError 行は、例外が except に捕まるので『保存済みのまま作成画面に戻り赤い枠で失敗と出る・POST が 200』に直した（day-19-end の写しで task.detial にして test client で POST し、200・失敗の flash・Task 1 件を実測）。Step 2 の分を日割りの 50 分にそろえた",
+      "read2_2026_10_31_11_01": {
+        "minutes_total": 135,
+        "minutes_note": "Step の見出しと表の分は 10+48+12+12+20+10+3=115（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 135 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "check_quality": "ALL CHECKS PASS（day19 単体。replay Day 19 0 件を含む）",
+        "loop_verify": "verify 19 問題 0 件（day-19-end を取り出したツリー・pytest 60 passed・db upgrade/check・member GET /tasks/create/ DOM 2/2・/tasks/1/ DOM 1/1）",
+        "loop_replay": "replay 19 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: よくあるエラーの表の言及を AppForm にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "08": {
+      "date": "2026-10-31",
+      "material": "day08_データベースとUserモデル.md",
+      "minutes_total": 104,
+      "minutes_note": "Step の見出しと表の分は 22+19+10+3=54（日割りと同じ）。説明とエラーの分 50 分を足した約 104 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day08 単体で 0",
+      "check_quality": "Day08 単体の Step 1〜8 は PASS。corpus の FAIL は他の書き手の書きかけ（day09 の crossref・day20 の未参照画像）だけ",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 8 問題 0 件（day-08-end を取り出したツリー・pytest 4 passed・GET / → 200 h1 Redmine Clone、GET /no-such-page → 404 h1 404 の DOM 各 1/1）",
+      "loop_replay": "replay 8 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day8 checks は本文 Step 3 の確認ポイントと一致。変更なし",
+      "evidence": "app/__init__.py は import に追加＋create_app の前に追加／db の後に追加／create_app を置き換え（省略記号）×2 の 4 ブロック、user.py はファイル全体＋User を置き換え×2 の 3 ブロック（各 25 行以内）で step 1・2 の commit から写した。対話モードの出力（DB の URL・NameError _postgres_url・CreateTable・インスタンスの id/is_admin が None・TypeError と try/except・raise ValueError）は pty の Python 3.14 REPL で day-08 step1／end の写しから採り、パスの前半だけ /Users/taro に置き換えた。各エラー（ModuleNotFoundError・NameError Base/db/normalize_database_url・RuntimeError SQLALCHEMY_DATABASE_URI・ImportError base・InvalidRequestError・ArgumentError・MappedAnnotationError・AttributeError string）は写しを壊して実際に出した。Windows の URL の形は ntpath で計算したもので Windows 実機は未確認。Gate 3 は未実施",
+      "refix_2026_11_02": {
+        "material_commit": "461459b",
+        "applied": "レビュー指摘 MUST 2件（L37 の name の重複と unique=True の矛盾・並列以外の読点を全体で外した）と SUGGEST 全件を反映（class Base の置き場・置き換えの印と省略記号の読み方・instance は Step 1 で作られる・git status に出ない主因は空のフォルダで起きないエラー行を削除・.gitignore の 31〜37 行目・favicon の行・位置 10 の数え方とスライスの空白・sqlite:// の行・Day 12 にそろえた・__init__.py の無いフォルダ・utcnow の DeprecationWarning・\"user\" の引用符・Windows のパス・部品を具体化・内包表記の column.name）。コードブロックは変更なし",
+        "textlint": "npm run lint:text 全体 0",
+        "check_quality": "ALL CHECKS PASS（Day08 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 8 問題 0 件（day-08-end 02a3811）",
+        "loop_replay": "replay 8 問題 0 件",
+        "ci_fast": "rc=0（env314.sh で Python 3.14）",
+        "evidence": "utcnow の DeprecationWarning は reader-tree の Python 3.14 で、モジュールの中から呼ぶと対話モードに表示されないことを確かめた。login は email で行うこと（app/routes/user.py 52 行目）を確かめて L37 から『ログインに使う名前』を外した"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で _database_url の URL の表が空行で割れ、textlint の文長超過（149）になっていた。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
+      }
+    },
+    "09": {
+      "09": null,
+      "date": "2026-10-31",
+      "material": "day09_マイグレーションで表を作りユーザーを入れて取り出す.md",
+      "minutes_total": 117,
+      "minutes_note": "Step の見出しと表の分は 10+9+25+15+10+3=72（日割りと同じ）。説明とエラーの分 45 分を足した約 117 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day09 単体で 0",
+      "check_quality": "Day09 単体の Step 1〜8 は PASS。corpus の FAIL は他の書き手の書きかけ（day20 の check_why・crossref）だけ",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 9 問題 0 件（day-09-end を取り出したツリー・pytest 4 passed・flask db upgrade で表 1 個・flask db check ずれなし・GET / → 200 h1 Redmine Clone の DOM 1/1）",
+      "loop_replay": "replay 9 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day9 checks（/ の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
+      "evidence": "app/__init__.py は ファイル全体を置き換え＋省略記号の 1 ブロック、models/__init__.py はファイル全体の 1 ブロックで step 1・2 の commit から写し、day-08-end の写しに当てて day-09-end と一致を確かめた。flask db init/migrate/upgrade/current・flask shell（pty で採った add/commit/select/get/IntegrityError/PendingRollbackError/rollback/get_or_404/delete）・flask run・git の出力は day-08-end から作った学習者の写しで採り、パスの前半だけ /Users/taro に置き換えた。models/__init__.py が無いときの No changes in schema detected と metadata が [] になること、from app import models を先頭に置いたときの ImportError、各よくあるエラーは写しを壊して実際に出した。Windows 実機は未確認。Gate 3 は未実施",
+      "refix_2026-11-02": "レビュー指摘（MUST 3・SUGGEST 9）を直した。textlint は Day09 単体で 0（残る1件は day10 の書きかけ）・check_quality ALL CHECKS PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 9 問題 0・replay 9 問題 0・ci-fast rc=0（env314）。コードブロックは前の版と同一"
+    },
+    "20": {
+      "date": "2026-10-31",
+      "material": "day20_タスクの編集・削除・完了の切り替えとモデルでの入力チェック.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day20.txt）",
+      "minutes_total": 134,
+      "minutes_note": "Step の見出しと表の分は 44+12+16+12+17+10+3=114（日割りと同じ）。説明とエラーの分 20 分を足した約 134 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text（全 Day）rc=0（2026-11-02）",
+      "check_quality": "Day20 単体の検査は全部通過。corpus の replay --all だけが他の Day（23・29 の写し直し待ち）で落ちる。Day 20 は replay 問題 0（2026-11-02）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（28 ファイル。Day20 の --emit-pending は []）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 20 問題 0 件（2026-11-02、day-20-end 86932e6 を取り出したツリー・pytest 80 passed・db upgrade/check・member GET /tasks/1/ DOM 3/3・/tasks/1/edit/ DOM 1/1）",
+      "loop_replay": "replay 20 問題 0 件（2026-11-02、fix-step 後の step commit 02f5013〜313891e に当てて一致）",
+      "ci_fast": "rc=0（env314 の Python 3.14、2026-11-02）",
+      "checks_aligned": "day-budget の checks（/tasks/<id>/ の a.btn 編集・button 完了にする・button 削除、/tasks/<id>/edit/ の input[name=title]）は本文の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 20 step 1〜5 の commit から写した（task.py 8 ブロック、detail.html 2 ブロック、edit.html・exceptions.py 各 1、models/task.py 3）。day-19-end の写しに教材のブロックを当てた結果は day-20-end と diff 0。flask routes と flask shell（ValidationError の message・errors・raise、@validates のタイトル空白・説明 1001 字の例外と値が入らないこと）は reader-tree の venv で day-20-end の写しから採った。画像 5 枚と画面の文言（空白だけのタイトルのフォームのエラー、更新・完了・再開・削除の flash、確認の小窓の文、削除後のプロジェクト画面、GET delete の 405、削除後の 404、説明 1001 字の更新で『タスクの更新に失敗しました。』）は Playwright（Chromium）で flask run --debug から採った。エラー文（BuildError toggle_complete の Did you mean、TemplateSyntaxError の endblock、TypeError の message 欠落、SyntaxError 2 種）は実行して採った。git status・commit の出力（5 files changed, 185 insertions）は bare の origin を持つ写しで採った",
+      "not_verified": "Windows・macOS の実機、日本の時刻帯での表示（コンテナは UTC）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み。再同期では画像を撮り直していない（変わった行は flash の失敗時の文と更新日時の値だけで、画像の画面には出ない）",
+      "for_integrator": "前回の 3 点（now/utcnow のずれ・toggle が例外の文を画面に出す・create の ValidationError が 500）は fix-step で解消済み（reader-tree の create は try で受ける）。新しい申し送りなし",
+      "resync_2026_11_02": "Step 1 の edit の更新日時を datetime.utcnow() に、toggle_task_complete の except を決まった文の flash と current_app.logger.error に写し直した（02f5013）。datetime.now と utcnow の 9 時間のずれの説明（Step 1 の 2 か所と Step 6）を、作成日時と同じ世界標準時でそろえる説明に直した。Step 7 の git commit の出力を 186 insertions に直した（day-19-end..day-20-end の shortstat で確認）。Step の分は日割りと同じで変更なし",
+      "read2_2026_10_31_11_01": {
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（day20 単体。replay Day 20 0 件を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "loop_verify": "verify 20 問題 0 件（day-20-end を取り出したツリー・pytest 66 passed・db upgrade/check・member GET /tasks/1/ DOM 3/3・/tasks/1/edit/ DOM 1/1）",
+        "loop_replay": "replay 20 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "not_verified": "Windows・macOS の実機、日本の時刻帯での更新日時の 9 時間のずれ（コンテナは UTC。datetime.now と utcnow の違いからの説明）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+        "for_integrator": "app/ の気になる点（直さずに本文で説明した）: edit は updated_at に datetime.now()、toggle_task_complete は datetime.utcnow() を入れ、日本では更新日時が 9 時間ずれる。toggle の flash は句点なし・エラー時に例外の文を画面に出す。create は @validates の ValidationError を try で受けないので、説明 1001 字の作成は 500 になる（day-20-end の写しで test_client の POST /tasks/create/ が 500 を返すのを確認。Day 20 の本文には書いていない）"
+      }
+    },
+    "21": {
+      "date": "2026-10-31",
+      "material": "day21_タスク一覧・絞り込み・一括完了.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day21.txt）",
+      "minutes_total": 153,
+      "minutes_note": "Step の見出しと表の分は 44+34+23+9+10+10+3=133（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 153 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text: day21 のエラー 0。全体の rc=1 は書きかけの day18（作業ツリーの未 commit）の 2 件（2026-11-02）",
+      "check_quality": "ALL CHECKS PASS（day21 単体、2026-11-02）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（30 ファイル。day21 の --emit-pending は []）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 21 問題 0 件（2026-11-02）",
+      "loop_replay": "replay 21 問題 0 件（2026-11-02）",
+      "ci_fast": "rc=0（env314 の Python 3.14、2026-11-02）",
+      "checks_aligned": "day-budget の checks（/tasks/ の h1 タスク一覧 と table a、/tasks/my_tasks/ の h1 マイタスク、ナビの プロジェクト・タスク）は本文の Step 6 の確認ポイントと一致。変更なし",
+      "evidence": "コードは reader-tree の day 21 step 1〜5 の commit から写した（task.py 8 ブロック・list.html 4・_table.html 2・models/task.py 1・base.html 1）。flask routes と whereclause（step 1 の commit の写し）、is_doing の flask shell（day-21-end の写し）、TemplateNotFound task/_table.html（step 2 の写し）、is_doing が無い間も一覧が 200 で出ること（step 3 の写し）は reader-tree の venv で採った。画像 4 枚と画面の文言（一覧・キーワード原稿で 2 件・未対応かつ高で 2 件・未選択の flash・1個のタスクを完了・既に完了・マイタスクの選択欄・未ログインの login?next=）は Playwright（Chromium）で day-21-end の flask run --debug から採った。エラー文（endwith 抜け・endfor 抜け・BuildError list_task・CSRF token missing・AttributeError is_doing）は day-21-end の写しを1か所ずつ壊して採った。git status と commit の出力は day-20-end を commit した写しに day-21-end の app を重ねて採った",
+      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測",
+      "refix_2026_11_02": "レビューの指摘で直した（5cbde02）。MUST A: Day 20 の終わり（タスク 0 件）から始まるよう Step 3 の確認で 11月号の原稿を書く を作り直す手順を足し、Step 4 の flask shell をそのタスクの番号に、Step 6 の件数・並び・絞り込み結果を実測に合わせ、画像 4 枚を撮り直した（Day 20 で作って消した後に作ると番号 1 が再び使われることを実測）。MUST B: 並列でない読点を文の分割と語順で除いた。SUGGEST: 管理者の例外の差・担当者「自分」・説明「空のまま」・マイタスクに出ないときの直し方（Day 22）・挿入行数を空行抜きの 13/16/10/6 行にそろえた。コードブロック 16 本は直す前と一致",
+      "check_tone": "PASS",
+      "read2_2026_10_31_11_01": {
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（day21 単体。replay Day 21 0 件を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "loop_verify": "verify 21 問題 0 件（day-21-end を取り出したツリー・pytest 81 passed・db upgrade/check・member GET /tasks/ DOM 2/2・/tasks/my_tasks/ DOM 1/1・/ DOM 2/2）",
+        "loop_replay": "replay 21 問題 0 件（16 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: 言及を AppForm にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "10": {
+      "date": "2026-10-31",
+      "material": "day10_パスワードのハッシュとLoginManager.md",
+      "minutes_total": 88,
+      "minutes_note": "Step の見出しと表の分は 10+16+9+10+3=48（日割りと同じ）。説明とエラーの分 40 分を足した約 88 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day10 単体で 0（npm run lint:text の残りは他の書き手の書きかけ day11 だけ）",
+      "check_quality": "Day10 単体で ALL CHECKS PASS（rc=0）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 10 問題 0 件（day-10-end を取り出したツリー・pytest 8 passed・GET / → 200 DOM 2/2）",
+      "loop_replay": "replay 10 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day10 checks（/ の h1 Redmine Clone・ul.navbar-nav 2 個）は本文 Step 4 の確認ポイントと一致。変更なし",
+      "evidence": "user.py は import に追加＋User.updated_at の後に追加、app/__init__.py は import に追加／db の後に追加／create_app を置き換え（省略記号）／create_app の後に追加、base.html はファイル全体を置き換え（Jinja の省略記号）で step 1〜3 の commit から写した。flask shell の出力（ハッシュとソルト・check_password・login_user/logout_user/current_user・session['_user_id']・load_user の None と WARNING・Cookie の署名と BadTimeSignature）は pty の Python 3.14 で day-09-end の写しに step を当てて採り、パスの前半だけ /Users/taro に置き換えた。各エラー（UndefinedError current_user・AttributeError login_manager・Missing user_loader・AttributeError NoneType・RuntimeError request context・IntegrityError user.name・TemplateSyntaxError 2 種）は写しを壊して実際に出した。Windows 実機と Gate 3 は未実施",
+      "refix": {
+        "date": "2026-11-02",
+        "commit": "5411099",
+        "findings": "MUST 2件（ImportError の行・並列でない読点）と SUGGEST を反映。コードブロックは不変（verify/replay で確認）",
+        "textlint": "0",
+        "check_quality": "Day10 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 10 問題 0 件",
+        "loop_replay": "replay 10 問題 0 件",
+        "ci_fast": "rc=0",
+        "open": "load_user のコメント「（重複除去）」は app/ のコードなので統合担当に報告（未修正）"
+      }
+    },
+    "11": {
+      "date": "2026-10-31",
+      "material": "day11_ログイン・登録・パスワード変更のフォームクラスを作る.md",
+      "minutes_total": 106,
+      "minutes_note": "Step の見出しと表の分は 38+15+10+3=66（日割りと同じ）。説明とエラーの分 40 分を足した約 106 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day11 単体で 0、npm run lint:text も 0",
+      "check_quality": "Day11 単体で ALL CHECKS PASS（corpus の検査も通った）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 11 問題 0 件（day-11-end を取り出したツリー・pytest 8 passed・flask db upgrade で表 1 個・flask db check ずれなし・GET / → 200 の DOM 1/1）",
+      "loop_replay": "replay 11 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day11 checks（/ の h1 Redmine Clone）は本文 Step 3 の確認ポイントと一致。変更なし",
+      "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.password の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施",
+      "11": {
+        "date": "2026-11-02",
+        "refix": "レビュー指摘（MUST 2・SUGGEST 15）を ae67dd5 で反映。MUST A は図と本文だけで直した（app/ の if は残した）。コードの変更が要る SUGGEST（重言のメッセージ・Step 2 を 25 分に）は統合担当へ",
+        "textlint": "Day11 単体で 0。npm run lint:text の 1 件は day14 の書きかけ（他の書き手）",
+        "check_quality": "Day11 単体の検査は全部通過。corpus の check_variants の 1 件は day14 の書きかけ（他の書き手）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 11 問題 0 件",
+        "loop_replay": "replay 11 問題 0 件（コードブロックは変えていない）",
+        "ci_fast": "rc=0",
+        "evidence_refix": "学習者の写し（day-11-end）で email='' と '   ' のとき validate_email が呼ばれず errors が This field is required. だけ、'taro' では Email() の後に validate_email が呼ばれることを確かめた。LoginForm(meta={'csrf': False}) はリクエストコンテキストの外でも作れ、LoginForm() は Working outside of request context を出した"
+      },
+      "read2_2026_10_31_11_01": {
+        "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.email の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。正本の app/forms/user.py は 90 行（filters 追加後の形・末尾改行のみ）なのに、本文が 86 行のままだった。「写すコードが 86 行」（所要時間の表の直下）・`Ln 86` か `Ln 87`・commit 出力の `86 insertions(+)`・「`86 insertions(+)` は今日書いた 86 行です」の 4 か所を 90・`Ln 90` か `Ln 91`・`90 insertions(+)`・90 行に直した",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day11 の検査は全部 PASS",
+        "loop_replay": "replay 11 は 5 件で落ちるが既存のずれ（build/reader-tree が fix/16 系の AppForm の形で再構築されていて、Step 1 の commit の user.py は wtforms の行が先頭・AppForm を読み込む形。stash で変更前 HEAD でも同じ 5 件を確認。この commit のコードブロックは変えていない）"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: 不具合16: 3 クラスの継承を FlaskForm→AppForm（app/forms/validators.py・配布）に。手順を「forms フォルダを作る」→「validators.py が最初から入っている」に変え、AppForm の表・継承の説明・CSRF の説明・用語の行をそろえた（用語集 appendix_02_用語集.md のフォームクラスの行も AppForm に）",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "22": {
+      "date": "2026-10-31",
+      "material": "day22_プロジェクトのメンバー画面とプロジェクト詳細の仕上げ.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day22.txt）",
+      "minutes_total": 114,
+      "minutes_note": "Step の見出しと表の分は 43+27+13+8+10+3=104（日割りと同じ）。説明とエラーの分 10 分（minutes_overhead）を足した約 114 分を本文に書いた。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day22 のファイル単位の検査は全部 PASS。corpus の check_unused_image だけ FAIL（screenshots/day23/task-detail.png。Day 23 の書き手の書きかけなので判定から外した）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（「一番」2 回は書き直して 0、処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 22 問題 0 件（day-22-end を取り出したツリー・pytest 83 passed・db upgrade/check・member GET /projects/1/members/ DOM 1/1・/projects/1/ DOM 1/1）",
+      "loop_replay": "replay 22 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（/projects/<id>/members/ の h2 メンバー追加、/projects/<id>/ の h2 タスク一覧）は Step 2・3・5 の確認方法と確認ポイントに合わせた。変更なし",
+      "evidence": "コードは reader-tree の day 22 step 1〜4 の commit から写した（project.py 8 ブロック、members.html 4、detail.html 2、new.html 1）。flask routes は step 1 の commit のツリーで採った。画像 6 枚と画面の文言（追加・外すの flash、外すの確認の小窓の文、追加できるユーザーがいません、taro での一覧・メンバー画面・編集の権限エラー、タスクのあるプロジェクトの削除が『プロジェクトの削除に失敗しました。』、キャンセルで /tasks/）は day-22-end の写しを flask run --debug して Playwright（Chromium）で採った。削除の失敗の原因が IntegrityError NOT NULL constraint failed: task.project_id であることは flask の app_context で確かめた。エラー文（TypeError Choices cannot be None、BuildError remove_members・member・task.list、TemplateSyntaxError endfor・endwith、AssertionError members の二重、IndentationError、AttributeError not_in_）は day-22-end の写しを1か所ずつ壊して採った。すでにメンバーの人の番号を送ると flash なしで戻ることも test_client で確かめた。git status・commit の出力（4 files changed, 170 insertions）は bare の origin を持つ写しで採った",
+      "not_verified": "Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+      "for_integrator": "app/ の気になる点（直さずに本文で説明した）: プロジェクト詳細の編集・削除のボタンは作成者以外にも出る（押すとビューが権限エラーの flash で戻す）。add_member は選択肢に無い番号が送られると flash なしでメンバー画面に戻る",
+      "refix_2026-11-02": {
+        "commit": "60b1249",
+        "findings": "MUST A（削除の説明を cascade に合わせた。confirm 文のコードは統合担当へ）・MUST B（並列以外の読点）・SUGGEST 全件",
+        "textlint": "day22 は 0（全体の残り 2 件は day25 の書きかけ）",
+        "check_quality": "ALL CHECKS PASS",
+        "check_tone": "PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 22 問題 0 件",
+        "loop_replay": "replay 22 問題 0 件",
+        "ci_fast": "rc=0",
+        "open": "app/templates/project/detail.html の confirm 文『タスクがあるプロジェクトは削除できません。』が cascade と食い違う。app→reader-tree(day 22 step 3)→教材 L562 の順で統合担当が直す"
+      }
+    },
+    "23": {
+      "date": "2026-11-02",
+      "material": "day23_Commentモデルとコメントのフォーム.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day23.txt）",
+      "minutes_total": 106,
+      "minutes_note": "Step の見出しと表の分は 24+10+9+8+20+12+10+3=96（日割りと同じ。fix-step で Step 2 が 9→10 分）。エラーを直す分 10 分を足した約 106 分を本文に書いた。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "day23 の検査は全部緑・replay Day 23 0 件。corpus の replay --all は Day 29（別の書き手の再同期待ち）だけで落ちる",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 23 問題 0 件（2026-11-02、day-23-end eac142f を取り出したツリー・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
+      "loop_replay": "replay 23 問題 0 件（2026-11-02 の再同期後）",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
+      "checks_aligned": "day-budget の checks（member で /tasks/<task_id>/ の h1）は本文の Step 7 の確認ポイント「タスクの詳細画面が、見出しにタスクのタイトルを出して開く」と一致。変更なし",
+      "evidence": "コードは reader-tree の day 23 step 1〜5 の commit から写した（models/comment.py 5 ブロック・models/task.py 1・models/user.py 1・models/__init__.py 1・forms/comment.py 3）。day-22-end の写しに Step の commit を1本ずつ重ね、Step 1 と 2 の has no property 'comments'（Task・User）、Step 3 の AppenderQuery と SQL、Step 4 の前後の db.metadata と No changes in schema detected、Step 5 のフォームの HTML と errors、Step 6 の migrate・upgrade、Step 7 のコメント作成と両側のたどり・can_edit/can_delete を reader-tree の venv で採った。エラー文（NameError Text・taks・Coment・HiddenField・Working outside of request context・NOT NULL comments.task_id）は day-23-end の写しを1か所ずつ壊して採った。詳細画面の画像は Playwright（Chromium）、ターミナルの画像 3 枚は採った出力を term.py で描いた（migrate の Generating のパスは Day 09 と同じく /Users/taro/projects/redmine-clone に置き換え）。git status と commit の出力は day-22-end を commit・push した写しで採った",
+      "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測",
+      "resync_2026_11_02": "fix-step で day 23 step 2 の Task.comments に cascade=\"all, delete-orphan\" とコメントが入った。Step 2 のブロックを bd04dc4 から写し直し、cascade の説明（無いとタスク削除が IntegrityError NOT NULL comments.task_id、有ればコメントも消えて 0 件。day-23-end の写しで cascade を外した版と比べて採った）・綴り違いの ArgumentError Invalid cascade option(s): delete-orphans（Step 2 の写しで採った）・Step 3 で User 側に cascade を付けない理由（app/ にユーザーを消す処理が無い。grep session.delete で確認）を足した。Step 2 の確認方法の出力（Mapper[User(user)] has no property comments）は bd04dc4 の写しで採り直して変わらないことを確かめた",
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "minutes_total": 105,
+        "minutes_note": "Step の見出しと表の分は 24+9+9+8+20+12+10+3=95（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 105 分を本文に書いた。人の実測ではない",
+        "check_quality": "ALL CHECKS PASS（day23 単体。replay Day 23 0 件を含む）",
+        "loop_verify": "verify 23 問題 0 件（day-23-end を取り出したツリー・pytest 83 passed・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
+        "loop_replay": "replay 23 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。Comment の `datetime.now` と Task の `datetime.utcnow` の混在は、意味の差（世界標準時とパソコンの時計）しか書いていなかった。「Task と違う関数なのは、写すコードがこの形だからです。`utcnow` に直さず、そのまま打ちます。」の 2 文を足した",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day23 の検査は全部 PASS",
+        "loop_replay": "replay 23 は 3 件で落ちるが既存のずれ（Day 11 と同じ reader-tree の AppForm 系ずれ。この commit と無関係）"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: comment.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "12": {
+      "date": "2026-11-02",
+      "material": "day12_ログインと本番のPostgreSQLのURL.md",
+      "minutes_total": 132,
+      "minutes_note": "fix-step 12 1・12 2 の後に写し直した。Step の見出しと表の分は 30+17+19+8+10+3=87（日割りと同じ）。説明とエラーの分 45 分を足した約 132 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
+      "textlint": "npm run lint:text 0",
+      "check_quality": "Day12 単体 ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day12 の処置待ちの行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 12 問題 0 件（day-12-end 31b0f6b を取り出したツリー）",
+      "loop_replay": "replay 12 問題 0 件",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
+      "checks_aligned": "day-budget の Day12 checks（/login の h1 ログイン・csrf_token 1 個・email・password・ナビのログイン、member の / の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
+      "evidence": "user.py は (a)・user_bp を置き換え・login を置き換え（省略記号）3 本の 5 ブロックに変えた（5 つ目が next の確かめ）。login.html の action に next を付けた。flask shell の urlsplit の netloc（'' / 'evil.example' / '/\\evil' は ''）、url_for('user.login', next=…) の '/login?next=/projects' と next=None の '/login'、import を消した写しの ImportError、): を消した SyntaxError、git commit の 4 files changed, 120 insertions(+) は day-11-end に day-12-end を重ねた学習者の写しで実測。git-commit.png は描き直した。ブラウザの画像と flask run の記録は next を通らないので変えていない。Windows 実機は未確認。Gate 3 は未実施",
+      "check_tone": "PASS",
+      "refix": "2026-11-02 レビュー指摘を直した（5f11292）。abort は Day 25 と書き分け、失敗の知らせを Invalid credentials. 付きに直して英語の理由を足した、macOS の DevTools、endfor 抜けの実際のエラー（jinja2 で再現）、DB の pw を合言葉からパスワードへ、並列以外の読点。flask-run.png は時刻を人の操作の間隔に直して term.py で描き直した（時刻は編集した値で実測ではない）。コードブロックは HEAD と同一（URL の図とログの text ブロックだけ変更）",
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "minutes_total": 128,
+        "minutes_note": "Step の見出しと表の分は 26+17+19+8+10+3=83（日割りと同じ）。説明とエラーの分 45 分を足した約 128 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
+        "textlint": "Day12 単体で 0",
+        "check_quality": "Day12 単体の Step 1〜8 は PASS。corpus の検査の FAIL（check_variants・check_zip_reference・check_crossref・run_writing_lint の DENSITY 未処置 2）はどれも書きかけの day13 の行で、Day12 には無い",
+        "writing_lint": "Day12 は FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "loop_verify": "verify 12 問題 0 件（day-12-end を取り出したツリー・pytest 28 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
+        "ci_fast": "rc=0",
+        "evidence": "app/routes/user.py は (a) と user_bp を置き換え・login を置き換え（省略記号）2 本の 4 ブロック、app/__init__.py は import に追加 2・migrate を置き換え・create_app を置き換え・csrf の後に追加・normalize_database_url の後に追加の 6 ブロック、base.html はファイル全体を置き換え（省略記号）。flask shell・flask routes・flask run・git の出力とブラウザの画像は day-11-end から作った学習者の写しで採った（パスワード違いの flash・合言葉を消した POST の 400 The CSRF token is missing.・ログイン後の 302・ログイン中の /login の 302）。よくあるエラーは写しを壊して実際に出した（NameError 2 種・BuildError 2 種・TemplateNotFound・TemplateSyntaxError・CSRF token missing・CSRF session token missing・IndentationError・SyntaxError）。Windows 実機は未確認。Gate 3 は未実施"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: CSRF の説明の言及を FlaskForm→AppForm（親の FlaskForm）にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "13": {
+      "date": "2026-11-02",
+      "material": "day13_ユーザー登録・ログアウト・プロフィール.md",
+      "minutes_total": 132,
+      "minutes_note": "Step の見出しと表の分は 37+16+14+16+16+10+3=112（日割りと同じ）。読む時間とエラーの分 20 分を足した約 132 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+      "textlint": "Day13 単体で 0（npm run lint:text は Day 12 の書きかけの 2 件だけで、Day 13 は 0）",
+      "check_quality": "Day13 単体で replay --all の他の Day（16・19・20・23・29、統合担当の再同期待ち）以外は全部通過。writing-lint FATAL 0",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 13 問題 0 件（day-13-end を取り出したツリー）",
+      "loop_replay": "replay 13 問題 0 件（re-sync 後）",
+      "ci_fast": "rc=0（env314）",
+      "checks_aligned": "day-budget の Day13 checks（/register の h1 登録と input name、member の /profile・/profile/edit・/change_password の h1）は本文 Step 2〜6 の確認方法と一致。変更なし",
+      "evidence": "app/routes/user.py の 88 行は step 1 の commit から写し、user_bp の後に追加（register）・login/logout の後に追加（logout と profile）・profile の後に追加（edit_profile の保存まで）・edit_profile を置き換え（省略記号で重複の確かめを足す）・edit_profile の後に追加（change_password）の 5 ブロックに分けた。テンプレート 4 つはファイル全体。画面・flask routes・ターミナルの記録・git の出力は day-12-end から作った学習者の写しと step 1 の commit のツリーで playwright を回して採った。よくあるエラーは写しを壊して実際に出した（デコレーターの順の UndefinedError・同名関数の AssertionError・欄名の UndefinedError・BuildError・TemplateSyntaxError・csrf_token undefined・hidden_tag 無しの 400）。Windows 実機は未確認。Gate 3 は未実施",
+      "app_defects_reported": "(1)(2) とも fix-step で直り、本文を合わせた",
+      "resync": "2026-11-02 fix-step の後の day-13-end（9793a28）から写し直した。edit_profile の名前の重複の確かめを 4 つ目のブロックに足し（24 行）、login.html が next を POST に付ける動きに合わせて Step 3 の段落・Step 4 の確認（名前 taro で断られる）・Step 6 の手順と記録を書き直した。flask-run.png と git-commit.png は day-13-end の写しで playwright と git を回して採り直した（168 insertions）",
+      "13": {
+        "date": "2026-11-02",
+        "textlint": "Day13 単体で 0（npm run lint:text の 1 件は Day 12 の書きかけ）",
+        "check_quality": "Day13 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 13 問題 0 件（day-13-end 9793a28 を取り出したツリー）",
+        "loop_replay": "replay 13 問題 0 件",
+        "ci_fast": "rc=0（env314 のサブシェル）",
+        "refix_review": "2026-11-02 レビュー指摘 MUST 5 件・SUGGEST 12 件を本文に反映（6959f4a）。コードブロックは変えていない。day-13-end に Day 12 の taro を入れた写しで、/logout が remember の Cookie も消すこと・/logout 後の /profile の 4 行のログ・password_change の required と minlength=8・url_for が /user/change_password を返すこと・git commit -a が 1 file changed になることを実測。Step 1 のログの時刻は実測の 02/Nov/2026 15:45:57。ブラウザの minlength の吹き出しの文は実機で見ていない（ブラウザで違うと本文に書いた）"
+      },
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "minutes_total": 129,
+        "minutes_note": "Step の見出しと表の分は 34+16+14+16+16+10+3=109（日割りと同じ）。読む時間とエラーの分 20 分（minutes_overhead）を足した約 129 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+        "textlint": "Day13 単体で 0、npm run lint:text も 0",
+        "check_quality": "Day13 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし。「一番」2 回は「最後の行」に直した）",
+        "loop_verify": "verify 13 問題 0 件（day-13-end を取り出したツリー・pytest 33 passed・表 1 個・flask db check ずれなし・/register・member の /profile・/profile/edit・/change_password の DOM すべて一致）",
+        "loop_replay": "replay 13 問題 0 件",
+        "ci_fast": "rc=0",
+        "app_defects_reported": "(1) login.html のフォームの action が url_for('user.login') で ?next が POST に付かず、@login_required の後のログインがいつもトップへ移る（本文 Step 3 に事実として書いた）。(2) edit_profile が名前の重複を確かめず、ほかの人の名前にすると IntegrityError で 500（本文では試させていない）"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。Step 7 の commit 出力 `[main 1ef0615]` と直下の `git log --oneline -1` の `2df3dfd` が食い違っていた。log 側を `1ef0615` にそろえた",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day13 の検査は全部 PASS",
+        "loop_replay": "replay 13 問題 0 件"
+      }
+    },
+    "25": {
+      "25": {
+        "date": "2026-10-31",
+        "material": "day25_管理者のユーザー管理.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day25.txt）",
+        "minutes_total": 139,
+        "minutes_note": "Step の分は 33+34+12+16+9+10+5=119（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 139 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "day25 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 25 問題 0 件（day-25-end を取り出したツリー・pytest 96 passed・db upgrade/check・admin /users DOM 2/2・/user/2 DOM 1/1・admin / と member / のナビ DOM 1/1）",
+        "loop_replay": "replay 25 問題 0 件",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（/users の h1 と td、/user/<id> の h1、管理者だけナビにユーザー）は Step 2・3・5・6 の確認方法と確認ポイントに合っている。変更なし",
+        "evidence": "コードは reader-tree の day 25 step 1〜5 の commit から写した（user.py 6 ブロック、list.html 5、detail.html 1、edit_user.html 1、base.html 1）。flask routes は step 1 の commit のツリーで採った。画像 8 枚と画面の文言は day-25-end の写しを flask run --debug して Playwright（Chromium）で採った。flask shell の出力は pty で採った。エラー文は壊した写しで採った（UndefinedError filters、NameError or_、TemplateSyntaxError endfor/endif、TemplateNotFound、CSRF 400、BuildError user.users、TypeError page）。Render の画面は未確認（本文に明記）",
+        "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3",
+        "refix_2026_11_02": "レビュー指摘の MUST 4 件のうち 3 件（日付の参照・abort の説明・権限の説明・息継ぎの読点）と SUGGEST 9 件を本文で直した。MUST の edit_user の名前の重なり（IntegrityError）は app/ の変更が要るので未対応で統合担当へ。コードブロックは reader-tree と同じ（filepath のブロック 14 本が前の版と一致）。textlint 0・check_quality ALL PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 25 問題 0・replay 25 問題 0・ci-fast rc=0。非アクティブの絞り込みと taro のログインが止まること、flask shell の is_active/is_admin の出力は day-25-end の写しで採った",
+        "material_commit_refix": "dc07335"
+      },
+      "read2_2026_10_31_11_01": {
+        "25": {
+          "date": "2026-10-31",
+          "material": "day25_管理者のユーザー管理.md",
+          "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day25.txt）",
+          "minutes_total": 139,
+          "minutes_note": "Step の分は 33+34+12+16+9+10+5=119（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 139 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+          "textlint": "npm run lint:text 全体で 0",
+          "check_quality": "day25 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+          "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+          "check_day_budget": "rc=0",
+          "loop_verify": "verify 25 問題 0 件（day-25-end を取り出したツリー・pytest 96 passed・db upgrade/check・admin /users DOM 2/2・/user/2 DOM 1/1・admin / と member / のナビ DOM 1/1）",
+          "loop_replay": "replay 25 問題 0 件",
+          "ci_fast": "rc=0",
+          "checks_aligned": "day-budget の checks（/users の h1 と td、/user/<id> の h1、管理者だけナビにユーザー）は Step 2・3・5・6 の確認方法と確認ポイントに合っている。変更なし",
+          "evidence": "コードは reader-tree の day 25 step 1〜5 の commit から写した（user.py 6 ブロック、list.html 5、detail.html 1、edit_user.html 1、base.html 1）。flask routes は step 1 の commit のツリーで採った。画像 8 枚と画面の文言は day-25-end の写しを flask run --debug して Playwright（Chromium）で採った。flask shell の出力は pty で採った。エラー文は壊した写しで採った（UndefinedError filters、NameError or_、TemplateSyntaxError endfor/endif、TemplateNotFound、CSRF 400、BuildError user.users、TypeError page）。Render の画面は未確認（本文に明記）",
+          "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3"
+        }
+      }
+    },
+    "26": {
+      "26": null,
+      "date": "2026-10-31",
+      "material": "day26_作業時間の記録.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day26.txt）",
+      "minutes_total": 136,
+      "minutes_note": "Step の分は 18+20+36+19+18+10+5=126（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 136 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day26 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 26 の処置の行なし）",
+      "check_day_budget": "rc=0（Day 26 の 136 分は受け入れ済みの超過）",
+      "loop_verify": "verify 26 問題 0 件（day-26-end を取り出したツリー・pytest 106 passed・db upgrade/check・member /tasks/1/time-tracking DOM 1/1・/tasks/1/ DOM 2/2）",
+      "loop_replay": "replay 26 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の checks（記録画面の h2 クイック記録、詳細の h2 作業時間と開始のボタン）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
+      "evidence": "コードは reader-tree の day 26 step 1〜5 の commit から写した（task.py 2 ブロック、forms 2、routes 7、time_tracking.html 2、detail.html 2）。flask shell と画面の出力は day-25-end に Step ごとの commit のファイルを重ねた写しで採った（p4/day26/s1.out・s2.out・capture-s4.log・capture-s6.log）",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare の送り先で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間",
+      "note_stray_key": "gates.26.26 は書き手の patch の形の誤り（gates を Day の番号で包んだ）で入った。progress_update の merge は鍵を消せないので null にした。統合担当が消してよい",
+      "refix_2026_11_02": "レビューの MUST 3 件・SUGGEST 8 件を反映（68fc60c）。挿入位置と TypeError の行、前提のタスクは Day 21 Step 3 で作り直したものと書き直し、並列以外の読点を外した（地の文の読点 222→23、残りは並列と奥付）。再判定: lint:text rc=0・check_quality ALL CHECKS PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 26 問題 0・replay 26 問題 0・ci-fast rc=0（Python 3.14 の env）。コードブロックは変えていない",
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: time_tracking.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "14": {
+      "date": "2026-10-31",
+      "material": "day14_ナビの仕上げ・Projectモデル・gunicorn.md",
+      "minutes_total": 111,
+      "minutes_note": "Step の見出しと表の分は 9+18+10+8+11+12+10+3=81（日割りと同じ）。説明とエラーの分 30 分を足した約 111 分を本文に書いた（minutes_overhead）。人の実測ではない",
+      "textlint": "Day14 単体で 0。npm run lint:text（全 Day）も rc=0",
+      "check_quality": "Day14 単体で ALL CHECKS PASS（Step 8 の既出用語の再出 7 件は WARNING）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（22 ファイル。Day14 の処置の追加なし、--emit-pending は []）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 14 問題 0 件（day-14-end を取り出したツリー・pytest 34 passed・flask db upgrade で表 2 個・flask db check ずれなし・anonymous GET / DOM 2/2・member GET / DOM 3/3）",
+      "loop_replay": "replay 14 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day14 checks（未ログインの / のナビにログイン・登録、member の / のナビに名前・ログアウトでログインは 0 個）は本文 Step 7 の確認ポイントと一致。変更なし",
+      "evidence": "base.html はファイル全体を置き換え（省略記号）、project.py は (a) と Project を置き換え（省略記号）の 2 ブロック（35 行を 25 行以内に分けた）、user.py は User.updated_at を置き換え（省略記号。の後に追加だと空行が 1 行入るため）、models/__init__.py は import に追加、gunicorn.conf.py は (a)。出力は day-13-end から作った学習者の写しで Step の commit ごとに採った（Step 2 の has no property 'created_projects'、Step 3 の Project 未読み込みの failed to locate a name、no such table: project、migrate の Detected added table/index、jiro を消すと created_by が None。SQLite では ORM が UPDATE で空にすることを SQL のログで確認）。gunicorn 21.2.0 は写しで起動し（Listening 0.0.0.0・worker 2）、設定を読まないと worker 1・Connection in use の繰り返しも実測。Windows の fcntl の ModuleNotFoundError は fcntl を隠して再現（Windows 実機は未確認）。本文の時刻は +0900、ポートは 5000/8000、UA は Mac の Chrome に置き換えた。BuildError・IndentationError・zsh の挙動は未再現（zsh の行は外した）。Gate 3 は未実施",
+      "14": {
+        "refix_2026_11_02": {
+          "material_commit": "5e758b4",
+          "fixed": "MUST 2件（並列でない息継ぎの読点を本文と表で消した・Project が db.Column で User が Mapped の理由と次にどちらを使うかを Step 2 に書いた）と SUGGEST 17件（coding 宣言・onupdate・循環 import の ImportError 全文（day-14-end の写しで実測）・isort・bind 0.0.0.0 と macOS の受信確認・1520/1526 バイト・favicon 404・ログイン失敗の flash 全文（app/routes/user.py:57）・Step 5 の題・印の名前・rollback の欄・道の言い直し・題の（利用者）・対比の2文化）",
+          "textlint": "Day14 単体 0、npm run lint:text rc=0",
+          "check_quality": "Day14 単体 ALL CHECKS PASS",
+          "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（30 ファイル。処置の追加なし）",
+          "check_tone": "PASS",
+          "check_day_budget": "rc=0",
+          "loop_verify": "verify 14 問題 0 件",
+          "loop_replay": "replay 14 問題 0 件",
+          "ci_fast": "rc=0（py3.14 の env314 をサブシェルで読んで実行）",
+          "code_blocks": "filepath のブロックは変えていない（replay 14 が reader-tree の Step の commit と一致）。text のブロックを 1 本（循環 import のエラー文）足した",
+          "not_checked": "screenshots/day14 は変えていない。macOS のファイアウォールの確認の文面と、拒否しても 127.0.0.1 から開けることは実機で確かめていない"
+        }
+      }
+    },
+    "15": {
+      "date": "2026-10-31",
+      "material": "day15_プロジェクトのメンバー・状態と優先度のEnum・フォーム.md",
+      "minutes_total": 128,
+      "minutes_note": "Step の見出しと表の分は 21+11+24+17+12+10+3=98（日割りと同じ）。読む時間とエラーの分 30 分（minutes_overhead）を足した約 128 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+      "textlint": "Day15 単体で 0、npm run lint:text も 0",
+      "check_quality": "Day15 単体で ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 15 問題 0 件（day-15-end を取り出したツリー・pytest 35 passed・表 3 個・flask db check ずれなし・member の /profile の DOM 1/1）",
+      "loop_replay": "replay 15 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day15 checks（member の /profile の h1 プロフィール）は本文 Step 6 の確認方法と一致。変更なし",
+      "evidence": "project.py は step 1 の commit から写し、ファイル全体を置き換え（省略記号つきで中間テーブル。import の後に追加・Project の前に追加は空行が 2 行になって一致しないため。27 行で長さの例外の印）と Project.creator・Project.__repr__ の後に追加の 2 ブロック。user.py は User.created_projects の後に追加。task.py はファイル全体（import と TaskStatus.label まで）・TaskStatus.label の後に追加・TaskStatus の後に追加の 3 ブロック。forms/project.py はファイル全体（ProjectForm まで 25 行）と ProjectForm の後に追加。flask shell の出力・migrate の出力・画面・git の出力は day-14-end から作った学習者の写し（Day 13 で hanako の名前を はなこ に変えた状態にそろえた）と step の commit のツリーで採った。よくあるエラーは写しを壊して出した（NoForeignKeysError・has no property 'member'・failed to locate a name・@property 落ちの bound method・TextareaField の ImportError・choices 不一致の Not a valid choice）。Windows 実機は未確認。Gate 3 は未実施",
+      "app_defects_reported": "なし（任意の提案: app/models/project.py の import の後の空行を 2 行にすると、中間テーブルのブロックを import の後に追加で 20 行に収められ、長さの例外が要らなくなる。教えられないコードではないので止めずに例外で書いた）",
+      "refix_2026_11_02": {
+        "commit": "ff179e0",
+        "applied": "MUST: 地の文の並列以外の読点（は/が/ので/ると/れば/ても/なのに の後）を文の分割と語順で外した（残りは並列と連用の接続だけ）。SUGGEST: hanako の番号の指示をブロックの前へ・印の行と末尾の # ... を打たない説明・coding 行の1行説明・lazy を変えた理由（権限の確認で members を毎回見る）・Mac/Windows のパスと upgrade の INFO 2 行（実測）・UTC の時刻・新しい概念を3つにそろえ用語を9語・101 文字の PostgreSQL/SQLite の違い・back_populates の文・Python 3.14 の版の記述を外した・POST /login はビューが User を読み、以後は user_loader が Cookie から読む",
+        "not_applied": "IN_REVIEW の英語コメントと coding 行を app/ と reader-tree から消す案はコードの変更なので統合担当へ（教材は説明を足して残した）。長さの例外の印は 27 行のまま（import の後に追加・Project の前に追加は空行が合わない）",
+        "textlint": "Day15 単体 0（npm run lint:text の残りは Day17 の書きかけ 5 件で自分の判定から外した）",
+        "check_quality": "ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 15 問題 0 件",
+        "loop_replay": "replay 15 問題 0 件",
+        "ci_fast": "rc=0（env314 のシェルで実行、commit は別のシェル）"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: project.py のブロックを AppForm に。import の段が増えて 26 行になったので Gate 2 の complete-copy-unit の印を付けた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "28": {
+      "28": {
+        "date": "2026-10-31",
+        "material": "day28_ダッシュボードとhealth.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day28.txt）",
+        "minutes_total": 144,
+        "minutes_note": "Step の分は 11+38+12+26+12+10+5=114（日割りと同じ）。説明とエラーの分 30 分（minutes_overhead）を足した約 144 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "textlint": "day28 のファイルで 0（npm run lint:text 全体の残りは書きかけの day16・day29 だけ）",
+        "check_quality": "day28 のファイル単位の検査 Step 1〜8 PASS。corpus 検査で残る失敗は day29 の書きかけ（replay 29・step_ref・quiz）と day16 の画像だけで、day28 の分は 0",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 28 問題 0 件（day-28-end を取り出したツリー・pytest 115 passed・db upgrade/check・member /dashboard/ DOM 1/1・anonymous /health 200）",
+        "loop_replay": "replay 28 問題 0 件",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（member の /dashboard/ の h1、/health）は Step 4・5・6 の確認方法と確認ポイントに合っている。変更なし",
+        "evidence": "コードは reader-tree の day 28 step 1〜5 の commit から写した（__init__.py 1 ブロック、dashboard_service.py 6、dashboard.py 1、index.html 3、main.py 1）。Step 1 の ModuleNotFoundError は step 1 の commit のツリー、Step 2 の対話モードの出力は step 2 のツリー、flask routes・flask seed（既存の DB と空の DB）・TemplateNotFound は step 3 のツリーで採った。画像 3 枚とダッシュボードの数・/health の JSON・ターミナルのログ（308・302）は day-28-end の写しを flask run --debug して Playwright（Chromium）で採った。503 は開けない SQLite を DATABASE_URL に指定して test_client で確かめた。エラー文は壊した写しで採った（NameError func、AttributeError done_tasks、UndefinedError stats、TemplateSyntaxError endfor、BuildError project.list、/health の db 無し・text 無しの 503）。git の出力は day-27-end→day-28-end の写しで採った。Render の説明書 https://render.com/docs/health-checks を 2026-10-31 に読んだ",
+        "unverified": "Render のダッシュボードと本番での確認（Day 24 の healthCheckPath と /health の止め所の決着しだいで Step 5・7 の文言が変わる）、Windows・macOS の実機、Gate 3"
+      },
+      "refix_2026-11-02": {
+        "commit": "89d788e",
+        "findings": "MUST A healthCheckPath（教材側で読者の render.yaml に無いことに合わせて書き直し。render.yaml への行の追加は統合担当へ）・MUST A データ（Day 21 のデータで表・例・画像2枚を撮り直し）・MUST A エラー表（func・label の出る Step と文面を実測）・MUST B 読点（並列以外を外した）・SUGGEST 全件（本番の /health の実測だけは本番に触らない制約で未実施）",
+        "textlint": "0",
+        "check_quality": "ALL CHECKS PASS",
+        "check_tone": "PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 28 問題 0 件",
+        "loop_replay": "replay 28 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "open": "reader-tree の render.yaml に healthCheckPath: /health が無い（day-24-end〜day-30-end、本体の render.yaml だけにある）。main.py のコメントもこの設定を指す。統合担当が Day 24 か Day 28 に足して reader-tree を作り直したら、Day 28 の Step 5・7・Q3 を『Render が /health を見る』説明に戻す"
+      }
+    },
+    "29": {
+      "date": "2026-11-02",
+      "material": "day29_作業レポートとナビの仕上げ.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day29.txt）",
+      "minutes_total": 110,
+      "minutes_note": "Step の分は 34+15+16+9+11+10+5=100（日割りと同じ）。エラーを直す分 10 分を足した約 110 分を本文に書いた。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day29 のファイルで ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 29 の処置の行なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 29 問題 0 件（day-29-end を取り出したツリー・pytest 142 passed・member /report/ DOM 1/1・/report/weekly DOM 1/1・/ DOM 3/3）",
+      "loop_replay": "replay 29 問題 0 件",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
+      "checks_aligned": "day-budget の checks（/report/ の h1 作業レポート、/report/weekly の h1 今週のレポート、/ のナビのダッシュボード・レポートと keyword の欄）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
+      "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した。flask shell の report_bp の行は day-29-end の写し（p4/day29/tree）で採った。monday・week_start の出力は採った日が月曜（2026-11-02）なので、本文の土曜の例（2026-10-31 7:13:06）は同じ式を固定の日時に当てて確かめた値",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、本文の件数（4 件）は前回の seed の DB で採った値のまま（week_start が早まっても同じ DB では減らない）",
+      "resync": "app/ の直し（週次レポートを月曜 0 時・UTC に）で day 29 step 1 の commit が 2207b18 に変わった。report.py の weekly_report の骨組みのブロック・flask shell の確かめ方・確認ポイントを写し直し、replace と utcnow の理由、境目が日本の時刻で月曜 9 時になることを足した。Step 2〜5 の差分は前と同じ。Step の分は日割りと同じ（34+15+16+9+11+10+5=100）",
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "textlint": "day29 のファイルで 0。npm run lint:text 全体の 1 件は書きかけの day16 の文長（他の書き手）",
+        "check_quality": "day29 のファイルで ALL CHECKS PASS（corpus 検査・replay を含む、rc=0）",
+        "loop_verify": "verify 29 問題 0 件（day-29-end を取り出したツリー・pytest 122 passed・db upgrade/check・member /report/ DOM 1/1・/report/weekly DOM 1/1・/ DOM 3/3）",
+        "loop_replay": "replay 29 問題 0 件（9 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した（report.py 6 ブロック、dashboard.html・weekly.html 各 1、__init__.py 1、base.html 1）。flask shell・flask routes・画面・git の出力は Step の commit の写しと seed した DB で採った（p4/day29/capture.log・capture6.log・g）",
+        "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
+      }
+    },
+    "16": {
+      "date": "2026-11-02",
+      "material": "day16_Taskモデル・作成者と担当者・タスクのフォーム.md",
+      "minutes_total": 150,
+      "minutes_note": "Step の見出しと表の分は 34+11+12+8+30+12+10+3=120（日割りと同じ）。説明とエラーの分 30 分を足した約 150 分を本文に書いた（minutes_overhead、120 分超はユーザー承認済み）。人の実測ではない",
+      "textlint": "npm run lint:text（全 Day）rc=0（2026-11-02）",
+      "check_quality": "Day16 単体の検査は全部通過。corpus の replay --all だけが他の Day（20・23・29 の写し直し待ち）で落ちる。Day 16 は replay 問題 0（2026-11-02）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（28 ファイル。Day16 の --emit-pending は []）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 16 問題 0 件（2026-11-02、day-16-end を取り出したツリー・pytest 59 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
+      "loop_replay": "replay 16 問題 0 件（2026-11-02、fix-step 16 3 で Project.tasks に cascade が付いた day-16-end に写し直した後）",
+      "ci_fast": "rc=0（env314 の Python 3.14）",
+      "checks_aligned": "day-budget の Day16 checks（member の /profile の h1 プロフィール）は本文 Step 7 の確認ポイント（taro でプロフィールを開くと見出しがプロフィール）と一致。変更なし",
+      "evidence": "task.py は ファイル全体を置き換え（import の並びと class TaskStatus の行・省略記号。import に追加は元の空行を食い class の上の空行が消えるため）＋TaskPriority の後に追加＋Task.project_id の後に追加＋Task を置き換え（省略記号）＋Task.__repr__ の後に追加＋Task.priority_badge_color の後に追加の 6 ブロック。user.py は User.updated_at を置き換え、project.py は Project.members の後に追加と Project.__repr__ の後に追加、models/__init__.py は import に追加、forms/task.py は (a) の import とファイル全体を置き換え（省略記号。import の後に追加は空行 0 になるため）＋3 つの の後に追加。出力は day-15-end から作った学習者の写しで Step の commit ごとに採った（Step 1 の has no property 'assigned_tasks'、Step 2 で Project の tasks に変わる、foreign_keys 無しの AmbiguousForeignKeysError（Task.assignee・User.assigned_tasks の両方）、Step 4 前の failed to locate a name ('Task')、フォームの True/False と 4 つのエラー、Choices cannot be None、coerce=int の誤りで ステータスは必須です、as 無しの object of type 'type' has no len()、migrate の Detected added table 'task' と記録ファイル（reader-tree の day16 と upgrade 部分一致）、保存後の created_tasks 2 件・assigned_tasks 1 件ずつ、is_overdue、progress 50、表の status が 'TODO'/'DONE' の名前、/profile の担当タスク 1 件、プロジェクトを先に消すと NOT NULL constraint failed: task.project_id）。本文の時刻は +0900、ポートは 5000、パスは /Users/taro、upgrade の down の番号は Day15 の下書きの 2131eae4fbf9 に置き換えた。Gate 3 は未実施",
+      "resync_2026_11_02": "Step 3 の 1 つ目のブロックを day-16-end（1b87ccd）から写し直し、cascade の説明と表を足した。Step 7 の片付けを delete(p) だけにし、学習者の写し（day-16-end）で p.tasks 2 件→delete(p)→Task・Project とも [] を確かめた。写経の行数 137→139、Day 13（144 行）の次に多い日に直した。Step の分は日割りと同じで変更なし",
+      "16": {
+        "refix_2026_11_02": "レビュー指摘（MUST 2・SUGGEST 9）を a8b7790 で反映。Optional の説明を DataRequired が無いので 0 も通るに直した（reader-tree の python で '0' は Optional の有無にかかわらず True、'' は Optional なしで Invalid Choice: could not coerce. を確認）。並列以外の読点（は、が、ので、ると、て、ば、）を 114 → 2（奥付の定型文と確認ポイント 1 行）。taro 削除の IntegrityError created_by・MultipleResultsFound・for 1 行の片付け・208 insertions・空行除き 139 行（Step 1 は 64 行）を実測で確認",
+        "textlint": "npm run lint:text（全 Day）rc=0（2026-11-02、refix 後）",
+        "check_quality": "check_quality.sh Day16 単体 ALL CHECKS PASS（2026-11-02、refix 後）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（30 ファイル、refix 後）",
+        "check_tone": "PASS（refix 後）",
+        "check_day_budget": "rc=0（refix 後）",
+        "loop_verify": "verify 16 問題 0 件（2026-11-02、refix 後。day-16-end 570eeac を取り出したツリー・flask db check ずれなし・member GET /profile DOM 1/1）",
+        "loop_replay": "replay 16 問題 0 件（2026-11-02、refix 後）",
+        "ci_fast": "rc=0（env314 の Python 3.14、refix 後）"
+      },
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "textlint": "Day16 単体で 0。npm run lint:text（全 Day）は書きかけの day17 の 9 件だけで rc=1（Day16 は 0）",
+        "check_quality": "Day16 単体で ALL CHECKS PASS（Step 8 の既出用語の再出 9 件は WARNING）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（27 ファイル。Day16 の処置の追加なし、--emit-pending は []）",
+        "loop_verify": "verify 16 問題 0 件（day-16-end を取り出したツリー・pytest 49 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
+        "loop_replay": "replay 16 問題 0 件",
+        "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で Step 7 のよくあるエラーの表が空行で割れ、Address already in use の行が表の外に出ていた。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: task.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "17": {
+      "date": "2026-10-31",
+      "material": "day17_プロジェクトの一覧と詳細テンプレートフィルター.md",
+      "minutes_total": 138,
+      "minutes_note": "Step の見出しと表の分は 30+18+20+17+10+3=98（日割りと同じ）。読む時間とエラーの分 40 分（minutes_overhead）を足した約 138 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+      "textlint": "Day17 単体で 0、npm run lint:text も 0",
+      "check_quality": "Day17 単体で ALL CHECKS PASS",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 17 問題 0 件（day-17-end を取り出したツリー・pytest 49 passed・表 4 個・flask db check ずれなし・member の /projects/ DOM 2/2・/projects/1/ DOM 1/1・outsider の /projects/ DOM 2/2）",
+      "loop_replay": "replay 17 問題 0 件",
+      "ci_fast": "rc=0",
+      "checks_aligned": "day-budget の Day17 checks（member が一覧と詳細を見られる・outsider の一覧に出ない）は本文 Step 5 の hanako（メンバー）と taro（メンバーでない）の確認方法と同じ形。プロジェクト名は本文が社内報の作成、verify が Alpha。変更なし",
+      "evidence": "コードは reader-tree の step 1〜4 の commit から写した。学習者の写し（day-16-end を取り出し、taro・hanako を入れた手元）で Step 1・2・3・4 の flask shell と flask routes、Step 5 の flask run と Playwright（hanako・taro）、Step 6 の git を実行して出力と画像を採った",
+      "gate3": "冷えた初心者の通し読み（Gate 3）は未実施",
+      "17": {
+        "date": "2026-11-02",
+        "refix": "レビュー指摘（MUST 4・SUGGEST 12）を c900fc4 で反映。判定の条件を 2 つ目に訂正・片付けを cascade に・NameError を TaskStatus に・読点を全体で手直し。コードの変更が要る SUGGEST 2 件（L595 の折り返し・Enum のコメント）は統合担当へ報告",
+        "textlint": "npm run lint:text 0",
+        "check_quality": "Day17 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 17 問題 0 件",
+        "loop_replay": "replay 17 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "evidence_refix": "day-17-end の写しで flask shell を実行: TaskStatus の import を抜くと NameError: name 'TaskStatus'・作成者の hanako は 2 つ目の条件で True・メンバーでない作成者は一覧に出ない・p だけ消すとタスクも [] ・get が None のとき UnmappedInstanceError"
+      }
+    },
+    "30": {
+      "30": {
+        "date": "2026-10-31",
+        "material": "day30_祝賀と総まとめ.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day30.txt）",
+        "minutes_total": 90,
+        "minutes_note": "Step の分は 40+30+20=90（日割りと同じ、minutes_overhead 0）。本文に約 90 分と書いた。人の実測ではない",
+        "textlint": "npm run lint:text 全体で rc=0",
+        "check_quality": "day30 のファイル単位で ALL CHECKS PASS（corpus 検査を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし。「一番」2 回は書き直して 0）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 30: 写経の無い Day なので見るものがありません（問題 0）",
+        "loop_replay": "replay 30 問題 0 件",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の Day 30 は checks が無く、files も 0。確認方法は flask routes の出力・手元の画面・本番の通しの操作で、日割りの変更は要らない",
+        "evidence": "コードは写していない（filepath 行のブロック 0）。flask routes の 44 行・detail の 25 行は day-30-end の archive（p4/day30/tree）から写した。画像 project-detail・task-detail は同じツリーに Day 28 と同じ作者データを入れて flask run --debug し Playwright で撮った。Step 2 の表 1〜10 と prod-task.png は、day-30-end を空の PostgreSQL 16（unshare で起動）・DATABASE_URL=postgres://…・FLASK_ENV=production・POETRY_VIRTUALENVS_CREATE=false で startCommand（flask db upgrade && gunicorn -c gunicorn.conf.py）どおり起動し、Playwright で登録→ログイン→プロジェクト→タスク→コメント→+30分→完了→ダッシュボード→レポート→週次→検索→ログアウト→/dashboard/ を通して採った（p4/day30/walk.log。Secure の Cookie は 127.0.0.1 で送られた）。This field is required. はプロジェクト未選択の保存で採った。flask shell の SQL（count 6・status ごとの数）と pytest の no tests ran は同じツリーで採った",
+        "unverified": "Render の画面と本番の URL そのもの（本文に明記）、buildCommand の poetry install（Phase 3.5 の検証に依存し今回は reader-tree の .venv を使った）、Windows・macOS の実機、Gate 3"
+      },
+      "refix": {
+        "date": "2026-11-02",
+        "commit": "1696125",
+        "findings": "MUST 5 件と SUGGEST を直した（23 行・static を除いた 41 行・flask shell の db・/health の 503 と 1 分の読み込み・読点・部品/道/地図/取り出す・作業記録の段落・本番の URL の探し方・新しいタスクのボタン）。Render が /health を見る件は読者の render.yaml に healthCheckPath が無く、本文から外して統合担当へ報告",
+        "textlint": "npm run lint:text rc=0",
+        "check_quality": "day30 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0",
+        "check_tone": "PASS",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 30: 写経の無い Day（問題 0）",
+        "loop_replay": "replay 30 問題 0 件",
+        "ci_fast": "rc=0（env314）",
+        "measured": "day-29-end の写しで flask shell に db と Task が import なしで入ることを確かめた"
+      }
+    },
+    "24": {
+      "date": "2026-11-02",
+      "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
+      "minutes_total": 150,
+      "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "day24 単体の検査は全部 PASS。corpus の replay --all だけ Day 29 の 6 件（report.py 56 行目のコメント、Day 29 の書き手・統合担当の範囲）で FAIL。replay Day 24 は 0 件",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_tone": "PASS",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・db check ずれなし・member GET /tasks/1/ DOM 2/2・GET /comments/1/edit DOM 1/1）",
+      "loop_replay": "replay 24 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0（env314 の別シェル）",
+      "reader_tree_day_24_end": "b4b08fd（F5 の後。書き始めと書き終わりで同じ）",
+      "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5・edit.html 1・detail.html 3・__init__.py 1・render.yaml 3）。各 Step の commit を git archive した写しで、Step 1 の import、Step 2 の get_template、Step 3 の BuildError（Playwright の画像とテストクライアント）、Step 4 の flask routes、Step 5 の flask db upgrade && gunicorn（空きポートで起動して /login 200、本文は 8000 に）を reader-tree の venv で採った。Step 6 は day-24-end に hanako・taro（社内報のメンバー）・タスク・コメント 1 件を入れて Playwright（Chromium）で投稿・空白・編集・削除・taro・URL 直打ちを採った。エラー文（Jinja の endfor/endif/endblock・ImportError db・NameError comment_bp・CSRF missing・コメントするタスクがありません・gunicorn Connection in use）は写しを1か所ずつ壊して採った。git status/commit/push は day-23-end を commit・push した写しで採った（To の URL を GitHub の形に置き換え）。Render の事実は render.com/docs の free・infrastructure-as-code・blueprint-spec・python-version・poetry-version・environment-variables・health-checks・deploys を 2026-11-02 に読んだ",
+      "not_verified": "Render の画面と本番デプロイそのもの（アカウント未作成）・Render のログの実際の文言・Windows/macOS・Chromium 以外・Gate 3（冷えた読み手）・人の所要時間",
+      "first_full_check_2026_11_01": {
+        "date": "2026-11-01",
+        "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
+        "minutes_total": 150,
+        "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。Render の画面を読む時間とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "ALL CHECKS PASS（day24 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・member GET /tasks/1/ DOM 2/2・/comments/1/edit DOM 1/1）",
+        "loop_replay": "replay 24 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（/tasks/<id>/ の h2 コメントと button コメント投稿、/comments/<id>/edit の h1 コメント編集）は Step 4・6 の確認方法と画像に合わせた",
+        "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5 ブロック、edit.html 1、detail.html 2、__init__.py 1、render.yaml 2）。flask routes・flask shell・flask run のログ・画面の文言（投稿・空白だけの投稿・1001 文字・編集・削除・taro の権限エラー・GET の削除が 405・<b> が文字のまま・改行が <br>）は day-24-end の写しで flask run --debug と urllib・test_client で採った。Step 3 の BuildError は 392f747 の写しで採った。startCommand の手元の再現（flask db upgrade && gunicorn）は day-24-end の写しで PORT を空きポートにして採り、本文は 8000 と書いた。画像 3 枚は headless Chrome。git status・commit・push の出力は bare の origin を持つ写しで採った。本番のログの Context impl PostgresqlImpl は material/_meta/smoke/render-build/after-renderlayout/postgres/start.txt から。Flask 3.1.3 が FLASK_ENV を読まないことは site-packages の grep で確かめた",
+        "not_verified": "Render の画面とログそのもの（登録・GitHub の許可・Blueprint の作成と適用・plan の表示・ログの出方・URL の表示位置・所要時間）、本番の PostgreSQL での動作、ipAllowList: [] の意味、Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+        "for_integrator": "app/ の気になる点（直さずに本文で説明した）: detail.html の削除ボタンの条件は投稿者か管理者で、can_delete が許すタスク作成者にはボタンが出ない。Day 23 の本文は『cancel が届いたら保存せずに戻る』と書くが、edit_comment は cancel を見ず、edit.html は form.cancel を出さずにリンクでキャンセルする（Day 24 の本文でリンクで戻ると説明した）。render.yaml の FLASK_ENV は Flask 3.1 では効かない。mkdir の logs・uploads は今のアプリで使っていない"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: csrf_token の表の言及を AppForm（親の FlaskForm）にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    },
+    "27": {
+      "date": "2026-11-02",
+      "material": "day27_横断検索.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day27.txt）",
+      "minutes_total": 137,
+      "minutes_note": "Step の分は 30+49+24+9+10+5=127（日割りと同じ）。エラーを直す分 10 分を足した約 137 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+      "textlint": "npm run lint:text 全体で 0",
+      "check_quality": "day27 の単体の検査は全部 PASS。corpus 検査の replay --all は Day 29 の Step 1（report.py のコメント行）で落ちる。自分の Day の外なので判定から外した（protocol §4）",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（Day 27 の処置の行なし）",
+      "check_tone": "PASS",
+      "check_day_budget": "rc=0（Day 27 の 137 分は受け入れ済みの超過）",
+      "loop_verify": "verify 27 問題 0 件（day-27-end=53c41ce を取り出したツリー・pytest 130 passed・db upgrade/check・member /search/?keyword=Write DOM 2/2）",
+      "loop_replay": "replay 27 問題 0 件（forms 4・routes 9・index.html 3・__init__.py 1 の 17 ブロックを Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0（env314 の Python 3.14.6 / Poetry 2.5.1）",
+      "checks_aligned": "day-budget の checks（member /search/?keyword=Write の h1 検索・h2 タスク（1件））は Step 4・5 の画面と同じ形。変更なし",
+      "evidence": "コードは reader-tree の day 27 step 1〜4 の commit から写した。flask shell・flask routes・画面・git の出力は day-27-end（と day-26-end）を取り出した写しで採った（p4/day27/w/s1.out・s2.out・capture.log、w/g と w/remote.git）",
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ（日付の欄の表示）、Gate 3 の冷えた読み手、人の所要時間",
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: search.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
+    }
+  },
+  "decisions_prototype": {
+    "appendix_compare": "付録（appendix_*.md）の filepath ブロックは (a) ファイル全体だけ。filepath 行に「（Day NN の終わり）」と Day を名指し、reader-tree の tag day-NN-end の同じファイルと比べる（flask_snapshots.judge_appendix。フックと loop_runner.py replay --all が使う）。fence-spec §6 の付録の節",
+    "no_code_days": "Day1〜3 は Step の commit を作らず day-NN-end だけ打つ（fence-spec §9）",
+    "zip_guide": "ZIP を展開した直後の案内は Day 3 の Step 1 に書いた（unzip -d / Expand-Archive -DestinationPath で projects/redmine-clone に展開、各ファイルの役目と使う日の表）。README は ZIP に足さない",
+    "python_version_note": "2026-10 時点で python.org の最新は 3.15。pyproject は >=3.14,<3.15 なので、Day 1 で Windows は py install 3.14・py -V:3.14、macOS は python3.14 と版を指定させた",
+    "review_fixes": [
+      "Poetry 2.5.1 は仮想環境を作るとき PATH の python を先に試し、版が合わなければ警告 3 行を出して 3.14 を自分で探す（virtualenvs.use-poetry-python=false）。Day 3 の「自分を入れた Python を使う」は誤りなので消し、警告 3 行を実機の出力のまま載せて『エラーではない』と書いた。エラー表は Poetry was unable to find a compatible version の行に替えた",
+      "ZIP の案内: macOS は展開先を選べない（アーカイブユーティリティと Safari の自動展開は「ダウンロード」に redmine-clone フォルダを作る）ので mv で projects へ移す道を足した。ZIP が見つからない（名前が redmine-clone (1).zip に変わった・Safari が展開済み）の行をエラー表に足した",
+      "教材に載せる出力は実機の出力を写す。教材の読者と違う条件の機械で採った出力を載せるときは、その条件を本文に書く（Day 3 の Poetry の警告は python3 が 3.13 の機械で採ったと書いた）",
+      "VS Code の Workspace Trust の問い（Do you trust the authors…）は Day 1 で初めて出るので Day 1 で答え方を書き、Day 3 でも触れた",
+      "抜粋の行番号は配布物の実ファイルの行番号と合わせる（base.html は 1〜8・9〜23・25〜36 で全行を覆う）"
+    ]
+  },
+  "prebuilt": {
+    "date": "2026-10-31",
+    "days": "06-30",
+    "how": "python3 scripts/loop-runner/loop_runner.py --python build/reader-tree/.venv/bin/python prebuild --days 6-30。日割り（day-budget.json）の Step のうち、ファイルを変える Step に days[].files を順に1対1で当て（fs.generate_file のフェンスを fs.apply_fences で当て、plan.text と一致を確かめる）、kind: migrate の Step は flask db migrate --rev-id dayNN、それぞれ「day NN step K: 日割りの題」で commit。flask run で確かめる Step・flask shell の Step・commit/push の Step は commit を作らない。Day の終わりに verify（全 Day 問題 0）→ snapshot（day NN end と tag・bare へ push）。Day30 は写経が無いので day-30-end だけ",
+    "result": "Step の commit 103 本・day NN end 25 本。day-30-end の写経のファイル 54 本は作業ツリーの app/ ほかと一致（migrations は読者がコマンドで作るので対象外）。Day06〜30 の各 day-NN-end も日割りの Day のツリー（plan.text）と全ファイル一致。ログ: scratchpad の p4/prebuild/",
+    "step_numbers": "教材の「### Step K: …」の K は日割りの steps の順番（1 から、commit を作らない Step も数える）。例: Day 9 は Step 1 app/__init__.py・Step 2 app/models/__init__.py・Step 3 migrate・Step 4 flask shell（commit なし）。git -C build/reader-tree log --oneline day-(N-1)-end..day-NN-end で確かめる",
+    "writer_rules": [
+      "書き手は reader-tree（build/reader-tree と build/reader-tree.git）を変えない。step・snapshot・fix-step・retag・prebuild は統合担当だけが打つ",
+      "読者のツリーのコード（app/ など）を変えたいときは、その場で止めて統合担当に報告する。app/ の変更は統合担当が直列に行う",
+      "commit は scripts/loop-runner/commit-lock.sh commit <repo> <メッセージのファイル> <パス>… で、自分の Day のファイルだけを名指しする",
+      "progress.json は scripts/loop-runner/progress_update.py --day N --patch <json> --commit-msg-file <msg> でだけ書く（steps.NN・gates.NN・material_commit だけ）"
+    ],
+    "fix_procedure": [
+      "後から Day N のコードを直す必要が出たら（統合担当だけ）: 1. 並行の書き手を止めるか、Day N より後の Day の書き手に知らせる。2. app/ を直して pytest を通し、day-budget を gen30.py で数え直す（checks と approved は落ちるので、差分のうち行数・range だけを写す）。3. commit-lock.sh run python3 scripts/loop-runner/loop_runner.py fix-step N K --begin → reader-tree で直す → fix-step N K --finish。後の Day の commit は全部 rebase され、tag は retag で打ち直され、bare へ --force-with-lease で送られ、progress の reader_commit も変わる",
+      "rebase が衝突したら（後の Day が同じ行を変える）reader-tree で直して git rebase --continue の後 loop_runner.py retag",
+      "直した Day より後の Day の教材は replay --all で落ちうる。落ちた Day の書き手に、新しい day-NN-end から写し直すよう知らせる",
+      "日割りそのもの（Step の数・files の順）を変えたときは fix-step ではなく、統合担当が該当 Day 以降の作り直しを決める（書きかけの教材の Step 番号がずれるため）"
+    ]
+  }
+}

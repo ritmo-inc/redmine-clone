@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgres/build-2.log）
+Collecting poetry
+  Downloading poetry-2.5.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting build<2.0.0,>=1.2.1 (from poetry)
+  Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting cachecontrol<0.15.0,>=0.14.0 (from cachecontrol[filecache]<0.15.0,>=0.14.0->poetry)
+  Downloading cachecontrol-0.14.4-py3-none-any.whl.metadata (3.1 kB)
+Collecting cleo<3.0.0,>=2.1.0 (from poetry)
+  Downloading cleo-2.1.0-py3-none-any.whl.metadata (12 kB)
+Collecting dulwich<2,>=0.25.0 (from poetry)
+  Downloading dulwich-1.2.20-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Collecting fastjsonschema<3.0.0,>=2.18.0 (from poetry)
+  Downloading fastjsonschema-2.22.2-py3-none-any.whl.metadata (2.1 kB)
+Collecting findpython<0.9.0,>=0.6.2 (from poetry)
+  Downloading findpython-0.8.0-py3-none-any.whl.metadata (5.4 kB)
+Collecting installer<2.0.0,>=0.7.0 (from poetry)
+  Downloading installer-1.1.0-py3-none-any.whl.metadata (1.3 kB)
+Collecting keyring<26.0.0,>=25.1.0 (from poetry)
+  Downloading keyring-25.7.0-py3-none-any.whl.metadata (21 kB)
+Requirement already satisfied: packaging>=24.2 in $RUN/postgres/venv/lib/python3.11/site-packages (from poetry) (26.3)
+Collecting pbs-installer>=2025.6.10 (from pbs-installer[download,install]>=2025.6.10->poetry)
+# ……
+Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 13.8 MB/s  0:00:00
+Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading virtualenv-21.15.1-py3-none-any.whl (5.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 17.4 MB/s  0:00:00
+Downloading distlib-0.4.4-py2.py3-none-any.whl (472 kB)
+Downloading python_discovery-1.6.7-py3-none-any.whl (39 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Downloading jaraco.classes-3.4.0-py3-none-any.whl (6.8 kB)
+Downloading jaraco_context-6.1.2-py3-none-any.whl (7.9 kB)
+Downloading backports.tarfile-1.2.0-py3-none-any.whl (30 kB)
+Downloading jaraco_functools-4.6.0-py3-none-any.whl (11 kB)
+Downloading more_itertools-11.2.1-py3-none-any.whl (74 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Installing collected packages: trove-classifiers, distlib, zipp, urllib3, typing_extensions, truststore, tomlkit, shellingham, rapidfuzz, pyproject-hooks, pycparser, poetry-core, platformdirs, pkginfo, pbs-installer, msgpack, more-itertools, jeepney, installer, idna, h11, filelock, fastjsonschema, crashtest, charset_normalizer, certifi, backports.zstd, backports.tarfile, requests, python-discovery, jaraco.functools, jaraco.context, jaraco.classes, importlib_metadata, httpcore2, findpython, dulwich, cleo, cffi, build, anyio, virtualenv, requests-toolbelt, httpx2, cryptography, cachecontrol, SecretStorage, keyring, poetry
+
+Successfully installed SecretStorage-3.5.0 anyio-4.15.1 backports.tarfile-1.2.0 backports.zstd-1.8.0 build-1.6.1 cachecontrol-0.14.4 certifi-2026.10.23 cffi-2.1.1 charset_normalizer-3.5.2 cleo-2.1.0 crashtest-0.4.1 cryptography-50.0.2 distlib-0.4.4 dulwich-1.2.20 fastjsonschema-2.22.2 filelock-4.2.4 findpython-0.8.0 h11-0.16.0 httpcore2-2.16.0 httpx2-2.16.0 idna-3.20 importlib_metadata-10.1.0 installer-1.1.0 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 jeepney-0.9.0 keyring-25.7.0 more-itertools-11.2.1 msgpack-1.2.4 pbs-installer-2026.10.25 pkginfo-1.13.3 platformdirs-4.14.0 poetry-2.5.1 poetry-core-2.5.0 pycparser-3.12 pyproject-hooks-1.3.3 python-discovery-1.6.7 rapidfuzz-3.14.6 requests-2.34.2 requests-toolbelt-1.0.0 shellingham-1.5.4 tomlkit-0.15.2 trove-classifiers-2026.9.21.13 truststore-0.10.5 typing_extensions-4.16.0 urllib3-2.8.0 virtualenv-21.15.1 zipp-4.1.2

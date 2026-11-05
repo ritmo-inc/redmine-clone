@@ -1,0 +1,6 @@
+Render の Poetry の代わり: Poetry (version 2.5.1)
+$ render-bin/poetry install --only main --no-interaction --dry-run
+
+Current Python version (3.13.17) is not allowed by the project (>=3.14,<3.15).
+Poetry cannot switch to a compatible Python version because virtualenv creation is disabled.
+(rc=1)

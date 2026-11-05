@@ -1,0 +1,8 @@
+# 全文
+Traceback (most recent call last):
+  File "$RUN/postgres/src/init_db.py", line 17, in <module>
+    from app import create_app  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$RUN/postgres/src/app/__init__.py", line 5, in <module>
+    from dotenv import load_dotenv
+ModuleNotFoundError: No module named 'dotenv'

@@ -1,0 +1,32 @@
+$ flask db upgrade
+[2026-10-30 16:29:19,625] INFO in error_handler: Application startup
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+(rc=0)
+$ flask db current
+[2026-10-30 16:29:20,740] INFO in error_handler: Application startup
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+(rc=0)
+$ flask seed
+[2026-10-30 16:29:21,861] INFO in error_handler: Application startup
+[2026-10-30 16:29:21,944] INFO in seed: シードデータを作成しています...
+[2026-10-30 16:29:22,526] INFO in seed: ユーザーを作成しました。
+[2026-10-30 16:29:22,553] INFO in seed: シードデータの作成が完了しました。
+[2026-10-30 16:29:22,553] INFO in __init__: シードデータを作成しました
+(rc=0)
+$ python -c "from app import create_app, db
+app = create_app()
+with app.app_context():
+    print(db.engine.url.render_as_string(hide_password=True), db.engine.dialect.driver)"
+[2026-10-30 16:29:23,620] INFO in error_handler: Application startup
+sqlite:///$RUN/postgresql/src/instance/site.db pysqlite
+(rc=0)
+$ ls -la instance 2>&1; ls instance/*.db 2>/dev/null
+total 64
+drwxr-xr-x  3 root root  4096 Oct 30 16:29 .
+drwxr-xr-x 19 root root  4096 Oct 30 16:29 ..
+drwxr-xr-x  2 root root  4096 Oct 30 16:29 logs
+-rw-r--r--  1 root root 49152 Oct 30 16:29 site.db
+instance/site.db
+(rc=0)

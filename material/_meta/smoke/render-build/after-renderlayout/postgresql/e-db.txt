@@ -1,0 +1,31 @@
+$ flask db upgrade
+[2026-10-30 16:33:16,588] INFO in error_handler: Application startup
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+(rc=0)
+$ flask db current
+[2026-10-30 16:33:17,801] INFO in error_handler: Application startup
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+a746d6870e5f (head)
+(rc=0)
+$ flask seed
+[2026-10-30 16:33:18,789] INFO in error_handler: Application startup
+[2026-10-30 16:33:18,875] INFO in seed: シードデータを作成しています...
+[2026-10-30 16:33:19,260] INFO in seed: ユーザーを作成しました。
+[2026-10-30 16:33:19,306] INFO in seed: シードデータの作成が完了しました。
+[2026-10-30 16:33:19,307] INFO in __init__: シードデータを作成しました
+(rc=0)
+$ python -c "from app import create_app, db
+app = create_app()
+with app.app_context():
+    print(db.engine.url.render_as_string(hide_password=True), db.engine.dialect.driver)"
+[2026-10-30 16:33:20,220] INFO in error_handler: Application startup
+postgresql+psycopg://smoke:***@127.0.0.1:57553/smoke_postgresql psycopg
+(rc=0)
+$ ls -la instance 2>&1; ls instance/*.db 2>/dev/null
+total 12
+drwxr-xr-x  3 root root 4096 Oct 30 16:33 .
+drwxr-xr-x 20 root root 4096 Oct 30 16:33 ..
+drwxr-xr-x  2 root root 4096 Oct 30 16:33 logs
+(rc=2)

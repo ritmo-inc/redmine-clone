@@ -1,47 +1,38 @@
-"""User forms."""
-
-from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, SubmitField
 from wtforms.validators import (
     DataRequired,
     Email,
     EqualTo,
     Length,
-    Optional,
     ValidationError,
 )
 
+from app import db
+from app.forms.validators import AppForm
 from app.models.user import User
 
 
-class UserForm(FlaskForm):
-    """ユーザー編集フォーム"""
-
-    name = StringField("名前", validators=[DataRequired(), Length(max=120)])
-    email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
-    password = PasswordField("パスワード", validators=[Optional(), Length(min=8)])
-    is_admin = BooleanField("管理者権限")
-
-
-class LoginForm(FlaskForm):
-    """ログインフォーム"""
+class LoginForm(AppForm):
 
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
     password = PasswordField("パスワード", validators=[DataRequired()])
     remember = BooleanField("ログインを記憶する")
 
 
-class RegistrationForm(FlaskForm):
-    """ユーザー登録フォーム"""
+class RegistrationForm(AppForm):
 
     name = StringField(
         "ユーザー名",
+        # 検証の前に前後の空白を落とす。保存する値と同じ値で長さと重複を見るため
+        filters=[lambda value: (value or "").strip()],
         validators=[DataRequired(), Length(min=2, max=50)],
         render_kw={"placeholder": "ユーザー名を入力"},
     )
     email = StringField(
         "メールアドレス",
-        validators=[DataRequired(), Email()],
+        # 小文字にすると長くなる文字もあるので、小文字にしてから長さを数える
+        filters=[lambda value: (value or "").strip().lower()],
+        validators=[DataRequired(), Email(), Length(max=120)],
         render_kw={"placeholder": "メールアドレスを入力"},
     )
     password = PasswordField(
@@ -60,31 +51,26 @@ class RegistrationForm(FlaskForm):
         ],
         render_kw={"placeholder": "パスワードを再入力"},
     )
-    is_admin = BooleanField("管理者権限")
     submit = SubmitField("登録")
 
     def validate_email(self, email: StringField) -> None:
-        """メールアドレスのバリデーション"""
         if email.data:
-            user = User.query.filter_by(email=email.data.lower()).first()
+            user = db.session.execute(
+                db.select(User).filter_by(email=email.data.strip().lower())
+            ).scalar_one_or_none()
             if user:
                 raise ValidationError("このメールアドレスは既に登録されています。")
 
     def validate_name(self, name: StringField) -> None:
-        """ユーザー名のバリデーション"""
         if name.data:
-            user = User.query.filter_by(name=name.data).first()
+            user = db.session.execute(
+                db.select(User).filter_by(name=name.data)
+            ).scalar_one_or_none()
             if user:
                 raise ValidationError("このユーザー名は既に使用されています。")
 
-    def validate_password(self, password: PasswordField) -> None:
-        """パスワードのバリデーション"""
-        if password.data and len(password.data) < 8:
-            raise ValidationError("パスワードは最低8文字以上必要です。")
 
-
-class PasswordChangeForm(FlaskForm):
-    """パスワード変更フォーム"""
+class PasswordChangeForm(AppForm):
 
     current_password = PasswordField("現在のパスワード", validators=[DataRequired()])
     new_password = PasswordField(

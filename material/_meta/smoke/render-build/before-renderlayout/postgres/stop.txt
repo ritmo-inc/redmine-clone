@@ -1,0 +1,2 @@
+start pid=4229（pgid も同じ）を TERM で止めた後、pgrep -g 4229:
+pgid 4229 のプロセスは 0 件

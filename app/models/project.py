@@ -1,12 +1,8 @@
 # -*- coding: utf-8 -*-
-"""
-プロジェクトモデル - シンプル実装
-データベースのテーブル構造を定義
-"""
 
 from datetime import datetime
 
-from app import db
+from app import Base, db
 
 # プロジェクトメンバーシップの中間テーブル
 # プロジェクトとユーザーの多対多の関係を表現
@@ -15,24 +11,20 @@ project_members = db.Table(
     db.Column(
         "project_id",
         db.Integer,
-        db.ForeignKey("project.id", ondelete="CASCADE", use_alter=True),
+        db.ForeignKey("project.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     db.Column(
         "user_id",
         db.Integer,
-        db.ForeignKey("user.id", ondelete="CASCADE", use_alter=True),
+        db.ForeignKey("user.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     db.Column("created_at", db.DateTime, default=datetime.utcnow),
 )
 
 
-class Project(db.Model):  # type: ignore[name-defined]
-    """
-    プロジェクトモデル
-    プロジェクトの基本情報を管理するテーブル
-    """
+class Project(Base):
 
     __tablename__ = "project"
 
@@ -66,109 +58,29 @@ class Project(db.Model):  # type: ignore[name-defined]
         back_populates="member_projects",
     )
 
-    # プロジェクトのタスク（一対多の関係）
-    tasks = db.relationship("Task", back_populates="project", lazy=True)
+    # プロジェクトのタスク（一対多）。task.project_id は空にできないので、プロジェクトと一緒に消す
+    tasks = db.relationship(
+        "Task", back_populates="project", lazy=True, cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
-        """オブジェクトの文字列表現"""
         return f"<Project {self.name}>"
-
-    def to_dict(self):
-        """
-        プロジェクト情報を辞書形式で返す
-        JSONレスポンス等で使用
-        """
-        return {
-            "id": self.id,
-            "name": self.name,
-            "description": self.description,
-            "status": self.status,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
-            "created_by": self.created_by,
-        }
 
     @property
     def progress(self):
-        """プロジェクトの進捗率を計算（簡易版）"""
-        try:
-            # 基本的な進捗計算（教材向けシンプル版）
-            from app.models.task import Task
-
-            total_tasks = Task.query.filter_by(project_id=self.id).count()
-            if total_tasks == 0:
-                return 0
-
-            done_tasks = Task.query.filter_by(project_id=self.id, status="done").count()
-
-            return int((done_tasks / total_tasks) * 100)
-        except Exception:
+        total_tasks = len(self.tasks)
+        if total_tasks == 0:
             return 0
-
-    @property
-    def is_active(self):
-        """プロジェクトがアクティブかどうか"""
-        return self.status == "active"
+        done_tasks = len([task for task in self.tasks if task.status == "done"])
+        return int((done_tasks / total_tasks) * 100)
 
     def add_member(self, user):
-        """メンバーを追加（教材向けシンプル版）"""
-        try:
-            if user not in self.members:
-                self.members.append(user)
-        except Exception:
-            pass
+        if user not in self.members:
+            self.members.append(user)
 
     def remove_member(self, user):
-        """メンバーを削除（教材向けシンプル版）"""
-        try:
-            if user in self.members:
-                self.members.remove(user)
-        except Exception:
-            pass
+        if user in self.members:
+            self.members.remove(user)
 
     def is_member(self, user):
-        """ユーザーがメンバーかどうかをチェック（教材向けシンプル版）"""
-        try:
-            return user in self.members
-        except Exception:
-            return False
-
-    @classmethod
-    def get_by_status(cls, status):
-        """指定されたステータスのプロジェクトを取得"""
-        return cls.query.filter_by(status=status).all()
-
-    @classmethod
-    def get_active_projects(cls):
-        """アクティブなプロジェクトを取得"""
-        return cls.get_by_status("active")
-
-    @classmethod
-    def get_user_projects(cls, user_id):
-        """ユーザーが参加しているプロジェクトを取得"""
-        return (
-            cls.query.join(project_members)
-            .filter(project_members.c.user_id == user_id)
-            .all()
-        )
-
-    def update_status(self, new_status):
-        """ステータスを更新"""
-        valid_statuses = ["active", "completed", "archived", "on_hold"]
-        if new_status in valid_statuses:
-            self.status = new_status
-            self.updated_at = datetime.utcnow()
-        else:
-            raise ValueError(f"Invalid status: {new_status}")
-
-    def archive(self):
-        """プロジェクトをアーカイブ"""
-        self.update_status("archived")
-
-    def complete(self):
-        """プロジェクトを完了"""
-        self.update_status("completed")
-
-    def reactivate(self):
-        """プロジェクトを再アクティブ化"""
-        self.update_status("active")
+        return user in self.members
