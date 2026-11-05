@@ -27,7 +27,7 @@
       "01": {
         "tag": "day-01-end",
         "reader_commit": "7ed8748384e31794b729a4a1fbefb91a2685f8e3",
-        "material_commit": "2dbf33e",
+        "material_commit": "b51635c",
         "at": "2026-11-05T03:46:40+00:00"
       },
       "02": {
@@ -51,7 +51,7 @@
       "05": {
         "tag": "day-05-end",
         "reader_commit": "02b72ee191cd498e7bb14a4c230dec501be75b24",
-        "material_commit": "e5950cc",
+        "material_commit": "b51635c",
         "at": "2026-11-05T03:47:48+00:00"
       },
       "06": {
@@ -69,7 +69,7 @@
       "08": {
         "tag": "day-08-end",
         "reader_commit": "9b8af3f53d73c54c74f9851af959f739e98eea90",
-        "material_commit": "b6bef80",
+        "material_commit": "b51635c",
         "at": "2026-11-05T03:47:56+00:00"
       },
       "09": {
@@ -117,7 +117,7 @@
       "16": {
         "tag": "day-16-end",
         "reader_commit": "2fb09d3e895ded58ecad0e67cb8f470ffe40c73a",
-        "material_commit": "9e97f919ef48fdd17256c098fdb73a9ddd51e696",
+        "material_commit": "b51635c",
         "at": "2026-11-05T03:49:15+00:00"
       },
       "17": {
@@ -129,7 +129,7 @@
       "18": {
         "tag": "day-18-end",
         "reader_commit": "50524feaaed6872661d79361f54b7756b8c1bc91",
-        "material_commit": "341d213c45b96f3c9724ebf4faa64a98ce6c2658",
+        "material_commit": "b51635c",
         "at": "2026-11-05T03:49:39+00:00"
       },
       "19": {
@@ -1528,6 +1528,15 @@
         "loop_replay": "問題 0 件",
         "ci_fast": "rc=0",
         "evidence": "U+3000・U+201D の SyntaxError と全角 ｛｝ の出力は Python 3.14.6 で実行して確かめた。deadsnakes の python3.14 / python3.14-venv（3.14.10, jammy・noble）は Launchpad API で確かめた。bash の mkdir/cd のエラー文は LANG=C で実行して確かめた"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で Step 1 のよくあるエラーの表が空行で 2 つに割れ、ping の行が表の外に出ていた。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
       }
     },
     "02": {
@@ -1714,6 +1723,15 @@
           "ci_fast": "rc=0（scratchpad の env314.sh、別シェル）",
           "not_verified": "Windows・macOS の実機の挙動（CRLF の warning・AirPlay の行は Day 4 と Werkzeug の文面から写した）。画像 3 枚は変えていない"
         }
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "Step 8（理解度チェック）で次回予告の「テンプレート」が注釈なし初出だった。他 Day の予告と同じ形で（画面に出す HTML のひな形）を足す。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
       }
     },
     "06": {
@@ -1801,6 +1819,15 @@
         "ci_fast": "rc=0（env314）",
         "code_blocks": "python/html の 11 ブロックは前の版と同一",
         "note": "レビューの MUST 2件（Address already in use・並列以外の読点）と SUGGEST の文章側を直した。コード側の要望と概念数・148分は統合担当へ"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で Step 7 のよくあるエラーの表が空行で割れ、後半 4 行が表の外の段落になっていた（textlint 文長超過 161・158 と括弧前スペースの原因）。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
       }
     },
     "19": {
@@ -1856,6 +1883,15 @@
         "loop_replay": "replay 8 問題 0 件",
         "ci_fast": "rc=0（env314.sh で Python 3.14）",
         "evidence": "utcnow の DeprecationWarning は reader-tree の Python 3.14 で、モジュールの中から呼ぶと対話モードに表示されないことを確かめた。login は email で行うこと（app/routes/user.py 52 行目）を確かめて L37 から『ログインに使う名前』を外した"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で _database_url の URL の表が空行で割れ、textlint の文長超過（149）になっていた。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
       }
     },
     "09": {
@@ -2332,6 +2368,15 @@
         "loop_verify": "verify 16 問題 0 件（day-16-end を取り出したツリー・pytest 49 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
         "loop_replay": "replay 16 問題 0 件",
         "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05": {
+        "commit": "b51635c",
+        "applied": "マージ commit 2399235 で Step 7 のよくあるエラーの表が空行で割れ、Address already in use の行が表の外に出ていた。空行を除いて表をつなぐ。検査道具側は b4408e5（vendor-files.sh の xargs -d・commit-lock.sh と render_smoke.sh の $変数（・test_loop_runner.py の subprocess の UTF-8）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
+        "pytest": "poetry run pytest 178 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0"
       }
     },
     "17": {
