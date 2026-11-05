@@ -851,7 +851,7 @@ git log --oneline -1
  create mode 100644 app/templates/user/password_change.html
  create mode 100644 app/templates/user/profile.html
  create mode 100644 app/templates/user/register.html
-2df3dfd ユーザー登録・ログアウト・プロフィールの画面を作る
+1ef0615 ユーザー登録・ログアウト・プロフィールの画面を作る
 ```
 
 `177 insertions(+)` は今日書いた 177 行です。空行も 1 行に数えるので、上の「写すコードが 152 行」より多くなります。先頭の 7 文字はあなたの画面では違う文字になります。

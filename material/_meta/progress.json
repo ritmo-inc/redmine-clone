@@ -1759,6 +1759,14 @@
         "loop_verify": "verify 06 問題 0 件（day-06-end f4df42a）",
         "loop_replay": "replay 06 問題 0 件",
         "ci_fast": "rc=0（env314.sh で Python 3.14）"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。Step 3 の create_app のコードが、本文の説明どおり省略記号つきになっておらず全文掲載だった。Day 5 の予告（明日から `# ...` が混ざる）・Day 7 の「Day 6 でも使った」・Step 3 のよくあるエラー表（丸ごと貼ると `# ...` が行の代わりに入り `if` の無い `elif` が残る）とそろうよう、`def` の次の行から `elif` の手前までを `    # ...` に置き換えた",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day06 の検査は全部 PASS（コードブロック長・コード完全性・文体を含む）",
+        "loop_replay": "replay 06 問題 0 件",
+        "replay_drift": "corpus の replay --all は Day 11・15・16・23・26・27 で app/forms/*.py の import 順ずれで落ちる。build/reader-tree と bare の写しが fix/16 系（AppForm・app/forms/validators.py）の教材で再構築されているためで、stash で変更前 HEAD でも同じ落ち方を確認した既存のずれ。ccr の教材と app/ は FlaskForm で互いに一致"
       }
     },
     "07": {
@@ -2048,6 +2056,13 @@
       "read2_2026_10_31_11_01": {
         "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.email の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
       },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。正本の app/forms/user.py は 90 行（filters 追加後の形・末尾改行のみ）なのに、本文が 86 行のままだった。「写すコードが 86 行」（所要時間の表の直下）・`Ln 86` か `Ln 87`・commit 出力の `86 insertions(+)`・「`86 insertions(+)` は今日書いた 86 行です」の 4 か所を 90・`Ln 90` か `Ln 91`・`90 insertions(+)`・90 行に直した",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day11 の検査は全部 PASS",
+        "loop_replay": "replay 11 は 5 件で落ちるが既存のずれ（build/reader-tree が fix/16 系の AppForm の形で再構築されていて、Step 1 の commit の user.py は wtforms の行が先頭・AppForm を読み込む形。stash で変更前 HEAD でも同じ 5 件を確認。この commit のコードブロックは変えていない）"
+      },
       "refix_2026_11_05_bug16": {
         "applied": "不具合16（issue #147「入口で拒否」）: 不具合16: 3 クラスの継承を FlaskForm→AppForm（app/forms/validators.py・配布）に。手順を「forms フォルダを作る」→「validators.py が最初から入っている」に変え、AppForm の表・継承の説明・CSRF の説明・用語の行をそろえた（用語集 appendix_02_用語集.md のフォームクラスの行も AppForm に）",
         "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
@@ -2116,6 +2131,13 @@
         "loop_verify": "verify 23 問題 0 件（day-23-end を取り出したツリー・pytest 83 passed・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
         "loop_replay": "replay 23 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
         "ci_fast": "rc=0"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。Comment の `datetime.now` と Task の `datetime.utcnow` の混在は、意味の差（世界標準時とパソコンの時計）しか書いていなかった。「Task と違う関数なのは、写すコードがこの形だからです。`utcnow` に直さず、そのまま打ちます。」の 2 文を足した",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day23 の検査は全部 PASS",
+        "loop_replay": "replay 23 は 3 件で落ちるが既存のずれ（Day 11 と同じ reader-tree の AppForm 系ずれ。この commit と無関係）"
       },
       "refix_2026_11_05_bug16": {
         "applied": "不具合16（issue #147「入口で拒否」）: comment.py のブロックを AppForm に",
@@ -2207,6 +2229,13 @@
         "loop_replay": "replay 13 問題 0 件",
         "ci_fast": "rc=0",
         "app_defects_reported": "(1) login.html のフォームの action が url_for('user.login') で ?next が POST に付かず、@login_required の後のログインがいつもトップへ移る（本文 Step 3 に事実として書いた）。(2) edit_profile が名前の重複を確かめず、ほかの人の名前にすると IntegrityError で 500（本文では試させていない）"
+      },
+      "refix_2026_11_04": {
+        "material_commit": "6bef8ee",
+        "applied": "Gate 3・3回目の通し読みの MINOR。Step 7 の commit 出力 `[main 1ef0615]` と直下の `git log --oneline -1` の `2df3dfd` が食い違っていた。log 側を `1ef0615` にそろえた",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ で Day13 の検査は全部 PASS",
+        "loop_replay": "replay 13 問題 0 件"
       }
     },
     "25": {

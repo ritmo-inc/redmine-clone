@@ -173,7 +173,7 @@ User や Task のモデルは `db.Integer` と書いていました。今日の 
 
 `onupdate=datetime.now` は「行を書き換えて保存するたびに、今の日時を入れ直す」という指定です。コメントを直すと `updated_at` だけが新しくなります。
 
-Task のモデルは `datetime.utcnow`（世界標準時の今の時刻）でした。Comment の `datetime.now` は、パソコンの時計の今の時刻です。日本のパソコンなら日本の時刻が入ります。
+Task のモデルは `datetime.utcnow`（世界標準時の今の時刻）でした。Comment の `datetime.now` は、パソコンの時計の今の時刻です。日本のパソコンなら日本の時刻が入ります。Task と違う関数なのは、写すコードがこの形だからです。`utcnow` に直さず、そのまま打ちます。
 
 #### タスクと投稿者をたどる
 
