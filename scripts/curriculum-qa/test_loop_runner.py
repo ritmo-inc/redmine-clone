@@ -176,19 +176,19 @@ def parallel_cases(plan: "lr.fs.Plan", d: Path) -> None:
     msg.write_text("a だけ\n", encoding="utf-8")
     script = HERE.parent / "loop-runner/commit-lock.sh"
     env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
-    r = subprocess.run(["bash", str(script), "commit", str(repo), str(msg), "a.txt"], capture_output=True, text=True, env=env)
+    r = subprocess.run(["bash", str(script), "commit", str(repo), str(msg), "a.txt"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     files = lr.git(repo, "show", "--name-only", "--format=", "HEAD", check=False).stdout.split()
     staged = lr.git(repo, "diff", "--cached", "--name-only").stdout.split()
     case("commit-lock.sh: 名指ししたパスだけを commit し、他の人が add した物は残す", r.returncode == 0 and files == ["a.txt"] and staged == ["b.txt"], f"rc={r.returncode} {r.stderr} files={files} staged={staged}")
-    r = subprocess.run(["bash", str(script), "commit", str(repo), str(msg), "."], capture_output=True, text=True, env=env)
+    r = subprocess.run(["bash", str(script), "commit", str(repo), str(msg), "."], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     case("commit-lock.sh: 「.」のような全体の指定は断る", r.returncode == 2, f"rc={r.returncode} {r.stderr}")
     lockfile = lr.LOCK_DIR / "commit.lock"
     holder = subprocess.Popen(["flock", str(lockfile), "sleep", "3"])
     time.sleep(0.5)
-    r = subprocess.run(["bash", str(script), "run", "true"], capture_output=True, text=True, env={**env, "COMMIT_LOCK_WAIT": "1"})
+    r = subprocess.run(["bash", str(script), "run", "true"], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**env, "COMMIT_LOCK_WAIT": "1"})
     holder.wait()
     case("commit-lock.sh: 別の人が持っている間は待ち、時間切れなら rc=75", r.returncode == 75, f"rc={r.returncode} {r.stderr}")
-    r = subprocess.run(["bash", str(script), "run", sys.executable, "-c", "import sys; sys.path.insert(0, %r); import loop_runner as lr\nwith lr.repo_lock('commit', timeout=2): print('ok')" % str(HERE.parent / "loop-runner")], capture_output=True, text=True, env=env)
+    r = subprocess.run(["bash", str(script), "run", sys.executable, "-c", "import sys; sys.path.insert(0, %r); import loop_runner as lr\nwith lr.repo_lock('commit', timeout=2): print('ok')" % str(HERE.parent / "loop-runner")], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     case("commit-lock.sh run の中の loop_runner は同じ lock を二重に取らない（止まらない）", r.returncode == 0 and "ok" in r.stdout, f"rc={r.returncode} {r.stdout} {r.stderr}")
 
     for i in range(8):

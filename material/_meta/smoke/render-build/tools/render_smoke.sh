@@ -82,7 +82,7 @@ for s in postgres postgresql; do
   PV=$(getv POETRY_VERSION); PV=${PV:-2.1.3}
   case "$PV" in 2.5.1) PBIN=$SP/pv/bin/poetry ;; 2.1.3) PBIN=$SP/pv213/bin/poetry ;; *) echo "中止: Poetry $PV を用意していない"; exit 1 ;; esac
   ln -s "$PBIN" "$W/render-bin/poetry"
-  echo "Render 側の Poetry を模したもの: $W/render-bin/poetry -> $PBIN（$("$PBIN" --version)）。PATH は venv/bin の後ろ"
+  echo "Render 側の Poetry を模したもの: $W/render-bin/poetry -> ${PBIN}（$("$PBIN" --version)）。PATH は venv/bin の後ろ"
 
   step "[$s] (b) buildCommand を書かれた順に1行ずつ（各行は別の bash -c。失敗しても次の行へ進めて rc を残す）"
   python3 -c 'import sys,yaml;[print(l) for l in yaml.safe_load(open(sys.argv[1]))["services"][0]["buildCommand"].splitlines() if l.strip()]' \
@@ -128,11 +128,11 @@ for s in postgres postgresql; do
   START=$(python3 -c 'import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))["services"][0]["startCommand"])' "$W/src/render.yaml")
   HC=$(python3 -c 'import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))["services"][0].get("healthCheckPath",""))' "$W/src/render.yaml")
   APPPORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
-  echo "startCommand: $START（PORT=$APPPORT。Render は PORT を渡す）"
+  echo "startCommand: ${START}（PORT=${APPPORT}。Render は PORT を渡す）"
   START_VARS=(); [ "${RENDER_LAYOUT:-0}" = 1 ] && START_VARS=("GUNICORN_CMD_ARGS=--preload --access-logfile - --bind=0.0.0.0:$APPPORT")
   (cd "$W/src" && exec setsid "${BASE[@]}" "${ENVV[@]}" "PORT=$APPPORT" "${START_VARS[@]}" bash -c "$START") > "$W/start.log" 2>&1 &
   SPID=$!
-  echo "start pid=$SPID（setsid で新しいプロセスグループ。止めるときはこのグループだけ）"
+  echo "start pid=${SPID}（setsid で新しいプロセスグループ。止めるときはこのグループだけ）"
   up=0
   for i in $(seq 1 90); do
     if curl -s -o /dev/null "http://127.0.0.1:$APPPORT/"; then up=1; break; fi
@@ -180,13 +180,13 @@ for (t,) in c.execute("select name from sqlite_master where type=\"table\" order
   ps -o pid,pgid,cmd -g "$SPID" 2>/dev/null | tee "$W/procs-before-stop.txt"
   kill -TERM -- "-$SPID" 2>/dev/null
   for i in $(seq 1 30); do pgrep -g "$SPID" >/dev/null || break; sleep 1; done
-  { echo "start pid=$SPID（pgid も同じ）を TERM で止めた後、pgrep -g $SPID:"
+  { echo "start pid=${SPID}（pgid も同じ）を TERM で止めた後、pgrep -g $SPID:"
     if pgrep -g "$SPID" >/dev/null; then echo "残っている: $(pgrep -g "$SPID" | tr '\n' ' ')"; else echo "pgid $SPID のプロセスは 0 件"; fi
   } | tee "$W/stop.txt"
   wait "$SPID" 2>/dev/null
 done
 
-step "(f) Postgres（pid $PGPID）を止める"
+step "(f) Postgres（pid ${PGPID}）を止める"
 "${UNS[@]}" "$PGBIN/pg_ctl" -D "$PGD/data" -m fast -w stop
 for i in $(seq 1 20); do kill -0 "$PGPID" 2>/dev/null || break; sleep 1; done
 { echo "pg_ctl stop の後、kill -0 $PGPID:"
