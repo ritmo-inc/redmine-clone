@@ -44,7 +44,7 @@ erDiagram
 | 使う道具 | 前に使った Day | 今日の使いどころ |
 |---------|---------------|-----------------|
 | 外部キーと `relationship`・`back_populates` | Day 14 | コメントからタスクと投稿者をたどる |
-| フォームクラス（`FlaskForm`・validators） | Day 11 | コメントの入力の決まりを書く |
+| フォームクラス（`AppForm`・validators） | Day 11 | コメントの入力の決まりを書く |
 | `flask db migrate`・`upgrade` | Day 9 | `comments` の表をデータベースに足す |
 
 ## 実装ステップ一覧
@@ -488,12 +488,13 @@ flowchart LR
 
 ```python
 # filepath: app/forms/comment.py
-from flask_wtf import FlaskForm
 from wtforms import HiddenField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length
 
+from app.forms.validators import AppForm
 
-class CommentForm(FlaskForm):
+
+class CommentForm(AppForm):
 
     task_id = HiddenField(
         "タスクID", validators=[DataRequired(message="コメントするタスクがありません")]
@@ -546,7 +547,7 @@ Day 20 で見たとおり、フォームの決まりが守るのはブラウザ�
 ```python
 # filepath: app/forms/comment.py
 # ◆ CommentForm の後に追加
-class CommentEditForm(FlaskForm):
+class CommentEditForm(AppForm):
 
     content = TextAreaField(
         "コメント",

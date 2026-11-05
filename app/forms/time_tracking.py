@@ -1,9 +1,10 @@
-from flask_wtf import FlaskForm
 from wtforms import FloatField, SelectField, SubmitField
 from wtforms.validators import DataRequired, NumberRange
 
+from app.forms.validators import AppForm
 
-class TimeTrackingForm(FlaskForm):
+
+class TimeTrackingForm(AppForm):
 
     hours = FloatField(
         "作業時間（時間）",
@@ -18,7 +19,7 @@ class TimeTrackingForm(FlaskForm):
     submit = SubmitField("作業時間を記録")
 
 
-class QuickTimeForm(FlaskForm):
+class QuickTimeForm(AppForm):
 
     quick_time = SelectField(
         "時間を選択",

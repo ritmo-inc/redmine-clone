@@ -46,7 +46,7 @@ flowchart LR
 | 使う道具 | 前に使った Day | 今日の使いどころ |
 |---------|---------------|-----------------|
 | モデルのメソッドと `db.select` | Day 9 | タイマーを動かす人の、ほかのタスクのタイマーを探して止める |
-| フォームクラス（`FlaskForm`・validators・`choices`） | Day 11 | 時間の数の入力と、選択肢から選ぶ入力を作る |
+| フォームクラス（`AppForm`・validators・`choices`） | Day 11 | 時間の数の入力と、選択肢から選ぶ入力を作る |
 | 権限のヘルパー関数 `_can_edit_task` | Day 19 | 作業時間を記録してよい人を、タスクを直してよい人と同じにする |
 | `csrf_token()` を入れた POST のフォーム | Day 18 | 「開始」「停止」と `+30分` のボタンを作る |
 
@@ -265,12 +265,13 @@ app/
 
 ```python
 # filepath: app/forms/time_tracking.py
-from flask_wtf import FlaskForm
 from wtforms import FloatField, SelectField, SubmitField
 from wtforms.validators import DataRequired, NumberRange
 
+from app.forms.validators import AppForm
 
-class TimeTrackingForm(FlaskForm):
+
+class TimeTrackingForm(AppForm):
 
     hours = FloatField(
         "作業時間（時間）",
@@ -304,7 +305,7 @@ class TimeTrackingForm(FlaskForm):
 ```python
 # filepath: app/forms/time_tracking.py
 # ◆ TimeTrackingForm の後に追加
-class QuickTimeForm(FlaskForm):
+class QuickTimeForm(AppForm):
 
     quick_time = SelectField(
         "時間を選択",

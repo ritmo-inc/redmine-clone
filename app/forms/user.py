@@ -1,4 +1,3 @@
-from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, SubmitField
 from wtforms.validators import (
     DataRequired,
@@ -9,17 +8,18 @@ from wtforms.validators import (
 )
 
 from app import db
+from app.forms.validators import AppForm
 from app.models.user import User
 
 
-class LoginForm(FlaskForm):
+class LoginForm(AppForm):
 
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
     password = PasswordField("パスワード", validators=[DataRequired()])
     remember = BooleanField("ログインを記憶する")
 
 
-class RegistrationForm(FlaskForm):
+class RegistrationForm(AppForm):
 
     name = StringField(
         "ユーザー名",
@@ -70,7 +70,7 @@ class RegistrationForm(FlaskForm):
                 raise ValidationError("このユーザー名は既に使用されています。")
 
 
-class PasswordChangeForm(FlaskForm):
+class PasswordChangeForm(AppForm):
 
     current_password = PasswordField("現在のパスワード", validators=[DataRequired()])
     new_password = PasswordField(

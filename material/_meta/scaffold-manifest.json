@@ -49,6 +49,7 @@
     {"glob": "app/**", "category": "写経", "why": "アプリ本体。day-budget.json の days が、どの行をどの Day に打つかを決める"},
     {"path": "app/seed.py", "category": "配布", "why": "デモ用データの並びで新しい概念が無い。読者は Day28 で flask seed を実行するだけ（day-budget の distributed）", "tradeoff": "Day0 から入るので、Day8〜23 で読者が書く User・Task・Project のフィールド（department・is_admin・TaskStatus など）が先に見え、モデルが揃う Day23 までは import 先が無い（Day4 のツリーで mypy . が seed.py の import-not-found 4件を出す）。それでも Day0 に置くのは、読者は mypy を実行しない（lint の設定は教材に載せない。day-budget の distributed）うえ、エディタ（VS Code の Pylance）は既定で開いたファイルにだけ警告を出し、本文が seed.py を開かせるのは Day28 だけだから。Day28 に別のファイルとして渡す形は、ZIP の中身＝Day0 のツリーという1対1を崩し、Day ごとの配布物を別に持つ仕組みが要るので取らない。Phase 4 の写経ループで、Day28 より前に seed.py を開かせる本文が出たら、この判断を見直す"},
     {"path": "app/logging_config.py", "category": "配布", "why": "ログの書式の設定だけで、初心者が Day の中で確かめる手段が無い（day-budget の distributed）"},
+    {"path": "app/forms/validators.py", "category": "配布", "why": "フォームの親クラス AppForm（不具合16の直し。文字の欄の制御文字を入口で断る）。読者は Day11 から AppForm を継承して書くだけで中身は打たない（day-budget の distributed）"},
     {"path": "app/static/favicon.ico", "category": "配布", "why": "バイナリ"},
     {"path": "app/templates/errors/error.html", "category": "配布", "why": "表示だけの画面。Day7 で読者が書くのはハンドラの側（day-budget の distributed）"},
     {"path": "app/templates/base.html", "category": "写経", "day0": "stub", "why": "Bootstrap の読み込み・レイアウト・flash の表示は配布の骨組みとして最初から入れ、ナビの項目だけを Day10・12・14・21・25・29 に打つ。scaffold にはナビの項目が空の版を入れる（day-budget の distributed の typed_lines）"},

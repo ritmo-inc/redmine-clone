@@ -443,16 +443,18 @@ ValueError: 'review' is not a valid TaskStatus
 
 #### 1 つ目のブロック: プロジェクトのフォーム
 
+<!-- code-block-length-exception: complete-copy-unit -->
 ```python
 # filepath: app/forms/project.py
 # -*- coding: utf-8 -*-
 
-from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional
 
+from app.forms.validators import AppForm
 
-class ProjectForm(FlaskForm):
+
+class ProjectForm(AppForm):
 
     # プロジェクト名（必須項目、100文字まで）
     name = StringField("プロジェクト名", validators=[DataRequired(), Length(max=100)])
@@ -475,6 +477,8 @@ class ProjectForm(FlaskForm):
 
 最初に打つ `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8 で書いてある」と Python に伝える行です。今の Python は書かなくても UTF-8 として読みます。無くても動きは同じです。`app/models/project.py` の 1 行目にもある行です。そろえて写します。
 
+読み込みの `AppForm` は Day 11 と同じ、`app/forms/validators.py` にあるフォームクラスの親です。このアプリのフォームは全部この親を継承します。
+
 欄の決まりは昨日の `Project` モデルの列に合わせてあります。
 
 | 欄 | 決まり | 合わせた列 |
@@ -494,7 +498,7 @@ class ProjectForm(FlaskForm):
 ```python
 # filepath: app/forms/project.py
 # ◆ ProjectForm の後に追加
-class ProjectMemberForm(FlaskForm):
+class ProjectMemberForm(AppForm):
 
     # 追加するユーザーの選択（必須）
     user_id = SelectField("ユーザー", coerce=int, validators=[DataRequired()])

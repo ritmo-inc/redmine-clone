@@ -513,3 +513,35 @@ F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れ�
   （`test_register_refuses_name_that_matches_after_strip`・`test_register_counts_email_length_after_lower`。直す前のコードではどちらも落ちる）。reader-tree は fix-step 11 1。
 - 同じ hm-breaker の指摘のうち、NUL 文字（`\x00`）で PostgreSQL が 500 になる件（前からある）と、PostgreSQL で day16 より前へ
   downgrade してから upgrade し直すと Enum の型が残っていて止まる件は、この PR では直さず PR #144 の「局長確認:」の 16・17 に載せた。
+
+## 不具合16（NUL・制御文字で画面が落ちる）を入口で断る（2026-11-04、fix/16-reject-nul-at-entry）
+
+issue #147 の決定どおり「入口で拒否」にした。SQLite は `\x00` をそのまま保存・検索するのでテストでは見えないが、
+PostgreSQL は文字列の値に `\x00` を受け付けず、登録・プロジェクト作成・コメント・検索の問い合わせが 500 になった
+（`\x00` 入りの名前で登録すると SQLite では 302 で保存されることを写経ツリーではなく実 `app/` で確かめた）。
+
+- 直し方: `app/forms/validators.py`（新規・配布）に `AppForm(FlaskForm)` を置き、`validate()` の末尾で
+  文字の欄（`data` が `str` の欄）の制御文字（Unicode の `Cc`。タブ・改行・復帰は複数行の欄の普通の入力なので通す）を
+  「使えない文字が入っています。」で断る共通の仕組みにした。`app/forms/` の 8 クラス全部が `FlaskForm` ではなく `AppForm` を継承する。
+  欄ごとの validators に1つずつ付ける形にしなかったのは、欄を足すたびに付け忘れられるため（欄単位ではなくフォーム単位の共通機構）。
+  既存の欄の決まり（`DataRequired`・`Length`・`Email` など）・`validate_欄の名前`・CSRF・SelectField の choices 検査は `super().validate()` が先に動くので変わらない。
+  写経の行数は1行も増えていない（読み込み行とクラスの継承行の置き換えだけ。Day 27 の写経は上限の 200 行ちょうどのまま）。
+- 教材: `AppForm` を読み込み・継承する形に Day 11・15・16・23・26・27 のコードブロックを写し直し、
+  Day 11 は「`forms` フォルダを自分で作る」→「`validators.py` が最初から入っている」に手順を変えた。
+  Day 19・24 の「よくあるエラー」表・Day 12・21 の言及・用語集（appendix_02）の `FlaskForm` 表記も `AppForm` にそろえた。
+- 日割り: `app/forms/validators.py` は distributed（配布・used_from_day=11）。scaffold-manifest にも「配布」で足した
+  （glob の `app/**` は写経なので path のエントリで上書き）。test_markers に5本（Day 13・18・18・24・27）。plan30 の TEST_DAY も同じ Day に足した。
+- テスト: `test_boundaries.py` に5本。登録（Day 13）・プロジェクト作成（Day 18。断る方と、説明欄の改行・タブは通す方）・
+  コメント（Day 24）・検索フォーム（Day 27）。直す前のコードでは登録の5件・プロジェクト・コメント・検索のフォーム単位が落ちる。
+- reader-tree: フォームの継承行が変わったので、Day 11（user.py の import と LoginForm・RegistrationForm・PasswordChangeForm）・
+  Day 15（project.py）・Day 16（task.py）・Day 23（comment.py）・Day 26（time_tracking.py）・Day 27（search.py）の
+  fix-step が要る。scaffold（Day0）には `app/forms/validators.py` を配る。
+
+残した物（この PR では直していない。局長確認に載せる）:
+
+- フォームを通らない経路は今回の仕組みでは断れない。`edit_profile`（Day 13）と `edit_user`（Day 25）は `request.form.get(...)` を
+  直接読んで保存し、タスク一覧（Day 21）とユーザー一覧（Day 25）の `keyword` は `request.args.get("keyword")` を LIKE の
+  パターンに入れる。`\x00` を入れると PostgreSQL ではまだ 500 になる。フォームの検証層とは別の層なので、入口で断る共通の
+  仕組み（例: 値を見る小さな関数）を組織決定してから足す。
+- `PasswordField` の値も制御文字で断る。`generate_password_hash` は `\x00` を通すので、SQLite では制御文字入りの
+  パスワードが保存できていた。PostgreSQL でもハッシュ後は平文が DB に行かないため落ちないが、入口でそろえた。
