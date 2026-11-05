@@ -19,7 +19,8 @@ jobs:
         uses: actions/checkout@v7
 
       # 依存は Node 標準ライブラリのみ。ランナー同梱の node でテストする。
+      # glob は Node の解釈ではなくシェルに展開させる（Node のバージョン差を吸収するため）。
       - name: Run tests
         run: |
           node --version
-          node --test '.github/scripts/*.test.mjs'
+          node --test .github/scripts/*.test.mjs
