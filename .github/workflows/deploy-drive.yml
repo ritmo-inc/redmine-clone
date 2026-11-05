@@ -1,0 +1,115 @@
+name: Deploy ZIP to Google Drive
+
+# 販売 ZIP（dist/redmine-clone.zip）を作って Google Drive の決まったフォルダに置く。
+# ZIP の中身の定義は material/_meta/scaffold-manifest.json と Makefile の zip-export が正
+# （Day0 の scaffold のみ。完成品 app/・tests/・教材原稿 material/・作者の道具は入らない）。
+# Drive 側は同名ファイルを中身だけ入れ替える（ファイル ID は変わらない）ので、
+# 購入者に渡している場所・リンクを変えずに最新版へ差し替わる。
+#
+# ==== secrets の設定手順（未設定だと Check Drive secrets で失敗する）====
+#
+# 1. 手元のマシンに rclone を入れる（brew install rclone など。CI とは別に認証に使うだけ）
+# 2. `rclone authorize "drive"` を実行する。ブラウザが開くので、配置先フォルダを
+#    持つ Google アカウントで許可する。端末に出る JSON 1行
+#    （{"access_token":"...","refresh_token":"...", ...}）をそのままコピーする
+# 3. GitHub の Settings > Secrets and variables > Actions でリポジトリ secret を2つ作る
+#    - GDRIVE_RCLONE_TOKEN: 2. でコピーした JSON 全文（1行のまま貼る）
+#    - GDRIVE_FOLDER_ID: 配置先フォルダの ID。ブラウザで開いたときの URL
+#      https://drive.google.com/drive/folders/<ここ> の部分
+# 4. トークンは refresh_token から毎回 rclone が更新するので、GitHub 側の値は
+#    一度入れればよい。失効したとき（Google 側でアクセスを取り消した等）だけ 2. をやり直す
+#
+# 注意:
+# - `rclone authorize "drive"` は rclone 標準の OAuth クライアントで Drive 全体への
+#   アクセスを許可する。範囲を狭めたい場合は自分で Google Cloud の client_id を作り、
+#   手順 2. を `rclone authorize "drive" --client-id=... --client-secret=...` に変え、
+#   secrets に GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET を足して下の env にも同じ名前で渡す。
+#   自分で作るクライアントは「公開ステータス: テスト」のままだと refresh_token が
+#   7日で失効するので、本番公開にするかテストユーザーを登録すること。
+# - サービスアカウント方式は取らない。フォルダを個人アカウントで所有したまま
+#   置き換えたいので、OAuth の refresh_token 方式にしている。
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# なぜ: 2つの実行が同時に同名ファイルを書くと Drive 側でどちらが新しいか分からなくなる。
+# アップロードは直列にし、実行中のものは止めない。
+concurrency:
+  group: deploy-drive
+  cancel-in-progress: false
+
+env:
+  RCLONE_VERSION: "1.75.2"
+  ZIP_PATH: dist/redmine-clone.zip
+  ZIP_NAME: redmine-clone.zip
+
+jobs:
+  deploy:
+    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # zip-export は scaffold_manifest.py verify-zip まで通す。manifest と食い違う ZIP は
+      # ここで消されて失敗するので、壊れた ZIP が Drive へ出る経路が無い。
+      - name: Build sales ZIP
+        run: make zip-export
+
+      # secrets 未設定でも「その時点の ZIP の中身」を run の画面から確認できるようにする。
+      - name: Upload ZIP as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redmine-clone-zip
+          path: ${{ env.ZIP_PATH }}
+          retention-days: 7
+
+      # secrets は step の if: に書けないので、env に載せて空かどうかをシェルで見る。
+      # 未設定のまま進むと rclone が分かりにくい認証エラーで落ちるので、先にここで明示的に止める。
+      - name: Check Drive secrets
+        env:
+          GDRIVE_RCLONE_TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          missing=()
+          [ -z "${GDRIVE_RCLONE_TOKEN}" ] && missing+=("GDRIVE_RCLONE_TOKEN")
+          [ -z "${GDRIVE_FOLDER_ID}" ] && missing+=("GDRIVE_FOLDER_ID")
+          if ((${#missing[@]})); then
+            echo "::error::Google Drive 用の secrets が未設定です: ${missing[*]}"
+            echo "::error::設定手順は .github/workflows/deploy-drive.yml 冒頭のコメントを参照してください"
+            exit 1
+          fi
+
+      - name: Install rclone
+        run: |
+          curl -fsSLO "https://downloads.rclone.org/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-amd64.zip"
+          curl -fsSLO "https://downloads.rclone.org/v${RCLONE_VERSION}/SHA256SUMS"
+          grep "rclone-v${RCLONE_VERSION}-linux-amd64.zip" SHA256SUMS | sha256sum -c -
+          unzip -q "rclone-v${RCLONE_VERSION}-linux-amd64.zip"
+          echo "${PWD}/rclone-v${RCLONE_VERSION}-linux-amd64" >> "${GITHUB_PATH}"
+          rclone version
+
+      # root_folder_id で gdrive: の起点を配置先フォルダに固定し、copyto で同名に上書きする。
+      # Drive バックエンドは同名ファイルを中身だけ更新（置き換え）する。
+      - name: Upload to Google Drive
+        env:
+          RCLONE_CONFIG_GDRIVE_TYPE: drive
+          RCLONE_CONFIG_GDRIVE_SCOPE: drive
+          RCLONE_CONFIG_GDRIVE_TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
+          RCLONE_CONFIG_GDRIVE_ROOT_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          RCLONE_CONFIG_GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          RCLONE_CONFIG_GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+        run: |
+          rclone lsf "gdrive:" --max-depth 1
+          rclone copyto -v --stats-one-line "${ZIP_PATH}" "gdrive:${ZIP_NAME}"
+          rclone lsl "gdrive:${ZIP_NAME}"
