@@ -1,0 +1,102 @@
+name: Main Branch Protection Guidance
+
+# 情報通知型: 現在の main ブランチの状態と推奨する保護設定を Job Summary に出すだけ。
+# ブランチ保護・リポジトリ設定は一切変更しない（issue #143 / 依頼のスコープ）。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  report:
+    name: main ブランチ保護の状態確認
+    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-4vcpu-ubuntu-2404' }}
+    steps:
+      - name: Report main protection status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const lines = ['## main ブランチ保護の案内', ''];
+
+            // main が存在しなければ案内自体が不要
+            let main;
+            try {
+              main = (
+                await github.rest.repos.getBranch({ owner, repo, branch: 'main' })
+              ).data;
+            } catch (e) {
+              if (e.status !== 404) throw e;
+            }
+            if (!main) {
+              lines.push('main ブランチは存在しません。案内は不要です。');
+              core.summary.addRaw(lines.join('\n')).write();
+              return;
+            }
+            lines.push(
+              `- main ブランチ: 存在します（既定ブランチ: ${context.payload.repository.default_branch}）`,
+            );
+
+            // 保護状態の確認。設定の変更はしない。
+            let protectionNote;
+            try {
+              const p = (
+                await github.rest.repos.getBranchProtection({
+                  owner,
+                  repo,
+                  branch: 'main',
+                })
+              ).data;
+              protectionNote = [
+                '保護設定: あり',
+                `  - PRレビュー必須: ${p.required_pull_request_reviews ? '有効' : '無効'}`,
+                `  - ステータスチェック必須: ${p.required_status_checks ? '有効' : '無効'}`,
+                `  - force push 禁止: ${p.allow_force_pushes?.enabled ? '無効（許可）' : '有効'}`,
+                `  - 削除禁止: ${p.allow_deletions?.enabled ? '無効（許可）' : '有効'}`,
+              ].join('\n');
+            } catch (e) {
+              if (e.status === 404) {
+                protectionNote = '保護設定: ありません';
+              } else if (e.status === 403) {
+                protectionNote =
+                  '保護設定: 確認できません（プランまたは権限の制約。private リポジトリの保護設定は GitHub Pro/Team 以上が必要です）';
+              } else {
+                throw e;
+              }
+            }
+            lines.push(protectionNote, '');
+
+            // main 宛の open PR が規約外のブランチから出ていないか確認する
+            const allowed = /^(hotfix\/|release\/|develop$)/;
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              base: 'main',
+              per_page: 100,
+            });
+            const outOfRule = prs.filter((pr) => !allowed.test(pr.head.ref));
+            if (prs.length === 0) {
+              lines.push('- main 宛の open PR: ありません');
+            } else {
+              lines.push(`- main 宛の open PR: ${prs.length} 件`);
+              for (const pr of outOfRule) {
+                lines.push(
+                  `  - ⚠️ #${pr.number} ${pr.title}（${pr.head.ref} → main。規約では hotfix/*・release/*・develop のみ）`,
+                );
+              }
+            }
+            lines.push(
+              '',
+              '### 推奨する保護設定（手動で Settings > Branches に設定する）',
+              '',
+              '- main への直接 push を禁止し、PR 経由のみにする',
+              '- main への PR は hotfix/*・release/*・develop からのみ受け付ける運用にする',
+              '  （GitHub の保護設定だけでは PR の元ブランチを絞れないため、',
+              '   規約外の PR を赤にするチェックを別途用意するか、レビュー運用で守る）',
+            );
+
+            core.summary.addRaw(lines.join('\n')).write();
+            for (const l of lines) core.info(l);
