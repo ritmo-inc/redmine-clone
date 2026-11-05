@@ -146,7 +146,6 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
 |-----------|--------|---------|
 | `sqlite:///:memory:` | 1 つ目の `if` | そのまま。ファイルを作らず、メモリの中だけに置くデータベースになる。メモリはプログラムが動いている間だけ値を置いておく場所で、止めると中身が消える |
 | `sqlite://` | 1 つ目の `if` | そのまま（`sqlite:///:memory:` と同じデータベースの短い書き方） |
-
 | `sqlite:///instance/site.db` | 2 つ目の `if` | `sqlite:///` の後ろに `redmine-clone` までの場所を付けたもの |
 | `postgresql://…` | 最後の `return` | Day 12 で書く `_postgres_url` に任せる |
 

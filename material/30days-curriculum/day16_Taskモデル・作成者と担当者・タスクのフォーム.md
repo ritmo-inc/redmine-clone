@@ -1119,7 +1119,6 @@ poetry run flask shell
 | 片付けの `commit()` で `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` が出る | Step 3 の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Step 3 の 1 つ目のブロックと見比べて足し、保存してから `flask shell` を開き直して `p = …` の行から打ち直す |
 | `sqlalchemy.exc.MultipleResultsFound: Multiple rows were found when exactly one was required` | Step 6 のタスクを作る行を `commit` の後にもう 1 回打った。「社内報の作成」が 2 つある（プロフィールの「担当タスク」も `2 件` になる） | `p = …` の行の代わりに `for p in db.session.execute(db.select(Project).filter_by(name="社内報の作成")).scalars().all(): db.session.delete(p)` を 1 行で打つ。Enter を 2 回押し、`db.session.commit()` を打つ |
 | 片付けの 1 行目が `sqlalchemy.exc.NoResultFound` で止まる | Step 6 のプロジェクトがもう無い（前に片付けを済ませた） | 最後の 2 行を打ち、どちらも `[]` なら片付けは済んでいる |
-
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
 ### Step 8: git add と git commit でこの Day の終わりを残す（3分）

@@ -159,7 +159,6 @@ VS Code の中のターミナルは開いたフォルダを今いる場所にし
 |-----------------|------|--------|
 | `mkdir: projects: File exists`（macOS）か `File exists` で終わる文（Linux）か `already exists` を含む英語の文（Windows） | `projects` がすでにある | そのまま次の命令へ進む。中身は消えていない |
 | `cd: no such file or directory: projects`（macOS）か `No such file or directory` で終わる文（Linux）か `Cannot find path` で始まる文（Windows） | 今いる場所に `projects` が無い | `pwd` で場所を確かめ、`cd ~` でホームフォルダへ戻ってから打ち直す。`~`（チルダ。波の形の記号）はホームフォルダを指す短い書き方 |
-
 | `ping` を打った後に何も入力できない | `ping` が動き続けている | Ctrl+C で止める |
 
 ### Step 2: Python 3.14 を入れて版を確かめる（40分）
