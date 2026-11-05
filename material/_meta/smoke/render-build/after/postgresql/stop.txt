@@ -1,0 +1,2 @@
+start pid=7436（pgid も同じ）を TERM で止めた後、pgrep -g 7436:
+pgid 7436 のプロセスは 0 件

@@ -1,0 +1,37 @@
+$ which python gunicorn poetry
+$RUN/postgres/venv/bin/python
+$RUN/postgres/venv/bin/poetry
+(rc=1)
+$ poetry --version
+Poetry (version 2.5.1)
+(rc=0)
+$ poetry env info -p
+$RUN/postgres/src/.venv
+(rc=0)
+$ poetry config virtualenvs.create
+true
+(rc=0)
+$ python -c "import sys;print(sys.prefix)"
+$RUN/postgres/venv
+(rc=0)
+$ python -c "import flask_migrate;print(flask_migrate.__file__)"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'flask_migrate'
+(rc=1)
+$ python -c "import psycopg;print(psycopg.__version__, psycopg.pq.__impl__, psycopg.__file__)"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'psycopg'
+(rc=1)
+$ python -c "import psycopg2;print(psycopg2.__version__)"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'psycopg2'
+(rc=1)
+$ ls -d .venv && ls .venv/bin | grep -E "^(gunicorn|flask|python)$"
+.venv
+flask
+gunicorn
+python
+(rc=0)

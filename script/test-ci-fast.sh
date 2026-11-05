@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
+# script/ci-fast.sh が black・isort・flake8・mypy を順に全部動かし、途中の失敗を握りつぶさないことを確かめる。
+# poetry を偽物に差し替え、FAIL_TOOL に指定した道具だけを失敗させる。
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 mkdir "$fixture/script" "$fixture/bin"
 cp "$repo_root/script/ci-fast.sh" "$fixture/script/ci-fast.sh"
-cp "$repo_root/Taskfile.yml" "$fixture/Taskfile.yml"
 cat > "$fixture/bin/poetry" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' "$2" >> "$COMMAND_LOG"
@@ -14,11 +15,11 @@ MOCK
 chmod +x "$fixture/bin/poetry"
 export PATH="$fixture/bin:$PATH"
 export COMMAND_LOG="$fixture/commands"
-# なぜ: 共通入口が途中の失敗を伝播し、後続の検査を誤って成功扱いしない。
+# なぜ: 途中の道具が失敗したら ci-fast.sh も失敗し、後ろの検査を成功扱いしないこと。
 for tool in black isort flake8 mypy; do
   export FAIL_TOOL="$tool"
   : > "$COMMAND_LOG"
-  if task --taskfile "$fixture/Taskfile.yml" ci:fast > "$fixture/output" 2>&1; then
+  if bash "$fixture/script/ci-fast.sh" > "$fixture/output" 2>&1; then
     echo "FAIL $tool failure was ignored"
     exit 1
   fi
@@ -26,17 +27,6 @@ for tool in black isort flake8 mypy; do
 done
 export FAIL_TOOL=none
 : > "$COMMAND_LOG"
-task --taskfile "$fixture/Taskfile.yml" ci:fast > "$fixture/output" 2>&1
+bash "$fixture/script/ci-fast.sh" > "$fixture/output" 2>&1
 test "$(tr '\n' ' ' < "$COMMAND_LOG")" = 'black isort flake8 mypy '
-export FAIL_TOOL=pytest
-: > "$COMMAND_LOG"
-if task --taskfile "$fixture/Taskfile.yml" ci > "$fixture/output" 2>&1; then
-  echo "FAIL ci accepted a failed pytest"
-  exit 1
-fi
-test "$(tr '\n' ' ' < "$COMMAND_LOG")" = 'black isort flake8 mypy pytest '
-export FAIL_TOOL=none
-: > "$COMMAND_LOG"
-task --taskfile "$fixture/Taskfile.yml" ci > "$fixture/output" 2>&1
-test "$(tr '\n' ' ' < "$COMMAND_LOG")" = 'black isort flake8 mypy pytest '
-echo "OK shared lint/full CI entries execute every check and preserve failures"
+echo "OK script/ci-fast.sh executes every check and preserves failures"

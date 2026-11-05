@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgres/start.log）
+[2026-10-30 16:30:44,496] INFO in error_handler: Application startup
+[2026-10-30 16:30:44 +0000] [6348] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:30:44 +0000] [6348] [INFO] Listening at: http://0.0.0.0:59375 (6348)
+[2026-10-30 16:30:44 +0000] [6348] [INFO] Using worker: sync
+[2026-10-30 16:30:44 +0000] [6352] [INFO] Booting worker with pid: 6352
+[2026-10-30 16:30:44 +0000] [6353] [INFO] Booting worker with pid: 6353
+[2026-10-30 16:30:44 +0000] [6354] [INFO] Booting worker with pid: 6354
+[2026-10-30 16:30:44 +0000] [6355] [INFO] Booting worker with pid: 6355
+[2026-10-30 16:30:44 +0000] [6356] [INFO] Booting worker with pid: 6356
+[2026-10-30 16:30:44 +0000] [6357] [INFO] Booting worker with pid: 6357
+127.0.0.1 - - [30/Oct/2026:16:30:44 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 16:30:44 +0000] [6365] [INFO] Booting worker with pid: 6365
+[2026-10-30 16:30:45 +0000] [6366] [INFO] Booting worker with pid: 6366
+[2026-10-30 16:30:45 +0000] [6367] [INFO] Booting worker with pid: 6367
+127.0.0.1 - - [30/Oct/2026:16:30:49 +0000] "GET /health HTTP/1.1" 404 3177 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:30:49 +0000] "GET /login HTTP/1.1" 200 3449 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:30:49 +0000] "GET /register HTTP/1.1" 200 3763 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:30:49 +0000] "GET /login HTTP/1.1" 200 3449 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:30:49 +0000] "POST /login HTTP/1.1" 302 209 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:30:49 +0000] "GET /dashboard/ HTTP/1.1" 200 7566 "-" "Python-urllib/3.13"
+# ……
+[2026-10-30 16:30:50,140] ERROR in error_handler: ERROR: {'timestamp': '2026-10-30T16:30:50.138469', 'error_type': 'Unhandled Exception', 'error_message': "Could not build url for endpoint 'admin.delete_user' with values ['user_id']. Did you mean 'task.delete' instead?", 'request_method': 'GET', 'request_url': 'http://127.0.0.1:59375/user/1', 'request_args': {}, 'user_agent': 'Python-urllib/3.13', 'remote_addr': '127.0.0.1', 'traceback': 'Traceback (most recent call last):\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask_login/utils.py", line 290, in decorated_view\n    return current_app.ensure_sync(func)(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/app/routes/user.py", line 269, in view_user\n    return render_template("user/detail.html", user=user)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template\n    return _render(app, template, context)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render\n    rv = template.render(context)\n         ^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render\n    self.environment.handle_exception()\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception\n    raise rewrite_traceback_stack(source=source)\n  File "$RUN/postgres/src/app/templates/user/detail.html", line 1, in top-level template code\n    {% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %} {%\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/app/templates/base.html", line 108, in top-level template code\n    {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/app/templates/user/detail.html", line 20, in block \'content\'\n    action="{{ url_for(\'admin.delete_user\', user_id=user.id) }}"\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask/app.py", line 1121, in url_for\n    return self.handle_url_build_error(error, endpoint, values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/flask/app.py", line 1110, in url_for\n    rv = url_adapter.build(  # type: ignore[union-attr]\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "$RUN/postgres/src/.venv/lib/python3.11/site-packages/werkzeug/routing/map.py", line 924, in build\n    raise BuildError(endpoint, values, method, self)\nwerkzeug.routing.exceptions.BuildError: Could not build url for endpoint \'admin.delete_user\' with values [\'user_id\']. Did you mean \'task.delete\' instead?\n'}
+127.0.0.1 - - [30/Oct/2026:16:30:50 +0000] "GET /user/1 HTTP/1.1" 500 4326 "-" "Python-urllib/3.13"
+127.0.0.1 - - [30/Oct/2026:16:30:50 +0000] "GET /change_password HTTP/1.1" 200 4580 "-" "Python-urllib/3.13"
+[2026-10-30 16:30:50 +0000] [6366] [INFO] Worker exiting (pid: 6366)
+[2026-10-30 16:30:50 +0000] [6352] [INFO] Worker exiting (pid: 6352)
+[2026-10-30 16:30:50 +0000] [6367] [INFO] Worker exiting (pid: 6367)
+[2026-10-30 16:30:50 +0000] [6354] [INFO] Worker exiting (pid: 6354)
+[2026-10-30 16:30:50 +0000] [6353] [INFO] Worker exiting (pid: 6353)
+[2026-10-30 16:30:50 +0000] [6355] [INFO] Worker exiting (pid: 6355)
+[2026-10-30 16:30:50 +0000] [6365] [INFO] Worker exiting (pid: 6365)
+[2026-10-30 16:30:50 +0000] [6348] [INFO] Handling signal: term
+[2026-10-30 16:30:50 +0000] [6356] [INFO] Worker exiting (pid: 6356)
+[2026-10-30 16:30:50 +0000] [6348] [ERROR] Worker (pid:6365) was sent SIGTERM!
+[2026-10-30 16:30:50 +0000] [6348] [ERROR] Worker (pid:6353) was sent SIGTERM!
+[2026-10-30 16:30:50 +0000] [6348] [ERROR] Worker (pid:6366) was sent SIGTERM!
+[2026-10-30 16:30:50 +0000] [6348] [ERROR] Worker (pid:6354) was sent SIGTERM!
+[2026-10-30 16:30:50 +0000] [6348] [ERROR] Worker (pid:6367) was sent SIGTERM!
+[2026-10-30 16:30:50 +0000] [6357] [INFO] Worker exiting (pid: 6357)
+[2026-10-30 16:30:50 +0000] [6348] [ERROR] Worker (pid:6352) was sent SIGTERM!
+[2026-10-30 16:30:50 +0000] [6348] [INFO] Shutting down: Master

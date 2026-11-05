@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
-"""検索フォーム - Day 11: 検索機能"""
 
-from flask_wtf import FlaskForm
 from wtforms import DateField, SelectField, StringField
 from wtforms.validators import Length, Optional
 
+from app.forms.validators import AppForm
 
-class SearchForm(FlaskForm):
-    """詳細検索フォーム"""
+
+class SearchForm(AppForm):
 
     # キーワード検索
     keyword = StringField(
@@ -65,18 +64,4 @@ class SearchForm(FlaskForm):
 
     date_to = DateField(
         "期限：終了日", validators=[Optional()], render_kw={"class": "form-control"}
-    )
-
-
-class QuickSearchForm(FlaskForm):
-    """クイック検索フォーム（ナビバー用）"""
-
-    q = StringField(
-        "検索",
-        validators=[Optional(), Length(max=50)],
-        render_kw={
-            "placeholder": "🔍 タスクを検索...",
-            "class": "form-control",
-            "style": "width: 200px;",
-        },
     )

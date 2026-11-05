@@ -1,0 +1,40 @@
+"""render.yaml の services[0].envVars を、手元で流し込む形に変える。
+
+使い方: render_envvars.py <render.yaml> <DATABASE_URL の代わり> <出力 env（NUL 区切り）> <出力 envvars.txt>
+- value を持つもの: 書かれた値をそのまま
+- fromDatabase: 引数の URL（手元の Postgres）
+- generateValue: true: secrets.token_hex(32)
+- それ以外の形: exit 1（読み落としを防ぐ）
+"""
+
+import secrets
+import sys
+from urllib.parse import urlsplit
+
+import yaml
+
+src, db_url, out_env, out_txt = sys.argv[1:5]
+env_vars = yaml.safe_load(open(src, encoding="utf-8"))["services"][0]["envVars"]
+pairs = []
+rows = ["キー\trender.yaml での種類\t手元で与えた値"]
+for item in env_vars:
+    key = item["key"]
+    rest = {k: v for k, v in item.items() if k != "key"}
+    if set(rest) == {"value"}:
+        value = str(rest["value"])
+        rows.append(f"{key}\tvalue\t{value}")
+    elif set(rest) == {"fromDatabase"}:
+        value = db_url
+        scheme = urlsplit(db_url).scheme
+        rows.append(f"{key}\tfromDatabase\t<p35 の手元 Postgres の URL（スキーム: {scheme}、パスワードは伏せる）>")
+    elif rest == {"generateValue": True}:
+        value = secrets.token_hex(32)
+        rows.append(f"{key}\tgenerateValue\t<乱数 64 桁>")
+    else:
+        print(f"想定外の形: {item}", file=sys.stderr)
+        sys.exit(1)
+    pairs.append(f"{key}={value}")
+with open(out_env, "w", encoding="utf-8") as f:
+    f.write("".join(p + "\0" for p in pairs))
+with open(out_txt, "w", encoding="utf-8") as f:
+    f.write("\n".join(rows) + "\n")

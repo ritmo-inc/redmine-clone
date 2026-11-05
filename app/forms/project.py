@@ -1,20 +1,12 @@
 # -*- coding: utf-8 -*-
-"""
-プロジェクト関連のフォーム - シンプル実装
 
-ユーザーが入力するフォームの項目と検証ルールを定義
-"""
-
-from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional
 
+from app.forms.validators import AppForm
 
-class ProjectForm(FlaskForm):
-    """
-    プロジェクト作成・編集フォーム
-    プロジェクトの基本情報を入力するためのフォーム
-    """
+
+class ProjectForm(AppForm):
 
     # プロジェクト名（必須項目、100文字まで）
     name = StringField("プロジェクト名", validators=[DataRequired(), Length(max=100)])
@@ -33,11 +25,7 @@ class ProjectForm(FlaskForm):
     submit = SubmitField("保存")
 
 
-class ProjectMemberForm(FlaskForm):
-    """
-    プロジェクトメンバー追加フォーム
-    プロジェクトに新しいメンバーを追加するためのフォーム
-    """
+class ProjectMemberForm(AppForm):
 
     # 追加するユーザーの選択（必須）
     user_id = SelectField("ユーザー", coerce=int, validators=[DataRequired()])

@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 def seed_test_data() -> None:
     """テスト用のシードデータを作成する"""
     # 既存データがある場合は作成しない（ユニーク制約違反を防ぐ）
-    if User.query.count() > 0:
+    if db.session.scalar(db.select(db.func.count(User.id))):
         logger.info("シードデータは既に存在します。")
         return
 
@@ -99,7 +99,7 @@ def seed_test_data() -> None:
     task1.project_id = project1.id
     task1.status = TaskStatus.TODO
     task1.priority = 2
-    task1.user_id = user1.id
+    task1.assignee_id = user1.id
     task1.created_by = admin.id
     db.session.add(task1)
 
@@ -109,7 +109,7 @@ def seed_test_data() -> None:
     task2.project_id = project1.id
     task2.status = TaskStatus.IN_PROGRESS
     task2.priority = 3
-    task2.user_id = admin.id
+    task2.assignee_id = admin.id
     task2.created_by = admin.id
     db.session.add(task2)
 
@@ -119,7 +119,7 @@ def seed_test_data() -> None:
     task3.project_id = project2.id
     task3.status = TaskStatus.TODO
     task3.priority = 1
-    task3.user_id = user2.id
+    task3.assignee_id = user2.id
     task3.created_by = user1.id
     db.session.add(task3)
 

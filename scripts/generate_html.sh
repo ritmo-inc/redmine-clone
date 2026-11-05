@@ -17,7 +17,7 @@ NC='\033[0m' # No Color
 # 使い方
 if [ $# -lt 1 ]; then
     echo "使い方: $0 <markdown_file> [output_html]"
-    echo "例: $0 material/01_setup_environment.md output/01_setup_environment.html"
+    echo "例: $0 material/30days-curriculum/day01_*.md output/day01.html"
     exit 1
 fi
 
