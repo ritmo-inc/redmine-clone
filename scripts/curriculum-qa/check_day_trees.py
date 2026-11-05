@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_day_budget as cdb  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-COPY = ("app", "tests", "config.py", "pytest.ini")
+COPY = ("app", "tests", "config.py", "pytest.ini", "migrations")
 
 # 4人（管理者・メンバー・メンバー外・未ログイン）とプロジェクト・タスク・コメントを、その Day にあるモデルだけで作る。
 # 巡回（CRAWL）と loop-runner の verify_day（起動したアプリに入れるデータ）が同じものを使う。

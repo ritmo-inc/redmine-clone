@@ -234,3 +234,85 @@ def test_register_counts_email_length_after_lower(client):
     assert len(email.lower()) > 120
     assert _register(client, "taro", email).status_code == 200
     assert db.session.execute(db.select(User)).first() is None
+
+
+@pytest.mark.day(13)
+@pytest.mark.parametrize("bad", ["\x00", "\x01", "\x0b", "\x1f", "\x7f"])
+def test_register_rejects_control_chars(client, bad):
+    # 不具合16: PostgreSQL は文字列の値に \x00 を受け付けず、保存や検索の問い合わせが
+    # 500 になる。SQLite では通るので、入口（AppForm の検証）で制御文字を断る
+    from app.models.user import User
+
+    assert _register(client, f"ta{bad}ro", "ok@example.com").status_code == 200
+    assert db.session.execute(db.select(User)).first() is None
+
+
+@pytest.mark.day(18)
+def test_create_project_rejects_control_chars(client, scenario):
+    # プロジェクト名に制御文字が入るとフォームが断り、何も保存しない
+    from app.models.project import Project
+
+    scenario.login(client, "member")
+    response = client.post(
+        "/projects/create/",
+        data={"name": "bad\x00name", "description": "ok", "status": "active"},
+    )
+    assert response.status_code == 200
+    assert (
+        db.session.execute(db.select(db.func.count()).select_from(Project)).scalar_one()
+        == 1
+    )
+
+
+@pytest.mark.day(18)
+def test_create_project_allows_newlines_in_description(client, scenario):
+    # 説明（複数行の欄）の改行・タブは普通の入力なので、そのまま保存する
+    from app.models.project import Project
+
+    scenario.login(client, "member")
+    description = "1行目\n2行目\tインデント"
+    response = client.post(
+        "/projects/create/",
+        data={"name": "multiline", "description": description, "status": "active"},
+    )
+    assert response.status_code == 302
+    assert (
+        db.session.execute(
+            db.select(Project.description).filter_by(name="multiline")
+        ).scalar_one()
+        == description
+    )
+
+
+@pytest.mark.day(24)
+def test_add_comment_rejects_control_chars(client, scenario):
+    # コメント本文の制御文字はフォームが断る。タスクの詳細へ戻り、何も保存しない
+    from app.models.comment import Comment
+
+    scenario.login(client, "member")
+    response = client.post(
+        "/comments/add",
+        data={"task_id": str(scenario.task_id), "content": "bad\x00comment"},
+    )
+    assert response.status_code == 302
+    assert db.session.execute(db.select(Comment)).first() is None
+
+
+@pytest.mark.day(27)
+def test_search_rejects_control_chars(client, scenario, app):
+    # URL の keyword に制御文字が入ると AppForm が断る。ルートは form.validate() を
+    # 通るので、断られた keyword では検索を実行せず 500 にもならない
+    from flask import request
+
+    from app.forms.search import SearchForm
+
+    with app.test_request_context("/search/", query_string={"keyword": "a\x00b"}):
+        form = SearchForm(request.args, meta={"csrf": False})
+        # ルートの setup_form_choices と同じく、選択肢を先に入れる（空は Optional が先に通す）
+        form.project_id.choices = [(scenario.project_id, "Alpha Project")]
+        form.assigned_to.choices = [(0, "担当者を選択"), (scenario.member_id, "member")]
+        assert form.validate() is False
+        assert "使えない文字が入っています。" in form.keyword.errors
+
+    scenario.login(client, "member")
+    assert client.get("/search/", query_string={"keyword": "a\x00b"}).status_code == 200

@@ -1,9 +1,10 @@
-from flask_wtf import FlaskForm
 from wtforms import HiddenField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length
 
+from app.forms.validators import AppForm
 
-class CommentForm(FlaskForm):
+
+class CommentForm(AppForm):
 
     task_id = HiddenField(
         "タスクID", validators=[DataRequired(message="コメントするタスクがありません")]
@@ -24,7 +25,7 @@ class CommentForm(FlaskForm):
     submit = SubmitField("💬 コメント投稿")
 
 
-class CommentEditForm(FlaskForm):
+class CommentEditForm(AppForm):
 
     content = TextAreaField(
         "コメント",

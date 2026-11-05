@@ -512,7 +512,7 @@ Step 1 のエラーが消え、`task.create` と `task.detail` の 2 行が増�
 |-----------------|------|--------|
 | `ModuleNotFoundError: No module named 'app.routes.task'` | `task.py` を `app/routes` の外に作った。または名前が `tasks.py` になっている | VS Code の一覧で `app/routes/task.py` の場所と名前を見直す |
 | `ImportError: cannot import name 'task_bp' from 'app.routes.task'` | `task_bp = Blueprint(…)` の行が無いか、名前の綴りが違う | 最初のコードの最後の行を見直す |
-| `ImportError: cannot import name 'TaskForm' from 'app.forms.task'` | `app/forms/task.py`（Day 16）のクラス名が違う | `class TaskForm(FlaskForm):` になっているかを見る |
+| `ImportError: cannot import name 'TaskForm' from 'app.forms.task'` | `app/forms/task.py`（Day 16）のクラス名が違う | `class TaskForm(AppForm):` になっているかを見る |
 | `AssertionError: View function mapping is overwriting an existing endpoint function: task.detail` | `detail` を 2 回書いた | 同じ名前の `def detail` が 2 つ無いかを探し、片方を消す |
 | `SyntaxError: expected 'except' or 'finally' block` | `create` の `try:` の下に `except Exception:` が無い。または `except` の字下げが `try:` とずれた | `try:` と `except Exception:` の行頭を空白 8 つでそろえる |
 | `IndentationError: expected an indented block after 'try' statement` | `try:` の下の行を、`try:` より深く字下げしていない | `new_task = Task()` から `return redirect(…)` までを空白 12 個にそろえる |

@@ -657,7 +657,6 @@ redmine-clone/
 # filepath: app/forms/task.py
 from datetime import date
 
-from flask_wtf import FlaskForm
 from wtforms import (
     DateField,
     SelectField,
@@ -673,6 +672,7 @@ from wtforms.validators import (
 )
 from wtforms.widgets import TextArea
 
+from app.forms.validators import AppForm
 from app.models.task import TaskPriority, TaskStatus
 ```
 
@@ -685,6 +685,7 @@ from app.models.task import TaskPriority, TaskStatus
 | `SelectField` | 決まった選択肢から選ぶ欄（Day 11 で名前を見た） |
 | `TextAreaField`・`TextArea` | 何行も書ける欄と、その欄を HTML の `<textarea>` で出す部品 |
 | `Optional` | 「空なら残りの確かめを飛ばす」という確かめ |
+| `AppForm` | フォームクラスの親。`app/forms/validators.py` にある（Day 11 と同じ） |
 | `TaskPriority`・`TaskStatus` | 選択肢の値に使う |
 
 `wtforms.validators` の `Optional` はモデルの `typing` の `Optional` とは別のものです。名前は同じでも読み込む場所が違います。このファイルで使うのは WTForms の方です。
@@ -698,7 +699,7 @@ from app.models.task import TaskPriority, TaskStatus
 from app.models.task import TaskPriority, TaskStatus
 
 
-class TaskForm(FlaskForm):
+class TaskForm(AppForm):
 
     title = StringField(
         "タイトル",

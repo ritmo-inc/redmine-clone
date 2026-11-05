@@ -500,7 +500,7 @@ csrf: CSRFProtect = CSRFProtect()
 
 `migrate: Migrate = …` の行のすぐ下に `csrf: CSRFProtect = CSRFProtect()` の 1 行を足します。空行は入れません。先頭の `# ...` は、上の `# render_as_batch:` のコメントを今のまま残す印です。
 
-`CSRFProtect` は、アプリに届く POST を全部、ビュー関数より先に確かめる部品です。Day 11 の `FlaskForm` も自分のフォームの合言葉は確かめます。ただ、それは `validate_on_submit()` を呼んだときだけです。後の Day で作る削除のボタンのように、フォームクラスを使わない POST もあります。`CSRFProtect` を 1 か所つなげば、そうした POST も合言葉が無ければ断れます。`db`・`login_manager` と同じく、部品を `create_app` の外で作り、中でアプリとつなぎます。
+`CSRFProtect` は、アプリに届く POST を全部、ビュー関数より先に確かめる部品です。Day 11 の `AppForm`（親の `FlaskForm`）も自分のフォームの合言葉は確かめます。ただ、それは `validate_on_submit()` を呼んだときだけです。後の Day で作る削除のボタンのように、フォームクラスを使わない POST もあります。`CSRFProtect` を 1 か所つなげば、そうした POST も合言葉が無ければ断れます。`db`・`login_manager` と同じく、部品を `create_app` の外で作り、中でアプリとつなぎます。
 
 この教材の作者は、アプリが正しく動くかを自動で確かめるプログラム（テスト）を別に持っています。テストはあなたの ZIP には入っていないので、あなたが打つことも動かすこともありません。そのテストでは、設定の `WTF_CSRF_ENABLED` を `False` にして合言葉の確かめを切っています。テストは画面を開かずに POST を直接送るので、合言葉を受け取る手順がありません。Day 11 の `flask shell` で `meta={"csrf": False}` を渡したのと同じ理由です。ブラウザで使うときは、確かめはずっと有効です。
 

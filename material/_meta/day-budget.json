@@ -29,7 +29,7 @@
     },
     "totals": {
       "nonblank_now": 2781,
-      "physical_now": 3291,
+      "physical_now": 3295,
       "nonblank_planned": 2748,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
@@ -1857,6 +1857,7 @@
         "tests/test_boundaries.py::test_register_counts_email_length_after_lower",
         "tests/test_boundaries.py::test_register_email_boundary",
         "tests/test_boundaries.py::test_register_refuses_name_that_matches_after_strip",
+        "tests/test_boundaries.py::test_register_rejects_control_chars",
         "tests/test_routes.py::TestAuthRoutes::test_logout",
         "tests/test_routes.py::TestAuthRoutes::test_register_page_accessible",
         "tests/test_users.py::test_edit_profile_rejects_duplicate_name",
@@ -2757,6 +2758,8 @@
       "copy_lines": 127,
       "file_count": 5,
       "test_markers": [
+        "tests/test_boundaries.py::test_create_project_allows_newlines_in_description",
+        "tests/test_boundaries.py::test_create_project_rejects_control_chars",
         "tests/test_boundaries.py::test_project_list_delete_confirm_says_tasks_go_too",
         "tests/test_routes.py::TestProjectRoutes::test_create_project_get",
         "tests/test_routes.py::TestProjectRoutes::test_create_project_post",
@@ -3726,6 +3729,7 @@
       "copy_lines": 147,
       "file_count": 5,
       "test_markers": [
+        "tests/test_boundaries.py::test_add_comment_rejects_control_chars",
         "tests/test_comments.py::test_admin_who_is_not_member_can_post_comment",
         "tests/test_comments.py::test_author_can_edit_and_delete_comment",
         "tests/test_comments.py::test_comment_html_is_escaped_and_newlines_become_br",
@@ -4157,6 +4161,7 @@
       "copy_lines": 200,
       "file_count": 4,
       "test_markers": [
+        "tests/test_boundaries.py::test_search_rejects_control_chars",
         "tests/test_boundaries.py::test_valid_search_does_query_tasks",
         "tests/test_boundaries.py::test_value_outside_the_choices_does_not_query_tasks",
         "tests/test_search.py::test_date_from_alone_runs_search_and_filters_by_due_date",
@@ -4556,6 +4561,13 @@
       "typed_lines": 21,
       "kind": "配布（骨組み）",
       "reason": "Bootstrap の CDN 読み込み・レイアウト・flash の表示（33行）は、教える概念が無い。ナビの項目（21行）だけを、そのエンドポイントができる Day ごとに足す（Day10・12・14・21・25・29）。scaffold には、ナビの項目が空の版を入れる（Phase 3.7 で build-scaffold.sh が作る）"
+    },
+    {
+      "path": "app/forms/validators.py",
+      "lines_now": 26,
+      "kind": "配布",
+      "reason": "不具合16（NUL・制御文字で画面が落ちる）の直し。フォームの親クラス AppForm が、欄の検査が通ったあと文字の欄の制御文字を断る。読者は Day11 から AppForm を継承して書くだけで、ファイルの中身は打たない（新しい概念が無い）",
+      "used_from_day": 11
     },
     {
       "path": "app/seed.py",

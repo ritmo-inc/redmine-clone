@@ -302,7 +302,7 @@ def delete_comment(comment_id):
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `ImportError: cannot import name 'CommentEditForm' from 'app.forms.comment'` | Day 23 に書いたフォームのクラス名と綴りが違う | Day 23 のフォームのファイルを開き、`class CommentEditForm(FlaskForm):` の綴りになっているか確かめる |
+| `ImportError: cannot import name 'CommentEditForm' from 'app.forms.comment'` | Day 23 に書いたフォームのクラス名と綴りが違う | Day 23 のフォームのファイルを開き、`class CommentEditForm(AppForm):` の綴りになっているか確かめる |
 | `IndentationError: unexpected indent` | `# ◆` の行か `# ...` の行まで打った | 印の行と `# ...` の行を消す |
 | `NameError: name 'request' is not defined` | 1 行目の `from flask import …` に `request` が無い | 1 つ目のコードの 1 行目のとおり 6 つの名前を並べる |
 
@@ -475,7 +475,7 @@ flowchart LR
 
 | HTML の欄 | `CommentForm` の欄 | 入る値 |
 |-----------|------------------|--------|
-| `name="csrf_token"` | `csrf_token`（FlaskForm が持つ） | 合言葉 |
+| `name="csrf_token"` | `csrf_token`（`AppForm` の親の `FlaskForm` が持つ） | 合言葉 |
 | `name="task_id"` | `task_id`（`HiddenField`） | このタスクの番号 |
 | `name="content"` | `content`（`TextAreaField`） | 打った本文 |
 

@@ -59,14 +59,15 @@ flowchart LR
 
 #### ファイルを作る場所
 
-VS Code の左の一覧で `app` を右クリックします。`New Folder...` を選んで `forms` と打ちます。次に `forms` を右クリックして `New File...` を選び `user.py` と打ちます。
+`app` の中には `forms` というフォルダが最初から入っていて、フォームが共通で使う検査を書いた `validators.py` がその中にあります。`forms` を右クリックして `New File...` を選び `user.py` と打ちます。
 
 ```text
 redmine-clone/
 ├── app/
 │   ├── __init__.py
-│   ├── forms/          ← 今作る
-│   │   └── user.py     ← 今作る
+│   ├── forms/
+│   │   ├── validators.py  ← 最初からある
+│   │   └── user.py        ← 今作る
 │   ├── models/
 │   ├── routes/
 │   └── templates/
@@ -74,7 +75,7 @@ redmine-clone/
 └── pyproject.toml など
 ```
 
-`forms` フォルダには `__init__.py` を作りません。`app/routes` と同じく `__init__.py` の無いフォルダも `import` で読み込めます。ファイルの名前の `user` はユーザーにかかわるフォームをまとめる置き場という意味です。プロジェクトとタスクのフォームは後の Day で別のファイルに書きます。
+`forms` フォルダには `__init__.py` が無いままです。`app/routes` と同じく `__init__.py` の無いフォルダも `import` で読み込めます。ファイルの名前の `user` はユーザーにかかわるフォームをまとめる置き場という意味です。プロジェクトとタスクのフォームは後の Day で別のファイルに書きます。
 
 #### 1 つ目のブロック: 読み込む部品とログインのフォーム
 
@@ -82,7 +83,6 @@ redmine-clone/
 
 ```python
 # filepath: app/forms/user.py
-from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, SubmitField
 from wtforms.validators import (
     DataRequired,
@@ -93,23 +93,24 @@ from wtforms.validators import (
 )
 
 from app import db
+from app.forms.validators import AppForm
 from app.models.user import User
 
 
-class LoginForm(FlaskForm):
+class LoginForm(AppForm):
 
     email = EmailField("メールアドレス", validators=[DataRequired(), Email()])
     password = PasswordField("パスワード", validators=[DataRequired()])
     remember = BooleanField("ログインを記憶する")
 ```
 
-書いたら Ctrl+S（macOS は Command+S）で保存します。`class LoginForm(FlaskForm):` の下は空行を 1 行あけてから欄を書きます。
+書いたら Ctrl+S（macOS は Command+S）で保存します。`class LoginForm(AppForm):` の下は空行を 1 行あけてから欄を書きます。
 
 先頭の 12 行は部品の読み込みです。Flask-WTF は Day 3 の `poetry install` で入っています。WTForms（ダブリューティーフォームズ）は Flask-WTF が中で使っている部品です。欄の種類と決まりはこちらの名前で読み込みます。
 
 | 読み込むもの | 何に使うか |
 |-------------|-----------|
-| `FlaskForm` | フォームクラスの親クラス |
+| `AppForm` | フォームクラスの親クラス。`app/forms/validators.py` に最初から入っていて、中では `flask_wtf` の `FlaskForm` を継承している |
 | `BooleanField`・`EmailField`・`PasswordField`・`StringField`・`SubmitField` | 欄の種類。チェックボックス・メールアドレス・パスワード・ふつうの文字・送信ボタン |
 | `DataRequired`・`Email`・`EqualTo`・`Length` | 欄の値が満たす決まり（バリデータ） |
 | `ValidationError` | 自分で書いた決まりを満たさないときに起こすエラー |
@@ -119,7 +120,7 @@ class LoginForm(FlaskForm):
 
 #### クラスの中の 1 行が入力欄 1 つになる
 
-`class LoginForm(FlaskForm):` の括弧の中の `FlaskForm` は親クラスです。括弧の中にクラスを書けばそのクラスの属性とメソッドを引き継いだクラスになります。これを継承と呼びます。`LoginForm` は自分では 3 行しか書いていません。それでも届いた値を欄に入れる処理と全部の欄を調べる `validate()` を `FlaskForm` から引き継いで持っています。
+`class LoginForm(AppForm):` の括弧の中の `AppForm` は親クラスです。括弧の中にクラスを書けばそのクラスの属性とメソッドを引き継いだクラスになります。これを継承と呼びます。`AppForm` は `app/forms/validators.py` にあるこのアプリ専用の親クラスで、中では `flask_wtf` の `FlaskForm` を継承しています。`LoginForm` は自分では 3 行しか書いていません。それでも届いた値を欄に入れる処理と全部の欄を調べる `validate()` を `AppForm` とその親の `FlaskForm` から引き継いで持っています。
 
 `email` の行を部分に分けて読みます。
 
@@ -143,7 +144,7 @@ class LoginForm(FlaskForm):
 ```python
 # filepath: app/forms/user.py
 # ◆ LoginForm の後に追加
-class RegistrationForm(FlaskForm):
+class RegistrationForm(AppForm):
 
     name = StringField(
         "ユーザー名",
@@ -275,7 +276,7 @@ flowchart LR
 ```python
 # filepath: app/forms/user.py
 # ◆ RegistrationForm の後に追加
-class PasswordChangeForm(FlaskForm):
+class PasswordChangeForm(AppForm):
 
     current_password = PasswordField("現在のパスワード", validators=[DataRequired()])
     new_password = PasswordField(
@@ -339,8 +340,8 @@ poetry run flask shell
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `ImportError: cannot import name 'PasswordChangeForm' from 'app.forms.user'` | 5 つ目のブロックを書いていないか、クラスの名前を打ち間違えた | 5 つ目のブロックの `class PasswordChangeForm(FlaskForm):` の行と見比べる |
-| `ImportError: cannot import name 'FlaskFrom' from 'flask_wtf'` | `FlaskForm` の綴りが違う（`Form` を `From` と打つ間違いが多い） | 1 行目を `from flask_wtf import FlaskForm` に直す |
+| `ImportError: cannot import name 'PasswordChangeForm' from 'app.forms.user'` | 5 つ目のブロックを書いていないか、クラスの名前を打ち間違えた | 5 つ目のブロックの `class PasswordChangeForm(AppForm):` の行と見比べる |
+| `ImportError: cannot import name 'AppForm' from 'app.forms.validators'` | `AppForm` の綴りが違う（`Form` を `From` と打つ間違いが多い） | 読み込みの行を `from app.forms.validators import AppForm` に直す |
 | `IndentationError: unexpected indent` | 欄の行の先頭の空白が 4 つではない | 欄の行の先頭を空白 4 つにそろえる |
 | `ModuleNotFoundError: No module named 'app.forms'` | `forms` フォルダを `app` の外に作ったか、名前が `form` になっている | `app` の中に `forms` の名前で作り直して `user.py` を中へ移す |
 
@@ -420,7 +421,7 @@ False
 
 `method="POST", data=data` で「POST で、この値が送られてきた」リクエストを作りました。`request` は、今届いているリクエストの中身を読むための名前です。`request.form` に送られてきた入力の一覧が入っています。`ImmutableMultiDict`（書き換えられない辞書の一種）も、ふつうの辞書と同じく `["email"]` で値を取り出せます。
 
-値はそろっているのに `validate()` は `False` でした。`csrf_token`（合言葉の見えない欄）が無いと断られています。CSRF（シーサーフ）は、別のサイトの画面から勝手にフォームを送らせる攻撃の名前です。`FlaskForm` は、自分のアプリの画面から送られたことを示す合言葉を、どのフォームにも自動で足します。合言葉は画面を開いたときに作られるので、画面を通っていない今のリクエストには入っていません。合言葉がどう攻撃を防ぐのかは、画面を作る Day 12 で扱います。
+値はそろっているのに `validate()` は `False` でした。`csrf_token`（合言葉の見えない欄）が無いと断られています。CSRF（シーサーフ）は、別のサイトの画面から勝手にフォームを送らせる攻撃の名前です。`AppForm` の親の `FlaskForm` は、自分のアプリの画面から送られたことを示す合言葉を、どのフォームにも自動で足します。合言葉は画面を開いたときに作られるので、画面を通っていない今のリクエストには入っていません。合言葉がどう攻撃を防ぐのかは、画面を作る Day 12 で扱います。
 
 `flask shell` で試すときだけ `meta={"csrf": False}` を渡して合言葉のチェックを外します。
 
@@ -688,7 +689,7 @@ git log --oneline -1
 | フォーム（`<form>`） | 入力欄をまとめてボタンで一度に送る HTML の部品。値は入力欄の `name` 属性の名前と組で届く |
 | `request.form` | POST で送られてきた入力欄の値の一覧。`["email"]` や `.get("email")` で取り出す |
 | `request.args` | URL の `?` の後ろ（クエリ文字列）の値の一覧。`type=int` で数に直し、`getlist` で同じ名前の値を全部取る |
-| フォームクラス | `FlaskForm` を継承して欄の名前・種類・決まりを書いたクラス |
+| フォームクラス | `AppForm`（`flask_wtf` の `FlaskForm` の子）を継承して欄の名前・種類・決まりを書いたクラス |
 | バリデータ | 欄の値が満たす決まり。`DataRequired`・`Email`・`Length`・`EqualTo` など |
 | `validate_欄の名前` | `validate()` が自動で呼ぶ、自分で書く決まり。断るときは `ValidationError` を起こす |
 | `validate_on_submit()` | POST のときだけ調べて結果を返すメソッド。GET なら `False` |

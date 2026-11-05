@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 
-from flask_wtf import FlaskForm
 from wtforms import DateField, SelectField, StringField
 from wtforms.validators import Length, Optional
 
+from app.forms.validators import AppForm
 
-class SearchForm(FlaskForm):
+
+class SearchForm(AppForm):
 
     # キーワード検索
     keyword = StringField(

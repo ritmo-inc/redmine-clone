@@ -1,6 +1,5 @@
 from datetime import date
 
-from flask_wtf import FlaskForm
 from wtforms import (
     DateField,
     SelectField,
@@ -16,10 +15,11 @@ from wtforms.validators import (
 )
 from wtforms.widgets import TextArea
 
+from app.forms.validators import AppForm
 from app.models.task import TaskPriority, TaskStatus
 
 
-class TaskForm(FlaskForm):
+class TaskForm(AppForm):
 
     title = StringField(
         "タイトル",
