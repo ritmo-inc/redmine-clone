@@ -36,4 +36,3 @@ class CommentEditForm(FlaskForm):
     )
 
     submit = SubmitField("✅ 更新")
-    cancel = SubmitField("❌ キャンセル")

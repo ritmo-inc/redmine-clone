@@ -19,7 +19,7 @@ Day 4 を終えると `redmine-clone` の変更を Git で記録できるよう�
 
 明日から毎日コードを書き足します。打ち間違いで動かなくなったら昨日の記録から変えたファイルを Git で調べます。そうすれば探す場所はその日に変えたファイルだけに絞れます。Git は「いつ・どのファイルを・どう変えたか」を記録する道具です。記録はこのパソコンの `redmine-clone` の中だけに残ります。インターネットには送られません。
 
-Flask の命令は `app` フォルダの中の `create_app` という名前の関数を呼んでアプリを作ります。今日はその関数を書きます。画面を返す部品はまだ 1 つも登録しません。だからブラウザには `404` が返ります。Day 3 の `404` は「そのファイルが無い」でした。今日の `404` は「その URL を受け持つ関数が無い」です。この違いをアプリの側から確かめます。
+Flask の命令は `app` フォルダの中の `create_app` という名前の関数を呼んでアプリを作ります。今日はその関数を書きます。URL を受け持って画面を返す関数は、まだ 1 つも登録しません。だからブラウザには `404` が返ります。Day 3 の `404` は「そのファイルが無い」でした。今日の `404` は「その URL を受け持つ関数が無い」です。この違いをアプリの側から確かめます。
 
 ### 新しく学ぶ概念
 
@@ -125,7 +125,7 @@ cd ~/projects/redmine-clone
 git init -b main
 ```
 
-`Initialized empty Git repository in` で始まって `redmine-clone/.git/` で終わる 1 行が出ます。途中の場所はパソコンによって違います。
+`Initialized empty Git repository in` で始まり、`redmine-clone/.git/` で終わる 1 行が出ます。途中の場所はパソコンによって違います。行の終わりが `projects/.git/` やホームフォルダの名前で終わっていたら、`redmine-clone` ではない場所で打っています。この Step のよくあるエラーの表で直します。
 
 `git init` は `redmine-clone` の中に `.git` という隠れたフォルダを作ります。これが記録の置き場です。このフォルダを消すと記録も全部消えます。中身には触らずに置いておきます。Git が記録するフォルダをリポジトリ（記録の置き場を持つフォルダ）と呼びます。
 
@@ -188,7 +188,9 @@ ENV/
 
 #### 記録に入れるものを選び、記録する
 
-記録は 2 段階で行います。
+記録は 2 段階で行います。次の図は、矢印で手順の順番を示しています。
+
+VS Code のプレビューでは、この図が `flowchart LR` で始まる文字のまま出ることがあります。この形の図は、PDF やブラウザで開くと箱と矢印の絵になります。文字のままでも、`-->` が矢印、`|git add|` が矢印に添える言葉、`["…"]` が箱の中の文字と読めます。
 
 ```mermaid
 flowchart LR
@@ -230,6 +232,7 @@ git log --oneline
 |-----------------|------|--------|
 | `Author identity unknown` で始まる文 | 名前とメールアドレスを登録していない | この Step の最初の 2 行を打ってから `git commit` を打ち直す |
 | `fatal: not a git repository` で始まる文 | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
+| `git init` の 1 行が `redmine-clone/.git/` ではなく `projects/.git/` などで終わる。`git status` の一覧に `redmine-clone/` や関係の無いフォルダが並ぶ | `cd ~/projects/redmine-clone` を打たずに、別のフォルダで `git init` を打った | 1 行に出た場所の `.git` が、今作った間違いの記録の置き場。そのフォルダで `git status` を打ち、`No commits yet` が出ることを確かめる。出たら macOS は `rm -rf .git`、Windows は `Remove-Item -Recurse -Force .git` でその `.git` だけを消す。`No commits yet` が出ないときは前からある記録なので消さない。消したら `cd ~/projects/redmine-clone` で入り直し、`git init -b main` から打ち直す |
 | `nothing added to commit but untracked files present` | `git add .` を打たずに `git commit` を打った | `git add .` を打ってから `git commit` を打ち直す |
 | `unknown switch` を含む文 | 古い Git が入っていて `-b` を知らない | Step 1 の方法で Git を入れ直す。`git --version` が 2.28 以降の版になってから打ち直す |
 | `LF will be replaced by CRLF` を含む `warning:` の行（Windows） | Windows 用の Git が改行の書き方の違いを知らせている | エラーではない。そのまま進めてよい |
@@ -248,7 +251,7 @@ flowchart LR
 
 #### app フォルダにパッケージの入口のファイルを作る
 
-Day 2 では `__init__.py` を置いたフォルダがパッケージになって `import` で読み込めると学びました。`app` フォルダに `__init__.py` を作ると `app` は `import app` で読み込めるパッケージになります。Flask の命令が読み込むのはこのファイルです。
+Day 2 で見たとおり、パッケージのフォルダには入口のファイルとして `__init__.py` を置くことができます。`import app` で `app` を読み込むと、Python は最初に `app/__init__.py` を実行します。Flask の命令が `create_app` を探すのもこのファイルです。だから `app` には `__init__.py` を作ります。
 
 VS Code の左の一覧で `app` フォルダを右クリックして `New File...` を選んで `__init__.py` と打ちます。`init` の前と後ろに `_`（アンダースコア）を 2 つずつ付けます。
 
@@ -263,7 +266,9 @@ redmine-clone/
 └── pyproject.toml など
 ```
 
-作ったファイルに次の 7 行を書きます。1 行目の `# filepath:` は書き込み先を示す印です。この行は打ちません。
+作ったファイルに次の 7 行を書きます。コードの 1 行目の `# filepath:` は書き込み先を示す印です。この行は打ちません。だから、あなたのファイルの 1 行目は `from flask import Flask, current_app` になります。
+
+この教材で「ファイルの 3 行目」のように行の番号を書くときは、`# filepath:` の行を数えない、あなたのファイルの行番号です。VS Code の左端に出る番号と同じです。
 
 ```python
 # filepath: app/__init__.py
@@ -282,9 +287,9 @@ def create_app(config_object=None, instance_path=None):
 
 `Flask(__name__, ...)` の `__name__` はこのファイル自身のモジュール名に置き換わる特別な変数です。このファイルでは `"app"` になります。Flask はこの名前から `app` フォルダの場所を知ります。そしてその中の `static` フォルダと `templates` フォルダを見つけます。
 
-`config_object=None` と `instance_path=None` は Day 2 で見た既定値つきの引数です。Flask の命令は引数を渡さずに `create_app()` を呼びます。だから今日はどちらも `None` のままです。`instance_path` は `Flask(...)` にそのまま渡しています。`None` を渡すと Flask は `redmine-clone` の直下の `instance` フォルダを使います。後の Day でデータベースのファイルを置く場所です。`config_object` は今日は使いません。明日から設定を受け取るために使います。
+`config_object=None` と `instance_path=None` は Day 2 で見た既定値つきの引数です。Flask の命令は引数を渡さずに `create_app()` を呼びます。だから今日はどちらも `None` のままです。`instance_path` は `Flask(...)` にそのまま渡しています。instance フォルダ（データベースのファイルのように、このパソコンだけで使い、Git の記録に入れないファイルを置くフォルダ）の場所の指定です。`None` を渡すと Flask が決まった場所を使います。このアプリでは `redmine-clone` の中の `instance` です。フォルダを作って使い始めるのは Day 8 です。`config_object` は今日は使いません。明日、設定を受け取るために使います。
 
-`current_app` も今日は使いません。後の Day でアプリを動かしている最中に記録（ログ）を書く関数が使う名前です。後の Day で同じ `from flask import` の行を書き直さずに済むよう今日のうちに最後の形で書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。これはエラーではありません。
+`current_app` も今日は使いません。後の Day でアプリを動かしている最中にログ（Day 3 で見た、ターミナルに 1 行ずつ出る知らせ）を書く関数が使う名前です。後の Day で同じ `from flask import` の行を書き直さずに済むよう今日のうちに最後の形で書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。これはエラーではありません。
 
 アプリを関数の中で作るのは設定の違うアプリを作り分けるためです。ファイルの先頭に `app = Flask(__name__)` と直接書いた場合を考えます。アプリは `import app` の時点で 1 つだけ作られ、設定もそのとき 1 通りに決まります。`create_app` の形なら呼ぶ側が `config_object` に設定を渡し、違う設定のアプリを別に作れます。
 
@@ -367,13 +372,13 @@ Press CTRL+C to quit
 
 #### ブラウザで開く
 
-Step 3 の `flask run` を動かしたまま Chrome か Edge のアドレス欄に次の URL を打って Enter を押します。
+Step 3 の `flask run` は動かしたままにします。Chrome（か Edge）のアドレス欄に次の URL を打って Enter を押します。
 
 ```text
 http://127.0.0.1:5000/
 ```
 
-`Not Found` の見出しと、`The requested URL was not found on the server.` で始まる文が出ます。冒頭の「今日のゴール」の画像と同じ画面です。この画面はあなたが書いたものではありません。ルートが見つからないときに Flask が自分で作って返す画面です。開発者ツールの Network タブを開いて読み込み直してみましょう。Day 3 と同じく Status が `404` になっています。
+`Not Found` の見出しと、`The requested URL was not found on the server.` で始まる文が出ます。冒頭の「今日のゴール」の画像と同じ画面です。この画面はあなたが書いたものではありません。ルートが見つからないときに Flask が自分で作って返す画面です。開発者ツールの Network タブ（日本語の画面では「ネットワーク」）を開いて読み込み直してみましょう。Day 3 と同じく Status が `404` になっています。
 
 ブラウザの頼みを受けてから返事を返すまでにアプリの中で起きていることを図にします。
 
@@ -388,13 +393,13 @@ sequenceDiagram
 
 Day 3 の Web サーバーはフォルダの中にファイルを探しました。Flask のアプリはルートの一覧の中に URL を探します。`/` を受け持つルートが一覧に無いので `404` を返しました。Day 6 でトップページのルートを足せば同じ URL で画面が出るようになります。
 
-#### ターミナルの記録を見る
+#### ターミナルのログを見る
 
 `flask run` を動かしているターミナルに戻ります。
 
-![flask routes と flask run の結果と、ブラウザから頼まれた記録](./screenshots/day04/flask-run.png)
+![flask routes と flask run の結果と、ブラウザから頼まれたときのログ](./screenshots/day04/flask-run.png)
 
-画像の下の 2 行はブラウザから頼まれた記録です。`"GET / HTTP/1.1" 404` は「`/` を `GET` で頼まれて `404` を返した」という意味です。Day 3 の記録と同じ形です。`"GET /favicon.ico HTTP/1.1" 404` は、タブに出す小さな絵をブラウザが自動で頼んだ記録です。その URL のルートもこのアプリには無いので `404` になります。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
+画像の下の 2 行が、ブラウザから頼まれたときのログです。`"GET / HTTP/1.1" 404` は「`/` を `GET` で頼まれ、`404` を返した」という意味です。Day 3 のログと同じ形です。`"GET /favicon.ico HTTP/1.1" 404` は、タブに出す小さな絵をブラウザが自動で頼んだときのログです。その URL のルートもこのアプリには無いので `404` になります。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
 
 確かめ終わったらターミナルで Ctrl+C を押してアプリを止めます。プロンプトが戻ります。
 
@@ -424,17 +429,19 @@ git log --oneline
 `git log --oneline` には記録が 2 行並びます。新しい記録が上です。
 
 ```text
-721e1df create_app でアプリを起動できるようにする
-b265638 配布物を展開した直後の状態
+8f38123 create_app でアプリを起動できるようにする
+9a736e1 配布物を展開した直後の状態
 ```
 
-この教材では 1 日の終わりに毎日この 2 段階で記録します。明日のコードで動かなくなったら `git status` を打ちます。今日の記録から変えたファイルが分かります。
+行の先頭の 7 文字は例です。あなたの画面では違う文字になります。番号は記録を作った時刻からも計算されるので、同じ内容を記録しても作るたびに変わります。この教材の例の番号も、作者が記録を作った回によって違います。上の `9a736e1` と Step 2 の画像の `b265638` は、どちらも「配布物を展開した直後の状態」の記録を別の回に作ったときの番号です。番号が教材と合わなくても、一言が同じなら正しく記録できています。
+
+この教材では、1 日の終わりに毎日この 2 段階で記録します。明日のコードで動かなくなったら `git status` を打ちます。今日の記録から変えたファイルが分かります。
 
 #### 確認ポイント
 
-- `http://127.0.0.1:5000/` で `Not Found` の画面が出て Network タブの Status が `404` になる
-- `flask run` のターミナルに `"GET / HTTP/1.1" 404` の記録がある
-- `git log --oneline` に記録が 2 行並んで `git status` が `nothing to commit, working tree clean` を返す
+- `http://127.0.0.1:5000/` で `Not Found` の画面が出て、Network タブの Status が `404` になる
+- `flask run` のターミナルに `"GET / HTTP/1.1" 404` のログがある
+- `git log --oneline` に記録が 2 行並び、`git status` が `nothing to commit, working tree clean` を返す
 
 #### よくあるエラー
 
@@ -491,6 +498,7 @@ A. Day 3 は Web サーバーが頼まれた名前のファイルをフォルダ
 ## 次に読むもの
 
 - 前の日: [Day 3](./day03_Poetryで部品を入れHTTPとHTMLを見る.md)
+- 次の日: [Day 5](./day05_設定をconfig.pyとenvファイルに分ける.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

@@ -35,9 +35,10 @@ flowchart LR
 
 | 概念 | 読み方 | 役割 | 例え |
 |------|--------|------|------|
-| HTML のフォーム | エイチティーエムエル・フォーム | `<form>` の中の入力欄（`<input>`・`<select>`・`<textarea>`）に打った値をボタンを押したときにまとめてサーバーへ送る。値には入力欄の `name` 属性の名前が付く | 役所の申込書。「氏名」「住所」の欄に書いて窓口に出せば欄の名前と書いた中身が組になって届く |
-| `request` | リクエスト | ブラウザから届いた 1 回分のリクエスト（送信）を Flask が Python で読める形にしたもの。`request.form` に送られてきた入力が入り、`request.args` に URL の `?` の後ろの値が入る。リクエストが届いている最中（リクエストコンテキスト）にだけ読める | 窓口で受け取った申込書そのもの。窓口で受け付けている間だけ手に取れる |
-| Flask-WTF のフォームクラス | フラスク・ダブリューティーエフ | 欄の名前・欄の種類・欄が満たす決まり（バリデータ）をクラスに書く。`validate()` は全部の欄をまとめて調べてだめな欄の理由を `errors` に並べる | 申込書の点検表。窓口の人は表に沿って全部の欄を見てから書き直しが要る欄に付箋を貼る |
+| HTML のフォーム | エイチティーエムエル・フォーム | `<form>` の中の入力欄（`<input>`・`<select>`・`<textarea>`）に打った値を、ボタンを押したときにまとめてサーバーへ送る。値には入力欄の `name` 属性の名前が付く | 役所の申込書。「氏名」「住所」の欄に書いて窓口に出すと、欄の名前と書いた中身が組になって届く |
+| `request` | リクエスト | ブラウザから届いた 1 回分のリクエスト（Day 3 で見たブラウザからの頼み。店に届く 1 回分の注文にあたる）を、Flask が Python で読める形にしたもの。`request.form` に送られてきた入力、`request.args` に URL の `?` の後ろの値が入る。リクエストが届いている最中（リクエストコンテキスト）にだけ読める | 窓口で受け取った申込書そのもの。窓口で受け付けている間だけ手に取れる |
+| Flask-WTF のフォームクラス | フラスク・ダブリューティーエフ | 欄の名前・欄の種類・欄が満たす決まり（バリデータ）をクラスに書く。`validate()` で全部の欄をまとめて確かめ、だめな欄の理由を `errors` に並べる | 申込書の点検表。窓口の人は表に沿って全部の欄を見て、書き直しが要る欄に付箋を貼る |
+
 
 ## 実装ステップ一覧
 
@@ -146,21 +147,17 @@ class RegistrationForm(FlaskForm):
 
     name = StringField(
         "ユーザー名",
+        # 検証の前に前後の空白を落とす。保存する値と同じ値で長さと重複を見るため
+        filters=[lambda value: (value or "").strip()],
         validators=[DataRequired(), Length(min=2, max=50)],
         render_kw={"placeholder": "ユーザー名を入力"},
     )
     email = StringField(
         "メールアドレス",
-        validators=[DataRequired(), Email()],
+        # 小文字にすると長くなる文字もあるので、小文字にしてから長さを数える
+        filters=[lambda value: (value or "").strip().lower()],
+        validators=[DataRequired(), Email(), Length(max=120)],
         render_kw={"placeholder": "メールアドレスを入力"},
-    )
-    password = PasswordField(
-        "パスワード",
-        validators=[
-            DataRequired(),
-            Length(min=8, message="パスワードは最低8文字以上必要です"),
-        ],
-        render_kw={"placeholder": "パスワードを入力"},
     )
 ```
 
@@ -171,20 +168,35 @@ class RegistrationForm(FlaskForm):
 | 新しく出たもの | 意味 |
 |---------------|------|
 | `Length(min=2, max=50)` | 2 文字以上 50 文字以下であること |
-| `message="…"` | 決まりを満たさないときのエラーの文。書かなければ `Field must be at least 8 characters long.` のような英語の文になる |
+| `Length(max=120)` | 120 文字以下であること。`min=` を書かなければ、下の限りは決めない |
+| `filters=[…]` | 届いた値を、決まりで確かめる前に作り直す処理の並び。作り直した値が `form.name.data` に入る |
+| `lambda value: …` | 名前を付けない小さな関数。`value` を受け取り、`:` の右の式の結果を返す |
+| `(value or "")` | 欄が送られてこなかったとき `value` は `None` になる。そのときは空の文字に代える |
 | `render_kw={"placeholder": "…"}` | 画面の入力欄に HTML の属性を足す。`placeholder` は空の欄に薄く出る見本の文字 |
 
 登録のフォームのメールアドレスは `EmailField` ではなく `StringField` です。2 つの違いは画面の入力欄の `type` だけです。`EmailField` は `type="email"` の欄になります。ブラウザは送る前に形をチェックします。スマートフォンでは `@` の付いたキーボードも出ます。`StringField` は `type="text"` のふつうの欄です。ブラウザは形をチェックしません。
 
 サーバーの側の決まり `Email()` はどちらのフォームにも付けています。だから通る値と断る値は 2 つのフォームで同じです。違いが出るのは画面の入力欄の見た目と打つときの補助だけです。ブラウザのチェックは送る人が外すこともできます。サーバーの側の `Email()` を省けないのはそのためです。
 
-#### 3 つ目のブロック: 確認用のパスワードと送信ボタン
+メールアドレスの `Length(max=120)` は、Day 8 の `User` の `email` 列が `db.String(120)` だからです。形の合った長いメールアドレスは `Email()` を通ります。そのまま表に入れると列の長さを超えます。公開に使うデータベース（Day 12 で準備する PostgreSQL）は、保存の時点でエラーを出します。フォームで 120 文字を超える値を断っておけば、表へ入れる前に、どの欄が長すぎたかを画面で知らせられます。
 
-`password` の欄の下に 2 つの欄を足します。
+`filters` を付けるのは、確かめる値と表に入れる値を同じにするためです。Day 13 の登録の処理は、名前の前後の空白を落とし、メールアドレスを小文字にしてから表に入れます。`filters` が無いと、`Taro ` と最後に空白を付けた名前は、表にいる `Taro` と別の名前として重複の確かめを通ります。保存するときに空白が落ちて同じ名前になり、表の「同じ名前は 1 人だけ」の決まりに当たって 500 のエラーになります。メールアドレスの `İ` のように、小文字にすると 2 文字に増える文字もあります。小文字にしてから長さを数えれば、120 文字を超える値を画面で断れます。
+
+#### 3 つ目のブロック: パスワード・確認用のパスワード・送信ボタン
+
+`email` の欄の下に 3 つの欄を足します。
 
 ```python
 # filepath: app/forms/user.py
-# ◆ RegistrationForm.password の後に追加
+# ◆ RegistrationForm.email の後に追加
+    password = PasswordField(
+        "パスワード",
+        validators=[
+            DataRequired(),
+            Length(min=8, message="パスワードは最低8文字以上必要です"),
+        ],
+        render_kw={"placeholder": "パスワードを入力"},
+    )
     password_confirm = PasswordField(
         "パスワードを確認",
         validators=[
@@ -196,7 +208,9 @@ class RegistrationForm(FlaskForm):
     submit = SubmitField("登録")
 ```
 
-`# ◆ RegistrationForm.password の後に追加` は「`RegistrationForm` の中の `password` の欄の下に足す」という印です。`クラス名.欄の名前` でクラスの中の 1 つの欄を指します。`password` の欄の最後の `)` のすぐ下に空行をあけずに `password_confirm` の行を書きます。
+`# ◆ RegistrationForm.email の後に追加` は「`RegistrationForm` の中の `email` の欄の下に足す」という印です。`クラス名.欄の名前` でクラスの中の 1 つの欄を指します。`email` の欄の最後の `)` のすぐ下に、空行をあけずに `password` の行を書きます。
+
+`message="…"` は、決まりを満たさないときのエラーの文です。書かなければ `Field must be at least 8 characters long.` のような英語の文になります。
 
 `EqualTo("password", …)` は「`password` という名前の欄と同じ値であること」という決まりです。打ち間違えたパスワードで登録すると本人も次からログインできません。同じものを 2 回打たせて食い違えば登録させないようにします。`"password"` は欄の名前を文字で書いたものです。上の `password = …` の名前と 1 字でも違えば比べる相手が見つかりません。
 
@@ -332,7 +346,7 @@ poetry run flask shell
 
 ### Step 2: flask shell で送信をまねて、フォームの判定の結果とエラーを見る（15分）
 
-ブラウザからの送信をまねて Step 1 のクラスが入力をどう判定するかを見ます。画面はまだありません。そこで `flask shell` の中に「ブラウザからリクエストが 1 回届いている最中」の状態を作って試します。この Step ではファイルを変えません。
+ブラウザからの送信をまねて、Step 1 のクラスが入力をどう判定するかを見ます。画面はまだ無いので、`flask shell` の中に「ブラウザからリクエストが 1 回届いている最中」の状態を作って試します。この Step ではファイルを変えません。
 
 #### 送信を待つ状態を作って入力欄の HTML を見る
 
@@ -354,7 +368,7 @@ Markup('<input id="remember" name="remember" type="checkbox" value="y">')
 >>> ctx.pop()
 ```
 
-`app.test_request_context()` はブラウザからリクエストが届いている最中の状態（リクエストコンテキスト）を作ります。`ctx.push()` でその状態に入り、`ctx.pop()` で抜けます。フォームクラスは作られるときに今届いているリクエストから値を読みます。合言葉のチェック（この Step の後半で説明します）を外していないフォームはこの状態の外で作るとエラーになります。
+`app.test_request_context()` は、ブラウザからリクエストが届いている最中の状態（リクエストコンテキスト）を作ります。`ctx.push()` でその状態に入り、`ctx.pop()` で抜けます。フォームクラスは作られるときに「今届いているリクエスト」から値を読むので、この状態の中でしか作れません。
 
 `form.email()` は `email` の欄を HTML の入力欄の形の文字にして返します。`Markup(…)` は「HTML としてそのまま画面に出してよい文字」という印です。画面のテンプレートに `{{ form.email() }}` と書けばこの `<input …>` が画面に出ます。ログインの画面のテンプレートは Day 12 で書きます。
 
@@ -384,7 +398,7 @@ Markup('<input id="remember" name="remember" type="checkbox" value="y">')
 
 #### POST で届いた値をフォームに読ませる
 
-次はメールアドレスとパスワードを打ってボタンを押したときのリクエストをまねます。
+次は、メールアドレスとパスワードを打ってボタンを押したときのリクエストをまねます。
 
 ```text
 >>> data = {"email": "taro@example.com", "password": "secret"}
@@ -404,9 +418,9 @@ False
 {'csrf_token': ['The CSRF token is missing.']}
 ```
 
-`method="POST", data=data` で「POST でこの値が送られてきた」リクエストを作りました。`request` は今届いているリクエストの中身を読むための名前です。`request.form` に送られてきた入力の一覧が入っています。`ImmutableMultiDict`（書き換えられない辞書の一種）もふつうの辞書と同じく `["email"]` で値を取り出せます。
+`method="POST", data=data` で「POST で、この値が送られてきた」リクエストを作りました。`request` は、今届いているリクエストの中身を読むための名前です。`request.form` に送られてきた入力の一覧が入っています。`ImmutableMultiDict`（書き換えられない辞書の一種）も、ふつうの辞書と同じく `["email"]` で値を取り出せます。
 
-値はそろっているのに `validate()` は `False` でした。`csrf_token`（合言葉の見えない欄）が無いと断られています。CSRF（シーサーフ）は別のサイトの画面から勝手にフォームを送らせる攻撃の名前です。`FlaskForm` は自分のアプリの画面から送られたことを示す合言葉をどのフォームにも自動で足します。合言葉は画面を開いたときに作られます。画面を通っていない今のリクエストには入っていません。合言葉がどう攻撃を防ぐのかは画面を作る Day 12 で扱います。
+値はそろっているのに `validate()` は `False` でした。`csrf_token`（合言葉の見えない欄）が無いと断られています。CSRF（シーサーフ）は、別のサイトの画面から勝手にフォームを送らせる攻撃の名前です。`FlaskForm` は、自分のアプリの画面から送られたことを示す合言葉を、どのフォームにも自動で足します。合言葉は画面を開いたときに作られるので、画面を通っていない今のリクエストには入っていません。合言葉がどう攻撃を防ぐのかは、画面を作る Day 12 で扱います。
 
 `flask shell` で試すときだけ `meta={"csrf": False}` を渡して合言葉のチェックを外します。
 
@@ -423,7 +437,7 @@ True
 
 `form.email.data` に `request.form` の `email` の値が入りました。フォームは `request.form` から自分の欄の名前と同じ名前の値を拾います。`remember` は送られていないので `False` です。チェックボックスはチェックを外したまま送ると値そのものが届きません。
 
-`validate_on_submit()` はリクエストが POST のときだけ `validate()` を呼んで結果を返します。GET（画面を開いただけ）なら調べずに `False` を返します。Day 12 からのビュー関数はこちらを使います。1 つの関数で「画面を開いた」と「ボタンを押した」の両方を受けても中身を調べるのはボタンを押したときだけになるからです。
+`validate_on_submit()` は、リクエストが POST のときだけ `validate()` を呼んで結果を返します。GET（画面を開いただけ）なら確かめずに `False` を返します。Day 12 からのビュー関数はこちらを使います。1 つの関数で「画面を開いた」と「ボタンを押した」の両方を受け、ボタンを押したときだけ中身を確かめられるからです。
 
 #### 間違った入力を送る
 
@@ -530,7 +544,7 @@ False
 
 `type=int` を付けると数でない値が届いてもアプリが止まりません。URL は誰でも書き換えられるので `?page=abc` のような値も届くからです。`request.form.get` にも同じ `type=int` と `getlist` があります。
 
-最後の `validate_on_submit()` は GET のリクエストなので調べずに `False` を返しました。
+最後の `validate_on_submit()` は、GET のリクエストなので確かめずに `False` を返しました。
 
 フォームクラスには決まった選択肢から選ぶ欄（`SelectField`）もあります。選択肢は `choices` に並べます。届いた文字を数に直すときは `coerce=int` を付けます。`request.args.get` の `type=int` と同じ役目です。プロジェクトのフォームを書く Day 15 で使います。
 
@@ -551,7 +565,7 @@ False
 | `TypeError: Field.__init__() got an unexpected keyword argument 'validator'. Did you mean 'validators'?` | Step 1 のコードで `validators=` の `s` が抜けている | `exit()` で閉じてから `user.py` の `validator=` を `validators=` に直して保存する。`flask shell` を開き直す |
 | `form.errors` に `["Invalid field name 'pasword'."]` が出る | `EqualTo("password", …)` の欄の名前を打ち間違えた | `user.py` を直して保存する。`flask shell` を開き直す |
 | `form.errors` が `{'csrf_token': ['The CSRF token is missing.']}` だけになる | `meta={"csrf": False}` を付け忘れた | `LoginForm(meta={"csrf": False})` で作り直す |
-| `sqlalchemy.exc.IntegrityError` で始まる文（`db.session.commit()` のとき） | 前に試した `taro` が表に残っている | `db.session.rollback()` を打つ。`taro` を入れる 4 行を飛ばして `data = {` から続ける。最後の `db.session.delete(taro)` の前に `taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()` を打つ |
+| `sqlalchemy.exc.IntegrityError` で始まる文（`db.session.commit()` のとき） | 前に試した `taro` が表に残っている | `db.session.rollback()` を打ち、`taro` を入れる 4 行を飛ばして `data = {` から続ける。最後の `db.session.delete(taro)` の前に `taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one()` を打つ。`scalar_one()` は 1 件ならその `User` を返し、0 件ならエラーにする（`scalar_one_or_none()` は 0 件で `None`） |
 
 ### Step 3: flask run で画面を開いて確かめる（10分）
 
@@ -605,7 +619,7 @@ flowchart LR
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
-| ターミナルに `Traceback` が出て起動しない | 今日触らないはずの `app/__init__.py` などを書き換えて保存した | `git status` の `modified:` に出たファイルを `git restore ファイルの名前` で昨日の記録の状態に戻す |
+| ターミナルに `Traceback` が出て起動しない | 今日触らないはずの `app/__init__.py` などを書き換えて保存した | `git status` の `modified:` に出たファイルを `git restore ファイルの名前` で昨日の記録の状態に戻す。`git restore` は、ファイルを最後の commit の中身に戻す命令で、commit の後に書き換えた分は消える |
 
 ### Step 4: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -708,6 +722,7 @@ A. `None` です。`abc` は数に直せないのでエラーにはせずに `No
 ## 次に読むもの
 
 - 前の日: [Day 10](./day10_パスワードのハッシュとLoginManager.md)
+- 次の日: [Day 12](./day12_ログインと本番のPostgreSQLのURL.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

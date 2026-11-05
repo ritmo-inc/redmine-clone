@@ -179,7 +179,7 @@ Commands:
 
 今の `app/models` フォルダには `user.py` しかありません。`__init__.py` が無いフォルダも `import` できることは Day 6 で見ました。ただし読み込んでもフォルダの中のファイルは 1 つも実行されません。`user.py` が実行されないので `User` クラスはアプリに知られないままです。
 
-このままでは次の Step の `flask db migrate` が `user` の表を見つけられません。Step 3 の `flask db init` の後でこのファイルが無いまま `flask db migrate` を打った場合の出力の最後は次の行になります。
+このままだと次の Step の `flask db migrate` が `user` の表を見つけられません。Step 3 で `flask db init` を打ち、`__init__.py` が無いまま `flask db migrate` を打つと、最後の行に次の「変更は見つからなかった」が出ます。今はまだ `flask db init` を打っていないので、ここでは試しません。
 
 ```text
 INFO  [alembic.env] No changes in schema detected.
@@ -229,7 +229,7 @@ from app.models.user import User
 ['user']
 ```
 
-`sorted(…)` は中身を名前の順に並べたリストを返します。`['user']` が出ればアプリは `user` の表を知っています。`__init__.py` が無いときに同じ行を打つと `[]`（空のリスト）になります。確かめたら `exit()` で閉じます。
+`sorted(…)` は中身を名前の順に並べたリストを返します。`['user']` が出れば、アプリは `user` の表を知っています。`__init__.py` が無いと、同じ行は `[]`（空のリスト）を返します。`user.py` が読み込まれず、`User` の表が `db.metadata` に載らないからです。確かめたら `exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -604,8 +604,9 @@ werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on 
 | `sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: user` | Step 3 の `flask db upgrade` を打っていない | `exit()` で閉じて `poetry run flask db upgrade` を打ってから開き直す |
 | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: user.password_hash` | `User(…)` に `password_hash="dummy"` を書き忘れた | `db.session.rollback()` を打ってから `password_hash="dummy"` を足した行を打ち直す |
 | `sqlalchemy.exc.PendingRollbackError` で始まる文 | エラーの後で `rollback` を打たずに続けた | `db.session.rollback()` を打ってから続ける |
-| 最初の `db.session.commit()` で `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: user.name` が出る | 前にこの Step を試して最後の削除まで進まなかった。そのときの `taro` が表に残っている | `db.session.rollback()` を打つ。次にこの Step の最後の `for` の 3 行と `db.session.commit()` で残ったユーザーを消す。それから `taro = User(…)` の行から打ち直す |
-| `IndentationError: expected an indented block` | `...` の後ろに空白 4 つを打たずに `db.session.delete(user)` を打った | もう一度 `for` の行から打つ。`...` の後ろに空白 4 つを入れる |
+| 最初の `db.session.commit()` が `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: user.name` で失敗する | この Step を前に途中まで試し、最後に 2 人を消す前に `flask shell` を閉じた。表に taro が残っている | `db.session.rollback()` を打つ。続けて、この Step の最後の `for` の 3 行と `db.session.commit()` で表を空にしてから、`taro = User(…)` の行から打ち直す。表が空に戻れば、番号はまた `1` から付く |
+| `IndentationError: expected an indented block` | `...` の後ろに空白 4 つを打たずに `db.session.delete(user)` を打った | もう一度 `for` の行から打ち、`...` の後ろに空白 4 つを入れる |
+
 
 ### Step 5: flask run で画面を開いて確かめる（10分）
 
@@ -783,6 +784,7 @@ A. まず `poetry run flask db migrate -m "説明"` で差を記録します。�
 ## 次に読むもの
 
 - 前の日: [Day 8](./day08_データベースとUserモデル.md)
+- 次の日: [Day 10](./day10_パスワードのハッシュとLoginManager.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

@@ -20,189 +20,189 @@
     "days": {
       "00": {
         "tag": "day-00-end",
-        "reader_commit": "da053c46af338baaa620e41457f60fea60466483",
+        "reader_commit": "91ee075249a2d61d55e6a4acade6ba98ab4345e8",
         "material_commit": null,
-        "at": "2026-10-31T02:36:58+00:00"
+        "at": "2026-11-01T00:00:08+00:00"
       },
       "01": {
         "tag": "day-01-end",
-        "reader_commit": "dd9f620b4ba88df6460d6b35314f8ac36971433f",
-        "material_commit": "64949f9",
-        "at": "2026-10-31T03:56:19+00:00"
+        "reader_commit": "7fbcaa9b2cd3c9c0471bca52a7ed39149f5846ea",
+        "material_commit": "2dbf33e",
+        "at": "2026-11-01T00:00:52+00:00"
       },
       "02": {
         "tag": "day-02-end",
-        "reader_commit": "e6a9f677f24ac28a09b8fb8665132c3bb7d25964",
-        "material_commit": "4606240",
-        "at": "2026-10-31T04:01:23+00:00"
+        "reader_commit": "42cfb87ac73c2f2d0e857e598e83f55336ab6528",
+        "material_commit": "702a824",
+        "at": "2026-11-01T00:00:52+00:00"
       },
       "03": {
         "tag": "day-03-end",
-        "reader_commit": "199552848f3153e07a7d25468db1dd892e8d5865",
-        "material_commit": "95586db",
-        "at": "2026-10-31T04:08:30+00:00"
+        "reader_commit": "c982350bbc97e642977c9276e6a416fc3197ba4d",
+        "material_commit": "12cb86c",
+        "at": "2026-11-01T00:00:53+00:00"
       },
       "04": {
         "tag": "day-04-end",
-        "reader_commit": "1c30753f29665663062d850dde864777712158d7",
-        "material_commit": "510b4f8",
-        "at": "2026-10-31T04:40:50+00:00"
+        "reader_commit": "6e35f363caf397f9da6ec2d1073a5e58cc0973ee",
+        "material_commit": "a09e8e7",
+        "at": "2026-11-01T00:01:42+00:00"
       },
       "05": {
         "tag": "day-05-end",
-        "reader_commit": "a906b4afc91f7872119ea92d1f6c4b9bb136f78c",
-        "material_commit": "85bec19",
-        "at": "2026-10-31T05:17:08+00:00"
+        "reader_commit": "9e8663721349d705ccb08286cd400d0cd8e18d76",
+        "material_commit": "e5950cc",
+        "at": "2026-11-01T00:01:44+00:00"
       },
       "06": {
         "tag": "day-06-end",
-        "reader_commit": "f4df42a741b58c3d65fb801e1763883f3411ac13",
-        "material_commit": "a1ad49a",
-        "at": "2026-10-31T05:27:53+00:00"
+        "reader_commit": "842aa81cf6920f508ea367effef14ca55bdc8469",
+        "material_commit": "0867227",
+        "at": "2026-11-01T00:01:52+00:00"
       },
       "07": {
         "tag": "day-07-end",
-        "reader_commit": "a243395aeb5674bab6d32331f961d0f3dc8e9370",
-        "material_commit": "9d71e45",
-        "at": "2026-10-31T05:27:54+00:00"
+        "reader_commit": "700996f553923dd3607b449d8caf1cf978550c96",
+        "material_commit": "93e140f",
+        "at": "2026-11-01T00:01:53+00:00"
       },
       "08": {
         "tag": "day-08-end",
-        "reader_commit": "02a38114df4f55a003c7398e155b84e2cdfa3956",
-        "material_commit": "461459b",
-        "at": "2026-10-31T05:27:59+00:00"
+        "reader_commit": "7a9441593b999ffbeab7a17d5ea20ef55cfc736c",
+        "material_commit": "b6bef80",
+        "at": "2026-11-01T00:01:57+00:00"
       },
       "09": {
         "tag": "day-09-end",
-        "reader_commit": "f5e1bc52349c51527f09989d191412c0ade86291",
-        "material_commit": "1b65e3d",
-        "at": "2026-10-31T05:28:10+00:00"
+        "reader_commit": "e67b5ed42dd1434e49932660eca56883b0f37502",
+        "material_commit": "f284f9b",
+        "at": "2026-11-01T00:02:08+00:00"
       },
       "10": {
         "tag": "day-10-end",
-        "reader_commit": "d29425ba6597aa5a5aad6f2e91e98392bc31c9d3",
-        "material_commit": "5411099",
-        "at": "2026-10-31T05:28:18+00:00"
+        "reader_commit": "9f7b405188d762aa3571ea9596b9f83767d31f1b",
+        "material_commit": "04cd0ef",
+        "at": "2026-11-01T00:02:18+00:00"
       },
       "11": {
         "tag": "day-11-end",
-        "reader_commit": "23dbc2fea7726ab04fe227e6218c2c0722862fff",
-        "material_commit": "ae67dd5",
-        "at": "2026-10-31T05:28:25+00:00"
+        "reader_commit": "66025635b9da33f97eae57ed74d5cdcf0182be6a",
+        "material_commit": "fb607f7",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "12": {
         "tag": "day-12-end",
-        "reader_commit": "31b0f6b91f87d285bb63e09d111673266c8e0535",
-        "material_commit": "5f11292",
-        "at": "2026-10-31T09:03:38+00:00"
+        "reader_commit": "3a7a844ca85462dc62f503a1ed16bdde76940dce",
+        "material_commit": "d6d3978",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "13": {
         "tag": "day-13-end",
-        "reader_commit": "9793a289a2edb647533e0cdc20994c512154f5fe",
-        "material_commit": "6959f4a",
-        "at": "2026-10-31T09:08:25+00:00"
+        "reader_commit": "6496af98c8545bf80923b9053a83e8064a40b3a3",
+        "material_commit": "bbd9bf9",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "14": {
         "tag": "day-14-end",
-        "reader_commit": "3300c4ad77e8a4baea8a24e94b29fff40308d25d",
-        "material_commit": "5e758b4",
-        "at": "2026-10-31T09:08:25+00:00"
+        "reader_commit": "0bf98f949e97970bebf2fb80bf84ab2d4893f070",
+        "material_commit": "9c3446a",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "15": {
         "tag": "day-15-end",
-        "reader_commit": "f369b8aa9c540cd8ee9fbdfb600314b12192d24f",
-        "material_commit": "ff179e0",
-        "at": "2026-10-31T09:08:25+00:00"
+        "reader_commit": "e3c8f2cec96e08d32d5c4502bb6fb3438c8d1f3d",
+        "material_commit": "022b143",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "16": {
         "tag": "day-16-end",
-        "reader_commit": "570eeac4859defee3548d78818948e29b7c6091c",
-        "material_commit": "a8b7790",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "86d3153846998b790328051d04de83ffa7158e9a",
+        "material_commit": "9e97f919ef48fdd17256c098fdb73a9ddd51e696",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "17": {
         "tag": "day-17-end",
-        "reader_commit": "6fcceb80356b0fab5bf6515ee8021a45de3bbcae",
-        "material_commit": "c900fc4",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "31a9c1e24c0bf1d3568f7d6cd08118a0b74fda05",
+        "material_commit": "e65a47286594dab34899bd1abc0621eadc56a54e",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "18": {
         "tag": "day-18-end",
-        "reader_commit": "2771fba255c3c95d4038aeda1fbca5a34865b0c6",
-        "material_commit": "229a341",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "548d4b51b12df5e64b6848a3d624483538acd064",
+        "material_commit": "341d213c45b96f3c9724ebf4faa64a98ce6c2658",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "19": {
         "tag": "day-19-end",
-        "reader_commit": "7fbed4edf4ddbad3caaaa928c48c597ce2f5c636",
-        "material_commit": "7d67f0c",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "7cbc64338760914f1e4c23eeb541dd5654f3fbfd",
+        "material_commit": "d14fdd5de4509622b53ac126d138ee5a320c1451",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "20": {
         "tag": "day-20-end",
-        "reader_commit": "86932e64252a41c790f3bd0df69c1f2476af2ada",
-        "material_commit": "bb8bf1c",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "99def9c36440238de90a68e42a52a5fe6c200f8f",
+        "material_commit": "9442ef6a0421b0dcb7fa882b06e1192ac5a8c525",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "21": {
         "tag": "day-21-end",
-        "reader_commit": "a54a7dbc2bea3d45b347181b532b58d54d1a96f5",
-        "material_commit": "5cbde02",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "8494d05d5feb552f8caf611a3be612e9e4cdb96d",
+        "material_commit": "c3764e6a20a97bad8aa286bb5216acf1266177e8",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "22": {
         "tag": "day-22-end",
-        "reader_commit": "c04c7df7ea951791c83706e962157b5ca35726fd",
-        "material_commit": "60b1249",
-        "at": "2026-10-31T09:21:23+00:00"
+        "reader_commit": "0feb86f408a772a8bc0280a91dc2318fe1883b97",
+        "material_commit": "2e88861cc3af78f26c3be2522253206f6c91affc",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "23": {
         "tag": "day-23-end",
-        "reader_commit": "eac142f8f15f76f3ff30e1e4f374271bf4bb68f8",
-        "material_commit": "c42e679",
-        "at": "2026-10-31T09:21:31+00:00"
+        "reader_commit": "d16eb5630899a95cdd3aed2905ebc07237cae758",
+        "material_commit": "bd98d17c320ab138ae988300d297b11d588093dd",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "24": {
         "tag": "day-24-end",
-        "reader_commit": "b4b08fd6a0ecc0e305e934b0cb5dc2f3d5e6b025",
-        "material_commit": "f785b5e",
-        "at": "2026-10-31T09:34:13+00:00"
+        "reader_commit": "694e8c3a266bc76315ff40ef6e1ef96847197912",
+        "material_commit": "4d87f0422f4a76fe241e0ba44816aa0163c8f9fe",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "25": {
         "tag": "day-25-end",
-        "reader_commit": "330026f29aa01e26533111e603e2697e819ae6db",
-        "material_commit": "dc07335",
-        "at": "2026-10-31T09:34:13+00:00"
+        "reader_commit": "77b2ff8afa40e0f3f31b88107fdb980fe3ce8944",
+        "material_commit": "270f3b114c7f6d44096e89fc5ddc49baae50bd39",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "26": {
         "tag": "day-26-end",
-        "reader_commit": "30022e15bc4c4c615f5750a8e332a14cf6055e3f",
-        "material_commit": "68fc60c",
-        "at": "2026-10-31T09:34:13+00:00"
+        "reader_commit": "85c851458a8921da5df9fa27a679b336be5b9d15",
+        "material_commit": "cd6f6b3bf4adf8dd081892a69c46ebfa5aaaabf0",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "27": {
         "tag": "day-27-end",
-        "reader_commit": "53c41cea013d81dbc1a9fe5e7b5e6343de146910",
-        "material_commit": "aeecc06",
-        "at": "2026-10-31T13:49:20+00:00"
+        "reader_commit": "2fe8c550b0c7ffc9fd8b32c7871c08d2c90c94a3",
+        "material_commit": "0106296eed425df401ad2f98bffb13397c13e2cf",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "28": {
         "tag": "day-28-end",
-        "reader_commit": "d568b5f2d41087bd177ae86dc3970ee13a6f4c3f",
-        "material_commit": "89d788e",
-        "at": "2026-10-31T13:49:20+00:00"
+        "reader_commit": "bf377b20a0cb5f5ea3270ff22ac6814262844a26",
+        "material_commit": "8c10ae29623f706db502563caeae8c5a466093a0",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "29": {
         "tag": "day-29-end",
-        "reader_commit": "fdb0b7ccccc93766f096486a8b03641b388360ef",
-        "material_commit": "5f1a4ea",
-        "at": "2026-10-31T13:54:15+00:00"
+        "reader_commit": "404089cb2305b58058c23cf337108f3f91f9cfd0",
+        "material_commit": "752764e105d5be2f566acf5f623cbe144c492b5a",
+        "at": "2026-11-01T05:55:06+00:00"
       },
       "30": {
         "tag": "day-30-end",
-        "reader_commit": "c515b8fe65f0fd41c4449b6b22a9cdb3428d7272",
-        "material_commit": "1696125",
-        "at": "2026-10-31T13:54:15+00:00"
+        "reader_commit": "5ac75de01b3d978dd1778380eb5657aecf87abeb",
+        "material_commit": "604587e1f4b366e2a896c40f02952055f92eacce",
+        "at": "2026-11-01T05:55:06+00:00"
       }
     }
   },
@@ -473,35 +473,35 @@
         "step": "1",
         "title": "task_bp を登録し、本番の Cookie 設定を足す",
         "minutes": 10,
-        "reader_commit": "ec32cc5",
+        "reader_commit": "43c4e25",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "作成と詳細のビューを書く",
         "minutes": 50,
-        "reader_commit": "f17bcf7",
+        "reader_commit": "f2e8c6a",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "共通フォームを書く",
         "minutes": 12,
-        "reader_commit": "9af0318",
+        "reader_commit": "da9b314",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "作成画面を書く",
         "minutes": 12,
-        "reader_commit": "b052161",
+        "reader_commit": "752232a",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "詳細画面を書く",
         "minutes": 20,
-        "reader_commit": "3339960",
+        "reader_commit": "2ba8996",
         "why_no_commit": null
       },
       {
@@ -598,35 +598,35 @@
         "step": "1",
         "title": "編集・削除・完了の切り替えのビューを書く",
         "minutes": 44,
-        "reader_commit": "02f5013",
+        "reader_commit": "113c6f7",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "編集画面を書く",
         "minutes": 12,
-        "reader_commit": "ebbb305",
+        "reader_commit": "8165edd",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "タスク詳細にボタンを足す",
         "minutes": 16,
-        "reader_commit": "4ce4dad",
+        "reader_commit": "3836b30",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "ValidationError を作る",
         "minutes": 12,
-        "reader_commit": "fc67d99",
+        "reader_commit": "c641cba",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "@validates を足す",
         "minutes": 17,
-        "reader_commit": "313891e",
+        "reader_commit": "208f534",
         "why_no_commit": null
       },
       {
@@ -811,42 +811,42 @@
         "step": "1",
         "title": "Comment モデルを書く",
         "minutes": 24,
-        "reader_commit": "3823168",
+        "reader_commit": "64c2aca",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "Task 側の関係を足す",
         "minutes": 10,
-        "reader_commit": "bd04dc4",
+        "reader_commit": "329038b",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "User 側の関係を足す",
         "minutes": 9,
-        "reader_commit": "629891d",
+        "reader_commit": "1fc6060",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "models パッケージに Comment を足す",
         "minutes": 8,
-        "reader_commit": "a44fc26",
+        "reader_commit": "9608b50",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "コメントのフォームを書く",
         "minutes": 20,
-        "reader_commit": "089cb53",
+        "reader_commit": "c2faf49",
         "why_no_commit": null
       },
       {
         "step": "6",
         "title": "flask db migrate・upgrade で表を足す",
         "minutes": 12,
-        "reader_commit": "b1285e9",
+        "reader_commit": "c69a4d0",
         "why_no_commit": null
       },
       {
@@ -869,28 +869,28 @@
         "step": "1",
         "title": "user_bp と login を書く",
         "minutes": 30,
-        "reader_commit": "8e16ece",
+        "reader_commit": "d3c946a",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "ログイン画面を書く",
         "minutes": 17,
-        "reader_commit": "0812c54",
+        "reader_commit": "6460ea0",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す",
         "minutes": 19,
-        "reader_commit": "36da264",
+        "reader_commit": "a9d81f3",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "ナビにログインを足す",
         "minutes": 8,
-        "reader_commit": "06a046a",
+        "reader_commit": "ef7fa7e",
         "why_no_commit": null
       },
       {
@@ -913,35 +913,35 @@
         "step": "1",
         "title": "5つのビューを書く",
         "minutes": 37,
-        "reader_commit": "69c537a",
+        "reader_commit": "1a82d4d",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "登録画面を書く",
         "minutes": 16,
-        "reader_commit": "864553b",
+        "reader_commit": "d817812",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "プロフィール画面を書く",
         "minutes": 14,
-        "reader_commit": "39a24d4",
+        "reader_commit": "8b1b37d",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "プロフィール編集画面を書く",
         "minutes": 16,
-        "reader_commit": "982fc9c",
+        "reader_commit": "612f4be",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "パスワード変更画面を書く",
         "minutes": 16,
-        "reader_commit": "bfa12db",
+        "reader_commit": "71759dd",
         "why_no_commit": null
       },
       {
@@ -1226,35 +1226,35 @@
         "step": "1",
         "title": "レポートのビューを書く",
         "minutes": 34,
-        "reader_commit": "2207b18",
+        "reader_commit": "2d3e897",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "統計画面を書く",
         "minutes": 15,
-        "reader_commit": "74c20c8",
+        "reader_commit": "1e91ce0",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "週次レポート画面を書く",
         "minutes": 16,
-        "reader_commit": "cdb830e",
+        "reader_commit": "8cb9e74",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "report_bp を登録する",
         "minutes": 9,
-        "reader_commit": "d9a9666",
+        "reader_commit": "520fffc",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "ナビにダッシュボード・レポート・検索を足す",
         "minutes": 11,
-        "reader_commit": "f284971",
+        "reader_commit": "9e26738",
         "why_no_commit": null
       },
       {
@@ -1277,42 +1277,42 @@
         "step": "1",
         "title": "Task モデルを書く",
         "minutes": 34,
-        "reader_commit": "ed5563e",
+        "reader_commit": "2aa9fd0",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "User 側の関係を足す",
         "minutes": 11,
-        "reader_commit": "1d51be9",
+        "reader_commit": "7efa53b",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "Project 側の関係を足す",
         "minutes": 12,
-        "reader_commit": "1b87ccd",
+        "reader_commit": "dda1e24",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "models パッケージに Task を足す",
         "minutes": 8,
-        "reader_commit": "6f43a90",
+        "reader_commit": "31255c2",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "タスクのフォームを書く",
         "minutes": 30,
-        "reader_commit": "f0d72c5",
+        "reader_commit": "9876507",
         "why_no_commit": null
       },
       {
         "step": "6",
         "title": "flask db migrate・upgrade で表を足す",
         "minutes": 12,
-        "reader_commit": "f4408ae",
+        "reader_commit": "54f6f84",
         "why_no_commit": null
       },
       {
@@ -1402,28 +1402,28 @@
         "step": "1",
         "title": "検索フォームを書く",
         "minutes": 30,
-        "reader_commit": "8fbed83",
+        "reader_commit": "b429694",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "検索のビューを書く",
         "minutes": 49,
-        "reader_commit": "ec76049",
+        "reader_commit": "3a8fee1",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "検索画面を書く",
         "minutes": 24,
-        "reader_commit": "06e46d2",
+        "reader_commit": "729a02f",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "search_bp を登録する",
         "minutes": 9,
-        "reader_commit": "e9e1a93",
+        "reader_commit": "19229c1",
         "why_no_commit": null
       },
       {
@@ -1431,14 +1431,14 @@
         "title": "flask run で画面を開いて確かめる",
         "minutes": 10,
         "reader_commit": null,
-        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
+        "why_no_commit": "ブラウザで確かめる Step。読者のツリーのファイルは変わらない"
       },
       {
         "step": "6",
         "title": "commit・push して Render の自動デプロイを待つ",
         "minutes": 5,
         "reader_commit": null,
-        "why_no_commit": "読者の git commit・push と Render の作り直しだけで、ファイルは変わらない"
+        "why_no_commit": "git commit と push の Step。読者のツリーのファイルは変わらない"
       }
     ],
     "24": [
@@ -1446,35 +1446,35 @@
         "step": "1",
         "title": "コメントのビューを書く",
         "minutes": 34,
-        "reader_commit": "5e24a31",
+        "reader_commit": "217ede6",
         "why_no_commit": null
       },
       {
         "step": "2",
         "title": "コメント編集画面を書く",
         "minutes": 15,
-        "reader_commit": "3e17ac9",
+        "reader_commit": "3de7040",
         "why_no_commit": null
       },
       {
         "step": "3",
         "title": "タスク詳細にコメント欄を足す",
         "minutes": 18,
-        "reader_commit": "972e14f",
+        "reader_commit": "392f747",
         "why_no_commit": null
       },
       {
         "step": "4",
         "title": "comment_bp を登録する",
         "minutes": 9,
-        "reader_commit": "2c53400",
+        "reader_commit": "ca09284",
         "why_no_commit": null
       },
       {
         "step": "5",
         "title": "render.yaml を書く（branch は main）",
         "minutes": 24,
-        "reader_commit": "bb0e318",
+        "reader_commit": "b239a5c",
         "why_no_commit": null
       },
       {
@@ -1482,14 +1482,14 @@
         "title": "flask run で画面を開いて確かめる",
         "minutes": 10,
         "reader_commit": null,
-        "why_no_commit": "ブラウザで投稿・編集・削除を試すだけで、ファイルは変わらない"
+        "why_no_commit": "起動とブラウザで見るだけで、ファイルは変わらない"
       },
       {
         "step": "7",
         "title": "commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く",
         "minutes": 20,
         "reader_commit": null,
-        "why_no_commit": "読者の git commit・push と Render の画面の操作だけで、ファイルは変わらない"
+        "why_no_commit": "読者の git の操作と Render の画面の操作だけで、ファイルは変わらない"
       }
     ]
   },
@@ -1820,7 +1820,15 @@
       "evidence": "コードは reader-tree の day 19 step 1〜5 の commit から写した（task.py は 8 ブロック、detail.html は 2 ブロック）。flask routes・ModuleNotFoundError（step 1 の commit の写し）・flask shell の app.debug と SESSION_COOKIE_SECURE（--debug 有無）は reader-tree の venv で day-19-end の写しから採った。画像 3 枚と画面の文言（作成・保存後の flash・UTC の時刻・nl2br で <b> がそのまま出る・プロジェクトが無いときの flash・他人のタスクの flash・未ログインの login?next=）は Playwright（Chromium）で flask run --debug と --debug なしの両方で採った。Cookie の secure は --debug で false・なしで true、Chromium は http://127.0.0.1 で Secure の Cookie も送りログインできた。エラー文（TemplateNotFound・TemplateSyntaxError の endfor/endblock・UndefinedError projct・BuildError detial・AssertionError 重複 endpoint・NameError task_bp・This field is required.・Not a valid choice.・期限のエラー・no changes added to commit）は写しを壊して採った。git status・commit の出力は bare の origin を持つ写しで採った",
       "not_verified": "Windows・macOS の実機、Edge・Safari・Firefox での Secure の扱い、日本語の Chrome の required の吹き出しの文面（headless Chromium は英語の Please fill out this field.）、開発者ツールの Application 画面の見た目（Cookie の値は Playwright で確認）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
       "for_integrator": "前の日（Day 18）へのリンクは Day 18 のファイル名が決まっていないので置いていない。最後の通し読みで「前の日」のリンクを足す",
-      "resync_2026_11_02": "app/ の修正で task.py の create が try/except Exception（rollback と『タスクの作成に失敗しました。』）になった。Step 2 の保存のブロックを骨組み（20行）と値の移し替え（14行）に分け、except の説明を足した。Step 6 のよくあるエラーの BuildError 行は、例外が except に捕まるので『保存済みのまま作成画面に戻り赤い枠で失敗と出る・POST が 200』に直した（day-19-end の写しで task.detial にして test client で POST し、200・失敗の flash・Task 1 件を実測）。Step 2 の分を日割りの 50 分にそろえた"
+      "resync_2026_11_02": "app/ の修正で task.py の create が try/except Exception（rollback と『タスクの作成に失敗しました。』）になった。Step 2 の保存のブロックを骨組み（20行）と値の移し替え（14行）に分け、except の説明を足した。Step 6 のよくあるエラーの BuildError 行は、例外が except に捕まるので『保存済みのまま作成画面に戻り赤い枠で失敗と出る・POST が 200』に直した（day-19-end の写しで task.detial にして test client で POST し、200・失敗の flash・Task 1 件を実測）。Step 2 の分を日割りの 50 分にそろえた",
+      "read2_2026_10_31_11_01": {
+        "minutes_total": 135,
+        "minutes_note": "Step の見出しと表の分は 10+48+12+12+20+10+3=115（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 135 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+        "check_quality": "ALL CHECKS PASS（day19 単体。replay Day 19 0 件を含む）",
+        "loop_verify": "verify 19 問題 0 件（day-19-end を取り出したツリー・pytest 60 passed・db upgrade/check・member GET /tasks/create/ DOM 2/2・/tasks/1/ DOM 1/1）",
+        "loop_replay": "replay 19 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0"
+      }
     },
     "08": {
       "date": "2026-10-31",
@@ -1884,7 +1892,17 @@
       "evidence": "コードは reader-tree の day 20 step 1〜5 の commit から写した（task.py 8 ブロック、detail.html 2 ブロック、edit.html・exceptions.py 各 1、models/task.py 3）。day-19-end の写しに教材のブロックを当てた結果は day-20-end と diff 0。flask routes と flask shell（ValidationError の message・errors・raise、@validates のタイトル空白・説明 1001 字の例外と値が入らないこと）は reader-tree の venv で day-20-end の写しから採った。画像 5 枚と画面の文言（空白だけのタイトルのフォームのエラー、更新・完了・再開・削除の flash、確認の小窓の文、削除後のプロジェクト画面、GET delete の 405、削除後の 404、説明 1001 字の更新で『タスクの更新に失敗しました。』）は Playwright（Chromium）で flask run --debug から採った。エラー文（BuildError toggle_complete の Did you mean、TemplateSyntaxError の endblock、TypeError の message 欠落、SyntaxError 2 種）は実行して採った。git status・commit の出力（5 files changed, 185 insertions）は bare の origin を持つ写しで採った",
       "not_verified": "Windows・macOS の実機、日本の時刻帯での表示（コンテナは UTC）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み。再同期では画像を撮り直していない（変わった行は flash の失敗時の文と更新日時の値だけで、画像の画面には出ない）",
       "for_integrator": "前回の 3 点（now/utcnow のずれ・toggle が例外の文を画面に出す・create の ValidationError が 500）は fix-step で解消済み（reader-tree の create は try で受ける）。新しい申し送りなし",
-      "resync_2026_11_02": "Step 1 の edit の更新日時を datetime.utcnow() に、toggle_task_complete の except を決まった文の flash と current_app.logger.error に写し直した（02f5013）。datetime.now と utcnow の 9 時間のずれの説明（Step 1 の 2 か所と Step 6）を、作成日時と同じ世界標準時でそろえる説明に直した。Step 7 の git commit の出力を 186 insertions に直した（day-19-end..day-20-end の shortstat で確認）。Step の分は日割りと同じで変更なし"
+      "resync_2026_11_02": "Step 1 の edit の更新日時を datetime.utcnow() に、toggle_task_complete の except を決まった文の flash と current_app.logger.error に写し直した（02f5013）。datetime.now と utcnow の 9 時間のずれの説明（Step 1 の 2 か所と Step 6）を、作成日時と同じ世界標準時でそろえる説明に直した。Step 7 の git commit の出力を 186 insertions に直した（day-19-end..day-20-end の shortstat で確認）。Step の分は日割りと同じで変更なし",
+      "read2_2026_10_31_11_01": {
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（day20 単体。replay Day 20 0 件を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "loop_verify": "verify 20 問題 0 件（day-20-end を取り出したツリー・pytest 66 passed・db upgrade/check・member GET /tasks/1/ DOM 3/3・/tasks/1/edit/ DOM 1/1）",
+        "loop_replay": "replay 20 問題 0 件（15 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "not_verified": "Windows・macOS の実機、日本の時刻帯での更新日時の 9 時間のずれ（コンテナは UTC。datetime.now と utcnow の違いからの説明）、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+        "for_integrator": "app/ の気になる点（直さずに本文で説明した）: edit は updated_at に datetime.now()、toggle_task_complete は datetime.utcnow() を入れ、日本では更新日時が 9 時間ずれる。toggle の flash は句点なし・エラー時に例外の文を画面に出す。create は @validates の ValidationError を try で受けないので、説明 1001 字の作成は 500 になる（day-20-end の写しで test_client の POST /tasks/create/ が 500 を返すのを確認。Day 20 の本文には書いていない）"
+      }
     },
     "21": {
       "date": "2026-10-31",
@@ -1903,7 +1921,15 @@
       "evidence": "コードは reader-tree の day 21 step 1〜5 の commit から写した（task.py 8 ブロック・list.html 4・_table.html 2・models/task.py 1・base.html 1）。flask routes と whereclause（step 1 の commit の写し）、is_doing の flask shell（day-21-end の写し）、TemplateNotFound task/_table.html（step 2 の写し）、is_doing が無い間も一覧が 200 で出ること（step 3 の写し）は reader-tree の venv で採った。画像 4 枚と画面の文言（一覧・キーワード原稿で 2 件・未対応かつ高で 2 件・未選択の flash・1個のタスクを完了・既に完了・マイタスクの選択欄・未ログインの login?next=）は Playwright（Chromium）で day-21-end の flask run --debug から採った。エラー文（endwith 抜け・endfor 抜け・BuildError list_task・CSRF token missing・AttributeError is_doing）は day-21-end の写しを1か所ずつ壊して採った。git status と commit の出力は day-20-end を commit した写しに day-21-end の app を重ねて採った",
       "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測",
       "refix_2026_11_02": "レビューの指摘で直した（5cbde02）。MUST A: Day 20 の終わり（タスク 0 件）から始まるよう Step 3 の確認で 11月号の原稿を書く を作り直す手順を足し、Step 4 の flask shell をそのタスクの番号に、Step 6 の件数・並び・絞り込み結果を実測に合わせ、画像 4 枚を撮り直した（Day 20 で作って消した後に作ると番号 1 が再び使われることを実測）。MUST B: 並列でない読点を文の分割と語順で除いた。SUGGEST: 管理者の例外の差・担当者「自分」・説明「空のまま」・マイタスクに出ないときの直し方（Day 22）・挿入行数を空行抜きの 13/16/10/6 行にそろえた。コードブロック 16 本は直す前と一致",
-      "check_tone": "PASS"
+      "check_tone": "PASS",
+      "read2_2026_10_31_11_01": {
+        "textlint": 0,
+        "check_quality": "ALL CHECKS PASS（day21 単体。replay Day 21 0 件を含む）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "loop_verify": "verify 21 問題 0 件（day-21-end を取り出したツリー・pytest 81 passed・db upgrade/check・member GET /tasks/ DOM 2/2・/tasks/my_tasks/ DOM 1/1・/ DOM 2/2）",
+        "loop_replay": "replay 21 問題 0 件（16 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0"
+      }
     },
     "10": {
       "date": "2026-10-31",
@@ -1960,6 +1986,9 @@
         "loop_replay": "replay 11 問題 0 件（コードブロックは変えていない）",
         "ci_fast": "rc=0",
         "evidence_refix": "学習者の写し（day-11-end）で email='' と '   ' のとき validate_email が呼ばれず errors が This field is required. だけ、'taro' では Email() の後に validate_email が呼ばれることを確かめた。LoginForm(meta={'csrf': False}) はリクエストコンテキストの外でも作れ、LoginForm() は Working outside of request context を出した"
+      },
+      "read2_2026_10_31_11_01": {
+        "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.email の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
       }
     },
     "22": {
@@ -2009,7 +2038,16 @@
       "checks_aligned": "day-budget の checks（member で /tasks/<task_id>/ の h1）は本文の Step 7 の確認ポイント「タスクの詳細画面が、見出しにタスクのタイトルを出して開く」と一致。変更なし",
       "evidence": "コードは reader-tree の day 23 step 1〜5 の commit から写した（models/comment.py 5 ブロック・models/task.py 1・models/user.py 1・models/__init__.py 1・forms/comment.py 3）。day-22-end の写しに Step の commit を1本ずつ重ね、Step 1 と 2 の has no property 'comments'（Task・User）、Step 3 の AppenderQuery と SQL、Step 4 の前後の db.metadata と No changes in schema detected、Step 5 のフォームの HTML と errors、Step 6 の migrate・upgrade、Step 7 のコメント作成と両側のたどり・can_edit/can_delete を reader-tree の venv で採った。エラー文（NameError Text・taks・Coment・HiddenField・Working outside of request context・NOT NULL comments.task_id）は day-23-end の写しを1か所ずつ壊して採った。詳細画面の画像は Playwright（Chromium）、ターミナルの画像 3 枚は採った出力を term.py で描いた（migrate の Generating のパスは Day 09 と同じく /Users/taro/projects/redmine-clone に置き換え）。git status と commit の出力は day-22-end を commit・push した写しで採った",
       "not_verified": "Windows/macOS・Chromium 以外のブラウザ・Gate 3（冷えた読み手の通し読み）・人の所要時間の実測",
-      "resync_2026_11_02": "fix-step で day 23 step 2 の Task.comments に cascade=\"all, delete-orphan\" とコメントが入った。Step 2 のブロックを bd04dc4 から写し直し、cascade の説明（無いとタスク削除が IntegrityError NOT NULL comments.task_id、有ればコメントも消えて 0 件。day-23-end の写しで cascade を外した版と比べて採った）・綴り違いの ArgumentError Invalid cascade option(s): delete-orphans（Step 2 の写しで採った）・Step 3 で User 側に cascade を付けない理由（app/ にユーザーを消す処理が無い。grep session.delete で確認）を足した。Step 2 の確認方法の出力（Mapper[User(user)] has no property comments）は bd04dc4 の写しで採り直して変わらないことを確かめた"
+      "resync_2026_11_02": "fix-step で day 23 step 2 の Task.comments に cascade=\"all, delete-orphan\" とコメントが入った。Step 2 のブロックを bd04dc4 から写し直し、cascade の説明（無いとタスク削除が IntegrityError NOT NULL comments.task_id、有ればコメントも消えて 0 件。day-23-end の写しで cascade を外した版と比べて採った）・綴り違いの ArgumentError Invalid cascade option(s): delete-orphans（Step 2 の写しで採った）・Step 3 で User 側に cascade を付けない理由（app/ にユーザーを消す処理が無い。grep session.delete で確認）を足した。Step 2 の確認方法の出力（Mapper[User(user)] has no property comments）は bd04dc4 の写しで採り直して変わらないことを確かめた",
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "minutes_total": 105,
+        "minutes_note": "Step の見出しと表の分は 24+9+9+8+20+12+10+3=95（日割りと同じ）。エラーを直す分 10 分（minutes_overhead）を足した約 105 分を本文に書いた。人の実測ではない",
+        "check_quality": "ALL CHECKS PASS（day23 単体。replay Day 23 0 件を含む）",
+        "loop_verify": "verify 23 問題 0 件（day-23-end を取り出したツリー・pytest 83 passed・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
+        "loop_replay": "replay 23 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0"
+      }
     },
     "12": {
       "date": "2026-11-02",
@@ -2026,7 +2064,18 @@
       "checks_aligned": "day-budget の Day12 checks（/login の h1 ログイン・csrf_token 1 個・email・password・ナビのログイン、member の / の h1 Redmine Clone）は本文 Step 5 の確認ポイントと一致。変更なし",
       "evidence": "user.py は (a)・user_bp を置き換え・login を置き換え（省略記号）3 本の 5 ブロックに変えた（5 つ目が next の確かめ）。login.html の action に next を付けた。flask shell の urlsplit の netloc（'' / 'evil.example' / '/\\evil' は ''）、url_for('user.login', next=…) の '/login?next=/projects' と next=None の '/login'、import を消した写しの ImportError、): を消した SyntaxError、git commit の 4 files changed, 120 insertions(+) は day-11-end に day-12-end を重ねた学習者の写しで実測。git-commit.png は描き直した。ブラウザの画像と flask run の記録は next を通らないので変えていない。Windows 実機は未確認。Gate 3 は未実施",
       "check_tone": "PASS",
-      "refix": "2026-11-02 レビュー指摘を直した（5f11292）。abort は Day 25 と書き分け、失敗の知らせを Invalid credentials. 付きに直して英語の理由を足した、macOS の DevTools、endfor 抜けの実際のエラー（jinja2 で再現）、DB の pw を合言葉からパスワードへ、並列以外の読点。flask-run.png は時刻を人の操作の間隔に直して term.py で描き直した（時刻は編集した値で実測ではない）。コードブロックは HEAD と同一（URL の図とログの text ブロックだけ変更）"
+      "refix": "2026-11-02 レビュー指摘を直した（5f11292）。abort は Day 25 と書き分け、失敗の知らせを Invalid credentials. 付きに直して英語の理由を足した、macOS の DevTools、endfor 抜けの実際のエラー（jinja2 で再現）、DB の pw を合言葉からパスワードへ、並列以外の読点。flask-run.png は時刻を人の操作の間隔に直して term.py で描き直した（時刻は編集した値で実測ではない）。コードブロックは HEAD と同一（URL の図とログの text ブロックだけ変更）",
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "minutes_total": 128,
+        "minutes_note": "Step の見出しと表の分は 26+17+19+8+10+3=83（日割りと同じ）。説明とエラーの分 45 分を足した約 128 分を本文に書いた（minutes_overhead、120 超えは受け入れ済み）。人の実測ではない",
+        "textlint": "Day12 単体で 0",
+        "check_quality": "Day12 単体の Step 1〜8 は PASS。corpus の検査の FAIL（check_variants・check_zip_reference・check_crossref・run_writing_lint の DENSITY 未処置 2）はどれも書きかけの day13 の行で、Day12 には無い",
+        "writing_lint": "Day12 は FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし）",
+        "loop_verify": "verify 12 問題 0 件（day-12-end を取り出したツリー・pytest 28 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
+        "ci_fast": "rc=0",
+        "evidence": "app/routes/user.py は (a) と user_bp を置き換え・login を置き換え（省略記号）2 本の 4 ブロック、app/__init__.py は import に追加 2・migrate を置き換え・create_app を置き換え・csrf の後に追加・normalize_database_url の後に追加の 6 ブロック、base.html はファイル全体を置き換え（省略記号）。flask shell・flask routes・flask run・git の出力とブラウザの画像は day-11-end から作った学習者の写しで採った（パスワード違いの flash・合言葉を消した POST の 400 The CSRF token is missing.・ログイン後の 302・ログイン中の /login の 302）。よくあるエラーは写しを壊して実際に出した（NameError 2 種・BuildError 2 種・TemplateNotFound・TemplateSyntaxError・CSRF token missing・CSRF session token missing・IndentationError・SyntaxError）。Windows 実機は未確認。Gate 3 は未実施"
+      }
     },
     "13": {
       "date": "2026-11-02",
@@ -2055,6 +2104,18 @@
         "loop_replay": "replay 13 問題 0 件",
         "ci_fast": "rc=0（env314 のサブシェル）",
         "refix_review": "2026-11-02 レビュー指摘 MUST 5 件・SUGGEST 12 件を本文に反映（6959f4a）。コードブロックは変えていない。day-13-end に Day 12 の taro を入れた写しで、/logout が remember の Cookie も消すこと・/logout 後の /profile の 4 行のログ・password_change の required と minlength=8・url_for が /user/change_password を返すこと・git commit -a が 1 file changed になることを実測。Step 1 のログの時刻は実測の 02/Nov/2026 15:45:57。ブラウザの minlength の吹き出しの文は実機で見ていない（ブラウザで違うと本文に書いた）"
+      },
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "minutes_total": 129,
+        "minutes_note": "Step の見出しと表の分は 34+16+14+16+16+10+3=109（日割りと同じ）。読む時間とエラーの分 20 分（minutes_overhead）を足した約 129 分を本文に書いた。120 分超えはユーザー承認済み。人の実測ではない",
+        "textlint": "Day13 単体で 0、npm run lint:text も 0",
+        "check_quality": "Day13 単体で ALL CHECKS PASS",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の追加なし。「一番」2 回は「最後の行」に直した）",
+        "loop_verify": "verify 13 問題 0 件（day-13-end を取り出したツリー・pytest 33 passed・表 1 個・flask db check ずれなし・/register・member の /profile・/profile/edit・/change_password の DOM すべて一致）",
+        "loop_replay": "replay 13 問題 0 件",
+        "ci_fast": "rc=0",
+        "app_defects_reported": "(1) login.html のフォームの action が url_for('user.login') で ?next が POST に付かず、@login_required の後のログインがいつもトップへ移る（本文 Step 3 に事実として書いた）。(2) edit_profile が名前の重複を確かめず、ほかの人の名前にすると IntegrityError で 500（本文では試させていない）"
       }
     },
     "25": {
@@ -2076,6 +2137,25 @@
         "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3",
         "refix_2026_11_02": "レビュー指摘の MUST 4 件のうち 3 件（日付の参照・abort の説明・権限の説明・息継ぎの読点）と SUGGEST 9 件を本文で直した。MUST の edit_user の名前の重なり（IntegrityError）は app/ の変更が要るので未対応で統合担当へ。コードブロックは reader-tree と同じ（filepath のブロック 14 本が前の版と一致）。textlint 0・check_quality ALL PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 25 問題 0・replay 25 問題 0・ci-fast rc=0。非アクティブの絞り込みと taro のログインが止まること、flask shell の is_active/is_admin の出力は day-25-end の写しで採った",
         "material_commit_refix": "dc07335"
+      },
+      "read2_2026_10_31_11_01": {
+        "25": {
+          "date": "2026-10-31",
+          "material": "day25_管理者のユーザー管理.md",
+          "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day25.txt）",
+          "minutes_total": 139,
+          "minutes_note": "Step の分は 33+34+12+16+9+10+5=119（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 139 分を本文に書いた。120 分超はユーザー承認済み。人の実測ではない",
+          "textlint": "npm run lint:text 全体で 0",
+          "check_quality": "day25 のファイルで ALL CHECKS PASS（corpus 検査を含む）",
+          "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+          "check_day_budget": "rc=0",
+          "loop_verify": "verify 25 問題 0 件（day-25-end を取り出したツリー・pytest 96 passed・db upgrade/check・admin /users DOM 2/2・/user/2 DOM 1/1・admin / と member / のナビ DOM 1/1）",
+          "loop_replay": "replay 25 問題 0 件",
+          "ci_fast": "rc=0",
+          "checks_aligned": "day-budget の checks（/users の h1 と td、/user/<id> の h1、管理者だけナビにユーザー）は Step 2・3・5・6 の確認方法と確認ポイントに合っている。変更なし",
+          "evidence": "コードは reader-tree の day 25 step 1〜5 の commit から写した（user.py 6 ブロック、list.html 5、detail.html 1、edit_user.html 1、base.html 1）。flask routes は step 1 の commit のツリーで採った。画像 8 枚と画面の文言は day-25-end の写しを flask run --debug して Playwright（Chromium）で採った。flask shell の出力は pty で採った。エラー文は壊した写しで採った（UndefinedError filters、NameError or_、TemplateSyntaxError endfor/endif、TemplateNotFound、CSRF 400、BuildError user.users、TypeError page）。Render の画面は未確認（本文に明記）",
+          "unverified": "Render のダッシュボードと本番での確認（Day 24 の /health の問題が直るまで本番のデプロイは通らない見込み）、Windows・macOS の実機、Gate 3"
+        }
       }
     },
     "26": {
@@ -2206,7 +2286,17 @@
       "checks_aligned": "day-budget の checks（/report/ の h1 作業レポート、/report/weekly の h1 今週のレポート、/ のナビのダッシュボード・レポートと keyword の欄）は Step 4・5 の確認方法と確認ポイントに合っている。変更なし",
       "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した。flask shell の report_bp の行は day-29-end の写し（p4/day29/tree）で採った。monday・week_start の出力は採った日が月曜（2026-11-02）なので、本文の土曜の例（2026-10-31 7:13:06）は同じ式を固定の日時に当てて確かめた値",
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、本文の件数（4 件）は前回の seed の DB で採った値のまま（week_start が早まっても同じ DB では減らない）",
-      "resync": "app/ の直し（週次レポートを月曜 0 時・UTC に）で day 29 step 1 の commit が 2207b18 に変わった。report.py の weekly_report の骨組みのブロック・flask shell の確かめ方・確認ポイントを写し直し、replace と utcnow の理由、境目が日本の時刻で月曜 9 時になることを足した。Step 2〜5 の差分は前と同じ。Step の分は日割りと同じ（34+15+16+9+11+10+5=100）"
+      "resync": "app/ の直し（週次レポートを月曜 0 時・UTC に）で day 29 step 1 の commit が 2207b18 に変わった。report.py の weekly_report の骨組みのブロック・flask shell の確かめ方・確認ポイントを写し直し、replace と utcnow の理由、境目が日本の時刻で月曜 9 時になることを足した。Step 2〜5 の差分は前と同じ。Step の分は日割りと同じ（34+15+16+9+11+10+5=100）",
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "textlint": "day29 のファイルで 0。npm run lint:text 全体の 1 件は書きかけの day16 の文長（他の書き手）",
+        "check_quality": "day29 のファイルで ALL CHECKS PASS（corpus 検査・replay を含む、rc=0）",
+        "loop_verify": "verify 29 問題 0 件（day-29-end を取り出したツリー・pytest 122 passed・db upgrade/check・member /report/ DOM 1/1・/report/weekly DOM 1/1・/ DOM 3/3）",
+        "loop_replay": "replay 29 問題 0 件（9 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した（report.py 6 ブロック、dashboard.html・weekly.html 各 1、__init__.py 1、base.html 1）。flask shell・flask routes・画面・git の出力は Step の commit の写しと seed した DB で採った（p4/day29/capture.log・capture6.log・g）",
+        "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
+      }
     },
     "16": {
       "date": "2026-11-02",
@@ -2233,6 +2323,15 @@
         "loop_verify": "verify 16 問題 0 件（2026-11-02、refix 後。day-16-end 570eeac を取り出したツリー・flask db check ずれなし・member GET /profile DOM 1/1）",
         "loop_replay": "replay 16 問題 0 件（2026-11-02、refix 後）",
         "ci_fast": "rc=0（env314 の Python 3.14、refix 後）"
+      },
+      "read2_2026_10_31_11_01": {
+        "date": "2026-10-31",
+        "textlint": "Day16 単体で 0。npm run lint:text（全 Day）は書きかけの day17 の 9 件だけで rc=1（Day16 は 0）",
+        "check_quality": "Day16 単体で ALL CHECKS PASS（Step 8 の既出用語の再出 9 件は WARNING）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（27 ファイル。Day16 の処置の追加なし、--emit-pending は []）",
+        "loop_verify": "verify 16 問題 0 件（day-16-end を取り出したツリー・pytest 49 passed・flask db upgrade で表 4 個・flask db check ずれなし・member GET /profile DOM 1/1）",
+        "loop_replay": "replay 16 問題 0 件",
+        "ci_fast": "rc=0"
       }
     },
     "17": {
@@ -2296,6 +2395,42 @@
         "measured": "day-29-end の写しで flask shell に db と Task が import なしで入ることを確かめた"
       }
     },
+    "24": {
+      "date": "2026-11-02",
+      "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
+      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
+      "minutes_total": 150,
+      "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
+      "textlint": 0,
+      "check_quality": "day24 単体の検査は全部 PASS。corpus の replay --all だけ Day 29 の 6 件（report.py 56 行目のコメント、Day 29 の書き手・統合担当の範囲）で FAIL。replay Day 24 は 0 件",
+      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+      "check_tone": "PASS",
+      "check_day_budget": "rc=0",
+      "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・db check ずれなし・member GET /tasks/1/ DOM 2/2・GET /comments/1/edit DOM 1/1）",
+      "loop_replay": "replay 24 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
+      "ci_fast": "rc=0（env314 の別シェル）",
+      "reader_tree_day_24_end": "b4b08fd（F5 の後。書き始めと書き終わりで同じ）",
+      "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5・edit.html 1・detail.html 3・__init__.py 1・render.yaml 3）。各 Step の commit を git archive した写しで、Step 1 の import、Step 2 の get_template、Step 3 の BuildError（Playwright の画像とテストクライアント）、Step 4 の flask routes、Step 5 の flask db upgrade && gunicorn（空きポートで起動して /login 200、本文は 8000 に）を reader-tree の venv で採った。Step 6 は day-24-end に hanako・taro（社内報のメンバー）・タスク・コメント 1 件を入れて Playwright（Chromium）で投稿・空白・編集・削除・taro・URL 直打ちを採った。エラー文（Jinja の endfor/endif/endblock・ImportError db・NameError comment_bp・CSRF missing・コメントするタスクがありません・gunicorn Connection in use）は写しを1か所ずつ壊して採った。git status/commit/push は day-23-end を commit・push した写しで採った（To の URL を GitHub の形に置き換え）。Render の事実は render.com/docs の free・infrastructure-as-code・blueprint-spec・python-version・poetry-version・environment-variables・health-checks・deploys を 2026-11-02 に読んだ",
+      "not_verified": "Render の画面と本番デプロイそのもの（アカウント未作成）・Render のログの実際の文言・Windows/macOS・Chromium 以外・Gate 3（冷えた読み手）・人の所要時間",
+      "first_full_check_2026_11_01": {
+        "date": "2026-11-01",
+        "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
+        "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
+        "minutes_total": 150,
+        "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。Render の画面を読む時間とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
+        "textlint": "npm run lint:text 全体で 0",
+        "check_quality": "ALL CHECKS PASS（day24 単体）",
+        "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
+        "check_day_budget": "rc=0",
+        "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・member GET /tasks/1/ DOM 2/2・/comments/1/edit DOM 1/1）",
+        "loop_replay": "replay 24 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
+        "ci_fast": "rc=0",
+        "checks_aligned": "day-budget の checks（/tasks/<id>/ の h2 コメントと button コメント投稿、/comments/<id>/edit の h1 コメント編集）は Step 4・6 の確認方法と画像に合わせた",
+        "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5 ブロック、edit.html 1、detail.html 2、__init__.py 1、render.yaml 2）。flask routes・flask shell・flask run のログ・画面の文言（投稿・空白だけの投稿・1001 文字・編集・削除・taro の権限エラー・GET の削除が 405・<b> が文字のまま・改行が <br>）は day-24-end の写しで flask run --debug と urllib・test_client で採った。Step 3 の BuildError は 392f747 の写しで採った。startCommand の手元の再現（flask db upgrade && gunicorn）は day-24-end の写しで PORT を空きポートにして採り、本文は 8000 と書いた。画像 3 枚は headless Chrome。git status・commit・push の出力は bare の origin を持つ写しで採った。本番のログの Context impl PostgresqlImpl は material/_meta/smoke/render-build/after-renderlayout/postgres/start.txt から。Flask 3.1.3 が FLASK_ENV を読まないことは site-packages の grep で確かめた",
+        "not_verified": "Render の画面とログそのもの（登録・GitHub の許可・Blueprint の作成と適用・plan の表示・ログの出方・URL の表示位置・所要時間）、本番の PostgreSQL での動作、ipAllowList: [] の意味、Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
+        "for_integrator": "app/ の気になる点（直さずに本文で説明した）: detail.html の削除ボタンの条件は投稿者か管理者で、can_delete が許すタスク作成者にはボタンが出ない。Day 23 の本文は『cancel が届いたら保存せずに戻る』と書くが、edit_comment は cancel を見ず、edit.html は form.cancel を出さずにリンクでキャンセルする（Day 24 の本文でリンクで戻ると説明した）。render.yaml の FLASK_ENV は Flask 3.1 では効かない。mkdir の logs・uploads は今のアプリで使っていない"
+      }
+    },
     "27": {
       "date": "2026-11-02",
       "material": "day27_横断検索.md",
@@ -2313,24 +2448,6 @@
       "checks_aligned": "day-budget の checks（member /search/?keyword=Write の h1 検索・h2 タスク（1件））は Step 4・5 の画面と同じ形。変更なし",
       "evidence": "コードは reader-tree の day 27 step 1〜4 の commit から写した。flask shell・flask routes・画面・git の出力は day-27-end（と day-26-end）を取り出した写しで採った（p4/day27/w/s1.out・s2.out・capture.log、w/g と w/remote.git）",
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ（日付の欄の表示）、Gate 3 の冷えた読み手、人の所要時間"
-    },
-    "24": {
-      "date": "2026-11-02",
-      "material": "day24_コメントの投稿・編集・削除とRenderへの公開.md",
-      "canary": "MW-CANARY-REDMINE-623a48（p4/canary-day24.txt）",
-      "minutes_total": 150,
-      "minutes_note": "Step の見出しと表の分は 34+15+18+9+24+10+20=130（日割りと同じ）。説明とエラーの分 20 分（minutes_overhead）を足した約 150 分を本文に書いた。人の実測ではない",
-      "textlint": 0,
-      "check_quality": "day24 単体の検査は全部 PASS。corpus の replay --all だけ Day 29 の 6 件（report.py 56 行目のコメント、Day 29 の書き手・統合担当の範囲）で FAIL。replay Day 24 は 0 件",
-      "writing_lint": "FATAL 0 / DENSITY 未処置 0 / stale 0（処置の行なし）",
-      "check_tone": "PASS",
-      "check_day_budget": "rc=0",
-      "loop_verify": "verify 24 問題 0 件（day-24-end を取り出したツリー・db check ずれなし・member GET /tasks/1/ DOM 2/2・GET /comments/1/edit DOM 1/1）",
-      "loop_replay": "replay 24 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
-      "ci_fast": "rc=0（env314 の別シェル）",
-      "reader_tree_day_24_end": "b4b08fd（F5 の後。書き始めと書き終わりで同じ）",
-      "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5・edit.html 1・detail.html 3・__init__.py 1・render.yaml 3）。各 Step の commit を git archive した写しで、Step 1 の import、Step 2 の get_template、Step 3 の BuildError（Playwright の画像とテストクライアント）、Step 4 の flask routes、Step 5 の flask db upgrade && gunicorn（空きポートで起動して /login 200、本文は 8000 に）を reader-tree の venv で採った。Step 6 は day-24-end に hanako・taro（社内報のメンバー）・タスク・コメント 1 件を入れて Playwright（Chromium）で投稿・空白・編集・削除・taro・URL 直打ちを採った。エラー文（Jinja の endfor/endif/endblock・ImportError db・NameError comment_bp・CSRF missing・コメントするタスクがありません・gunicorn Connection in use）は写しを1か所ずつ壊して採った。git status/commit/push は day-23-end を commit・push した写しで採った（To の URL を GitHub の形に置き換え）。Render の事実は render.com/docs の free・infrastructure-as-code・blueprint-spec・python-version・poetry-version・environment-variables・health-checks・deploys を 2026-11-02 に読んだ",
-      "not_verified": "Render の画面と本番デプロイそのもの（アカウント未作成）・Render のログの実際の文言・Windows/macOS・Chromium 以外・Gate 3（冷えた読み手）・人の所要時間"
     }
   },
   "decisions_prototype": {

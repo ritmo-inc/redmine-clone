@@ -46,6 +46,16 @@ macOS でアプリを「アプリケーション」フォルダへ移すのは L
 
 VS Code はメニューが英語のまま使えます。この教材のメニュー名は英語で書きます。日本語化した場合もメニューの並ぶ位置は英語のときと同じです。
 
+VS Code を入れたら、Python の拡張機能（VS Code に後から足す機能）も入れます。画面の左端には縦にアイコンが並んでいます。そのうち四角を 4 つ組んだ形の Extensions を押します。上の検索欄に `Python` と打ち、発行元が Microsoft の `Python` を選んで Install を押します。Day 4 から、この拡張機能がコードの中のまだ使っていない名前を薄い色で表示します。
+
+もう 1 つ、ブラウザ（Web のページを見るアプリ）の Google Chrome も入れておきます。Day 3 から、ブラウザに入っている開発者ツール（ページの中身とやり取りを調べる画面）を毎日のように開きます。この教材は Chrome の画面で説明します。macOS に最初から入っている Safari は、開発者ツールが最初は隠れていて、開き方も違います。
+
+[Google Chrome の公式ページ](https://www.google.com/chrome/) を開き、ダウンロードの案内からファイルを入れます。Windows はダウンロードしたファイルをダブルクリックすると、そのまま入ります。macOS はダウンロードしたファイルをダブルクリックし、開いた画面で Chrome のアイコンを「アプリケーション」フォルダへドラッグします。
+
+入ったら Chrome を起動し、上のアドレス欄に `chrome://version` と打って Enter を押します。1 行目に `Google Chrome` と版の番号が出れば入っています。
+
+Chrome がすでに入っていれば入れ直さなくて構いません。Windows に最初から入っている Microsoft Edge も、開発者ツールの開き方と画面の並びが Chrome と同じなので、Edge を使っても進められます。準備の 2 つは、ダウンロードの待ち時間を入れて 20 分ほどを見ておいてください。
+
 ## 実装ステップ一覧
 
 | ステップ | 作業内容 | 所要時間 |
@@ -148,7 +158,8 @@ VS Code の中のターミナルは開いたフォルダを今いる場所にし
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `mkdir: projects: File exists`（macOS）か `File exists` で終わる文（Linux）か `already exists` を含む英語の文（Windows） | `projects` がすでにある | そのまま次の命令へ進む。中身は消えていない |
-| `cd: no such file or directory: projects`（macOS）か `No such file or directory` で終わる文（Linux）か `Cannot find path` で始まる文（Windows） | 今いる場所に `projects` が無い | `pwd` で場所を確かめる。`cd ~` でホームフォルダへ戻ってから打ち直す |
+| `cd: no such file or directory: projects`（macOS）か `No such file or directory` で終わる文（Linux）か `Cannot find path` で始まる文（Windows） | 今いる場所に `projects` が無い | `pwd` で場所を確かめ、`cd ~` でホームフォルダへ戻ってから打ち直す。`~`（チルダ。波の形の記号）はホームフォルダを指す短い書き方 |
+
 | `ping` を打った後に何も入力できない | `ping` が動き続けている | Ctrl+C で止める |
 
 ### Step 2: Python 3.14 を入れて版を確かめる（40分）
@@ -181,7 +192,15 @@ Windows では「Python install manager」（Python の版を入れ分けるア�
 py install 3.14
 ```
 
-`py` は Python install manager が用意する命令です。`py install 3.14` は「3.14 の最新の版を入れて」という意味になります。途中で PATH（命令を探しに行くフォルダの一覧）にフォルダを足すか聞かれたら N を押して Enter を押します。この教材は `py` で Python を呼ぶので PATH を変えなくても進められます。初めて動かしたときは設定の質問がほかにも続くことがあります。どれも N を押して Enter で進めて構いません。
+`py` は Python install manager が用意する命令です。`py install 3.14` は「3.14 の最新の版を入れて」という意味になります。
+
+途中で英語の質問がいくつか出ることがあります。質問の行の終わりの `[y/N]` や `[Y/n]` は答え方の印です。`y` と打って Enter を押すと「はい」、`n` と打って Enter を押すと「いいえ」になります。何も打たずに Enter だけを押すと、大文字で書かれた側の答えになります。
+
+| 質問の文 | 打つもの |
+|---------|---------|
+| `Add commands directory to your PATH now?` | `y` か `n`。PATH（命令を探しに行くフォルダの一覧）にフォルダを足すかの質問で、この教材は `py` で Python を呼ぶので、どちらを選んでも先の手順は変わらない |
+| `Install CPython now?` | `n`。`y` か Enter だけだと、その時点の最新版（今なら 3.15）が入る |
+| それ以外の質問 | Enter だけ |
 
 注意が 1 つあります。3.14 を入れる前に `python` や `py` とだけ打つと install manager はその時点の最新版を自動で入れます。今なら 3.15 が入ってしまいます。入ったかを確かめるつもりで `py` とだけ打つのも同じです。必ず `py install 3.14` を先に打ちます。
 
@@ -237,7 +256,8 @@ sudo apt install python3.14 python3.14-venv
 
 ![版を表示して Python を起動し 1 + 2 を計算した結果](./screenshots/day01/python-start.png)
 
-画像の 2 行目が版の表示です。次の `python3.14` で Python が起動して `>>>` が出ています。4 行目の終わりの `on linux` の部分は OS によって変わります。macOS では `on darwin`、Windows では `on win32` です。
+画像の 2 行目が版の表示です。次の `python3.14` で Python が起動し、`>>>` が出ています。画像は Linux（Windows や macOS と並ぶ OS の 1 つ）のパソコンで撮りました。だから 4 行目の終わりが `on linux` になっています。この部分は OS によって変わり、macOS では `on darwin`、Windows では `on win32` です。
+
 
 #### 確認ポイント
 
@@ -366,6 +386,8 @@ TypeError: can only concatenate str (not "int") to str
 
 最後に `exit` と打って対話モードを終えます。プロンプトが元の形に戻れば終わりです。
 
+`exit()` と括弧を付けて打っても対話モードは終わります。Python 3.14 は `exit` だけで終われますが、古い版の Python は括弧が要ります。Day 5 からは括弧の付いた `exit()` で書きます。
+
 #### 確認ポイント
 
 - `print(f"{title}（{minutes}分）")` の結果が `牛乳を買う（30分）` になる
@@ -425,13 +447,15 @@ A. Python がまだ 1 つも無い状態で `python` か `py` とだけ打つと
 
 Day 2 も対話モードを使います。今日は 1 行ずつ値を作りました。明日は命令の進み方を変える書き方を試します。「時間が 30 分より長いときだけ表示する」「同じ表示を 3 回くり返す」のような書き方です。
 
-よく使う手順に名前を付ける関数も扱います。Python に最初から入っている `math`（計算用の命令のまとまり）を `import` で読み込んで使ってみます。
+よく使う手順に名前を付ける関数と、Python に最初から入っている関数のまとまりを読み込む `import` も扱います。
 
 ---
 
 ## 次に読むもの
 
 - 次の日: [Day 2](./day02_if・for・関数・importを対話モードで試す.md)
+- 30 日分の目次: [付録 1: 目次](./appendix_01_目次.md)
+- 用語の意味を引く: [付録 2: 用語集](./appendix_02_用語集.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
 

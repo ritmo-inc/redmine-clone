@@ -89,7 +89,7 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 `url_prefix="/projects"` は「このファイルの URL は全部 `/projects` から始める」という指定です。ビュー関数に `@project_bp.route("/")` と書くと URL は `/projects/` になります。
 
-`current_app` と `User` は今日は使いません。Day 18 でこのファイルに作成・編集・削除を足すときに使います。今日まとめて打っておけば Day 18 で import の行を書き足さずに済みます。VS Code は読み込んだのにまだ使っていない名前を薄い色で出します。これは「まだ使われていません」という知らせです。エラーではないのでアプリはそのまま動きます。気にせず進みます。
+`current_app` と `User` は今日は使いません。`current_app` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
 
 #### 2 つ目のブロック: 見てよいかを判定する関数
 
@@ -450,7 +450,7 @@ redmine-clone/
 
 `<nav class="breadcrumb">` はパンくずリスト（今いる画面までの道筋を「ホーム / プロジェクト一覧 / 社内報の作成」のように並べたリンク）です。一覧へ戻るリンクをここに置きます。
 
-中が空の `<div class="d-flex gap-2">` は Day 18 で編集・削除のボタンを置く場所です。
+中が空の `<div class="d-flex gap-2">` は、Day 22 でメンバー・編集・削除のボタンを置く場所です。明日の Day 18 で作る編集と削除のボタンは、プロジェクトの一覧の各行に並べます。
 
 説明の行は 2 つのフィルターを左から順に通します。
 
@@ -706,17 +706,20 @@ Markup('11月号の記事を集める<br>&lt;b&gt;締め切り&lt;/b&gt;は20日
 
 #### hanako で開く
 
-1. `http://127.0.0.1:5000/login` を開いて `hanako@example.com` とパスワード `aikotoba456` で送る
-2. `http://127.0.0.1:5000/projects/` を開く
-3. 一覧の「社内報の作成」のリンクを押す
+Day 16 の最後に taro でログインしました。ブラウザを開いたままなら、ナビの右端に `taro` と「ログアウト」が出ています。この状態で `/login` を開いても、Day 12 の `login` がトップページへ送り返すので、はなこに切り替わりません。先にログアウトします。
 
-2 は見出し「プロジェクト一覧」の画面です。Step 1 で入れた「社内報の作成」の行が出ます。
+1. `http://127.0.0.1:5000/` を開く。ナビの右端に `taro` と「ログアウト」が出ていたら「ログアウト」を押す（ログイン画面に移り「ログアウトしました。」が出る）。「ログイン」と「登録」が出ていたら「ログイン」を押す
+2. ログイン画面で、はなこのメールアドレス `hanako@example.com` とパスワード `aikotoba456` を入れて送る
+3. `http://127.0.0.1:5000/projects/` を開く
+4. 一覧の「社内報の作成」のリンクを押す
+
+2 の後、ナビの右端が `はなこ` になっていれば切り替わっています。3 は見出し「プロジェクト一覧」の画面で、Step 1 で入れた「社内報の作成」の行が出ます。
 
 ![hanako の一覧に社内報の作成の行が出た画面](./screenshots/day17/list.png)
 
 説明の欄に `<b>締め切り</b>` が文字のまま出ています。打った `<b>` は太字のタグとして働いていません。Jinja の自動エスケープが `<` を `&lt;` に直したからです。説明の改行は一覧では空白 1 つになっています。一覧の説明には `nl2br` を通していないからです。
 
-3 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横に `active` の札が出ます。その下の灰色の枠には説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからです。2 行目の `<b>` はここでも文字のままです。
+4 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横に `active` の札、その下の灰色の枠に説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからで、2 行目の `<b>` はここでも文字のままです。
 
 その下には「総タスク 2 件 ／ 完了 1 件 ／ 進行中 0 件 ／ 総作業時間 2:15」が出ます。90 分と 45 分を足した 135 分を `format_time` が `2:15` にしました。緑の帯は半分まで伸びて `50.0%` が出ます。2 件のうち 1 件が完了だからです。
 
@@ -767,7 +770,7 @@ sequenceDiagram
 
 #### 入れたプロジェクトを消す
 
-確かめに使ったプロジェクトとタスクを消して表を空に戻します。Day 18 では画面からプロジェクトを作ります。ここで残すと一覧に混ざります。`poetry run flask shell` を開いて 1 行ずつ打ちます。
+確かめに使ったプロジェクトとタスクを消して、表を空に戻します。Day 18 では画面からプロジェクトを作るので、ここで残すと一覧に混ざります。`poetry run flask shell` を開いて 1 行ずつ打ちます。
 
 ```text
 >>> p = db.session.get(Project, 1)
@@ -780,7 +783,7 @@ sequenceDiagram
 >>> exit()
 ```
 
-消したのはプロジェクトの `p` だけです。それでもタスクの表まで空になりました。これは Day 16 の片付けと同じ動きです。`Project` の `tasks` に書いた `cascade="all, delete-orphan"` が `p.tasks` の 2 件を一緒に消しました。最後の 2 行の `[]` はプロジェクトとタスクの表が空に戻った印です。
+消したのはプロジェクトだけですが、2 件のタスクも消えました。Day 16 で `Project` の `tasks` に `cascade="all, delete-orphan"` を書いたので、プロジェクトを消すとそのタスクも一緒に消えます。最後の 2 つの `[]` は、プロジェクトとタスクの表が空に戻った印です。
 
 #### 確認ポイント
 
@@ -796,8 +799,9 @@ sequenceDiagram
 | `/projects/` が `Not Found` になる | Step 4 の `register_blueprint(project_bp)` が無い | Step 4 の 4 つ目のブロックを見直す |
 | hanako の一覧に何も出ない | Step 1 の確認方法で `p.add_member(hanako)` を打っていない | `flask shell` で `p = db.session.get(Project, 1)`・`p.add_member(hanako)`・`db.session.commit()` を打つ |
 | 詳細で `ZeroDivisionError: division by zero` が出る | `completion_rate` の `if total_tasks > 0 else 0` が無い | Step 1 の 5 つ目のブロックと見比べて足す |
-| 説明の `<b>締め切り</b>` が太字になる | `nl2br_filter` で `escape` を通していないか、テンプレートに `\|safe` を書いた | Step 4 の 2 つ目のブロックと見比べて `escape(line)` の形に直す |
-| 消すときに `UnmappedInstanceError: Class 'builtins.NoneType' is not mapped` が出る | 番号 `1` のプロジェクトが無いので `p` が `None` になった | `db.session.execute(db.select(Project)).scalars().all()` で残っているプロジェクトを見る。`p = db.session.execute(db.select(Project).filter_by(name="社内報の作成")).scalar_one()` で取り出してから消す |
+| 説明の `<b>締め切り</b>` が太字になる | `nl2br_filter` で `escape` を通していないか、テンプレートに `\|safe` を書いた | Step 4 の 2 つ目のブロックと見比べ、`escape(line)` の形に直す |
+| 消すときに `IntegrityError: NOT NULL constraint failed: task.project_id` が出る | Day 16 の `Project` の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Day 16 の Step 3 の 1 つ目のブロックのとおりに `tasks` へ `cascade="all, delete-orphan"` を足して保存し、`flask shell` を開き直して `p = …` の行から打つ |
+| 1 行目の後の `p` が `None` で、`delete` で `UnmappedInstanceError` が出る | 番号 1 のプロジェクトが無い（前に消した） | 最後の 2 行を打ち、どちらも `[]` なら片付けは済んでいる |
 
 ### Step 6: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -912,6 +916,7 @@ A. 総作業時間は `0:00`、帯は幅 0 で `0.0%` が出ます。`total_minu
 
 ## 次に読むもの
 
+- 前の日: [Day 16](./day16_Taskモデル・作成者と担当者・タスクのフォーム.md)
 - 次の日: [Day 18](./day18_プロジェクトの作成・編集・削除とGitHubへのpush.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 

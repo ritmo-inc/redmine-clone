@@ -93,7 +93,7 @@ Cookie の設定は今日の画面とつながっていません。Day 10 でロ
 
 #### task_bp の 2 行
 
-`from app.routes.task import task_bp` は、Step 2 で作る `app/routes/task.py` から `task_bp` を読み込む行です。`app.register_blueprint(task_bp)` で、タスクの URL をアプリに登録します。Blueprint は URL をドメインごとにまとめる入れ物です。プロジェクトの `project_bp` と同じ形で並べます。
+`from app.routes.task import task_bp` は、Step 2 で作る `app/routes/task.py` から `task_bp` を読み込む行です。`app.register_blueprint(task_bp)` で、タスクの URL をアプリに登録します。Blueprint は URL を、扱う物（ユーザー・プロジェクト・タスク）ごとにまとめる入れ物です。プロジェクトの `project_bp` と同じ形で並べます。
 
 #### 確認方法
 
@@ -245,7 +245,7 @@ flowchart TD
 
 `_can_access_task(task)` はこのファイルの下のほうに書く関数です。まだ書いていない関数を呼んでいます。Python が関数の名前を探すのは、その行が実際に動いたときです。ブラウザから URL が開かれる頃にはファイルの最後まで読み込み済みなので、名前は見つかります。
 
-`hasattr(task, "comments")` は「`task` に `comments` という名前の属性があるか」を `True` か `False` で返します。コメントの機能はまだ作っていないので `False` です。`comments` は空のリストのまま画面に渡ります。コメントの表を足す日には、何も書き換えずにコメントが並びます。`sorted(…, key=lambda x: x.created_at)` は書いた日時の古い順に並べ替える書き方です。`lambda x: x.created_at` は「`x` を受け取って `x.created_at` を返す」小さな関数を 1 行で書いたものです。
+`hasattr(task, "comments")` は「`task` に `comments` という名前の属性があるか」を `True` か `False` で返します。コメントの機能はまだ作っていないので `False` です。`comments` は空のリストのまま画面に渡ります。Day 23 でコメントの表を足すと、この行は書き換えないまま、そのタスクのコメントを取り出して `comments` へ入れるようになります。画面に並べるのは、テンプレートにコメント欄を書く Day 24 です。`sorted(…, key=lambda x: x.created_at)` は書いた日時の古い順に並べ替える書き方です。`lambda x: x.created_at` は「`x` を受け取って `x.created_at` を返す」小さな関数を 1 行で書いたものです。
 
 `can_edit` と `can_delete` は、編集と削除のボタンを出してよいかの印です。ボタンは明日の Day 20 で詳細画面に足します。今日の画面ではまだ使いません。
 
@@ -303,7 +303,7 @@ def create():
 
 #### 送られた内容でタスクを作る
 
-保存の処理は 2 回に分けて `create` を置き換えます。1 回目は保存の骨組みです。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 15 行が入ります。
+`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みです。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 16 行が入ります。
 
 ```python
 # filepath: app/routes/task.py
@@ -314,6 +314,7 @@ def create():
         try:
             new_task = Task()
             new_task.title = form.title.data
+            new_task.description = form.description.data
 
             db.session.add(new_task)
             db.session.commit()
@@ -328,7 +329,23 @@ def create():
     return render_template("task/new.html", form=form)
 ```
 
-この時点ではまだ保存できません。タイトルのほかの欄を入れていないからです。動かすのは 2 回目のコードを書いてからにします。
+2 回目は、残りの項目を入れる 6 行です。`new_task.description = …` の行と、空行をはさんだ `db.session.add(new_task)` の行の間に入ります。
+
+```python
+# filepath: app/routes/task.py
+# ◆ create を置き換え
+# ...
+            new_task.description = form.description.data
+            new_task.project_id = form.project_id.data
+            new_task.created_by = current_user.id
+            new_task.assignee_id = form.assignee_id.data or None
+            new_task.status = TaskStatus(form.status_id.data)
+            new_task.priority = form.priority.data
+            new_task.due_date = form.due_date.data
+
+            db.session.add(new_task)
+# ...
+```
 
 1 つの `create` が、画面を出す GET と保存する POST の両方を受けます。どちらも上から順に同じ行を通ります。分かれ道は `validate_on_submit()` の結果の 1 か所です。
 
@@ -352,36 +369,45 @@ sequenceDiagram
 
 `try:` の下の行の途中で例外（Python が処理を続けられなくなったときに出すエラー）が起きると、残りの行を飛ばして `except Exception:` の下に進みます。Day 18 のプロジェクトの作成と同じ形です。`rollback` は書きかけの変更を取り消す命令です。画面には赤の枠で失敗を伝え、`if` を抜けて入力の残った作成画面を返します。Day 18 と違い、エラーの中身をターミナルに出す行はありません。
 
-2 回目は、入力欄の値をタスクに移す行を足します。`new_task.title = …` の行と `db.session.add(new_task)` の行の間に 7 行が入ります。
-
-```python
-# filepath: app/routes/task.py
-# ◆ create を置き換え
-# ...
-            new_task.title = form.title.data
-            new_task.description = form.description.data
-            new_task.project_id = form.project_id.data
-            new_task.created_by = current_user.id
-            new_task.assignee_id = form.assignee_id.data or None
-            new_task.status = TaskStatus(form.status_id.data)
-            new_task.priority = form.priority.data
-            new_task.due_date = form.due_date.data
-
-            db.session.add(new_task)
-# ...
-```
-
-先頭と最後の `# ...` は打ちません。`new_task.title` の行と `db.session.add` の行は 1 回目に書いた行です。字下げは `try:` の中なので空白 12 個です。
-
 保存の行で気をつける所は 3 つです。
 
 | 行 | なぜこう書くか |
 |----|---------------|
 | `new_task.created_by = current_user.id` | 作成者はフォームに入れさせない。ログイン中の人を入れる |
 | `form.assignee_id.data or None` | 「担当者を選択」は `0`。`0 or None` は `None` になり、担当者なしで保存される |
-| `TaskStatus(form.status_id.data)` | フォームから来るのは `"todo"` の文字。`TaskStatus`（Day 16）の値に直してから入れる |
+| `TaskStatus(form.status_id.data)` | フォームから来るのは `"todo"` の文字。`TaskStatus`（Day 15）の値に直してから入れる |
 
 保存の後は `redirect` で詳細画面へ送ります。保存した直後の画面で再読み込みを押しても、送られるのは詳細画面の GET です。同じタスクが 2 件できることはありません。`new_task.id` は `commit` の時点でデータベースが振った番号です。
+
+#### 保存に失敗したら作成画面に戻す
+
+値を入れる行から `redirect` までは、すべて `try:` の中にあります。Day 18 のプロジェクトの作成と同じ形です。`try:` の中のどこかで例外（Python が「この先へ進めない」と知らせるエラー）が起きると、残りの行を飛ばして `except Exception:` の下へ進みます。うまくいったときは `try:` の中の `return redirect(…)` で関数を抜けるので、`except` の行は通りません。
+
+```mermaid
+flowchart TD
+    A["validate_on_submit が True"] --> B["try の中で値を入れ、<br>add・commit"]
+    B -- 最後まで進んだ --> C["詳細画面へ redirect"]
+    B -- 途中で例外 --> D["except で rollback し、<br>失敗を flash"]
+    D --> E["作成画面を出し直す<br>（入力した値は残る）"]
+```
+
+例外が起きうる場所は 2 つあります。
+
+| どこで | 何が起きるか |
+|--------|-------------|
+| `db.session.commit()` | データベースのファイルに書き込めないなどの理由で、保存が止まる |
+| `new_task.description = …` のような値を入れる行 | 明日の Day 20 で、モデルに入力の決まり（説明は 1000 文字まで、など）を足します。決まりに外れた値を入れた行で例外になります |
+
+2 つ目は具体的に考えてみましょう。`TaskForm` の説明の欄には文字数の決まりがありません。そのため説明に 1001 文字を貼って送ると、`validate_on_submit()` は `True` を返します。Day 20 の後は、`new_task.description = …` の行でモデルの検査が例外を投げます。`try` と `except` が無いと、ブラウザには「Internal Server Error」（500 のエラー）の画面が出ます。入力した内容も消えます。
+
+`except` の下の 2 行で、その事態を防ぎます。
+
+| 行 | 何をするか |
+|----|-----------|
+| `db.session.rollback()` | `add` までした書きかけの変更を取り消す。取り消さないと、失敗した変更が次の保存に混ざる |
+| `flash("タスクの作成に失敗しました。", "error")` | 赤い枠で失敗を知らせる |
+
+`except` の後は関数の最後の `render_template` に進み、入力した値の入った作成画面を返します。説明を短くすれば、そのままもう一度「保存」を押せます。
 
 #### 権限を判定する 4 つの関数
 
@@ -488,6 +514,8 @@ Step 1 のエラーが消え、`task.create` と `task.detail` の 2 行が増�
 | `ImportError: cannot import name 'task_bp' from 'app.routes.task'` | `task_bp = Blueprint(…)` の行が無いか、名前の綴りが違う | 最初のコードの最後の行を見直す |
 | `ImportError: cannot import name 'TaskForm' from 'app.forms.task'` | `app/forms/task.py`（Day 16）のクラス名が違う | `class TaskForm(FlaskForm):` になっているかを見る |
 | `AssertionError: View function mapping is overwriting an existing endpoint function: task.detail` | `detail` を 2 回書いた | 同じ名前の `def detail` が 2 つ無いかを探し、片方を消す |
+| `SyntaxError: expected 'except' or 'finally' block` | `create` の `try:` の下に `except Exception:` が無い。または `except` の字下げが `try:` とずれた | `try:` と `except Exception:` の行頭を空白 8 つでそろえる |
+| `IndentationError: expected an indented block after 'try' statement` | `try:` の下の行を、`try:` より深く字下げしていない | `new_task = Task()` から `return redirect(…)` までを空白 12 個にそろえる |
 
 ### Step 3: 共通フォームを書く（12分）
 
@@ -579,7 +607,7 @@ flowchart TD
 
 #### 確認方法
 
-`poetry run flask run --debug` で起動し、ログインします。ユーザーは Day 13 で登録したものを使います。ログインしたらアドレス欄に `http://127.0.0.1:5000/tasks/create/` と打って開きます。今はナビにタスクのリンクがないので、URL を直接打ちます。
+`poetry run flask run --debug` で起動し、はなこ（`hanako@example.com`・パスワード `aikotoba456`）でログインします。Day 18 でプロジェクトを作ったユーザーです。Day 18 の最後のままなら、もうはなこでログインしていて、ナビの右端に `はなこ` が出ています。右端が `taro` なら「ログアウト」を押してから、はなこでログインし直します。ログインしたらアドレス欄に `http://127.0.0.1:5000/tasks/create/` と打って開きます。今はナビにタスクのリンクがないので、URL を直接打ちます。
 
 ![新しいタスクの作成画面。タイトル・説明・ステータス・優先度・プロジェクト・担当者・期限の欄と保存のボタンが並ぶ](./screenshots/day19/task-new.png)
 
@@ -599,6 +627,7 @@ flowchart TD
 | `jinja2.exceptions.TemplateNotFound: task/new.html` | `new.html` を `task` フォルダの外に作った | `app/templates/task/new.html` に移す |
 | プロジェクト一覧に戻され「タスクを作成するプロジェクトがありません。」と出る | 自分の入っているプロジェクトが 1 つも無い | プロジェクト一覧の「新規プロジェクト」で 1 つ作ってから開き直す |
 | ログイン画面に移る | ログインしていない。`@login_required` がログイン画面へ送った | ログインしてから開き直す |
+| `/login` を開いても、ログイン画面にならずトップページに移る | 誰かでログインしたまま。Day 12 の `login` は、ログイン中の人をトップページへ送る | ナビの右端の名前を見る。`はなこ` ならそのまま進む。`taro` なら「ログアウト」を押し、はなこでログインし直す |
 
 ![プロジェクトが無いときはプロジェクト一覧に戻され、赤いメッセージが出る](./screenshots/day19/no-project.png)
 
@@ -722,7 +751,7 @@ poetry run flask run --debug
 | 説明 | 1 行目に `見出しを3つ決める`、Enter で改行して 2 行目に `<b>下書き</b>を共有する` |
 | 優先度 | 高 |
 | プロジェクト | 自分のプロジェクト（画像では「社内報」） |
-| 担当者 | 自分 |
+| 担当者 | 自分（はなこ） |
 | 期限 | 今日より後の日付（画像では 2026-11-13） |
 
 ![保存した後の詳細画面。緑のメッセージ、パンくず、見出しとバッジ、説明、詳細の表が並ぶ](./screenshots/day19/task-detail.png)
@@ -745,7 +774,7 @@ POST の返事は `302` です。Step 2 の `redirect` が「`/tasks/1/` を開�
 
 #### Cookie の Secure を見る
 
-`--debug` で起動したまま、ブラウザで F12 を押して開発者ツールを開きます。上の「Application」（日本語の画面では「アプリケーション」）を選び、左の「Cookies」の下の `http://127.0.0.1:5000` を選びます。
+`--debug` で起動したまま、ブラウザで F12 を押して開発者ツールを開きます。上の「Application」（日本語の画面では「アプリケーション」）を選び、左の「Cookies」の下の `http://127.0.0.1:5000` を選びます。上のタブの並びに「Application」が見当たらないときは、並びの右端の `>>` を押すと、隠れているタブの一覧が出ます。右に Cookie の表が出て、`session` の行があります。表の列の名前と値は次のとおりです。
 
 | 列 | `session` の行の値 | 意味 |
 |----|-------------------|------|
@@ -799,6 +828,9 @@ False
 | 保存を押すと作成画面に戻り、赤い枠で「タスクの作成に失敗しました。」と出る。ターミナルの `POST /tasks/create/` の行が `302` ではなく `200` になる | `try:` の中の行で例外が起きた。多いのは `url_for("task.detial", …)` のような名前の綴り違いで、このときタスクは保存済み | Step 2 の `try:` から `except` の上までの行を 1 字ずつ見比べる。保存済みのタスクは `/tasks/1/` のように番号で開ける |
 | プロジェクト一覧に戻され「このタスクにはアクセスできません。」と出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
 | 「404 ページが見つかりません」の画面 | その番号のタスクが無い | ターミナルの `GET /tasks/…/` の番号を見直す |
+| 開発者ツールの「Cookies」の下に `http://127.0.0.1:5000` が無い。または表に `session` の行が無い | 開発者ツールを、アプリを開いていない別のタブで開いた。または `http://localhost:5000` で開いた。`localhost` は自分のパソコンを指す名前で、`127.0.0.1` と同じアプリが開くが、ブラウザは別のアドレスとして Cookie を分けて持つ | 同じタブで `http://127.0.0.1:5000/tasks/create/` を開いてから F12 を押し直す |
+| `session` の行の Secure に ✓ が付いている | 前に `--debug` を付けずに `flask run` を起動し、そのときの Cookie が残っている | `poetry run flask run --debug` で起動していることを確かめ、右上の「ログアウト」を押してからログインし直す。Cookie が送り直され、Secure が空になる |
+| `--debug` を付けない `flask shell` でも `app.config["SESSION_COOKIE_SECURE"]` が `False` | Step 1 の `SESSION_COOKIE_SECURE` の行が無いか、`not` が抜けている | Step 1 のコードと見比べて直し、`flask shell` を開き直す |
 
 ### Step 7: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -905,6 +937,8 @@ A. なりません。保存の後に `redirect` で `/tasks/1/` へ送ったの�
 
 ## 次に読むもの
 
+- 前の日: [Day 18](./day18_プロジェクトの作成・編集・削除とGitHubへのpush.md)
+- 次の日: [Day 20](./day20_タスクの編集・削除・完了の切り替えとモデルでの入力チェック.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

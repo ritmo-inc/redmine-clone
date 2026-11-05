@@ -3,13 +3,20 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-10-31（本体 HEAD 0405b15 の時点。作業ブランチ `ccr-2d4474a7-dcepn3`）
-- push 済みは 9d8e687 まで。その後のローカル commit は push 前
+- 最終更新: 2026-11-01（作業ブランチ `claude/redmine-clone-teaching-material-ewgl8o`。PR #144 の branch `ccr-2d4474a7-dcepn3` の上に重ねた draft PR #145）
+- push 先はこの作業ブランチ（#145）。`ccr-2d4474a7-dcepn3`（#144）へ直接 push しない。どこまで push したかは PR #144 の「引き継ぎ:」のコメントの head を見る
+- 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
+  1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
+  2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
+  3. Day4・5 は日割りから作れない（Git の Step があるため）。教材の Step のブロックを1つずつ当てる:
+     Step の節だけを切り出した md を `python3 scripts/curriculum-qa/flask_snapshots.py apply <md> build/reader-tree` → `loop_runner.py step N K 題` → Day の終わりに `verify N --worktree` と `snapshot N`
+  4. `loop_runner.py --python <venv の python> prebuild --days 6-30`
+  5. `loop_runner.py replay --all` が問題 0 になれば戻った
 
 **この入口が届く範囲（大事）:** この skill・roadmap・SessionStart フック・AGENTS.md の「最初に読むもの」は、作業ブランチの
 ローカル commit にしかまだ無い。届くのは次の2つだけ。
 - この機械で、作業ブランチを checkout したまま cwd=/home/user/redmine-clone で始めたセッション
-- push した後に、作業ブランチ `ccr-2d4474a7-dcepn3` を指定して始めた cloud セッション
+- push した後に、作業ブランチ（上の「最終更新」の行）を指定して始めた cloud セッション
 
 develop（既定のブランチ）で始まる cloud セッションには、merge されるまで何も入らない（merge は禁止なので当面は入らない）。
 cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_PROJECT_DIR` が親になり、このフックは動かない。
@@ -25,37 +32,32 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 | 3.6・3.6b | 量の見積もり、30日の日割り（day-budget.json） | 済み |
 | 3.7 | 配布物（Day0）と販売 ZIP | 済み（scaffold-manifest.json） |
 | 3.8 | 写経の照合エンジン（reader-tree・loop_runner）、Day01〜03 の試作 | 済み（fence-spec.md） |
-| **4** | **教材 Day04〜30 の執筆** | **進行中**（下） |
-| 4 の後 | 通し読み・Gate 3・付録・旧教材の削除・migrations の連鎖・push | 未着手 |
+| 4 | 教材 Day04〜30 の執筆 | 済み（2026-11-01。Day24・27 を最後に書いた） |
+| 4 の後 | 通し読み・Gate 3・付録・旧教材の削除・migrations の連鎖・push | 済み（2026-11-01。下の「現在地」） |
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（Phase 4）
+## 現在地（2026-11-01）
 
-- 教材が commit 済み: Day01〜08・18・19（`progress.json` の `steps` のキーと同じ）
-- reader-tree（`build/reader-tree`、この機械にだけある）は Day30 まで先に作ってある（tag day-01-end〜day-30-end）
-- 2026-10-31 に Workflow 2本（Day06〜17 と Day18〜30）で並行に書いている。同時に書くのは各2人まで。
-  決まりは `parallel-protocol.md`。0405b15 の時点で書きかけ（未 commit）: Day09・20
-- 1 Day の流れ: 書き手1人（effort 高）→ 確かめ役2人（初心者 high・文章 medium、読むだけ）→ 直し手1人。書き手はコードを変えず、変えたくなったら止めて報告する
+- 教材: Day01〜30 の本文と付録2本（`appendix_01_目次.md`・`appendix_02_用語集.md`）が commit 済み。`replay --all` は全 Day と付録で問題 0
+- `app/`: F8〜F11（next のオープンリダイレクトの残り・長い名前とメールの 500・管理者の編集の名前の重複・検索の 500）、
+  使っていない `CommentEditForm.cancel` の削除、プロジェクト削除の確認の文を直した（app-triage.md の末尾3節）
+- migrations: Day ごとの5本の連鎖（day09〜day23）。day-30-end の `app/` と作業ツリーの差は 0（`tests/` は読者に配らないので reader-tree に無い。差がある設定ファイルは scaffold-manifest の learner_edits）
+- 旧教材32本を削除した
+- Gate 3（予備知識の無い読み手の通し読み）を Day1〜8・9〜15・16〜23・24〜30＋付録の4本ずつ2回回した。
+  1回目は BLOCKER 5件、2回目は BLOCKER 1件（Day16〜18 のログイン状態）で、どれも直した。MINOR も直した（commit 2dbf33e〜057cb3e）。
+  その後の先回りの点検（読者のデータの名前・次の日へのリンク・用語集の言葉）も直した
+- 1 Day の流れ: 書き手1人 → 確かめ役（初心者役・読むだけ）→ 直し手1人。書き手と直し手はコードを変えず、変えたくなったら止めて報告する
 
-**動いているかの見分け方**: `git status --short material/30days-curriculum/` に未 commit の Day がある、
+**動いているかの見分け方**: `git status --short` で教材のフォルダに未 commit の Day がある、
 または `flock -n build/locks/commit.lock true` が 1 を返す → 誰かが書いている。その Day に触らない。
-何も無く、`git log -1` が古い → Workflow はもう止まっている（コンテナの再起動で止まることがある）。残りの Day を同じ流れで続ける。
 
-## 次の一手（上から順に。判断待ちの物は飛ばす。0 と 8 はまとめ役だけ）
+## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-0. 書き手が誰も動いていない（上の見分け方）ときに、push 前の片付けをして作業ブランチへ push する。
-   順番: ①署名の付け直し（下の「push 前に必ずやる片付け」）→ ② SKILL §4 の検査（ci-fast・pytest・corpus の check_quality）→
-   ③ `git rev-parse --abbrev-ref HEAD` と `@{u}` を確かめる → ④ `git push origin HEAD:refs/heads/ccr-2d4474a7-dcepn3`。
-   corpus の check_quality が書きかけの Day で落ちるなら、その Day が commit されるまで待つ。push は U4（2026-10-30）で了承済み
-1. 残りの Day の教材を書く: Day09〜17・20〜30（commit 済みの Day を除く）。2本まで同時。手順は `parallel-protocol.md` §6
-2. 各 Day の書き手が「コードを変えたい」と報告した物を集め、まとめ役が直列で直す（`app/` → pytest → app-triage → fix-step → 落ちた Day を写し直し）
-3. Day01〜30 を通しで読み、Day 間のつながり・言い回しを揃える（`replay --all` と corpus の `check_quality.sh` もここで回す）
-4. Gate 3: 予備知識の無いエージェントが通しで読む。BLOCKER 0 まで直す
-5. 付録・目次を作る（付録の照合は fence-spec §6）
-6. `material/` 直下の旧教材 `*.md` を消し、app-triage.md に記録する
-7. day-30-end と `app/` の差が 0 を確かめ、`migrations/versions` を reader-tree の Day ごとの連鎖に置き換える
-8. 全検査の後に push し、PR #144 の本文を更新する（draft のまま。冒頭に残す事項は SKILL §4）
+1. 局長確認の答えを待つ間にできること: Gate 3 の3回目（BLOCKER 0 を確かめる。直し続けた後なので、新しい読み手で読む）
+2. 局長確認（PR #144 のコメント）の答えを反映する。とくに #145 の取り込み方、healthCheckPath を Day 28 で足すか、utcnow を直すか、コメントの削除ボタンと can_delete の食い違い
+3. Render・Windows・macOS の実物で確かめる（局長のアカウントと機械が要る）。確かめられていない物は progress.json の各 Day の not_verified
+4. 全検査（pytest・ci-fast・check_quality の corpus・replay --all・check_day_budget・全 Day の verify・`make zip-export`）の後に push し、PR の本文を更新する（draft のまま）
 
 push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 62085a0・a0be0ac を `git rebase --exec "git commit --amend --no-edit --reset-author" 62085a0^` で付け直した。
 書き換えたのは push 前の commit だけ（`--force` 不要）。progress.json の material_commit は新しい hash に置き換えた（対応表は scratchpad の pre-rebase.txt / post-rebase.txt）。
@@ -72,7 +74,6 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 - black の target-version（今 py313。black 24.10 の上限）を、3.14 対応の black に上げるか
 - S1〜S21 の外で振る舞いが変わった 406905b・fd8dcf5（行き先・一括完了の範囲・confirm の文）を了承するか（app-triage「Phase 3.6b の追加の変更」）
 - PR をマージするときに本番 DB を `flask db stamp` にするか upgrade にするか、seed を入れるか（マージの判断のとき）
-- 範囲外で見つけた物: login の `next` をそのまま redirect する（オープンリダイレクト）。直すかどうか
 - `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている
 
 ## まだ確かめていない物（Gate 3 と販売の前に要る）

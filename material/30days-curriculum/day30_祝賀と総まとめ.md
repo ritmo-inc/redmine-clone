@@ -47,7 +47,7 @@ Step 2 では本番を通して使います。手元と本番ではアプリを�
 
 ### Step 1: 30日で作ったものを画面とコードで振り返る（40分）
 
-アプリの URL・ファイル・記録の 3 つを順に出します。29 日分を「URL・ファイル・作った日」の対応表にまとめます。下の Blueprint の表とフォルダの図がその対応表です。対応表があれば次に機能を足すときに開くファイルを自分で決められます。
+アプリの URL・ファイル・記録の 3 つを順に出して、29 日分を 2 つの表にまとめます。1 つは Blueprint ごとに URL の数とファイルを並べた表、もう 1 つは画面の部分ごとに出しているファイルを並べた表です。この 2 つの表があると、次に機能を足すときにどのファイルを開けばよいかを自分で決められます。
 
 #### URL を全部出す
 
@@ -151,7 +151,7 @@ redmine-clone/
 └── pyproject.toml など
 ```
 
-`models`・`forms`・`routes`・`templates` の 4 つはどの機能でも中身の役目が同じです。タスクの機能なら `models/task.py`・`forms/task.py`・`routes/task.py`・`templates/task/` の 4 か所にあります。コメントの機能も `comment` の名前で同じ 4 か所にそろっています。ファイルの名前は機能の名前（ドメイン名）にそろえてきました。だから探す場所が名前から決まります。
+`models`・`forms`・`routes`・`templates` の 4 つは、どの機能でも中身の役目が同じです。タスクの機能なら `models/task.py`・`forms/task.py`・`routes/task.py`・`templates/task/` の 4 か所にあります。コメントの機能も `comment` の名前で同じ 4 か所にそろっています。ファイルの名前を機能の名前（ドメイン名）にそろえてきたので、探す場所が名前から決まります。ここでのドメイン名は、アプリが扱う物（タスク・コメント・プロジェクトなど）の名前のことです。本番の URL の `.onrender.com` のようなインターネットの住所の名前も「ドメイン名」と呼びますが、それとは別の意味です。
 
 #### 1 つの URL を最後までたどる
 
@@ -195,7 +195,7 @@ def detail(task_id):
     )
 ```
 
-23 行の中に別々の日に覚えた書き方が並んでいます。
+23 行の中に、別々の日に覚えた書き方が並んでいます。
 
 | 行 | していること | 覚えた日 |
 |------|------|------|
@@ -209,13 +209,13 @@ def detail(task_id):
 
 #### 画面で確かめる
 
-手元のアプリを起動します。上の対応表が画面と合っているかを見ます。
+手元のアプリを起動して、上の Blueprint の表とフォルダの並びが画面と合っているかを見ます。画面を開いたら、下の 2 つ目の表（画面の部分ごとのファイル）と見比べます。
 
 ```text
 poetry run flask run --debug
 ```
 
-`http://127.0.0.1:5000/` を開いてログインします。ナビの「プロジェクト」からタスクのあるプロジェクトを 1 つ開きます。
+`http://127.0.0.1:5000/` を開き、ナビの右端が `はなこ` になっていることを確かめます。Day 29 の最後のままなら、もうはなこでログインしています。「ログイン」が出ていたら、はなこ（`hanako@example.com`）でログインします。ナビの「プロジェクト」から、タスクのあるプロジェクトを 1 つ開きます。
 
 ![プロジェクト「社内報」の詳細画面。上にメンバー・編集・削除のボタン、中ほどに総タスク 4 件と 25.0% の緑の帯、下にタスク 4 件の表](./screenshots/day30/project-detail.png)
 
@@ -224,7 +224,7 @@ poetry run flask run --debug
 | 画面の部分 | 出しているファイル | 作った日 |
 |------|------|------|
 | 上の黒いナビのリンク | `templates/base.html` | Day 10 から Day 29 まで少しずつ足した |
-| 「社内報」の見出しと「active」の札 | `templates/project/detail.html` | Day 17 |
+| プロジェクトの名前の見出し（画像では「社内報」）と「active」の札 | `templates/project/detail.html` | Day 17 |
 | メンバー・編集・削除のボタン | `templates/project/detail.html` | Day 22 |
 | タスクの表 | `templates/task/_table.html` | Day 21（`_table.html` に分けた）・Day 22（ここに置いた） |
 | 総作業時間 `1:30` の書き方 | `format_time` のフィルター（`app/__init__.py`） | Day 17 |
@@ -266,7 +266,9 @@ git log --oneline
 
 ### Step 2: 本番の URL で通しの操作を確かめる（30分）
 
-本番で登録からログアウトまでを 1 回通して使います。Day 24 からは機能を足すたびにその機能の画面だけを本番で開いてきました。機能どうしをつなげて使うのは今日が初めてです。
+Day 24 で本番に載せられず、「本番に載せられないときの進め方」で手元に切り替えた人は、この Step 2 を丸ごと飛ばして Step 3 へ進みます。
+
+本番で、登録からログアウトまでを 1 回通して使います。Day 24 からは機能を足すたびに、その機能の画面だけを本番で開いてきました。機能どうしをつなげて使うのは今日が初めてです。
 
 #### 手元と本番で違うもの
 
@@ -276,7 +278,7 @@ git log --oneline
 |------|------|------|------|
 | アプリを動かすサーバー | `flask run --debug` | gunicorn（`gunicorn -c gunicorn.conf.py`） | `render.yaml` の `startCommand` |
 | データベース | SQLite（`instance/site.db`） | PostgreSQL | 環境変数 `DATABASE_URL` |
-| `DATABASE_URL` の書き出し | `sqlite:///` | `postgres://` か `postgresql://` | `app/__init__.py` の `_postgres_url` が `postgresql+psycopg://` に書き換える |
+| `DATABASE_URL` の頭の部分 | `sqlite:///` | `postgres://` か `postgresql://` | `app/__init__.py` の `_postgres_url` が `postgresql+psycopg://` に書き換える |
 | 部品を入れる先 | `redmine-clone/.venv` | Render が起動に使う Python の環境 | `poetry.toml` と、本番の `POETRY_VIRTUALENVS_CREATE=false` |
 | 入れる部品 | pytest などの開発用も入る | `--only main` で動かすのに要る部品だけ | `render.yaml` の `buildCommand` |
 | Poetry の版 | 自分で入れた版 | `POETRY_VERSION` の 2.5.1 | `render.yaml` の `envVars` |
@@ -325,7 +327,7 @@ flowchart LR
 | 3 | タスクの詳細の下でコメントを入れて「コメント投稿」 | `💬 コメントを投稿しました！` | Day 24 |
 | 4 | 作業時間の欄の「+30分」 | 「30分の作業時間を記録しました」と、作業時間の `0:30` | Day 26 |
 | 5 | 上の「完了にする」 | 「タスクを完了にしました」と、見出しの横の「完了」の札 | Day 20 |
-| 6 | ナビの「ダッシュボード」 | 「完了タスク」の札の数が 1 増えている | Day 28 |
+| 6 | ナビの「ダッシュボード」 | 「完了タスク」のカードの数が 1 増えている | Day 28 |
 | 7 | ナビの「レポート」 | 「作業レポート」の見出しと完了率 | Day 29 |
 | 8 | ナビの検索欄にタスクの名前の一部を入れて Enter | 「件見つかりました」の行と、作ったタスクの行 | Day 27 |
 | 9 | ナビの「ログアウト」 | 「ログアウトしました。」 | Day 13 |
@@ -394,7 +396,9 @@ flowchart LR
 | 見た目を自分好みに変えたい | CSS と Bootstrap の class | `base.html` のナビの `bg-dark` を `bg-primary` に変えて色の変わり方を見る |
 | 何人かで同じアプリを作りたい | Git のブランチとプルリクエスト | 新しい機能を `main` とは別のブランチで作る。GitHub の画面で差分を見てから取り込む |
 
-pytest は配布の `pyproject.toml` に開発用の部品として書いてあります。Day 3 の `poetry install` で入りました。手元で `poetry run pytest` を打つとテストのファイルがまだ 1 本も無いので `no tests ran` で終わります。最初の 1 本を書くところから始められます。
+最後の行の 2 つの言葉のうち、ブランチは Day 4 の `git init -b main` で出てきた、記録の列の名前です。今までは `main` の 1 本だけを使ってきました。ここでのブランチは、`main` の記録を残したまま、別の名前の列で変更を重ねる使い方です。プルリクエストはここで初めて出てくる言葉で、ブランチで作った変更を `main` に取り込んでよいかを GitHub の画面で頼み、見てもらう仕組みです。差分は、2 つの版のあいだで変わった行の一覧で、足した行と消した行が色分けで並びます。
+
+pytest は配布の `pyproject.toml` の開発用の部品に入っていて、Day 3 の `poetry install` で入っています。手元で `poetry run pytest` を打つと、テストのファイルがまだ 1 本も無いので `no tests ran` で終わります。最初の 1 本を書くところから始められます。
 
 JavaScript の行はこの教材があえて使わなかった技術です。30 日の中ではボタンを押すたびにフォームを送って画面ごと作り直す形にそろえました。この形のほうがブラウザ・Flask・データベースのやり取りを 1 往復ずつ追えるからです。
 
@@ -478,6 +482,8 @@ A. ダッシュボードのビュー関数に付けた `@login_required` です�
 
 - 前の日: [Day 29](./day29_作業レポートとナビの仕上げ.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
+- 30 日分の目次: [付録 1: 目次](./appendix_01_目次.md)
+- 用語の意味を引く: [付録 2: 用語集](./appendix_02_用語集.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
 

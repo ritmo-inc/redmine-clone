@@ -208,7 +208,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[User(user)]' has no property 
 
 `project_members.columns.keys()` は表の列の名前の一覧です。書いた 3 つの列が出ました。
 
-3 行目は hanako をメールアドレスで探す行です。Day 13 のプロフィールの編集で名前を `はなこ` に変えたので名前ではなくメールアドレスで探します。この行はわざとエラーになる状態で打っています。最後の行の `has no property 'member_projects'` は「`User` に `member_projects` という属性が無い」という意味です。`members` の `back_populates="member_projects"` がまだ書いていない `User` 側の属性を名指ししているからです。
+3 行目は hanako をメールアドレスで探す行です。Day 13 のプロフィールの編集で名前を `はなこ` に変えたので、名前ではなくメールアドレスで探します。行の最後の `scalar_one()` は、Day 9 の `scalar_one_or_none()` と同じく 1 件ならその `User` を返します。違うのは 0 件のときで、`None` を返さずに `NoResultFound` のエラーで止まります。hanako は必ず表にいるはずなので、いなければその場で気づけるこちらを使います。この行は、わざとエラーになる状態で打っています。最後の行の `has no property 'member_projects'` は「`User` に `member_projects` という属性が無い」という意味です。`members` の `back_populates="member_projects"` が、まだ書いていない `User` 側の属性を名指ししているからです。
 
 どれかのモデルで最初に表を読む時点で SQLAlchemy は全部のモデルの `relationship` の対がそろっているかを確かめます。今回は `User` を読もうとした時点で `Project` の `members` の相手が見つからずに止まりました。Step 2 で `User` 側を書くと同じ行が通ります。`exit()` で閉じてから Step 2 へ進みます。
 
@@ -321,11 +321,11 @@ class TaskStatus(str, Enum):
 
 `app/models/task.py` を新しく作って書きます。1 行目の `# filepath: …` の行は打ちません。
 
-クラスの継承は Day 5 で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐとクラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので `TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
+クラスの継承は Day 8 の `class Base(DeclarativeBase):` で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐと、クラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので、`TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
 
-英語のコメントの行は作者の記録です。「レビュー中という状態はアプリで使わないので外した」と書いてあります。コメントなので動きは変わりません。このまま写します。
+英語のコメントの行は「レビュー中の状態は使っていないので外した」という作者の記録です。最後の `YAGNI`（ヤグニ）は You Aren't Gonna Need It（それは要らなくなる）の頭文字で、「今使わない物は作らない」という考え方を指します。コメントなので動きは変わりません。このまま写します。
 
-`label` には `@property`（メソッドを属性のように読ませるデコレーター）を付けました。だから `TaskStatus.TODO.label` のように `()` を付けずに呼べます。中身は辞書（Day 7 の `{}`）です。鍵が状態で、値が画面に出す日本語です。`[self]` で自分の状態を鍵にして日本語を引きます。
+`@property`（メソッドを属性のように読ませるデコレーター）を付けた `label` は、`TaskStatus.TODO.label` のように `()` を付けずに呼べます。中身は辞書（Day 7 の `{}`）で、キーが状態、値が画面に出す日本語です。`[self]` で自分の状態をキーにして日本語を引きます。
 
 #### 2 つ目のブロック: 色の名前と文字への直し方
 
@@ -532,6 +532,8 @@ False
 
 次のブロックの 1 行目は内包表記（リストを 1 行で作る書き方）です。表の全員について `(番号, 名前)` の組を集めたリストを作ります。`choices` の番号はあなたの表と違うことがあります。`ctx = …` の行の `"2"` には `choices` に出た hanako の番号を入れて打ちます。
 
+3 つ目に打つ `ctx = …` の行の `data={"user_id": "2"}` の `2` は、hanako の番号です。2 つ目に打つ `choices` の結果で `'はなこ'` の左の数を見て、`2` でなければその数に変えて `ctx = …` の行を打ちます。
+
 ```text
 >>> choices = [(u.id, u.name) for u in db.session.scalars(db.select(User)).all()]
 >>> choices
@@ -552,7 +554,10 @@ True
 
 ![フォームを flask shell で試す](./screenshots/day15/s4-form.png)
 
+1 行目は内包表記（リストを 1 行で作る書き方）です。表の全員について `(番号, 名前)` の組を集めたリストを作ります。`db.session.scalars(db.select(User))` は Day 9 の `db.session.execute(db.select(User)).scalars()` の短い形です。同じく各行を `User` にして返します。
+
 `choices` を入れる前の `validate_on_submit()` は `TypeError: Choices cannot be None.` で止まりました。選択肢が無いと届いた値が選べる値かどうかを決められないからです。メンバーの画面のビュー関数が毎回 `choices` を入れるのはこのためです。
+
 
 入れた後は `True` になりました。`form.user_id.data` は文字の `"2"` ではなく数の `2` です。`coerce=int` が直しました。`exit()` で閉じます。
 
@@ -696,7 +701,14 @@ sequenceDiagram
 
 今日足した `relationship` を入れた状態で昨日までの画面が動くことを確かめます。ログインの送信（`POST /login`）ではビュー関数がメールアドレスで `User` を表から読みます。ログインした後は画面を開くたびに Flask-Login が Cookie の番号から `User` を読みます。Step 1 で見たとおり `User` を読むときに全部のモデルの `relationship` の対が確かめられます。対が合っていなければここでエラーの画面になります。
 
-`poetry run flask run --debug` で起動し、次の順に開きます。
+`poetry run flask run --debug` で起動します。Day 14 の終わりに taro でログインしたので、ブラウザはまだ taro のセッションの Cookie を持っています。ログインしたままだと `/login` はトップページへ移るだけで、ログインの欄が出ません。先にログアウトします。アドレス欄へ `http://127.0.0.1:5000/logout` を打って開きます。
+
+| 出た画面 | 意味 |
+|---------|------|
+| ログイン画面に水色の枠で「ログアウトしました。」 | taro のままだったので、ログアウトした |
+| ログイン画面に黄色の枠で「このページにアクセスするにはログインが必要です。」 | ブラウザを閉じたときなどに Cookie が消え、もうログアウトしていた |
+
+どちらの画面でも、ここからはログインしていない状態です。続けて次の順に開きます。
 
 1. `http://127.0.0.1:5000/login` を開き、`hanako@example.com` とパスワード `aikotoba456` で送る
 2. `http://127.0.0.1:5000/profile` を開く
@@ -705,7 +717,7 @@ sequenceDiagram
 
 ![ログインした hanako のプロフィール](./screenshots/day15/profile.png)
 
-ターミナルには次の記録が出ます。
+ターミナルには次の記録が出ます。最初に開いた `/logout` の `GET /logout … 302` と `GET /login … 200` の 2 行は、この 4 行より上に出ます。画像はその後の 4 行です。
 
 ```text
 127.0.0.1 - - [31/Oct/2026 07:13:42] "GET /login HTTP/1.1" 200 -
@@ -727,8 +739,9 @@ sequenceDiagram
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
+| `/login` を開くとトップページが出て、ログインの欄が出ない | まだ taro でログインしている | `http://127.0.0.1:5000/logout` を開いてログアウトしてから、`/login` を開き直す |
 | ログインで `Internal Server Error` の画面になる | Step 1 と Step 2 の `back_populates` の名前が合っていない | ターミナルの最後の行の `has no property '…'` の名前を見て、Step 1 か Step 2 の名前を直す |
-| 「メールアドレスまたはパスワードが正しくありません。」が出る | hanako のパスワードを Day 13 で変えていない | 古いパスワード `himitsu123` で送る |
+| 「メールアドレスまたはパスワードが正しくありません。Invalid credentials.」が出る | hanako のパスワードを Day 13 で変えていない | 古いパスワード `himitsu123` で送る |
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
 ### Step 7: git add と git commit でこの Day の終わりを残す（3分）
@@ -842,6 +855,7 @@ A. `done` ではなく `TaskStatus.DONE` が出ます。`str` と `Enum` を継�
 ## 次に読むもの
 
 - 前の日: [Day 14](./day14_ナビの仕上げ・Projectモデル・gunicorn.md)
+- 次の日: [Day 16](./day16_Taskモデル・作成者と担当者・タスクのフォーム.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

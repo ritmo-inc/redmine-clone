@@ -68,7 +68,7 @@ redmine-clone/
 
 `routes` には `__init__.py` を作りません。Day 2 では `__init__.py` を置いたフォルダをパッケージと呼びました。`app` に `__init__.py` があるのは、その中に `create_app` を書くためです。`routes` のほうには `__init__.py` に書くものがありません。今の Python は `__init__.py` が無いフォルダも `import` で読み込めます（名前空間パッケージと呼ぶ形です）。だからファイルを増やさずにおきます。
 
-作った `main.py` に次の内容を書きます。1 行目の `# filepath:` の行は打ちません。
+作った `main.py` に次の内容を書きます。コードの 1 行目の `# filepath:` の行は打ちません。下の説明の「〜行目」は、Day 4 と同じく `# filepath:` の行を数えない、あなたのファイルの行番号です。
 
 ```python
 # filepath: app/routes/main.py
@@ -90,9 +90,10 @@ def index():
 
 #### 上から順に読む
 
-1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読むので、この行で動きは変わりません。このアプリの Python のファイルはもとからこの行で始まる書き方をしています。それにそろえて書いておきます。
+ファイルの 1 行目の `# -*- coding: utf-8 -*-` は「このファイルの文字は UTF-8（日本語も表せる文字の決まり）で書いた」という印です。今の Python は印が無くても UTF-8 として読みます。動きは変わりませんが、このアプリの Python のファイルはもとからこの行で始まる書き方をしています。それにそろえて書いておきます。
 
-`from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作る部品です。`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリが DB につながっているかを確かめる URL を作るときに使う名前です。この教材では一度書いた行を後の Day で書き換えないようにしています。そのため後で使う名前も今日の `import` の行に入れておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
+`from flask import` の行で 3 つの名前を取り出します。`Blueprint` は今日の入れ物を作るクラス（Day 5 で見た、値と関数をまとめたもの）、`render_template` は画面のファイルから HTML を作る関数です。`current_app` は今日は使いません。後の Day でアプリの状態を確かめる URL を作るときに使う名前です。Day 4 の `app/__init__.py` と同じく、後で `import` の行を書き直さずに済むように今日のうちに書いておきます。VS Code はまだ使っていない名前を薄い色で表示します。エラーではありません。
+
 
 5 行目のコメントは次の行で Blueprint を作ることを書いたメモです。
 
@@ -104,7 +105,7 @@ def index():
 
 ```mermaid
 flowchart LR
-    A["@main_bp.route(#quot;/#quot;)"] -->|書き留める| B["main_bp の控え<br>/ → index"]
+    A["@main_bp.route(#quot;/#quot;)"] -->|書き留める| B["main_bp の中の<br>ルートの一覧<br>/ → index"]
     B -.->|Step 3 で登録するまで<br>アプリは知らない| C["アプリの<br>ルートの一覧"]
 ```
 
@@ -113,6 +114,8 @@ flowchart LR
 `index` の中身は `render_template("main/index.html")` の結果を返す 1 行です。`render_template` は `app/templates` の中から `main/index.html` を探します。見つけたファイルを HTML の文字の並びにして返します。返した HTML がそのままブラウザへの返事になります。そのファイルは次の Step で作ります。
 
 11 行目のコメントにある redirect（ブラウザに別の URL を開き直させる返事）は、ログインの画面ができた後で使う返し方です。トップページは Day 6 の時点で出せる画面にしたいので、ここでは画面のファイルを返します。
+
+`index` の上のメモにある redirect は、Day 3 の表で見た `302` の返事を返し、ブラウザを別の URL へ移らせることです。トップページを開いたら、タスクの一覧のような別の画面へすぐ移す作り方もあります。その一覧の画面は後の Day まで作りません。そこでこのアプリのトップページは移さずに、その場で案内の画面を返します。
 
 #### 対話モードで main_bp を取り出す
 
@@ -259,9 +262,9 @@ Step 1 で作った `main_bp` を `create_app` の中でアプリに登録しま
 
 #### create_app に 3 行足す
 
-足すのは `app.config.from_object(config_object)` の下の 3 行です。`from app.routes.main import main_bp` と空行と `app.register_blueprint(main_bp)` です。下のコードは 3 行を足した後の `create_app` の全体です。
+次のコードの印は Day 5 と同じ `# ◆ create_app を置き換え` です。ただし今日は関数を打ち直しません。コードの中の `# ...` は「ここにある今の行はそのまま残す」という印で、`def create_app` の次の行から `elif config_object is not None:` の手前までの Day 5 の行を指しています。
 
-先頭の `# ◆ create_app を置き換え` は Day 5 と同じ意味です。`def create_app` の行から `return app` の行までを、下の中身に入れ替えます。Day 5 の行は 1 字も変えていません。なので全体を打ち直さずに 3 行だけを差し込んでもかまいません。どちらでもできあがりは同じです。
+あなたがすることは、`app.config.from_object(config_object)` の行の下に 3 行を足すことだけです。関数を消してこのコードを丸ごと貼ると、Day 5 の行が消えて Step 3 のよくあるエラーの表の 1 行目のエラーになります。
 
 ```python
 # filepath: app/__init__.py
@@ -291,7 +294,9 @@ def create_app(config_object=None, instance_path=None):
     return app
 ```
 
-足す行の字下げは空白 4 つで、`elif` の行と同じ深さです。空白 8 つにすると `elif` の中に入ってしまいます。`elif` の中の行は設定を渡されたときにしか実行されません。空白 4 つなら `create_app` の中の行になり、毎回実行されます。保存したら上のコードと 1 行ずつ見比べます。
+`# ...` の行は打ちません。`def create_app` の行から `elif config_object is not None:` の行の手前までは、Day 5 で書いた行を 1 字も変えません。`# ...` の前後に載せた `def create_app` の行と `elif` の行は、足す場所を探すための目印です。
+
+足すのは `app.config.from_object(config_object)` の下の 3 行です。`from app.routes.main import main_bp` と、空行と、`app.register_blueprint(main_bp)` です。`return app` の行は Day 5 のまま残します。足す行の字下げは空白 4 つで、`elif` の行と同じ深さです。`if` の中ではなく `create_app` の中に入れるためです。
 
 | 行 | 意味 |
 |----|------|
@@ -322,7 +327,7 @@ sequenceDiagram
     participant M as app/routes/main.py
     C->>A: create_app() を呼ぶ
     A->>M: from app.routes.main import main_bp
-    M-->>A: main_bp（/ → index の控え）
+    M-->>A: main_bp（中のルートの一覧に / → index）
     A->>A: register_blueprint(main_bp)<br>ルートの一覧に main.index を足す
     A-->>C: app を返す
 ```
@@ -337,6 +342,7 @@ sequenceDiagram
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
+| `SyntaxError: invalid syntax` で、その上に `elif config_object is not None:` の行と `^^^^` が出る | `create_app` を消して上のコードを丸ごと貼った。`# ...` の行が Day 5 の行の代わりに入り、`if` の無い `elif` が残った | Day 5 の Step 3 のコードで `create_app` を書き直し、`app.config.from_object(config_object)` の行の下に 3 行だけを足す |
 | `NameError: name 'main_bp' is not defined` | `from app.routes.main import main_bp` の行が無い | `register_blueprint` の行の上に `import` の行を足す |
 | `UnboundLocalError: cannot access local variable 'main_bp' where it is not associated with a value` | `import` の行だけを空白 8 つで字下げした。`import` の行が `elif` の中に入り、設定を渡されないときは実行されない | 足した行を `elif` の行と同じ空白 4 つにそろえる |
 | 表が `static` の 1 行のまま | `app.register_blueprint(main_bp)` の行が無い。足した 3 行を全部空白 8 つで字下げしたときと保存していないときも同じになる | 行を足して空白 4 つにそろえる。保存してから `flask routes` を打ち直す |
@@ -355,9 +361,9 @@ Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯�
 
 黒い帯の左の `Redmine Clone` をクリックすると、同じトップページが開き直します。帯の右側のメニューはまだ空です。説明の文にある「上のメニュー」は、ログインやタスクの画面ができた日に 1 つずつ並びます。
 
-![flask routes と flask run の結果と、ブラウザから頼まれた記録](./screenshots/day06/flask-run.png)
+![flask routes と flask run の結果と、ブラウザから頼まれたときのログ](./screenshots/day06/flask-run.png)
 
-ターミナルの下の 2 行がブラウザから頼まれた記録です。`"GET / HTTP/1.1" 200` は「`/` を `GET` で頼まれ、`200`（うまく返せた）を返した」という意味です。Day 5 まではここが `404` でした。`/favicon.ico` は今日もルートが無いので `404` のままです。画像は Linux のパソコンで撮りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
+ターミナルの下の 2 行がブラウザから頼まれたときのログです。`"GET / HTTP/1.1" 200` は「`/` を `GET` で頼まれ、`200`（うまく返せた）を返した」という意味です。Day 5 まではここが `404` でした。`/favicon.ico` は今日もルートが無いので `404` のままです。画像は Linux のパソコンで採りました。時刻と `Debugger PIN` の数字はあなたの画面と違います。
 
 #### ページのソースで {% %} が消えたことを見る
 
@@ -508,7 +514,7 @@ git log --oneline
 
 **Q1. Step 1 の後に `flask routes` を打っても `/` の行が出なかったのはなぜですか。**
 
-A. `main.py` に `@main_bp.route("/")` を書いても、書き留めた先は `main_bp` の控えだけです。アプリのルートの一覧に写すのは `create_app` の `app.register_blueprint(main_bp)` で、その行は Step 3 まで無かったからです。
+A. `main.py` に `@main_bp.route("/")` を書いても、書き留めた先は `main_bp` の中のルートの一覧だけです。アプリのルートの一覧に写すのは `create_app` の `app.register_blueprint(main_bp)` で、その行は Step 3 まで無かったからです。
 
 **Q2. `index.html` には `<html>` も黒い帯も書いていません。それでもブラウザに黒い帯が出たのはなぜですか。**
 
@@ -529,6 +535,7 @@ A. エラーの画面になります。エンドポイントが `top.index` に�
 ## 次に読むもの
 
 - 前の日: [Day 5](./day05_設定をconfig.pyとenvファイルに分ける.md)
+- 次の日: [Day 7](./day07_エラーページ403・404・500.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

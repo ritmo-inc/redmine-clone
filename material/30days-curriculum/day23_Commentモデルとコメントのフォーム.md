@@ -35,7 +35,7 @@ erDiagram
 
 `||--o{` は「左の 1 行に、右の行が 0 行以上つながる」という印です。タスク 1 件にコメントが何件でも付き、ユーザー 1 人がコメントを何件でも書けます。
 
-この形はプロジェクトとタスクの関係（Day 14 の外部キーと一対多）と同じです。外部キー（別の表の行の番号を入れておく列）で、どの行とつながるかを表します。違うのは、コメントの表が外部キーを 2 本持つところです。片方はタスクの表、もう片方はユーザーの表を指します。
+この形はプロジェクトとタスクの関係（Day 16 でつないだ外部キーと一対多）と同じです。外部キー（別の表の行の番号を入れておく列）で、どの行とつながるかを表します。違うのは、コメントの表が外部キーを 2 本持つところです。片方はタスクの表、もう片方はユーザーの表を指します。
 
 ### 新しく学ぶ概念
 
@@ -194,7 +194,7 @@ Task のモデルは `datetime.utcnow`（世界標準時の今の時刻）でし
         return f"<Comment {self.id}: {self.content[:30]}...>"
 ```
 
-`task_id` は番号でしかありません。`relationship("Task")` を書くと、`comment.task` でタスクそのものを取り出せます。Day 14 でプロジェクトとタスクをつないだときと同じ書き方です。SQLAlchemy は `task_id` の外部キーを見て、`task` の表から番号の合う行を探します。
+`task_id` は番号でしかありません。`relationship("Task")` を書くと、`comment.task` でタスクそのものを取り出せます。Day 16 でプロジェクトとタスクをつないだときと同じ書き方です。SQLAlchemy は `task_id` の外部キーを見て、`task` の表から番号の合う行を探します。
 
 `back_populates="comments"` は「Task の側にある `comments` と対になる」という指定です。Task の側の `comments` は Step 2 で書きます。対になっていると、片方に入れた関係がもう片方にも映ります。
 
@@ -291,6 +291,8 @@ Task のモデルに、そのタスクのコメントを取り出す `comments` 
     )
 ```
 
+`relationship(…)` の中身が長いので、かっこの中で改行して 3 行に分けています。1 行で書いても動きは同じです。
+
 `back_populates="task"` は、Comment の側の `task` と対になるという指定です。2 つの `back_populates` は、お互いの名前を指し合います。
 
 | どこに書いたか | 書いた名前 | `back_populates` が指す名前 |
@@ -300,20 +302,37 @@ Task のモデルに、そのタスクのコメントを取り出す `comments` 
 
 `lazy="dynamic"` は「`task.comments` を読んだ時点ではコメントを取り出さず、取り出すための問い合わせ（クエリ）を返す」という指定です。`.all()` を付けると全件のリスト、`.count()` を付けると件数が返ります。コメントが 100 件付いたタスクでも、件数だけ欲しいときに 100 件を読み込まずに済みます。
 
-`cascade="all, delete-orphan"` は、タスクを消すときにコメントをどう扱うかの決まりです。Day 20 の「削除」ボタンでタスクを消すと、そのタスクに付いたコメントも一緒に消えます。
+#### タスクを消すとき、コメントも一緒に消す
 
-この指定が無いと、SQLAlchemy はコメントを消さずに `task_id` を空にしようとします。Step 1 で `task_id` に `nullable=False` を付けたので、データベースがその書き込みを断ります。`cascade` を外してコメントの付いたタスクを消すと、次のエラーになります。
+`cascade="all, delete-orphan"` は、タスクに対してした操作をコメントにも及ぼす指定です。cascade（カスケード）は「次々に流れ落ちる」という意味の英語です。この指定が要るのは、Day 20 で作ったタスクの削除のためです。
+
+コメントが 2 件付いたタスクを消す場面で考えます。Step 1 で、Comment の `task_id` は `nullable=False`（空にできない）にしました。
+
+| `cascade` | `db.session.delete(task)` の後に SQLAlchemy がすること | 結果 |
+|-----------|------------------------------------------------|------|
+| 書かない | 2 件のコメントの `task_id` を空にしようとする | `NOT NULL constraint failed: comments.task_id` のエラーで止まる。画面には「タスクの削除に失敗しました。」が出て、タスクも残る |
+| `"all, delete-orphan"` | 2 件のコメントも消してから、タスクを消す | タスクとコメントがそろって消える |
 
 ```text
 sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: comments.task_id
 ```
 
-| `cascade` の指定 | コメントの付いたタスクを消すと |
-|-----------------|------------------------------|
-| 書かない | `task_id` を空にする書き込みが断られ、タスクも消えない |
-| `"all, delete-orphan"` | タスクとそのコメントが一緒に消える |
 
-`delete-orphan` の orphan は「親のいない子」という意味です。タスクから外れたコメントは、どの画面からも読めません。残しておく理由はありません。だから一緒に消します。
+```mermaid
+flowchart LR
+    A["db.session.delete(task)"] --> B["task.comments の<br>コメントを全部消す"]
+    B --> C["task を消す"]
+    C --> D["commit"]
+```
+
+指定の中身は 2 つの語でできています。
+
+| 語 | 意味 |
+|----|------|
+| `all` | タスクを消す・セッションに入れるなどの操作を、そのタスクのコメントにもそのまま行う |
+| `delete-orphan` | タスクから外されたコメント（orphan は「みなしご」）も消す。どのタスクにも付いていないコメントを残さない |
+
+コメントはタスクの中でしか意味を持ちません。タスクが無くなった後にコメントだけ残っても、どこにも表示されません。だからタスクと一緒に消します。
 
 #### 確認方法
 
@@ -507,7 +526,7 @@ class CommentForm(FlaskForm):
     submit = SubmitField("💬 コメント投稿")
 ```
 
-`TextAreaField` は何行も打てる入力欄で、HTML では `<textarea>` になります（Day 11 のフォーム）。
+`TextAreaField` は何行も打てる入力欄で、HTML では `<textarea>` になります（Day 15 のプロジェクトのフォームの説明の欄）。
 
 | 書き方 | 意味 |
 |--------|------|
@@ -516,7 +535,9 @@ class CommentForm(FlaskForm):
 | `"rows": 4` | 入力欄の高さを 4 行分にする |
 | `"placeholder": …` | 何も打っていないときに薄い字で出す見本の文。`\n` は改行 |
 
-Comment のモデルの `content` は `Text` で長さを決めていません。長さの上限はフォームのほうで決めます。1 万文字のコメントを貼られても、保存する前に断れます。
+Comment のモデルの `content` は `Text` で長さを決めていません。長さの上限を決めているのは、このフォームだけです。ブラウザの画面から 1 万文字のコメントを送られても、`validate_on_submit()` が `False` を返すので、ビュー関数は保存まで進みません。
+
+Day 20 で見たとおり、フォームの決まりが守るのはブラウザから送られた値だけです。`flask shell` で `Comment(content=…)` を作ると、フォームを通らないので長さは確かめられず、そのまま保存されます。Task のように `@validates` をモデルに書いていないからです。コメントを入れる入口は明日の投稿と編集の画面だけなので、このアプリではフォームの検査で足りるとしています。
 
 #### 編集のフォーム
 
@@ -537,22 +558,21 @@ class CommentEditForm(FlaskForm):
     )
 
     submit = SubmitField("✅ 更新")
-    cancel = SubmitField("❌ キャンセル")
 ```
 
 編集のフォームには `task_id` がありません。直すコメントは URL の番号で決まり、そのコメントがどのタスクのものかは `comment.task_id` に入っているからです。
 
-ボタンは「更新」と「キャンセル」の 2 つです。`SubmitField` を 2 つ置くと、押したほうの名前だけが送られます。明日のビュー関数は、`cancel` が届いたら保存せずに戻ります。
+フォームのクラスが持つボタンは「更新」の 1 つだけです。編集画面の「キャンセル」は、明日の Day 24 でテンプレートに書く、タスクの詳細画面へ戻るただのリンク（`<a>`）です。Day 20 のタスクの編集画面のキャンセルと同じ作りで、押してもフォームは送られません。だからフォームのクラスにボタンを持たせる必要がありません。
 
 | | `CommentForm`（投稿） | `CommentEditForm`（編集） |
 |---|---|---|
 | `task_id` | あり（見えない欄） | なし |
 | `content` | あり（見本の文つき） | あり |
-| ボタン | 投稿 | 更新・キャンセル |
+| フォームのボタン | 投稿 | 更新 |
 
 #### 確認方法
 
-`poetry run flask shell` を開き直します。Day 11 と同じく、`test_request_context()`（ブラウザから注文が届いている最中の状態）を作ってからフォームを作ります。
+`poetry run flask shell` を開き直します。Day 11 と同じく、`test_request_context()`（ブラウザからリクエストが届いている最中の状態）を作ってからフォームを作ります。
 
 ```text
 >>> from app.forms.comment import CommentForm
@@ -570,7 +590,7 @@ Markup('<input id="submit" name="submit" type="submit" value="💬 コメント�
 
 `task_id` の欄は `type="hidden"` になりました。
 
-続けて、本文が空のまま送られた注文をまねます。`meta={"csrf": False}` は、`flask shell` で試すときだけ合言葉（`csrf_token`）の確かめを外す書き方です（Day 11）。
+続けて、本文が空のまま送られたリクエストをまねます。`meta={"csrf": False}` は、`flask shell` で試すときだけ合言葉（`csrf_token`）の確かめを外す書き方です（Day 11）。
 
 ```text
 >>> data = {"task_id": "1", "content": ""}
@@ -601,15 +621,36 @@ True
 >>> exit()
 ```
 
-![flask shell でコメントのフォームに空の本文と本文ありの注文を読ませた結果](./screenshots/day23/shell-form.png)
+![flask shell でコメントのフォームに空の本文と本文ありのリクエストを読ませた結果](./screenshots/day23/shell-form.png)
 
 `True` が返り、2 つの欄の値を `.data` で読めました。`form.task_id.data` は `'1'` と `'` で囲まれた文字です。`HiddenField` は届いた値を文字のまま持ちます。
+
+編集のフォームも確かめます。`poetry run flask shell` を開き直し、1001 文字の本文が送られたリクエストをまねます。`"あ" * 1001` は「あ」を 1001 個つなげた文字です（Day 20）。
+
+```text
+>>> from app.forms.comment import CommentEditForm
+>>> data = {"content": "あ" * 1001}
+>>> ctx = app.test_request_context(method="POST", data=data)
+>>> ctx.push()
+>>> form = CommentEditForm(meta={"csrf": False})
+>>> form.validate_on_submit()
+False
+>>> form.errors
+{'content': ['コメントは1000文字以内で入力してください']}
+>>> form.submit()
+Markup('<input id="submit" name="submit" type="submit" value="✅ 更新">')
+>>> ctx.pop()
+>>> exit()
+```
+
+`Length` の `max=1000` が 1001 文字を断り、`message` の文が出ました。`task_id` の欄が無くても、`content` だけで検査が済んでいます。ボタンは「更新」の 1 つです。
 
 #### 確認ポイント
 
 - `form.task_id()` が `type="hidden"` の入力欄になる
 - 本文が空なら `{'content': ['コメントを入力してください']}` が出る
 - 本文を入れると `validate_on_submit()` が `True` を返す
+- 編集のフォームに 1001 文字を送ると `{'content': ['コメントは1000文字以内で入力してください']}` が出る
 
 #### よくあるエラー
 
@@ -736,13 +777,13 @@ Step 3 では `no such table: comments` で止まった `task.comments.all()` �
 >>> task = db.session.get(Task, 1)
 >>> me = task.creator
 >>> me
-User('hanako', 'hanako@example.com')
+User('はなこ', 'hanako@example.com')
 >>> taro = db.session.execute(db.select(User).filter_by(name="taro")).scalar_one_or_none()
 >>> taro
 User('taro', 'taro@example.com')
 ```
 
-`task.creator` はタスクを作った人です。Day 19 のタスクは自分で作ったので、自分のユーザーが返ります。出力の `hanako` の所には、あなたが登録した名前が出ます。taro は Day 21 で登録した 2 人目のユーザーです。`filter_by(name="taro")` で名前から探しました（Day 9）。`taro` を打って何も出なければ、taro がまだいません。ナビの「登録」から登録してから打ち直します。
+`task.creator` はタスクを作った人です。Day 19 のタスクは自分で作ったので、自分のユーザーが返ります。Day 13 の登録画面で作り、名前を `はなこ` に変えたユーザーです。taro は Day 12 に `flask shell` で入れた、もう 1 人のユーザーです。`filter_by(name="taro")` で名前から探しました（Day 9）。`taro` を打って何も出なければ、taro がいません。ナビの「登録」から、ユーザー名 `taro`・メールアドレス `taro@example.com` で登録してから打ち直します。
 
 続けてコメントを作って保存します。
 
@@ -753,12 +794,12 @@ User('taro', 'taro@example.com')
 >>> comment
 <Comment 1: 見出し案を3つ書きました...>
 >>> comment.task_id, comment.user_id
-(1, 1)
+(1, 2)
 >>> comment.created_at
 datetime.datetime(2026, 10, 31, 6, 40, 49, 682295)
 ```
 
-`Comment(…)` には `task_id=1` ではなく `task=task` を渡しました。`relationship` の `task` にタスクそのものを入れると、保存するときに SQLAlchemy が番号を `task_id` に写します。`comment.task_id` が `1` になっているのはそのためです。`user_id` の数は自分のユーザーの番号なので、あなたの画面では違う数のこともあります。
+`Comment(…)` には `task_id=1` ではなく `task=task` を渡しました。`relationship` の `task` にタスクそのものを入れると、保存するときに SQLAlchemy が番号を `task_id` に写します。`comment.task_id` が `1` になっているのはそのためです。`user_id` の `2` が、はなこの番号です。Day 12 の taro が 1 番、Day 13 に登録したはなこが 2 番になりました。前の Day でユーザーを作り直していると、違う数のこともあります。
 
 `created_at` には保存した時の日時が入りました。`default=datetime.now` が保存のときに呼ばれたからです。あなたの画面では今日の日時になります。
 
@@ -792,11 +833,11 @@ taro はコメントを書いた人でもタスクを作った人でもないの
 poetry run flask run --debug
 ```
 
-ログインして、ナビの「タスク」から `11月号の原稿を書く` を開きます。
+Day 22 の最後に taro でログインしました。ブラウザを開いたままなら、ナビの右端に `taro` と「ログアウト」が出ています。今日の画面は、タスクを作ったはなこで見ます。右端が `taro` なら「ログアウト」を押し、移ったログイン画面で、はなこ（`hanako@example.com`・パスワード `aikotoba456`）としてログインします。右端が「ログイン」なら、それを押してから、はなことしてログインします。ナビの右端が `はなこ` になったら、ナビの「タスク」から `11月号の原稿を書く` を開きます。
 
 ![タスクの詳細画面。見出し「11月号の原稿を書く」と未対応の札、編集・完了にする・削除のボタン、詳細の表が並ぶ](./screenshots/day23/task-detail.png)
 
-見た目は昨日と同じで、コメントはまだどこにも出ません。それで正しい状態です。
+見た目は昨日と同じで、今作ったコメントはまだどこにも出ません。それで正しい状態です。ビューは書き換えずに、今日からコメントを取り出せるようになりました（下で説明します）。取り出したコメントを画面に並べるのは、`detail.html` にコメント欄を書く明日の Day 24 です。
 
 詳細のビュー関数（Day 19）には `hasattr(task, "comments")` の行があります。昨日までは Task に `comments` が無かったので、この行は `False` を返していました。今日からは `True` になり、`sorted(task.comments, …)` が実際にコメントの表を読みます。ターミナルに `"GET /tasks/1/ HTTP/1.1" 200 -` が出ていれば、表を読んだうえで画面を返せています。画面に並べる部分は明日書きます。確かめたら Ctrl+C で止めます。
 
@@ -813,6 +854,8 @@ poetry run flask run --debug
 | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: comments.task_id` | `Comment(…)` に `task=task` を渡し忘れた | `db.session.rollback()` を打ってから、`task=task` を入れて作り直す |
 | `AttributeError: 'NoneType' object has no attribute 'comments'` | 番号 1 のタスクが無い（消した） | 一覧の画面にあるタスクの番号で `db.session.get(Task, 番号)` を打つ |
 | 詳細画面が `OperationalError` で始まる文になる | Step 6 の `flask db upgrade` を打っていない | Ctrl+C で止め、`poetry run flask db upgrade` を打ってから起動し直す |
+| 詳細画面に「編集」「完了にする」「削除」のボタンが出ない | taro でログインしたまま。taro はこのタスクを作った人でも担当でもない | ナビの右端の「ログアウト」を押し、はなこでログインし直す |
+| `/login` を開いても、ログイン画面にならずトップページに移る | taro でログインしたまま。Day 12 の `login` は、ログイン中の人をトップページへ送る | ナビの右端の「ログアウト」を押してから、はなこでログインする |
 
 ### Step 8: git add と git commit でこの Day の終わりを残す（3分）
 
@@ -880,7 +923,7 @@ git commit -m "Comment モデルとコメントのフォーム"
 
 データベースに `comments` の表ができ、タスク 1 件に何件でもコメントを付けられるようになりました。コメントからは `comment.task` と `comment.user` で、タスクからは `task.comments`、ユーザーからは `user.comments` でたどれます。
 
-コメントの入力の決まりは、投稿と編集の 2 つのフォームに書きました。空の本文と 1000 文字を超える本文は、保存する前に断れます。
+コメントの入力の決まりは、投稿と編集の 2 つのフォームに書きました。ブラウザの画面から送られた空の本文と 1000 文字を超える本文は、保存する前に断れます。
 
 ## 今日学んだ用語
 
@@ -919,6 +962,8 @@ A. `No changes in schema detected.` と出て、記録のファイルはでき�
 
 ## 次に読むもの
 
+- 前の日: [Day 22](./day22_プロジェクトのメンバー画面とプロジェクト詳細の仕上げ.md)
+- 次の日: [Day 24](./day24_コメントの投稿・編集・削除とRenderへの公開.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

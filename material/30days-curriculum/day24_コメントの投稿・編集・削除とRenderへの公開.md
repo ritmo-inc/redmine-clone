@@ -1,47 +1,50 @@
 # Day 24: コメントの投稿・編集・削除と、Render への公開
 
-Day 23 でコメントの表とフォームができました。ただ、コメントを書けるのはまだ `flask shell` の中だけです。タスクの詳細画面を開いても、コメントはどこにも出ません。
+Day 23 で、データベースに `comments` の表とコメントのフォームを用意しました。ただ、コメントを付ける方法はまだ `flask shell` しかありません。タスクの詳細画面にも、コメントは 1 件も出ていません。
 
-今日は前半でタスクの詳細画面にコメント欄を作り、投稿・編集・削除をブラウザからできるようにします。後半では、ここまで作ったアプリを Render（作ったアプリをインターネットに公開するサービス）に載せます。今日の終わりには、あなたのアプリが `https://` で始まる URL で誰からでも開けるようになります。
+今日は前半で、タスクの詳細画面にコメント欄を作ります。書いた本人と管理者だけが、そのコメントを直したり消したりできます。後半では、ここまで作ったアプリを Render（作ったアプリをインターネット上で動かすサービス）に載せます。自分のパソコンを閉じていても、本番の URL を開けば誰でもアプリを使えるようになります。
 
 ## 今日のゴール
 
-Day 24 を終えると、タスクの詳細画面の下にコメントが古い順に並び、その下の欄から新しいコメントを投稿できます。自分のコメントには「編集」と「削除」が出ます。さらに、同じアプリが Render の上で動き、本番の URL で登録・ログイン・コメントの投稿ができます。
+Day 24 を終えると、タスクの詳細画面の下にコメントが古い順に並び、入力欄から新しいコメントを投稿できるようになります。自分のコメントには「編集」と「削除」が出ます。ほかの人のコメントには出ません。さらに、`https://` で始まり `.onrender.com` で終わる本番の URL でアプリが開き、本番に登録したユーザーでログインできます。
 
-![タスクの詳細画面の下に「コメント」の見出しがあり、編集と削除の付いた hanako のコメントと、ボタンの無い taro のコメント、入力欄が並ぶ](./screenshots/day24/goal.png)
+![タスクの詳細画面の下に「コメント」の見出しがあり、hanako のコメント 2 件に編集と削除のリンク、その下に入力欄とコメント投稿のボタンが並ぶ](./screenshots/day24/comment-posted.png)
 
 - [ ] `app/routes/comment.py` に投稿・編集・削除の 3 つのビュー関数を書く
-- [ ] コメント編集画面のテンプレート `edit.html` を書く
-- [ ] タスクの詳細画面にコメント欄を足す
-- [ ] `comment_bp` を `create_app` に登録する
-- [ ] Render への公開の指示書 `render.yaml` を書く
-- [ ] ブラウザで投稿・編集・削除を試し、taro からの見え方と比べる
-- [ ] commit・push し、Render の Blueprint で公開して本番の URL を開く
+- [ ] コメント編集画面のテンプレート `comment/edit.html` を書く
+- [ ] タスクの詳細画面にコメントの一覧と投稿のフォームを足す
+- [ ] `create_app` に `comment_bp` を登録する
+- [ ] Render に本番の作り方を伝える `render.yaml` を書く
+- [ ] 手元の `flask run` で、投稿・編集・削除と、taro からの見え方を確かめる
+- [ ] commit・push し、Render の Blueprint で初めてのデプロイをして、本番の URL を開く
 
 ## なぜこれをやるのか
 
-コメントの表があっても、画面から書けなければ使われません。今日のビューは「誰がどのコメントに何をしてよいか」を確かめてから、表に 1 行足したり、書き換えたり、消したりします。権限の確かめ方は、Day 23 で Comment に書いた `can_edit` と `can_delete` をそのまま呼ぶだけです。
+コメント欄は、タスクについての会話を残す場所です。「見出し案を書いた」「写真はこちらで用意する」のような書き込みが、タスクの説明とは別に積み重なります。
 
-後半の公開は、手元のパソコンでしか動かなかったアプリを、ほかの人が使える場所に置く作業です。手元では `flask run` と SQLite（`instance/site.db` のファイル）で動かしてきました。本番では、Day 14 の gunicorn と Day 12 の PostgreSQL に入れ替えます。どちらの準備も済んでいるので、今日は Render に「何を入れて、どう起動するか」を 1 枚のファイルで伝えます。
+書き込みが残る場所には、守る決まりが要ります。taro が hanako のコメントを書き換えられたら、hanako が言っていないことを言ったことになります。決まりは Day 23 の `can_edit` と `can_delete` に書いてあります。今日はそれをビュー関数で使います。
+
+公開を今日するのは、ここまでで「登録・ログイン・プロジェクト・タスク・コメント」がそろい、ほかの人に使ってもらえる形になったからです。Day 12 で PostgreSQL の URL を直す関数、Day 14 で gunicorn の設定、Day 18 で GitHub への push、Day 19 で本番の Cookie の設定を用意してきました。今日の `render.yaml` で、それらが 1 つにつながります。
 
 ```mermaid
 flowchart LR
-    A["手元のパソコン<br>git push"] --> B["GitHub<br>main ブランチ"]
-    B --> C["Render<br>render.yaml を読む"]
-    C --> D["build<br>poetry install"]
-    D --> E["start<br>flask db upgrade<br>gunicorn"]
-    E --> F["https://….onrender.com"]
-    C --> G["PostgreSQL<br>redmine-db"]
-    G -->|DATABASE_URL| E
+    A["手元のパソコン<br>git push"] --> B["GitHub の<br>redmine-clone"]
+    B -->|render.yaml を読む| C["Render"]
+    C --> D["web サービス<br>gunicorn でアプリを動かす"]
+    C --> E["データベース<br>PostgreSQL"]
+    D -->|DATABASE_URL| E
+    F["ブラウザ"] -->|https://….onrender.com| D
 ```
 
 ### 新しく学ぶ概念
 
 | 概念 | 読み方 | 役割 | 例え |
 |------|--------|------|------|
-| Render へのデプロイ（`render.yaml`） | れんだーへのでぷろい | GitHub のコードを Render が取ってきて、決めた命令で部品を入れて起動する。何をどう起動するかを `render.yaml` に書いておく | 引っ越し業者に渡す作業の指示書。荷物（コード）はどこから運び、どの部屋（サーバーとデータベース）にどう置くかを紙に書いておけば、毎回同じ手順で運んでもらえる |
+| Render へのデプロイ（`render.yaml`） | レンダー・デプロイ | デプロイは、書いたコードを本番のサーバーに置いて動かすこと。`render.yaml` に「部品の入れ方（buildCommand）」「起動のしかた（startCommand）」「本番で渡す値（envVars）」を書くと、Render がそのとおりにサーバーとデータベースを用意する | 料理教室に渡すレシピ。材料の買い方・下ごしらえ・火の通し方を紙に書いておけば、自分がいなくても同じ料理が出来上がる |
 
-デプロイ（新しいコードで本番のアプリを作り直して動かすこと）は、明日からの Day でも push のたびに起きます。今日はその最初の 1 回です。
+例えの「材料の買い方」が `buildCommand`、「火の通し方」が `startCommand` に当たります。レシピの紙が GitHub に置いてあるので、Render は push のたびに読み直せます。
+
+コメントの側には新しい概念はありません。使うのは、入力の決まりを書くフォームクラス（Day 11）、HTML の命令を文字に直す自動エスケープ（Day 17）、作成・編集・削除のビュー（Day 18）です。
 
 ## 実装ステップ一覧
 
@@ -57,18 +60,23 @@ flowchart LR
 
 **合計時間**: 約 130 分です。
 
-表の分は手を動かす時間です。説明を読む時間とエラーを直す時間に 20 分ほどを足して、全部で約 150 分を見込んでください。前半（Step 1〜4 のコメント）と後半（Step 5〜7 の公開）で区切れます。2 回に分けるなら、Step 4 の確認が終わったところで休むと続けやすくなります。
+表の分は手を動かす時間です。Render の画面を読む時間と、エラーを直す時間に 20 分ほどを足して、全部で約 150 分を見込んでください。いつもより長い Day です。Step 4 の確認でコメント欄が出たところで、手元の作業は一区切りになります。そこで休んで、Step 5 から公開の作業を始めてもかまいません。
 
 ### Step 1: コメントのビューを書く（34分）
 
-コメントの投稿・編集・削除の 3 つの URL を受け持つビュー関数を書きます。タスクのビュー（`app/routes/task.py`）に足すこともできます。ただ、タスクのファイルは Day 21 までで 200 行を超えています。コメントは自分の Blueprint（Day 6 で作った、ルートを機能ごとに分けたまとまり）を持たせて、別のファイルに分けます。
+コメントを受け取って保存する関数・直す関数・消す関数の 3 つを、新しいファイル `app/routes/comment.py` に書きます。
+
+| 関数 | URL | 受け付ける | すること |
+|------|-----|-----------|---------|
+| `add_comment` | `/comments/add` | POST | タスクの詳細画面から届いたコメントを保存する |
+| `edit_comment` | `/comments/<番号>/edit` | GET・POST | 編集画面を出し、直した本文を保存する |
+| `delete_comment` | `/comments/<番号>/delete` | POST | コメントを消す |
 
 `app/routes` の中に `comment.py` を新しく作ります。
 
 ```text
 app/
 └── routes/
-    ├── __init__.py
     ├── comment.py   ← 今日作る
     ├── main.py
     ├── project.py
@@ -76,9 +84,9 @@ app/
     └── user.py
 ```
 
-89 行あるので、5 つのコードに分けて書きます。
+89 行あるので、5 つのコードに分けて書き足します。
 
-#### import と comment_bp、投稿の入口
+#### Blueprint と、投稿の入口
 
 ```python
 # filepath: app/routes/comment.py
@@ -101,29 +109,43 @@ def add_comment():
     if form.validate_on_submit():
         # タスクの存在確認
         task = db.get_or_404(Task, form.task_id.data)
+
+        # アクセス権限チェック（タスク詳細と同じく、管理者かプロジェクトメンバー）
+        if not (current_user.is_admin or task.project.is_member(current_user)):
+            flash("❌ このタスクにコメントする権限がありません", "error")
+            return redirect(url_for("task.detail", task_id=task.id))
 ```
 
-`Blueprint("comment", __name__, url_prefix="/comments")` の 1 つ目の `"comment"` は Blueprint の名前です。`url_for("comment.add_comment")` のように、関数の名前の前に付けて URL を作るときに使います。`url_prefix="/comments"` で、このファイルの URL はすべて `/comments` から始まります。`"/add"` は `/comments/add` になります。
+`comment_bp` は、コメントの URL をまとめる Blueprint（Day 6 で作ったルートのまとまり）です。`url_prefix="/comments"` を付けたので、`/add` は `/comments/add` になります。
 
-`methods=["POST"]` だけを書いたので、`/comments/add` はフォームの送信（POST）しか受け付けません。投稿の画面は別に作らず、タスクの詳細画面の下の欄から送ってきます。だからこの関数には「画面を出す」部分がありません。
+`methods=["POST"]` だけを受け付けるのは、投稿の画面がこの URL に無いからです。投稿のフォームはタスクの詳細画面に置き（Step 3）、送り先だけをここにします。画面を返す GET は要りません。
 
-`CommentForm()` は Day 23 に書いたフォームです。`validate_on_submit()` は、送られてきた `task_id` と `content` が決まりに合っているかを確かめます（Day 11）。合っていれば `if` の中に入ります。
+`CommentForm()` は Day 23 のフォームクラスです。作った時点で、送られてきた `task_id` と `content` を読み込みます。`validate_on_submit()` は「POST で届き、合言葉（`csrf_token`）が正しく、空でなく 1000 文字以内」のときだけ `True` を返します（Day 11）。
 
-`db.get_or_404(Task, form.task_id.data)` は、送られてきた番号のタスクを取り出し、無ければ 404 の画面を返します（Day 9）。`task_id` は画面に見えない欄から届きます。見えない欄でも、ブラウザの開発者ツールで書き換えれば好きな番号を送れます。だから届いた番号のタスクが本当にあるかを、ここで確かめます。
+`db.get_or_404(Task, …)` は、見えない欄で届いたタスクの番号で行を探します。無い番号なら 404 の画面を出して、ここで終わります（Day 7）。
 
-#### 権限を確かめて、コメントを保存する
+次の `if` が、今日のビューで大事な 1 行です。管理者か、タスクのプロジェクトのメンバーでなければ、保存せずに詳細画面へ戻します。タスクの詳細画面を見られる人と、コメントを書ける人をそろえています。
 
-`add_comment` を置き換えて、`task = …` の行の下に続きを足します。
+なぜ画面ではなくサーバーで確かめるのでしょうか。見えない欄の `task_id` の値は、ブラウザの開発者ツールで書き換えられるからです。taro が、自分の入っていないプロジェクトのタスクの番号に書き換えて送ることもできます。画面に何を出すかは、送られてくる中身を決めません。だから届いた側で毎回確かめます。
+
+```mermaid
+flowchart TD
+    A["POST /comments/add"] --> B{"validate_on_submit()"}
+    B -->|False| F["エラーを flash して戻す"]
+    B -->|True| C["番号のタスクを探す<br>無ければ 404"]
+    C --> D{"管理者か<br>プロジェクトのメンバーか"}
+    D -->|いいえ| E["「権限がありません」<br>詳細画面へ"]
+    D -->|はい| G["保存する（次のコード）"]
+```
+
+#### コメントを保存する
+
+`add_comment` を置き換えて、権限の確かめの後ろに保存の行を足します。
 
 ```python
 # filepath: app/routes/comment.py
 # ◆ add_comment を置き換え
 # ...
-        task = db.get_or_404(Task, form.task_id.data)
-
-        # アクセス権限チェック（タスク詳細と同じく、管理者かプロジェクトメンバー）
-        if not (current_user.is_admin or task.project.is_member(current_user)):
-            flash("❌ このタスクにコメントする権限がありません", "error")
             return redirect(url_for("task.detail", task_id=task.id))
 
         # コメントの作成
@@ -139,17 +161,17 @@ def add_comment():
         return redirect(url_for("task.detail", task_id=task.id))
 ```
 
-`# ◆ add_comment を置き換え` は「`add_comment` の中身を、このコードで置き換える」という印です。先頭の `# ...` は「ここまでの行はそのまま残す」という意味です。印の行と `# ...` の行は打ちません。
+`# ◆ add_comment を置き換え` は「`add_comment` の関数を、このコードで置き換える」という印です。先頭の `# ...` は「ここまでの行はそのまま残す」という意味です。印の行と `# ...` の行は打ちません。1 つ目のコードの最後の `return redirect(…)` の行の下に、空行と `# コメントの作成` から 12 行を足します。
 
-`task.project.is_member(current_user)` は、プロジェクトのモデルに書いてある「この人はメンバーか」を答えるメソッドです。タスクの詳細画面を開けるのは、管理者かプロジェクトのメンバーだけでした（Day 19）。コメントを書ける人も同じにそろえます。詳細画面を開けない人が、URL に直接 POST してコメントを足すのを防ぎます。
+字下げに気をつけてください。足す行は空白 8 つで、`if not (…)` の行と同じ深さです。空白 12 個にすると、権限が無いときにだけ動く行になり、コメントは保存されません。
 
-条件に合わなければ `flash` でお知らせを出し、`redirect` で詳細画面へ戻します（Day 12 の POST の後に別の画面へ送る形）。
+`comment.user_id = current_user.id` で、書いた人はログイン中の人に決めます。書いた人の番号をフォームで受け取らないのは、受け取ると hanako の番号を入れて送るだけで hanako になりすませるからです。
 
-保存の 4 行は、`flask shell` で Day 23 に打った `Comment(…)` と同じことをしています。今日は `task_id` と `user_id` に番号を入れました。投稿した人は、ログインしている `current_user` です。フォームから受け取らないので、ほかの人の名前でコメントを書くことはできません。
+保存した後は、詳細画面へ `redirect` します（Day 18 と同じ形）。POST の返事で画面を返すと、ブラウザの再読み込みで同じコメントがもう一度送られます。詳細画面へ移しておけば、再読み込みは詳細画面の GET になります。
 
-#### 決まりに合わなかったとき
+#### 入力が足りなかったときに戻す
 
-もう一度 `add_comment` を置き換えて、`if` を抜けた後の行を足します。
+もう一度 `add_comment` を置き換えて、関数の最後に行を足します。
 
 ```python
 # filepath: app/routes/comment.py
@@ -171,15 +193,21 @@ def add_comment():
     return redirect(url_for("task.list_tasks"))
 ```
 
-ここに来るのは `validate_on_submit()` が `False` を返したとき、たとえば本文が空白だけのときです。`form.errors` には `{'content': ['コメントを入力してください']}` のような辞書が入っています（Day 23 の Step 5 で見た形）。二重の `for` で、欄ごとのエラーの文を 1 つずつ `flash` に渡します。
+`flash("💬 …")` と、その下の `return` の 2 行は今ある行で、足す場所の目印です。その下に、空行と `# バリデーションエラーの場合` から 12 行を足します。足す行の字下げは空白 4 つで、`if form.validate_on_submit():` と同じ深さです。
 
-戻り先は、送られてきた `task_id` から決めます。`request.form.get("task_id", type=int)` は、届いた値を整数に直して返します（Day 11）。数に直せない値や空の値なら `None` になるので、そのときはタスクの一覧へ送ります。
+ここへ来るのは、`validate_on_submit()` が `False` だったときです。`form.errors` は「欄の名前 → エラーの文のリスト」の辞書です。
 
-この関数はどの道を通っても `redirect` で終わります。コメントの投稿で画面を作らないからです。
+```text
+{'content': ['コメントを入力してください']}
+```
 
-#### 編集のビュー
+2 重の `for` で、すべての文を 1 つずつ赤い枠のお知らせ（`flash`）にします。投稿の画面はタスクの詳細画面なので、エラーもそこに出したいからです。
 
-`add_comment` の下に `edit_comment` を足します。
+`request.form.get("task_id", type=int)` は、送られてきた `task_id` を数として読みます。数に直せなければ `None` です。読めたらそのタスクの詳細画面へ、読めなければタスクの一覧へ戻します。
+
+#### 編集の入口
+
+`add_comment` の関数の下に、2 行空けて足します。
 
 ```python
 # filepath: app/routes/comment.py
@@ -206,19 +234,23 @@ def edit_comment(comment_id):
     return render_template("comment/edit.html", form=form, comment=comment)
 ```
 
-`# ◆ add_comment の後に追加` は「`add_comment` の関数の下に、このコードを足す」という印です。関数の間の空行は 2 行あけます。
+`# ◆ add_comment の後に追加` は「`add_comment` の関数の下に、このコードを足す」という印です。
 
-`"/<int:comment_id>/edit"` の `<int:comment_id>` は、URL の中の数を引数 `comment_id` として受け取る書き方です（Day 17）。`/comments/3/edit` を開くと、`comment_id` に `3` が入ります。
+形は Day 18 のプロジェクトの `edit` と同じです。GET では今の本文を入れた編集画面を出し、POST では直した本文を保存して詳細画面へ戻ります。`CommentEditForm(obj=comment)` の `obj=` は、入力欄の最初の値を `comment.content` から取る指定です。POST で届いたときは、届いた値のほうが優先されます。
 
-`comment.can_edit(current_user)` は Day 23 に書いたメソッドで、書いた本人か管理者なら `True` を返します。画面のボタンを隠しても、URL を打てば誰でもこの関数まで来られます。だから関数の入口で確かめます。
+GET と POST のどちらでも、最初に `comment.can_edit(current_user)` を確かめます。Day 23 で書いたメソッドで、書いた本人か管理者なら `True` です。
 
-`CommentEditForm(obj=comment)` の `obj=comment` は、「欄の初めの値を `comment` から取る」という指定です。編集画面を開くと、入力欄に今の本文が入った状態で出ます。保存のボタンを押した後（POST）は、`obj` より送られてきた値が優先されます。
+| 開いた人 | `can_edit` | 結果 |
+|---------|-----------|------|
+| コメントを書いた本人 | `True` | 編集画面が出る |
+| 管理者 | `True` | 編集画面が出る |
+| それ以外（taro など） | `False` | 「編集する権限がありません」を出して詳細画面へ |
 
-GET で開いたときと決まりに合わない値が届いたときは、`if` の中を飛ばします。最後の `render_template` が編集画面を出します。
+Step 3 で、ほかの人のコメントには「編集」のリンクを出さないようにします。それでも、アドレスバーに `/comments/1/edit` と打てばこの関数に届きます。リンクを隠すことと、開くのを止めることは別の仕事です。止めるのはこの `if` です。
 
-#### 削除のビュー
+#### 削除の入口
 
-`edit_comment` の下に `delete_comment` を足します。
+`edit_comment` の関数の下に、2 行空けて足します。
 
 ```python
 # filepath: app/routes/comment.py
@@ -242,44 +274,54 @@ def delete_comment(comment_id):
     return redirect(url_for("task.detail", task_id=task_id))
 ```
 
-削除は POST だけにしました。GET の URL で消せると、リンクを開いただけで消えてしまうからです（Day 18 のプロジェクトの削除と同じ理由）。
+削除は POST だけを受け付けます。GET で消せる URL にすると、リンクを開いただけで消えてしまいます。ブラウザが先読みのために開いた場合や、誰かが送ったリンクを開いた場合も消えます。データを変える操作は POST にし、フォームの合言葉（`csrf_token`。Day 11）を一緒に送らせます。合言葉の無い POST は、Day 12 でつないだ `CSRFProtect` がビュー関数より先に断ります。ほかのサイトに仕込まれたフォームからは、正しい合言葉を送れません。
 
-`task_id = comment.task_id` で、消す前に戻り先の番号を取っておきます。`db.session.delete(comment)` と `commit()` の後は、その行はデータベースにありません。先に番号を控えておけば、消した後でも詳細画面へ戻れます。
+`task_id = comment.task_id` を、消す前に取っておくのには理由があります。`db.session.delete(comment)` と `commit` の後は、そのコメントはデータベースから無くなっています。戻り先のタスクの番号を、先に控えておきます。
 
-`can_delete` は `can_edit` より許す人が 1 種類多く、タスクを作った人も入ります（Day 23）。自分のタスクに付いた困ったコメントを、タスクの作成者が消せるようにするためです。
+権限は `can_delete` で確かめます。Day 23 の表のとおり、書いた本人・タスクを作った人・管理者の 3 人に許します。
 
 #### 確認方法
 
-ファイルを保存して、Python がファイルを読めるかを確かめます。
+まだ `create_app` に `comment_bp` を登録していないので、画面からは使えません。ファイルが Python として読めるかを `flask shell` で確かめます。`poetry run flask shell` を打ち、`>>>` の後ろを打ちます。
 
 ```text
-poetry run python -c "from app.routes.comment import comment_bp; print(comment_bp.name, comment_bp.url_prefix)"
+>>> from app.routes.comment import comment_bp
+>>> comment_bp.name, comment_bp.url_prefix
+('comment', '/comments')
+>>> exit()
 ```
 
-```text
-comment /comments
-```
-
-Blueprint の名前と、URL の頭が出ました。まだ `create_app` に登録していないので、ブラウザで `/comments/…` を開いても 404 です。登録は Step 4 でします。
+`comment` は Blueprint の名前で、`url_for('comment.add_comment')` のように URL を組み立てるときの頭に付きます。
 
 #### 確認ポイント
 
-- `comment /comments` の 1 行が出る
-- `comment.py` に `add_comment`・`edit_comment`・`delete_comment` の 3 つの関数が並ぶ
+- `from app.routes.comment import comment_bp` がエラーにならない
+- `('comment', '/comments')` が返る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `ModuleNotFoundError: No module named 'app.routes.comment'` | ファイルの名前が `comment.py` でない。または `app/routes` の外に作った | VS Code の左の一覧で、`app/routes/comment.py` の場所にあるかを見る |
-| `ImportError: cannot import name 'CommentEditForm' from 'app.forms.comment'` | Day 23 の Step 5 で `CommentEditForm` を書いていない | Day 23 の Step 5 の 3 つ目のコードを `app/forms/comment.py` に足す |
-| `IndentationError: unexpected indent` | 2 つ目・3 つ目のコードの行の頭の空白の数が、上の行とずれた | `task = …` の行と、その下の `# アクセス権限チェック` の行の頭の空白を 8 個にそろえる |
+| `ImportError: cannot import name 'CommentEditForm' from 'app.forms.comment'` | Day 23 に書いたフォームのクラス名と綴りが違う | Day 23 のフォームのファイルを開き、`class CommentEditForm(FlaskForm):` の綴りになっているか確かめる |
+| `IndentationError: unexpected indent` | `# ◆` の行か `# ...` の行まで打った | 印の行と `# ...` の行を消す |
+| `NameError: name 'request' is not defined` | 1 行目の `from flask import …` に `request` が無い | 1 つ目のコードの 1 行目のとおり 6 つの名前を並べる |
 
 ### Step 2: コメント編集画面を書く（15分）
 
-Step 1 の `edit_comment` が最後に出す画面を書きます。`app/templates` の中に `comment` のフォルダを作り、その中に `edit.html` を作ります。
+Step 1 の `edit_comment` が出す画面です。今の本文が入った入力欄と、「更新」のボタンと、詳細画面へ戻るリンクを並べます。
 
-```jinja
+`app/templates` の中に `comment` のフォルダを作り、その中に `edit.html` を作ります。
+
+```text
+app/
+└── templates/
+    ├── comment/
+    │   └── edit.html   ← 今日作る
+    ├── project/
+    └── task/
+```
+
+```html
 {# filepath: app/templates/comment/edit.html #}
 {% extends "base.html" %} {% block title %}コメント編集{% endblock %}
 {% block content %}
@@ -301,58 +343,54 @@ Step 1 の `edit_comment` が最後に出す画面を書きます。`app/templat
 {% endblock %}
 ```
 
-形は Day 13 のプロフィール編集画面と同じです。`{% extends "base.html" %}` でナビと枠を借り、`{% block content %}` の中に画面の中身を書きます（Day 6）。
+1 行目の `{# filepath: … #}` は書き込み先の印で、打ちません。
 
-| 行 | 役割 |
+| 行 | 意味 |
 |----|------|
-| `comment.user.name` | Day 23 の `relationship` で、コメントから書いた人をたどる |
-| `strftime('%Y/%m/%d %H:%M')` | 日時を `2026/11/02 12:18` の形の文字にする |
-| `form.hidden_tag()` | CSRF の合言葉（Day 12）を見えない欄で出す |
-| `form.content(…)` | 本文の入力欄。`obj=comment` のおかげで今の本文が入って出る |
-| `form.content.errors` | 決まりに合わなかったときの文。空なら 1 行も出ない |
-| `form.submit(…)` | Day 23 に書いた `"✅ 更新"` のボタン |
+| `comment.user.name` | Day 23 の `relationship` で、コメントから書いた人をたどった名前 |
+| `strftime('%Y/%m/%d %H:%M')` | 日時を `2026/11/01 00:44` の形の文字にする |
+| `<form method="POST">` | `action` を書かないフォームは、今開いている URL（`/comments/<番号>/edit`）へ送る |
+| `form.hidden_tag()` | フォームクラスの見えない欄（ここでは合言葉の `csrf_token`）をまとめて書き出す |
+| `form.content(…)` | 本文の `<textarea>`。`obj=comment` のおかげで、今の本文が入って開く |
+| `form.content.errors` | 送った本文が空や 1000 文字超えだったときのエラーの文 |
 
-`<form method="POST">` には `action` を書いていません。`action` が無いフォームは、今開いている URL（`/comments/3/edit`）へ送ります。表示も保存も同じ `edit_comment` が受け持つので、送り先を書かなくて済みます。
+送り先を書かないのは、GET で開いた URL と保存の URL が同じ `edit_comment` だからです。
 
-「キャンセル」はボタンではなくリンクにしました。フォームを送らずにタスクの詳細画面へ戻るだけだからです。Day 23 の `CommentEditForm` には `cancel` のボタンもありますが、この画面では使いません。
+「キャンセル」はボタンではなくリンクです。Day 23 の `CommentEditForm` には `cancel` のボタンもありますが、この画面では書き出しません。リンクなら何も送らずに詳細画面を開くので、保存の処理は動きません。
 
 #### 確認方法
 
-テンプレートの書き間違い（`{% endfor %}` の閉じ忘れなど）は、`flask shell` で読み込むと見つかります。
+編集画面を開けるのは Step 4 の後です。ここではテンプレートの文法だけを確かめます。`poetry run flask shell` で打ちます。
 
 ```text
-poetry run flask shell
-```
-
-```text
->>> app.jinja_env.get_template("comment/edit.html")
-<Template 'comment/edit.html'>
+>>> t = app.jinja_env.get_template("comment/edit.html")
+>>> t.name
+'comment/edit.html'
 >>> exit()
 ```
 
-`<Template 'comment/edit.html'>` が返れば、Jinja がファイルを最後まで読めています。画面に出すのは Step 4 の後です。
+`get_template` はテンプレートを読み込んで、文法を確かめます（Day 17）。`{% endblock %}` が足りないと、ここで `TemplateSyntaxError` が出ます。
 
 #### 確認ポイント
 
-- `app/templates/comment/edit.html` の場所にファイルがある
-- `get_template` が `<Template 'comment/edit.html'>` を返す
+- `t.name` が `'comment/edit.html'` を返す
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `jinja2.exceptions.TemplateNotFound: comment/edit.html` | フォルダの名前が `comments` になっている。または `templates` の外に作った | `app/templates/comment/edit.html` の場所に置き直す |
-| `jinja2.exceptions.TemplateSyntaxError: Unexpected end of template.` | `{% endfor %}` か `{% endblock %}` が無い | 最後の 2 行と、`{% for error … %}` の 2 行下を見比べる |
+| `jinja2.exceptions.TemplateNotFound: comment/edit.html` | フォルダの名前が `comments` になっている。または `templates` の外に作った | VS Code の一覧で `app/templates/comment/edit.html` の場所と名前を見直す |
+| `jinja2.exceptions.TemplateSyntaxError: Unexpected end of template.` で始まる文 | 最後の `{% endblock %}` か `{% endfor %}` が無い | コードの最後の行と、`{% for error … %}` の 2 行下を見比べる |
 
 ### Step 3: タスク詳細にコメント欄を足す（18分）
 
-タスクの詳細画面（Day 19 の `detail.html`）の下に、コメントの一覧と投稿の欄を足します。ビュー関数の `detail` は、Day 19 から `comments` という名前で、そのタスクのコメントを古い順に渡しています。今日はそれを並べるだけです。
+タスクの詳細画面の下に、コメントの一覧と投稿のフォームを足します。`app/templates/task/detail.html` の表の `</table>` の下に入ります。
 
-3 つのコードに分けて足します。
+詳細のビュー関数（Day 19）は、`comments` という名前でコメントを古い順に並べたリストを渡しています。Day 23 で Task に `comments` を足したので、今日からはリストに中身が入ります。
 
-#### コメントを並べる
+#### コメントの一覧
 
-```jinja
+```html
 {# filepath: app/templates/task/detail.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
@@ -363,30 +401,6 @@ poetry run flask shell
   <div class="border-bottom pb-2 mb-2">
     <strong>{{ comment.user.name }}</strong>
     <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-    <div>{{ comment.content|nl2br }}</div>
-  </div>
-  {% else %}
-  <p class="text-muted">まだコメントはありません。</p>
-  {% endfor %}
-</div>
-{% endblock %}
-```
-
-`{# ◆ block content を置き換え #}` は「`{% block content %}` の中身を、このコードで置き換える」という印です。先頭の `{# ... #}` は、詳細の表の閉じタグ `</table>` までをそのまま残す意味です。印の行と `{# ... #}` の行は打ちません。
-
-`{% for comment in comments %}` から `{% endfor %}` までが、コメント 1 件ごとに繰り返されます（Day 7）。間にある `{% else %}` は、`comments` が空のときだけ使われる部分です。コメントが 0 件なら「まだコメントはありません。」の 1 行が出ます。
-
-`comment.content|nl2br` の `nl2br` は、`create_app` に足してあるフィルターです。本文の改行を `<br>`（HTML の改行）に変えます。そのとき `<` や `>` を先に `&lt;` `&gt;` へ置き換えます。だから本文に `<script>` と書かれても、ただの文字として出ます（Day 17 の XSS の話）。
-
-#### 自分のコメントに編集と削除を出す
-
-`block content` を置き換えて、日時の行と本文の行の間にボタンを足します。
-
-```jinja
-{# filepath: app/templates/task/detail.html #}
-{# ◆ block content を置き換え #}
-{# ... #}
-    <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
     {% if comment.user_id == current_user.id or current_user.is_admin %}
     <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
     <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}" class="d-inline"
@@ -396,20 +410,50 @@ poetry run flask shell
     </form>
     {% endif %}
     <div>{{ comment.content|nl2br }}</div>
+  </div>
+  {% else %}
+  <p class="text-muted">まだコメントはありません。</p>
+  {% endfor %}
+</div>
 {# ... #}
 ```
 
-真ん中の `{% if %}` の条件は、Comment の `can_edit` と同じ「書いた本人か管理者か」です。条件に合わない人の画面には、ボタンそのものが出ません。押せないボタンを見せないためで、守りの本体は Step 1 のビューの入口です。
+`{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 18 行を差し込みます。
 
-削除は `<a>` のリンクではなく `<form method="post">` にしました。Step 1 の `delete_comment` が POST しか受け付けないからです。`onsubmit="return confirm(…)"` は、送る前にブラウザの小窓で確かめる書き方です（Day 18）。「キャンセル」を押すと `false` が返り、フォームは送られません。
+`{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
 
-`class="d-inline"` は、フォームを前の文字の続きに並べる Bootstrap の指定です。これが無いと、「削除」だけが次の行に落ちます。
+`{% if comment.user_id == current_user.id or current_user.is_admin %}` で、「編集」と「削除」を出す人を決めます。条件は `can_edit` と同じ 2 人（書いた本人と管理者）です。
 
-#### 投稿の欄を置く
+| 見ている人 | 自分のコメント | ほかの人のコメント |
+|-----------|--------------|------------------|
+| 一般のユーザー | 編集・削除が出る | 何も出ない |
+| 管理者 | 編集・削除が出る | 編集・削除が出る |
 
-最後に `block content` を置き換えて、一覧の下に投稿のフォームを足します。
+`can_delete` はタスクを作った人にも削除を許していますが、ボタンを出す条件は編集と同じ 2 人です。タスクを作った人の画面には、ほかの人のコメントの「削除」は出ません。
 
-```jinja
+この `if` は見せ方を決めるだけです。Step 1 で書いたとおり、送られた操作を止めるのはビュー関数の `can_edit` と `can_delete` です。
+
+削除のフォームは、Day 22 のメンバーを外すボタンと同じ作りです。`onsubmit="return confirm(…)"` で確かめの小窓を出し、「キャンセル」なら送りません。`csrf_token()` は合言葉を書き出す関数で、フォームクラスを使わないボタンだけのフォームで使います。
+
+#### 本文を nl2br で出す
+
+本文は `{{ comment.content|nl2br }}` の形で出します。`nl2br` は Day 17 に作ったフィルターで、2 つのことをします。
+
+```mermaid
+flowchart LR
+    A["1行目です<br>（改行）<br>2行目に &lt;b&gt;太字&lt;/b&gt;"] -->|"1. escape"| B["&amp;lt;b&amp;gt; のように<br>無害な文字に直す"]
+    B -->|"2. 改行を &lt;br&gt; に"| C["画面では 2 行に分かれ<br>&lt;b&gt; は文字のまま出る"]
+```
+
+コメントは、ログインした人なら誰でも書けます。本文に `<script>` のような HTML の命令を書かれても、ほかの人の画面では動かない作りにします（Day 17 の XSS）。`nl2br` は先に `<` を `&lt;` に直し、その後で改行を `<br>` にします。順番が逆だと、利用者が書いた `<` まで HTML として残ってしまいます。
+
+`nl2br` を付けずに `{{ comment.content }}` と書くと、Jinja の自動エスケープで `<` は直ります。ただ改行は HTML では空白 1 つの扱いなので、2 行に書いたコメントが 1 行につながって出ます。
+
+#### 投稿のフォーム
+
+もう一度 `block content` を置き換えて、一覧の下にフォームを足します。
+
+```html
 {# filepath: app/templates/task/detail.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
@@ -422,49 +466,59 @@ poetry run flask shell
     <button type="submit" class="btn btn-primary">コメント投稿</button>
   </form>
 </div>
-{% endblock %}
+{# ... #}
 ```
 
-このフォームは `CommentForm` の部品（`form.content()` など）を使わず、HTML で直接書きました。それでも Step 1 の `CommentForm()` で受け取れます。フォームクラスが見るのは、届いた値の `name` だからです。
+`{% endfor %}` と `</div>` の 2 行は今ある行です。その間に、空行と `<form …>` から `</form>` までの 6 行を差し込みます。
 
-| `name` | 受け取る欄（Day 23 の CommentForm） |
-|--------|-----------------------------------|
-| `csrf_token` | Flask-WTF が自動で足す CSRF の欄 |
-| `task_id` | `task_id = HiddenField(…)` |
-| `content` | `content = TextAreaField(…)` |
+このフォームは、Step 1 の `CommentForm` のクラスで書き出さず、HTML を直接書いています。それでも `CommentForm` で読めるのは、欄の `name` がクラスの欄の名前とそろっているからです。
 
-`name` の綴りが 1 字でも違うと、フォームはその欄を「空」と読みます。`task_id` の値には `{{ task.id }}` で、今開いているタスクの番号を入れます。どのタスクへのコメントかを、見えない欄でビューに伝えるためです。
+| HTML の欄 | `CommentForm` の欄 | 入る値 |
+|-----------|------------------|--------|
+| `name="csrf_token"` | `csrf_token`（FlaskForm が持つ） | 合言葉 |
+| `name="task_id"` | `task_id`（`HiddenField`） | このタスクの番号 |
+| `name="content"` | `content`（`TextAreaField`） | 打った本文 |
 
-`<textarea>` の `required` は、空のまま「コメント投稿」を押すとブラウザが止める指定です。空白だけは止めないので、そこは Step 1 の `validate_on_submit()` が断ります。
+`required` は、空のまま「コメント投稿」を押すとブラウザが止める印です。ただし空白だけを打つと、ブラウザは通します。そのときは `CommentForm` の `DataRequired` が断ります。ブラウザの確かめは打ち間違いを早く知らせるためのもので、守りはサーバーの確かめです。
+
+```mermaid
+sequenceDiagram
+    participant B as ブラウザ
+    participant F as Flask（comment_bp）
+    participant D as データベース
+    B->>F: POST /comments/add（csrf_token・task_id・content）
+    F->>F: validate_on_submit・権限の確かめ
+    F->>D: INSERT INTO comments
+    F-->>B: 302 /tasks/1/ へ
+    B->>F: GET /tasks/1/
+    F->>D: task.comments を読む
+    F-->>B: コメント欄のある詳細画面
+```
 
 #### 確認方法
 
-`poetry run flask run --debug` で起動し、ログインしてタスクの詳細画面を開きます。
-
-![ブラウザに werkzeug.routing.exceptions.BuildError と Could not build url for endpoint 'comment.edit_comment' の文が出たエラー画面](./screenshots/day24/build-error.png)
+`poetry run flask run --debug` で起動し、はなこ（`hanako@example.com`）でログインして、ナビの「タスク」から `11月号の原稿を書く` を開きます。まだ `comment_bp` を登録していないので、画面はエラーになります。
 
 ```text
 werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'comment.edit_comment' with values ['comment_id']. Did you mean 'project.edit' instead?
 ```
 
-この時点ではエラーが出るのが正しい状態です。`url_for('comment.edit_comment', …)` は、登録された URL の一覧から `comment.edit_comment` を探します。`comment_bp` をまだ登録していないので見つからず、URL を作れません。昨日 `flask shell` で作ったコメントがあると、ボタンの行の `url_for` で止まります。コメントが無いタスクでも、投稿の欄の `url_for('comment.add_comment')` で同じエラーになります。Ctrl+C で止め、Step 4 へ進みます。
+今の時点では、これが正しい結果です。`url_for('comment.edit_comment', …)` は「`comment` の Blueprint の `edit_comment` の URL を作って」という意味です。`create_app` がまだ `comment_bp` を知らないので、URL を作れずに止まりました。Day 23 で作ったコメントが 1 件あるので、一覧の中の「編集」のリンクで先に止まります。コメントが 1 件も無いタスクでは、`'comment.add_comment'` の名前で同じエラーが出ます。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
-- `detail.html` の `</table>` の下に、`コメント` の見出しから `</form>` までが入っている
-- 詳細画面を開くと `BuildError` が出て、`comment.` で始まる名前が書かれている
+- 詳細画面が `BuildError` になり、`'comment.edit_comment'` か `'comment.add_comment'` の名前が出る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endblock'.` で始まり、`'endfor'` を含む文 | `{% endfor %}` を書き忘れた | 1 つ目のコードの `{% else %}` の 2 行下に `{% endfor %}` があるかを見る |
-| `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endfor'.` で始まり、`'endif'` を含む文 | 2 つ目のコードの `{% endif %}` を書き忘れた | `</form>` の下に `{% endif %}` があるかを見る |
-| `BuildError` の文に `comment.` ではなく `task.` で始まる名前が出る | `url_for` の名前の綴りを変えてしまった | 詳細画面の上の方の `url_for('task.…')` の行を、Day 19 のコードと見比べる |
+| `jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'endblock'. Jinja was looking for the following tags: 'endfor' or 'else'.` | `{% endfor %}` を消した、または打っていない | 1 つ目のコードの `{% else %}` の 2 行下に `{% endfor %}` を戻す |
+| `BuildError` の名前が `'comment.edit_coment'` のように綴りが違う | `url_for` の中の関数の名前を打ち間違えた | Step 1 の関数の名前（`edit_comment`・`delete_comment`・`add_comment`）と見比べる |
 
 ### Step 4: comment_bp を登録する（9分）
 
-Step 3 のエラーを消すには、Step 1 の `comment_bp` を `create_app` に登録します。Day 6 で `main_bp` を登録したのと同じ 2 行です。
+Step 3 のエラーを消すために、`create_app` に `comment_bp` を登録します。Day 19 で `task_bp` を足したときと同じ 2 か所に、1 行ずつ足します。
 
 ```python
 # filepath: app/__init__.py
@@ -481,20 +535,20 @@ Step 3 のエラーを消すには、Step 1 の `comment_bp` を `create_app` �
 # ...
 ```
 
-`# ◆ create_app を置き換え` は「`create_app` の中身を、このコードで置き換える」という印です。`# ...` の 3 か所は、そこにある行をそのまま残します。`# ...` のすぐ上と下の行は今あるままの行で、足す場所の目印になります。足すのは次の 3 行だけです。
+足すのは 3 行です。
 
-| 足す行 | 入る場所 |
-|--------|---------|
-| 空行と `from app.routes.comment import comment_bp` | `format_time` のフィルターの `return` の下、`from app.routes.main …` の上 |
-| `app.register_blueprint(comment_bp)` | `app.register_blueprint(user_bp)` の下 |
+| どこに | 足す行 |
+|-------|-------|
+| `format_time` のフィルターの最後の `return f"…"` と `from app.routes.main …` の間 | 空行と `from app.routes.comment import comment_bp` |
+| `app.register_blueprint(user_bp)` と `app.register_blueprint(project_bp)` の間 | `app.register_blueprint(comment_bp)` |
 
-`from app.routes.comment import comment_bp` を `create_app` の中に書くのは、ほかの Blueprint と同じ理由です。`comment.py` は 4 行目で `from app import db` を読みます。ファイルの頭で読むと、`app/__init__.py` がまだ `db` を作り終える前に `comment.py` が `db` を探してしまいます。関数の中なら、`db` ができた後に読まれます。
+ほかの行はそのままです。import の行は名前の ABC 順（comment → main → project → task → user）に並べます。
 
-`register_blueprint` の順番は、URL の決まり方には関わりません。`/comments` で始まる URL は `comment_bp` しか持っていないからです。
+`register_blueprint` を呼ぶと、`comment_bp` の 3 つの URL がアプリに加わります。`url_for('comment.add_comment')` も、ここで初めて `/comments/add` を返せるようになります。
 
 #### 確認方法
 
-登録された URL の一覧を出します。
+アプリが知っている URL の一覧を出す命令 `flask routes` を打ちます。
 
 ```text
 poetry run flask routes
@@ -509,34 +563,32 @@ comment.edit_comment       GET, POST  /comments/<int:comment_id>/edit
 main.index                 GET        /
 ```
 
-一覧の頭に `comment.` で始まる 3 行が増えました。`main.index` の下には、プロジェクト・タスク・ユーザーの行が続きます（ここでは省きました）。Step 3 の `url_for('comment.edit_comment', …)` は、この一覧の 3 行目から URL を作ります。
+先頭の 3 行に `comment.` で始まる行が並べば、登録できています。続きにはプロジェクト・タスク・ユーザーの行が並びます。`Methods` の列で、投稿と削除は `POST` だけだと分かります。
 
-`poetry run flask run --debug` で起動し直して、タスクの詳細画面を開きます。
-
-![タスクの詳細画面の下に「コメント」の見出しがあり、hanako の「見出し案を3つ書きました」に編集と削除のリンクが付き、その下に入力欄が並ぶ](./screenshots/day24/comments-first.png)
-
-`BuildError` が消え、詳細の表の下に「コメント」の見出しが出ました。Day 23 の Step 7 で `flask shell` から作ったコメントが 1 件並びます。自分のコメントなので「編集」と「削除」も出ています。コメントが無いタスクを開くと「まだコメントはありません。」が出ます。確かめたら Ctrl+C で止めます。
+続けて `poetry run flask run --debug` で起動し、`11月号の原稿を書く` の詳細画面を開き直します。表の下に「コメント」の見出しが出て、Day 23 に `flask shell` で作った `見出し案を3つ書きました` が並びます。自分のコメントなので「編集」と「削除」も出ます。その下に入力欄と「コメント投稿」のボタンが出ます。ここで手元の作業は一区切りです。Ctrl+C で止めます。
 
 #### 確認ポイント
 
-- `flask routes` に `comment.add_comment`・`comment.delete_comment`・`comment.edit_comment` の 3 行が出る
-- タスクの詳細画面にコメントの見出しと投稿の欄が出る
+- `flask routes` に `comment.add_comment`・`comment.edit_comment`・`comment.delete_comment` の 3 行が出る
+- 詳細画面に「コメント」の見出しと、Day 23 のコメントが出る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `NameError: name 'comment_bp' is not defined` | `register_blueprint(comment_bp)` は書いたが、import の行が無い | `from app.routes.comment import comment_bp` を `from app.routes.main …` の上に足す |
-| `flask routes` に `comment.` の行が出ない | `register_blueprint(comment_bp)` の行が無い。または保存していない | `app.register_blueprint(user_bp)` の下に足して保存する |
-| `ImportError: cannot import name 'db' from 'app'` で始まる文 | import の行を `create_app` の外（ファイルの頭）に書いた | 行を消し、`create_app` の中の `from app.routes.main …` の上に書き直す |
+| 詳細画面が `BuildError` のまま | `app.register_blueprint(comment_bp)` の行が無い。またはファイルを保存していない | 保存して起動し直す。Ctrl+C で止めてから `poetry run flask run --debug` を打ち直す |
+| `NameError: name 'comment_bp' is not defined` | `register_blueprint` の行だけ足して、`from app.routes.comment import comment_bp` の行が無い | `from app.routes.main …` の行の上に import の行を足す |
+| `ValueError: The name 'comment' is already registered for this blueprint.` で始まる文 | `register_blueprint(comment_bp)` の行を 2 回書いた | 2 行のうち 1 行を消す |
 
 ### Step 5: render.yaml を書く（branch は main）（24分）
 
-ここから後半の公開です。Render には、ブラウザの画面で 1 つずつ設定を選んで公開する方法もあります。この教材では、設定をファイルに書いて GitHub に置く方法を使います。Render はこのファイルを Blueprint（Render が読む、作る物の一覧を書いた指示書）として読み、Web サービスとデータベースを一度に作ります。
+ここから公開の準備です。Render に「どうやって部品を入れ、どうやって起動するか」を伝えるファイル `render.yaml` を書きます。
 
-ファイルに書く理由は 2 つあります。画面で選んだ設定は、何を選んだかが後から見えません。ファイルなら Git の記録に残り、間違えたら直して push し直せます。もう 1 つは、教材のとおりに打てば誰でも同じ設定になることです。
+Render は Blueprint（`render.yaml` を読んで、サーバーとデータベースをまとめて用意する仕組み）で、このファイルを読みます。
 
-プロジェクトのいちばん上のフォルダ（`app` と同じ並び）に `render.yaml` を作ります。Flask の `app` の中ではありません。Render はリポジトリのいちばん上にある `render.yaml` を探すからです。
+Day 6 から使ってきた Flask の Blueprint（`comment_bp` のような、ルートのまとまり）とは、名前が同じだけの別の物です。この Day の後半で「Blueprint」と書いたら、Render の仕組みのほうを指します。
+
+置き場所は `config.py` や `gunicorn.conf.py` と同じ、`redmine-clone` のいちばん上です。VS Code の左の一覧で `redmine-clone` の何も無いところを右クリックし、`New File...` を選んで `render.yaml` と打ちます。
 
 ```text
 redmine-clone/
@@ -547,11 +599,21 @@ redmine-clone/
 └── render.yaml   ← 今日作る
 ```
 
-YAML（ヤムル。字下げで入れ子を表す設定ファイルの書き方）は、行の頭の空白の数で意味が変わります。Python と同じく、空白の数をそろえて打ちます。タブは使えません。
+#### YAML の書き方
 
-40 行あるので、3 つのコードに分けて書きます。
+`render.yaml` は YAML（ヤムル）という書き方のファイルです。Python ではありません。最初に 3 つの決まりだけ覚えます。
 
-#### Web サービスの名前と、build と start の命令
+| 書き方 | 意味 | 例 |
+|--------|------|-----|
+| `名前: 値` | 名前に値を結び付ける | `name: redmine-clone` |
+| 字下げ（空白 2 つずつ） | 上の行の中身であることを表す | `envVars:` の下の行は envVars の中身 |
+| `- ` で始まる行 | リストの 1 つ分 | `- key: PYTHON_VERSION` で 1 つの環境変数 |
+
+字下げは空白で打ちます。Tab キーで字下げすると、Render がファイルを読めません。`#` から行の終わりまではコメント（読む人へのメモ）で、Render は読みません。
+
+#### web サービスの作り方
+
+40 行あるので、2 つのコードに分けて書きます。
 
 ```yaml
 # filepath: render.yaml
@@ -570,50 +632,6 @@ services:
     # 起動の前段に置く。upgrade が失敗したら gunicorn は起動せず、ヘルスチェックが通らないので切り替わらない。
     startCommand: flask db upgrade && gunicorn -c gunicorn.conf.py "app:create_app()"
     branch: main
-```
-
-YAML の `#` から行の終わりまでは、Python と同じくメモ（コメント）です。Render は読みません。
-
-`services:` の下の `- type: web` から始まる塊が、Web サービス（ブラウザからの頼みに答えるアプリ）1 つ分です。`-` は「一覧の 1 つ目」の印です。
-
-| 行 | 意味 |
-|----|------|
-| `name: redmine-clone` | Render の画面に出るサービスの名前。本番の URL の頭にも使われる |
-| `runtime: python` | Python の入ったサーバーで動かす |
-| `plan: free` | 無料の大きさ（Render の説明書では CPU 0.1 個分・メモリ 512MB）で動かす |
-| `buildCommand` | コードを取ってきた後に 1 回だけ打つ命令。部品を入れる |
-| `startCommand` | アプリを起動する命令 |
-| `branch: main` | GitHub の `main` ブランチのコードを使う |
-
-`buildCommand: |` の `|` は「次の行から、字下げした行を 1 行ずつ命令として打つ」という印です。3 行の命令が上から順に打たれます。
-
-1 行目の `poetry --version` は Poetry の版を出すだけの命令です。Render のログに版が出るので、どの Poetry で入れたかが後から分かります。
-
-2 行目の `poetry install --only main --no-interaction` は、Day 3 の `poetry install` と同じく部品を入れます。`--only main` で、pytest や black のような開発のときだけ使う部品を外します。本番では使わないからです。`--no-interaction` は、途中で質問が出ても止まらずに進める指定です。Render の build には、答えを打つ人がいません。
-
-3 行目の `mkdir -p instance logs uploads` はフォルダを作る命令です。`instance` は `create_app` も起動のときに作るので、ここで作らなくても困りません。`logs` と `uploads` は、今のアプリでは使っていません。
-
-`startCommand` の `&&` は「左の命令が成功したときだけ、右の命令を打つ」という意味です。
-
-```mermaid
-flowchart LR
-    A["flask db upgrade"] -->|成功| B["gunicorn で起動"]
-    A -->|失敗| C["起動しない<br>前の版が動き続ける"]
-```
-
-`flask db upgrade` は、Day 9 から手元で打ってきた命令と同じです。本番の PostgreSQL は最初は空です。`migrations/versions` の記録を古い順に当てて、`user` から `comments` までの表を作ります。2 回目からの起動では、まだ当てていない記録だけを当てます。新しい記録が無ければ何もしません。
-
-`gunicorn -c gunicorn.conf.py "app:create_app()"` は、手元で gunicorn を試したときと同じ起動の命令です。`flask run` は 1 人で試すための開発用のサーバーで、本番では使いません（Day 14）。`gunicorn.conf.py` の `bind` は、Render が環境変数 `PORT` で渡す番号で待ち受けます。
-
-コメントにある `preDeployCommand` は、build の後・起動の前に 1 回だけ打つ命令を書く欄です。説明書によると有料の plan だけで使えます。無料で使うので、`flask db upgrade` を `startCommand` の前に置きました。
-
-#### 環境変数のうち、Python と Poetry の版
-
-```yaml
-# filepath: render.yaml
-# ◆ ファイル全体を置き換え
-# ...
-    branch: main
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.6
@@ -625,23 +643,85 @@ flowchart LR
         value: "false"
 ```
 
-`# ◆ ファイル全体を置き換え` は「ファイルの 1 行目から最後の行までを、このコードで置き換える」という印です。先頭の `# ...` は `branch: main` の行までをそのまま残す意味です。印の行と `# ...` の行は打ちません。
+1 行目の `# filepath: render.yaml` は書き込み先の印で、打ちません。
 
-`envVars:` の下には、本番のサーバーに渡す環境変数（Day 5 の `.env` に書いたような、アプリの外から渡す設定）を `- key:` と `value:` の組で並べます。手元の `.env` は Git に入れていないので、Render には届きません。本番で使う値は、ここに書くか Render に作らせます。
+`#` で始まるコメントの行には、まだ説明していない言葉が 4 つ出てきます。コメントは Render が読まないので、意味が分からなくても写したとおりに打てば動きます。
 
-| key | value | 意味 |
-|-----|-------|------|
-| `PYTHON_VERSION` | `3.14.6` | Render が使う Python の版。Day 1 で入れた 3.14 にそろえる |
-| `POETRY_VERSION` | `2.5.1` | Render が使う Poetry の版。Day 3 で入れた版にそろえる |
-| `POETRY_VIRTUALENVS_CREATE` | `"false"` | Poetry に `.venv` を作らせない |
+| コメントの言葉 | 意味 |
+|------|------|
+| ランタイム | Render が用意する、Python などが入った実行の環境。`runtime: python` の行で選ぶ |
+| ビルドログ | Render が buildCommand を流したときの出力の記録。Step 7 で Render の画面で読む |
+| tracked | Git が記録している（GitHub にも送っている）ファイル。`poetry.toml` は記録に入っている |
+| ヘルスチェック | サーバーが返事をできるかを、外から決まった URL で確かめること。startCommand の節で取り上げる |
 
-Render の説明書（[Setting Your Python Version](https://render.com/docs/python-version)、2026 年 11 月 2 日に確認）によると、`PYTHON_VERSION` には `3.14.6` のように 3 つの数まで書きます。書かないと Render の決めた版で動きます。手元と同じ版を書いておけば、「手元では動くのに本番では動かない」の原因を 1 つ減らせます。
+`services:` の下が、Render に作らせる web サービス（ブラウザからのリクエストを受けて画面を返すサーバー）です。
 
-`POETRY_VIRTUALENVS_CREATE` が要るのは、手元の `poetry.toml` に `create = true` と `in-project = true` があるからです。手元では、この設定で部品をプロジェクトの中の `.venv` に入れ、`poetry run` で使ってきました（Day 3）。`startCommand` は `poetry run` を付けずに `flask` と `gunicorn` を打ちます。部品が `.venv` に入ったままだと、Render の Python からは見えません。`"false"` を渡して、部品を Render の Python に直接入れさせます。環境変数は `poetry.toml` より優先されます。
+| 名前 | 値 | 意味 |
+|------|-----|------|
+| `type` | `web` | ブラウザから開ける web サービスを作る |
+| `name` | `redmine-clone` | Render の画面でサービスを見分ける名前 |
+| `runtime` | `python` | Python が入ったサーバーを使う |
+| `plan` | `free` | 料金のかからない plan で作る。使える範囲に制限がある（下で説明する） |
+| `branch` | `main` | GitHub のどのブランチのコードを使うか |
 
-`"false"` を `"` で囲んだのは、YAML が囲まない `false` を「文字」ではなく「真偽の値」と読むからです。環境変数は文字で渡すものなので、文字の `"false"` にします。
+free の plan で何がどこまで使えるかは、Render の料金の案内のページ（Pricing）と、説明書（Docs）の free の plan を説明したページに書いてあります。中身は Render の都合で変わるので、この教材には写しません。ファイルの下のほうの `databases:` の `plan: free` も同じで、無料のデータベースには、使える量の制限や、一定の期間で使えなくなる期限が付くことがあります。
 
-#### データベースと鍵
+Render の画面で、有料の plan へ切り替えるように求められたり、支払いの情報を入れるように求められたりしても、お金を払う必要はありません。そこで本番の作業を止めて、Step 7 の「本番に載せられないときの進め方」のとおり、手元で続けます。Day 25 から Day 30 の機能は、どれも手元の `flask run` で作って確かめられます。
+
+`main` は、Day 18 に GitHub へ送ったブランチの名前です。手元の `git status` の 1 行目が `On branch main` なら、このままで合っています。違うブランチの名前を書くと、push しても Render はそのコードを使いません。
+
+#### buildCommand: 部品を入れる
+
+`buildCommand` は、新しいコードを受け取ったときに 1 回だけ流す命令です。`|` は「次の行から、字下げの続く行を 1 行ずつの命令として並べる」という YAML の書き方です。3 つの命令が上から順に動きます。
+
+| 命令 | すること |
+|------|---------|
+| `poetry --version` | 使う Poetry の版をログに出す。ログを読むときの手がかりになる |
+| `poetry install --only main --no-interaction` | `pyproject.toml` の部品を入れる。`--only main` は pytest などの開発用の部品を入れない指定。`--no-interaction` は途中で質問を出さない指定 |
+| `mkdir -p instance logs uploads` | 3 つのフォルダを作る。`instance` は `create_app` も作る。`logs` と `uploads` は今のアプリでは使っていない |
+
+`logs` と `uploads` を使わないのに作るのは、この教材のアプリの元になった版の buildCommand にこの行があり、そのまま残しているからです。空のフォルダが 2 つ増えるだけで、アプリの動きは変わりません。写すコードと 1 字ずつ見比べやすいように、この行もそのまま打ちます。
+
+コメントの「build では DB に触れない」は、buildCommand でデータベースを使わないという決め事です。表を作る命令は次の startCommand に置きます。
+
+#### startCommand: 表を作ってから起動する
+
+`startCommand` は、サーバーを起動するたびに流す命令です。`&&` で 2 つの命令をつないでいます。
+
+```mermaid
+flowchart LR
+    A["flask db upgrade"] -->|成功| B["gunicorn -c gunicorn.conf.py<br>&quot;app:create_app()&quot;"]
+    A -->|失敗| C["gunicorn は起動しない"]
+    B --> D["リクエストを受け付ける"]
+```
+
+`&&` は「左の命令が成功したときだけ、右の命令を動かす」という印です。
+
+左の `flask db upgrade` は、Day 9 から使ってきた命令です。`migrations/versions` の記録を本番のデータベースに当てて、表を最新の形にします。初めてのデプロイでは、空のデータベースに Day 9・14・15・16・23 の 5 本の記録が順に当たり、すべての表ができます。2 回目からは、まだ当てていない記録だけが当たります。新しい記録が無ければ、何もせずに次へ進みます。
+
+右の `gunicorn` は Day 14 で手元で起動した本番用のサーバーです。`-c gunicorn.conf.py` で Day 14 の設定ファイルを読みます。そこに書いた `bind` の `PORT` で、Render が渡すポートで待ち受けます。
+
+表の作成を build ではなく起動の前に置いた理由が、コメントに書いてあります。Render には起動の前に 1 回だけ流す `preDeployCommand` という欄もあります。ただ、Render の説明書では有料の plan だけで使えるとされています。そこで、どの plan でも流れる startCommand の先頭に置きました。
+
+コメントの後半の「ヘルスチェックが通らないので切り替わらない」は、今日のファイルには当てはまりません。Render にヘルスチェックの URL を伝えるには、`render.yaml` に `healthCheckPath` という行を書きます。このコメントは、その行がある形のファイルに合わせて書かれたものです。あなたの `render.yaml` にはこの行が無く、この教材の後の Day でも足しません。コメントのうち大事なのは前半です。`upgrade` が失敗すれば gunicorn は起動しないので、表がそろっていないアプリがリクエストを受け付けることはありません。
+
+#### Python と Poetry の版
+
+`envVars` は、本番のサーバーに渡す環境変数（Day 5 で見た、パソコンやサーバーが持つ名前つきの値）の一覧です。`- key:` で始まる 1 つ分が、1 つの環境変数です。
+
+| `key` | `value` | 意味 |
+|-------|---------|------|
+| `PYTHON_VERSION` | `3.14.6` | Render で使う Python の版。`pyproject.toml` の `python = ">=3.14,<3.15"` に合わせる。Render は `3.14` ではなく、最後の数まで書いた版を求める |
+| `POETRY_VERSION` | `2.5.1` | Render の Python に入っている Poetry の版を選ぶ。`poetry.lock` を作った版と合わせる |
+| `POETRY_VIRTUALENVS_CREATE` | `"false"` | 部品を `.venv` に入れず、Render が起動に使う Python へ直接入れる |
+
+手元の `poetry.toml` は、部品を `redmine-clone/.venv` に入れる設定です。手元では `poetry run` を付けると `.venv` の Python が動くので、それで困りません。本番の startCommand には `poetry run` がありません。部品を `.venv` に入れると、起動に使う Python から部品が見つからないおそれがあります。環境変数は `poetry.toml` より強く効くので、本番だけ `.venv` を作らない設定にできます。
+
+`"false"` を `"` で囲んだのは、YAML が囲まない `false` を「正しくない」を表す値として読むからです。環境変数は文字なので、`false` という文字のまま渡します。
+
+#### データベースと秘密の値
+
+`render.yaml` を置き換えて、残りの 16 行を足します。
 
 ```yaml
 # filepath: render.yaml
@@ -666,30 +746,45 @@ databases:
     ipAllowList: []
 ```
 
-先頭の `# ...` は `value: "false"` の行までを残します。
+`# ◆ ファイル全体を置き換え` は「ファイル全体を、このコードで置き換える」という印です。`# ...` は「ここまでの行はそのまま」です。`value: "false"` の行は今ある行で、足す場所の目印です。その下に `- key: DATABASE_URL` から最後の `ipAllowList: []` までを足します。
 
-ファイルの下の `databases:` が、PostgreSQL のデータベース 1 つ分です。`name: redmine-db` で名前を付け、`plan: free` で無料の大きさにします。`ipAllowList: []` は、Render の外からこのデータベースにつなぐのを全部断る指定です（`[]` は空の一覧）。データベースに話しかけるのは、同じ Render の中の Web サービスだけだからです。
+`databases:` は、Render に作らせるデータベースです。行の頭に空白を入れず、`services:` と同じ深さで書きます。
 
-| key | 書き方 | 入る値 |
-|-----|--------|--------|
-| `DATABASE_URL` | `fromDatabase` | `redmine-db` につなぐための URL（`postgresql://` で始まる） |
-| `SECRET_KEY` | `generateValue: true` | Render が作った、でたらめな長い文字 |
-| `FLASK_APP` | `value` | `flask` の命令が読むアプリ（`app` のフォルダ） |
-| `FLASK_ENV` | `value` | `production` の文字 |
+| 名前 | 値 | 意味 |
+|------|-----|------|
+| `name` | `redmine-db` | データベースの名前。上の `fromDatabase` の `name` と同じ名前にする |
+| `plan` | `free` | 料金のかからない plan で作る |
+| `ipAllowList` | `[]` | Render の外から直接つなげる相手の一覧。空のリストにして、外からの接続を許さない。アプリは Render の中からつなぐ |
 
-`fromDatabase` は「下の `databases:` で作るデータベースの、`connectionString`（つなぐための URL）を入れる」という書き方です。データベースのパスワードを自分で打たずに済みます。届いた URL は、Day 12 の `normalize_database_url` が `postgresql+psycopg://` に書き換えてから使います。
+残りの環境変数は次のとおりです。
 
-`SECRET_KEY` は Day 5 で作った、ログインの Cookie に署名する鍵です。手元の `.env` の値を本番に使い回すと、鍵を知っている人が誰のログインでも作れてしまいます。`generateValue: true` で、Render に本番だけの鍵を作らせます。鍵は Render の中にだけあり、GitHub には残りません。
+| `key` | 書き方 | 意味 |
+|-------|-------|------|
+| `DATABASE_URL` | `fromDatabase` | `redmine-db` に接続する URL（`property: connectionString`）を、Render が入れる |
+| `SECRET_KEY` | `generateValue: true` | Render が乱数の値を作って入れる |
+| `FLASK_APP` | `"app"` | `flask` の命令が動かすアプリ。手元の `.env` の `FLASK_APP=app` と同じ値 |
+| `FLASK_ENV` | `"production"` | 本番の印の名前。今の Flask（3.1）はこの名前を読まないので、動きは変わらない |
 
-`FLASK_APP` は手元の `.env` と同じ値です。`startCommand` の `flask db upgrade` に、どのアプリの表を作るかを伝えます。
+`DATABASE_URL` には、データベースのパスワードを含む URL が入ります。この値を `render.yaml` に直接書くと、GitHub に送られてしまいます。`fromDatabase` なら、Render が自分で作ったデータベースの URL を、自分で入れます。届いた `postgresql://…` の URL は、Day 12 の `normalize_database_url` が `postgresql+psycopg://…` に書き換えます。
 
-`FLASK_ENV` の行は、今の Flask（3.x）では読まれません。昔の Flask が開発用と本番用の切り替えに使っていた名前です。この行を消しても動きは変わりません。本番で `debug` を切るのは、`gunicorn` が `--debug` を付けずに起動するからです。そのとき Day 19 の `SESSION_COOKIE_SECURE` は `True` になり、Cookie は HTTPS でしか送られません。Render の URL は `https://` なので、ログインはそのまま使えます。
+`SECRET_KEY` も同じ理由です。Day 5 で、鍵の値は記録に入れないと決めました。`generateValue: true` にすると、値はファイルと GitHub のどちらにも残りません。
 
-`autoDeploy: true` は、`main` に push があるたびに Render が作り直す指定です。明日からの Day は、push するだけで本番が新しくなります。
+`FLASK_APP` が要るのは、`.env` が GitHub に送られていないからです（Day 18 で、`.gitignore` が外したのを見ました）。手元で `.env` に書いていた値のうち、本番で要るものはここで渡します。
 
-#### 確認方法（macOS・Linux）: Render と同じ命令を手元で打つ
+`autoDeploy: true` は、`main` に push があるたびに Render が新しいコードでデプロイし直す指定です。Day 25 からは、push するだけで本番が新しくなります。
 
-`startCommand` と同じ命令を手元で打ち、命令の綴りに間違いが無いかを確かめます。gunicorn は Windows では動かないので（Day 14）、Windows の人はこの確認を飛ばし、次の Step へ進みます。
+本番で守ることも、これで最後の 1 つがそろいます。
+
+| 本番で守ること | 本番でどうなるか |
+|---------------|----------------|
+| デバッグを切る | startCommand は `--debug` を付けない gunicorn |
+| `SECRET_KEY` を環境変数で渡す | `generateValue` で Render が作る |
+| Cookie を HTTPS だけで送る | `--debug` が無いので Day 19 の `SESSION_COOKIE_SECURE` が `True`。本番の URL は `https://` |
+| データベースを PostgreSQL にする | `fromDatabase` の `DATABASE_URL` |
+
+#### 確認方法（macOS・Linux）: startCommand を手元で流す
+
+Render の上で流れるのと同じ命令を、手元で流してみます。手元では `poetry run` を付けます。
 
 ```text
 poetry run flask db upgrade && poetry run gunicorn -c gunicorn.conf.py "app:create_app()"
@@ -698,117 +793,145 @@ poetry run flask db upgrade && poetry run gunicorn -c gunicorn.conf.py "app:crea
 ```text
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
-[2026-11-02 12:20:00 +0000] [21272] [INFO] Starting gunicorn 21.2.0
-[2026-11-02 12:20:00 +0000] [21272] [INFO] Listening at: http://0.0.0.0:8000 (21272)
-[2026-11-02 12:20:00 +0000] [21272] [INFO] Using worker: sync
-[2026-11-02 12:20:00 +0000] [21274] [INFO] Booting worker with pid: 21274
-[2026-11-02 12:20:00 +0000] [21275] [INFO] Booting worker with pid: 21275
+[2026-11-01 00:45:11 +0000] [23726] [INFO] Starting gunicorn 21.2.0
+[2026-11-01 00:45:11 +0000] [23726] [INFO] Listening at: http://0.0.0.0:8000 (23726)
+[2026-11-01 00:45:11 +0000] [23726] [INFO] Using worker: sync
+[2026-11-01 00:45:11 +0000] [23740] [INFO] Booting worker with pid: 23740
+[2026-11-01 00:45:11 +0000] [23741] [INFO] Booting worker with pid: 23741
 ```
 
-手元では `poetry run` を付けます。手元の部品は `.venv` に入っているからです。`Running upgrade` の行が出ないのは、手元のデータベースにはもう全部の記録が当たっているからです。Render の最初の起動では、`Running upgrade` の行が記録の数だけ出ます。
+上の 2 行が `flask db upgrade` の出力です。手元の `instance/site.db` には、Day 23 までの記録がすべて当たっています。だから `Running upgrade` の行は出ません。`upgrade` が成功したので、`&&` の右の gunicorn が起動しました。`Booting worker` が 2 行なのは、Day 14 の `workers = 2` のとおりです。
 
-`Listening at: http://0.0.0.0:8000` は、8000 番で待ち受けている印です。`Booting worker` が 2 行あるのは、`gunicorn.conf.py` の `workers = 2` で 2 つの係を起こしたからです。ブラウザで `http://127.0.0.1:8000/login` を開くとログインの画面が出ます。確かめたら Ctrl+C で止めます。
+ブラウザで `http://127.0.0.1:8000/login` を開くとログイン画面が出ます。確かめたら Ctrl+C で止めます。日時と番号はあなたの画面と違います。
+
+#### 確認方法（Windows）
+
+Windows では gunicorn が起動しません（Day 14 の `No module named 'fcntl'`）。Render のサーバーは Linux なので、本番では動きます。代わりに、書いたファイルが次の表の形になっているかを 1 つずつ確かめます。
+
+| 見るところ | 正しい形 |
+|-----------|---------|
+| 1 行目と `databases:` の行 | 行の頭に空白が無い |
+| `- type: web` と `- name: redmine-db` | 空白 2 つの後ろに `- ` |
+| `envVars:` の下の `- key:` | 空白 6 つの後ろに `- ` |
+| `branch:` の行 | `branch: main` |
+| 字下げ | Tab を使わず、すべて空白 |
 
 #### 確認ポイント
 
-- `render.yaml` が `app` のフォルダの中ではなく、`pyproject.toml` と同じ並びにある
-- `branch: main` と `autoDeploy: true` の行がある
-- （macOS・Linux）`Listening at: http://0.0.0.0:8000` が出る
+- macOS・Linux: `Listening at: http://0.0.0.0:8000` と `Booting worker` が 2 行出る
+- `render.yaml` が `config.py` と同じ場所にあり、`branch: main` の行がある
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `command not found` と `gunicorn` を含む行 | `&&` の右の `gunicorn` の前に `poetry run` を書き忘れた | `&&` の右も `poetry run gunicorn …` にする |
-| `[ERROR] Connection in use: ('0.0.0.0', 8000)` | 前に起動した gunicorn がまだ動いている | そのターミナルで Ctrl+C を押してから打ち直す |
+| `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外でターミナルを開いた | `cd` で `redmine-clone` に入ってから打ち直す |
+| `[ERROR] Connection in use: ('0.0.0.0', 8000)` が 1 秒ごとに出る | 前に起動した gunicorn が止まっていない | 前の gunicorn のターミナルで Ctrl+C を押してから打ち直す |
+| `ModuleNotFoundError: No module named 'fcntl'` | Windows で gunicorn を起動した | 正しい動きです。Windows の確認方法の表で見比べて先へ進む |
 
 ### Step 6: flask run で画面を開いて確かめる（10分）
 
-コメントの投稿・編集・削除を順に試し、2 人目のユーザー taro からの見え方と比べます。taro は Day 22 で社内報のメンバーに入れました。まだならメンバー画面で足しておきます。
+公開の前に、手元でコメントの投稿・編集・削除を通して確かめます。hanako（自分のユーザー）と taro の 2 人で、見え方の違いも見ます。
 
 ```text
 poetry run flask run --debug
 ```
 
-#### 投稿する
-
-自分のユーザーでログインし、ナビの「タスク」から `11月号の原稿を書く` を開きます。下の欄に次の 2 行を打ち、「コメント投稿」を押します。1 行目の終わりで Enter を押すと、欄の中で改行できます。
-
 ```text
-<b>太字</b>にはなりません
-2行目です
+ * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
 ```
 
-![上に「コメントを投稿しました！」が出て、2 件目のコメントに <b>太字</b>にはなりません と 2行目です が 2 行で並ぶ詳細画面](./screenshots/day24/comment-posted.png)
+#### hanako で投稿する
 
-上に緑の枠で `💬 コメントを投稿しました！` が出て、コメントが 2 件になります。2 件目は、`<b>` が文字のまま出て、2 行に分かれています。`nl2br` が先に `<` を `&lt;` に変え、その後で改行を `<br>` に変えたからです。
-
-ターミナルには次の 2 行が出ます。
+自分のユーザー（はなこ、`hanako@example.com`）でログインし、`11月号の原稿を書く` の詳細画面を開きます。Day 23 の最後のままなら、もうはなこでログインしています。ナビの右端が `taro` なら「ログアウト」を押してから、はなこでログインし直します。入力欄に次の 2 行を打ち、「コメント投稿」を押します。1 行目の後で Enter を押して改行します。
 
 ```text
-127.0.0.1 - - [02/Nov/2026 12:19:24] "POST /comments/add HTTP/1.1" 302 -
-127.0.0.1 - - [02/Nov/2026 12:19:24] "GET /tasks/1/ HTTP/1.1" 200 -
+1行目です
+2行目に <b>太字</b> と書きました
 ```
 
-`302` は「別の URL へ行ってください」という返事です（Day 12）。`add_comment` は保存した後に画面を作らず、詳細画面の URL を返しました。ブラウザはその URL を開き直し、新しいコメントの入った画面を受け取りました。
+上に緑の枠で `💬 コメントを投稿しました！` が出て、一覧の 2 件目に新しいコメントが増えます（今日のゴールの画像）。本文は 2 行に分かれて出ます。2 行目の `<b>太字</b>` は太字にならず、`<b>` の文字がそのまま見えます。`nl2br` が、改行を `<br>` にし、`<` を無害な文字に直したからです。
 
-続けて、欄にスペースを 3 つだけ打って「コメント投稿」を押します。
+ターミナルには次の 2 行が増えます。
 
-![上に赤い枠で「コメントを入力してください」が出たタスクの詳細画面](./screenshots/day24/comment-blank.png)
+```text
+127.0.0.1 - - [01/Nov/2026 00:44:27] "POST /comments/add HTTP/1.1" 302 -
+127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /tasks/1/ HTTP/1.1" 200 -
+```
 
-赤い枠で `❌ コメントを入力してください` が出て、コメントは増えません。ブラウザの `required` は空白を文字と数えて通しましたが、`DataRequired` は空白だけの値を空と読みます。そこで Step 1 の `for error in errors` の行が、この文を `flash` に渡しました。
+POST の `302` は、`add_comment` が保存した後に詳細画面へ送り返した印です。続く GET で、詳細画面を開き直しています。日時はあなたの画面と違います。
 
-#### 編集する
+続けて、入力欄に空白だけを打って「コメント投稿」を押します。赤い枠で `❌ コメントを入力してください` が出て、コメントは増えません。ブラウザの `required` は空白を文字として通しましたが、`DataRequired` が断りました。
 
-1 件目のコメントの「編集」を押します。
+#### 編集と削除
 
-![見出し「コメント編集」の下に投稿者 hanako と投稿日時、今の本文が入った入力欄、更新とキャンセルのボタンが並ぶ画面](./screenshots/day24/comment-edit.png)
+2 件目のコメントの「編集」を押します。「コメント編集」の見出しの下に、投稿者と投稿日時、今の本文が入った入力欄が出ます。
 
-URL は `/comments/1/edit` です。入力欄には今の本文が入っています。本文を `見出し案を3つ書きました。2つ目が本命です` に直し、「✅ 更新」を押します。詳細画面に戻り、`✅ コメントを更新しました！` が出て、1 件目の本文が変わります。
+![コメント編集の画面。投稿者 hanako と投稿日時の下に、2 行の本文が入った入力欄と、更新とキャンセルのボタンが並ぶ](./screenshots/day24/comment-edit.png)
 
-#### 削除する
+入力欄の中では `<b>` もそのままの文字で見えます。2 行目を `2行目を直しました` に書き換えて「✅ 更新」を押します。詳細画面に戻り、`✅ コメントを更新しました！` が出て、本文が直っています。
 
-2 件目のコメントの「削除」を押します。ブラウザの小窓に `本当にこのコメントを削除しますか？` が出るので、「OK」を押します。
+次に、同じコメントの「削除」を押します。「本当にこのコメントを削除しますか？」の小窓で「OK」を押すと、`🗑️ コメントを削除しました` が出て、コメントが一覧から消えます。
 
-![上に「コメントを削除しました」が出て、コメントが 1 件に戻った詳細画面](./screenshots/day24/comment-deleted.png)
+アドレスバーに `http://127.0.0.1:5000/comments/1/delete` と打って開くと、次の画面が出ます。
 
-`🗑️ コメントを削除しました` が出て、コメントは 1 件に戻ります。
+```text
+Method Not Allowed
+The method is not allowed for the requested URL.
+```
+
+アドレスバーで開くのは GET です。削除の URL は POST しか受け付けないので、Flask が 405 で断りました。コメント 1 は消えていません。
 
 #### taro から見る
 
-ナビの「ログアウト」を押し、taro でログインし直します。同じタスクを開き、`写真は私が選びます` と投稿します。
+右上の「ログアウト」を押し、taro でログインし直します（taro は Day 22 で`社内ポータルの改修（第2期）`のメンバーにしました）。同じタスクの詳細画面を開きます。
 
-![hanako のコメントには編集と削除が無く、taro のコメントにだけ編集と削除が付いた詳細画面](./screenshots/day24/comments-taro.png)
+| コメント | taro の画面 |
+|---------|-----------|
+| hanako の `見出し案を3つ書きました` | 本文だけが出る。「編集」「削除」は出ない |
+| taro がこれから書くコメント | 「編集」「削除」が出る |
 
-hanako のコメントには「編集」と「削除」が出ていません。taro が書いたコメントにだけ出ます。`detail.html` の `{% if comment.user_id == current_user.id or current_user.is_admin %}` が、行ごとに「書いた本人か」を確かめたからです。
+入力欄に `表紙の写真はこちらで用意します` と打って投稿します。taro のコメントには「編集」と「削除」が出ます。
 
-最後に、ボタンを通らずに URL を打ちます。ブラウザのアドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って開きます。1 番は hanako のコメントです。
+アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。詳細画面に戻され、赤い枠で `❌ このコメントを編集する権限がありません` が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
 
-![上に赤い枠で「このコメントを編集する権限がありません」が出たタスクの詳細画面](./screenshots/day24/comment-denied.png)
+![taro の画面。上に赤い枠で編集する権限がありませんのお知らせが出て、hanako のコメントには編集と削除が無く、taro のコメントにだけ編集と削除が出ている](./screenshots/day24/comment-denied.png)
 
-編集画面は開かず、詳細画面に戻されて `❌ このコメントを編集する権限がありません` が出ます。ボタンを隠しただけでは、URL を知っている人を止められません。止めたのは Step 1 の `edit_comment` の入口の `can_edit` です。確かめたら Ctrl+C で止めます。
+画像には hanako のコメントが 2 件写っています。作者が、2 件目を削除する前に撮ったためです。この Step のとおりに進めたあなたの画面では、2 件目を削除したので、hanako のコメントは `見出し案を3つ書きました` の 1 件だけです。
+
+```text
+127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /comments/1/edit HTTP/1.1" 302 -
+127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /tasks/1/ HTTP/1.1" 200 -
+```
+
+最後にログアウトして、hanako でログインし直します。taro のコメントに「編集」「削除」は出ません。hanako はタスクを作った人ですが、ボタンを出す条件は書いた本人と管理者だからです（Step 3）。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
-- 投稿すると `💬 コメントを投稿しました！` が出て、`<b>` が文字のまま出る
-- 空白だけを送ると `コメントを入力してください` のお知らせが出る
-- taro の画面では、hanako のコメントに「編集」と「削除」が出ない
-- taro が `/comments/1/edit` を開くと `このコメントを編集する権限がありません` のお知らせが出る
+- 2 行で打ったコメントが 2 行で出て、`<b>` が文字のまま見える
+- 空白だけの投稿で、赤い枠の「コメントを入力してください」が出る
+- 編集で本文が直り、削除で一覧から消える
+- taro の画面では hanako のコメントに「編集」「削除」が出ず、`/comments/1/edit` を開くと権限のお知らせが出る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| 投稿すると `Bad Request` と `The CSRF token is missing.` が出る | 投稿のフォームの `csrf_token` の行が無い。または `name` の綴りが違う | Step 3 の 3 つ目のコードの 2 行目と見比べる |
-| 投稿すると `❌ コメントするタスクがありません` が出る | 投稿のフォームの `task_id` の行が無い。または `name="task_id"` の綴りが違う | Step 3 の 3 つ目のコードの 3 行目と見比べる |
-| taro で開くと `このタスクにはアクセスできません。` が出る | taro が社内報のメンバーでない | 自分のユーザーでログインし、社内報のメンバー画面から taro を足す（Day 22） |
-| 「削除」を押しても小窓が出ずに消える | `onsubmit="return confirm(…)"` の行が無い | Step 3 の 2 つ目のコードの `<form method="post" …` の次の行と見比べる |
+| 投稿しても何も増えず、お知らせも出ない | 投稿のフォームの `name="content"` の綴りが違い、`CommentForm` が本文を読めていない | Step 3 の 2 つ目のコードの `<textarea name="content" …>` と見比べる |
+| `400 Bad Request` と `The CSRF token is missing.` の画面 | 投稿か削除のフォームに `<input type="hidden" name="csrf_token" …>` が無い | Step 3 のコードのとおり、`<form …>` のすぐ下に合言葉の欄を足す |
+| 2 行で打ったコメントが 1 行につながって出る | `{{ comment.content|nl2br }}` の `|nl2br` が無い | Step 3 の 1 つ目のコードの `<div>{{ comment.content|nl2br }}</div>` と見比べる |
+| taro で hanako のコメントに「編集」が出る | Step 3 の `{% if %}` の `comment.user_id == current_user.id` が別の条件になっている。または taro が管理者 | Step 3 の 1 つ目のコードの `{% if … %}` の行と見比べる |
+| taro で詳細画面を開くと「このタスクにはアクセスできません。」 | taro が`社内ポータルの改修（第2期）`のメンバーでない | hanako でログインし、そのプロジェクトのメンバー画面で taro を足す（Day 22） |
 
 ### Step 7: commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く（20分）
 
-今日の変更を記録して GitHub に送り、Render で公開します。
+今日の変更を記録して GitHub に送り、Render で初めてのデプロイをします。
 
-#### commit して push する
+#### commit と push
 
 ```text
 git status
@@ -833,7 +956,7 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-`Untracked files` に `render.yaml` があることを確かめます。Render は GitHub にある `render.yaml` しか読めません。
+書き足した 2 つのファイルが `modified`、新しく作った 3 つが `Untracked files` に並びます。`app/templates/comment/` はフォルダごと新しいので、中の `edit.html` はフォルダの名前で出ます。`render.yaml` が並んでいることを確かめてください。Render は GitHub にあるファイルしか読めません。
 
 ```text
 git add .
@@ -842,147 +965,216 @@ git push
 ```
 
 ```text
-[main 44bac40] コメントの投稿・編集・削除と render.yaml
+[main 1063b65] コメントの投稿・編集・削除と render.yaml
  5 files changed, 176 insertions(+)
  create mode 100644 app/routes/comment.py
  create mode 100644 app/templates/comment/edit.html
  create mode 100644 render.yaml
 To https://github.com/<ユーザー名>/redmine-clone.git
-   54d35f2..44bac40  main -> main
+   47595cf..1063b65  main -> main
 ```
 
-`54d35f2..44bac40` は「GitHub の `main` を、前の記録から今の記録まで進めた」という印です。7 文字の並びは、あなたの画面では違う文字になります。前の日までの記録をまだ送っていなければ、その記録もここで一緒に送られます。
+`[main` の後ろの 7 文字と `..` の前後の文字は、あなたの画面では違う文字になります。GitHub のリポジトリの画面を開き直すと、`render.yaml` が並びます。
 
-`git push` の出力は、手元に作った送り先で同じ命令を打って確かめたものです。`To` の行の URL だけ、GitHub の形に書き換えました。
+#### Render の画面について
 
-#### Render のアカウントを作る
+この教材を作るときには、Render のアカウントを作る画面と Blueprint の画面を操作して確かめられていません。ここからの手順は、Render に何をさせたいかで書いています。ボタンの文字や位置は、Render の更新で変わることがあります。画面の文字が手順と違うときは、手順の「何をするか」に合う操作を探してください。うまくいったかは、最後にログと本番の URL で判断します。
 
-ここから先の Render の画面は、この教材を作るときに操作して確かめていません。手順は Render の説明書（[Render Blueprints](https://render.com/docs/infrastructure-as-code)、2026 年 11 月 2 日に確認）に書かれている名前で書きます。画面の文言は Render の都合で変わることがあります。そのため、公開できたかは最後に本番の URL を開いて判断します。
+この教材は、料金のかからない plan（free）だけで進めます。どの段階でも、次のどちらかが出たら先へ進まずに止まります。
 
-1. ブラウザで `https://render.com` を開き、右上の `Sign Up`（登録）を押す
-2. GitHub で登録する方を選び、Day 18 で作った GitHub のアカウントでログインする
-3. GitHub の画面で、Render にアカウントの情報を渡してよいかを聞かれたら許可する
-
-GitHub で登録すると、Render が GitHub のリポジトリを読めるようになります。Render はそこからコードを取ってきます。
-
-#### Blueprint で公開する
-
-1. Render のダッシュボード（ログインした後の最初の画面）で `New` を押し、`Blueprint` を選ぶ
-2. リポジトリの一覧から `redmine-clone` を探し、横の `Connect` を押す。一覧に無ければ、GitHub に Render がリポジトリを読む許可を足す画面へ進み、`redmine-clone` を選ぶ
-3. Blueprint の名前に `redmine-clone` と入れ、ブランチは `main` を選ぶ
-4. `render.yaml` から読んだ作る物の一覧が出る。`redmine-clone`（Web サービス）と `redmine-db`（データベース）の 2 つが並ぶことを確かめる
-5. `Deploy Blueprint` を押す
+| 出たもの | すること |
+|---------|---------|
+| 支払いの情報（クレジットカードの番号など）を入れる欄や、入れるよう求める画面 | 何も入れない。その画面で操作をやめ、この Step の最後の「本番に載せられないときの進め方」へ進む |
+| 作るものの plan に free（Free）以外が出る | 適用のボタンを押さない。4 の手順で見直す |
 
 ```mermaid
-sequenceDiagram
-    participant R as Render
-    participant G as GitHub
-    participant D as redmine-db
-    R->>D: PostgreSQL を作る
-    R->>G: main のコードを取ってくる
-    R->>R: buildCommand（poetry install）
-    R->>R: startCommand（flask db upgrade）
-    R->>D: 表を作る
-    R->>R: gunicorn で起動
+flowchart TD
+    A["1. GitHub のアカウントで<br>Render に登録する"] --> B["2. Render に redmine-clone を<br>読ませる許可を出す"]
+    B --> C["3. 新しい Blueprint を作り<br>redmine-clone を選ぶ"]
+    C --> D["4. render.yaml の中身を見て<br>適用する"]
+    D --> E["5. データベース作成・build・起動を<br>ログで見守る"]
+    E --> F["6. 本番の URL を開く"]
 ```
 
-4 で一覧の代わりに赤い文が出たら、`render.yaml` の書き方に間違いがあります。文に書かれた行の番号を手掛かりに、手元の `render.yaml` の字下げと綴りを Step 5 のコードのとおりに直し、commit・push してからやり直します。
+#### 1. Render に登録する
 
-#### ログを読む
+ブラウザで `https://render.com` を開き、新しくアカウントを作る画面へ進みます。登録の方法には GitHub のアカウントを使うものを選びます。GitHub のログイン画面が出たら、Day 18 に作ったアカウントを使います。
 
-`Deploy Blueprint` を押すと、Web サービスの作り直しが始まります。サービスの名前（`redmine-clone`）を押すと、左に `Logs`（ログ。サーバーが打った命令と出力の記録）があります。初めての公開は部品を全部入れるので、数分かかります。
+**できたかの確かめ:** Render のダッシュボード（ログインした後の最初の画面）が開けば、登録はできています。途中で次の画面が出たときは、表のとおりにします。
 
-ログは上から下へ、起きた順に並びます。今日の命令が出す行は、手元で打ったときと同じ文です。順に、次の行が出るかを見ます。
+| 出た画面 | すること |
+|---------|---------|
+| メールアドレスを確かめるよう求める画面 | GitHub に登録したメールアドレスの受信箱を開き、Render から届いたメールのリンクを押してから、Render の画面に戻る。見つからなければ迷惑メールのフォルダも見る |
+| 名前や使い道を聞く質問の画面 | 答えて先へ進む。その途中で支払いの情報を求められたら、上の表のとおり止まる |
+| 支払いの情報を求める画面 | 何も入れずに止まる（上の表） |
+| GitHub のログイン画面から先へ進まない | Day 18 の GitHub のメールアドレスとパスワードで入り直す。入れなければ、GitHub の画面で先にログインしてから 1 をやり直す |
 
-| 順番 | 探す行 | 打った命令 |
-|------|--------|-----------|
-| 1 | `Poetry (version 2.5.1)` | `poetry --version` |
-| 2 | `Installing` で始まる行が部品の数だけ | `poetry install` |
-| 3 | `Running upgrade` の行が記録の数だけ | `flask db upgrade` |
-| 4 | `Listening at: http://0.0.0.0:10000` | `gunicorn` |
+#### 2. redmine-clone を読ませる許可を出す
 
-4 の番号が手元の 8000 と違うのは、Render が `PORT` に `10000` を渡すからです（Render の説明書 [Environment Variables](https://render.com/docs/environment-variables) による）。
+GitHub が「Render に、あなたのアカウントの情報やリポジトリを見せてよいか」を聞く画面を出します。Day 18 の redmine-clone は Private（自分だけが読めるリポジトリ）です。Render が読めるように、許可するリポジトリに redmine-clone を含めます。すべてのリポジトリを許すか、選んだものだけを許すかを聞かれたら、選んだものだけにして redmine-clone を選びます。Render に読ませる必要の無いリポジトリまで見せないためです。
 
-途中で止まったときは、赤い行や `Error` の入った行のうち、いちばん上のものを読みます。下の方の行は、最初のエラーの後に続けて出た行です。どの命令の行の後で止まったかを見れば、build で止まったのか、起動で止まったのかが分かります。起動で止まったときは、手元の `poetry run flask run --debug` で同じエラーが出ないかも確かめます。
+**できたかの確かめ:** 許可の画面を閉じて Render の画面に戻れば、この段階は終わりです。redmine-clone が許可に入ったかは、3 のリポジトリの一覧に出るかで確かめます。
 
-#### 本番の URL を開く
+許可の画面が出ないまま進んだときや、redmine-clone を選ばずに閉じたときは、後から GitHub の側で許可を直せます。次の名前は GitHub の更新で変わることがあるので、目安として読んでください。
 
-ダッシュボードで `redmine-clone` を押すと、画面の上に `https://` で始まり `.onrender.com` で終わる URL が出ます。この URL を開きます。
+1. GitHub の画面の右上の、自分のアイコンを押す
+2. 出てきた一覧の Settings（設定）を開く
+3. 左の一覧の Applications（アプリケーション）を開く
+4. Installed GitHub Apps（入れたアプリ）か Authorized OAuth Apps（許可したアプリ）の並びから Render の行を探し、Configure（設定）を開く
+5. Repository access（読ませるリポジトリ）で redmine-clone を選び、保存する
 
-トップページが出れば、公開できています。本番のデータベースは、手元の `instance/site.db` とは別のものです。手元で登録した hanako も taro も、本番にはいません。ナビの「登録」から、本番用のユーザーを登録してログインします。
+Render の画面のリポジトリの一覧の近くに、GitHub の許可を直すためのリンクが出ていることもあります。見つかれば、そこから開いても同じ設定の画面に進みます。
 
-続けて、プロジェクトを 1 つ作り、タスクを 1 件作って、詳細画面からコメントを投稿します。手元と同じお知らせが出れば、Render の上で PostgreSQL を使って動いています。
+#### 3. 新しい Blueprint を作る
 
-#### 無料の plan で知っておくこと
+Render のダッシュボードで、新しく作るためのメニューを開きます。「New」や「＋」のような、新しく作ることを表すボタンがその入口です。文字や形は Render の更新で変わることがあります。開いた一覧から Blueprint を選び、リポジトリの一覧から redmine-clone を選びます。
 
-Render の説明書（[Deploy for Free](https://render.com/docs/free)、2026 年 11 月 2 日に確認）には、無料の plan について次のことが書かれています。
+**できたかの確かめ:** redmine-clone を選んだ後、Render が `render.yaml` を読み、作るもの（web サービスとデータベース）を並べた画面に進めば、できています。4 へ進みます。
 
-| 何に | 起きること |
-|------|-----------|
-| Web サービス | 15 分のあいだ誰も開かないと止まる。次に開いたとき、動き出すまで 1 分ほどかかる |
-| データベース | 作ってから 30 日で期限が切れる。その後 14 日のうちに有料に切り替えないと、データごと消える |
+| 出た画面 | すること |
+|---------|---------|
+| リポジトリの一覧に redmine-clone が出ない | 2 の許可に redmine-clone が入っていない。2 の「後から GitHub の側で許可を直す」手順で足し、Render の画面を開き直す |
+| 新しく作るメニューに Blueprint が見つからない | web サービスやデータベースを 1 つずつ作る方法には進まない。この Step の最後の「本番に載せられないときの進め方」へ進む |
+| `render.yaml` が見つからない、読めないと出る | 下の「よくあるエラー」の 1 行目のとおりに直す |
 
-URL を開いて読み込みがなかなか終わらないときは、止まっていたサービスが動き出すのを待っています。1 分ほど待ちます。
+#### 4. render.yaml の中身を見て適用する
 
-データベースの 30 日は、今日から数えます。この教材の残りの Day 25〜30 は 30 日のうちに収まります。教材を終えた後も使い続けたいデータは、本番に置かないでください。
+Render が `render.yaml` を読み、作るものを並べて見せます。名前を入れる欄があれば `redmine-clone` と入れます。次の 2 つが並んでいることを確かめます。
+
+| 並ぶもの | `render.yaml` のどこから来たか |
+|---------|-------------------------------|
+| web サービス `redmine-clone` | `services:` の `name: redmine-clone` |
+| データベース `redmine-db` | `databases:` の `name: redmine-db` |
+
+web サービスとデータベースの両方の plan が Free（`plan: free`）になっていることも見ます。free 以外の plan が出ていたら、適用のボタンを押さずに、次の順で進めます。
+
+1. 手元の `render.yaml` を開き、`plan: free` の行が `services:` の中と `databases:` の中の 2 か所にあるかを見る
+2. 綴りや字下げが違っていれば直し、commit・push してから、3 の Blueprint の作成からやり直す
+3. 2 か所とも正しく書けているのに free 以外の plan が出るなら、適用しない。支払いの情報も入れない。画面を閉じて、この Step の最後の「本番に載せられないときの進め方」へ進む
+
+2 つとも free になっているのを確かめたら、適用（作成）のボタンを押します。
+
+#### 5. ログを見守る
+
+Render がデータベースを作り、web サービスの build と起動を始めます。終わるまで、画面を開いたまま待ちます。web サービスの画面を開くと、ログ（Render のサーバーで動いた命令の出力）が流れます。
+
+ログは、web サービスの画面の中の「Logs」や「Events」のような名前のタブやメニューにあります。名前と置き場所は Render の更新で変わることがあります。見つからないときは、サービスの画面に並ぶメニューを 1 つずつ開き、時刻つきの行が上から下へ増えていく画面を探します。
+
+ログの中で、次の行を順に探します。
+
+| 段階 | 探す行 | 何が分かるか |
+|------|-------|-------------|
+| build | `Poetry (version 2.5.1)` | `POETRY_VERSION` の版が使われた |
+| build | `poetry install` の後に、エラーの赤い行が出ない | 部品が入った |
+| 起動 | `Context impl PostgresqlImpl.` | `flask db upgrade` が PostgreSQL につないだ |
+| 起動 | `Running upgrade` を含む行が 5 行 | Day 9・14・15・16・23 の記録が順に当たった |
+| 起動 | `Listening at: http://0.0.0.0:` を含む行と、`Booting worker` を含む行が 2 行 | gunicorn が起動した |
+
+Render のログの行の頭には、時刻などが付くことがあります。だから探す文字が行のどこかに含まれていれば、その行が出たと見ます。
+
+`Context impl` の行は、手元の Step 5 では `SQLiteImpl` でした。本番では `PostgresqlImpl` になります。`DATABASE_URL` に Render のデータベースの URL が入り、Day 12 の関数で PostgreSQL の接続口ができた印です。`Running upgrade` の行の番号は、Day 23 までに手元で `flask db migrate` が作った記録の番号です。
+
+最後に、サービスが動き始めた知らせがログか画面に出ます。サービスの画面の上のほうに、`https://` で始まり `.onrender.com` で終わる URL が出ます。これが本番の URL です。メモしておきます。Day 25 からも毎回開きます。
+
+#### 6. 本番の URL を開く
+
+本番の URL を開きます。「Redmine Clone」の見出しのトップページが出て、ナビに「ログイン」と「登録」が並びます。
+
+free の plan では、最初の表示に時間がかかることがあります。画面が白いまま、または読み込み中のまま止まって見えるときは、しばらく待ってからブラウザの再読み込みのボタンを押します。
+
+本番のデータベースは、手元の `instance/site.db` とは別のものです。手元で登録した hanako や taro は、本番にはいません。ナビの「登録」から、本番用のユーザーを登録します。登録が終わるとログイン画面に移ります。登録したメールアドレスとパスワードでログインし、右上のナビに自分の名前が出れば完了です。
+
+登録とログインが通ったのは、本番の PostgreSQL に `user` の表ができ、そこに 1 行書き込めたからです。ログインの Cookie は `https://` の通信に乗っています（Day 19）。
+
+#### 本番に載せられないときの進め方
+
+次の 4 つのどれかで止まったときは、今日は本番への公開をしません。
+
+1. plan が free にならない
+2. 支払いの情報を求められた
+3. Blueprint のメニューが見つからない
+4. build や起動が失敗し、下の「よくあるエラー」の表に当てはまる行が無い。または表の直し方を試しても、同じ赤い行が出続ける
+
+Render の画面は閉じ、支払いの情報は入れないままにします。4 で止まったときは、ログの最初のエラーの行を書き写しておきます。手元の `render.yaml` が Step 5 のコードと 1 行ずつ同じになっているかを確かめ、違いがあれば直して commit・push しておくと、後で公開し直すときに同じ所で止まりにくくなります。
+
+アプリの機能を作る作業は、すべて手元の `http://127.0.0.1:5000` で進められます。Day 25〜30 の手元で動かす Step は、そのまま進めます。`git push` も今までどおり打ちます。GitHub に記録が残るので、後で公開するときにそのまま使えます。
+
+飛ばすのは、本番の URL を開いて確かめるところだけです。
+
+| Day | 飛ばすところ |
+|-----|-------------|
+| 24 | この Step の 5・6 と、確認ポイントの Render のログと本番の URL の 2 行 |
+| 25〜29 | 最後の Step の、本番の URL を開いて確かめるところ（push までは行う） |
+| 30 | Step 2（本番の URL で通しの操作を確かめる） |
 
 #### 確認ポイント
 
 - `git push` の出力に `main -> main` が出る
-- Render のログに `Listening at: http://0.0.0.0:10000` が出る
-- 本番の URL（`https://…onrender.com`）でユーザー登録・ログイン・コメントの投稿ができる
+- Render のログに `Context impl PostgresqlImpl.` と `Listening at:` の行が出る
+- 本番の URL でトップページが開き、本番に登録したユーザーでログインできる
 
 #### よくあるエラー
 
+最初に、ログの中でいちばん上に出たエラーの行を探して読みます。エラーの行は赤い色で出ることが多いですが、色が付かないこともあります。色で見つからなければ、`Traceback` か `Error` を含む行を上から探します。後ろの行は、最初のエラーに引きずられて出ていることが多いからです。その行を、次の表と `render.yaml` に照らします。
+
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| Blueprint の画面で `render.yaml` が見つからないと出る | `render.yaml` を push していない。または `app` のフォルダの中に作った | `git status` で `render.yaml` が残っていないかを見る。`pyproject.toml` と同じ並びに置き、commit・push し直す |
-| 本番のログインで `メールアドレスまたはパスワードが正しくありません。` が出る | 手元で登録したユーザーでログインした | 本番のナビの「登録」から登録し直す |
-| ログが `poetry install` の途中で止まり、`Error` の行がある | 手元で `pyproject.toml` を書き換えたまま `poetry.lock` を直していない | 手元で `poetry install` を打ってエラーが出ないことを確かめ、`poetry.lock` も commit・push する |
-| 本番の URL を開くと読み込みが 1 分ほど続く | 無料の Web サービスが止まっていた | そのまま待つ。止まる前の状態に戻る |
+| Blueprint の画面で `render.yaml` が見つからない、または読めないと出る | `render.yaml` を push していない、置き場所が `app` の中、ファイル名が違う、字下げに Tab が入っている | 手元で `git status` を打ち、未記録なら commit・push する。置き場所と字下げは Step 5 の表で 1 つずつ確かめる |
+| リポジトリの一覧に redmine-clone が出ない | GitHub で Render に redmine-clone を読む許可を出していない | 2 の手順の「後から GitHub の側で許可を直す」とおりに、Settings の Applications から redmine-clone を足す |
+| 登録の途中で、メールアドレスを確かめるよう求められて先へ進めない | Render から届いたメールのリンクをまだ押していない | 受信箱と迷惑メールのフォルダで Render からのメールを探し、リンクを押す |
+| 支払いの情報（カードの番号など）を求められた | この教材では使わない、料金のかかる操作に進んだおそれがある | 何も入れずに画面を閉じる。4 の手順で `plan: free` を見直し、それでも求められるなら「本番に載せられないときの進め方」へ進む |
+| build のログの `poetry install` の後に赤い行が出る | `pyproject.toml` か `poetry.lock` を push していない、または `POETRY_VERSION` の行の値が違う | `git status` で 2 つのファイルが記録に入っているか確かめる。`render.yaml` の `POETRY_VERSION` が `2.5.1` か見る |
+| 起動のログに `ValueError: DATABASE_URL の` で始まる行 | `DATABASE_URL` の `fromDatabase` の `name` と、`databases:` の `name` が違う | 2 か所の名前を `redmine-db` にそろえて commit・push する |
+| 本番の詳細画面で `500 問題が発生しました` と出て、ログの最後に `relation "comments" does not exist` を含む行がある | Day 23 の `migrations/versions` の記録を commit していない | 手元で `git status` を打ち、`migrations/versions` の記録のファイルを commit・push する |
+| 本番でログインしても、すぐログイン画面に戻される | 本番の URL を `http://` で開いている | アドレスバーの URL を `https://` で始まる形に直して開き直す |
+| 本番の URL を開いても、画面が白いまま長く変わらない | free の plan で、最初の表示に時間がかかっている | しばらく待ってから再読み込みする。何度読み込み直しても開かなければ、ログの最初のエラーの行を読む |
+| ログの最初のエラーの行が、この表のどれにも当てはまらない | この教材を作るときに起きなかった失敗 | 手元の `render.yaml` が Step 5 のコードと 1 行ずつ同じかを確かめ、違いがあれば直して commit・push する。それでも同じ行が出るなら、本番の作業はそこで止め、「本番に載せられないときの進め方」のとおり手元で続ける |
 
 ## 今日手に入れたもの
 
-タスクの詳細画面で、コメントを投稿・編集・削除できるようになりました。ボタンは書いた本人と管理者にだけ出て、ビューの入口でも同じ条件で確かめます。
+タスクの詳細画面にコメント欄ができました。メンバーなら誰でも投稿でき、書いた本人と管理者だけが直したり消したりできます。画面のボタンを隠すだけでなく、ビュー関数が送られた操作を毎回確かめます。本文の HTML は文字のまま出て、改行は改行のまま出ます。
 
-そして、アプリがインターネットに出ました。`render.yaml` の 40 行は、コードの取り先・入れる部品・起動の命令・つなぐデータベースを Render に伝えています。明日からは、push するだけで本番が作り直されます。
+アプリは Render の上で、PostgreSQL のデータベースと一緒に動いています。`render.yaml` に部品の入れ方・起動のしかた・本番の値を書いたので、Render は push のたびに同じ手順で本番を作り直せます。本番の URL を知っている人なら、誰でもアプリを開けます。
 
 ## 今日学んだ用語
 
 | 用語 | 意味 |
 |------|------|
-| デプロイ | 新しいコードで本番のアプリを作り直して動かすこと |
-| Render | 作ったアプリをインターネットに公開するサービス |
-| `render.yaml` | Render に作る物（Web サービスとデータベース）と、その設定を伝えるファイル |
-| Blueprint | Render が `render.yaml` を読んで、書かれた物をまとめて作る仕組み |
-| `buildCommand` | コードを取ってきた後に 1 回打つ命令。部品を入れる |
-| `startCommand` | アプリを起動する命令。起動のたびに打たれる |
+| デプロイ | 書いたコードを本番のサーバーに置いて動かすこと |
+| Render の Blueprint | `render.yaml` を読んで、web サービスとデータベースをまとめて用意する Render の仕組み |
+| `render.yaml` | Render に渡す、本番の作り方と起動のしかたを書いた YAML のファイル |
+| YAML | `名前: 値` と字下げで中身を表す、設定ファイルの書き方 |
+| `buildCommand` | 新しいコードを受け取ったときに 1 回流す、部品を入れる命令 |
+| `startCommand` | サーバーを起動するたびに流す命令。今日は `flask db upgrade` の後に gunicorn |
+| `&&` | 左の命令が成功したときだけ、右の命令を動かす印 |
 | `envVars` | 本番のサーバーに渡す環境変数の一覧 |
-| `fromDatabase` | Render が作ったデータベースにつなぐ URL を、環境変数に入れる書き方 |
-| `generateValue` | Render にでたらめな長い文字を作らせて、環境変数に入れる書き方 |
-| ログ | サーバーが打った命令と、その出力の記録 |
+| `fromDatabase` | Render が作ったデータベースの接続の URL を、環境変数に入れる書き方 |
+| `generateValue` | Render が乱数の値を作って、環境変数に入れる書き方 |
+| `PYTHON_VERSION`・`POETRY_VERSION` | Render で使う Python と Poetry の版を決める環境変数 |
+| `POETRY_VIRTUALENVS_CREATE` | `false` にすると、Poetry が `.venv` を作らず、動いている Python へ部品を入れる |
+| 405 Method Not Allowed | その URL が受け付けない方法（POST だけの URL への GET など）で開いたときの返事 |
 
 ## 理解チェック
 
-今日書いたコードと、ブラウザに出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
+今日書いたコードと、画面やログに出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
 
-**Q1. Step 3 を書いた後、Step 4 の前に詳細画面を開くと `BuildError` が出ました。なぜですか。**
+**Q1. ほかの人のコメントには「編集」のリンクを出さないのに、`edit_comment` の中でも `can_edit` を確かめるのはなぜですか。**
 
-A. `url_for('comment.edit_comment', …)` が、登録された URL の一覧から `comment.edit_comment` を探したからです。`comment_bp` をまだ `create_app` に登録していなかったので、一覧に無く、URL を作れませんでした。
+A. リンクが無くても、アドレスバーに `/comments/1/edit` と打てば `edit_comment` に届くからです。テンプレートの `if` は見せ方を決めるだけです。Step 6 で taro が URL を打って追い返されたのは、ビュー関数の `can_edit` のおかげです。
 
-**Q2. 詳細画面の `{% if %}` で、ほかの人のコメントのボタンを隠しました。それでも `edit_comment` の入口の `can_edit` は要りますか。**
+**Q2. `render.yaml` の `SECRET_KEY` に値を直接書かず、`generateValue: true` にしたのはなぜですか。**
 
-A. 要ります。`{% if %}` はボタンを出すかどうかを決めるだけです。taro が `/comments/1/edit` を直接打ったとき、止めたのは `edit_comment` の `can_edit` でした。
+A. `render.yaml` は GitHub に送るファイルだからです。値を書くと、リポジトリを読める人に Cookie の署名の鍵が知られます。`generateValue: true` なら Render が乱数を作り、本番のサーバーにだけ渡します。値はファイルと記録のどちらにも残りません。
 
-**Q3. `render.yaml` の `startCommand` から `flask db upgrade &&` を消すと、本番では何が起きますか。**
+**Q3. `startCommand` の `flask db upgrade && gunicorn …` で、`flask db upgrade` が失敗するとどうなりますか。**
 
-A. 本番の PostgreSQL に表が作られないまま gunicorn が起動します。登録やログインでデータベースを読もうとしたとき、表が無いというエラーになります。
+A. `&&` は左の命令が成功したときだけ右を動かすので、gunicorn は起動しません。表がそろっていないままアプリがリクエストを受け付けることはありません。ログの最初の赤い行で、`upgrade` が失敗した理由を読みます。
 
 ## 次回予告
 
-明日の Day 25 では、管理者だけが開けるユーザーの一覧・詳細・編集の画面を作ります。公開したアプリには、作った人の知らない人も登録します。誰が登録しているかを見られる画面が要ります。
+明日の Day 25 では、管理者だけが開けるユーザーの一覧・詳細・編集の画面を作ります。公開したアプリには、作った人の知らない人も登録するからです。
 
-最後に今日の変更と同じく commit・push して、Render が自動で本番を作り直すのを確かめます。
+明日からは、`git push` をすると `autoDeploy: true` で本番が新しくなります。今日メモした本番の URL で、毎回の変更が届いたかを確かめます。
 
 ---
 
@@ -993,3 +1185,19 @@ A. 本番の PostgreSQL に表が作られないまま gunicorn が起動しま�
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
+
+---
+
+## 奥付
+
+| | |
+|---|---|
+| タイトル | Day 24: コメントの投稿・編集・削除と、Render への公開 |
+| 著者 | 磯貝光佑 |
+| 版 | 第1版（2026年11月1日） |
+
+© 2026 磯貝光佑
+
+本書は購入者個人の利用に限ります。本書に掲載されたコードの写経、および自分のプロジェクトへの転用・改変は自由です。本書（PDF・Markdown）および付属コードの再配布・転売・第三者との共有は、形態を問わず禁止します。
+
+<!-- textlint-enable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

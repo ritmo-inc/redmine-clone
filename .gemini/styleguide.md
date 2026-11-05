@@ -145,7 +145,7 @@
 ## 置き場と形式
 
 - 教材: `material/30days-curriculum/dayNN_*.md`（NN は2桁）。付録は `appendix_*.md`。
-- `material/` 直下の旧形式ファイル（`01_setup_environment.md` など）は今の `app/` と合っていない。新教材の材料にせず、執筆が終わったら削除する。
+- `material/` 直下にあった旧形式の教材（32本）は、今の `app/` と合わないので 2026-11-01 に削除した。教材は `material/30days-curriculum/` だけを正とする。
 - コードブロックの1行目に書き込み先を書く。Python は `# filepath: app/...`、Jinja テンプレートは `{# filepath: app/templates/... #}`、
   素の HTML は `<!-- filepath: ... -->`。
 - 教材だけで環境構築から完成まで進めること。「ソースコードを参照」「詳細は省略」「同様に」は禁止。外部リンクは補足の扱いに限る。

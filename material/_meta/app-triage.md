@@ -89,6 +89,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `Migrate()` | `Migrate(render_as_batch=True)` | SQLite は ALTER TABLE でできることが少ないので、列の変更を「作り直してコピー」の形で生成させる（`migrations/env.py` の configure_args 経由で効く） | なし | モデルを初めて作る Day | 1行 | 写経 |
 | `.gitignore` の `migrations/*` | `!migrations/versions/` を足す | versions/ が除外され、migration が1本も commit されていなかった | なし | — | — | — |
 | `migrations/versions/a746d6870e5f_…` | 作業用の初回 migration を追加（Phase 4 で Day ごとの連鎖に置き換える） | autogenerate のままだと、モデルの `ForeignKey(use_alter=True)` を `op.create_table` が作らず、PostgreSQL で外部キーが6本抜けた（`flask db check` rc=1、psql で4本）。参照先を先に作る順に並べ、user ↔ task の輪の `user.run_task_id` だけ後から `batch_alter_table` で足した（10本） | なし | — | Day ごとの連鎖にするとき、use_alter をモデルから外すか（輪は user ↔ task の1か所だけ）を決める | 写経（Day ごとの連鎖になった後） |
+| `migrations/versions/day09〜day23_*.py`（2026-11-01） | a746d6870e5f を消し、reader-tree の day-30-end と同じ5本（revision day09・day14・day15・day16・day23）に置き換えた | 完了の定義 §2 の6（migrations を Day ごとの連鎖にする）。S3 で user ↔ task の輪が消えたので use_alter が要らず、autogenerate のままで外部キーが揃う。SQLite と PostgreSQL 16 の空の DB で `flask db upgrade` → `flask db check`「No new upgrade operations detected」→ `flask seed` が通り、PostgreSQL の外部キーはモデルの `ForeignKey` 8本と同じ8本 | 本番 DB に a746d6870e5f が当たっていれば、revision の名前が変わるので `flask db stamp` か作り直しが要る（develop には `migrations/versions` が無いので、まだ当たっていない見込み） | — | — | — |
 
 ## 壊れの仕分け（U3、Phase 3.5 で実施）
 
@@ -435,3 +436,80 @@ Python 3.14.6・Poetry 2.5.1 の隔離 venv（scratchpad の `p35/env314.sh`）�
   `test_delete_project_with_tasks_deletes_its_tasks` は Day 18、コメントの2件は Day 23。`pytest` 138 passed・ci-fast rc=0・verify 16/18/20/23/24 問題 0・
   day-30-end の app/ と app/ は一致。reader-tree は `fix-step 16 3`（project.py）と `fix-step 23 2`（task.py）。どちらも写経が 2 行増え、Day 23 の見積もりは 105→106 分。
   Day 16・23 の教材は新しい day-NN-end から写し直しが要る（replay で落ちる）。
+
+## F1〜F7 の敵対検証で見つけて直した `app/`（2026-11-01）
+
+F1〜F7 を、直した本人と別のエージェントが壊す側から試した（scratchpad の使い捨てテスト、SQLite と PostgreSQL 16）。
+F2・F3・F4・F7・F5（読者の render.yaml）は、試した形では壊れなかった。壊れた物と、近くで見つかった 500 を直した。
+新しいテストは、直す前のコードの写し（`git archive HEAD`）で 7 件が赤になることを確かめてから入れた。
+
+- F8（F1 の残り・オープンリダイレクト）: `next=////evil.com` は `urlsplit` が netloc を空と読むので検査を通り、ブラウザは `http://evil.com/` へ行った。
+  改行を含む `next` は Location の組み立てで `ValueError` になり 500 だった。判定を「`/` で始まる・`//` で始まらない・`\` を含まない・
+  `str.isprintable()`（タブ・改行など表示できない文字を含まない）」にして、`urlsplit` の import を消した。初心者に「なぜ断るか」を1行ずつ説明できる形にした。
+  テストは `test_login_ignores_external_next` に2つの形を足した（Day 12）。reader-tree は `fix-step 12 1`。
+- F9（名前とメールの長さ）: `user.name`・`user.email` は 120 文字の列で、登録の名前だけが `Length(max=50)` を見ていた。プロフィール編集・管理者の編集で
+  長い名前を、登録で長いメールを送ると、PostgreSQL が保存で `StringDataRightTruncation` を出して 500 になった（SQLite は長さを見ないのでテストでは見えなかった）。
+  edit_profile・edit_user に「名前は50文字以内、メールアドレスは120文字以内」の検査を、`RegistrationForm.email` に `Length(max=120)` を足した。
+  テストは `test_edit_profile_rejects_too_long_name`・`test_register_rejects_too_long_email`（Day 13）。reader-tree は `fix-step 11 1`（forms/user.py）・`fix-step 13 1`・`fix-step 25 1`。
+- F10（F2 で残した管理者の編集の名前の重複）: `user.edit_user` に edit_profile と同じ名前の重複検査を足した（`test_admin_edit_user_rejects_duplicate_name`、Day 25。F9 と同じ `fix-step 25 1`）。
+- F11（F6 の退行と検索の 500）: `date_to=9999-12-31` は「翌日の 0 時」を作るときに `OverflowError` で 500 になった（F6 で入った退行）。
+  `datetime.combine(終了日, time.max)` 以下で比べる形にした。URL を手で書き換えた `priority=abc` は `int()` で、`status=xyz` は PostgreSQL の enum で 500 になったので、
+  検索の前に `form.validate()` を通す（選択肢に無い値・読めない日付は検索しない）。GET で何も保存しないので `meta={"csrf": False}` にした。
+  Day 27 の写経は 200 行の上限ちょうど（コメントを詰めた）。テストは2本（Day 27）。reader-tree は `fix-step 27 2`。Day 27 はまだ教材が無いので、写し直しは無い。
+- テスト `test_keyword_ignores_case_with_ilike` は SQL に `lower(` があることを見ていたが、PostgreSQL では `ILIKE` がそのまま出るので落ちた。どちらも受けるようにした。
+  リポジトリの全テストを PostgreSQL 16 に向けた写しで回し、151 passed。
+
+残した物（直していない。局長確認に載せる）:
+
+- `datetime.utcnow()` は Python 3.12 から非推奨で、pytest で 1,229 件の警告が出る。`Comment` だけ `datetime.now`（その機械の時刻）で、他は UTC。
+  直すと Day 8〜29 の多くの写経が変わる。
+- 検索のキーワードの `%`・`_` はそのまま LIKE の記号として効く（全件に当たる）。500 にはならない。
+- 名前の重複検査と保存の間に別の人が同じ名前を取ると、一意制約で 500 になる余地がある（同時に操作したときだけ）。
+
+## 旧教材の削除（2026-11-01）
+
+完了の定義 §2 の5。`material/` 直下の旧形式の教材 32 本（21日版の各 Day・入門ガイド・FAQ・改善メモなど）を削除した。
+どれも今の `app/` と合わず、新しい教材の材料にもしていない（AGENTS.md の決まり）。`material/sample/` の PDF と md は prompt が参照するので残した。
+参照の後始末: AGENTS.md の該当行（と写しの .gemini・.github の2本）、`stale-allowlist.txt` の4項目、`generate_pdf.sh`・`generate_html.sh` の使い方の例。
+`check-stale-refs.sh`・`check-root-triage.sh`・`sync-ai-rules.sh --check` は緑。
+
+## 通し読み（Gate 3）で見つけた `app/` の残り（2026-11-01）
+
+- `CommentEditForm.cancel`（`SubmitField`）を消した。編集画面は「キャンセル」をリンク（タスク詳細へ戻る）で出していて、この欄はどこにも描かれず、
+  `edit_comment` も読んでいなかった。Day 23 の本文は「cancel が届いたら保存せずに戻る」と、実装の無い動きを約束していた（通し読みの指摘）。
+  使っていない欄なので消した（決定「残骸は消す」）。pytest 151 passed・ci-fast rc=0・check_day_budget 緑。reader-tree は Day 23 の forms/comment.py の Step を fix-step で直した。
+- プロジェクト詳細の削除の確認の文（`project/detail.html`）が「タスクがあるプロジェクトは削除できません。」のままだった。F4 で `Project.tasks` に
+  cascade を付けてからは、タスクとコメントも一緒に消える。押した人が「消えない」と思って押すと、タスクが消える。文を
+  「このプロジェクトを、中のタスクも一緒に削除します。取り消せません。」にした（通し読みの指摘）。コメントを書かないのは、Day 22 の時点ではまだコメントの表が無いため（2回目の通し読みの指摘。タスクを消せばコメントも Day 23 の cascade で消える）。行数は変わらない。reader-tree は Day 22 Step 3 を fix-step で直した。
+
+## 自己レビュー（敵対レビュー）で見つけて、直さずに残した物（2026-11-01）
+
+- PostgreSQL で `flask db downgrade` すると、day16 の migration は `task` の表を消すが、`taskstatus` の型（enum）は消さない。
+  そのあと upgrade し直すと型が既にあって止まる見込み（SQL の出力で確かめた。実際の PostgreSQL での再 upgrade は未確認）。
+  migration は読者が `flask db migrate` で作る物と同じにしておく（day-30-end と差 0）ため、手で書き足していない。downgrade は教材で教えず、`.claude/settings.json` でも止めている。
+- 検索で URL を手で書き換えた値（選択肢に無い値・読めない日付・101 文字以上のキーワード）は、検索せずに「検索結果が見つかりませんでした」を出す。
+  入力の誤りだとは表示しない。表示を足すと Day 27 の写経が 200 行の上限を超えるので、足していない。普通の画面操作では起きない。
+- `test_value_outside_the_choices_shows_form_without_search` の `status=xyz` は、SQLite では `validate()` が無くても通る
+  （SQLite は 'xyz' を文字列として比べて 0 件になる）。500 になるのは PostgreSQL だけ。`priority=abc`・`date_from=abc` は `validate()` を外すと落ちることを確かめた。
+- `user.edit_user` のメールの重複検査のコメントが「（自分以外）」のままで、すぐ上の名前の検査の「（編集される人以外）」と食い違っていた。
+  管理者が他の人を編集する画面なので「編集される人以外」が正しい。コメントだけを直した（code-review の指摘 #2、P2）。
+  同じ指摘の #1（名前50文字・メール120文字の検査が edit_profile と edit_user の2か所にある）は直していない。写経する読者が追いやすい形を保ち、
+  抽象にするのは編集画面が3つ目になったとき（code-design の §0）。
+- プロジェクト一覧の削除（`project/list.html`）の確認の文も「本当に削除しますか？」のままで、タスクも一緒に消えることを知らせていなかった
+  （注釈つきの証拠を撮ったときに見つけた）。詳細画面と同じ「このプロジェクトを、中のタスクも一緒に削除します。取り消せません。」にそろえた。reader-tree は fix-step 18 6。
+
+## 監査役の指摘で足したテストと、直したコメント（2026-11-01）
+
+- `tests/test_boundaries.py` を足した（hm-test-auditor の指摘）。名前50文字・メール120文字の両側（ちょうどなら保存・1つ越えたら断る）を
+  プロフィール編集・管理者の編集・登録で押さえ、`status=xyz` などは task の表を読む SQL が流れないことで確かめる（SQLite では件数で区別できないため）。
+  削除の確認の文（一覧・詳細）、`CommentEditForm` に cancel が無いこと、migrations の連鎖とモデルの差が無いこと（空の SQLite に upgrade して compare_metadata）も押さえた。
+  直す前のコード（origin/ccr-2d4474a7-dcepn3）では 22 件中 15 件が落ち、境目を1つずらした6通りの書き換えでもそれぞれ1〜3件が落ちることを確かめた。
+- 長さの検査のコメントが「名前の列は50文字」と読めた（名前の列は String(120)。50文字は登録画面に合わせた上限）。
+  「名前は登録画面と同じ50文字まで。メールは列の長さの120文字まで。列より長い値は PostgreSQL が保存のときに断って 500 になる」に直した（Critic の指摘）。
+- F12（hm-breaker の指摘、2026-11-01）: 登録画面で、名前の最後に空白を付けると重複の検査をすり抜け、保存のときに空白が落ちて
+  表の「同じ名前は1人だけ」に当たり 500 になった。メールの `İ` のように小文字にすると長くなる文字は、長さの検査を通ってから
+  121 文字以上になり、PostgreSQL で 500 になった。`RegistrationForm` の name・email に WTForms の `filters` を付け、
+  保存と同じ値（空白を落とした名前・小文字のメール）で長さと重複を見るようにした。テストは Day 13 の2本
+  （`test_register_refuses_name_that_matches_after_strip`・`test_register_counts_email_length_after_lower`。直す前のコードではどちらも落ちる）。reader-tree は fix-step 11 1。
+- 同じ hm-breaker の指摘のうち、NUL 文字（`\x00`）で PostgreSQL が 500 になる件（前からある）と、PostgreSQL で day16 より前へ
+  downgrade してから upgrade し直すと Enum の型が残っていて止まる件は、この PR では直さず PR #144 の「局長確認:」の 16・17 に載せた。

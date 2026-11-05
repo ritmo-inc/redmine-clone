@@ -55,7 +55,7 @@ flowchart LR
 
 **合計時間**: 約 119 分です。
 
-表の分は手を動かす時間です。説明を読む時間とエラーを直す時間を 20 分ほど足すと全部で約 139 分です。Step 1 で 77 行、Step 2 で 67 行を書きます。Step 2 の後で一度休むと続けやすくなります。
+表の分は手を動かす時間です。説明を読む時間とエラーを直す時間に 20 分ほどを足して、全部で約 139 分を見込んでください。Step 1 で 94 行、Step 2 で 67 行を書きます。Step 2 の後で一度休むと続けやすくなります。
 
 ### Step 1: ユーザー管理のビューを書く（33分）
 
@@ -209,7 +209,9 @@ def edit_user(user_id):
 
 `view_user` の関数の下に 2 行空けて書きます。
 
-`@user_bp.route` が 2 行あります。`/user/2/edit` と `/users/2/edit` のどちらを開いても同じ `edit_user` が動きます。あなたのアプリでは 2 行目が無くても困りません。Day 30 まで教材のコードとそろえるために打っておきます。
+`@user_bp.route` が 2 行あります。`/user/2/edit` と `/users/2/edit` のどちらを開いても、同じ `edit_user` が動きます。
+
+あなたのアプリの画面のリンクは、どれも 1 行目の `/user/…` の形を使います。2 行目の `/users/…` を開くリンクは、画面のどこにもありません。それでもこの行を打つのは、作者がアプリを自動で動かして確かめるプログラム（テスト）が、`/users/2/edit` の形で開くからです。コメントの「テスト互換性」は「テストのプログラムが使う URL でも開けるようにしておく」という意味です。この行の有る無しで、画面の動きは変わりません。写すコードと 1 字ずつ見比べやすいように、この行もそのまま打ちます。
 
 編集してよいのは本人と管理者です。どちらでもなければ `abort(403)` で 403 の画面を出します。
 
@@ -250,7 +252,7 @@ def edit_user(user_id):
 
 メールアドレスは `.lower()` で小文字にそろえます。ログインのときも打たれたメールアドレスを小文字にして探します（Day 12）。大文字のまま保存するとその人はログインできなくなります。
 
-#### メールアドレスの重なりを止める
+#### 長すぎる名前とメールアドレスを止める
 
 ```python
 # filepath: app/routes/user.py
@@ -258,7 +260,75 @@ def edit_user(user_id):
 # ...
             return render_template("user/edit_user.html", user=user)
 
-        # メールアドレスの重複チェック（自分以外）
+        # 名前は登録画面と同じ50文字まで。メールは列の長さの120文字まで。列より長い値は
+        # PostgreSQL が保存のときに断って 500 になるので、保存の前に断る
+        if len(name) > 50 or len(email) > 120:
+            flash(
+                "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
+                "error",
+            )
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー情報を更新
+# ...
+```
+
+空のときの `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に、空行と 2 行のコメントから 2 つ目の `return` までを差し込みます。`len(name)` は名前の文字数です。
+
+この画面の値は、`request.form.get(…)` で直接読んでいます。登録画面のようなフォームのクラス（Day 11）を通らないので、文字数の決まりはこの関数の中に書きます。上限は次の 2 つから決めました。
+
+| 欄 | 上限 | 決めた元 |
+|----|------|---------|
+| 名前 | 50 文字 | 登録画面のフォームが名前を 50 文字までにしている。編集で、登録できない長さの名前にできないようにそろえる |
+| メールアドレス | 120 文字 | ユーザーの表の `email` の列が `db.String(120)`（120 文字まで）になっている |
+
+手元で試すと、この `if` が無くても 121 文字のメールアドレスは保存できてしまいます。手元の SQLite は `String(120)` の長さを確かめずに、そのまま入れるからです。ところが本番の PostgreSQL（Day 12・Day 24）は列の長さを守ります。`commit` のときに `value too long for type character varying(120)` のエラーを出し、画面は 500 になります。
+
+| データベース | 121 文字のメールアドレスを `commit` すると |
+|-------------|------------------------------------------|
+| 手元の SQLite | そのまま保存される |
+| 本番の PostgreSQL | エラーで止まり、500 の画面になる |
+
+手元では保存できても本番では 500 になる値です。そこで、データベースへ渡す前に断ります。断ったときは赤い枠で理由を出し、編集画面をもう一度返します。
+
+#### ほかの人と同じ名前を止める
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_user を置き換え
+# ...
+                "error",
+            )
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー名の重複チェック（編集される人以外）
+        existing_user = db.session.execute(
+            db.select(User).filter(User.name == name, User.id != user.id)
+        ).scalar_one_or_none()
+        if existing_user:
+            flash("このユーザー名は既に使用されています。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # ユーザー情報を更新
+# ...
+```
+
+長さの `if` の最後の `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に差し込みます。`"error",` と `)` の 2 行は、今ある行で足す場所の目印です。
+
+ユーザーの表の `name` の列は `unique=True`（Day 8）で、同じ名前を 2 人に付けられません。確かめずに `commit` すると、データベースが `UNIQUE constraint failed: user.name` のエラーで断り、画面は 500 になります。こちらは SQLite でも PostgreSQL でも同じです。そこで `commit` の前に同じ名前の人を探し、いれば赤い枠で知らせて止めます。
+
+`scalar_one_or_none()` は、見つかればその 1 人を、いなければ `None` を返します。`if existing_user:` は「誰か見つかった」ときだけ進みます。
+
+#### メールアドレスの重なりを止める
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_user を置き換え
+# ...
+            flash("このユーザー名は既に使用されています。", "error")
+            return render_template("user/edit_user.html", user=user)
+
+        # メールアドレスの重複チェック（編集される人以外）
         existing_user = db.session.execute(
             db.select(User).filter(User.email == email, User.id != user.id)
         ).scalar_one_or_none()
@@ -270,7 +340,22 @@ def edit_user(user_id):
 # ...
 ```
 
-空のときの `return render_template(…)` の行と `# ユーザー情報を更新` の行の間に、空行と `# メールアドレスの重複チェック…` から 2 つ目の `return` までを差し込みます。
+名前の重なりの `return render_template(…)` の行と、`# ユーザー情報を更新` の行の間に、空行と `# メールアドレスの重複チェック…` から 2 つ目の `return` までを差し込みます。名前の確かめと同じ形で、探す列が `email` に変わります。
+
+`edit_user` に入った値は、上から次の順に確かめます。どれかで止まれば、残りは通りません。
+
+```mermaid
+flowchart TD
+    A["POST で名前とメールアドレスが届く"] --> B{"空ではない？"}
+    B -- 空 --> X["赤い枠で知らせて<br>編集画面を返す"]
+    B -- 入っている --> C{"50 文字・120 文字以内？"}
+    C -- 超えた --> X
+    C -- 以内 --> D{"同じ名前の人がいない？"}
+    D -- いる --> X
+    D -- いない --> E{"同じメールアドレスの人がいない？"}
+    E -- いる --> X
+    E -- いない --> F["commit して詳細画面へ"]
+```
 
 ログインはメールアドレスで人を探します。同じメールアドレスの人が 2 人いるとどちらでログインするかが決まりません。そこでほかの人がもう使っているメールアドレスには直せないようにします。
 
@@ -326,6 +411,7 @@ poetry run flask run --debug
 | `AssertionError: View function mapping is overwriting an existing endpoint function: user.list_users` | `list_users` を 2 回書いた | ファイルの中で `def list_users` を探し、1 つだけ残す |
 | `jinja2.exceptions.TemplateNotFound: user/list.html` | 自分のユーザーがもう管理者になっている | Step 2 でテンプレートを作れば出なくなる。そのまま Step 2 へ進む |
 | `NameError: name 'or_' is not defined. Did you mean: 'ord'?`（Step 2 で絞り込んだときに出る） | `db.or_` の `db.` が抜けている | `db.or_(User.name.ilike(pattern), …)` に直す |
+| `SyntaxError: '(' was never closed` | 長さの `if` の `flash(` を閉じる `)` の行が無い | `"error",` の下に、字下げ 12 個で `)` の行を足す |
 | `TypeError: '<' not supported between instances of 'str' and 'int'`（Step 2 でページの番号を押したときに出る） | `request.args.get("page", 1, type=int)` の `type=int` が無い | 「list_users の骨組みを書く」のコードと見比べて足す |
 
 ### Step 2: ユーザー一覧を書く（34分）
@@ -538,7 +624,9 @@ poetry run flask run --debug
 
 表に自分と taro が並びます。自分の行の役割が「管理者」になっていれば正しく動いています（今日のゴールの画像）。担当タスクの件数は Day 24 までに作ったタスクによって画像と違います。
 
-続けて言葉の入力欄に `taro` と打って「絞り込む」を押します。
+並ぶ順は、Step 1 の `order_by(User.name)` で決まる名前の順です。この教材の手順どおりなら、1 行目が `taro`、2 行目が `はなこ` です。英字の名前は、ひらがなの名前より前に並びます。画像は作者の手元で撮ったもので、自分のユーザーの名前が英字の `hanako` なので、`hanako` が 1 行目に来ています。
+
+続けて、言葉の入力欄に `taro` と打って「絞り込む」を押します。
 
 ![言葉の欄に taro が残り、表が taro の 1 行だけになったユーザー一覧](./screenshots/day25/users-filter.png)
 
@@ -643,7 +731,7 @@ poetry run flask run --debug
 
 ![見出しが taro で、メールアドレスと編集のボタンが並んだユーザー詳細](./screenshots/day25/user-detail.png)
 
-見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと見出しが `hanako (Admin)` になります。確かめたら Ctrl+C で止めます。
+見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `はなこ (Admin)` になります。自分のユーザーの名前の後ろに ` (Admin)` が付いた形です。作者の手元の名前は `hanako` なので、`hanako (Admin)` と出ました。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -812,9 +900,7 @@ poetry run flask run --debug
 
 ナビに「ユーザー」が出ません。アドレスバーに `http://127.0.0.1:5000/users` と打つとトップページに戻されて「管理者権限が必要です。」が出ます。
 
-詳細は taro でも開けます。hanako の番号が 1 なら `http://127.0.0.1:5000/user/1` を開くと hanako の名前とメールアドレスが出ます。「編集」のボタンは出ません。hanako の番号は hanako でログインしたときの一覧の「詳細」のリンクの URL で分かります。
-
-次に hanako の編集画面を直接開きます。hanako の番号が 1 なら `http://127.0.0.1:5000/user/1/edit` です。
+次に、はなこの編集画面を直接開きます。はなこの番号は、はなこでログインしたときの一覧の「詳細」のリンクの URL で分かります。この教材の手順どおりなら、Day 12 の taro が 1 番、Day 13 に登録したはなこが 2 番（Day 23 で見た `user_id` の `2`）なので、`http://127.0.0.1:5000/user/2/edit` です。下の画像とターミナルの記録は作者の手元のもので、自分のユーザーが 1 番だったため `/user/1/edit` になっています。
 
 ![赤い枠で「他のユーザーのプロフィールは編集できません。」が出た 403 アクセスできませんの画面](./screenshots/day25/edit-403.png)
 
@@ -824,7 +910,7 @@ poetry run flask run --debug
 127.0.0.1 - - [31/Oct/2026 06:49:40] "GET /user/1/edit HTTP/1.1" 403 -
 ```
 
-最後に `http://127.0.0.1:5000/user/2/edit` のように taro 自身の番号で開くと編集画面が開きます。本人は自分を直せます。確かめたら Ctrl+C で止めます。
+最後に taro 自身の番号（この教材の手順どおりなら 1。`http://127.0.0.1:5000/user/1/edit`）で開くと、編集画面が開きます。本人は自分を直せます。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -855,6 +941,8 @@ False
 ### Step 7: commit・push して Render の自動デプロイを待つ（5分）
 
 今日の変更を記録して GitHub に送ります。送ると Render が新しいコードで本番を作り直します。
+
+Day 24 で本番に載せられず、「本番に載せられないときの進め方」で手元に切り替えた人は、`git push` までを打ち、下の「確認方法」の本番の URL を開くところから後は飛ばします。
 
 ```text
 git status
@@ -887,7 +975,7 @@ git push
 
 ```text
 [main 5c1e0a7] 管理者のユーザー管理の画面を足す
- 5 files changed, 176 insertions(+)
+ 5 files changed, 193 insertions(+)
  create mode 100644 app/templates/user/detail.html
  create mode 100644 app/templates/user/edit_user.html
  create mode 100644 app/templates/user/list.html
@@ -924,15 +1012,15 @@ Render の説明書には作り直しが途中で失敗したときは前の版�
 
 #### 確認ポイント
 
-- `git commit` の出力に `5 files changed, 176 insertions(+)` が出る
-- 本番の URL の `/users` を開くとトップページに「管理者権限が必要です」のお知らせが出る
+- `git commit` の出力に `5 files changed, 193 insertions(+)` が出る
+- 本番の URL の `/users` を開くと、トップページに「管理者権限が必要です」のお知らせが出る
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| 10 分以上待っても本番の `/users` が 404 のまま | Render の作り直しが失敗して前の版が動き続けている | ダッシュボードでサービスのログを開いて赤い行の最初のエラーを読む。手元の `poetry run flask run --debug` で同じエラーが出ないかも確かめる |
-| `git push` の後も Render のデプロイの一覧が増えない | `render.yaml` の `branch` が `main` でない | 手元の `render.yaml` を開いて `branch:` の行を `branch: main` に直して commit・push する |
+| 10 分以上待っても本番の `/users` が 404 のまま | Render の作り直しが失敗し、前の版が動き続けている | ダッシュボードでサービスのログを開き、いちばん上のエラーの行を読む。赤い色で見つからなければ、`Traceback` か `Error` を含む行を探す。手元の `poetry run flask run --debug` で同じエラーが出ないかも確かめる |
+| `git push` の後も Render のデプロイの一覧が増えない | `render.yaml` の `branch` が `main` でない | 手元の `render.yaml` を開いて `branch:` の行を `branch: main` に直し、commit・push する |
 | `fatal: The current branch main has no upstream branch.` | Day 18 の `git push` で `-u` を付けなかった | `git push -u origin main` を打つ |
 
 ## 今日手に入れたもの
@@ -980,6 +1068,8 @@ A. 本番のデータベースは手元の `instance/site.db` と別のものだ
 
 ## 次に読むもの
 
+- 前の日: [Day 24](./day24_コメントの投稿・編集・削除とRenderへの公開.md)
+- 次の日: [Day 26](./day26_作業時間の記録.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

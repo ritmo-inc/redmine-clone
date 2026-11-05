@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from datetime import timedelta
+from datetime import datetime, time
 
 from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
@@ -18,8 +18,8 @@ search_bp = Blueprint("search", __name__, url_prefix="/search")
 @search_bp.route("/")
 @login_required
 def index():
-    # FlaskForm は GET では URL の値を読まないので、request.args を渡して全部の欄に入れる
-    form = SearchForm(request.args)
+    # URL の値（request.args）を全部の欄に入れる。何も保存しない GET なので CSRF の検査は外す
+    form = SearchForm(request.args, meta={"csrf": False})
     # 空白だけのキーワードは条件なしとして扱う
     form.keyword.data = (form.keyword.data or "").strip()
 
@@ -31,8 +31,8 @@ def index():
     projects = []
     total_count = 0
 
-    # 検索条件が指定されている場合は検索実行
-    if (
+    # 条件があれば検索する。validate() は選択肢に無い値（status=xyz）や読めない日付を断る
+    if form.validate() and (
         form.keyword.data
         or form.project_id.data
         or form.status.data != "all"
@@ -107,8 +107,9 @@ def search_tasks(form):
     if form.date_from.data:
         query = query.filter(Task.due_date >= form.date_from.data)
     if form.date_to.data:
-        # due_date は日時なので、終了日の 00:00 より後も含めるよう翌日の 0 時より前で比べる
-        query = query.filter(Task.due_date < form.date_to.data + timedelta(days=1))
+        # due_date は日時なので、終了日の 23:59:59.999999（time.max）まで含めて比べる
+        end_of_day = datetime.combine(form.date_to.data, time.max)
+        query = query.filter(Task.due_date <= end_of_day)
 
     query = query.order_by(Task.updated_at.desc()).limit(100)
     return db.session.execute(query).scalars().all()

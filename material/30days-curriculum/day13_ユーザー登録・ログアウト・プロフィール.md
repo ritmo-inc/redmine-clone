@@ -61,7 +61,7 @@ Day 10 で `login_manager` に書いた 3 行（`login_view`・`login_message`�
 
 | ステップ | 作業内容 | 所要時間 |
 |---------|---------|---------|
-| Step 1 | 5 つのビューを書く | 37分 |
+| Step 1 | 5 つのビューを書く | 40分 |
 | Step 2 | 登録画面を書く | 16分 |
 | Step 3 | プロフィール画面を書く | 14分 |
 | Step 4 | プロフィール編集画面を書く | 16分 |
@@ -69,11 +69,11 @@ Day 10 で `login_manager` に書いた 3 行（`login_view`・`login_message`�
 | Step 6 | flask run で画面を開いて確かめる | 10分 |
 | Step 7 | git add と git commit でこの Day の終わりを残す | 3分 |
 
-**合計時間**: 約 112 分です。
+**合計時間**: 約 115 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 168 行あります。読む時間とエラーを直す時間で 20 分ほどを足してください。全部で約 132 分です。2 回に分けるなら、Step 3 の確認が終わったところで区切れます。
+表の分は手を動かす時間です。今日は写すコードが 152 行あります。読む時間とエラーを直す時間で 20 分ほどを足してください。全部で約 135 分です。2 回に分けるなら、Step 3 の確認が終わったところで区切れます。
 
-### Step 1: 5つのビューを書く（37分）
+### Step 1: 5つのビューを書く（40分）
 
 `app/routes/user.py` に、今日の 5 つの画面のビュー関数を足します。テンプレートは Step 2 から 1 つずつ書きます。ビュー関数を先にそろえるのは、どの URL がどの関数につながり、どれにログインが要るかを先に一覧で見ておくためです。
 
@@ -84,8 +84,8 @@ flowchart TB
     A["import の並びと user_bp（Day 12 から）"] --> B["register（1 つ目のブロック）"]
     B --> C["login（Day 12 から）"]
     C --> D["logout と profile（2 つ目のブロック）"]
-    D --> E["edit_profile（3 つ目と 4 つ目のブロック）"]
-    E --> F["change_password（5 つ目のブロック）"]
+    D --> E["edit_profile（3 つ目から 6 つ目のブロック）"]
+    E --> F["change_password（7 つ目のブロック）"]
 ```
 
 import の並びは変えません。`flash`・`login_required`・`logout_user`・`check_password_hash` などの今日使う名前は、昨日の import の並びに入っています。
@@ -172,7 +172,7 @@ flowchart BT
 
 #### 3 つ目のブロック: プロフィールの編集（保存まで）
 
-`edit_profile` は長いので 2 回に分けて書きます。先に「受け取って保存する」までを書き、4 つ目のブロックで「ほかの人と同じ名前・メールアドレスなら断る」を間に足します。
+`edit_profile` は長いので 4 回に分けて書きます。先に「受け取って保存する」までを書き、4 つ目から 6 つ目のブロックで、保存の前に断る場合を 1 つずつ間に足します。長すぎる値・ほかの人と同じ名前・ほかの人と同じメールアドレスの 3 つです。
 
 ```python
 # filepath: app/routes/user.py
@@ -205,7 +205,7 @@ def edit_profile():
 
 保存の行は `db.session.add` を呼びません。`current_user` は表から取り出した行そのものなので、属性を書き換えて `commit` すれば表の行が書き換わります。Day 9 で見た「取り出して書き換えて commit」と同じ形です。
 
-#### 4 つ目のブロック: ほかの人と同じ名前・メールアドレスを断る
+#### 4 つ目のブロック: 長すぎる名前とメールアドレスを断る
 
 ```python
 # filepath: app/routes/user.py
@@ -214,11 +214,66 @@ def edit_profile():
             flash("名前とメールアドレスを入力してください。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
+        # 名前は登録画面と同じ50文字まで。メールは列の長さの120文字まで。列より長い値は
+        # PostgreSQL が保存のときに断って 500 になるので、保存の前に断る
+        if len(name) > 50 or len(email) > 120:
+            flash(
+                "名前は50文字以内、メールアドレスは120文字以内で入力してください。",
+                "error",
+            )
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # ユーザー情報を更新
+    # ...
+```
+
+`# ◆ edit_profile を置き換え` と `# ...` は Day 8 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 9 行を足します。`# ...` の行は打ちません。
+
+`len(name)` は文字の数を返します。`len(name) > 50 or len(email) > 120` は「名前が 50 文字より多い、またはメールアドレスが 120 文字より多い」です。登録画面は Day 11 の `RegistrationForm` の `Length(min=2, max=50)` と `Length(max=120)` で長さを確かめていました。この画面はフォームクラスを使わないので、同じ上限をここで確かめます。
+
+2 つの上限は、決まり方が違います。名前の 50 文字は登録画面に合わせた上限で、表の `name` の列（Day 8 の `String(120)`）には 120 文字まで入ります。メールアドレスの 120 文字は、表の `email` の列の長さそのものです。
+
+列より長い値をそのまま `commit` すると、どうなるでしょうか。手元の SQLite は列の長さを確かめずに保存します。公開に使う PostgreSQL は保存の時点でエラーを出し、利用者の画面は 500 のエラーページになります。先に断れば、どちらのデータベースでも「何文字までか」を赤い枠で知らせられます。
+
+#### 5 つ目のブロック: ほかの人と同じ名前を断る
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_profile を置き換え
+    # ...
+                "error",
+            )
+            return render_template("user/edit_profile.html", user=current_user)
+
         # ユーザー名の重複チェック（自分以外）
         existing_user = db.session.execute(
             db.select(User).filter(User.name == name, User.id != current_user.id)
         ).scalar_one_or_none()
         if existing_user:
+            flash("このユーザー名は既に使用されています。", "error")
+            return render_template("user/edit_profile.html", user=current_user)
+
+        # ユーザー情報を更新
+    # ...
+```
+
+4 つ目のブロックの `"error",`・`)`・`return` の 3 行が目印です。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 7 行を足します。
+
+足した 7 行は、「自分以外の人で、同じ名前の人」を表から探します。`filter` に 2 つの条件を並べると、両方を満たす行だけが選ばれます。
+
+| 条件 | 意味 |
+|------|------|
+| `User.name == name` | 名前が、今送られてきたものと同じ |
+| `User.id != current_user.id` | 自分ではない（`!=` は「等しくない」） |
+
+Day 8 で `User` の `name` 列に `unique=True`（同じ値を 2 つ入れない決まり）を付けました。ほかの人と同じ名前のまま `commit` すると、データベースが保存を断り、画面は 500 のエラーページになります。表へ入れる前に自分で探しておけば、`このユーザー名は既に使用されています。` と知らせて画面を出し直せます。
+
+#### 6 つ目のブロック: ほかの人と同じメールアドレスを断る
+
+```python
+# filepath: app/routes/user.py
+# ◆ edit_profile を置き換え
+    # ...
             flash("このユーザー名は既に使用されています。", "error")
             return render_template("user/edit_profile.html", user=current_user)
 
@@ -234,20 +289,13 @@ def edit_profile():
     # ...
 ```
 
-`# ◆ edit_profile を置き換え` と `# ...` は Day 10 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、コメントで始まる 7 行の重複チェックを 2 つ足します。どちらの前にも空行を 1 行ずつ入れます。`# ...` の行は打ちません。
+5 つ目のブロックの `flash("このユーザー名は…` と `return` の 2 行が目印です。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 7 行を足します。
 
-2 つのチェックは、見る列が `name` か `email` かだけが違います。上のチェックは「自分以外の人で、同じ名前の人」を表から探します。`filter` に 2 つの条件を並べると、両方を満たす行だけが選ばれます。
+形は 5 つ目のブロックと同じで、比べる列が `User.email` に変わりました。`email` の列にも `unique=True` が付いています。
 
-| 条件 | 意味 |
-|------|------|
-| `User.name == name` | 名前が、今送られてきたものと同じ（下のチェックでは `User.email == email`） |
-| `User.id != current_user.id` | 自分ではない（`!=` は「等しくない」） |
+2 つの探し方のどちらにも `User.id != current_user.id` を付けています。この条件が無いとどうなるか考えてみてください。メールアドレスを変えずに名前だけ変えて保存すると、表には「同じメールアドレスの人」として自分が見つかります。自分のアドレスなのに `このメールアドレスは既に使用されています。` と断られてしまいます。
 
-名前もメールアドレスも、Day 8 の `User` で `unique=True`（表の中で同じ値を 2 回入れられない決まり）にした列です。チェックせずに taro と同じ名前で `commit` すると、データベースが書き込みを断ります。ブラウザには `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed: user.name` で始まるエラーの画面が出ます。Day 9 で同じ名前の人を 2 回入れたときと同じエラーです。先に表を探して見つかれば、知らせを付けて編集の画面を出し直します。
-
-`User.id != current_user.id` が無いとどうなるか考えてみてください。メールアドレスを変えずに名前だけ変えて保存すると、表には「同じメールアドレスの人」として自分が見つかります。自分のアドレスなのに `このメールアドレスは既に使用されています。` と断られてしまいます。
-
-#### 5 つ目のブロック: パスワード変更
+#### 7 つ目のブロック: パスワード変更
 
 ```python
 # filepath: app/routes/user.py
@@ -315,17 +363,19 @@ user.register         GET, POST  /register
 
 `user.` で始まる行が 7 行になりました。`user.change_password` は URL が 2 つあるので 2 行あります。
 
-続けて `poetry run flask run --debug` で起動します。
+続けて `poetry run flask run --debug` で起動します。Day 12 の終わりに taro でログインしたので、ブラウザはまだ taro のセッションの Cookie を持っています。先に、2 つ目のブロックで書いた `logout` を使ってログアウトします。アドレス欄に `http://127.0.0.1:5000/logout` を打って開きます。
 
-ブラウザは昨日の終わりに taro でログインしたままのはずです。ログインの状態は Cookie に残るので、`flask run` を止めて起動し直しても消えません。「ログインを記憶する」にチェックを入れていれば、ブラウザを閉じても残ります。このままだと `@login_required` が `/profile` を通してしまい、ログインしていない人の動きを見られません。
+| 出た画面 | 意味 |
+|---------|------|
+| ログイン画面に水色の枠で「ログアウトしました。」 | taro のままだったので、`logout_user()` でログアウトした |
+| ログイン画面に黄色の枠で「このページにアクセスするにはログインが必要です。」 | ブラウザを閉じたときなどに Cookie が消え、もうログアウトしていた。`@login_required` がログイン画面へ回した |
 
-そこで先に `http://127.0.0.1:5000/logout` を 1 回開きます。今書いた `logout` が動き、ログイン画面に「ログアウトしました。」が出ます。`logout_user()` は「ログインを記憶する」の Cookie も消します。もうログアウトしていた人の `/logout` は黄色の知らせのログイン画面へ回されます。それでもかまいません。シークレットウィンドウ（Cookie を持たない別の窓）で開いても同じ確認ができます。
-
-ログアウトできたら `http://127.0.0.1:5000/profile` を開きます。ブラウザのアドレス欄が `http://127.0.0.1:5000/login?next=%2Fprofile` に変わり、黄色の枠の知らせが付いたログイン画面が出ます。
+`logout_user()` は「ログインを記憶する」の Cookie も消します。シークレットウィンドウ（Cookie を持たない別の窓）で開いても同じ確認ができます。どちらの画面でも、ここからはログインしていない状態です。続けて `http://127.0.0.1:5000/profile` を開きます。ブラウザのアドレス欄が `http://127.0.0.1:5000/login?next=%2Fprofile` に変わり、黄色の枠の知らせが付いたログイン画面が出ます。
 
 ![ログインせずに /profile を開くとログイン画面へ回される](./screenshots/day13/s1-login-required.png)
 
-アドレス欄の `?next=%2Fprofile` が、`@login_required` が付けた「元の行き先」のメモです。`%2F` は `/` を URL の中で書くときの形で、読むと `next=/profile` です。黄色の枠の文は Day 10 の `login_message`、黄色は `login_message_category` の `"warning"` です。ターミナルには次の 4 行が出ます。
+アドレス欄の `?next=%2Fprofile` が、`@login_required` が付けた「元の行き先」のメモです。`%2F` は `/` を URL の中で書くときの形で、読むと `next=/profile` です。黄色の枠の文は Day 10 の `login_message`、黄色は `login_message_category` の `"warning"` です。`/profile` を開いたとき、ターミナルには次の 2 行が出ます。
+
 
 ```text
 127.0.0.1 - - [02/Nov/2026 15:45:57] "GET /logout HTTP/1.1" 302 -
@@ -341,7 +391,8 @@ user.register         GET, POST  /register
 #### 確認ポイント
 
 - `flask routes` に `user.register`・`user.logout`・`user.profile`・`user.edit_profile`・`user.change_password` が出る
-- `/logout` を開いた後に `/profile` を開くと、アドレス欄が `/login?next=%2Fprofile` になり、黄色の知らせが出る
+- `/logout` を開くとログイン画面に移り、水色か黄色の枠の知らせが出る
+- ログアウトした後に `/profile` を開くと、アドレス欄が `/login?next=%2Fprofile` になり、黄色の知らせが出る
 
 #### よくあるエラー
 
@@ -352,6 +403,7 @@ user.register         GET, POST  /register
 | `AssertionError: View function mapping is overwriting an existing endpoint function: user.profile` | 同じ名前の関数を 2 回書いた | `def profile` などを検索して、2 つ目を消す |
 | ログインせずに `/profile` を開くと `jinja2.exceptions.UndefinedError: 'werkzeug.local.LocalProxy object' has no attribute 'created_at'` が出る（Step 3 の後） | `@login_required` を `@user_bp.route` の上に書いた | `@login_required` を `@user_bp.route` と `def` の間に移す |
 | `NameError: name 'login_required' is not defined` | Day 12 の import の並びの `from flask_login import` の行が違う | `from flask_login import current_user, login_required, login_user, logout_user` の 1 行になっているか見比べる |
+| `/profile` を開くと `jinja2.exceptions.TemplateNotFound: user/profile.html` が出る | Day 12 の taro でログインしたままなので、見張りを通って `profile` が動き、まだ無いテンプレートを探した | `http://127.0.0.1:5000/logout` を開いてログアウトしてから、`/profile` を開き直す |
 
 ### Step 2: 登録画面を書く（16分）
 
@@ -420,9 +472,9 @@ app/templates/user/
 
 ログイン画面へ移り、緑の枠で「アカウントが正常に作成されました。ログインしてください。」が出ます。`flash` の 2 つ目の引数の `"success"` が、`base.html` で `alert-success`（緑の枠）になりました。
 
-これで表には 2 人います。Day 12 の `flask shell` で入れた `taro`（`taro@example.com`・`himitsu123`）と、今作った `hanako` です。taro は作り直しません。Step 4 で名前とメールアドレスの重複を試すときに、この taro を使います。
+表には、Day 12 に `flask shell` で入れた taro（`taro@example.com`）もいます。これで 2 人です。taro は Step 4 でメールアドレスの重複を試すときに使うので、登録画面で作り直しません。
 
-最後に、taro と同じメールアドレスで登録しようとしてみます。ユーザー名 `jiro`、メールアドレス `Taro@Example.com`、パスワードは 2 つとも `himitsu123` で送ります。メールアドレスの欄の下に `このメールアドレスは既に登録されています。` が出ます。大文字の `Taro@Example.com` でも断られたのは、`RegistrationForm` の `validate_email` が小文字に直してから表を探すからです。
+最後に、taro と同じメールアドレスで 3 人目を作ろうとしてみます。ユーザー名 `jiro`、メールアドレス `Taro@Example.com`、パスワードは 2 つとも `himitsu123` で送ります。メールアドレスの欄の下に `このメールアドレスは既に登録されています。` が出ます。大文字の `Taro@Example.com` でも断られたのは、`RegistrationForm` の `validate_email` が小文字に直してから表を探すからです。
 
 #### 確認ポイント
 
@@ -437,6 +489,8 @@ app/templates/user/
 | `jinja2.exceptions.TemplateNotFound: user/register.html` | ファイルの名前か置き場が違う | `app/templates/user/register.html` になっているか確かめる。`templates` の `s` の抜けにも気をつける |
 | 「登録」を押すと `Bad Request` と `The CSRF token is missing.` の画面になる | `{{ form.hidden_tag() }}` の行が無い | `<form …>` の次の行に `{{ form.hidden_tag() }}` を足す |
 | `jinja2.exceptions.UndefinedError: 'app.forms.user.RegistrationForm object' has no attribute 'pasword_confirm'` のように欄の名前が出る | `for` の `[…]` の中の欄の名前を打ち間違えた | Day 11 の `RegistrationForm` の欄の名前と見比べる |
+| 正しく送ると、ログイン画面ではなくトップページに移り、緑の枠の知らせが出る | taro でログインしたままだった。登録の後に開いた `/login` が、ログイン中の人をトップページへ送った | hanako の登録は済んでいる。`http://127.0.0.1:5000/logout` を開いてログアウトし、Step 3 へ進む。登録をやり直すと `このメールアドレスは既に登録されています。` で断られる |
+| ユーザー名 `taro` で登録すると `このユーザー名は既に使用されています。` が出る | taro は Day 12 に入れてあり、表にもういる | taro は作り直さずに先へ進む |
 
 ### Step 3: プロフィール画面を書く（14分）
 
@@ -489,19 +543,22 @@ app/templates/user/
 
 ![ログインした hanako のプロフィール画面](./screenshots/day13/profile.png)
 
-ログインした後にトップページへ移ったのは、`/login` を直接開いたのでアドレス欄に `next` が無かったからです。`/login?next=%2Fprofile` の画面からログインすると、移る先は `/profile` になります。`next` は次の順で受け渡されます。
+今度は `next` が働くところを見ます。右上の「ログアウト」はまだ無いので、アドレス欄に `http://127.0.0.1:5000/logout` を打ってログアウトします。続けて `http://127.0.0.1:5000/profile` を開くと、Step 1 の確認と同じく `/login?next=%2Fprofile` のログイン画面へ回されます。この画面で hanako としてログインすると、トップページではなく `/profile` へ移り、プロフィールの画面が出ます。
+
+戻り先へ移れるのは、Day 12 で書いた 2 か所が組になっているからです。
 
 ```mermaid
 sequenceDiagram
     participant B as ブラウザ
-    participant L as login（ビュー関数）
+    participant L as login（Day 12）
     B->>L: GET /login?next=/profile
-    L-->>B: フォームの送り先を /login?next=/profile にした画面
-    B->>L: POST /login?next=/profile（「ログイン」を押す）
-    L-->>B: 302 で next の /profile へ
+    L-->>B: ログイン画面（送り先は /login?next=/profile）
+    B->>L: POST /login?next=/profile（メールアドレスとパスワード）
+    L->>L: next の 4 つの条件を確かめる
+    L-->>B: 302 で /profile へ
 ```
 
-送り先に `next` が付くのは、Day 12 で書いたフォームの送り先が `url_for('user.login', next=request.args.get('next'))` だからです。Step 6 でこの動きを確かめます。
+1 か所目は `login.html` の `action="{{ url_for('user.login', next=request.args.get('next')) }}"` です。画面を開いた URL の `next` を、ボタンを押したときの送り先にも付け直します。2 か所目は `login` の 5 つ目のブロックです。POST の URL から `next` を読み、このサイトの中のパスだけに送ります。`/login?next=https://evil.example/` のように外のサイトを指す `next` でログインした場合は、トップページへ移ります。
 
 登録日は登録した日の日付です。あなたの画面では違う日付になります。
 
@@ -509,6 +566,7 @@ sequenceDiagram
 
 - `/profile` に hanako の名前とメールアドレスが出る
 - 役割が「一般ユーザー」、担当タスクが「0 件」になる
+- ログアウトしてから `/profile` を開き、回されたログイン画面でログインすると `/profile` に移る
 
 #### よくあるエラー
 
@@ -517,6 +575,7 @@ sequenceDiagram
 | `jinja2.exceptions.TemplateSyntaxError: unexpected '}'` で始まる文 | `{{` と `}}` の組の片方が欠けた | エラーに出る行番号の行の `{{` と `}}` を数えてそろえる |
 | `werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'user.edit_profiles'` のようにエンドポイントの名前が出る | `url_for` の中の名前を打ち間違えた | `user.edit_profile` と `user.change_password` に直す。Step 1 の `flask routes` の `Endpoint` の列と同じ名前にする |
 | 登録日の欄が `2026-10-31 06:43:26.705343` のように時刻まで出る | `.strftime('%Y-%m-%d')` を書き忘れた | `{{ user.created_at.strftime('%Y-%m-%d') }}` に直す |
+| hanako でログインしようとして `/login` を開くと、すぐトップページに移る。または `おかえりなさい、taroさん！` のまま変わらない | taro でログインしたままなので、`login` の最初の 2 行がトップページへ送り返した | `http://127.0.0.1:5000/logout` を開いてログアウトしてから、hanako でログインし直す |
 
 ### Step 4: プロフィール編集画面を書く（16分）
 
@@ -566,24 +625,33 @@ GET で開いたときは `request.form` が空なので、2 つ目の引数の 
 
 hanako でログインしたまま、`http://127.0.0.1:5000/profile` の「プロフィールを編集」を押します。アドレス欄が `/profile/edit` になり、名前に `hanako`、メールアドレスに `hanako@example.com` が入った画面が出ます。
 
+先に、4 つ目のブロックの長さの上限を確かめます。名前の欄の `hanako` を消し、次の 51 文字（`0123456789` を 5 回と、最後に `x`）を写して入れ、「保存」を押します。
+
+```text
+01234567890123456789012345678901234567890123456789x
+```
+
+赤い枠で `名前は50文字以内、メールアドレスは120文字以内で入力してください。` が出て、表は書き換わりません。名前の欄には送った 51 文字が残っています。名前の欄を `hanako` に戻してから次へ進みます。
+
 メールアドレスを `taro@example.com` に書き換えて「保存」を押します。
 
 ![ほかの人のメールアドレスにすると断られ、入力した文字は残る](./screenshots/day13/edit-profile-error.png)
 
-赤い枠で `このメールアドレスは既に使用されています。` が出ます。Day 12 で入れた taro のアドレスなので、4 つ目のブロックの下のチェック（メールアドレス）が断りました。メールアドレスの欄には、送った `taro@example.com` が残っています。
+赤い枠で `このメールアドレスは既に使用されています。` が出ます。Day 12 に `flask shell` で入れた taro のアドレスなので、6 つ目のブロックの 7 行が断りました。メールアドレスの欄には、送った `taro@example.com` が残っています。
 
-今度はメールアドレスを `hanako@example.com` に戻し、名前を `taro` にして「保存」を押します。赤い枠で `このユーザー名は既に使用されています。` が出ます。上のチェック（名前）が断りました。このチェックが無いと、ここでエラーの画面になります。
+メールアドレスを `hanako@example.com` に戻し、今度は名前を `taro` にして「保存」を押します。赤い枠で `このユーザー名は既に使用されています。` が出ます。5 つ目のブロックが、taro という名前の別の人を見つけて断りました。
 
 名前を `はなこ`、メールアドレスを `Hanako@Example.com` にして、もう一度「保存」を押します。
 
 ![保存するとプロフィール画面へ移り、新しい名前が出る](./screenshots/day13/edit-profile-done.png)
 
-プロフィール画面へ移り、緑の枠で「プロフィールを更新しました。」が出ます。名前は `はなこ` に変わりました。メールアドレスは小文字の `hanako@example.com` で保存されています。`edit_profile` の `.lower()` が小文字に直しました。自分のアドレスのままでも断られないのは、4 つ目のブロックの `User.id != current_user.id` のおかげです。
+プロフィール画面へ移り、緑の枠で「プロフィールを更新しました。」が出ます。名前は `はなこ` に変わりました。メールアドレスは小文字の `hanako@example.com` で保存されています。`edit_profile` の `.lower()` が小文字に直しました。自分のアドレスのままでも断られないのは、6 つ目のブロックの `User.id != current_user.id` のおかげです。
 
 #### 確認ポイント
 
+- 名前を 51 文字にすると、文字数の上限を知らせる赤い枠が出て保存されない
 - `taro@example.com` に変えると赤い枠で断られ、入力した文字が残る
-- 名前を `taro` に変えると、ユーザー名が使われているという赤い枠の知らせで断られる
+- 名前を `taro` に変えると、その名前は使われているという赤い枠の知らせが出る
 - 名前を変えて保存すると `/profile` に移り、新しい名前が出る
 
 #### よくあるエラー
@@ -684,26 +752,27 @@ Step 5 のあと、hanako でログインしたままの状態から始めます
 | 番号 | 出る画面 |
 |------|----------|
 | 2 | 見出し「登録」の画面 |
-| 3 | ログアウトした後なので、Step 1 と同じくログイン画面へ回される |
+| 3 | ログアウトした後なので、Step 1 と同じくログイン画面へ回される。アドレス欄は `/login?next=%2Fprofile` |
 | 4 | 赤い枠で「メールアドレスまたはパスワードが正しくありません。Invalid credentials.」が出て断られる |
-| 5 | 「おかえりなさい、はなこさん！」が出て、3 で開こうとした `/profile` の画面に移る |
+| 5 | Step 3 で見た `next` のとおり `/profile` へ移り、見出し「プロフィール」の画面に「おかえりなさい、はなこさん！」が出る |
 | 6 | 見出し「プロフィールの編集」と「パスワード変更」の画面 |
 
 4 の知らせの後ろの `Invalid credentials.` は、同じ意味の英語の 1 文です。Day 12 の `login` の `flash` に、日本語の文と続けて書いてあります。
 
+
 ターミナルには次の記録が出ます。
 
 ```text
-127.0.0.1 - - [02/Nov/2026 11:58:09] "GET /logout HTTP/1.1" 302 -
-127.0.0.1 - - [02/Nov/2026 11:58:09] "GET /login HTTP/1.1" 200 -
-127.0.0.1 - - [02/Nov/2026 11:58:09] "GET /register HTTP/1.1" 200 -
-127.0.0.1 - - [02/Nov/2026 11:58:09] "GET /profile HTTP/1.1" 302 -
-127.0.0.1 - - [02/Nov/2026 11:58:09] "GET /login?next=/profile HTTP/1.1" 200 -
-127.0.0.1 - - [02/Nov/2026 11:58:10] "POST /login?next=/profile HTTP/1.1" 200 -
-127.0.0.1 - - [02/Nov/2026 11:58:10] "POST /login?next=/profile HTTP/1.1" 302 -
-127.0.0.1 - - [02/Nov/2026 11:58:10] "GET /profile HTTP/1.1" 200 -
-127.0.0.1 - - [02/Nov/2026 11:58:10] "GET /profile/edit HTTP/1.1" 200 -
-127.0.0.1 - - [02/Nov/2026 11:58:10] "GET /change_password HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:28] "GET /logout HTTP/1.1" 302 -
+127.0.0.1 - - [31/Oct/2026 06:43:28] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:28] "GET /register HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile HTTP/1.1" 302 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /login?next=/profile HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "POST /login?next=/profile HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "POST /login?next=/profile HTTP/1.1" 302 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /profile/edit HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 06:43:29] "GET /change_password HTTP/1.1" 200 -
 ```
 
 ![5 つの画面を通して開いたときのターミナルの記録](./screenshots/day13/flask-run.png)
@@ -776,8 +845,8 @@ git log --oneline -1
 ```
 
 ```text
-[main 2df3dfd] ユーザー登録・ログアウト・プロフィールの画面を作る
- 5 files changed, 168 insertions(+)
+[main 1ef0615] ユーザー登録・ログアウト・プロフィールの画面を作る
+ 5 files changed, 177 insertions(+)
  create mode 100644 app/templates/user/edit_profile.html
  create mode 100644 app/templates/user/password_change.html
  create mode 100644 app/templates/user/profile.html
@@ -785,7 +854,7 @@ git log --oneline -1
 2df3dfd ユーザー登録・ログアウト・プロフィールの画面を作る
 ```
 
-`168 insertions(+)` は今日書いた 168 行です。先頭の 7 文字はあなたの画面では違う文字になります。
+`177 insertions(+)` は今日書いた 177 行です。空行も 1 行に数えるので、上の「写すコードが 152 行」より多くなります。先頭の 7 文字はあなたの画面では違う文字になります。
 
 ![git status から git log までの結果](./screenshots/day13/git-commit.png)
 
@@ -812,7 +881,8 @@ git log --oneline -1
 | 用語 | 意味 |
 |------|------|
 | `@login_required` | ログインしていない人のリクエストを止めて `login_view` の画面へ回すデコレーター。`@…route` と `def` の間に置く |
-| `next` | `@login_required` が回すときに付ける、元の行き先の URL。ログインに成功すると `login` がこの URL へ移らせる |
+| `next` | `@login_required` が回すときに付ける、元の行き先の URL。ログインの後、Day 12 の `login` がこのサイトの中のパスのときだけそこへ送る |
+| `len(…)` | 文字列の文字の数（リストなら中身の数）を返す関数。`edit_profile` で名前とメールアドレスの長さを確かめる |
 | `flash` | 知らせの文を次のリクエストまでセッションに預ける関数。2 つ目の引数が知らせの種類（`success`・`info`・`warning`・`error`） |
 | `request.method` | 届いたリクエストが `"GET"` か `"POST"` かを表す文字 |
 | `csrf_token()` | CSRF の合言葉の文字を返す、テンプレートで使える関数。フォームクラスを使わない画面で `<input type="hidden">` に入れる |
@@ -847,6 +917,7 @@ A. POST の結果の画面で再読み込みを押すと、同じ POST がもう
 ## 次に読むもの
 
 - 前の日: [Day 12](./day12_ログインと本番のPostgreSQLのURL.md)
+- 次の日: [Day 14](./day14_ナビの仕上げ・Projectモデル・gunicorn.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->

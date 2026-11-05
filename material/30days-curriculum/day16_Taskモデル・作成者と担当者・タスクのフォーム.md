@@ -462,7 +462,7 @@ sqlalchemy.exc.InvalidRequestError: Mapper 'Mapper[Project(project)]' has no pro
     )
 ```
 
-`# ◆ Project.members の後に追加` は印なので打ちません。昨日書いた `members` の閉じ括弧 `)` の下に空行を 1 行あけ、4 行を足します。その下に空行を 1 行あけて `def __repr__` が続きます。
+`# ◆ Project.members の後に追加` は印で、打ちません。昨日書いた `members` の閉じ括弧 `)` の下に空行を 1 行あけ、コメントから閉じ括弧 `)` までの 4 行を足します。その下に空行を 1 行あけて、`def __repr__` が続きます。
 
 `Project` の表を指す列は `task` の表に 1 本だけです。だから `foreign_keys=` は要りません。1 つのプロジェクトに何件ものタスクが入るので `p.tasks` はタスクのリストです。
 
@@ -474,6 +474,17 @@ Step 1 の `ondelete="CASCADE"` も「一緒に消す」決まりでした。あ
 |----|----|
 | `cascade=` が無い | `project_id` を空にしようとしてエラー。プロジェクトも消えない |
 | `cascade="all, delete-orphan"` | タスクも一緒に消える |
+
+`cascade="all, delete-orphan"` は、プロジェクトを消すときにタスクをどう扱うかを SQLAlchemy に教える指定です。Step 1 の `project_id` にも `ondelete="CASCADE"` を書きました。あちらはデータベースの表に付く決まりです。アプリからプロジェクトを消すときは、先に SQLAlchemy が動きます。SQLAlchemy は何も指定が無いと、プロジェクトを消す前に、そのタスクの `project_id` を空にしようとします。ところが `project_id` は `nullable=False` で、空にできません。
+
+| `tasks` の書き方 | `db.session.delete(p)` の後に `commit()` すると |
+|------------------|---------------------------------------------|
+| `cascade=` なし | `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` で止まる |
+| `cascade="all, delete-orphan"` | プロジェクトと一緒に、そのタスクも消える |
+
+上の表の結果は、Day 16 を終えた時点のファイル一式で表を作り、プロジェクトとタスクを 1 件ずつ保存してから消して確かめたものです。プロジェクトを消す画面は後の Day で作ります。この 1 行が無いと、タスクの入ったプロジェクトはその画面からも消せません。データベースが `project_id` を空にするのを断るからです。
+
+`all` は、プロジェクトに対する保存や削除の操作を、そのタスクにも続けて行うという意味です。`delete-orphan` の orphan は「親のいないもの」です。`p.tasks` のリストから外したタスクは親のプロジェクトを失うので、それも消します。どちらも、プロジェクトの無いタスクを表に残さないための指定です。
 
 #### 2 つ目のブロック: 進み具合
 
@@ -577,7 +588,7 @@ from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
 ```
 
-`# ◆ import に追加` は印なので打ちません。`project` の行と `user` の行の間に `from app.models.task import …` の 1 行を足します。名前の順（`project`・`task`・`user`）で並べる決まりです。
+`# ◆ import に追加` は印で、打ちません。`project` の行と `user` の行の間に、`from app.models.task import …` の 1 行を足します。名前の順（`project`・`task`・`user`）に並べるのは、isort（import の並びをそろえる道具）の並べ方に合わせているからです。この教材のコードは、その並べ方にそろえてあります。順番が違っても、プログラムの動きは変わりません。
 
 ```mermaid
 flowchart LR
@@ -1039,11 +1050,15 @@ Day 13 で書いた `profile.html` には `{{ user.assigned_tasks|length }}` の
 poetry run flask run --debug
 ```
 
-Chrome か Edge で `http://127.0.0.1:5000/login` を開き、`taro@example.com` と `himitsu123` でログインします。トップページに移ったらナビの右端の `taro` を押します。
+Chrome か Edge で `http://127.0.0.1:5000/` を開き、ナビの右端を見ます。Day 15 の最後に、はなこ（`hanako@example.com`）でログインしました。ブラウザを開いたままなら、右端に `はなこ` と「ログアウト」が出ます。この状態で `/login` を開いても、Day 12 の `login` がトップページへ送り返すので、taro に切り替わりません。
+
+1. 右端に `はなこ` と「ログアウト」が出ていたら「ログアウト」を押す（ログイン画面に移り「ログアウトしました。」が出る）。「ログイン」と「登録」が出ていたら「ログイン」を押す
+2. ログイン画面で `taro@example.com` と `himitsu123` を入れて送る
+3. トップページに移ったら、ナビの右端の `taro` を押す
 
 見出し「プロフィール」の画面が開き、「担当タスク」の欄に `1 件` と出ます。Step 6 で taro が受け持った「表紙を決める」の 1 件です。taro が作った「原稿を集める」は担当がはなこなので数えません。今日のゴールの画像の画面です。
 
-ターミナルには次の記録が出ます。
+ターミナルには、1 でログアウトした人なら `GET /logout` の `302` の行が先に出て、その後に次の記録が出ます。
 
 ```text
 127.0.0.1 - - [31/Oct/2026 16:14:42] "GET /login HTTP/1.1" 200 -
@@ -1087,7 +1102,7 @@ poetry run flask shell
 []
 ```
 
-消したのはプロジェクトの `p` だけです。それでもタスクの表まで空になりました。Step 3 で `tasks` に書いた `cascade="all, delete-orphan"` が `p.tasks` の 2 件を一緒に消したからです。後の Day で作るプロジェクトの削除の画面でもこの設定でタスクごと消せます。最後の 2 行の `[]` で表が空に戻ったことを確かめました。`exit()` で閉じます。
+消すように頼んだのはプロジェクトだけです。それでもタスクの表まで `[]` になりました。Step 3 で `tasks` に書いた `cascade="all, delete-orphan"` が、プロジェクトの 2 件のタスクも一緒に消したからです。後の Day で作るプロジェクトの削除の画面も同じ動きで、タスクの入ったプロジェクトを消すと、そのタスクもまとめて消えます。最後の 2 行の `[]` で、表が空に戻ったことを確かめました。`exit()` で閉じます。
 
 #### 確認ポイント
 
@@ -1098,10 +1113,13 @@ poetry run flask shell
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
+| `/login` を開いても、ログイン画面にならずトップページに移る | はなこでログインしたまま。`login` はログイン中の人をトップページへ送る | ナビの右端の「ログアウト」を押し、移ったログイン画面で taro としてログインする |
 | ログインした後の画面が `InvalidRequestError: When initializing mapper …` になる | Step 4 の 1 行が無い | Step 4 をやり直し、`flask run` を起動し直す |
 | 「担当タスク」が `0 件` のまま | Step 6 の `t2` に `assignee=taro` を書かなかった、またはまだ保存していない | Step 6 の `flask shell` をやり直す |
-| `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` | Step 3 の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Step 3 の 1 つ目のブロックと見比べて直し、保存してから `p = …` の行から打ち直す |
+| 片付けの `commit()` で `sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) NOT NULL constraint failed: task.project_id` が出る | Step 3 の `tasks` に `cascade="all, delete-orphan"` が無い | `db.session.rollback()` を打って `exit()` で閉じる。Step 3 の 1 つ目のブロックと見比べて足し、保存してから `flask shell` を開き直して `p = …` の行から打ち直す |
 | `sqlalchemy.exc.MultipleResultsFound: Multiple rows were found when exactly one was required` | Step 6 のタスクを作る行を `commit` の後にもう 1 回打った。「社内報の作成」が 2 つある（プロフィールの「担当タスク」も `2 件` になる） | `p = …` の行の代わりに `for p in db.session.execute(db.select(Project).filter_by(name="社内報の作成")).scalars().all(): db.session.delete(p)` を 1 行で打つ。Enter を 2 回押し、`db.session.commit()` を打つ |
+| 片付けの 1 行目が `sqlalchemy.exc.NoResultFound` で止まる | Step 6 のプロジェクトがもう無い（前に片付けを済ませた） | 最後の 2 行を打ち、どちらも `[]` なら片付けは済んでいる |
+
 | `Address already in use` | 別のターミナルで `flask run` が動いたままになっている | そのターミナルで Ctrl+C を押して止める |
 
 ### Step 8: git add と git commit でこの Day の終わりを残す（3分）
@@ -1214,6 +1232,8 @@ A. `'DONE'` です。SQLAlchemy の Enum 列は Enum の値（`'done'`）では�
 
 ## 次に読むもの
 
+- 前の日: [Day 15](./day15_プロジェクトのメンバー・状態と優先度のEnum・フォーム.md)
+- 次の日: [Day 17](./day17_プロジェクトの一覧と詳細テンプレートフィルター.md)
 - 最初の日: [Day 1](./day01_ターミナルを開きPythonを入れて値と変数を試す.md)
 
 <!-- textlint-disable ja-technical-writing/ja-no-mixed-period, ja-technical-writing/no-doubled-conjunction, ja-technical-writing/no-exclamation-question-mark -->
