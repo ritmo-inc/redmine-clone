@@ -1,0 +1,26 @@
+name: Automation Scripts Test
+
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/test-automation-scripts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: 自動化スクリプトの単体テスト
+    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-4vcpu-ubuntu-2404' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # 依存は Node 標準ライブラリのみ。ランナー同梱の node でテストする。
+      # glob は Node の解釈ではなくシェルに展開させる（Node のバージョン差を吸収するため）。
+      - name: Run tests
+        run: |
+          node --version
+          node --test .github/scripts/*.test.mjs
