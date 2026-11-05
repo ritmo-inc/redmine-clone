@@ -270,21 +270,7 @@ Step 1 で作った `main_bp` を `create_app` の中でアプリに登録しま
 # filepath: app/__init__.py
 # ◆ create_app を置き換え
 def create_app(config_object=None, instance_path=None):
-    # .envファイルを読み込む
-    load_dotenv()
-
-    app = Flask(__name__, instance_path=instance_path)
-
-    # 基本設定（config.py の Config）。そのあと環境で決まる値を足す
-    app.config.from_object("config.Config")
-    # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
-    app.config["SECRET_KEY"] = os.environ.get(
-        "SECRET_KEY", "dev-key-change-in-production-warning"
-    )
-
-    # config_object（テストの設定など）が指定されていれば上書きする
-    if isinstance(config_object, dict):
-        app.config.update(config_object)
+    # ...
     elif config_object is not None:
         app.config.from_object(config_object)
     from app.routes.main import main_bp
