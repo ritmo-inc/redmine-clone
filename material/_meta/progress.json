@@ -20,189 +20,189 @@
     "days": {
       "00": {
         "tag": "day-00-end",
-        "reader_commit": "3d33198080754bd0abea34197f1bb3ab3eed3bdf",
+        "reader_commit": "f1f51f2b0466ff30617e3015de46112db0a0a30f",
         "material_commit": null,
-        "at": "2026-11-05T03:46:32+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "01": {
         "tag": "day-01-end",
-        "reader_commit": "7ed8748384e31794b729a4a1fbefb91a2685f8e3",
+        "reader_commit": "518a58632acee8c8df3da3015bcf0f3a1ed93072",
         "material_commit": "b51635c",
-        "at": "2026-11-05T03:46:40+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "02": {
         "tag": "day-02-end",
-        "reader_commit": "2c9a320d278c69f5a0f0f096c0aed4e03e470d5a",
+        "reader_commit": "a043bb0510d6de67fd629db76b54cbc9e9983b2e",
         "material_commit": "702a824",
-        "at": "2026-11-05T03:46:40+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "03": {
         "tag": "day-03-end",
-        "reader_commit": "f140452d5e1a55a347be912d934e90e8365d85cb",
+        "reader_commit": "2020d292dc06e9ba1ff026e0e43b1c9ff42bec78",
         "material_commit": "12cb86c",
-        "at": "2026-11-05T03:46:40+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "04": {
         "tag": "day-04-end",
-        "reader_commit": "b7e14d90369dd3c8631746f68facb198b5a92bf8",
+        "reader_commit": "da8de500a404a3bc8791198abae3db976d28103f",
         "material_commit": "a09e8e7",
-        "at": "2026-11-05T03:47:38+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "05": {
         "tag": "day-05-end",
-        "reader_commit": "02b72ee191cd498e7bb14a4c230dec501be75b24",
+        "reader_commit": "dd150c0dd57c4d9801e526cac94767ff8f8db1a6",
         "material_commit": "b51635c",
-        "at": "2026-11-05T03:47:48+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "06": {
         "tag": "day-06-end",
-        "reader_commit": "a98614eb5737ddd3d3016e500ea949fdb7e7542e",
+        "reader_commit": "98be8ba35fd14856a8303dcc3c8225cfea375b4f",
         "material_commit": "0867227",
-        "at": "2026-11-05T03:47:52+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "07": {
         "tag": "day-07-end",
-        "reader_commit": "427731a4299a447538f2096af6ee59a2f1eba97f",
+        "reader_commit": "ad3f60c1272252aee226f29de7e1767c4727ebce",
         "material_commit": "93e140f",
-        "at": "2026-11-05T03:47:53+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "08": {
         "tag": "day-08-end",
-        "reader_commit": "9b8af3f53d73c54c74f9851af959f739e98eea90",
+        "reader_commit": "42789ad80cb263f528b06c7a5cc94c476d6fc983",
         "material_commit": "b51635c",
-        "at": "2026-11-05T03:47:56+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "09": {
         "tag": "day-09-end",
-        "reader_commit": "d851486ec0cfe5b257e3b8ab83fea9a42984f8df",
+        "reader_commit": "d5919c9b329377ed2ca4b4d0fce1941b161b369d",
         "material_commit": "f284f9b",
-        "at": "2026-11-05T03:48:05+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "10": {
         "tag": "day-10-end",
-        "reader_commit": "3b2f2ffe712071622bea4421cebb8b29f59b1635",
+        "reader_commit": "8f296bcd3ff272fda6be4db6c96eba5883b6e454",
         "material_commit": "04cd0ef",
-        "at": "2026-11-05T03:48:12+00:00"
+        "at": "2026-11-05T04:26:12+00:00"
       },
       "11": {
         "tag": "day-11-end",
-        "reader_commit": "8c3829fe910863cc2b356b74c1f2e0696f638ee6",
+        "reader_commit": "b23dc6a116ce9abaf5782f8546ce892272759f4f",
         "material_commit": "fb607f7",
-        "at": "2026-11-05T03:48:19+00:00"
+        "at": "2026-11-05T04:26:16+00:00"
       },
       "12": {
         "tag": "day-12-end",
-        "reader_commit": "4f0e1a226c0b6659317b7d6f087924a1f4cd462b",
+        "reader_commit": "a217413fd81603aeb8616760be6d5e34cb7981b8",
         "material_commit": "d6d3978",
-        "at": "2026-11-05T03:48:29+00:00"
+        "at": "2026-11-05T04:26:16+00:00"
       },
       "13": {
         "tag": "day-13-end",
-        "reader_commit": "65df84e41f57c5182596e81824cc2b86a659757e",
+        "reader_commit": "d7b979917f357e8714e54a9a1686a59a3a208ef3",
         "material_commit": "bbd9bf9",
-        "at": "2026-11-05T03:48:39+00:00"
+        "at": "2026-11-05T04:26:16+00:00"
       },
       "14": {
         "tag": "day-14-end",
-        "reader_commit": "99edd5af37e0268be547f1f842fe5fb27396a3b4",
+        "reader_commit": "43198b36b310be569f2cc64282cbe21f93955f8b",
         "material_commit": "9c3446a",
-        "at": "2026-11-05T03:48:50+00:00"
+        "at": "2026-11-05T04:26:16+00:00"
       },
       "15": {
         "tag": "day-15-end",
-        "reader_commit": "770d521c8eb92e47763005a452e5c1feb0c896d0",
+        "reader_commit": "e6e92530c6b0ee22fa8d6a5f39bc4bb44ad8fa09",
         "material_commit": "022b143",
-        "at": "2026-11-05T03:49:02+00:00"
+        "at": "2026-11-05T04:26:20+00:00"
       },
       "16": {
         "tag": "day-16-end",
-        "reader_commit": "2fb09d3e895ded58ecad0e67cb8f470ffe40c73a",
+        "reader_commit": "a714455687b9f6077844e18116614df28e6c3c00",
         "material_commit": "b51635c",
-        "at": "2026-11-05T03:49:15+00:00"
+        "at": "2026-11-05T04:26:21+00:00"
       },
       "17": {
         "tag": "day-17-end",
-        "reader_commit": "11bc92997f1ebb7439f2cb7d8023b4493e89100e",
+        "reader_commit": "24227ac8adc466f8fab3a1dba24b03bd9ca94472",
         "material_commit": "e65a47286594dab34899bd1abc0621eadc56a54e",
-        "at": "2026-11-05T03:49:27+00:00"
+        "at": "2026-11-05T04:26:21+00:00"
       },
       "18": {
         "tag": "day-18-end",
-        "reader_commit": "50524feaaed6872661d79361f54b7756b8c1bc91",
+        "reader_commit": "ff825bccd9986694965410ea95bf3941b85b3ee1",
         "material_commit": "b51635c",
-        "at": "2026-11-05T03:49:39+00:00"
+        "at": "2026-11-05T04:26:21+00:00"
       },
       "19": {
         "tag": "day-19-end",
-        "reader_commit": "bb75d0545763fb63a58205f3b1f1e1162f999c6f",
+        "reader_commit": "494ab7b4b2c66d66eb811a6ef1890d8d0b4918e9",
         "material_commit": "d14fdd5de4509622b53ac126d138ee5a320c1451",
-        "at": "2026-11-05T03:49:53+00:00"
+        "at": "2026-11-05T04:26:21+00:00"
       },
       "20": {
         "tag": "day-20-end",
-        "reader_commit": "0ac642afe8e08b9efa91370c69c1e17f59babc00",
+        "reader_commit": "2e1c3bf58b65e3b895292edc8cc676fb2e848ccb",
         "material_commit": "9442ef6a0421b0dcb7fa882b06e1192ac5a8c525",
-        "at": "2026-11-05T03:50:08+00:00"
+        "at": "2026-11-05T04:26:21+00:00"
       },
       "21": {
         "tag": "day-21-end",
-        "reader_commit": "50c26d8ea122bfb11142c786f1b1b04edf670f4d",
+        "reader_commit": "6199e3e7b8adb8006c9576f23b714c020eb88134",
         "material_commit": "c3764e6a20a97bad8aa286bb5216acf1266177e8",
-        "at": "2026-11-05T03:50:26+00:00"
+        "at": "2026-11-05T04:26:21+00:00"
       },
       "22": {
         "tag": "day-22-end",
-        "reader_commit": "21e8f8d23f642a47046d0d259a83a6da103034c8",
+        "reader_commit": "0a88798485f7c6b56a1a4db81aadbf28573a39c0",
         "material_commit": "2e88861cc3af78f26c3be2522253206f6c91affc",
-        "at": "2026-11-05T03:50:45+00:00"
+        "at": "2026-11-05T04:26:22+00:00"
       },
       "23": {
         "tag": "day-23-end",
-        "reader_commit": "3fbb5a14cc89d6104176262bde3183b2a226a656",
+        "reader_commit": "f0529fc247862f40e203a6c23d20cba1c6dc8a0b",
         "material_commit": "bd98d17c320ab138ae988300d297b11d588093dd",
-        "at": "2026-11-05T03:51:07+00:00"
+        "at": "2026-11-05T04:26:25+00:00"
       },
       "24": {
         "tag": "day-24-end",
-        "reader_commit": "0d9d2fa9bfee0717fc9aabc087d04c1e398a735a",
+        "reader_commit": "03a1b374f101c04f59388fb0af037304ad93c9f0",
         "material_commit": "4d87f0422f4a76fe241e0ba44816aa0163c8f9fe",
-        "at": "2026-11-05T03:51:28+00:00"
+        "at": "2026-11-05T04:26:25+00:00"
       },
       "25": {
         "tag": "day-25-end",
-        "reader_commit": "f9056e709a2f934e11de1f38fced8eeed07370d1",
+        "reader_commit": "79d30d413c0ca3de38cc7c99d41717edf776a4e8",
         "material_commit": "270f3b114c7f6d44096e89fc5ddc49baae50bd39",
-        "at": "2026-11-05T03:51:50+00:00"
+        "at": "2026-11-05T04:26:25+00:00"
       },
       "26": {
         "tag": "day-26-end",
-        "reader_commit": "042661c43b18efc1b8faad7b02b7e2cede6e2b5c",
+        "reader_commit": "437e532ae4a6dea4fc90f352cff90d2510fde184",
         "material_commit": "cd6f6b3bf4adf8dd081892a69c46ebfa5aaaabf0",
-        "at": "2026-11-05T03:52:15+00:00"
+        "at": "2026-11-05T04:26:25+00:00"
       },
       "27": {
         "tag": "day-27-end",
-        "reader_commit": "30da7c04a76455fe8db51b234d191d99eb3f71ca",
+        "reader_commit": "572d22e29ea0f362e4e3e545f3091dd92157bf14",
         "material_commit": "0106296eed425df401ad2f98bffb13397c13e2cf",
-        "at": "2026-11-05T03:52:43+00:00"
+        "at": "2026-11-05T04:26:26+00:00"
       },
       "28": {
         "tag": "day-28-end",
-        "reader_commit": "24b3f604e04ac3d58b1fdebc0f2b4066df0d6266",
+        "reader_commit": "5e0dbd762aa3d9d263c22d8c602dcbb793a7fd19",
         "material_commit": "8c10ae29623f706db502563caeae8c5a466093a0",
-        "at": "2026-11-05T03:53:13+00:00"
+        "at": "2026-11-05T04:26:26+00:00"
       },
       "29": {
         "tag": "day-29-end",
-        "reader_commit": "38738f9d16f81e0aec9776f916216dc2b73f5c9d",
+        "reader_commit": "27e73d89c6c29add1ff66c1fd8fe3ba131e9fabc",
         "material_commit": "752764e105d5be2f566acf5f623cbe144c492b5a",
-        "at": "2026-11-05T03:53:42+00:00"
+        "at": "2026-11-05T04:26:26+00:00"
       },
       "30": {
         "tag": "day-30-end",
-        "reader_commit": "89ffed574e953f6dd49e2306aa88f14c420cc3f6",
+        "reader_commit": "8530826820c3264a15be55a50ba078908a794fc6",
         "material_commit": "604587e1f4b366e2a896c40f02952055f92eacce",
-        "at": "2026-11-05T03:53:42+00:00"
+        "at": "2026-11-05T04:26:26+00:00"
       }
     }
   },
@@ -1855,6 +1855,17 @@
         "loop_verify": "verify 19 問題 0 件（day-19-end を取り出したツリー・pytest 60 passed・db upgrade/check・member GET /tasks/create/ DOM 2/2・/tasks/1/ DOM 1/1）",
         "loop_replay": "replay 19 問題 0 件（13 ブロックすべて Step の commit の親に当てて一致）",
         "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: よくあるエラーの表の言及を AppForm にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "08": {
@@ -1965,6 +1976,17 @@
         "loop_verify": "verify 21 問題 0 件（day-21-end を取り出したツリー・pytest 81 passed・db upgrade/check・member GET /tasks/ DOM 2/2・/tasks/my_tasks/ DOM 1/1・/ DOM 2/2）",
         "loop_replay": "replay 21 問題 0 件（16 ブロックすべて Step の commit の親に当てて一致）",
         "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: 言及を AppForm にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "10": {
@@ -2025,6 +2047,17 @@
       },
       "read2_2026_10_31_11_01": {
         "evidence": "app/forms/user.py（86 行）は step 1 の commit から写し、ファイル全体・LoginForm の後に追加・RegistrationForm.email の後に追加・RegistrationForm を置き換え（省略記号）・RegistrationForm の後に追加の 5 ブロックに分けた（replay 11 で day-11-end と一致）。flask shell の出力（input の HTML・request.form・CSRF の欠け・meta csrf False・validate_on_submit・errors・登録の 4 欄のエラー・request.args の get/type=int/getlist）・flask run・git の出力は day-10-end から作った学習者の写しで採った。よくあるエラーは写しを壊して実際に出した（ImportError 2 種・IndentationError・Working outside of request context・validator の TypeError・Invalid field name）。Windows 実機は未確認。Gate 3 は未実施"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: 不具合16: 3 クラスの継承を FlaskForm→AppForm（app/forms/validators.py・配布）に。手順を「forms フォルダを作る」→「validators.py が最初から入っている」に変え、AppForm の表・継承の説明・CSRF の説明・用語の行をそろえた（用語集 appendix_02_用語集.md のフォームクラスの行も AppForm に）",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "22": {
@@ -2083,6 +2116,17 @@
         "loop_verify": "verify 23 問題 0 件（day-23-end を取り出したツリー・pytest 83 passed・db upgrade 表 5 個・db check ずれなし・member GET /tasks/1/ DOM 1/1）",
         "loop_replay": "replay 23 問題 0 件（11 ブロックすべて Step の commit の親に当てて一致）",
         "ci_fast": "rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: comment.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "12": {
@@ -2111,6 +2155,17 @@
         "loop_verify": "verify 12 問題 0 件（day-12-end を取り出したツリー・pytest 28 passed・flask db upgrade で表 1 個・flask db check ずれなし・anonymous GET /login DOM 5/5・member GET / DOM 1/1）",
         "ci_fast": "rc=0",
         "evidence": "app/routes/user.py は (a) と user_bp を置き換え・login を置き換え（省略記号）2 本の 4 ブロック、app/__init__.py は import に追加 2・migrate を置き換え・create_app を置き換え・csrf の後に追加・normalize_database_url の後に追加の 6 ブロック、base.html はファイル全体を置き換え（省略記号）。flask shell・flask routes・flask run・git の出力とブラウザの画像は day-11-end から作った学習者の写しで採った（パスワード違いの flash・合言葉を消した POST の 400 The CSRF token is missing.・ログイン後の 302・ログイン中の /login の 302）。よくあるエラーは写しを壊して実際に出した（NameError 2 種・BuildError 2 種・TemplateNotFound・TemplateSyntaxError・CSRF token missing・CSRF session token missing・IndentationError・SyntaxError）。Windows 実機は未確認。Gate 3 は未実施"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: CSRF の説明の言及を FlaskForm→AppForm（親の FlaskForm）にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "13": {
@@ -2212,7 +2267,18 @@
       "evidence": "コードは reader-tree の day 26 step 1〜5 の commit から写した（task.py 2 ブロック、forms 2、routes 7、time_tracking.html 2、detail.html 2）。flask shell と画面の出力は day-25-end に Step ごとの commit のファイルを重ねた写しで採った（p4/day26/s1.out・s2.out・capture-s4.log・capture-s6.log）",
       "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare の送り先で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間",
       "note_stray_key": "gates.26.26 は書き手の patch の形の誤り（gates を Day の番号で包んだ）で入った。progress_update の merge は鍵を消せないので null にした。統合担当が消してよい",
-      "refix_2026_11_02": "レビューの MUST 3 件・SUGGEST 8 件を反映（68fc60c）。挿入位置と TypeError の行、前提のタスクは Day 21 Step 3 で作り直したものと書き直し、並列以外の読点を外した（地の文の読点 222→23、残りは並列と奥付）。再判定: lint:text rc=0・check_quality ALL CHECKS PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 26 問題 0・replay 26 問題 0・ci-fast rc=0（Python 3.14 の env）。コードブロックは変えていない"
+      "refix_2026_11_02": "レビューの MUST 3 件・SUGGEST 8 件を反映（68fc60c）。挿入位置と TypeError の行、前提のタスクは Day 21 Step 3 で作り直したものと書き直し、並列以外の読点を外した（地の文の読点 222→23、残りは並列と奥付）。再判定: lint:text rc=0・check_quality ALL CHECKS PASS・writing-lint FATAL 0/未処置 0/stale 0・check_tone PASS・check_day_budget rc=0・verify 26 問題 0・replay 26 問題 0・ci-fast rc=0（Python 3.14 の env）。コードブロックは変えていない",
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: time_tracking.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
     },
     "14": {
       "date": "2026-10-31",
@@ -2272,6 +2338,17 @@
         "loop_verify": "verify 15 問題 0 件",
         "loop_replay": "replay 15 問題 0 件",
         "ci_fast": "rc=0（env314 のシェルで実行、commit は別のシェル）"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: project.py のブロックを AppForm に。import の段が増えて 26 行になったので Gate 2 の complete-copy-unit の印を付けた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "28": {
@@ -2377,6 +2454,17 @@
         "loop_replay": "replay --all 全 Day・付録 問題 0 件（check_quality.sh 内）",
         "pytest": "poetry run pytest 178 passed",
         "ci_fast": "bash script/ci-fast.sh rc=0"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: task.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "17": {
@@ -2474,6 +2562,17 @@
         "evidence": "コードは reader-tree の day 24 step 1〜5 の commit から写した（comment.py 5 ブロック、edit.html 1、detail.html 2、__init__.py 1、render.yaml 2）。flask routes・flask shell・flask run のログ・画面の文言（投稿・空白だけの投稿・1001 文字・編集・削除・taro の権限エラー・GET の削除が 405・<b> が文字のまま・改行が <br>）は day-24-end の写しで flask run --debug と urllib・test_client で採った。Step 3 の BuildError は 392f747 の写しで採った。startCommand の手元の再現（flask db upgrade && gunicorn）は day-24-end の写しで PORT を空きポートにして採り、本文は 8000 と書いた。画像 3 枚は headless Chrome。git status・commit・push の出力は bare の origin を持つ写しで採った。本番のログの Context impl PostgresqlImpl は material/_meta/smoke/render-build/after-renderlayout/postgres/start.txt から。Flask 3.1.3 が FLASK_ENV を読まないことは site-packages の grep で確かめた",
         "not_verified": "Render の画面とログそのもの（登録・GitHub の許可・Blueprint の作成と適用・plan の表示・ログの出方・URL の表示位置・所要時間）、本番の PostgreSQL での動作、ipAllowList: [] の意味、Windows・macOS の実機、git push の実際の送信、Gate 3 の冷えた読み手の通し読み",
         "for_integrator": "app/ の気になる点（直さずに本文で説明した）: detail.html の削除ボタンの条件は投稿者か管理者で、can_delete が許すタスク作成者にはボタンが出ない。Day 23 の本文は『cancel が届いたら保存せずに戻る』と書くが、edit_comment は cancel を見ず、edit.html は form.cancel を出さずにリンクでキャンセルする（Day 24 の本文でリンクで戻ると説明した）。render.yaml の FLASK_ENV は Flask 3.1 では効かない。mkdir の logs・uploads は今のアプリで使っていない"
+      },
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: csrf_token の表の言及を AppForm（親の FlaskForm）にそろえた",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
       }
     },
     "27": {
@@ -2492,7 +2591,18 @@
       "ci_fast": "rc=0（env314 の Python 3.14.6 / Poetry 2.5.1）",
       "checks_aligned": "day-budget の checks（member /search/?keyword=Write の h1 検索・h2 タスク（1件））は Step 4・5 の画面と同じ形。変更なし",
       "evidence": "コードは reader-tree の day 27 step 1〜4 の commit から写した。flask shell・flask routes・画面・git の出力は day-27-end（と day-26-end）を取り出した写しで採った（p4/day27/w/s1.out・s2.out・capture.log、w/g と w/remote.git）",
-      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ（日付の欄の表示）、Gate 3 の冷えた読み手、人の所要時間"
+      "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ（日付の欄の表示）、Gate 3 の冷えた読み手、人の所要時間",
+      "refix_2026_11_05_bug16": {
+        "applied": "不具合16（issue #147「入口で拒否」）: search.py のブロックを AppForm に",
+        "commit": "1c4ddb5（検査道具側は 5927f45: check_day_trees の COPY に migrations が抜けていて Day 23〜29 が既存の抜けで落ちていたのを直した）",
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-05）",
+        "loop_replay": "replay --all 全 Day・付録 問題 0 件（reader-tree は day-00-end に app/forms/validators.py を足して main を rebase、6 つのフォームの Step を fix-step で直した）",
+        "pytest": "poetry run pytest 187 passed",
+        "ci_fast": "bash script/ci-fast.sh rc=0",
+        "check_day_budget": "rc=0（受け入れ済みの見積もり超過 14 件は従前どおり。physical_now 3291→3295）",
+        "check_day_trees": "check_day_trees.py Day 4〜29 全緑（起動・全画面・その Day までのテスト）"
+      }
     }
   },
   "decisions_prototype": {
