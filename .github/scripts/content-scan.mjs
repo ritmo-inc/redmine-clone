@@ -3,7 +3,6 @@
 import {
   AMOUNT_PATTERN,
   COMPANY_PATTERN,
-  CUSTOM_WORDS,
   EMAIL_PATTERN,
   isAllowedEmail,
   PATTERN_RULES,
@@ -19,10 +18,6 @@ function lineNumberAt(text, index) {
     if (text.charCodeAt(i) === 10) n++;
   }
   return n;
-}
-
-function escapeRegExp(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 // 戻り値: [{ id, label, lines: [1始まりの行番号…], count }]
@@ -57,15 +52,6 @@ export function scanText(text) {
   while ((m = emailRe.exec(body)) !== null) {
     if (!isAllowedEmail(m[0])) {
       add({ id: 'personal-email', label: '組織外メールアドレス' }, lineNumberAt(body, m.index));
-    }
-  }
-
-  // 依頼元指定の禁止語
-  for (const word of CUSTOM_WORDS) {
-    const re = new RegExp(escapeRegExp(word), 'gi');
-    while ((m = re.exec(body)) !== null) {
-      add({ id: 'custom-word', label: '指定禁止語' }, lineNumberAt(body, m.index));
-      if (m.index === re.lastIndex) re.lastIndex++;
     }
   }
 

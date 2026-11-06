@@ -1,5 +1,4 @@
 // 公開内容チェック（B）の規則一覧。
-// 依頼元から禁止語の一覧を受け取ったら CUSTOM_WORDS に足すだけでよい。
 // 規則の本体をリポジトリ内に置くことは issue #143 で許可済み（非公開リポのため）。
 // ただし実際の秘密値そのものはここにも書かない。
 
@@ -13,9 +12,6 @@ export const ALLOWED_EMAIL_DOMAINS = [
   'example.org',
   'example.net',
 ];
-
-// 依頼元指定の禁止語（未提供のため空。語句は完全一致・大文字小文字無視で判定する）。
-export const CUSTOM_WORDS = [];
 
 // 文字列パターンの規則。re は本文全体に multiline 適用する。
 export const PATTERN_RULES = [
