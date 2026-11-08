@@ -1,0 +1,154 @@
+# 教材の仕様の正本（edu-creator 3.0 の course-spec）。章立て・1日の予算・検査に渡す値をここ1か所に置く。
+# 検査: edu-creator のリポジトリを隣に置いて
+#   uv run --project ../edu-creator edu-creator spec check course-spec.yaml
+#   uv run --project ../edu-creator edu-creator check --spec course-spec.yaml
+# budget の値は AGENTS.md の「日数・学習者・1日の量」と同じ。分の超過の了承は day-budget.json の over（2026-10-31 のユーザーの了承）を写した
+spec_version: 1
+name: redmine-clone
+days: 30
+learner:
+  description: プログラミング完全未経験。Python も未インストールで、Day1 で Python のインストールから行う。HTML・CSS・コマンドライン・Git の経験も前提にしない
+  os:
+  - windows
+  - macos
+  - linux
+  prior_code_lines_max: 100
+budget:
+  code_block_lines: 25
+  copy_lines: 200
+  files: 5
+  minutes: 120
+  new_concepts: 3
+stack_profile: flask
+app_repo: .
+material_dir: material/30days-curriculum
+distribution:
+  formats:
+  - pdf
+  - zip
+  - starter-per-day
+  manifest_product: redmine-clone
+qa:
+  budget_approved:
+    12:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    13:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    15:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    16:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    17:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    18:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    19:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    20:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    21:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    24:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    25:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    26:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    27:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+    28:
+      minutes: 2026-10-31 にユーザーが了承（「2時間になってもいいから30日に収めよう」）。day-budget.json の over
+  gui_services:
+  - Render
+  real_root_files_manifest: material/_meta/scaffold-manifest.json
+chapters:
+- day: 1
+  file: day01_ターミナルを開きPythonを入れて値と変数を試す.md
+  title: 'Day 1: ターミナルを開き、Python を入れて値と変数を試す'
+- day: 2
+  file: day02_if・for・関数・importを対話モードで試す.md
+  title: 'Day 2: if・for・関数・import を対話モードで試す'
+- day: 3
+  file: day03_Poetryで部品を入れHTTPとHTMLを見る.md
+  title: 'Day 3: Poetry で部品を入れ、HTTP と HTML を見る'
+- day: 4
+  file: day04_Gitで記録を始めcreate_appでアプリを起動する.md
+  title: 'Day 4: Git で記録を始め、create_app でアプリを起動する'
+- day: 5
+  file: day05_設定をconfig.pyとenvファイルに分ける.md
+  title: 'Day 5: 設定を config.py と .env に分ける'
+- day: 6
+  file: day06_Blueprintとテンプレートでトップページを出す.md
+  title: 'Day 6: Blueprint とテンプレートでトップページを出す'
+- day: 7
+  file: day07_エラーページ403・404・500.md
+  title: 'Day 7: エラーページ（403・404・500）'
+- day: 8
+  file: day08_データベースとUserモデル.md
+  title: 'Day 8: データベースと User モデル'
+- day: 9
+  file: day09_マイグレーションで表を作りユーザーを入れて取り出す.md
+  title: 'Day 9: flask db upgrade で表を作り、ユーザーを入れて取り出す'
+- day: 10
+  file: day10_パスワードのハッシュとLoginManager.md
+  title: 'Day 10: パスワードのハッシュと LoginManager'
+- day: 11
+  file: day11_ログイン・登録・パスワード変更のフォームクラスを作る.md
+  title: 'Day 11: フォームクラスを作る（ログイン・登録・パスワード変更）'
+- day: 12
+  file: day12_ログインと本番のPostgreSQLのURL.md
+  title: 'Day 12: ログインと、本番の PostgreSQL の URL'
+- day: 13
+  file: day13_ユーザー登録・ログアウト・プロフィール.md
+  title: 'Day 13: ユーザー登録・ログアウト・プロフィール'
+- day: 14
+  file: day14_ナビの仕上げ・Projectモデル・gunicorn.md
+  title: 'Day 14: ナビの仕上げ、Project モデル、gunicorn'
+- day: 15
+  file: day15_プロジェクトのメンバー・状態と優先度のEnum・フォーム.md
+  title: 'Day 15: プロジェクトのメンバー（多対多）、状態・優先度の Enum、プロジェクトのフォーム'
+- day: 16
+  file: day16_Taskモデル・作成者と担当者・タスクのフォーム.md
+  title: 'Day 16: Task モデル（作成者と担当者）とタスクのフォーム'
+- day: 17
+  file: day17_プロジェクトの一覧と詳細テンプレートフィルター.md
+  title: 'Day 17: プロジェクトの一覧と詳細、テンプレートフィルター'
+- day: 18
+  file: day18_プロジェクトの作成・編集・削除とGitHubへのpush.md
+  title: 'Day 18: プロジェクトの作成・編集・削除と、GitHub への push'
+- day: 19
+  file: day19_タスクの作成・詳細と本番でCookieをHTTPSに限る設定.md
+  title: 'Day 19: タスクの作成・詳細と、本番で Cookie を HTTPS に限る設定'
+- day: 20
+  file: day20_タスクの編集・削除・完了の切り替えとモデルでの入力チェック.md
+  title: 'Day 20: タスクの編集・削除・完了の切り替えと、モデルでの入力チェック'
+- day: 21
+  file: day21_タスク一覧・絞り込み・一括完了.md
+  title: 'Day 21: タスク一覧・絞り込み・一括完了'
+- day: 22
+  file: day22_プロジェクトのメンバー画面とプロジェクト詳細の仕上げ.md
+  title: 'Day 22: プロジェクトのメンバー画面と、プロジェクト詳細の仕上げ'
+- day: 23
+  file: day23_Commentモデルとコメントのフォーム.md
+  title: 'Day 23: Comment モデルとコメントのフォーム'
+- day: 24
+  file: day24_コメントの投稿・編集・削除とRenderへの公開.md
+  title: 'Day 24: コメントの投稿・編集・削除と、Render への公開'
+- day: 25
+  file: day25_管理者のユーザー管理.md
+  title: 'Day 25: ユーザー管理（管理者）'
+- day: 26
+  file: day26_作業時間の記録.md
+  title: 'Day 26: 作業時間の記録'
+- day: 27
+  file: day27_横断検索.md
+  title: 'Day 27: 横断検索'
+- day: 28
+  file: day28_ダッシュボードとhealth.md
+  title: 'Day 28: ダッシュボードと /health'
+- day: 29
+  file: day29_作業レポートとナビの仕上げ.md
+  title: 'Day 29: 作業レポートとナビの仕上げ'
+- day: 30
+  file: day30_祝賀と総まとめ.md
+  title: 'Day 30: 祝賀と総まとめ'

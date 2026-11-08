@@ -21,6 +21,7 @@ zip-export:
 		-x "AGENTS.md" \
 		-x "Makefile" \
 		-x "README.md" \
+		-x "course-spec.yaml" \
 		-x "package-lock.json" \
 		-x "package.json" \
 		-x "pytest.ini" \
