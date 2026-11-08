@@ -44,9 +44,20 @@ class TestBasicAuth:
 
 
 @pytest.mark.day(13)
-def test_register_redirects_authenticated_user(client, scenario):
-    # ログイン中に /register を開くと、/login と同じくトップへ送り返す
-    scenario.login(client, "member")
+def test_register_redirects_authenticated_user(client):
+    # ログイン中に /register を開くと、/login と同じくトップへ送り返す。
+    # Day13 では Project がまだ無いので scenario は使わず、User だけで試す
+    from app import db
+    from app.models.user import User
+
+    user = User(name="loginuser", email="loginuser@example.com")
+    user.set_password("testpass")
+    db.session.add(user)
+    db.session.commit()
+    response = client.post(
+        "/login", data={"email": "loginuser@example.com", "password": "testpass"}
+    )
+    assert response.status_code == 302
     response = client.get("/register")
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
