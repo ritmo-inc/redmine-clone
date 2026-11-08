@@ -1,0 +1,8 @@
+{"out": "material/30days-curriculum/screenshots/day23/shell-comment.png", "width": 1350, "style": "window", "title": "flask shell",
+ "lines": [[">>> task = db.session.get(Task, 1)", "cmd"], [">>> me = task.creator", "cmd"],
+  [">>> taro = db.session.execute(db.select(User).filter_by(name=\"taro\")).scalar_one_or_none()", "cmd"],
+  [">>> comment = Comment(content=\"見出し案を3つ書きました\", task=task, user=me)", "cmd"],
+  [">>> db.session.add(comment)", "cmd"], [">>> db.session.commit()", "cmd"], [">>> comment", "cmd"],
+  ["<Comment 1: 見出し案を3つ書きました...>"], [">>> comment.task_id, comment.user_id", "cmd"], ["(1, 2)"],
+  [">>> task.comments.all()", "cmd"], ["[<Comment 1: 見出し案を3つ書きました...>]"], [">>> me.comments.all()", "cmd"],
+  ["[<Comment 1: 見出し案を3つ書きました...>]"], [">>> comment.can_edit(me), comment.can_edit(taro)", "cmd"], ["(True, False)"]]}

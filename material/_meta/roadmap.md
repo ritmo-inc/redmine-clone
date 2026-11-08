@@ -51,13 +51,10 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 - **画像を撮り直した**: アプリの画面の画像87枚を Day の終わりの reader-tree で撮り直した（`scripts/screenshots/`。README に使い方）
 - 検査: pytest 195 passed・ci-fast 緑・check_day_budget 緑・check_scaffold_zip_sync 緑・textlint 0・replay --all 問題 0
 - Gate 3（Day01・03・06・28・30 の通し読み）は BLOCKER 0。MINOR は直した
+- ターミナル画像のうち、古い数のまま残っていた Day11（git の行数 86→90）と Day23（flask shell の `(1, 1)`→`(1, 2)`）を描き直した（`scripts/screenshots/terminal.js`）
 - 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した。draft PR は #160
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
-
-0. 画像と本文の突き合わせ（2026-11-08）で見つかった、デザインと関係の無い前からの食い違い2件を直す:
-   Day11 の git の画像の行数（本文は「90 行」、画像は別の数）、Day23 の flask shell の画像（コードブロックは `(1, 2)`、画像は `(1, 1)`。画像の直後に理由を1文足してある）。
-   どちらもターミナルの画像なので、手元で同じ手順を流して撮り直すか、本文の数を画像に合わせる
 
 1. draft PR の本文の更新と、レビューの指摘への対応
 2. HTMX（Day29 の案A: 週次レポートの期間の切り替えを `hx-get`+`hx-select`）。アプリの振る舞いとテスト・Day29 の本文・日割り（概念 0→1）が変わる。Day29 が120分を超えるので U-13 の承認が要る
