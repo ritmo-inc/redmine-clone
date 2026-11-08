@@ -97,6 +97,9 @@ import の並びは変えません。`flash`・`login_required`・`logout_user`�
 # ◆ user_bp の後に追加
 @user_bp.route("/register", methods=["GET", "POST"])
 def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+
     # 必須・メールの形式・パスワードの長さと一致・重複は RegistrationForm の検証で見る
     form = RegistrationForm()
     if form.validate_on_submit():
@@ -116,7 +119,7 @@ def register():
 
 `# ◆ user_bp の後に追加` は「`user_bp = Blueprint(…)` の行の下に足す」という印です。空行を 2 行にする場所が 2 か所あります。`user_bp` の行と `@user_bp.route("/register"…` の間が 1 か所目です。`return render_template("user/register.html"…` と `@user_bp.route("/login"…` の間が 2 か所目です。
 
-登録の画面は誰でも開けます。まだアカウントの無い人が使う画面なので、`@login_required` は付けません。
+登録の画面は誰でも開けます。まだアカウントの無い人が使う画面なので、`@login_required` は付けません。代わりに先頭の 2 行で、ログイン中の人が開いたときはトップへ送り返します。Day 12 の `login` にあるのと同じ 2 行です。ログイン中に登録画面を出しても、もう 1 つアカウントを作るだけなので、画面を出す意味がありません。
 
 中身は昨日の `login` と同じ骨組みです。`validate_on_submit()` は Day 11 で見たとおり、POST で届いて全部の欄が決まりを満たすときだけ `True` を返します。GET で開いたときと、決まりを満たさない欄があったときは `False` になり、最後の行の `render_template` で画面を出します。
 

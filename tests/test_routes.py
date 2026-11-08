@@ -569,3 +569,108 @@ def test_delete_project_with_tasks_deletes_its_tasks(client, scenario):
     db.session.expire_all()
     assert db.session.get(Project, scenario.project_id) is None
     assert db.session.get(Task, scenario.task_id) is None
+
+
+@pytest.mark.day(17)
+def test_admin_sees_all_projects_in_list(client, scenario):
+    # 管理者はメンバーでなくても全プロジェクトが一覧に出る（編集・削除権と揃える）
+    scenario.login(client, "admin")
+    response = client.get("/projects/")
+    assert b"Alpha Project" in response.data
+
+
+@pytest.mark.day(17)
+def test_member_list_still_excludes_other_projects(client, scenario):
+    TestDataFactory.create_project(name="Other", created_by=scenario.admin_id)
+    scenario.login(client, "member")
+    response = client.get("/projects/")
+    assert b"Alpha Project" in response.data
+    assert b"Other" not in response.data
+
+
+@pytest.mark.day(22)
+def test_non_creator_member_sees_no_edit_delete_buttons(client, scenario):
+    # プロジェクトのメンバーだが作成者でない。編集・削除を押すと拒否されるので、
+    # ボタン自体を出さない（メンバー画面へのリンクは誰にでも出す）
+    from app.models.user import User
+
+    project = TestDataFactory.create_project(
+        name="AdminPJ", created_by=scenario.admin_id
+    )
+    member = db.session.get(User, scenario.member_id)
+    project.members.append(member)
+    db.session.commit()
+
+    scenario.login(client, "member")
+    detail = client.get(f"/projects/{project.id}/").get_data(as_text=True)
+    assert f"/projects/{project.id}/members/" in detail
+    assert f"/projects/{project.id}/edit/" not in detail
+    assert f"/projects/{project.id}/delete/" not in detail
+
+    listing = client.get("/projects/").get_data(as_text=True)
+    assert f"/projects/{project.id}/edit/" not in listing
+    assert f"/projects/{project.id}/delete/" not in listing
+
+
+@pytest.mark.day(19)
+def test_create_task_rejects_non_member_assignee(client, scenario):
+    # 担当者はプロジェクトのメンバーか管理者だけ。非メンバーを選ぶとフォームに戻す
+    from app.models import Task
+
+    scenario.login(client, "member")
+    response = client.post(
+        "/tasks/create/",
+        data={
+            "title": "Bad assignee",
+            "project_id": scenario.project_id,
+            "assignee_id": scenario.outsider_id,
+            "status_id": "todo",
+            "priority": 2,
+        },
+    )
+    assert response.status_code == 200
+    assert "メンバーから選んでください" in response.get_data(as_text=True)
+    assert (
+        db.session.execute(
+            db.select(Task).filter_by(title="Bad assignee")
+        ).scalar_one_or_none()
+        is None
+    )
+
+
+@pytest.mark.day(19)
+def test_create_task_accepts_member_or_admin_assignee(client, scenario):
+    scenario.login(client, "member")
+    for assignee_id in (scenario.member_id, scenario.admin_id):
+        response = client.post(
+            "/tasks/create/",
+            data={
+                "title": f"Task for {assignee_id}",
+                "project_id": scenario.project_id,
+                "assignee_id": assignee_id,
+                "status_id": "todo",
+                "priority": 2,
+            },
+        )
+        assert response.status_code == 302
+
+
+@pytest.mark.day(20)
+def test_edit_task_rejects_non_member_assignee(client, scenario):
+    from app.models import Task
+
+    scenario.login(client, "member")
+    response = client.post(
+        f"/tasks/{scenario.task_id}/edit/",
+        data={
+            "title": "Write report",
+            "project_id": scenario.project_id,
+            "assignee_id": scenario.outsider_id,
+            "status_id": "todo",
+            "priority": 2,
+        },
+    )
+    assert response.status_code == 200
+    assert "メンバーから選んでください" in response.get_data(as_text=True)
+    db.session.expire_all()
+    assert db.session.get(Task, scenario.task_id).assignee_id == scenario.member_id

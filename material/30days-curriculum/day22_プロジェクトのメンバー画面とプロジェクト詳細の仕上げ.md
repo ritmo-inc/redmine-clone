@@ -560,12 +560,14 @@ Day 17 で作ったプロジェクトの詳細画面には見出しの右に中�
 {# ... #}
     <div class="d-flex gap-2">
       <a href="{{ url_for('project.members', project_id=project.id) }}" class="btn btn-outline-secondary btn-sm">メンバー</a>
+      {% if current_user.is_admin or project.created_by == current_user.id %}
       <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
       <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
         onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <button type="submit" class="btn btn-outline-danger btn-sm">削除</button>
       </form>
+      {% endif %}
     </div>
   </div>
 
@@ -573,11 +575,11 @@ Day 17 で作ったプロジェクトの詳細画面には見出しの右に中�
 {# ... #}
 ```
 
-`<div class="d-flex gap-2">` の行とその下の `</div>` の行の間に 7 行を差し込みます。下の 3 行は今ある行です。差し込む場所の目印にします。
+`<div class="d-flex gap-2">` の行とその下の `</div>` の行の間に 9 行を差し込みます。下の 3 行は今ある行です。差し込む場所の目印にします。
 
 「メンバー」と「編集」は画面を開くだけなのでリンク（`<a>`）です。「削除」はデータベースを変えます。だから Day 18 の一覧の削除と同じく `csrf_token` 入りの POST のフォームで送ります。
 
-3 つのボタンは詳細画面を見られる人全員に出ます。メンバーの taro にも「編集」と「削除」が見えます。詳細画面のビュー `detail` は `can_manage` をテンプレートに渡していません。だから `detail.html` にはボタンを出し分ける材料がありません。権限は押した先のビューで確かめます。Day 18 の `edit` と `delete` は作成者か管理者かを確かめます。違えば「このプロジェクトを編集する権限がありません。」か「このプロジェクトを削除する権限がありません。」を出して詳細画面へ戻します。
+「メンバー」のボタンは詳細画面を見られる人全員に出します。「編集」と「削除」は `{% if %}` で囲み、作成者か管理者にだけ出します。Day 18 の一覧で付けた条件と同じ `current_user.is_admin or project.created_by == current_user.id` です。押しても断られるボタンは見せません。権限は見せる側と押された先のビューの両方で確かめます。メンバーの taro には「メンバー」だけが見え、作成者の hanako と管理者には 3 つ全部が見えます。
 
 確認の小窓の文は「このプロジェクトを、中のタスクも一緒に削除します。」です。「OK」を押したときに何が消えるかを、押す前に知らせるためです。中で起きることは次の図のとおりです。
 

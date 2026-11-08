@@ -603,12 +603,14 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 {# ... #}
         <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
         <td class="d-flex gap-1">
+          {% if current_user.is_admin or project.created_by == current_user.id %}
           <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">編集</a>
           <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
             onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
           </form>
+          {% endif %}
         </td>
       </tr>
 {# ... #}
@@ -619,7 +621,7 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 | 足す場所 | 足す行 |
 |---------|--------|
 | `<h1 class="h3">プロジェクト一覧</h1>` の下 | 新規プロジェクトの `<a>` の 1 行 |
-| 作成日の `<td>` の下、`</tr>` の上 | `<td class="d-flex gap-1">` から `</td>` までの 8 行 |
+| 作成日の `<td>` の下、`</tr>` の上 | `<td class="d-flex gap-1">` から `</td>` までの 10 行 |
 
 新規作成と編集は別の画面を開くだけなので `<a>` のリンクです。削除だけは `<form method="POST">` のボタンにします。Step 2 の `delete` は POST しか受けません。だからリンクでは消せません。
 
@@ -628,6 +630,8 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 `onsubmit="return confirm('…')"` は、フォームを送る直前に動く JavaScript（ブラウザの中で動くプログラム）です。`confirm` は「OK」と「キャンセル」のボタンがある確認の小窓を出します。OK なら送り、キャンセルなら送るのをやめます。押し間違いの削除を、サーバーへ届く前に止めます。小窓の文に「中のタスクも一緒に」と書くのは、Day 16 で `Project` の `tasks` に `cascade` を付けたので、プロジェクトを消すとそのタスクも消えるからです。押す前に、何が消えるかを知らせます。
 
 `class="d-flex gap-1"` は中の 2 つのボタンを横に並べて少し間を空ける Bootstrap の class です。何も付けないと削除の `<form>` が次の行に回り込みます。
+
+ボタンの 2 行を `{% if %}` で囲んでいるのは、押しても断られるボタンを見せないためです。編集と削除はプロジェクトを作った人か管理者だけが使えます。メンバーでも作成者でなければ、押した先のビューが「権限がありません。」と出すだけです。出るだけ無駄なボタンは、はじめから描きません。`{% if current_user.is_admin or project.created_by == current_user.id %}` は「管理者、またはこのプロジェクトを作った人なら中身を描く」という条件です。サーバーの `edit`・`delete` が確かめるのと同じ条件なので、見せる人と使える人がずれません。
 
 #### 確認ポイント
 
