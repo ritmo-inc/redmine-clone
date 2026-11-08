@@ -194,15 +194,15 @@
       },
       "29": {
         "tag": "day-29-end",
-        "reader_commit": "941afc688a92af5c46fd7955f5099713e7905652",
+        "reader_commit": "eecc879e499b049ea40637a0b7644d6dbe8a460f",
         "material_commit": "752764e105d5be2f566acf5f623cbe144c492b5a",
-        "at": "2026-11-08T18:44:01+00:00"
+        "at": "2026-11-08T20:58:06+00:00"
       },
       "30": {
         "tag": "day-30-end",
-        "reader_commit": "9c14fb70a6e904df1a3c0395997c8b8fe070f916",
+        "reader_commit": "df00fdd36a06288bea1f0e22fa9709daa744a297",
         "material_commit": "604587e1f4b366e2a896c40f02952055f92eacce",
-        "at": "2026-11-08T18:44:01+00:00"
+        "at": "2026-11-08T20:58:06+00:00"
       }
     }
   },
