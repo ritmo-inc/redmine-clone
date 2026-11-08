@@ -20,129 +20,129 @@
     "days": {
       "00": {
         "tag": "day-00-end",
-        "reader_commit": "8da5c79f8dfeef70d3822a03776aa4dcb62138a4",
+        "reader_commit": "26bf2b1ca373ff8663e4c4dbf2acf92d5ca7bb2b",
         "material_commit": null,
-        "at": "2026-11-08T18:32:28+00:00"
+        "at": "2026-11-08T20:46:01+00:00"
       },
       "01": {
         "tag": "day-01-end",
-        "reader_commit": "44f802dfdfcf59dcbae3221f62cf8e272c82b8fc",
+        "reader_commit": "871382e9b1b367c287e80aef6c3dc4a3289ee3a9",
         "material_commit": "b51635c",
-        "at": "2026-11-08T18:32:28+00:00"
+        "at": "2026-11-08T20:46:01+00:00"
       },
       "02": {
         "tag": "day-02-end",
-        "reader_commit": "e126795cfb0a4b6260e0d5358a9c32bb4089454e",
+        "reader_commit": "a4df11f979d5af1be58ef90921a89315724d6ae6",
         "material_commit": "702a824",
-        "at": "2026-11-08T18:32:28+00:00"
+        "at": "2026-11-08T20:46:01+00:00"
       },
       "03": {
         "tag": "day-03-end",
-        "reader_commit": "f8fd54b5a798f3279a289107af7ec87ed539165d",
+        "reader_commit": "2a4f3342482a0f94248f4b590ba54eb61f8e1bc3",
         "material_commit": "12cb86c",
-        "at": "2026-11-08T18:32:28+00:00"
+        "at": "2026-11-08T20:46:01+00:00"
       },
       "04": {
         "tag": "day-04-end",
-        "reader_commit": "497179868da7d579c1f1215c6a41188bf12c413a",
+        "reader_commit": "29f25bd949ac88c57e2b6f1905f837bc37b3e193",
         "material_commit": "a09e8e7",
-        "at": "2026-11-08T18:32:30+00:00"
+        "at": "2026-11-08T20:46:03+00:00"
       },
       "05": {
         "tag": "day-05-end",
-        "reader_commit": "fb0e4dd97464a3d3886191cf31ea567aca938003",
+        "reader_commit": "28fc14da04831e78e0ae04d133be21306dade501",
         "material_commit": "b51635c",
-        "at": "2026-11-08T18:32:32+00:00"
+        "at": "2026-11-08T20:46:05+00:00"
       },
       "06": {
         "tag": "day-06-end",
-        "reader_commit": "4410e61460ff3eab4e35b3789fc1d2b937fb4001",
+        "reader_commit": "98739dd71da1de486605d2638122d4ccc2239c81",
         "material_commit": "0867227",
-        "at": "2026-11-08T18:32:34+00:00"
+        "at": "2026-11-08T20:46:07+00:00"
       },
       "07": {
         "tag": "day-07-end",
-        "reader_commit": "57c6059b91aec21d22fb46ad42af2363491432d6",
+        "reader_commit": "bf4cdf4cf61e0dafbbc6fbd63bdfb6c85e7cc6f3",
         "material_commit": "93e140f",
-        "at": "2026-11-08T18:32:35+00:00"
+        "at": "2026-11-08T20:46:09+00:00"
       },
       "08": {
         "tag": "day-08-end",
-        "reader_commit": "0292ddfc78a396c657c258d98505c1cad08ee244",
+        "reader_commit": "62671be2f3ee7a6b38270474b4d9147307a47e01",
         "material_commit": "b51635c",
-        "at": "2026-11-08T18:32:40+00:00"
+        "at": "2026-11-08T20:46:14+00:00"
       },
       "09": {
         "tag": "day-09-end",
-        "reader_commit": "b0ea0b4a38bd87e0deca6ba84d5f26c6fbb1abdf",
+        "reader_commit": "acf01a5ee5170e0e8ff71f3a737faf1de233d9b2",
         "material_commit": "f284f9b",
-        "at": "2026-11-08T18:32:57+00:00"
+        "at": "2026-11-08T20:46:30+00:00"
       },
       "10": {
         "tag": "day-10-end",
-        "reader_commit": "bceb5c2726413009ac12593a5eda7de46cdedd81",
+        "reader_commit": "fd3951410cb3109aff68673f3a8a72d1b7b9be87",
         "material_commit": "04cd0ef",
-        "at": "2026-11-08T18:33:10+00:00"
+        "at": "2026-11-08T20:46:43+00:00"
       },
       "11": {
         "tag": "day-11-end",
-        "reader_commit": "e3c00e8b6082b843075c5bd4e2d22ba9fb74913d",
+        "reader_commit": "a9aaaed7f0114fec7383d6b0c1c70b45995344bc",
         "material_commit": "fb607f7",
-        "at": "2026-11-08T18:33:22+00:00"
+        "at": "2026-11-08T20:46:57+00:00"
       },
       "12": {
         "tag": "day-12-end",
-        "reader_commit": "6ac88b285291cc9810e867645c20d9a1871ad64e",
+        "reader_commit": "31fc27d1f0691f7ef3d71dcb693dd41a2d8353b7",
         "material_commit": "d6d3978",
-        "at": "2026-11-08T18:33:39+00:00"
+        "at": "2026-11-08T20:47:15+00:00"
       },
       "13": {
         "tag": "day-13-end",
-        "reader_commit": "ecb9c3d86f1f1e9083dcb3b72b823903f5837b57",
+        "reader_commit": "8d5ef293e5be47e98173119fccb079410a0414ac",
         "material_commit": "bbd9bf9",
-        "at": "2026-11-08T18:33:58+00:00"
+        "at": "2026-11-08T20:47:36+00:00"
       },
       "14": {
         "tag": "day-14-end",
-        "reader_commit": "b6282fcf832d90911a4a25379844b0652f9ac70b",
+        "reader_commit": "44a2b64394834112a37a7136c377928a06a2a024",
         "material_commit": "9c3446a",
-        "at": "2026-11-08T18:34:19+00:00"
+        "at": "2026-11-08T20:47:59+00:00"
       },
       "15": {
         "tag": "day-15-end",
-        "reader_commit": "4c7abee2d0610240e7f50700b617b195425a0d01",
+        "reader_commit": "f7595368326d851bf57a3fb7666ee8341a936e1a",
         "material_commit": "022b143",
-        "at": "2026-11-08T18:34:41+00:00"
+        "at": "2026-11-08T20:48:23+00:00"
       },
       "16": {
         "tag": "day-16-end",
-        "reader_commit": "69a151e5c90e487c57d067f5e2e9aaf477969ed5",
+        "reader_commit": "faa7ea8802ee1798129fbf091c5c3e71fc74d8d6",
         "material_commit": "b51635c",
-        "at": "2026-11-08T18:35:06+00:00"
+        "at": "2026-11-08T20:48:51+00:00"
       },
       "17": {
         "tag": "day-17-end",
-        "reader_commit": "ef69e0ac072a8257674472e02382c0baf06c1e55",
+        "reader_commit": "d5e127a704f4536c374d5587f8a8fa77271696a8",
         "material_commit": "e65a47286594dab34899bd1abc0621eadc56a54e",
-        "at": "2026-11-08T18:35:28+00:00"
+        "at": "2026-11-08T20:49:15+00:00"
       },
       "18": {
         "tag": "day-18-end",
-        "reader_commit": "e32dbbf3b6f57af05719d75a01f71bf3dcf4b175",
+        "reader_commit": "b24e9be0582f50243a385a9fe1f6f03a56cb70a7",
         "material_commit": "b51635c",
-        "at": "2026-11-08T18:35:53+00:00"
+        "at": "2026-11-08T20:49:42+00:00"
       },
       "19": {
         "tag": "day-19-end",
-        "reader_commit": "70e9e1d5d2bbe242c301e1e74937db90e7b34943",
+        "reader_commit": "407acadaac8babe695fa558dcf114edbb1759620",
         "material_commit": "d14fdd5de4509622b53ac126d138ee5a320c1451",
-        "at": "2026-11-08T18:36:20+00:00"
+        "at": "2026-11-08T20:50:11+00:00"
       },
       "20": {
         "tag": "day-20-end",
-        "reader_commit": "f311aa59c1945b774224e6d0fba719b5a6e4c07f",
+        "reader_commit": "3407c7a13987355bd68942441bcb582ad237df20",
         "material_commit": "9442ef6a0421b0dcb7fa882b06e1192ac5a8c525",
-        "at": "2026-11-08T18:36:50+00:00"
+        "at": "2026-11-08T20:50:43+00:00"
       },
       "21": {
         "tag": "day-21-end",
