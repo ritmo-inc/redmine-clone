@@ -1,7 +1,7 @@
 # 教材工房プラン：edu-creator 3.0 × redmine-clone v0.2（リデザイン）× task-app v2
 
 - 作成日: 2026-11-08（プランの版: 第16版。赤青レビューの経過は §7）
-- 状態: **実行中（2026-11-08 に着手）**。済んだもの: A1・A2 の骨格（edu-creator の `educreator/`）、学び台帳の LS-001・LS-002、R1（`docs/design/`）。Issue の起票（T1）はユーザーに頼まれてから行う。
+- 状態: **実行中（2026-11-08 に着手）**。済んだもの: A1・A2 の骨格（edu-creator の `educreator/`）、学び台帳の LS-001・LS-002、R1（`docs/design/`）、A3 の1バッチ目（検査12本。両教材の本文で取り込み元と一致。edu-creator の `docs/checks.md`）。Issue の起票（T1）はユーザーに頼まれてから行う。
 - 対象リポジトリ: `kouiso/edu-creator`、`ritmo-inc/redmine-clone`、`kouiso/task-app`、`kouiso/sns-app`（準備のみ）、`kouiso/course-library`（配布）
 - 呼び方: edu-creator の今の版は CHANGELOG で 2.0.0 なので、このプランで作る版を **edu-creator 3.0** と呼ぶ。
 - このプランで決めたユーザーの回答（2026-11-08）
