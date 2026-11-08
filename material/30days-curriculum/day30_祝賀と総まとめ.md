@@ -239,7 +239,7 @@ poetry run flask run --debug
 
 表の中のタスクの名前を押すと詳細画面が開きます。アドレスバーの URL が `/tasks/` と番号の形になっていることを確かめます。さっきたどった `detail` の関数が返した画面です。
 
-![タスク「表紙の写真を選ぶ」の詳細画面。見出しの横は進行中の札、右上は編集・完了にする・削除のボタン、左の中ほどは開始・+30分のボタン、右の欄に作業時間 1:30、下は hanako と taro のコメント](./screenshots/day30/task-detail.png)
+![タスク「表紙の写真を選ぶ」の詳細画面。見出しの横は進行中の札、右上は編集・完了にする・削除のボタン、左の中ほどは開始・+30分などのボタン、右の欄に作業時間 1:30、下は hanako と taro のコメント](./screenshots/day30/task-detail.png)
 
 `detail` の関数が `render_template` に渡したのは `task`・`comments`・`can_edit`・`can_delete` の 4 つでした。作業時間のボタンが出ているのは `can_edit` が `True` だからです。コメントが古い順に並ぶのは `sorted` で並べ替えたからです。画面のどの部分も関数の最後の `return render_template(…)` で渡した値から作られています。確かめたら Ctrl+C で止めます。
 
