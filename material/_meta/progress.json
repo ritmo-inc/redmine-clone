@@ -176,21 +176,21 @@
       },
       "26": {
         "tag": "day-26-end",
-        "reader_commit": "0d502197a230c3c6cceab976f52ec62dcb474bc4",
+        "reader_commit": "863aed5ff970203c1b137a188af9afb06ee15c0c",
         "material_commit": "cd6f6b3bf4adf8dd081892a69c46ebfa5aaaabf0",
-        "at": "2026-11-08T18:41:03+00:00"
+        "at": "2026-11-08T20:55:08+00:00"
       },
       "27": {
         "tag": "day-27-end",
-        "reader_commit": "8a7e223bf62200ae15d443f9e49069c10007be03",
+        "reader_commit": "19058ba453350dd7de442001feb58412353661b5",
         "material_commit": "0106296eed425df401ad2f98bffb13397c13e2cf",
-        "at": "2026-11-08T18:42:01+00:00"
+        "at": "2026-11-08T20:56:05+00:00"
       },
       "28": {
         "tag": "day-28-end",
-        "reader_commit": "6f40b8c8b9e96b103e33f8adcd04d922314577bc",
+        "reader_commit": "9321e02cabd999cdcddec05de444375484ed5db1",
         "material_commit": "8c10ae29623f706db502563caeae8c5a466093a0",
-        "at": "2026-11-08T18:42:59+00:00"
+        "at": "2026-11-08T20:57:05+00:00"
       },
       "29": {
         "tag": "day-29-end",
