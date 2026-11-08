@@ -127,3 +127,28 @@ Design Freeze の承認対象。実装（R3a 以降）はこの文書・`tokens.
 
 - トークンの値だけ変える → スクショ撮り直しのみ（Day 影響なし）。
 - テンプレート構造（意味クラス・マクロの呼出し形）を変える → `day-markup-increments.md` の該当行を更新し、超える Day が出たら影響 Day 一覧つきの変更申請が必須。
+
+## 10. Claude Design でのリデザインと Design Freeze（2026-11-08）
+
+- ユーザーの指示（2026-11-08）「redmineclone の場合は claude design でリデザインを先に行ってからそのまま自律的に作業に入ってください」により、
+  R2a の tokens・モックを元に Claude Design（claude.ai の Design キャンバス）で主要8画面を描き直した。
+  キャンバス: https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ（所有者だけが開ける。共有はユーザーが Share から行う）。
+  ソースは `docs/design/claude-design/`（`canvas.json` と `*.dc.html`。トークン・部品の見本、ダッシュボード、プロジェクト一覧・詳細、タスク詳細、メンバー、週次レポート、ログイン）。
+- 「そのまま自律的に作業に入って」を Design Freeze（R-1 のユーザー承認）として扱い、R3a 以降に進んだ。R2c（評価者8名の pairwise）は人の作業なので未実施のまま残す。
+- 配色・角丸・影は R2a の `tokens.css` の値のまま（Claude Design の画面もこの値で描いた）。
+
+## 11. R3a の実装方針（実装で決めたこと）
+
+§3 と day-markup-increments.md の見積もりから、実装では次のように変えた。
+
+| 決めたこと | 理由 |
+|---|---|
+| **行を増やさずにクラスを付け替える**のを基本にした。表は `<table class="table table-card">`、フォームは `<form class="form-card">`、説明は `<div class="panel">` のように、既にある要素に class を1つ足すだけでカードになる class を `tokens.css` の4節に足した | `<div>` で包むと行が増え、base.html・project/detail・project/list・task/detail・task/new のように行番号（range）で日割りを持つファイルの番号がずれる。後戻り禁止（前の Day の行を書き換えない）とも両立する |
+| 配布の Jinja マクロ（`components/`）は今回は app/ に入れなかった | マクロを呼ぶには import の行と新しい概念（Day14）が要る。class の付け替えだけで Claude Design の画面に届いたので、概念と行を増やさない方を採った。`docs/design/components/` は設計物として残す |
+| 状態の札は `status-badge status-{{ task.status_badge_color }}` にし、`tokens.css` に Bootstrap の色の名前（secondary・primary・success・info・warning・danger）の6色を足した | モデルの `badge_color`（Day15・16）をそのまま使え、モデルを変えずに済む |
+| base.html は読み込みを2行（Bootstrap Icons・tokens.css）足し、ナビの項目の行（学習者が打つ行）の中身は変えなかった | 配布の行だけを変えれば、Day10・12・14・21・25・29 の写経の行は1字も変わらない。range は2行ずらした |
+| ダッシュボード（Day28）は構造を変え、アイコン付きの統計カード（Bootstrap Icons）にした | Day28 は行の余りが48行あり、+6行で収まる。完成品ツアーの最初の画面で「こんなものまで作れる」を出すため |
+| Day30 に「CSS の変数で自分の色に着せ替える」Step（24分）を足し、概念「CSS の変数」を1つだけ許した（check_day_budget の policy に `celebration_concepts_allowed`） | 計画 §3.2。新機能・ファイル・写経の行は足さない |
+| Day01 の冒頭に「30 日後に手元で動くアプリ」（6画面と作る日の表）を置いた | 計画 §3.2 の完成品ツアー |
+| プロジェクト詳細のバッジは `project.status` の生の値（`active`）ではなく「進行中／完了」を出すようにした | 一覧（Day17）と表記をそろえる。app-triage に記録 |
+| HTMX（Day29 の案A）と F-6（403 の統一）は今回は入れていない | どちらもアプリの振る舞いの変更で、テスト・本文・日割りの改稿が要る。roadmap の次の一手に残す |

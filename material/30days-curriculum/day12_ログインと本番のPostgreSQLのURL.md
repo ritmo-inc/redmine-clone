@@ -376,8 +376,8 @@ app/templates/
 {# filepath: app/templates/user/login.html #}
 {% extends "base.html" %} {% block title %}ログイン{% endblock %} {% block
 content %}
-<div class="container mt-4" style="max-width: 32rem">
-  <h1 class="h3 mb-3">ログイン</h1>
+<div class="auth-page"><div class="auth-card">
+  <h1 class="auth-brand">ログイン</h1>
   <form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">
     {{ form.hidden_tag() }}
     {% for field in [form.email, form.password] %}
@@ -393,9 +393,9 @@ content %}
       {{ form.remember(class="form-check-input") }}
       {{ form.remember.label(class="form-check-label") }}
     </div>
-    <button type="submit" class="btn btn-primary">ログイン</button>
+    <button type="submit" class="btn btn-primary w-100">ログイン</button>
   </form>
-</div>
+</div></div>
 {% endblock %}
 ```
 
@@ -416,7 +416,17 @@ content %}
 
 `form.hidden_tag()` が今日の安全の要です。Day 11 では、画面を通らずに送ったので `csrf_token` が無いと断られました。この 1 行が画面を開くたびに合言葉を作り、`<input type="hidden" name="csrf_token" value="…">` として埋め込みます。合言葉がどう攻撃を防ぐかは Step 3 で説明します。
 
-ログインのボタンは `<button>` を直接書いています。Day 11 で `LoginForm` に送信ボタンの欄を作らなかったのはこのためです。
+ログインのボタンは `<button>` を直接書いています。Day 11 で `LoginForm` に送信ボタンの欄を作らなかったのはこのためです。`w-100` はボタンを横幅いっぱいに広げる Bootstrap の class です。
+
+外側の 2 つの `<div>` と見出しの class は、配布の `tokens.css` の名前です。
+
+| class | 見た目 |
+|------|------|
+| `auth-page` | 中身を画面の中央に寄せ、幅を狭くそろえる |
+| `auth-card` | 白い面・枠・影でカードにし、内側に余白を取る |
+| `auth-brand` | 見出しを中央にそろえて太くする |
+
+`<div class="auth-page"><div class="auth-card">` は 2 つの `<div>` を 1 行に書いています。閉じるときも下の `</div></div>` で 2 つをまとめて閉じます。外の `auth-page` が置き場所を、中の `auth-card` がカードの見た目を受け持ちます。
 
 `action=` の `url_for` に `next=request.args.get('next')` を渡しているのは、Step 1 の 5 つ目のブロックのためです。`login` が `next` を読むのは、ボタンを押したときの POST の URL からです。`/login?next=/profile` で画面を開いても、送り先が `?next=` の無い `/login` だと、POST には `next` が付いていきません。そこで、画面を開いた URL の `next` を読み、送り先の URL にも付け直します。`request` は Flask がどのテンプレートにも最初から渡している名前なので、テンプレートの中でもそのまま使えます。
 

@@ -324,11 +324,11 @@ redmine-clone/
 {# filepath: app/templates/project/list.html #}
 {% extends "base.html" %} {% block title %}プロジェクト一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">プロジェクト一覧</h1>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">プロジェクト一覧</h1>
   </div>
-  <table class="table table-hover">
+  <table class="table table-hover table-card">
     <thead>
       <tr><th>プロジェクト名</th><th>説明</th><th>ステータス</th><th>作成日</th><th></th></tr>
     </thead>
@@ -341,7 +341,9 @@ redmine-clone/
 
 1 行目の `{# filepath: … #}` の行は打ちません。
 
-見出しを囲む `d-flex justify-content-between` の `<div>` は見出しを左、ボタンを右に並べる Bootstrap の class です。今日はボタンがありません。Day 18 で右側に「新規プロジェクト」のボタンを足します。表の見出しの最後の空の `<th></th>` も Day 18 で編集・削除のボタンを置く列です。
+見出しを囲む `page-header` の `<div>` は、見出しを左、ボタンを右に並べる配布の `tokens.css` の class です。見出しの `page-title` は見出しの大きさと太さを決めます。今日はボタンがありません。Day 18 で右側に「新規プロジェクト」のボタンを足します。表の見出しの最後の空の `<th></th>` も Day 18 で編集・削除のボタンを置く列です。
+
+`<table>` の `table-card` は、表そのものを白い面・枠・角の丸みのカードにする `tokens.css` の class です。表を `<div>` で囲まなくても、class を 1 つ足すだけでカードの見た目になります。
 
 #### 2 つ目のブロック: 表の中身
 
@@ -354,7 +356,7 @@ redmine-clone/
       <tr>
         <td><a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a></td>
         <td>{{ project.description|truncate(50) }}</td>
-        <td>{{ "完了" if project.status == "completed" else "進行中" }}</td>
+        <td><span class="status-badge status-{{ 'success' if project.status == 'completed' else 'primary' }}">{{ "完了" if project.status == "completed" else "進行中" }}</span></td>
         <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
       </tr>
       {% else %}
@@ -428,22 +430,22 @@ redmine-clone/
 {# filepath: app/templates/project/detail.html #}
 {% extends "base.html" %} {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
     <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
     <span class="breadcrumb-item active">{{ project.name }}</span>
   </nav>
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">
-      {{ project.name }} <span class="badge bg-primary">{{ project.status }}</span>
+  <div class="page-header">
+    <h1 class="page-title">
+      {{ project.name }} <span class="status-badge status-{{ 'success' if project.status == 'completed' else 'primary' }}">{{ "完了" if project.status == "completed" else "進行中" }}</span>
     </h1>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
     </div>
   </div>
 
-  <div class="p-3 bg-light rounded mb-3">
+  <div class="panel">
     {{ project.description|default('説明なし', true)|nl2br }}
   </div>
 </div>
@@ -452,7 +454,9 @@ redmine-clone/
 
 `<nav class="breadcrumb">` はパンくずリスト（今いる画面までの道筋を「ホーム / プロジェクト一覧 / 社内報の作成」のように並べたリンク）です。一覧へ戻るリンクをここに置きます。
 
-中が空の `<div class="d-flex gap-2">` は、Day 22 でメンバー・編集・削除のボタンを置く場所です。明日の Day 18 で作る編集と削除のボタンは、プロジェクトの一覧の各行に並べます。
+中が空の `<div class="page-actions">` は、Day 22 でメンバー・編集・削除のボタンを置く場所です。`page-actions` は中のボタンを横に並べて間を空ける `tokens.css` の class です。
+
+見出しの横の状態の札は、一覧と同じ `status-badge` です。説明を囲む `<div class="panel">` の `panel` は、文章を白い面で囲む `tokens.css` の class です。明日の Day 18 で作る編集と削除のボタンは、プロジェクトの一覧の各行に並べます。
 
 説明の行は 2 つのフィルターを左から順に通します。
 
@@ -472,7 +476,7 @@ HTML では文字の中の改行は画面で空白 1 つになります。改行
     {{ project.description|default('説明なし', true)|nl2br }}
   </div>
 
-  <p>
+  <p class="text-muted">
     総タスク {{ statistics.total_tasks }} 件 ／ 完了 {{ statistics.done_tasks }} 件 ／
     進行中 {{ statistics.in_progress_tasks }} 件 ／ 総作業時間 {{ statistics.total_minutes|format_time }}
   </p>
@@ -721,11 +725,11 @@ Day 16 の最後に taro でログインしました。ブラウザを開いた�
 
 説明の欄に `<b>締め切り</b>` が文字のまま出ています。打った `<b>` は太字のタグとして働いていません。Jinja の自動エスケープが `<` を `&lt;` に直したからです。説明の改行は一覧では空白 1 つになっています。一覧の説明には `nl2br` を通していないからです。
 
-4 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横に `active` の札、その下の灰色の枠に説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからで、2 行目の `<b>` はここでも文字のままです。
+4 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横に青い字で「進行中」の札、その下の白い枠に説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからで、2 行目の `<b>` はここでも文字のままです。
 
 その下には「総タスク 2 件 ／ 完了 1 件 ／ 進行中 0 件 ／ 総作業時間 2:15」が出ます。90 分と 45 分を足した 135 分を `format_time` が `2:15` にしました。緑の帯は半分まで伸びて `50.0%` が出ます。2 件のうち 1 件が完了だからです。
 
-札の `active` は表の `status` の列の値をそのまま出しています。一覧では「進行中」と日本語にしています。詳細の札だけが英語のままです。
+表の `status` の列に入っているのは `active` です。札では一覧と同じ条件で「進行中」の日本語に直して出しています。
 
 #### taro で開く
 

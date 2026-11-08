@@ -594,9 +594,9 @@ form.project_id, form.assignee_id, form.due_date] %}
 {# filepath: app/templates/task/new.html #}
 {% extends "base.html" %} {% block title %}新しいタスク{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">新しいタスク</h1>
-  <form method="POST" action="{{ url_for('task.create') }}">
+<div class="page">
+  <h1 class="page-title mb-4">新しいタスク</h1>
+  <form method="POST" action="{{ url_for('task.create') }}" class="form-card">
     {% include "task/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
   </form>
@@ -652,23 +652,23 @@ flowchart TD
 {# filepath: app/templates/task/detail.html #}
 {% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
     <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
     <span class="breadcrumb-item active">{{ task.title }}</span>
   </nav>
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">
+  <div class="page-header">
+    <h1 class="page-title">
       {{ task.title }}
-      <span class="badge bg-{{ task.status_badge_color }}">{{ task.status_label }}</span>
+      <span class="status-badge status-{{ task.status_badge_color }}">{{ task.status_label }}</span>
     </h1>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
     </div>
   </div>
 
-  <div class="p-3 bg-light rounded mb-3">
+  <div class="panel">
     {{ task.description|default('内容なし', true)|nl2br }}
   </div>
 </div>
@@ -679,7 +679,7 @@ flowchart TD
 
 見出しの横の色付きの札（バッジ）には、Task のモデルに書いた `status_badge_color` と `status_label`（Day 16）を使います。未対応なら灰色の「未対応」、完了なら緑の「完了」です。
 
-`<div class="d-flex gap-2">` の中は空です。明日の Day 20 で、ここに編集・完了・削除のボタンが入ります。
+`<div class="page-actions">` の中は空です。明日の Day 20 で、ここに編集・完了・削除のボタンが入ります。
 
 `task.description|default('内容なし', true)|nl2br` は 2 つのフィルターを左から順に通します。
 
@@ -699,8 +699,8 @@ flowchart TD
     {{ task.description|default('内容なし', true)|nl2br }}
   </div>
 
-  <table class="table table-sm w-auto">
-    <tr><th>優先度</th><td><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
+  <table class="table detail-table mb-4">
+    <tr><th>優先度</th><td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
     <tr><th>担当者</th><td>{{ task.assignee.name if task.assignee else '未割当' }}</td></tr>
     <tr><th>期限</th><td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</td></tr>
     <tr><th>作業時間</th><td>{{ task.time_spent|format_time }}</td></tr>

@@ -325,12 +325,12 @@ app/
 {# filepath: app/templates/comment/edit.html #}
 {% extends "base.html" %} {% block title %}コメント編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">コメント編集</h1>
+<div class="page">
+  <h1 class="page-title mb-2">コメント編集</h1>
   <p class="text-muted">
     投稿者: {{ comment.user.name }} ／ 投稿日時: {{ comment.created_at.strftime('%Y/%m/%d %H:%M') }}
   </p>
-  <form method="POST">
+  <form method="POST" class="form-card">
     {{ form.hidden_tag() }}
     {{ form.content(class="form-control mb-2") }}
     {% for error in form.content.errors %}
@@ -399,10 +399,10 @@ app/
 {# ... #}
   </table>
 
-  <h2 class="h5 mt-4">コメント</h2>
+  <h2 class="section-title">コメント</h2>
   {% for comment in comments %}
-  <div class="border-bottom pb-2 mb-2">
-    <strong>{{ comment.user.name }}</strong>
+  <div class="comment d-block">
+    <strong class="comment-author"><span class="user-avatar avatar-sm">{{ comment.user.name[0] }}</span>{{ comment.user.name }}</strong>
     <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
     {% if comment.can_edit(current_user) %}
     <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
@@ -414,7 +414,7 @@ app/
       <button type="submit" class="btn btn-link btn-sm text-danger">削除</button>
     </form>
     {% endif %}
-    <div>{{ comment.content|nl2br }}</div>
+    <div class="comment-body mt-1">{{ comment.content|nl2br }}</div>
   </div>
   {% else %}
   <p class="text-muted">まだコメントはありません。</p>
@@ -425,7 +425,17 @@ app/
 
 `{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 18 行を差し込みます。
 
-`{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
+`{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。
+
+コメント 1 件の見た目は `tokens.css` の class で付けます。
+
+| class | 見た目 |
+|------|------|
+| `comment d-block` | 1 件ごとに下に線を引いて区切る。`d-block` で中身を上から下へ並べる |
+| `comment-author` | 書いた人の名前を太くする。前の丸は Day 22 と同じ `user-avatar avatar-sm` |
+| `comment-body` | 本文を少し薄い色にし、改行をそのまま見せる |
+
+投稿のフォームに付けた `form-card mt-3` は、入力欄とボタンを白い面で囲み、上に少し間を空けます。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
 
 `{% if comment.can_edit(current_user) %}` と `{% if comment.can_delete(current_user) %}` で、「編集」と「削除」を出す人を決めます。テンプレートからモデルのメソッドをそのまま呼んでいるので、条件はビュー関数が確かめるのと一字も違いません。`can_edit` は書いた本人と管理者、`can_delete` はそれにタスクを作った人を足した 3 人です。
 
@@ -465,7 +475,7 @@ flowchart LR
 {# ... #}
   {% endfor %}
 
-  <form action="{{ url_for('comment.add_comment') }}" method="post">
+  <form action="{{ url_for('comment.add_comment') }}" method="post" class="form-card mt-3">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <input type="hidden" name="task_id" value="{{ task.id }}" />
     <textarea name="content" class="form-control mb-2" rows="3" placeholder="コメントを入力..." required></textarea>

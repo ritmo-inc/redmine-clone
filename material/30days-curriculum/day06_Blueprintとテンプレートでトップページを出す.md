@@ -6,7 +6,7 @@ Day 5 では `create_app` に設定を読み込ませました。今ブラウザ
 
 ## 今日のゴール
 
-Day 6 を終えると `http://127.0.0.1:5000/` に黒い帯と `Redmine Clone` の見出しが付いたトップページが出ます。URL を受け持つ関数と画面のファイルを決まったフォルダに分けて置けるようにもなります。
+Day 6 を終えると `http://127.0.0.1:5000/` に、白い帯と大きな `Redmine Clone` の見出しが付いたトップページが出ます。URL を受け持つ関数と画面のファイルを決まったフォルダに分けて置けるようにもなります。
 
 - [ ] `app/routes/main.py` に `main_bp` と `/` を受け持つ関数 `index` を書く
 - [ ] `app/templates/main/index.html` に `base.html` を外枠にしたトップページを書く
@@ -20,7 +20,7 @@ Day 6 を終えると `http://127.0.0.1:5000/` に黒い帯と `Redmine Clone` �
 
 そこで URL を受け持つ関数を機能ごとのファイルに分けます。分けた 1 つのまとまりを Flask では Blueprint（ブループリント）と呼びます。今日はトップページ用の `main_bp` を 1 つ作ります。後の Day ではログイン用やタスク用の Blueprint を同じ形で増やします。今日の形を覚えておけば、その日は中身の違いだけを読めば済みます。
 
-画面の HTML も Python のコードとは別のファイルに置きます。Day 3 で読んだ `base.html` には `{% block content %}` の空きがありました。今日はその空きに入れる中身を書きます。黒い帯や下の帯は `base.html` に 1 回だけ書いてあります。だからトップページのファイルには中身の 4 行だけを書けば済みます。
+画面の HTML も Python のコードとは別のファイルに置きます。Day 3 で読んだ `base.html` には `{% block content %}` の空きがありました。今日はその空きに入れる中身を書きます。上の帯や下の帯は `base.html` に 1 回だけ書いてあります。だからトップページのファイルには中身の 4 行だけを書けば済みます。
 
 ### 新しく学ぶ概念
 
@@ -196,9 +196,9 @@ redmine-clone/
 {# filepath: app/templates/main/index.html #}
 {% extends "base.html" %} {% block title %}Redmine Clone{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h1 class="h3">Redmine Clone</h1>
-  <p>プロジェクトとタスクを管理するアプリです。上のメニューから始めてください。</p>
+<div class="hero">
+  <h1 class="hero-title">Redmine<span class="brand-mark"> Clone</span></h1>
+  <p class="hero-body">プロジェクトとタスクを管理するアプリです。上のメニューから始めてください。</p>
 </div>
 {% endblock %}
 ```
@@ -217,7 +217,7 @@ flowchart LR
     end
     subgraph B["base.html（外枠）"]
         BT["#lt;title#gt; の中の<br>block title"]
-        BC["黒い帯の下の<br>block content"]
+        BC["帯の下の<br>block content"]
     end
     T --> BT
     C --> BC
@@ -227,17 +227,17 @@ flowchart LR
 | block の名前 | `base.html` での場所 | `index.html` で入れる中身 |
 |-------------|---------------------|-------------------------|
 | `title` | 6 行目の `<title>` の中。ブラウザのタブに出る | `Redmine Clone` |
-| `content` | 29 行目。黒い帯と下の帯の間 | 見出しと 1 行の説明 |
+| `content` | 31 行目。上の帯と下の帯の間 | 見出しと 1 行の説明 |
 
 1 行目には `{% extends %}` と `{% block title %}…{% endblock %}` の 2 つが並んでいます。この並びは元のアプリのファイルの書き方のままです。Jinja は `{% %}` の間の空白や改行を区切りとして読むだけなので、2 行に分けても同じ画面になります。ただ確認ポイントで 1 行目を見比べるので、上のとおり 1 行に書いておきます。
 
 `base.html` の `title` の block には、もともと `Redmine Clone` が書いてありました。中身を入れなかった block は外枠に書いてあった中身のまま使われます。今日は同じ文字なので画面は変わりません。タスクの画面を作る日には、タブの題名をその画面の名前に入れ替えます。
 
-`<div class="container py-4">` の `container` は Bootstrap の class です。中身を画面の中央に寄せて左右に余白を付けます。`py-4` は上下の余白です。`h3` は `<h1>` の文字を `<h3>` の見出しと同じ大きさで表示する class です。
+`hero`・`hero-title`・`hero-body`・`brand-mark` は、配布の `app/static/tokens.css` に書いてある class です。`hero` は中身を中央にそろえて上下に広い余白を取り、`hero-title` は見出しを大きく太くし、`hero-body` は説明の文を少し大きな灰色の文字にします。`brand-mark` は ` Clone` の文字をアプリの色（赤）にします。CSS は作者が書いて配布物に入れたので、あなたはテンプレートに class の名前を書くだけです。
 
-見出しを `<h1>` にするのは、1 つのページのいちばん上の見出しは `<h1>` 1 つにする決まりがあるからです。ブラウザや検索サイトは `<h1>` をそのページの題名として読みます。ただ `<h1>` の大きさのままでは黒い帯の下で文字が大きすぎます。そこで見た目だけを `h3` の大きさに小さくしています。
+見出しを `<h1>` にするのは、1 つのページのいちばん上の見出しは `<h1>` 1 つにする決まりがあるからです。ブラウザや検索サイトは `<h1>` をそのページの題名として読みます。見た目の大きさは `hero-title` の class が決めます。
 
-`index.html` には `<html>` も `<body>` も黒い帯も書いていません。どれも `base.html` が持っています。新しい画面を作るたびに書くのは block の中身だけです。帯の色を変えたくなったら `base.html` の 1 か所を直します。それだけで全部の画面に反映されます。
+`index.html` には `<html>` も `<body>` も上の帯も書いていません。どれも `base.html` が持っています。新しい画面を作るたびに書くのは block の中身だけです。帯の色を変えたくなったら `base.html` の 1 か所を直します。それだけで全部の画面に反映されます。
 
 #### 確認ポイント
 
@@ -341,11 +341,11 @@ sequenceDiagram
 poetry run flask run --debug
 ```
 
-Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯と `Redmine Clone` の文字が出ます。その下に `Redmine Clone` の見出しと 1 行の説明が出ます。
+Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に白い帯と `Redmine Clone` の文字が出ます。その下の灰色の背景の中央に、大きな `Redmine Clone` の見出しと 1 行の説明が出ます。Day 3 では白いだけだった画面に色が付きました。Flask が `base.html` の 9 行目の `{{ url_for('static', filename='tokens.css') }}` を `/static/tokens.css` に書き換えたからです。ブラウザがその URL を頼むと、Flask は `app/static` の中の `tokens.css` を返します。
 
 ![Day 6 のトップページ](./screenshots/day06/top-page.png)
 
-黒い帯の左の `Redmine Clone` をクリックすると、同じトップページが開き直します。帯の右側のメニューはまだ空です。説明の文にある「上のメニュー」は、ログインやタスクの画面ができた日に 1 つずつ並びます。
+帯の左の `Redmine Clone` をクリックすると、同じトップページが開き直します。帯の右側のメニューはまだ空です。説明の文にある「上のメニュー」は、ログインやタスクの画面ができた日に 1 つずつ並びます。
 
 ![flask routes と flask run の結果と、ブラウザから頼まれたときのログ](./screenshots/day06/flask-run.png)
 
@@ -353,12 +353,13 @@ Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に黒い帯�
 
 #### ページのソースで {% %} が消えたことを見る
 
-ページの何も無い所を右クリックします。`ページのソースを表示`（英語の画面では `View page source`）を選びます。ブラウザが受け取った HTML が新しいタブに出ます。その中から 3 か所を抜き出したのが次の行です。読むだけで、打ちません。
+ページの何も無い所を右クリックします。`ページのソースを表示`（英語の画面では `View page source`）を選びます。ブラウザが受け取った HTML が新しいタブに出ます。その中から 4 か所を抜き出したのが次の行です。読むだけで、打ちません。
 
 ```text
     <title>Redmine Clone</title>
-        <a class="navbar-brand" href="/">Redmine Clone</a>
-  <h1 class="h3">Redmine Clone</h1>
+    <link href="/static/tokens.css" rel="stylesheet" />
+        <a class="navbar-brand" href="/">Redmine<span class="brand-mark"> Clone</span></a>
+  <h1 class="hero-title">Redmine<span class="brand-mark"> Clone</span></h1>
 ```
 
 Day 3 でファイルのまま開いた `base.html` には `{% block title %}` や `{{ url_for('main.index') }}` がそのまま出ていました。今日の HTML からはどちらも消えています。ブラウザへ返す前に `render_template` が実行したからです。
@@ -367,7 +368,8 @@ Day 3 でファイルのまま開いた `base.html` には `{% block title %}` �
 |---------------------------|------------------|-------------|
 | `{% block title %}Redmine Clone{% endblock %}` | `Redmine Clone` | block の印が消え、中身だけが残った |
 | `{{ url_for('main.index') }}` | `/` | `{{ }}` の中を実行し、結果の値を書き込んだ |
-| `{% block content %}{% endblock %}` | `<h1 class="h3">Redmine Clone</h1>` ほか | `index.html` の block の中身が入った |
+| `{{ url_for('static', filename='tokens.css') }}` | `/static/tokens.css` | 同じく実行した。`static` は `app/static` のファイルを返す URL の名前 |
+| `{% block content %}{% endblock %}` | `<h1 class="hero-title">Redmine<span class="brand-mark"> Clone</span></h1>` ほか | `index.html` の block の中身が入った |
 
 `{{ }}` は「中の式を実行して、結果をその場所に書く」という Jinja の印です。`url_for('main.index')` は「エンドポイントが `main.index` の関数を受け持つ URL を返す」関数です。Step 3 の表から `/` を見つけて返しました。
 
@@ -388,7 +390,8 @@ sequenceDiagram
 #### 確認ポイント
 
 - `http://127.0.0.1:5000/` に `Redmine Clone` の見出しが出る
-- 黒い帯の左に `Redmine Clone` の文字が出て、クリックすると `/` が開く
+- 白い帯の左に `Redmine Clone` の文字が出て、クリックすると `/` が開く
+- 背景が薄い灰色になり、見出しの ` Clone` が赤い
 - ターミナルに `"GET / HTTP/1.1" 200` の行が出る
 - ページのソースに `{%` と `{{` が 1 つも出てこない
 
@@ -481,7 +484,7 @@ git log --oneline
 
 `app/routes/main.py` に Blueprint の `main_bp` を作り、`/` を受け持つ `index` を書きました。`app/templates/main/index.html` には `base.html` を外枠にした中身を書きました。`create_app` が `main_bp` を登録したので、`flask routes` の表に `main.index` が増えました。
 
-ブラウザで開いた `/` は、Day 5 までの `Not Found` から黒い帯の付いたトップページに変わりました。ページのソースを見ると `{% %}` と `{{ }}` は消え、実行した結果だけが届いていました。4 回目の記録も残りました。
+ブラウザで開いた `/` は、Day 5 までの `Not Found` から帯と見出しの付いたトップページに変わりました。ページのソースを見ると `{% %}` と `{{ }}` は消え、実行した結果だけが届いていました。4 回目の記録も残りました。
 
 ## 今日学んだ用語
 
@@ -502,9 +505,9 @@ git log --oneline
 
 A. `main.py` に `@main_bp.route("/")` を書いても、書き留めた先は `main_bp` の中のルートの一覧だけです。アプリのルートの一覧に写すのは `create_app` の `app.register_blueprint(main_bp)` で、その行は Step 3 まで無かったからです。
 
-**Q2. `index.html` には `<html>` も黒い帯も書いていません。それでもブラウザに黒い帯が出たのはなぜですか。**
+**Q2. `index.html` には `<html>` も上の帯も書いていません。それでもブラウザに帯が出たのはなぜですか。**
 
-A. 1 行目の `{% extends "base.html" %}` で `base.html` を外枠にしたからです。`render_template` は `base.html` の `{% block content %}` に `index.html` の block の中身を入れ、1 枚の HTML にして返しました。黒い帯は `base.html` に書いてあります。
+A. 1 行目の `{% extends "base.html" %}` で `base.html` を外枠にしたからです。`render_template` は `base.html` の `{% block content %}` に `index.html` の block の中身を入れ、1 枚の HTML にして返しました。帯は `base.html` に書いてあります。
 
 **Q3. `main.py` の `Blueprint("main", __name__)` を `Blueprint("top", __name__)` に変えると、`/` を開いたときに何が起きますか。**
 
@@ -514,7 +517,7 @@ A. エラーの画面になります。エンドポイントが `top.index` に�
 
 明日の Day 7 では、ページが見つからないときや、アプリの中で間違いが起きたときに出す画面を作ります。
 
-今日の `/favicon.ico` のように受け持ちの無い URL を開いたとき、英語の `Not Found` の代わりに黒い帯の付いた画面が出るようになります。
+今日の `/favicon.ico` のように受け持ちの無い URL を開いたとき、英語の `Not Found` の代わりに、帯の付いた画面が出るようになります。
 
 ---
 

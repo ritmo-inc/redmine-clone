@@ -406,9 +406,9 @@ app/templates/task/
 {# filepath: app/templates/task/edit.html #}
 {% extends "base.html" %} {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">{{ title }}</h1>
-  <form method="POST" action="{{ url_for('task.edit', task_id=task.id) }}">
+<div class="page">
+  <h1 class="page-title mb-4">{{ title }}</h1>
+  <form method="POST" action="{{ url_for('task.edit', task_id=task.id) }}" class="form-card">
     {% include "task/_form.html" %}
     <button type="submit" class="btn btn-primary">{{ button_text }}</button>
     <a href="{{ url_for('task.detail', task_id=task.id) }}" class="btn btn-secondary">キャンセル</a>
@@ -458,7 +458,7 @@ Day 19 でタスクを作ったはなこ（`hanako@example.com`）でログイ�
 
 ### Step 3: タスク詳細にボタンを足す（16分）
 
-Day 19 で空けておいた詳細画面の `<div class="d-flex gap-2">` の中に、3 つのボタンを置きます。どのボタンも、押してよい人にだけ出します。
+Day 19 で空けておいた詳細画面の `<div class="page-actions">` の中に、3 つのボタンを置きます。どのボタンも、押してよい人にだけ出します。
 
 ```mermaid
 flowchart TD
@@ -478,7 +478,7 @@ flowchart TD
 {# filepath: app/templates/task/detail.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-    <div class="d-flex gap-2">
+    <div class="page-actions">
       {% if can_edit %}
       <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
       <form action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}" method="post">
@@ -496,7 +496,7 @@ flowchart TD
 {# ... #}
 ```
 
-`{# ... #}` は Jinja の書き方の「今の行のまま」の印で、打ちません。`<div class="d-flex gap-2">` の行と、その下の `</div>` の行の間に 13 行を差し込みます。
+`{# ... #}` は Jinja の書き方の「今の行のまま」の印で、打ちません。`<div class="page-actions">` の行と、その下の `</div>` の行の間に 13 行を差し込みます。
 
 「編集」は画面を開くだけなのでリンク（`<a>`）です。「完了にする」はデータベースを変えるので、Step 1 で POST だけにした URL へフォームで送ります。
 

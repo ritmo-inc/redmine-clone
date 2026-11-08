@@ -711,16 +711,16 @@ app/
 {# filepath: app/templates/task/time_tracking.html #}
 {% extends "base.html" %} {% block title %}作業時間の記録{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
     <a class="breadcrumb-item" href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
     <span class="breadcrumb-item active">作業時間の記録</span>
   </nav>
-  <p>現在の作業時間: <strong>{{ task.time_spent|format_time }}</strong>
+  <p class="panel">現在の作業時間: <strong>{{ task.time_spent|format_time }}</strong>
     ／ 担当者: {{ task.assignee.name if task.assignee else '未割り当て' }}</p>
 
-  <form method="POST" class="mb-4">
+  <form method="POST" class="form-card mb-4">
     {{ form.hidden_tag() }}
     {{ form.hours.label(class="form-label") }}
     {{ form.hours(class="form-control w-auto") }}
@@ -754,8 +754,8 @@ app/
 {# ... #}
   </form>
 
-  <h2 class="h5">クイック記録</h2>
-  <form method="POST" class="d-flex gap-2">
+  <h2 class="section-title">クイック記録</h2>
+  <form method="POST" class="d-flex gap-2 form-card">
     {{ quick_form.hidden_tag() }}
     {{ quick_form.quick_time(class="form-select w-auto") }}
     <button type="submit" class="btn btn-success">記録</button>
@@ -833,8 +833,8 @@ poetry run flask run --debug
   </table>
 
   {% if can_edit %}
-  <h2 class="h5 mt-4">作業時間</h2>
-  <div class="d-flex gap-2 align-items-center mb-3">
+  <h2 class="section-title">作業時間</h2>
+  <div class="panel d-flex flex-wrap gap-2 align-items-center">
     {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
     <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -846,7 +846,7 @@ poetry run flask run --debug
   </div>
   {% endif %}
 
-  <h2 class="h5 mt-4">コメント</h2>
+  <h2 class="section-title">コメント</h2>
 {# ... #}
 ```
 
@@ -872,7 +872,7 @@ poetry run flask run --debug
 {# filepath: app/templates/task/detail.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-  <div class="d-flex gap-2 align-items-center mb-3">
+  <div class="panel d-flex flex-wrap gap-2 align-items-center">
     {% if task.start_at %}
     <span class="text-success">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
     <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">

@@ -506,9 +506,9 @@ Step 2 の `create` が返す `project/new.html` を書きます。中身は見�
 {# filepath: app/templates/project/new.html #}
 {% extends "base.html" %} {% block title %}新しいプロジェクト{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">新しいプロジェクト</h1>
-  <form method="POST">
+<div class="page">
+  <h1 class="page-title mb-4">新しいプロジェクト</h1>
+  <form method="POST" class="form-card">
     {% include "project/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
     <a href="{{ url_for('project.list_projects') }}" class="btn btn-secondary">キャンセル</a>
@@ -557,9 +557,9 @@ Step 2 の `edit` が返す `project/edit.html` を書きます。作成画面�
 {# filepath: app/templates/project/edit.html #}
 {% extends "base.html" %} {% block title %}プロジェクトを編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">プロジェクトを編集</h1>
-  <form method="POST">
+<div class="page">
+  <h1 class="page-title mb-4">プロジェクトを編集</h1>
+  <form method="POST" class="form-card">
     {% include "project/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
     <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-secondary">キャンセル</a>
@@ -597,7 +597,7 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 {# filepath: app/templates/project/list.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-    <h1 class="h3">プロジェクト一覧</h1>
+    <h1 class="page-title">プロジェクト一覧</h1>
     <a href="{{ url_for('project.create') }}" class="btn btn-primary">新規プロジェクト</a>
   </div>
 {# ... #}

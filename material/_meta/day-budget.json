@@ -102,7 +102,11 @@
           "normalize_database_url": "S20 で PostgreSQL 側を _postgres_url に分けた。normalize_database_url は Day8 に1日で書き切り、_postgres_url は Day12 に関数ごと足す（最後の行の呼び出しは Day8 に書くが、Day12 まで SQLite の URL しか通らない）"
         }
       },
-      "learner_branch": "main"
+      "learner_branch": "main",
+      "celebration_concepts_allowed": [
+        "web.css_variables"
+      ],
+      "celebration_concepts_why": "v0.2 計画 §3.2（ユーザー承認済み）: Day30 に配布の tokens.css の色を CSS の変数で書き換える着せ替えを置き、概念「CSS の変数」を1つだけ教える。新しい機能・ファイル・写経の行は足さない"
     },
     "decisions": [
       "日数は30日。Day1〜29 で機能を作り、Day30 は祝賀（新機能・概念・ファイルなし）",
@@ -629,6 +633,13 @@
       "level": "prework",
       "prereq": [
         "env.terminal"
+      ]
+    },
+    "web.css_variables": {
+      "name": "CSS の変数（:root に --名前: 値 を置き、var(--名前) で読む）。配布の tokens.css の色を書き換えて全画面を着せ替える",
+      "level": "teach",
+      "prereq": [
+        "web.bootstrap"
       ]
     }
   },
@@ -4525,9 +4536,11 @@
     },
     {
       "day": 30,
-      "title": "祝賀と総まとめ（新機能なし）",
+      "title": "祝賀と総まとめ（新機能なし。CSS の変数で着せ替える）",
       "features": [],
-      "concepts": [],
+      "concepts": [
+        "web.css_variables"
+      ],
       "use": [],
       "early_use": [],
       "prework": [],
@@ -4544,12 +4557,16 @@
           "minutes": 30
         },
         {
+          "title": "CSS の変数で自分の色に着せ替える",
+          "minutes": 24
+        },
+        {
           "title": "次に学ぶことを選ぶ",
           "minutes": 20
         }
       ],
       "minutes_overhead": 0,
-      "minutes_total": 90
+      "minutes_total": 114
     }
   ],
   "distributed": [

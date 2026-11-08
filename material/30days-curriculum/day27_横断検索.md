@@ -775,9 +775,9 @@ app/
 {# filepath: app/templates/search/index.html #}
 {% extends "base.html" %} {% block title %}検索{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">検索</h1>
-  <form method="GET" action="{{ url_for('search.index') }}" class="row g-2 mb-4">
+<div class="page">
+  <h1 class="page-title mb-4">検索</h1>
+  <form method="GET" action="{{ url_for('search.index') }}" class="row g-2 mb-4 filter-bar">
     {% for field in [form.keyword, form.project_id, form.status, form.priority,
     form.assigned_to, form.date_from, form.date_to] %}
     <div class="col-md-3">
@@ -821,7 +821,7 @@ app/
   {% if total_count > 0 %}
   <p><strong>{{ total_count }}</strong> 件見つかりました</p>
   {% if tasks %}
-  <h2 class="h5">タスク（{{ tasks|length }}件）</h2>
+  <h2 class="section-title">タスク（{{ tasks|length }}件）</h2>
   {% with selectable = false %}{% include "task/_table.html" %}{% endwith %}
   {% endif %}
   {% elif request.args %}
@@ -855,11 +855,11 @@ app/
 {# ... #}
   <p><strong>{{ total_count }}</strong> 件見つかりました</p>
   {% if projects %}
-  <h2 class="h5">プロジェクト（{{ projects|length }}件）</h2>
-  <ul>
+  <h2 class="section-title">プロジェクト（{{ projects|length }}件）</h2>
+  <ul class="list-group mb-4">
     {% for project in projects %}
-    <li>
-      <a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a>
+    <li class="list-group-item">
+      <a href="{{ url_for('project.detail', project_id=project.id) }}" class="search-hit">{{ project.name }}</a>
       <small class="text-muted">{{ project.tasks|length }} タスク ／ {{ project.progress }}% 完了</small>
     </li>
     {% endfor %}
@@ -869,7 +869,7 @@ app/
 {# ... #}
 ```
 
-プロジェクトは `<ul>`（点の付いた並び）で、名前をプロジェクトの詳細画面へのリンクにします。横の小さな字は、そのプロジェクトのタスクの数と、Day 16 で Project のモデルに書いた `progress`（完了したタスクの割合）です。
+プロジェクトは `<ul>`（並び）で、名前をプロジェクトの詳細画面へのリンクにします。`<ul>` の `list-group` と `<li>` の `list-group-item` は、並びを点の付かない白い枠の一覧にする Bootstrap の class です。リンクの `search-hit` は、見つかった名前を太い字にする `tokens.css` の class です。横の小さな字は、そのプロジェクトのタスクの数と、Day 16 で Project のモデルに書いた `progress`（完了したタスクの割合）です。
 
 並ぶ順は、プロジェクトが先、タスクが後です。
 

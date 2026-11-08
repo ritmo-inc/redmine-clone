@@ -40,7 +40,7 @@
         {% for task in my_tasks %}
         <li class="list-group-item d-flex justify-content-between">
           <a href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
-          <span class="status-badge status-{{ task.status_badge_color }}">{{ task.status_label }}</span>
+          <span class="text-muted small">{{ task.project.name }}</span>
         </li>
         {% else %}
         <li class="list-group-item text-muted">担当タスクはありません。</li>

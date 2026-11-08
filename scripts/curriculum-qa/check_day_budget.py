@@ -627,13 +627,16 @@ def check_policy(budget: dict[str, Any]) -> list[Finding]:
     else:
         if nums and cel != max(nums):
             out.append(("policy", cel, f"祝賀の Day の後ろに Day {max(nums)} があります"))
+        # v0.2 計画 §3.2: Day30 の着せ替えで「CSS の変数」だけは教える（機能・ファイルは足さない）
+        allowed = set(policy.get("celebration_concepts_allowed", []))
         for field in ("features", "concepts", "early_use", "use", "files"):
-            if cday.get(field):
+            got = [c for c in cday.get(field, []) if not (field == "concepts" and c in allowed)]
+            if got:
                 out.append(
                     (
                         "policy",
                         cel,
-                        f"祝賀の Day に {field} があります（新機能を入れない）: {cday[field]}",
+                        f"祝賀の Day に {field} があります（新機能を入れない）: {got}",
                     )
                 )
     out += check_learner_branch(budget, policy)

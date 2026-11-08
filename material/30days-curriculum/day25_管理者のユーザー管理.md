@@ -447,10 +447,10 @@ flowchart TD
 {% extends "base.html" %}
 {% block title %}ユーザー一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-4">ユーザー一覧</h1>
+<div class="page">
+  <h1 class="page-title mb-4">ユーザー一覧</h1>
 
-  <table class="table">
+  <table class="table table-card">
     <thead>
       <tr><th>名前</th><th>メール</th><th>役割</th><th>状態</th><th>担当タスク</th><th></th></tr>
     </thead>
@@ -472,10 +472,10 @@ flowchart TD
     <tbody>
       {% for user in users %}
       <tr>
-        <td>{{ user.name }}</td>
+        <td><span class="user-avatar avatar-sm">{{ user.name[0] }}</span>{{ user.name }}</td>
         <td>{{ user.email }}</td>
-        <td>{{ "管理者" if user.is_admin else "一般ユーザー" }}</td>
-        <td>{{ "アクティブ" if user.is_active else "非アクティブ" }}</td>
+        <td><span class="status-badge status-{{ 'warning' if user.is_admin else 'secondary' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td>
+        <td><span class="status-badge status-{{ 'success' if user.is_active else 'secondary' }}">{{ "アクティブ" if user.is_active else "非アクティブ" }}</span></td>
         <td>{{ user.assigned_tasks|length }} 件</td>
         <td>
           <a href="{{ url_for('user.view_user', user_id=user.id) }}">詳細</a>
@@ -501,9 +501,9 @@ flowchart TD
 {# filepath: app/templates/user/list.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-  <h1 class="h3 mb-4">ユーザー一覧</h1>
+  <h1 class="page-title mb-4">ユーザー一覧</h1>
 
-  <form class="row g-3 mb-4" method="GET" action="{{ url_for('user.list_users') }}">
+  <form class="row g-3 mb-4 filter-bar" method="GET" action="{{ url_for('user.list_users') }}">
     <div class="col-md-4">
       <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"
         value="{{ filters.keyword }}">
@@ -513,7 +513,7 @@ flowchart TD
     </div>
   </form>
 
-  <table class="table">
+  <table class="table table-card">
 {# ... #}
 ```
 
@@ -699,9 +699,9 @@ app/templates/user/
 {# filepath: app/templates/user/detail.html #}
 {% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
-  <p>メールアドレス: {{ user.email }}</p>
+<div class="page">
+  <h1 class="page-title mb-3"><span class="user-avatar me-2">{{ user.name[0] }}</span>{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
+  <p class="panel">メールアドレス: {{ user.email }}</p>
   {% if current_user.is_admin or current_user.id == user.id %}
   <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-secondary">編集</a>
   {% endif %}
@@ -765,9 +765,9 @@ app/templates/user/
 {# filepath: app/templates/user/edit_user.html #}
 {% extends "base.html" %} {% block title %}ユーザー編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">ユーザー編集</h1>
-  <form method="POST">
+<div class="page">
+  <h1 class="page-title mb-4">ユーザー編集</h1>
+  <form method="POST" class="form-card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
       <label for="name" class="form-label">名前</label>

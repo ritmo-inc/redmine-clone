@@ -3,8 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-08（R1＋F-1〜F-5 は #156、course-library への CI/CD は #157 として develop に merge 済み。R2a デザイン案は draft PR #158 で Design Freeze 承認待ち）
-- push 先は作業ブランチ `r2a/design-v1`。develop・main へは push しない
+- 最終更新: 2026-11-08（Claude Design でのリデザインと R3a の実装・教材の改稿。ブランチ `ccr-4b857f40-nu5lp8`。R2a の draft PR #158 の commit を含む）
+- push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
   2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
@@ -37,21 +37,25 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-08）
+## 現在地（2026-11-08 夜）
 
-- v0.2 計画（`G:\マイドライブ\ダウンロード\2026-11-08-redmineclone-curriculum-plan.md` 第12版）をユーザーが承認
-- **merge 済み**: PR #156（R1 実測＋F-1〜F-5 権限・画面の不整合修正＋教材同期）・PR #157（course-library への R2 デプロイ CI/CD。main push で semver タグ＋Release＋R2 配置）。task-app 側も PR kouiso/task-app#753 として merge 済み
-- **R2a 済み・承認待ち**: draft PR #158 — `docs/design/` に tokens.css（約430行）・配布マクロ6本・モック25画面・Day別増分表・仕様書・screen-matrix のデザイン対応（空き0）。F-6 は「GET 拒否→abort(403)・処理拒否→flash+redirect」に統一する案で提示
-- day-budget.json・plan30.py・scaffold-manifest.json（docs/** 除外）・Makefile は #156 で同期済み
-- **reader-tree 再構築済み**（2026-11-08）: `init` → prebuild 1-3 → Day4・5 手適用 → prebuild 6-30 → `replay --all` 全 Day・付録 問題 0 → `validate` で day-30-end が app/ と一致。再構築で Day13 の試験 `test_register_redirects_authenticated_user` が scenario 依存（Project 未存在で error）と判明し、scenario 非依存に直した（別 PR #159・develop 宛。マージ待ち）
-- venv は `build/reader-tree/.venv`（uv で作成。poetry.lock 形式なので uv sync は効かず `uv pip install` で依存を入れた）
+- **Claude Design でリデザインした**: ユーザーの指示「claude design でリデザインを先に行ってからそのまま自律的に作業に入って」で、R2a の tokens を元に
+  Claude Design のキャンバス（https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ）に主要8画面を描いた。ソースは `docs/design/claude-design/`。
+  この指示を Design Freeze（R-1 の承認）として扱った（`docs/design/design-spec.md` §10）
+- **R3a を実装した**: 配布の `app/static/tokens.css`・base.html・error.html と、学習者のテンプレート29本の class の付け替え（行を増やさない方針。§11）。
+  pytest 195 passed・ci-fast 緑・check_day_budget 緑。app-triage.md 末尾「v0.2 デザインの実装 R3a」
+- **教材を新デザインに合わせた**: 各 Day のテンプレートのブロック（replay で照合）、Day03・06 の base.html の読み方、Day12〜29 の class の説明、
+  Day01 の完成品ツアー（6画面と作る日の表）、Day30 の着せ替えの Step（概念「CSS の変数」。check_day_budget の policy に `celebration_concepts_allowed`）
+- **画像を撮り直した**: アプリの画面の画像を Day の終わりの reader-tree で撮り直した（撮影の道具はセッションの scratchpad にあった。必要なら `scripts/` へ移す）
+- 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. **Design Freeze（R-1）の承認待ち**（draft PR #158）— 人の判断。承認後に R3a（配布 CSS・マクロ・base.html・HTMX・check-classes の実装）へ進む
-2. PR #159（Day13 テスト修正）のマージ — ユーザー判断
-3. R2c（モックの pairwise 判定・評価者8名以上の人の作業）も承認と並行で人が必要
-4. R345a/b: Day01〜30 を新デザインで作り直し → R7 → R8 → R9（v0.2.0 梱包配布）
+1. draft PR の本文の更新と、レビューの指摘への対応
+2. HTMX（Day29 の案A: 週次レポートの期間の切り替えを `hx-get`+`hx-select`）。アプリの振る舞いとテスト・Day29 の本文・日割り（概念 0→1）が変わる。Day29 が120分を超えるので U-13 の承認が要る
+3. F-6（権限なしの UX を「GET の拒否は abort(403)、処理の拒否は flash」に統一）。`design-spec.md` §6 の決定どおりに app/ と教材を直す
+4. Gate 3（予備知識の無い読み手の通し読み）を新しい本文でもう一度回す。とくに Day01・03・06・28・30
+5. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）は人の作業。ユーザーが集める
 
 ## 以前の現在地（2026-11-01）
 

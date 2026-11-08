@@ -741,6 +741,7 @@ a.breadcrumb-item {
 .page-title .status-badge {
   vertical-align: middle;
   margin-left: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
 }
 
 /* 行の中に置く名前の頭文字の丸（user-avatar の小さい版） */

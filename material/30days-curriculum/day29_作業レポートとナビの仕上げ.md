@@ -387,10 +387,10 @@ app/
 {# filepath: app/templates/report/dashboard.html #}
 {% extends "base.html" %} {% block title %}作業レポート{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">作業レポート</h1>
-  <p class="text-muted">{{ today }} の作業状況</p>
-  <table class="table w-auto">
+<div class="page">
+  <h1 class="page-title">作業レポート</h1>
+  <p class="page-subtitle mb-4">{{ today }} の作業状況</p>
+  <table class="table detail-table mb-4">
     <tr><th>総タスク数</th><td>{{ total_tasks }} 件</td></tr>
     <tr><th>完了タスク</th><td>{{ done_tasks }} 件</td></tr>
     <tr><th>完了率</th><td>{{ completion_rate }}%</td></tr>
@@ -405,6 +405,8 @@ app/
 {% endblock %}
 ```
 
+見出しの下の `page-subtitle` は、見出しに添える小さな灰色の文の `tokens.css` の class です。表の `detail-table` は Day 13 のプロフィールと同じ、項目名と値の 2 列の表の見た目です。
+
 表の `{{ … }}` の名前は、Step 1 の `render_template(…)` で `=` の左に書いた名前です。
 
 | 画面の行 | テンプレートの書き方 | 出る文字の例 |
@@ -415,7 +417,7 @@ app/
 
 作業時間の `|format_time` は、分の数を `時間:分` の形に直すテンプレートフィルターです。タスクの詳細画面の作業時間と同じフィルターなので、2 つの画面で同じ形に並びます。
 
-`<div class="progress">` と、その中の `<div class="progress-bar">` は、Bootstrap（見た目を整える部品集）の進み具合の棒です。外側の灰色の枠の中で、内側の青い帯が `width`（幅）の割合まで伸びます。Day 28 のダッシュボードの緑の帯と同じ部品です。ダッシュボードでは `progress-bar` に `bg-success`（緑にする class）を付けました。ここでは色の class を付けていないので、Bootstrap の基本の色の青になります。
+`<div class="progress">` と、その中の `<div class="progress-bar">` は、Bootstrap（見た目を整える部品集）の進み具合の棒です。外側の灰色の枠の中で、内側の赤い帯が `width`（幅）の割合まで伸びます。Day 28 のダッシュボードの帯と同じ部品です。色の class を付けていないので、配布の `tokens.css` が決めたアプリの色（赤）になります。プロジェクトの詳細（Day 17）の帯は `bg-success`（緑にする class）を付けたので緑です。
 
 `style="width: {{ completion_rate }}%"` の所に完了率の数が入り、`width: 33.3%` になります。完了率が `0` なら棒は見えず、`100` なら枠いっぱいまで伸びます。数を変えるのはビュー関数で、テンプレートは届いた数を幅に当てるだけです。
 
@@ -462,10 +464,10 @@ app/
 {# filepath: app/templates/report/weekly.html #}
 {% extends "base.html" %} {% block title %}今週のレポート{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">今週のレポート</h1>
-  <p class="text-muted">{{ week_start }} ～ {{ today }}</p>
-  <table class="table w-auto">
+<div class="page">
+  <h1 class="page-title">今週のレポート</h1>
+  <p class="page-subtitle mb-4">{{ week_start }} ～ {{ today }}</p>
+  <table class="table detail-table mb-4">
     <tr><th>今週作成したタスク</th><td>{{ tasks_created }} 件</td></tr>
     <tr><th>今週完了したタスク</th><td>{{ tasks_completed }} 件</td></tr>
   </table>
@@ -700,9 +702,9 @@ poetry run flask run --debug
 3. 「完了にする」を押す。上に緑の枠で `タスクを完了にしました` が出る
 4. もう一度ナビの「レポート」を押す
 
-4 では、完了タスクが 1 件増え、完了率と青い帯が伸びます。総タスク数は変わりません。
+4 では、完了タスクが 1 件増え、完了率と赤い帯が伸びます。総タスク数は変わりません。
 
-![タスクを1件完了にした後の作業レポート。総タスク数 3 件・完了タスク 2 件・完了率 66.7% で、青い帯が 3 分の 2 まで伸びている](./screenshots/day29/report-after.png)
+![タスクを1件完了にした後の作業レポート。総タスク数 3 件・完了タスク 2 件・完了率 66.7% で、赤い帯が 3 分の 2 まで伸びている](./screenshots/day29/report-after.png)
 
 画像では 3 件のうち完了が 1 件から 2 件に増え、完了率が `33.3%` から `66.7%` に変わりました。Day 28 のダッシュボードの画像（総タスク数 5）とは、撮ったときの作者の手元のデータが違うので、数がそろっていません。あなたの画面では、同じデータベースを数えるので、レポートとダッシュボードの数がそろいます。`index` が、開くたびにタスクを取り出して数え直しているからです。数をどこかに書き残しておく作りではないので、タスクを変えればすぐレポートに出ます。
 
@@ -727,7 +729,7 @@ poetry run flask run --debug
 
 #### 確認ポイント
 
-- タスクを 1 件完了にすると、レポートの完了タスクが 1 件増え、完了率と青い帯が伸びる
+- タスクを 1 件完了にすると、レポートの完了タスクが 1 件増え、完了率と赤い帯が伸びる
 - 今週のレポートの「今週完了したタスク」も 1 件増える
 - ログアウトして `/report/` を開くと、ログイン画面に移される
 
@@ -806,7 +808,7 @@ flowchart LR
 | 「プロジェクト」「タスク」から始まり、検索の欄が無い | 前の版。数分待って開き直す |
 | 「ダッシュボード」から始まり、「レポート」と検索の欄がある | 今日の版 |
 
-今日の版になったら、ナビの「レポート」を押します。本番のデータベースは手元とは別なので、数は本番で作ったタスクの数になります。本番に担当のタスクが無ければ、総タスク数は `0 件`、完了率は `0%` で、青い帯は伸びません。Step 1 の `if total_tasks > 0:` があるので、0 件のときは割り算をせず、画面はエラーなく開きます。
+今日の版になったら、ナビの「レポート」を押します。本番のデータベースは手元とは別なので、数は本番で作ったタスクの数になります。本番に担当のタスクが無ければ、総タスク数は `0 件`、完了率は `0%` で、赤い帯は伸びません。Step 1 の `if total_tasks > 0:` があるので、0 件のときは割り算をせず、画面はエラーなく開きます。
 
 #### 確認ポイント
 
