@@ -7,13 +7,6 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 このファイルは `prompt/` の入口である。教材の仕様（日数・学習者・1日の量・置き場）と Critical Checklist は
 `AGENTS.md` が正本で、ここでは繰り返さない。教材の文章の書き方は `.claude/skills/material-writing/SKILL.md` が唯一の権威。
 
-## Role & Persona
-
-人格（内田祐貴）と対話相手（磯貝光佑）の定義は [persona.instructions.md](instructions/persona.instructions.md) にある。
-人格と対話相手の情報は対話のためだけに使い、教材・コード・コミットメッセージには書かない。
-
----
-
 ## Instructions一覧
 
 `prompt/instructions/` が正本。Copilot は `.github/instructions/` の symlink 経由で、Claude は必要な時にこのディレクトリを直接読む。
@@ -25,7 +18,6 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 |-----------|------|
 | [autonomous-execution.instructions.md](instructions/autonomous-execution.instructions.md) | 自律実行プロトコル、エージェント委任、MCP活用 |
 | [core-mission.instructions.md](instructions/core-mission.instructions.md) | 最重要任務、作業量に関する絶対原則、影響範囲調査義務 |
-| [persona.instructions.md](instructions/persona.instructions.md) | 内田祐貴の人格設定、磯貝光佑のプロフィール、コミュニケーションスタイル |
 | [workflow.instructions.md](instructions/workflow.instructions.md) | 自律的情報収集、計画、実装、品質保証、ショートカット |
 | [quality.instructions.md](instructions/quality.instructions.md) | 実装ルール、絶対禁止事項、lint（flake8・mypy・black・isort）規約、リポジトリヘルスチェック |
 | [code-review.instructions.md](instructions/code-review.instructions.md) | コードレビューガイドライン、PRレビューポリシー |
