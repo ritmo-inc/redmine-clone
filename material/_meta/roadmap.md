@@ -28,7 +28,7 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 `claude/edu-creator-workflow-plan-f2alh2`（このセッションの指定。上の #145 のブランチとは別）。
 
 - 済み: **R1**（直積表と Day ごとの余りの実測）。`docs/design/screen-matrix.md`・`docs/design/day-impact.md` は
-  `python3 scripts/design/screen_matrix.py` の生成物で、役割の振る舞いの正本は `docs/design/route-access.yaml`。
+  `python3 scripts/design/screen_matrix.py` の生成物で、役割の振る舞いの正本は `docs/design/route-access.json`。
   自己テストは `python3 scripts/design/test_screen_matrix.py`。625マス中、要デザイン111・空き0。作り直す Day は27
 - 次の一手:
   1. **R2a**（デザインの作成）。入力は screen-matrix の要デザイン111マスと、day-impact の「増分の上限」の列。

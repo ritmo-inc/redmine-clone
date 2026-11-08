@@ -1,0 +1,441 @@
+{
+  "_doc": [
+    "画面の直積表（R-1）の元データ。ルートごとの「役割 → 振る舞い」を、app/routes/*.py の",
+    "ガード（login_required・check_project_access・_can_edit_task・can_edit など）を読んで手で書いた（2026-11-08）。",
+    "ルートの一覧そのもの（41本）は scripts/design/screen_matrix.py が app/routes/*.py の @route から数え、",
+    "ここに無いルート・ここにしか無いルートがあれば落ちる。",
+    "",
+    "役割（列）:",
+    "  admin   管理者（is_admin）",
+    "  owner   作成者（その画面の対象を作った人。プロジェクト・タスク・コメントの作成者、ユーザー画面なら本人）",
+    "  member  メンバー（ログイン済みで、対象のプロジェクトのメンバーだが作成者ではない。対象が無い画面ではログイン済みの一般ユーザー）",
+    "  outsider 非メンバー（ログイン済みで、対象のプロジェクトのメンバーではない）",
+    "  anon    未ログイン",
+    "振る舞いの書き方:",
+    "  show            画面を出す（状態の列を埋める）",
+    "  show:<補足>     画面を出す（役割で中身が変わる。補足を書く）",
+    "  deny:<転送先>    権限なし。flash（error）を出して転送する",
+    "  403             abort(403) で共通のエラー画面",
+    "  login           ログイン画面へ転送（login_manager の warning の flash）",
+    "  na:<理由>        この役割にはこの画面の意味が無い",
+    "states は show の役割について、どの状態を持つか。empty（空）・error（エラー）・loading（読み込み中）。",
+    "通常（normal）は show なら必ず持つ。権限なし（denied）は deny/403 の役割があれば持つ。"
+  ],
+  "routes": [
+    {
+      "endpoint": "main.index",
+      "template": "main/index.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "show"
+      },
+      "states": []
+    },
+    {
+      "endpoint": "main.health",
+      "template": null,
+      "note": "JSON を返すだけで画面が無い（Render のヘルスチェック）"
+    },
+    {
+      "endpoint": "user.register",
+      "template": "user/register.html",
+      "roles": {
+        "admin": "show:ログイン済みでも出る（転送しない）",
+        "owner": "na:対象が無い画面",
+        "member": "show:ログイン済みでも出る（転送しない）",
+        "outsider": "na:対象が無い画面",
+        "anon": "show"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "user.login",
+      "template": "user/login.html",
+      "roles": {
+        "admin": "na:ログイン済みはトップへ転送",
+        "owner": "na:対象が無い画面",
+        "member": "na:ログイン済みはトップへ転送",
+        "outsider": "na:対象が無い画面",
+        "anon": "show"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "user.logout",
+      "template": null,
+      "note": "画面が無い。ログアウトしてログイン画面へ転送し、info の flash を出す"
+    },
+    {
+      "endpoint": "user.profile",
+      "template": "user/profile.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:本人の画面なので member の行で表す",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": []
+    },
+    {
+      "endpoint": "user.edit_profile",
+      "template": "user/edit_profile.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:本人の画面なので member の行で表す",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "user.change_password",
+      "template": "user/password_change.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:本人の画面なので member の行で表す",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "user.list_users",
+      "template": "user/list.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "deny:main.index",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "user.view_user",
+      "template": "user/detail.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show:本人",
+        "member": "show:他人の詳細も見られる",
+        "outsider": "na:プロジェクトに属さない画面",
+        "anon": "login"
+      },
+      "states": [],
+      "why": "ガードが無い。ログイン済みなら誰でも他人の詳細を見られる（R1 で記録。直すかは U-5 で決める）"
+    },
+    {
+      "endpoint": "user.edit_user",
+      "template": "user/edit_user.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show:本人",
+        "member": "403",
+        "outsider": "na:プロジェクトに属さない画面",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "dashboard.index",
+      "template": "dashboard/index.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "report.index",
+      "template": "report/dashboard.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty",
+        "loading"
+      ],
+      "why": "Day29 の案 A（hx-get と hx-select の期間の切り替え）で読み込み中を持つ"
+    },
+    {
+      "endpoint": "report.weekly_report",
+      "template": "report/weekly.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "search.index",
+      "template": "search/index.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty",
+        "error"
+      ]
+    },
+    {
+      "endpoint": "project.list_projects",
+      "template": "project/list.html",
+      "roles": {
+        "admin": "show:自分がメンバーのものだけ",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "project.create",
+      "template": "project/new.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "project.detail",
+      "template": "project/detail.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show:編集・削除のボタンが出る",
+        "member": "show",
+        "outsider": "deny:project.list_projects",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "project.edit",
+      "template": "project/edit.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show",
+        "member": "deny:project.detail",
+        "outsider": "deny:project.detail（さらに一覧へ転送）",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "project.delete",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "project.members",
+      "template": "project/members.html",
+      "roles": {
+        "admin": "show:追加・削除のフォームが出る",
+        "owner": "show:追加・削除のフォームが出る",
+        "member": "show:見るだけ",
+        "outsider": "deny:project.list_projects",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "project.add_member",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "project.remove_member",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "task.list_tasks",
+      "template": "task/list.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "task.my_tasks",
+      "template": "task/list.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "endpoint": "task.create",
+      "template": "task/new.html",
+      "roles": {
+        "admin": "show",
+        "owner": "na:対象が無い画面",
+        "member": "show:プロジェクトが無ければ一覧へ転送",
+        "outsider": "na:対象が無い画面",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "task.detail",
+      "template": "task/detail.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show:編集・削除・タイマーのボタンが出る",
+        "member": "show:担当者なら編集のボタンが出る",
+        "outsider": "deny:project.list_projects",
+        "anon": "login"
+      },
+      "states": [
+        "empty"
+      ],
+      "why": "empty はコメントが0件のとき"
+    },
+    {
+      "endpoint": "task.edit",
+      "template": "task/edit.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show",
+        "member": "show:担当者だけ。それ以外は deny:task.detail",
+        "outsider": "deny:task.detail（さらに一覧へ転送）",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "task.delete",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "task.toggle_task_complete",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "task.time_tracking",
+      "template": "task/time_tracking.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show",
+        "member": "show:担当者だけ。それ以外は deny:task.detail",
+        "outsider": "deny:task.detail（さらに一覧へ転送）",
+        "anon": "login"
+      },
+      "states": [
+        "empty",
+        "error"
+      ]
+    },
+    {
+      "endpoint": "task.quick_time_add",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "task.start_task",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "task.stop_task",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "task.bulk_complete",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "comment.add_comment",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    },
+    {
+      "endpoint": "comment.edit_comment",
+      "template": "comment/edit.html",
+      "roles": {
+        "admin": "show",
+        "owner": "show:投稿者",
+        "member": "deny:task.detail",
+        "outsider": "deny:task.detail（さらに一覧へ転送）",
+        "anon": "login"
+      },
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "endpoint": "comment.delete_comment",
+      "template": null,
+      "note": "画面が無い（POST）。結果は転送先の flash で表す"
+    }
+  ]
+}

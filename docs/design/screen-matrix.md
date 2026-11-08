@@ -1,6 +1,6 @@
 # 画面の直積表（R-1）
 
-> 生成物。`python3 scripts/design/screen_matrix.py` で作り直す。役割の振る舞いを直すときは `docs/design/route-access.yaml` を直す。
+> 生成物。`python3 scripts/design/screen_matrix.py` で作り直す。役割の振る舞いを直すときは `docs/design/route-access.json` を直す。
 
 ## 数
 

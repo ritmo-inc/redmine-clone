@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """screen_matrix.py の退行テスト。`python3 scripts/design/test_screen_matrix.py` で動く。
 
-止めるもの: route-access.yaml と app/routes の食い違い、役割の書き方の誤り、生成物の古さ。
+止めるもの: route-access.json と app/routes の食い違い、役割の書き方の誤り、生成物の古さ。
 止めてはいけないもの: 「担当者だけ」のように同じ役割の一部だけが入れない画面（権限なしのマスを flash で表す）。
 """
 
@@ -10,7 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import yaml  # noqa: E402
+import json  # noqa: E402
+
 from screen_matrix import ACCESS, build_matrix, cell, scan_routes  # noqa: E402
 
 CELLS = [
@@ -20,7 +21,13 @@ CELLS = [
     ("show", "empty", [], "該当なし（一覧", False),
     ("show", "loading", [], "該当なし（HTMX", False),
     ("show", "denied", [], "該当なし（この役割は見られる）", False),
-    ("show:担当者だけ。それ以外は deny:task.detail", "denied", [], "条件に合わない人は転送先 `task.detail`", False),
+    (
+        "show:担当者だけ。それ以外は deny:task.detail",
+        "denied",
+        [],
+        "条件に合わない人は転送先 `task.detail`",
+        False,
+    ),
     ("deny:project.detail", "denied", [], "転送先 `project.detail`", False),
     ("deny:project.detail", "normal", [], "該当なし（画面に入れない）", False),
     ("403", "denied", [], "共通のエラー画面（403）", False),
@@ -44,17 +51,19 @@ def main() -> int:
         pass
 
     routes = scan_routes()
-    access = yaml.safe_load(ACCESS.read_text(encoding="utf-8"))
+    access = json.loads(ACCESS.read_text(encoding="utf-8"))
     _, stats = build_matrix(routes, access)
     # プラン §3.2 の「ルート41本」と、画面25（task.list_tasks と my_tasks は同じテンプレート）
     if stats["rules"] != 41 or stats["screens"] != 25:
-        print(f"FAIL 数が変わった: {stats}（ルートを足したら route-access.yaml とプランの数を直す）")
+        print(
+            f"FAIL 数が変わった: {stats}（ルートを足したら route-access.json とプランの数を直す）"
+        )
         fails += 1
 
     broken = {"routes": [r for r in access["routes"] if r["endpoint"] != "task.detail"]}
     try:
         build_matrix(routes, broken)
-        print("FAIL route-access.yaml にルートが足りないのを通した")
+        print("FAIL route-access.json にルートが足りないのを通した")
         fails += 1
     except SystemExit as e:
         if "task.detail" not in str(e):
