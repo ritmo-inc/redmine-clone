@@ -231,8 +231,8 @@ poetry run flask run --debug
 
 | 画面の部分 | 出しているファイル | 作った日 |
 |------|------|------|
-| 上の黒いナビのリンク | `templates/base.html` | Day 10 から Day 29 まで少しずつ足した |
-| プロジェクトの名前の見出し（画像では「社内報」）と「active」の札 | `templates/project/detail.html` | Day 17 |
+| 上の白いナビのリンク | `templates/base.html` | Day 10 から Day 29 まで少しずつ足した |
+| プロジェクトの名前の見出し（画像では「社内報」）と「進行中」の札 | `templates/project/detail.html` | Day 17 |
 | メンバー・編集・削除のボタン | `templates/project/detail.html` | Day 22 |
 | タスクの表 | `templates/task/_table.html` | Day 21（`_table.html` に分けた）・Day 22（ここに置いた） |
 | 総作業時間 `1:30` の書き方 | `format_time` のフィルター（`app/__init__.py`） | Day 17 |
