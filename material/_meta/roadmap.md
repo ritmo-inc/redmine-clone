@@ -22,6 +22,20 @@ develop（既定のブランチ）で始まる cloud セッションには、mer
 cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_PROJECT_DIR` が親になり、このフックは動かない。
 だから push を「次の一手」の 0 番に置いた。
 
+## v0.2 のリデザイン（2026-11-08 から）
+
+計画の正本は `docs/plans/2026-11-08-redmineclone-curriculum-plan.md`（教材工房プラン）。作業ブランチは
+`claude/edu-creator-workflow-plan-f2alh2`（このセッションの指定。上の #145 のブランチとは別）。
+
+- 済み: **R1**（直積表と Day ごとの余りの実測）。`docs/design/screen-matrix.md`・`docs/design/day-impact.md` は
+  `python3 scripts/design/screen_matrix.py` の生成物で、役割の振る舞いの正本は `docs/design/route-access.yaml`。
+  自己テストは `python3 scripts/design/test_screen_matrix.py`。625マス中、要デザイン111・空き0。作り直す Day は27
+- 次の一手:
+  1. **R2a**（デザインの作成）。入力は screen-matrix の要デザイン111マスと、day-impact の「増分の上限」の列。
+     始める前にユーザーの判断が要る: U-1（技術範囲）、U-7（Claude Design を使うか DesignSync で進めるか）
+  2. R2c（モックでの対比較）は評価者8人以上の手配（U-9）が要る
+  3. 並行で進められる: edu-creator の A3（検査の統合）・A4（リプレイの汎用化）。edu-creator の同名ブランチで進める
+
 ## フェーズ地図
 
 | フェーズ | 中身 | 状態 |

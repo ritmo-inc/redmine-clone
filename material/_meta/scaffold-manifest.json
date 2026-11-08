@@ -84,6 +84,7 @@
     {"glob": ".gemini/**", "category": "除外", "why": "レビュー bot の設定（作者用）"},
     {"glob": ".github/**", "category": "除外", "why": "本体リポジトリの CI とテンプレート"},
     {"glob": ".vscode/**", "category": "除外", "why": "作者の VS Code 設定（flake8 の行長など本体と食い違う値が残っている）"},
+    {"glob": "docs/**", "category": "除外", "why": "作者の計画とデザインの作業記録（教材工房プラン・画面の直積表）。読者には配らない"},
     {"glob": "logs/**", "category": "除外", "why": "logs/.gitkeep だけ。アプリのログは instance/logs に出る"},
     {"glob": "material/**", "category": "除外", "why": "教材の原稿と作業記録。読者には PDF で渡す"},
     {"glob": "migrations/**", "category": "除外", "why": "flask db init・flask db migrate が作る生成物。読者は Day9 から自分のコマンドで作る（day-budget の distributed）"},
