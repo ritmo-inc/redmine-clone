@@ -533,7 +533,6 @@ a:hover {
 }
 .comment-body {
   color: var(--rc-text-secondary);
-  white-space: pre-wrap;
 }
 
 /* エラーページ */
