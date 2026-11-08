@@ -1,7 +1,8 @@
 # 教材の仕様の正本（edu-creator 3.0 の course-spec）。章立て・1日の予算・検査に渡す値をここ1か所に置く。
-# 検査: edu-creator のリポジトリを隣に置いて
-#   uv run --project ../edu-creator edu-creator spec check course-spec.yaml
-#   uv run --project ../edu-creator edu-creator check --spec course-spec.yaml
+# ルート直下の *.yaml はアプリの写経の範囲（day-budget.json の assign_scope）なので、作者用の記録と同じ material/_meta/ に置く。
+# 検査: edu-creator のリポジトリを隣に置き、リポジトリの根で
+#   uv run --project ../edu-creator edu-creator spec check material/_meta/course-spec.yaml
+#   uv run --project ../edu-creator edu-creator check --spec material/_meta/course-spec.yaml
 # budget の値は AGENTS.md の「日数・学習者・1日の量」と同じ。分の超過の了承は day-budget.json の over（2026-10-31 のユーザーの了承）を写した
 spec_version: 1
 name: redmine-clone
@@ -20,8 +21,8 @@ budget:
   minutes: 120
   new_concepts: 3
 stack_profile: flask
-app_repo: .
-material_dir: material/30days-curriculum
+app_repo: ../..
+material_dir: ../30days-curriculum
 distribution:
   formats:
   - pdf
