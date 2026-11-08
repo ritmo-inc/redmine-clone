@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}ユーザー一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-4">ユーザー一覧</h1>
+<div class="page">
+  <h1 class="page-title mb-4">ユーザー一覧</h1>
 
-  <form class="row g-3 mb-4" method="GET" action="{{ url_for('user.list_users') }}">
+  <form class="row g-3 mb-4 filter-bar" method="GET" action="{{ url_for('user.list_users') }}">
     <div class="col-md-4">
       <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"
         value="{{ filters.keyword }}">
@@ -28,17 +28,17 @@
     </div>
   </form>
 
-  <table class="table">
+  <table class="table table-card">
     <thead>
       <tr><th>名前</th><th>メール</th><th>役割</th><th>状態</th><th>担当タスク</th><th></th></tr>
     </thead>
     <tbody>
       {% for user in users %}
       <tr>
-        <td>{{ user.name }}</td>
+        <td><span class="user-avatar avatar-sm">{{ user.name[0] }}</span>{{ user.name }}</td>
         <td>{{ user.email }}</td>
-        <td>{{ "管理者" if user.is_admin else "一般ユーザー" }}</td>
-        <td>{{ "アクティブ" if user.is_active else "非アクティブ" }}</td>
+        <td><span class="status-badge status-{{ 'warning' if user.is_admin else 'secondary' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td>
+        <td><span class="status-badge status-{{ 'success' if user.is_active else 'secondary' }}">{{ "アクティブ" if user.is_active else "非アクティブ" }}</span></td>
         <td>{{ user.assigned_tasks|length }} 件</td>
         <td>
           <a href="{{ url_for('user.view_user', user_id=user.id) }}">詳細</a>

@@ -1,22 +1,22 @@
 {% extends "base.html" %} {% block title %}{{ project.name }} - メンバー{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
     <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a>
     <span class="breadcrumb-item active">メンバー</span>
   </nav>
-
-  <table class="table align-middle">
+  <h1 class="page-title mb-4">メンバー</h1>
+  <table class="table align-middle table-card">
     <thead>
       <tr><th>メンバー</th><th>担当タスク</th><th>役割</th><th></th></tr>
     </thead>
     <tbody>
       {% for member in project.members %}
       <tr>
-        <td>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
+        <td><span class="user-avatar avatar-sm">{{ member.name[0] }}</span>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
         <td>{{ member.assigned_tasks|selectattr("project_id", "equalto", project.id)|list|length }}</td>
-        <td>{{ "作成者" if project.created_by == member.id else "メンバー" }}</td>
+        <td><span class="status-badge status-{{ 'danger' if project.created_by == member.id else 'secondary' }}">{{ "作成者" if project.created_by == member.id else "メンバー" }}</span></td>
         <td>
           {% if can_manage and project.created_by != member.id %}
           <form action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}" method="POST"
@@ -34,9 +34,9 @@
   </table>
 
   {% if can_manage %}
-  <h2 class="h5">メンバー追加</h2>
+  <h2 class="section-title mt-4">メンバー追加</h2>
   {% if form.user_id.choices %}
-  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2">
+  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2 form-card">
     {{ form.csrf_token }}
     {{ form.user_id(class="form-select w-auto") }}
     {{ form.submit(class="btn btn-primary") }}

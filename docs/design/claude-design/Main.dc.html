@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>トークンと部品</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#dc2626}a:hover{color:#b91c1c}
+</style>
+</helmet>
+<div style="background: #f6f7f9; color: #111827; font-family: Inter, 'Noto Sans JP', -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif; min-height: 980px; box-sizing: border-box; padding: 40px 24px">
+<div style="max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">トークンと部品</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4b5563">配布する tokens.css の :root と、学習者がテンプレートから呼ぶ部品の見本です。Day30 では色の変数を数か所変えて、全画面を着せ替えます。</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(16,24,40,0.05)">
+<h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 700">色</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: {{accent}}"></div><div style="font-size: 12px; font-weight: 600">--rc-accent</div><div style="font-size: 12px; color: #4b5563">#dc2626</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #f6f7f9; border: 1px solid #e5e7eb"></div><div style="font-size: 12px; font-weight: 600">--rc-bg</div><div style="font-size: 12px; color: #4b5563">#f6f7f9</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #ffffff; border: 1px solid #e5e7eb"></div><div style="font-size: 12px; font-weight: 600">--rc-surface</div><div style="font-size: 12px; color: #4b5563">#ffffff</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #111827"></div><div style="font-size: 12px; font-weight: 600">--rc-text</div><div style="font-size: 12px; color: #4b5563">#111827</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #16a34a"></div><div style="font-size: 12px; font-weight: 600">--rc-success</div><div style="font-size: 12px; color: #4b5563">#16a34a</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #2563eb"></div><div style="font-size: 12px; font-weight: 600">--rc-info</div><div style="font-size: 12px; color: #4b5563">#2563eb</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #b45309"></div><div style="font-size: 12px; font-weight: 600">--rc-warning</div><div style="font-size: 12px; color: #4b5563">#b45309</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 8px; background: #e5e7eb"></div><div style="font-size: 12px; font-weight: 600">--rc-border</div><div style="font-size: 12px; color: #4b5563">#e5e7eb</div></div>
+</div>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">文字・角丸・影</h2>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 24px; font-weight: 700">ページの見出し 24px / 700</div>
+<div style="font-size: 18px; font-weight: 700">節の見出し 18px / 700</div>
+<div style="font-size: 16px">本文 16px。Inter と Noto Sans JP が無ければ OS の標準の書体で出ます。</div>
+<div style="font-size: 14px; color: #4b5563">補足 14px / --rc-text-secondary</div>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-end">
+<div style="width: 72px; height: 48px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px"></div>
+<div style="width: 72px; height: 48px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 8px"></div>
+<div style="width: 72px; height: 48px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 12px"></div>
+<div style="width: 72px; height: 48px; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(16,24,40,0.08)"></div>
+<div style="width: 72px; height: 48px; background: #ffffff; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,24,40,0.12)"></div>
+</div>
+<div style="font-size: 12px; color: #4b5563">角丸 6 / 8 / 12px、影 md / lg</div>
+</div>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">配布する部品（templates/components/）</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 600; color: #4b5563">status_badge(task.status)</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f3f4f6; color: #4b5563"><span style="width: 6px; height: 6px; border-radius: 999px; background: #4b5563"></span>未着手</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eff6ff; color: #2563eb"><span style="width: 6px; height: 6px; border-radius: 999px; background: #2563eb"></span>進行中</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f0fdf4; color: #15803d"><span style="width: 6px; height: 6px; border-radius: 999px; background: #16a34a"></span>完了</span>
+</div>
+<div style="font-size: 12px; font-weight: 600; color: #4b5563; margin-top: 8px">ボタン</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600">新しいタスク</button>
+<button type="button" style="height: 38px; padding: 0 16px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #111827; font-size: 14px; font-weight: 600">キャンセル</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 600; color: #4b5563">stat_card("完了タスク", 14, "check2-circle", "success")</div>
+<div style="display: flex; align-items: center; gap: 16px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05)">
+<div style="width: 44px; height: 44px; border-radius: 10px; background: #f0fdf4; color: #16a34a; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>
+</div>
+<div><div style="font-size: 13px; color: #4b5563; font-weight: 600">完了タスク</div><div style="font-size: 28px; font-weight: 700; line-height: 1.2">14</div></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 600; color: #4b5563">empty_state("タスクはまだありません", …)</div>
+<div style="border: 2px dashed #d1d5db; border-radius: 12px; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 12h6"></path></svg>
+<div style="font-weight: 700">タスクはまだありません</div>
+<div style="font-size: 14px; color: #4b5563">最初の1件を作りましょう。</div>
+<a href="#" style="font-size: 14px; font-weight: 600">タスクを作成</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#2563eb","#0f766e","#7c3aed"]},"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#dc2626' };
+}
+}
+</script>
+</body>
+</html>

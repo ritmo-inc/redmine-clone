@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ログイン</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#dc2626;text-decoration:none}a:hover{color:#b91c1c}
+</style>
+</helmet>
+<div style="background: #f6f7f9; color: #111827; font-family: Inter, 'Noto Sans JP', -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif; min-height: 1060px; display: flex; flex-direction: column">
+<nav style="background: #ffffff; border-bottom: 1px solid #e5e7eb; min-height: 56px; padding: 8px 24px; box-sizing: border-box; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="#" style="font-size: 18px; font-weight: 700; color: #111827; flex: 1 1 auto">Redmine<span style="color: {{accent}}"> Clone</span></a>
+<a href="#" style="color: {{accent}}; font-weight: 600; font-size: 14px">ログイン</a>
+<a href="#" style="color: #4b5563; font-size: 14px">新規登録</a>
+</nav>
+<main style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 48px 16px; box-sizing: border-box">
+<form style="width: 100%; max-width: 400px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 32px; box-sizing: border-box; box-shadow: 0 12px 32px rgba(16,24,40,0.12); display: flex; flex-direction: column; gap: 16px">
+<div style="text-align: center; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 20px; font-weight: 700">Redmine<span style="color: {{accent}}"> Clone</span></div>
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #4b5563">ログインして作業を続ける</h1>
+</div>
+<div style="padding: 10px 14px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 14px">メールアドレスかパスワードが違います。</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="email" style="font-size: 14px; font-weight: 600">メールアドレス</label>
+<input id="email" type="email" value="yamada@example.com" style="height: 40px; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pw" style="font-size: 14px; font-weight: 600">パスワード</label>
+<input id="pw" type="password" style="height: 40px; border: 1px solid #dc2626; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px">
+<div style="font-size: 13px; color: #b91c1c">パスワードを入力してください。</div>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px"><input type="checkbox">ログインしたままにする</label>
+<button type="button" style="height: 44px; border: 0; border-radius: 8px; background: {{accent}}; color: #ffffff; font-size: 15px; font-weight: 600">ログイン</button>
+<div style="text-align: center; font-size: 14px; color: #4b5563">はじめての方は <a href="#" style="font-weight: 600">新規登録</a></div>
+</form>
+</main>
+<footer style="padding: 16px; text-align: center; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; background: #ffffff">© Redmine Clone</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#2563eb","#0f766e","#7c3aed"]},"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#dc2626' };
+}
+}
+</script>
+</body>
+</html>

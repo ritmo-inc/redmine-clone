@@ -162,9 +162,14 @@ body {
 }
 .btn-link, a {
   color: var(--rc-accent);
+  text-decoration: none;
 }
 a:hover {
   color: var(--rc-accent-hover);
+  text-decoration: underline;
+}
+.btn:hover, .nav-link:hover, .navbar-brand:hover, .list-group-item-action:hover {
+  text-decoration: none;
 }
 
 /* カードとパネル */
@@ -626,4 +631,149 @@ a:hover {
 .search-hit {
   color: var(--rc-text);
   font-weight: var(--rc-font-weight-label);
+}
+
+/* --------------------------------------------------------------------------
+   4. 既にある要素にクラスを1つ付けるだけで器になるクラス
+   --------------------------------------------------------------------------
+   テンプレートの行を増やさずに見た目を変えるための名前。たとえば
+   <table class="table table-card"> と書けば、表そのものが白いカードになる。
+   -------------------------------------------------------------------------- */
+
+/* 表そのものをカードにする（.table と一緒に付ける） */
+.table.table-card {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+.table.table-card > :not(caption) > * > * {
+  border-bottom-color: var(--rc-border);
+}
+.table.table-card > tbody > tr:last-child > td {
+  border-bottom: none;
+}
+.table.table-card > thead > tr > th {
+  background-color: var(--rc-surface-muted);
+}
+
+/* 項目名と値の2列の表（詳細画面・プロフィール） */
+.table.detail-table {
+  width: auto;
+  min-width: 20rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  overflow: hidden;
+}
+.table.detail-table th {
+  color: var(--rc-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--rc-font-weight-label);
+  width: 9rem;
+  padding: 0.5rem 1rem;
+}
+.table.detail-table > tbody > tr > td,
+.table.detail-table td {
+  color: var(--rc-text);
+  padding: 0.5rem 1rem;
+}
+.table.detail-table tr:last-child > * {
+  border-bottom: none;
+}
+
+/* フォームをカードにする（<form class="form-card">） */
+.form-card {
+  max-width: 40rem;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  padding: 1.5rem;
+}
+
+/* 文章や数字をまとめる白い面（説明文・統計の行） */
+.panel {
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  padding: 1rem 1.25rem;
+  margin-bottom: var(--rc-section-gap);
+  color: var(--rc-text-secondary);
+}
+
+/* 絞り込み・検索のフォームの帯 */
+.filter-bar {
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  padding: 1rem;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* status-badge の色を Bootstrap の色の名前で選ぶ（モデルの badge_color をそのまま使う） */
+.status-badge.status-secondary { color: var(--rc-status-todo); background-color: var(--rc-status-todo-bg); }
+.status-badge.status-primary { color: var(--rc-status-doing); background-color: var(--rc-status-doing-bg); }
+.status-badge.status-success { color: var(--rc-status-done); background-color: var(--rc-status-done-bg); }
+.status-badge.status-info { color: var(--rc-info); background-color: var(--rc-info-soft); }
+.status-badge.status-warning { color: var(--rc-warning); background-color: var(--rc-warning-soft); }
+.status-badge.status-danger { color: var(--rc-danger); background-color: var(--rc-danger-soft); }
+
+/* パンくず */
+.breadcrumb {
+  font-size: 0.8125rem;
+  margin-bottom: 1rem;
+}
+.breadcrumb-item a,
+a.breadcrumb-item {
+  color: var(--rc-text-secondary);
+  text-decoration: none;
+}
+.breadcrumb-item.active {
+  color: var(--rc-text-muted);
+}
+
+/* ページ見出しの行の中の小さな見出し（h1 の中にバッジを並べる） */
+.page-title .status-badge {
+  vertical-align: middle;
+  margin-left: 0.5rem;
+}
+
+/* 行の中に置く名前の頭文字の丸（user-avatar の小さい版） */
+.user-avatar.avatar-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+  margin-right: 0.375rem;
+}
+
+/* 統計の枠の中の数（stat-card の中で card-body の代わりに使う） */
+.stat-card .stat-value + .stat-label,
+.stat-card .stat-label + .stat-value {
+  margin-top: 0.125rem;
+}
+
+/* 一覧の行の「作業中」の印 */
+.doing-mark {
+  display: inline-block;
+  margin-left: 0.375rem;
+  color: var(--rc-warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* 期限切れの行（task/_table の table-danger の代わり） */
+.table > tbody > tr.row-overdue > td {
+  background-color: var(--rc-danger-soft);
+}
+
+/* flash の表示の帯（base.html。ページの器と同じ幅にそろえる） */
+.flash-area {
+  max-width: var(--rc-content-max);
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
 }

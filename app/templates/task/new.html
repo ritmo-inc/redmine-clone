@@ -1,8 +1,8 @@
 {% extends "base.html" %} {% block title %}新しいタスク{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">新しいタスク</h1>
-  <form method="POST" action="{{ url_for('task.create') }}">
+<div class="page">
+  <h1 class="page-title mb-4">新しいタスク</h1>
+  <form method="POST" action="{{ url_for('task.create') }}" class="form-card">
     {% include "task/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
     <a href="{{ url_for('task.list_tasks') }}" class="btn btn-secondary">キャンセル</a>

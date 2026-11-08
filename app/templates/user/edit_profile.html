@@ -1,8 +1,8 @@
 {% extends "base.html" %} {% block title %}プロフィールの編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">プロフィールの編集</h1>
-  <form method="POST" action="{{ url_for('user.edit_profile') }}">
+<div class="page">
+  <h1 class="page-title mb-4">プロフィールの編集</h1>
+  <form method="POST" action="{{ url_for('user.edit_profile') }}" class="form-card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
       <label for="name" class="form-label">名前</label>

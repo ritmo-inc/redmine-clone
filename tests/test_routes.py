@@ -313,7 +313,7 @@ class TestDashboardRoutes:
         response = client.get("/dashboard/")
         assert response.status_code == 200
         # ナビの /dashboard/ のリンクではなく、画面の見出しで確かめる
-        assert '<h1 class="h3 mb-4">ダッシュボード</h1>' in response.get_data(
+        assert '<h1 class="page-title mb-4">ダッシュボード</h1>' in response.get_data(
             as_text=True
         )
 

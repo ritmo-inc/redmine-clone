@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>タスク詳細</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#dc2626;text-decoration:none}a:hover{color:#b91c1c}
+</style>
+</helmet>
+<div style="background: #f6f7f9; color: #111827; font-family: Inter, 'Noto Sans JP', -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif; min-height: 1060px; display: flex; flex-direction: column">
+<nav style="background: #ffffff; border-bottom: 1px solid #e5e7eb; min-height: 56px; padding: 8px 24px; box-sizing: border-box; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="Dashboard.dc.html" style="font-size: 18px; font-weight: 700; color: #111827">Redmine<span style="color: {{accent}}"> Clone</span></a>
+<div style="display: flex; gap: 20px; flex: 1 1 auto; flex-wrap: wrap; font-size: 14px">
+<a href="Dashboard.dc.html" style="color: #4b5563">ダッシュボード</a>
+<a href="Projects.dc.html" style="color: #4b5563">プロジェクト</a>
+<a href="#" style="color: {{accent}}; font-weight: 600">タスク</a>
+<a href="WeeklyReport.dc.html" style="color: #4b5563">レポート</a>
+</div>
+<a href="#" style="display: flex; align-items: center; gap: 8px; color: #111827; font-size: 14px"><span style="width: 28px; height: 28px; border-radius: 999px; background: #fef2f2; color: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">山</span>山田 太郎</a>
+<a href="Login.dc.html" style="color: #4b5563; font-size: 14px">ログアウト</a>
+</nav>
+
+<main style="max-width: 1140px; width: 100%; margin: 0 auto; padding: 32px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; flex: 1 1 auto">
+<div style="font-size: 13px; color: #6b7280"><a href="ProjectDetail.dc.html" style="color: #4b5563">Webサイトリニューアル</a> / タスク</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><h1 style="margin: 0; font-size: 24px; font-weight: 700">トップページのデザイン確定</h1><span style="padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eff6ff; color: #2563eb">進行中</span></div>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4b5563">作成 佐藤 花子・2026-11-02</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="height: 38px; padding: 0 14px; border: 1px solid #bbf7d0; border-radius: 8px; background: #f0fdf4; color: #15803d; font-size: 14px; font-weight: 600">完了にする</button>
+<a href="#" style="height: 38px; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #111827; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">編集</a>
+<button type="button" style="height: 38px; padding: 0 14px; border: 1px solid #fecaca; border-radius: 8px; background: #ffffff; color: #b91c1c; font-size: 14px; font-weight: 600">削除</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 15px; line-height: 1.8">トップページのデザイン案を2つに絞り、チームで1つに決める。決めた案を次の打ち合わせで共有する。</p>
+<dl style="margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); row-gap: 10px; font-size: 14px; border-top: 1px solid #e5e7eb; padding-top: 16px">
+<dt style="color: #4b5563; font-weight: 600">担当者</dt><dd style="margin: 0">山田 太郎</dd>
+<dt style="color: #4b5563; font-weight: 600">優先度</dt><dd style="margin: 0; color: #b91c1c; font-weight: 600">高</dd>
+<dt style="color: #4b5563; font-weight: 600">期限</dt><dd style="margin: 0">2026-11-20</dd>
+<dt style="color: #4b5563; font-weight: 600">プロジェクト</dt><dd style="margin: 0"><a href="ProjectDetail.dc.html">Webサイトリニューアル</a></dd>
+</dl>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">コメント 2件</h2>
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05)">
+<div style="display: flex; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e5e7eb">
+<span style="flex: 0 0 auto; width: 36px; height: 36px; border-radius: 999px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-weight: 700">佐</span>
+<div style="min-width: 0"><div style="font-size: 13px"><span style="font-weight: 700">佐藤 花子</span><span style="color: #6b7280; margin-left: 8px">2026-11-06 10:12</span></div><p style="margin: 4px 0 0; font-size: 14px; line-height: 1.7">案Bの配色が見やすいと思います。見出しだけ少し大きくしたいです。</p></div>
+</div>
+<div style="display: flex; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e5e7eb">
+<span style="flex: 0 0 auto; width: 36px; height: 36px; border-radius: 999px; background: #fef2f2; color: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 700">山</span>
+<div style="min-width: 0"><div style="font-size: 13px"><span style="font-weight: 700">山田 太郎</span><span style="color: #6b7280; margin-left: 8px">2026-11-06 11:40</span><a href="#" style="margin-left: 12px; font-size: 12px; color: #4b5563">編集</a></div><p style="margin: 4px 0 0; font-size: 14px; line-height: 1.7">了解です。見出しを 2px 上げた版を今日中に出します。</p></div>
+</div>
+<form style="padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+<label for="c" style="font-size: 13px; font-weight: 600; color: #4b5563">コメントを書く</label>
+<textarea id="c" rows="3" style="width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical"></textarea>
+<div><button type="button" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600">投稿する</button></div>
+</form>
+</div>
+</section>
+</div>
+
+<aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">作業時間</h2>
+<div style="font-size: 28px; font-weight: 700; line-height: 1.2">4.5<span style="font-size: 14px; color: #4b5563; font-weight: 600; margin-left: 4px">時間</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; font-size: 13px; color: #92400e"><span style="width: 8px; height: 8px; border-radius: 999px; background: #b45309"></span>計測中 0:24 から</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="flex: 1 1 auto; height: 38px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; font-size: 14px; font-weight: 600">止める</button>
+<button type="button" style="height: 38px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; font-size: 14px">+15分</button>
+<button type="button" style="height: 38px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; font-size: 14px">+30分</button>
+</div>
+<a href="#" style="font-size: 14px; font-weight: 600">記録の一覧を見る</a>
+</div>
+</aside>
+</div>
+</main>
+<footer style="padding: 16px; text-align: center; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; background: #ffffff">© Redmine Clone</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#2563eb","#0f766e","#7c3aed"]},"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#dc2626' };
+}
+}
+</script>
+</body>
+</html>

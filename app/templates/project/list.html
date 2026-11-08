@@ -1,11 +1,11 @@
 {% extends "base.html" %} {% block title %}プロジェクト一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">プロジェクト一覧</h1>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">プロジェクト一覧</h1>
     <a href="{{ url_for('project.create') }}" class="btn btn-primary">新規プロジェクト</a>
   </div>
-  <table class="table table-hover">
+  <table class="table table-hover table-card">
     <thead>
       <tr><th>プロジェクト名</th><th>説明</th><th>ステータス</th><th>作成日</th><th></th></tr>
     </thead>
@@ -14,7 +14,7 @@
       <tr>
         <td><a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a></td>
         <td>{{ project.description|truncate(50) }}</td>
-        <td>{{ "完了" if project.status == "completed" else "進行中" }}</td>
+        <td><span class="status-badge status-{{ 'success' if project.status == 'completed' else 'primary' }}">{{ "完了" if project.status == "completed" else "進行中" }}</span></td>
         <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
         <td class="d-flex gap-1">
           {% if current_user.is_admin or project.created_by == current_user.id %}
