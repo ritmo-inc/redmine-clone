@@ -1,0 +1,20 @@
+{# filepath: app/templates/components/stat_card.html #}
+{#
+  統計カード。アイコン・ラベル・値の3段で出す。ダッシュボードとレポートで使う。
+  icon は Bootstrap Icons の名前（例: "folder"）、icon_style は
+  "success" / "info" / "warning"（省略時はアクセント色）。
+  呼び方:
+    {{ stat_card("プロジェクト", stats.total_projects, "folder") }}
+    {{ stat_card("完了タスク", stats.done_tasks, "check2-circle", "success") }}
+#}
+{% macro stat_card(label, value, icon="bar-chart", icon_style=None) %}
+<div class="stat-card">
+  <div class="stat-icon{% if icon_style %} icon-{{ icon_style }}{% endif %}">
+    <i class="bi bi-{{ icon }}"></i>
+  </div>
+  <div>
+    <div class="stat-label">{{ label }}</div>
+    <div class="stat-value">{{ value }}</div>
+  </div>
+</div>
+{% endmacro %}

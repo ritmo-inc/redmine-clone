@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>山田 太郎 — Redmine Clone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="../tokens.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg rc-navbar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Redmine<span class="brand-mark"> Clone</span></a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="04-dashboard.html">ダッシュボード</a></li>
+            <li class="nav-item"><a class="nav-link" href="05-projects.html">プロジェクト</a></li>
+            <li class="nav-item"><a class="nav-link" href="09-tasks.html">タスク</a></li>
+            <li class="nav-item"><a class="nav-link" href="17-report.html">レポート</a></li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="13-profile.html"><i class="bi bi-person-circle me-1"></i>佐藤 花子</a></li>
+            <li class="nav-item"><a class="nav-link" href="01-index.html">ログアウト</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page" style="max-width: 640px;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">山田 太郎</h1>
+          <p class="page-subtitle">ユーザー詳細</p>
+        </div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="user-avatar" style="width:56px;height:56px;font-size:1.25rem;">田</span>
+          <div>
+            <div class="fw-bold" style="font-size:1.125rem;">山田 太郎</div>
+            <div class="text-muted small">taro@example.com</div>
+          </div>
+        </div>
+        <dl class="detail-list">
+          <dt>名前</dt><dd>山田 太郎</dd>
+          <dt>メールアドレス</dt><dd>taro@example.com</dd>
+          <dt>登録日</dt><dd>2026-09-20</dd>
+        </dl>
+      </div></div>
+    </div>
+
+    <footer class="rc-footer py-3 text-center">© Redmine Clone</footer>
+  </body>
+</html>
