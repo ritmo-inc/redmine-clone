@@ -73,6 +73,7 @@
     {"path": "AGENTS.md", "category": "除外", "why": "AI への指示の正本（作者用）"},
     {"path": "Makefile", "category": "除外", "why": "販売 ZIP を作る道具（作者用）"},
     {"path": "README.md", "category": "除外", "why": "完成したアプリの説明で、git clone・flask db upgrade など Day0 のツリーでは動かない手順が書いてある。読者の最初の手順は Day3 の本文"},
+    {"path": "course-spec.yaml", "category": "除外", "why": "教材の仕様の正本（edu-creator の course-spec）。作者の検査が読む"},
     {"path": "package-lock.json", "category": "除外", "why": "教材の原稿の lint 道具（作者用）"},
     {"path": "package.json", "category": "除外", "why": "教材の原稿の lint 道具（作者用）"},
     {"path": "pytest.ini", "category": "除外", "why": "テストは読者に配らない（day-budget の distributed の tests/）。作者の verify_day だけが使う"},
