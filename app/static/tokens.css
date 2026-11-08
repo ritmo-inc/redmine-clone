@@ -1721,12 +1721,20 @@ a.breadcrumb-item:hover {
 /* 作業レポート（report/dashboard L12）の帯: 数のタイルの下で何の帯かが分かるよう、小さな見出しを CSS で付ける */
 .page > .table.stat-table + .progress {
   position: relative;
-  height: 10px;
+  height: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   margin-top: 2.75rem;            /* 上の見出し（約 13px＋0.5rem）の分もタイルから離す */
   overflow: visible;
 }
 .page > .table.stat-table + .progress > .progress-bar {
   border-radius: inherit;
+  color: #ffffff;                 /* 帯の中の「33.3%」を白い字で出す（緑の上で 5:1 以上） */
+  font-size: 0.75rem;             /* 上の .progress:not(.progress-labeled) の font-size: 0 を戻す */
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .page > .table.stat-table + .progress::before {
   content: "全体の進み具合（完了率）";

@@ -528,7 +528,7 @@ app/templates/user/
 |------|------|
 | `page` | 中身の横幅の上限を決めて画面の中央に寄せ、上下左右に余白を取る |
 | `page-title` | ページの見出しの大きさと太さ |
-| `status-badge` | 文字を小さな札にする。後ろに付ける `status-warning`（茶）・`status-info`（青）などで色と形を選ぶ |
+| `status-badge` | 文字を小さな札にする。後ろに付ける `status-warning`（茶）・`status-info`（濃い灰）などで色と形を選ぶ |
 
 役割の行の `status-{{ 'warning' if user.is_admin else 'info' }}` は、管理者なら `status-warning`、そうでなければ `status-info` になります。class の名前の一部を条件で選ぶ書き方です。
 

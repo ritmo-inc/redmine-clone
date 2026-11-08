@@ -16,8 +16,18 @@ async function submit(page) {
 
 module.exports = [
   { out: D + 'day06/top-page.png', day: 6, size: [W, 330], run: async (p, h) => { await p.goto(h.url('/')); } },
-  { out: D + 'day07/error-404.png', day: 7, size: [W, 380], run: async (p, h) => { await p.goto(h.url('/no-such-page')); } },
+  { out: D + 'day07/error-404.png', day: 7, size: [W, 520], run: async (p, h) => { await p.goto(h.url('/no-such-page')); } },
   { out: D + 'day09/top.png', day: 9, size: [W, 420], run: async (p, h) => { await p.goto(h.url('/')); } },
+  { out: D + 'day10/source.png', day: 10, size: [W, 490], run: async (p, h) => {
+    // ブラウザの「ページのソースを表示」と同じ見た目（行番号つきの等幅）で、ナビの部分を撮る
+    const html = await (await fetch(h.url('/'))).text();
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const lines = html.split('\n');
+    const rows = lines.map((l, i) => `<tr><td class="n">${i + 1}</td><td class="c">${esc(l) || ' '}</td></tr>`).join('');
+    await p.setContent(`<style>body{margin:0;background:#fff}table{border-collapse:collapse;font:13px/1.45 monospace;white-space:pre}td.n{color:#999;text-align:right;padding:0 12px 0 8px;user-select:none}td.c{color:#222}</style><table>${rows}</table>`);
+    const at = lines.findIndex((l) => l.includes('navbar-collapse'));
+    await p.evaluate((i) => window.scrollTo(0, Math.max(0, i - 8) * 18.85), at);
+  } },
   { out: D + 'day10/top.png', day: 10, size: [W, 700], run: async (p, h) => { await p.goto(h.url('/')); } },
   { out: D + 'day11/top.png', day: 11, size: [W, 420], run: async (p, h) => { await p.goto(h.url('/')); } },
 
