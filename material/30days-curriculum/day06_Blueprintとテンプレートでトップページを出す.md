@@ -341,9 +341,9 @@ sequenceDiagram
 poetry run flask run --debug
 ```
 
-Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上に白い帯と `Redmine Clone` の文字が出ます。その下の灰色の背景の中央に、大きな `Redmine Clone` の見出しと 1 行の説明が出ます。Day 3 では白いだけだった画面に色が付きました。Flask が `base.html` の 9 行目の `{{ url_for('static', filename='tokens.css') }}` を `/static/tokens.css` に書き換えたからです。ブラウザがその URL を頼むと、Flask は `app/static` の中の `tokens.css` を返します。
+Chrome か Edge で `http://127.0.0.1:5000/` を開きます。上の白い帯の左に、赤い四角の印と `Redmine Clone` の文字が出ます。その下の灰色の背景の中央に、赤い印と大きな `Redmine Clone` の見出しと 1 行の説明が出ます。見出しは `Clone` の部分だけが赤です。Day 3 では白いだけだった画面に色が付きました。Flask が `base.html` の 9 行目の `{{ url_for('static', filename='tokens.css') }}` を `/static/tokens.css` に書き換えたからです。ブラウザがその URL を頼むと、Flask は `app/static` の中の `tokens.css` を返します。
 
-![Day 6 のトップページ](./screenshots/day06/top-page.png)
+![白い帯の下の灰色の背景に、赤い印と Redmine Clone の見出しと説明の 1 行が出たトップページ](./screenshots/day06/top-page.png)
 
 帯の左の `Redmine Clone` をクリックすると、同じトップページが開き直します。帯の右側のメニューはまだ空です。説明の文にある「上のメニュー」は、ログインやタスクの画面ができた日に 1 つずつ並びます。
 
