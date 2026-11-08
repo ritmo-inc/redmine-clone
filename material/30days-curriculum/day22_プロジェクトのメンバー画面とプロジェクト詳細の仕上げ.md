@@ -438,7 +438,7 @@ flowchart TD
 
 `{# ... #}` は Jinja の書き方の「今の行のまま」の印で打ちません。`<tbody>` と `</tbody>` の行の間に 11 行を差し込みます。
 
-名前の前の `<span class="user-avatar avatar-sm">{{ member.name[0] }}</span>` は、名前の頭の 1 文字を小さな丸に入れて顔の代わりに見せる部分です。`member.name[0]` は Day 2 の文字の取り出しと同じで、名前の 1 文字目です。`user-avatar` が丸の見た目、`avatar-sm` が小さい大きさを決める `tokens.css` の class です。役割の列は Day 13 と同じ縁取りの札で、作成者を茶（`status-warning`）、ほかのメンバーを青（`status-info`）にします。外すボタンの列の `text-end` は、ボタンを列の右端に寄せる Bootstrap の class です。
+名前の前の `<span class="user-avatar avatar-sm">{{ member.name[0] }}</span>` は、名前の頭の 1 文字を小さな丸に入れて顔の代わりに見せる部分です。`member.name[0]` は Day 2 の文字の取り出しと同じで、名前の 1 文字目です。`user-avatar` が丸の見た目、`avatar-sm` が小さい大きさを決める `tokens.css` の class です。役割の列は Day 13 と同じ縁取りの札で、作成者を茶（`status-warning`）、ほかのメンバーを灰色（`status-info`）にします。外すボタンの列の `text-end` は、ボタンを列の右端に寄せる Bootstrap の class です。
 
 `{% for %}` の中に `{% else %}` を書くとリストが空のときだけ `else` の下が出ます。作成者はプロジェクトを作った時点でメンバーへ入ります。だから普段は空になりません。それでも表が空のまま何も出ない画面を避けるために書いておきます。
 
@@ -690,9 +690,9 @@ poetry run flask run --debug
 
 ログインして `http://127.0.0.1:5000/tasks/create/` を開きます。「保存」のボタンが見えるところまで画面を下へ送ります。
 
-![タスクの作成画面の下の端に、赤い保存と灰色のキャンセルのボタンが並ぶ](./screenshots/day22/task-new-cancel.png)
+![タスクの作成画面の下の端に、赤い保存と灰色の枠のキャンセルのボタンが並ぶ](./screenshots/day22/task-new-cancel.png)
 
-「保存」の右に灰色の「キャンセル」が並べば正しく動いています。押すとタスク一覧に移ります。アドレスバーは `http://127.0.0.1:5000/tasks/` になります。確かめたら Ctrl+C で止めます。
+「保存」の右に灰色の枠の「キャンセル」が並べば正しく動いています。押すとタスク一覧に移ります。アドレスバーは `http://127.0.0.1:5000/tasks/` になります。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
