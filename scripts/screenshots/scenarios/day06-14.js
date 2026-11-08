@@ -16,7 +16,7 @@ async function submit(page) {
 
 module.exports = [
   { out: D + 'day06/top-page.png', day: 6, size: [W, 330], run: async (p, h) => { await p.goto(h.url('/')); } },
-  { out: D + 'day07/error-404.png', day: 7, size: [W, 520], run: async (p, h) => { await p.goto(h.url('/no-such-page')); } },
+  { out: D + 'day07/error-404.png', day: 7, size: [W, 580], run: async (p, h) => { await p.goto(h.url('/no-such-page')); } },
   { out: D + 'day09/top.png', day: 9, size: [W, 420], run: async (p, h) => { await p.goto(h.url('/')); } },
   { out: D + 'day10/source.png', day: 10, size: [W, 490], run: async (p, h) => {
     // ブラウザの「ページのソースを表示」と同じ見た目（行番号つきの等幅）で、ナビの部分を撮る
