@@ -29,7 +29,8 @@
   --rc-surface-muted: #f9fafb;
   --rc-surface-hover: #f3f4f6;
   --rc-border: #e5e7eb;
-  --rc-border-strong: #d1d5db;
+  --rc-border-strong: #d1d5db;     /* 飾りの線とボタンの枠（文字のある部品）だけに使う */
+  --rc-border-input: #868d99;      /* 入力欄・選択欄・チェックボックスの枠。白の上 3.34、#f9fafb の上 3.20、#f6f7f9 の上 3.12（WCAG 1.4.11） */
 
   /* 文字（muted は背景 #f6f7f9 の上で 5.40:1、白の上で 5.78:1） */
   --rc-text: #111827;
@@ -89,6 +90,7 @@
   /* 余白（ページレベルの縦リズムだけ。要素間は Bootstrap の spacing を使う） */
   --rc-page-padding-y: 2.25rem;
   --rc-section-gap: 1.75rem;
+  --rc-surface-pad-x: 1.25rem;    /* 白い面の内側の左右の余白。面ごとに文字の左端がずれないよう1つにそろえる */
 
   /* レイアウト */
   --rc-navbar-height: 56px;
@@ -108,6 +110,12 @@
 /* --------------------------------------------------------------------------
    2. Bootstrap の上書き（トークンを部品に当てる）
    -------------------------------------------------------------------------- */
+
+/* 上に止めたナビの下に、フォーカスした部品が潜らないようにする（WCAG 2.4.11） */
+html {
+  scroll-padding-top: calc(var(--rc-navbar-height) + 0.75rem);
+  scroll-padding-bottom: 0.75rem;
+}
 
 /* 本文。flex の縦並びにして、短いページでもフッターを画面の下端に置く */
 body {
@@ -242,7 +250,7 @@ body[data-endpoint="user.register"] .rc-navbar .nav-link[href$="/register"] {
   font-size: 0.875rem;
   padding-left: 2rem;
   background: var(--rc-surface-muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%235f6672' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") no-repeat 0.625rem center / 14px;
-  border-color: var(--rc-border);
+  border-color: var(--rc-border-input);
 }
 .rc-navbar input[type="search"]:focus,
 body[data-endpoint^="search."] .rc-navbar input[type="search"] {
@@ -252,8 +260,31 @@ body[data-endpoint^="search."] .rc-navbar input[type="search"] {
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .rc-navbar input[type="search"] { width: 10rem; }
 }
+/* 畳んだナビ（992px 未満）: 帯との間に線を引き、項目を指で押せる高さにする。
+   開いた中身が画面より高いとき（横向きの電話・拡大表示）は、メニューの中だけスクロールさせる（WCAG 1.4.10）。
+   余白は子に持たせる（.navbar-collapse に padding を付けると、開閉のアニメーションで高さが 0 まで縮まない）。
+   左右の 4px は、overflow で切られないようにフォーカスの輪の分だけ取り、外側の負の余白で相殺する */
 @media (max-width: 991.98px) {
-  .rc-navbar input[type="search"] { width: 100%; margin: 0.5rem 0; }
+  .rc-navbar .navbar-collapse {
+    max-height: calc(100vh - var(--rc-navbar-height) - 0.5rem - 1px);
+    max-height: calc(100dvh - var(--rc-navbar-height) - 0.5rem - 1px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0.5rem -4px 0;
+    border-top: 1px solid var(--rc-border);
+  }
+  .rc-navbar .navbar-collapse > * {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .rc-navbar .navbar-collapse > :first-child { padding-top: 0.5rem; }
+  .rc-navbar .navbar-collapse > :last-child { padding-bottom: 0.75rem; }
+  .rc-navbar .nav-link {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+  /* base.html の me-2（margin-right の !important）も打ち消し、右端をナビの項目とそろえる */
+  .rc-navbar input[type="search"] { width: 100%; margin: 0.5rem 0 !important; }
 }
 
 /* ボタン: 中立の枠を基本にし、塗りは画面の主な操作だけ */
@@ -261,6 +292,27 @@ body[data-endpoint^="search."] .rc-navbar input[type="search"] {
   border-radius: var(--rc-radius);
   font-weight: 600;
   --bs-btn-focus-box-shadow: 0 0 0 2px var(--rc-surface), 0 0 0 4px var(--rc-accent);
+  /* 大きさ: 本文（15px）より一段小さい 14px。高さは約 37px で、入力欄（約 36.5px）と並ぶ */
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-padding-y: 0.4375rem;
+  --bs-btn-padding-x: 0.875rem;
+  --bs-btn-line-height: 1.5;
+}
+/* 小さいボタン（約 31.5px）。この規則は .btn の後に置く（同じ詳細度なので、前に置くと .btn の値に負ける）。
+   角丸は上の .btn が border-radius を直に書いているので、変数ではなく値そのもので上書きする */
+.btn-sm {
+  --bs-btn-font-size: 0.8125rem;
+  --bs-btn-padding-y: 0.3125rem;
+  --bs-btn-padding-x: 0.625rem;
+  border-radius: var(--rc-radius-sm);
+}
+/* ページ見出しの右・節見出しの右の操作は、btn-sm で書かれていても一覧の見出しの右と同じ大きさにする */
+.page-actions .btn,
+.section-title + .btn-sm {
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-padding-y: 0.4375rem;
+  --bs-btn-padding-x: 0.875rem;
+  border-radius: var(--rc-radius);
 }
 .btn-primary {
   --bs-btn-bg: var(--rc-accent);
@@ -284,6 +336,9 @@ body[data-endpoint^="search."] .rc-navbar input[type="search"] {
   --bs-btn-active-border-color: var(--rc-accent-border);
   --bs-btn-active-color: var(--rc-accent-hover);
 }
+/* 中立の枠のボタン。キャンセル・user/detail の編集（btn-secondary）も同じ見た目にし、
+   灰色の塗りが主操作の赤い塗りと同じ重さで並ばないようにする（テンプレートの行は変えない） */
+.btn-secondary,
 .btn-outline-secondary {
   --bs-btn-color: var(--rc-text);
   --bs-btn-bg: var(--rc-surface);
@@ -294,6 +349,9 @@ body[data-endpoint^="search."] .rc-navbar input[type="search"] {
   --bs-btn-active-bg: var(--rc-surface-hover);
   --bs-btn-active-border-color: var(--rc-border-strong);
   --bs-btn-active-color: var(--rc-text);
+  --bs-btn-disabled-color: var(--rc-text-muted);
+  --bs-btn-disabled-bg: var(--rc-surface);
+  --bs-btn-disabled-border-color: var(--rc-border);
 }
 .btn-outline-danger {
   --bs-btn-color: var(--rc-danger-text);
@@ -339,12 +397,16 @@ body[data-endpoint^="search."] .rc-navbar input[type="search"] {
   --bs-btn-active-color: var(--rc-warning);
   --bs-btn-active-border-color: var(--rc-warning-border);
 }
+/* 文字のリンクは一段濃い accent-hover を使う（#b91c1c は #f6f7f9 の上 6.04、白の上 6.47）。
+   Day30 で --rc-accent を着せ替えても、文字の色は AA に届きやすい。
+   ホバーは 20% 黒に寄せ（既定値で #941616、地の上 8.21）、下線で形でも区別する。
+   塗りの .btn-primary・ロゴ・帯・フォーカスの輪は --rc-accent のまま */
 .btn-link, a {
-  color: var(--rc-accent);
+  color: var(--rc-accent-hover);
   text-decoration: none;
 }
 a:hover {
-  color: var(--rc-accent-hover);
+  color: color-mix(in srgb, var(--rc-accent-hover) 80%, #000);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -375,7 +437,20 @@ a:hover {
 }
 .list-group-item {
   border-color: var(--rc-border);
-  padding: 0.875rem 1.125rem;
+  padding: 0.875rem var(--rc-surface-pad-x);
+}
+/* 左に題名・右に「プロジェクト名＋札」の行（dashboard）。間を空け、右は1行のまま。折り返すのは左の題名だけ */
+.list-group-item.d-flex {
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.list-group-item.d-flex > a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.list-group-item.d-flex > span {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .list-group-item:first-child {
   border-top-left-radius: var(--rc-radius-lg);
@@ -418,7 +493,33 @@ a:hover {
 .table > tbody > tr > td.text-end > * + * {
   margin-left: 0.25rem;
 }
-/* 一覧の主の名前は黒の太字。赤はホバーのときだけ（操作の列 td.text-end のリンクは除く） */
+/* 表の中の小さなボタンは行の高さを押し広げない（見た目と押せる大きさはそのまま）。
+   31.5px − 8px ＝ 23.5px で行の高さ（24px）に収まり、ボタンのある行もない行も約 51px にそろう */
+.table > tbody > tr > td .btn-sm {
+  margin-block: -0.25rem;
+}
+/* 操作の列の素のリンク（users の 詳細・編集）は、ほかの一覧の btn-sm btn-outline-secondary と同じ枠のボタンの見た目にする
+   （user/list の行は変えない）。押せる物だと形でも分かり、赤い文字が縦に並ばない */
+.table > tbody > tr > td.text-end > a:not(.btn) {
+  display: inline-block;
+  margin-block: -0.25rem;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--rc-border-strong);
+  border-radius: var(--rc-radius-sm);
+  background-color: var(--rc-surface);
+  color: var(--rc-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.table > tbody > tr > td.text-end > a:not(.btn):hover,
+.table > tbody > tr > td.text-end > a:not(.btn):active {
+  background-color: var(--rc-surface-hover);
+  color: var(--rc-text);
+  text-decoration: none;
+}
+/* 一覧の主の名前は黒の太字。赤はホバーのときだけ（操作の列 td.text-end のリンクは上の枠のボタンの見た目） */
 .table > tbody > tr > td:not(.text-end) > a:not(.btn),
 .list-group-item > a:not(.btn) {
   color: var(--rc-text);
@@ -454,7 +555,7 @@ a:hover {
 }
 .form-control,
 .form-select {
-  border-color: var(--rc-border-strong);
+  border-color: var(--rc-border-input);
   border-radius: var(--rc-radius);
   color: var(--rc-text);
   font-size: 0.9375rem;
@@ -465,7 +566,7 @@ a:hover {
   box-shadow: 0 0 0 1px var(--rc-accent), 0 0 0 4px color-mix(in srgb, var(--rc-accent) 18%, transparent);
 }
 .form-check-input {
-  border-color: #8b929e;                  /* 白の上 3.13:1（UI 部品の 3:1） */
+  border-color: var(--rc-border-input);
 }
 .form-check-input:checked {
   background-color: var(--rc-accent);
@@ -614,7 +715,7 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: var(--rc-section-gap);
+  margin-bottom: 1.5rem;   /* ほかの画面の h1.page-title.mb-4（Bootstrap の 1.5rem）と同じ。最初の面の上端がどの画面でも同じ高さに来る */
 }
 .page-title {
   font-size: var(--rc-font-size-page-title);
@@ -625,11 +726,25 @@ a:hover {
   margin-bottom: 0;
 }
 .page-header .page-title,
-.page-title:has(> .status-badge) {
+.page-title:has(> .status-badge),
+.page-title:has(> .user-avatar) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
+}
+/* 見出しの中の頭文字の丸（user/detail）。ページの地の上なので、白い面＋枠で輪郭を出す。
+   赤は「操作・現在地・ブランドの印」だけなので使わない。間は gap が受け持つ（テンプレートの me-2 を打ち消す） */
+.page-title > .user-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  margin: 0 !important;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  box-shadow: var(--rc-shadow-sm);
+  font-size: 1rem;
+  text-transform: uppercase;
 }
 .page-subtitle {
   color: var(--rc-text-muted);
@@ -681,7 +796,7 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1.25rem;
+  padding: var(--rc-surface-pad-x);
   background-color: var(--rc-surface);
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
@@ -856,7 +971,7 @@ a:hover {
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
   box-shadow: var(--rc-shadow-sm);
-  padding: 1rem 1.25rem;
+  padding: 1rem var(--rc-surface-pad-x);
   margin-bottom: 0.5rem;
 }
 .comment:last-child {
@@ -953,14 +1068,33 @@ a:hover {
   margin-bottom: 2rem;
 }
 
-/* ランディング（main/index・未ログインの入口） */
+/* ランディング（main/index・未ログインの入口）。縦の中央に置き、背景はログイン・登録と同じ（5節） */
 .hero {
   text-align: center;
-  padding: 5rem 1rem 3rem;
+  padding: 3rem 1rem 5rem;
+}
+/* 見出しの上にブランドの印（ナビ・ログインと同じ bi-kanban。読み上げない） */
+.hero::before {
+  content: "\f44d";
+  content: "\f44d" / "";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 1.5rem;
+  border-radius: var(--rc-radius-lg);
+  background-color: var(--rc-accent);
+  color: var(--rc-accent-contrast);
+  font-family: "bootstrap-icons";
+  font-size: 1.625rem;
+  font-weight: normal;
+  line-height: 1;
 }
 .hero-title {
-  font-size: 2.5rem;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3rem);   /* 390px で約 2.3rem、1280px で 3rem */
   font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--rc-text);
 }
@@ -970,8 +1104,9 @@ a:hover {
 .hero-body {
   color: var(--rc-text-secondary);
   font-size: 1.0625rem;
-  max-width: 560px;
+  max-width: 46rem;                /* 説明の1文（約37字）が 1280px で1行に収まる幅 */
   margin: 1rem auto 2rem;
+  text-wrap: balance;
 }
 .feature-grid {
   display: grid;
@@ -1046,6 +1181,15 @@ a:hover {
 .table.table-card > thead > tr > th {
   background-color: var(--rc-surface-muted);
 }
+/* 表のカードの最初と最後の列は、ほかの白い面と同じ左右の余白にする（文字の左端をそろえる） */
+.table.table-card > thead > tr > th:first-child,
+.table.table-card > tbody > tr > td:first-child {
+  padding-left: var(--rc-surface-pad-x);
+}
+.table.table-card > thead > tr > th:last-child,
+.table.table-card > tbody > tr > td:last-child {
+  padding-right: var(--rc-surface-pad-x);
+}
 
 /* 項目名と値の2列の表（詳細画面・プロフィール）。項目名は折り返さない */
 .table.detail-table {
@@ -1065,16 +1209,25 @@ a:hover {
   font-weight: var(--rc-font-weight-label);
   width: 1%;
   white-space: nowrap;
-  padding: 0.625rem 2rem 0.625rem 1rem;
+  padding: 0.625rem 2rem 0.625rem var(--rc-surface-pad-x);
 }
 .table.detail-table > tbody > tr > td,
 .table.detail-table td {
   color: var(--rc-text);
-  padding: 0.625rem 1rem;
+  padding: 0.625rem var(--rc-surface-pad-x);
   font-variant-numeric: tabular-nums;
 }
 .table.detail-table tr:last-child > * {
   border-bottom: none;
+}
+/* ページに直に置いた項目名と値の表（profile）は、フォームと同じ 40rem までにする。
+   th の width:1% のままだと、自動の表の幅が親いっぱいまで広がり、値の右が白い空き地になる。
+   task/detail の右の欄（.detail-aside）は除く */
+.page > .table.detail-table:not(.detail-aside) {
+  width: min(100%, 40rem);
+}
+.page > .table.detail-table:not(.detail-aside) th {
+  width: 9rem;
 }
 
 /* フォームをカードにする（<form class="form-card">） */
@@ -1084,7 +1237,7 @@ a:hover {
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
   box-shadow: var(--rc-shadow-sm);
-  padding: 1.5rem;
+  padding: 1.5rem var(--rc-surface-pad-x);
 }
 /* コメントの投稿欄は会話列と同じ幅にする */
 .form-card:has(textarea[name="content"]) {
@@ -1097,10 +1250,17 @@ a:hover {
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
   box-shadow: var(--rc-shadow-sm);
-  padding: 1rem 1.25rem;
+  padding: 1rem var(--rc-surface-pad-x);
   margin-bottom: var(--rc-section-gap);
   color: var(--rc-text-secondary);
   line-height: 1.75;
+}
+/* 面の中の最後の段落・最後の帯の下に余白を残さない（下の余白を上とそろえる。帯の mb-3 は !important なので打ち消す） */
+.panel > p:last-child {
+  margin-bottom: 0;
+}
+.panel > .progress:last-child {
+  margin-bottom: 0 !important;
 }
 
 /* 絞り込み・検索のフォームの帯。.row の負の余白と列の幅を消し、flex で1行に詰める
@@ -1110,7 +1270,7 @@ a:hover {
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
   box-shadow: var(--rc-shadow-sm);
-  padding: 1rem 1.25rem;
+  padding: 1rem var(--rc-surface-pad-x);
   margin-left: 0;
   margin-right: 0;
 }
@@ -1138,6 +1298,24 @@ a:hover {
 .row.filter-bar .form-label {
   font-size: 0.75rem;
   margin-bottom: 0.25rem;
+}
+/* 欄の多い帯（子が8つあるのは search/index だけ。task/list は5〜6、user/list は4）は格子にして列をそろえる。
+   flex の折り返しだと、2行目に残った1欄だけが横いっぱいに伸びる。768〜991px は選択欄の文字が切れないよう2列 */
+@media (min-width: 768px) {
+  .row.filter-bar:has(> :nth-child(8)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.5rem 0.75rem;
+  }
+  .row.filter-bar:has(> :nth-child(8)) > :last-child {
+    justify-content: flex-end;
+  }
+}
+@media (min-width: 992px) {
+  .row.filter-bar:has(> :nth-child(8)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* status-badge の色を Bootstrap の色の名前で選ぶ（モデルの badge_color をそのまま使う）
@@ -1177,6 +1355,12 @@ a.breadcrumb-item:hover {
 }
 .breadcrumb-item.active {
   color: var(--rc-text-muted);
+}
+/* 区切りの「›」を読み上げない（見た目は同じ）。値は上の --bs-breadcrumb-divider から取るので出どころは1か所。
+   1行目は alt の書き方が使えないブラウザ向けで、2行目が使えるブラウザで上書きする（ナビ・alert と同じ書き方） */
+.breadcrumb-item + .breadcrumb-item::before {
+  content: var(--bs-breadcrumb-divider, "›");
+  content: var(--bs-breadcrumb-divider, "›") / "";
 }
 
 /* ページ見出しの行の中のバッジ（h1 の中。並びは 3節の flex が受け持つ） */
@@ -1268,7 +1452,7 @@ a.breadcrumb-item:hover {
   display: block;
   height: auto;
   overflow: visible;
-  padding: 1.25rem 1.5rem calc(1.5rem + 10px + 0.625rem);
+  padding: 1.25rem var(--rc-surface-pad-x) calc(1.5rem + 10px + 0.625rem);
   background-color: var(--rc-surface);
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
@@ -1277,8 +1461,8 @@ a.breadcrumb-item:hover {
 .progress.progress-labeled::before {             /* 帯の地（残りの部分） */
   content: "";
   position: absolute;
-  left: 1.5rem;
-  right: 1.5rem;
+  left: var(--rc-surface-pad-x);
+  right: var(--rc-surface-pad-x);
   bottom: 1.5rem;
   height: 10px;
   border-radius: var(--rc-radius-pill);
@@ -1319,10 +1503,20 @@ a.breadcrumb-item:hover {
   border-radius: var(--rc-radius-pill);
   background-color: var(--rc-progress);
 }
+/* 帯のすぐ上の集計の行（project/detail）は、完了率のカードの上の段にして1枚にまとめる（カードの外に浮かせない） */
 .page > p.text-muted:has(+ .progress-labeled) {
-  font-size: 0.875rem;
+  margin-bottom: 0;
+  padding: 0.875rem var(--rc-surface-pad-x) 0.75rem;
+  background-color: var(--rc-surface-muted);
+  border: 1px solid var(--rc-border);
+  border-bottom: 0;
+  border-radius: var(--rc-radius-lg) var(--rc-radius-lg) 0 0;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  margin-bottom: 0.5rem;
+}
+.page > p.text-muted + .progress.progress-labeled {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* 新: 数のタイルの表（report/dashboard・weekly）。tr を1枚のタイルにする
@@ -1344,7 +1538,7 @@ a.breadcrumb-item:hover {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  padding: 1.25rem 1.5rem;
+  padding: var(--rc-surface-pad-x);
   background-color: var(--rc-surface);
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
@@ -1366,7 +1560,7 @@ a.breadcrumb-item:hover {
 }
 .table.stat-table > tbody > tr > td {
   color: var(--rc-text);
-  font-size: 2rem;
+  font-size: 1.875rem;            /* dashboard の .stat-value と同じ大きさ */
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -1409,7 +1603,7 @@ a.breadcrumb-item:hover {
 
 /* 新: ダッシュボードの主役のカード（完了率の大きな数・帯・凡例） */
 .panel.stat-hero {
-  padding: 1.5rem 1.75rem 1.375rem;
+  padding: 1.5rem var(--rc-surface-pad-x) 1.375rem;
 }
 .stat-hero .stat-value {
   margin: 0.375rem 0 1rem;
@@ -1469,6 +1663,132 @@ a.breadcrumb-item:hover {
   height: 6px;
   margin-top: 0.375rem;
 }
+/* 列の中の最後の面は、下の余白を列の mb-4 に任せる（.panel 自身の margin-bottom と二重にしない） */
+.row > [class*="col"] > .panel:last-child {
+  margin-bottom: 0;
+}
+/* ダッシュボードの下の2列（col-lg-6 を使うのはこの画面だけ）は、992px 以上で高さをそろえる。
+   低い側の面が伸びる。リストが伸びるときは最後の行が余りを受け持ち、白い面と枠が下端まで届く */
+@media (min-width: 992px) {
+  .page > .row > .col-lg-6 {
+    display: flex;
+    flex-direction: column;
+  }
+  .page > .row > .col-lg-6 > .panel,
+  .page > .row > .col-lg-6 > .list-group {
+    flex: 1 1 auto;
+    margin-bottom: 0;
+  }
+  .page > .row > .col-lg-6 > .list-group > .list-group-item:last-child {
+    flex-grow: 1;
+  }
+}
+
+/* 空の状態の一文を、表の空の行（td[colspan]）と同じ形にそろえる：中央・14px・上下 2.5rem。
+   ダッシュボードの2枚（.panel の中の p と、list-group の1行）は、どちらも高さが約 104px になる */
+.panel > p.text-muted:only-child {
+  margin: 0;
+  padding: 1.5rem 0;              /* .panel の上下 1rem と合わせて 2.5rem */
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.list-group-item.text-muted:only-child {
+  padding: 2.5rem var(--rc-surface-pad-x);
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+/* ページに直に置いた「ありません」の一文（search の0件・members の追加できる人なし・コメント0件）は白い面にする。
+   見出しのすぐ下の補足の行（comment/edit の投稿者の行）と、帯の上の集計の行（project/detail）は除く */
+.page > p.text-muted:not(.page-title + p):not(:has(+ .progress-labeled)) {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+}
+
+/* 統計カードのアイコン（dashboard L18 の <i class="bi bi-…">）を読み上げない。字形は bootstrap-icons 1.11.3 の値。
+   alt の書き方が使えないブラウザでは宣言ごと捨てられ、Bootstrap Icons の既定の content に戻る */
+.stat-icon > .bi-folder::before          { content: "\f3d7" / ""; }
+.stat-icon > .bi-check2-square::before   { content: "\f271" / ""; }
+.stat-icon > .bi-check2-circle::before   { content: "\f270" / ""; }
+.stat-icon > .bi-hourglass-split::before { content: "\f41f" / ""; }
+
+/* 作業レポート（report/dashboard L12）の帯: 数のタイルの下で何の帯かが分かるよう、小さな見出しを CSS で付ける */
+.page > .table.stat-table + .progress {
+  position: relative;
+  height: 10px;
+  margin-top: 2.75rem;            /* 上の見出し（約 13px＋0.5rem）の分もタイルから離す */
+  overflow: visible;
+}
+.page > .table.stat-table + .progress > .progress-bar {
+  border-radius: inherit;
+}
+.page > .table.stat-table + .progress::before {
+  content: "全体の進み具合（完了率）";
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.5rem);
+  color: var(--rc-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* flex の外に直に並べたボタン（report・profile の2つ、フォームの 保存｜キャンセル）の間を、
+   .page-actions の gap（8px）にそろえる。改行の空白（約 4px）＋ 0.25rem。
+   余白は前のボタンの右に付けるので、折り返したときに2つ目の左端が字下げされない */
+:where(.page, form:not(.d-flex)) > .btn:has(+ .btn) {
+  margin-inline-end: 0.25rem;
+}
+/* フォームの最後のボタン列を、最後の入力欄から少し離す（最後の入力欄の mb-3 に足す） */
+.form-card:not(.d-flex) > .mb-3:last-of-type ~ .btn {        /* ~ で後ろのボタン全部に付け、保存とキャンセルの高さをそろえる */
+  margin-top: 0.5rem;
+}
+
+/* 作業時間の記録（task/time_tracking）: この画面だけページ見出しが無いので、パンくずの最後の項目を見出しの形で見せる */
+body[data-endpoint="task.time_tracking"] .breadcrumb {
+  margin-bottom: 1.5rem;
+}
+body[data-endpoint="task.time_tracking"] .breadcrumb-item.active {
+  flex: 1 0 100%;
+  padding-left: 0;
+  margin-top: 0.5rem;
+  color: var(--rc-text);
+  font-size: var(--rc-font-size-page-title);
+  font-weight: var(--rc-font-weight-title);
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  font-feature-settings: "palt";
+}
+body[data-endpoint="task.time_tracking"] .breadcrumb-item.active::before {
+  content: none;
+}
+/* 時間の入力欄と送信ボタンを横に並べる（ラベルとエラーの行は全幅） */
+.form-card:has(> input[name="hours"]) {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.form-card:has(> input[name="hours"]) > .form-label,
+.form-card:has(> input[name="hours"]) > .text-danger {
+  grid-column: 1 / -1;
+}
+.form-card:has(> input[name="hours"]) > .btn {
+  margin-top: 0 !important;       /* L19 の mt-2（!important の utility）を打ち消す */
+}
+
+/* 入口（main/index）: 見出しの塊を縦の中央に置く */
+main:has(> .hero) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
 /* ログイン・登録: カードを縦の中央に。flash は上に縦に積む（横に並べない） */
 main:has(> .auth-page) {
@@ -1481,7 +1801,9 @@ main:has(> .auth-page) > .flash-area {
   width: 100%;
   max-width: 420px;
 }
-body:has(.auth-page) {
+/* ログイン前の3画面（ログイン・登録・入口）は同じ背景 */
+body:has(.auth-page),
+body:has(> main > .hero) {
   background: radial-gradient(circle at 50% 0%, var(--rc-accent-soft) 0, var(--rc-bg) 55%) fixed;
 }
 
@@ -1491,10 +1813,100 @@ body:has(.auth-page) {
     display: block;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    /* 横に続きがあるときだけ、その端に影を出す（スクロールの影。JS なし）。
+       白の層（local）は中身と一緒に動き、影の層（scroll）は端に留まるので、端まで送ると白が影を隠す */
+    --bs-table-bg: transparent;
+    background:
+      linear-gradient(to right, var(--rc-surface) 40%, rgba(255, 255, 255, 0)) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--rc-surface) 40%, rgba(255, 255, 255, 0)) right center / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) left center / 1.25rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) right center / 1.25rem 100% no-repeat scroll,
+      var(--rc-surface);
   }
   .table.table-card > thead > tr > th,
   .table.table-card > tbody > tr > td {
     white-space: nowrap;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+  .table.table-card > thead > tr > th:first-child,
+  .table.table-card > tbody > tr > td:first-child {
+    padding-left: 0.875rem;
+  }
+  .table.table-card > thead > tr > th:last-child,
+  .table.table-card > tbody > tr > td:last-child {
+    padding-right: 0.875rem;
+  }
+  /* 期限切れの行の地は、影が透けるよう少し透かした内側の影で塗る（ホバーの塗りは Bootstrap の state が上に乗る） */
+  .table.table-card > tbody > tr.row-overdue > td {
+    background-color: transparent;
+    --bs-table-bg-type: color-mix(in srgb, var(--rc-danger-soft) 85%, transparent);
+  }
+  /* 主の名前の列（リンクの入るセル。操作の列は除く）は折り返して幅を譲る */
+  .table.table-card > tbody > tr > td:has(> a:not(.btn)):not(.text-end) {
+    white-space: normal;
+    min-width: 10rem;
+  }
+  /* プロジェクト一覧の説明の列（最大50文字）も折り返す。幅に上限を付け、右の列が見えやすくする */
+  body[data-endpoint="project.list_projects"] .table.table-card > tbody > tr > td:nth-child(2) {
+    white-space: normal;
+    min-width: 11rem;
+    max-width: 14rem;
+  }
+  /* プロジェクト詳細の中のタスク表は、全行が同じ値になる「プロジェクト」の列を出さない（_table.html は共通部品なので CSS で隠す） */
+  body[data-endpoint="project.detail"] .table.table-card > thead > tr > th:nth-child(2),
+  body[data-endpoint="project.detail"] .table.table-card > tbody > tr > td:nth-child(2) {
+    display: none;
+  }
+
+  /* メンバーの表（td > small.text-muted を持つ table-card はこれだけ）は、1人を2段×2列のカードにする。
+     名前とメール｜役割、担当タスク N｜外す。横にスクロールせず 358px に収まる */
+  .table.table-card:has(td > small.text-muted) {
+    display: block;
+    overflow: visible;
+  }
+  .table.table-card:has(td > small.text-muted) > thead {
+    display: none;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody {
+    display: block;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--rc-border);
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr:last-child {
+    border-bottom: none;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    margin-left: calc(24px + 0.375rem);
+    color: var(--rc-text-muted);
+    font-size: 0.8125rem;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(2)::before {
+    content: "担当タスク ";
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td[colspan] { grid-column: 1 / -1; }
+  /* 名前の下にメールを置く（頭文字の丸の幅だけ字下げ） */
+  .table.table-card > tbody > tr > td > small.text-muted {
+    display: block;
+    margin-left: calc(24px + 0.375rem);
+    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 575.98px) {
@@ -1514,10 +1926,86 @@ body:has(.auth-page) {
   .page-actions {
     flex-wrap: wrap;
   }
+  .page-title > .user-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.9375rem;
+  }
   .stat-hero .stat-value {
     font-size: 2.75rem;
   }
+  /* 統計カードを2列にしたときは、アイコンを上に積んでラベルに全幅を渡す（「プロジェク／ト」と折れない）。
+     高さは列いっぱいにして、同じ段の2枚をそろえる。report・weekly のタイルも同じ余白にする */
+  .stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 1rem;
+    height: 100%;
+  }
+  .stat-card .stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.0625rem;
+  }
+  .stat-card .stat-label {
+    white-space: nowrap;
+  }
+  .table.stat-table > tbody > tr {
+    padding: 1rem;
+  }
   .auth-card {
     padding: 2rem 1.5rem;
+  }
+  .hero::before {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1.25rem;
+    font-size: 1.375rem;
+  }
+  /* 地の文として並ぶボタンが狭い幅で折り返したとき、上下がくっつかないようにする */
+  :where(.page, form:not(.d-flex)) > .btn:has(+ .btn),
+  :where(.page, form:not(.d-flex)) > .btn + .btn {
+    margin-block: 0.25rem;
+  }
+  /* 指で押す部品を約 40px にする（削除と編集が隣り合うので、押し間違えを減らす） */
+  .btn-sm {
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-padding-x: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+  }
+  /* コメントの 編集・削除: 押せる面は広げ、見出しの行の高さは負の余白で今のままにする */
+  .comment .btn-link {
+    padding: 0 0.5rem;
+    margin: -0.5625rem 0;
+  }
+  /* 表の中のボタンと操作のリンク: 40px の面を持たせ、行の高さは負の余白で押し広げない */
+  .table > tbody > tr > td .btn-sm {
+    margin-block: -0.5rem;
+  }
+  .table > tbody > tr > td.text-end > a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-block: -0.5rem;
+  }
+  .table .form-check-input {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0;
+  }
+}
+
+/* iPhone の Safari は 16px 未満の入力欄にフォーカスすると画面を拡大し、戻さない。
+   ナビが畳まれる幅（992px 未満。縦向きの iPad を含む）では入力欄を 16px にする。
+   ナビの検索欄の規則と同じ詳細度なので、ファイルの最後に置いて勝たせる */
+@media (max-width: 991.98px) {
+  .form-control,
+  .form-select,
+  .rc-navbar input[type="search"] {
+    font-size: 1rem;
   }
 }
