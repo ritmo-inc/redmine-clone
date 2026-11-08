@@ -115,6 +115,9 @@ def edit(task_id):
 
 #### 送られた値で保存する
 
+`edit` を置き換えて、保存の処理を足します。担当者の確かめが入ったので 37 行とほかのブロックより長めですが、`if form.validate_on_submit():` から最後の `return render_template(…)` までは 1 つのまとまりです。だから途中で切らずに載せています。
+
+<!-- code-block-length-exception: complete-copy-unit -->
 ```python
 # filepath: app/routes/task.py
 # ◆ edit を置き換え
@@ -122,6 +125,20 @@ def edit(task_id):
     form = _task_form(_accessible_projects())
 
     if form.validate_on_submit():
+        # 担当者は、入れ先プロジェクトのメンバーか管理者だけ（create と同じ決まり）
+        project = db.session.get(Project, form.project_id.data or 0)
+        assignee = db.session.get(User, form.assignee_id.data or 0)
+        if assignee and not (
+            assignee.is_admin or (project and project.is_member(assignee))
+        ):
+            flash("担当者は、そのプロジェクトのメンバーから選んでください。", "error")
+            return render_template(
+                "task/edit.html",
+                task=task,
+                form=form,
+                title="タスクの編集",
+                button_text="更新",
+            )
         try:
             # フォームからデータを取得して更新
             task.title = form.title.data
@@ -143,7 +160,7 @@ def edit(task_id):
 
 先頭と最後の `# ...` は「ここは今の行のまま」の印で、打ちません。`form = …` の行と `return render_template(` の行の間に、`if` から 2 つ目の `flash` までを差し込みます。
 
-保存ボタンを押すと POST で届き、`validate_on_submit()` がフォームの決まりを確かめます。通れば `try` に進み、タスクの属性を書き換えて `commit` します。Day 18 のプロジェクトの `edit` と同じく、`get_or_404` で読んだタスクはもうセッション（データベースに書く変更をためておく `db.session`）に入っています。だから `db.session.add` は要りません。
+保存ボタンを押すと POST で届き、`validate_on_submit()` がフォームの決まりを確かめます。次に Day 19 の `create` と同じ担当者の確かめをします。入れ替え先のプロジェクトのメンバーでない人は、担当者にできません。通れば `try` に進み、タスクの属性を書き換えて `commit` します。Day 18 のプロジェクトの `edit` と同じく、`get_or_404` で読んだタスクはもうセッション（データベースに書く変更をためておく `db.session`）に入っています。だから `db.session.add` は要りません。
 
 `commit` の途中で失敗すると `except` に進みます。`rollback` で書きかけの変更を取り消し、赤い枠で失敗を知らせます。そのまま関数の最後の `return` に進むので、入れた値の入ったフォームがもう一度出ます。この `except` は Step 5 の入力チェックとつながります。
 

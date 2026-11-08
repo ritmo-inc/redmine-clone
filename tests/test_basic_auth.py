@@ -41,3 +41,12 @@ class TestBasicAuth:
             assert user.email == "test@example.com"
             assert user.check_password("testpass")
             assert not user.check_password("wrongpass")
+
+
+@pytest.mark.day(13)
+def test_register_redirects_authenticated_user(client, scenario):
+    # ログイン中に /register を開くと、/login と同じくトップへ送り返す
+    scenario.login(client, "member")
+    response = client.get("/register")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")

@@ -31,6 +31,7 @@ zip-export:
 		-x ".gemini/*" \
 		-x ".github/*" \
 		-x ".vscode/*" \
+		-x "docs/*" \
 		-x "logs/*" \
 		-x "material/*" \
 		-x "migrations/*" \

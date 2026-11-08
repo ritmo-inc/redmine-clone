@@ -135,6 +135,14 @@ def create():
     # 選択肢に無いプロジェクト・担当者は validate_on_submit が弾く
     form = _task_form(projects)
     if form.validate_on_submit():
+        # 担当者は、入れ先プロジェクトのメンバーか管理者だけ（見られない人には渡せない）
+        project = db.session.get(Project, form.project_id.data)
+        assignee = db.session.get(User, form.assignee_id.data or 0)
+        if assignee and not (
+            assignee.is_admin or (project and project.is_member(assignee))
+        ):
+            flash("担当者は、そのプロジェクトのメンバーから選んでください。", "error")
+            return render_template("task/new.html", form=form)
         try:
             new_task = Task()
             new_task.title = form.title.data
@@ -187,6 +195,20 @@ def edit(task_id):
     form = _task_form(_accessible_projects())
 
     if form.validate_on_submit():
+        # 担当者は、入れ先プロジェクトのメンバーか管理者だけ（create と同じ決まり）
+        project = db.session.get(Project, form.project_id.data or 0)
+        assignee = db.session.get(User, form.assignee_id.data or 0)
+        if assignee and not (
+            assignee.is_admin or (project and project.is_member(assignee))
+        ):
+            flash("担当者は、そのプロジェクトのメンバーから選んでください。", "error")
+            return render_template(
+                "task/edit.html",
+                task=task,
+                form=form,
+                title="タスクの編集",
+                button_text="更新",
+            )
         try:
             # フォームからデータを取得して更新
             task.title = form.title.data

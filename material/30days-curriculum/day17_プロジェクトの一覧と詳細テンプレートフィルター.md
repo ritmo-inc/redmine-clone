@@ -136,8 +136,10 @@ def check_project_access(project):
 @project_bp.route("/")
 @login_required
 def list_projects():
-    # 現在のユーザーがアクセスできるプロジェクトを取得
-    query = db.select(Project).filter(Project.members.any(id=current_user.id))
+    # 現在のユーザーがアクセスできるプロジェクトを取得（管理者は全件、それ以外は自分がメンバーのプロジェクト）
+    query = db.select(Project)
+    if not current_user.is_admin:
+        query = query.filter(Project.members.any(id=current_user.id))
     projects = db.session.execute(query.order_by(Project.name)).scalars().all()
 
     return render_template("project/list.html", projects=projects)
@@ -145,7 +147,7 @@ def list_projects():
 
 `check_project_access` の下に空行を 2 行あけて書きます。
 
-`Project.members.any(id=current_user.id)` は「メンバーの中にこの `id` の人が 1 人でもいるプロジェクト」という探す条件です。SQLAlchemy が中間テーブル `project_members` を通って探す命令を組み立てます。一覧には自分がメンバーとして入っているプロジェクトだけが名前の順に並びます。
+`Project.members.any(id=current_user.id)` は「メンバーの中にこの `id` の人が 1 人でもいるプロジェクト」という探す条件です。SQLAlchemy が中間テーブル `project_members` を通って探す命令を組み立てます。一覧には自分がメンバーとして入っているプロジェクトだけが名前の順に並びます。ただし管理者だけは `is_admin` でこの絞り込みを飛ばすので、全部のプロジェクトが並びます。Day 19 の `_accessible_projects` と同じ考え方です。管理者はどのプロジェクトも詳細・編集・削除ができるので、一覧からたどれないとその権限を使う道がありません。
 
 一覧では `check_project_access` を呼びません。探す条件で初めから絞れば表から読む行が少なくて済みます。全部のプロジェクトを取ってから 1 つずつ確かめるより速く終わります。
 
