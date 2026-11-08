@@ -1,10 +1,11 @@
 name: CI
 
+# なぜ: 作業は develop へ PR で入る。main だけで動かすと、develop に入る変更が一度も検査されない（R-11）。
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -53,3 +54,7 @@ jobs:
 
       - name: Local and cloud CI checks
         run: bash script/ci-fast.sh
+
+      # なぜ: lint だけではアプリの振る舞いを見ない。tests/conftest.py が memory DB に向くことを確かめてから走る
+      - name: Tests
+        run: poetry run pytest -q
