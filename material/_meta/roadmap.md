@@ -42,12 +42,16 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 - **Claude Design でリデザインした**: ユーザーの指示「claude design でリデザインを先に行ってからそのまま自律的に作業に入って」で、R2a の tokens を元に
   Claude Design のキャンバス（https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ）に主要8画面を描いた。ソースは `docs/design/claude-design/`。
   この指示を Design Freeze（R-1 の承認）として扱った（`docs/design/design-spec.md` §10）
-- **R3a を実装した**: 配布の `app/static/tokens.css`・base.html・error.html と、学習者のテンプレート29本の class の付け替え（行を増やさない方針。§11）。
-  pytest 195 passed・ci-fast 緑・check_day_budget 緑。app-triage.md 末尾「v0.2 デザインの実装 R3a」
-- **教材を新デザインに合わせた**: 各 Day のテンプレートのブロック（replay で照合）、Day03・06 の base.html の読み方、Day12〜29 の class の説明、
-  Day01 の完成品ツアー（6画面と作る日の表）、Day30 の着せ替えの Step（概念「CSS の変数」。check_day_budget の policy に `celebration_concepts_allowed`）
-- **画像を撮り直した**: アプリの画面の画像を Day の終わりの reader-tree で撮り直した（撮影の道具はセッションの scratchpad にあった。必要なら `scripts/` へ移す）
-- 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した
+- **R3a を実装した**: 配布の `app/static/tokens.css`・base.html・error.html と、学習者のテンプレート29本の class の付け替え（行を増やさない方針。§11）
+- **デザインを詰め直した**（ユーザーの追加の指示「task-app よりも上を目指す」「デザインを固めてから作業に入る」）: 5観点の批評→3案→3人の審査→統合案を当て、
+  全48画面（PC 幅・スマートフォン幅）の審査で反証を通った44件を直した。キャンバスも確定デザインで描き直した（design-spec §12）。
+  学習者の行が増えたのは Day28 のダッシュボード（完了率のカード）だけ
+- **教材を新デザインに合わせた**: 各 Day のテンプレートのブロック（replay で全 Day・付録とも問題 0）、Day03・06 の base.html の読み方、Day12〜30 の class の説明、
+  Day01 の完成品ツアー（6画面と作る日の表）、Day28 のダッシュボードの節（4ブロック）、Day30 の着せ替えの Step（概念「CSS の変数」。check_day_budget の policy に `celebration_concepts_allowed`）
+- **画像を撮り直した**: アプリの画面の画像87枚を Day の終わりの reader-tree で撮り直した（`scripts/screenshots/`。README に使い方）
+- 検査: pytest 195 passed・ci-fast 緑・check_day_budget 緑・check_scaffold_zip_sync 緑・textlint 0・replay --all 問題 0
+- Gate 3（Day01・03・06・28・30 の通し読み）は BLOCKER 0。MINOR は直した
+- 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した。draft PR は #160
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
