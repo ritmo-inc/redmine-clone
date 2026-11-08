@@ -29,6 +29,20 @@ distribution:
   - zip
   - starter-per-day
   manifest_product: redmine-clone
+replay:
+  # reader-tree の bare の写し（build/ にあり、この機械にしか無い。progress.json の resume で作り直す）。
+  # Python 3.14 を PATH の先頭に置いて動かす（学習者は Day01 で 3.14 を入れる）
+  kind: git
+  root: ../../build/reader-tree.git
+  pattern: day-{nn}-end
+  setup:
+  - [cp, .env.example, .env]
+  - [poetry, run, flask, db, upgrade]
+  paths:
+    30:
+      /: 200
+      /health: 200
+      /projects/: 302
 qa:
   budget_approved:
     12:
