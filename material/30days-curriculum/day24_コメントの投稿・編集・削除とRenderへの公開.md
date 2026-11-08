@@ -390,6 +390,9 @@ app/
 
 #### コメントの一覧
 
+`{% for comment in comments %}` から `{% endfor %}` までは 1 つのまとまりです。編集・削除のボタンが 2 つに分かれたので 27 行とほかのブロックより長めですが、途中で切らずに載せています。
+
+<!-- code-block-length-exception: complete-copy-unit -->
 ```html
 {# filepath: app/templates/task/detail.html #}
 {# ◆ block content を置き換え #}
@@ -401,8 +404,10 @@ app/
   <div class="border-bottom pb-2 mb-2">
     <strong>{{ comment.user.name }}</strong>
     <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-    {% if comment.user_id == current_user.id or current_user.is_admin %}
+    {% if comment.can_edit(current_user) %}
     <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
+    {% endif %}
+    {% if comment.can_delete(current_user) %}
     <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}" class="d-inline"
       onsubmit="return confirm('本当にこのコメントを削除しますか？')">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -422,16 +427,17 @@ app/
 
 `{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
 
-`{% if comment.user_id == current_user.id or current_user.is_admin %}` で、「編集」と「削除」を出す人を決めます。条件は `can_edit` と同じ 2 人（書いた本人と管理者）です。
+`{% if comment.can_edit(current_user) %}` と `{% if comment.can_delete(current_user) %}` で、「編集」と「削除」を出す人を決めます。テンプレートからモデルのメソッドをそのまま呼んでいるので、条件はビュー関数が確かめるのと一字も違いません。`can_edit` は書いた本人と管理者、`can_delete` はそれにタスクを作った人を足した 3 人です。
 
 | 見ている人 | 自分のコメント | ほかの人のコメント |
 |-----------|--------------|------------------|
 | 一般のユーザー | 編集・削除が出る | 何も出ない |
+| タスクを作った人 | 編集・削除が出る | 削除だけ出る |
 | 管理者 | 編集・削除が出る | 編集・削除が出る |
 
-`can_delete` はタスクを作った人にも削除を許していますが、ボタンを出す条件は編集と同じ 2 人です。タスクを作った人の画面には、ほかの人のコメントの「削除」は出ません。
+タスクを作った人には、ほかの人のコメントにも「削除」が出ます。自分のタスクの欄は自分で片付けられるようにするためです。`can_edit` にタスクを作った人はいないので、「編集」は出ません。
 
-この `if` は見せ方を決めるだけです。Step 1 で書いたとおり、送られた操作を止めるのはビュー関数の `can_edit` と `can_delete` です。
+この `if` は見せ方を決めるだけです。Step 1 で書いたとおり、送られた操作を止めるのはビュー関数の `can_edit` と `can_delete` です。テンプレートが同じメソッドを呼ぶので、見せる側と止める側がずれることはありません。
 
 削除のフォームは、Day 22 のメンバーを外すボタンと同じ作りです。`onsubmit="return confirm(…)"` で確かめの小窓を出し、「キャンセル」なら送りません。`csrf_token()` は合言葉を書き出す関数で、フォームクラスを使わないボタンだけのフォームで使います。
 

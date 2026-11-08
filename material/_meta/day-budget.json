@@ -1,7 +1,7 @@
 {
   "meta": {
     "status": "30日の日割り（Phase 3.6b）。2026-10-30 のユーザー決定（30日・機能は全部残す・1日の上限は変えない・S1〜S21 を app/ に入れる）を反映した。行数は scratchpad の gen30.py が作業ツリーの実ファイルから数えている。ゲート（引数なし）で app/・tests/ と突き合わせる",
-    "repo_head": "8fd99c0",
+    "repo_head": "5400080",
     "measured_on": "2026-10-30",
     "limits": {
       "copy_lines": 200,
@@ -28,9 +28,9 @@
       }
     },
     "totals": {
-      "nonblank_now": 2781,
-      "physical_now": 3295,
-      "nonblank_planned": 2748,
+      "nonblank_now": 2813,
+      "physical_now": 3328,
+      "nonblank_planned": 2780,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
     },
@@ -650,7 +650,6 @@
       "files": [],
       "copy_lines": 0,
       "file_count": 0,
-      "test_markers": [],
       "steps": [
         {
           "title": "エディタとターミナルを開く",
@@ -683,7 +682,6 @@
       "files": [],
       "copy_lines": 0,
       "file_count": 0,
-      "test_markers": [],
       "steps": [
         {
           "title": "if と for",
@@ -722,7 +720,6 @@
       "files": [],
       "copy_lines": 0,
       "file_count": 0,
-      "test_markers": [],
       "steps": [
         {
           "title": "Poetry を入れて配布物を poetry install する",
@@ -788,7 +785,6 @@
       ],
       "copy_lines": 4,
       "file_count": 1,
-      "test_markers": [],
       "steps": [
         {
           "title": "Git を入れて git --version で版を確かめる（prework の確認）",
@@ -883,7 +879,6 @@
       ],
       "copy_lines": 26,
       "file_count": 2,
-      "test_markers": [],
       "steps": [
         {
           "title": "配布の .env.example を .env に写して SECRET_KEY を入れる",
@@ -995,7 +990,6 @@
       ],
       "copy_lines": 17,
       "file_count": 3,
-      "test_markers": [],
       "steps": [
         {
           "title": "main_bp とトップのルートを書く",
@@ -1087,7 +1081,6 @@
       ],
       "copy_lines": 28,
       "file_count": 2,
-      "test_markers": [],
       "steps": [
         {
           "title": "403・404・500 のハンドラを書く",
@@ -1353,7 +1346,6 @@
       ],
       "copy_lines": 9,
       "file_count": 2,
-      "test_markers": [],
       "steps": [
         {
           "title": "Migrate を create_app に足す",
@@ -1557,7 +1549,6 @@
       ],
       "copy_lines": 78,
       "file_count": 1,
-      "test_markers": [],
       "steps": [
         {
           "title": "3つのフォームクラスを書く",
@@ -1635,8 +1626,8 @@
             ]
           ],
           "lines": 54,
-          "file_lines_now": 211,
-          "file_lines_planned": 211
+          "file_lines_now": 213,
+          "file_lines_planned": 213
         },
         {
           "path": "app/templates/user/login.html",
@@ -1811,9 +1802,9 @@
             "edit_profile",
             "change_password"
           ],
-          "lines": 80,
-          "file_lines_now": 211,
-          "file_lines_planned": 211
+          "lines": 82,
+          "file_lines_now": 213,
+          "file_lines_planned": 213
         },
         {
           "path": "app/templates/user/register.html",
@@ -1849,10 +1840,11 @@
         }
       ],
       "note": "ナビの『登録』『ログアウト』『プロフィール』は Day14 に足す。この Day は /register と /profile を URL で開く",
-      "copy_lines": 152,
+      "copy_lines": 154,
       "file_count": 5,
       "test_markers": [
         "tests/test_basic_auth.py::TestBasicAuth::test_register_page_loads",
+        "tests/test_basic_auth.py::test_register_redirects_authenticated_user",
         "tests/test_boundaries.py::test_edit_profile_length_boundary",
         "tests/test_boundaries.py::test_register_counts_email_length_after_lower",
         "tests/test_boundaries.py::test_register_email_boundary",
@@ -2511,9 +2503,9 @@
               10
             ]
           ],
-          "lines": 55,
-          "file_lines_now": 228,
-          "file_lines_planned": 228
+          "lines": 57,
+          "file_lines_now": 230,
+          "file_lines_planned": 230
         },
         {
           "path": "app/templates/project/list.html",
@@ -2529,13 +2521,13 @@
               18
             ],
             [
-              27,
-              34
+              29,
+              36
             ]
           ],
           "lines": 25,
-          "file_lines_now": 34,
-          "file_lines_planned": 34
+          "file_lines_now": 36,
+          "file_lines_planned": 36
         },
         {
           "path": "app/templates/project/detail.html",
@@ -2551,25 +2543,25 @@
               14
             ],
             [
-              22,
-              23
+              24,
+              25
             ],
             [
-              25,
-              27
+              27,
+              29
             ],
             [
-              29,
-              37
+              31,
+              39
             ],
             [
-              44,
-              45
+              46,
+              47
             ]
           ],
           "lines": 29,
-          "file_lines_now": 41,
-          "file_lines_planned": 41
+          "file_lines_now": 43,
+          "file_lines_planned": 43
         },
         {
           "path": "app/__init__.py",
@@ -2603,9 +2595,12 @@
         }
       ],
       "note": "作成の画面は Day18。この Day は Day9 の flask shell でプロジェクトを入れて、一覧と詳細に出す。一覧の編集・削除と詳細のボタンは、そのビューを書く Day に足す",
-      "copy_lines": 132,
+      "copy_lines": 134,
       "file_count": 4,
-      "test_markers": [],
+      "test_markers": [
+        "tests/test_routes.py::test_admin_sees_all_projects_in_list",
+        "tests/test_routes.py::test_member_list_still_excludes_other_projects"
+      ],
       "steps": [
         {
           "title": "一覧と詳細のビューを書く",
@@ -2709,8 +2704,8 @@
             ]
           ],
           "lines": 86,
-          "file_lines_now": 228,
-          "file_lines_planned": 228
+          "file_lines_now": 230,
+          "file_lines_planned": 230
         },
         {
           "path": "app/templates/project/_form.html",
@@ -2747,15 +2742,15 @@
             ],
             [
               19,
-              26
+              28
             ]
           ],
-          "lines": 9,
-          "file_lines_now": 34,
-          "file_lines_planned": 34
+          "lines": 11,
+          "file_lines_now": 36,
+          "file_lines_planned": 36
         }
       ],
-      "copy_lines": 127,
+      "copy_lines": 129,
       "file_count": 5,
       "test_markers": [
         "tests/test_boundaries.py::test_create_project_allows_newlines_in_description",
@@ -2922,13 +2917,13 @@
               22
             ],
             [
-              162,
-              162
+              170,
+              170
             ]
           ],
-          "lines": 105,
-          "file_lines_now": 356,
-          "file_lines_planned": 356
+          "lines": 113,
+          "file_lines_now": 378,
+          "file_lines_planned": 378
         },
         {
           "path": "app/templates/task/_form.html",
@@ -2982,22 +2977,24 @@
               51
             ],
             [
-              105,
-              106
+              107,
+              108
             ]
           ],
           "lines": 30,
-          "file_lines_now": 100,
-          "file_lines_planned": 100
+          "file_lines_now": 102,
+          "file_lines_planned": 102
         }
       ],
       "note": "タスク詳細の編集・完了の切り替え・削除のボタンは Day20、作成画面の『キャンセル』（タスク一覧へ）は Day22 に足す",
-      "copy_lines": 160,
+      "copy_lines": 168,
       "file_count": 5,
       "test_markers": [
         "tests/test_routes.py::TestTaskRoutes::test_create_task_get",
         "tests/test_routes.py::TestTaskRoutes::test_create_task_post",
         "tests/test_routes.py::TestTaskRoutes::test_task_detail",
+        "tests/test_routes.py::test_create_task_accepts_member_or_admin_assignee",
+        "tests/test_routes.py::test_create_task_rejects_non_member_assignee",
         "tests/test_routes.py::test_create_task_rejects_project_outside_membership",
         "tests/test_routes.py::test_create_task_without_project_goes_to_project_list",
         "tests/test_routes.py::test_task_detail_of_other_project_goes_to_project_list"
@@ -3083,9 +3080,9 @@
             "delete",
             "toggle_task_complete"
           ],
-          "lines": 91,
-          "file_lines_now": 356,
-          "file_lines_planned": 356
+          "lines": 105,
+          "file_lines_now": 378,
+          "file_lines_planned": 378
         },
         {
           "path": "app/templates/task/edit.html",
@@ -3106,8 +3103,8 @@
             ]
           ],
           "lines": 20,
-          "file_lines_now": 100,
-          "file_lines_planned": 100
+          "file_lines_now": 102,
+          "file_lines_planned": 102
         },
         {
           "path": "app/core/exceptions.py",
@@ -3138,7 +3135,7 @@
           "file_lines_planned": 157
         }
       ],
-      "copy_lines": 153,
+      "copy_lines": 167,
       "file_count": 5,
       "test_markers": [
         "tests/test_issue93_additions.py::test_task_detail_has_complete_and_reopen_button",
@@ -3148,6 +3145,7 @@
         "tests/test_routes.py::test_create_and_edit_task_with_due_date",
         "tests/test_routes.py::test_create_task_with_too_long_description_shows_error",
         "tests/test_routes.py::test_delete_task_returns_to_its_project",
+        "tests/test_routes.py::test_edit_task_rejects_non_member_assignee",
         "tests/test_routes.py::test_edit_task_sets_updated_at_in_utc",
         "tests/test_routes.py::test_toggle_task_complete_hides_exception_text"
       ],
@@ -3240,8 +3238,8 @@
             "bulk_complete"
           ],
           "lines": 89,
-          "file_lines_now": 356,
-          "file_lines_planned": 356
+          "file_lines_now": 378,
+          "file_lines_planned": 378
         },
         {
           "path": "app/templates/task/list.html",
@@ -3409,8 +3407,8 @@
             "remove_member"
           ],
           "lines": 87,
-          "file_lines_now": 228,
-          "file_lines_planned": 228
+          "file_lines_now": 230,
+          "file_lines_planned": 230
         },
         {
           "path": "app/templates/project/members.html",
@@ -3427,16 +3425,16 @@
           "range": [
             [
               15,
-              21
+              23
             ],
             [
-              39,
-              43
+              41,
+              45
             ]
           ],
-          "lines": 12,
-          "file_lines_now": 41,
-          "file_lines_planned": 41
+          "lines": 14,
+          "file_lines_now": 43,
+          "file_lines_planned": 43
         },
         {
           "path": "app/templates/task/new.html",
@@ -3453,10 +3451,11 @@
           "file_lines_planned": 11
         }
       ],
-      "copy_lines": 147,
+      "copy_lines": 149,
       "file_count": 4,
       "test_markers": [
         "tests/test_boundaries.py::test_project_detail_delete_confirm_says_tasks_go_too",
+        "tests/test_routes.py::test_non_creator_member_sees_no_edit_delete_buttons",
         "tests/test_routes.py::test_project_delete_is_post_form_with_confirm",
         "tests/test_security.py::test_member_name_is_not_put_into_confirm_script"
       ],
@@ -3680,16 +3679,16 @@
           "range": [
             [
               80,
-              97
+              99
             ],
             [
-              99,
-              104
+              101,
+              106
             ]
           ],
-          "lines": 24,
-          "file_lines_now": 100,
-          "file_lines_planned": 100
+          "lines": 26,
+          "file_lines_now": 102,
+          "file_lines_planned": 102
         },
         {
           "path": "app/__init__.py",
@@ -3726,7 +3725,7 @@
           "file_lines_planned": 39
         }
       ],
-      "copy_lines": 147,
+      "copy_lines": 149,
       "file_count": 5,
       "test_markers": [
         "tests/test_boundaries.py::test_add_comment_rejects_control_chars",
@@ -3737,7 +3736,8 @@
         "tests/test_comments.py::test_empty_comment_returns_to_task_without_saving",
         "tests/test_comments.py::test_member_can_post_comment",
         "tests/test_comments.py::test_other_user_cannot_edit_or_delete_comment",
-        "tests/test_comments.py::test_outsider_cannot_post_comment"
+        "tests/test_comments.py::test_outsider_cannot_post_comment",
+        "tests/test_comments.py::test_task_creator_sees_delete_button_on_others_comment"
       ],
       "steps": [
         {
@@ -3822,8 +3822,8 @@
             "edit_user"
           ],
           "lines": 77,
-          "file_lines_now": 211,
-          "file_lines_planned": 211
+          "file_lines_now": 213,
+          "file_lines_planned": 213
         },
         {
           "path": "app/templates/user/list.html",
@@ -4006,8 +4006,8 @@
             ]
           ],
           "lines": 71,
-          "file_lines_now": 356,
-          "file_lines_planned": 356
+          "file_lines_now": 378,
+          "file_lines_planned": 378
         },
         {
           "path": "app/templates/task/time_tracking.html",
@@ -4028,8 +4028,8 @@
             ]
           ],
           "lines": 26,
-          "file_lines_now": 100,
-          "file_lines_planned": 100
+          "file_lines_now": 102,
+          "file_lines_planned": 102
         }
       ],
       "copy_lines": 178,
@@ -4534,7 +4534,6 @@
       "files": [],
       "copy_lines": 0,
       "file_count": 0,
-      "test_markers": [],
       "steps": [
         {
           "title": "30日で作ったものを画面とコードで振り返る",

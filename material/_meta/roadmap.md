@@ -3,8 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-01（作業ブランチ `claude/redmine-clone-teaching-material-ewgl8o`。PR #144 の branch `ccr-2d4474a7-dcepn3` の上に重ねた draft PR #145）
-- push 先はこの作業ブランチ（#145）。`ccr-2d4474a7-dcepn3`（#144）へ直接 push しない。どこまで push したかは PR #144 の「引き継ぎ:」のコメントの head を見る
+- 最終更新: 2026-11-08（v0.2 計画の R1＋権限の不整合修正。ブランチ `r1/screen-matrix-and-budget`。#144・#145 は merge 済みで develop が最新）
+- push 先は作業ブランチ `r1/screen-matrix-and-budget`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
   2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
@@ -37,7 +37,25 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-01）
+## 現在地（2026-11-08）
+
+- v0.2 計画（`G:\マイドライブ\ダウンロード\2026-11-08-redmineclone-curriculum-plan.md` 第12版。リポジトリ内の版は draft PR #155 の第11版）をユーザーが承認
+- R1 実測: `docs/design/screen-matrix.md`（ルート41本×ロール5種×状態5種）と `docs/design/day-impact-and-budget.md` を b8a1eb5 で commit
+- F-1〜F-5（権限と画面の不整合）を app/ と教材（day13・17・18・19・20・22・24）で直した。テスト8本追加で 195 passed。
+  詳細は app-triage.md 末尾「v0.2 権限・画面の不整合の修正」
+- F-6（403 vs flash+redirect の不統一）は v0.2 デザイン工程で決める（screen-matrix.md に記録）
+- day-budget.json・plan30.py（range のずれと TEST_DAY）・scaffold-manifest.json（docs/** を除外）・Makefile（-x docs/*）を同期
+- 検査: ci-fast 緑・pytest 195・textlint 0・check_day_budget 緑・check_scaffold_zip_sync 緑・check_step_length 緑
+- reader-tree はこの機械に未構築。直した Day（13・17・18・19・20・22・24）の fix-step は再構築後に行う
+
+## 次の一手（上から順に。判断待ちの物は飛ばす）
+
+1. この作業単位を commit し、作業ブランチへ push・draft PR を作る
+2. v0.2 計画の R2 以降（直積表を元にしたデザイン案 → 計画書 v12 の工程表どおり）
+3. reader-tree を再構築し、直した Day の fix-step → `verify N` → `replay --all` で問題 0 を確かめる
+4. 全検査の後に PR の本文を更新する（draft のまま）
+
+## 以前の現在地（2026-11-01）
 
 - 教材: Day01〜30 の本文と付録2本（`appendix_01_目次.md`・`appendix_02_用語集.md`）が commit 済み。`replay --all` は全 Day と付録で問題 0
 - `app/`: F8〜F11（next のオープンリダイレクトの残り・長い名前とメールの 500・管理者の編集の名前の重複・検索の 500）、
@@ -52,7 +70,7 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 **動いているかの見分け方**: `git status --short` で教材のフォルダに未 commit の Day がある、
 または `flock -n build/locks/commit.lock true` が 1 を返す → 誰かが書いている。その Day に触らない。
 
-## 次の一手（上から順に。判断待ちの物は飛ばす）
+以前の次の一手（2026-11-01。v0.2 計画に移ったので履歴として残す）:
 
 1. 局長確認の答えを待つ間にできること: Gate 3 の3回目（BLOCKER 0 を確かめる。直し続けた後なので、新しい読み手で読む）
 2. 局長確認（PR #144 のコメント）の答えを反映する。とくに #145 の取り込み方、healthCheckPath を Day 28 で足すか、utcnow を直すか、コメントの削除ボタンと can_delete の食い違い

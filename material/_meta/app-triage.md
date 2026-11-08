@@ -545,3 +545,18 @@ PostgreSQL は文字列の値に `\x00` を受け付けず、登録・プロジ�
   仕組み（例: 値を見る小さな関数）を組織決定してから足す。
 - `PasswordField` の値も制御文字で断る。`generate_password_hash` は `\x00` を通すので、SQLite では制御文字入りの
   パスワードが保存できていた。PostgreSQL でもハッシュ後は平文が DB に行かないため落ちないが、入口でそろえた。
+
+## v0.2 権限・画面の不整合の修正（2026-11-08・R1 で発見。計画承認後に実施）
+
+R1（画面マトリクス `docs/design/screen-matrix.md`）で見つかった権限と画面の不整合 F-1〜F-5 を直した。
+S1〜S21 の外で振る舞いが変わるので記録する。
+
+- **register に is_authenticated ガードが無い**（F-1）: ログイン中でも登録画面が出た。`login` と同じ 2 行を先頭に足し、ログイン中は `main.index` へ送る。
+- **list_projects が管理者にも自分のプロジェクトしか出さない**（F-2）: 管理者は詳細・編集・削除ができるのに一覧からたどれなかった。`_accessible_projects`（task.py）と同じく、`is_admin` では絞り込みを飛ばす形にした。
+- **project/detail・list が編集・削除ボタンを無条件に出していた**（F-3）: 非作成者メンバーは押すと拒否されるだけのボタンが見えた。`{% if current_user.is_admin or project.created_by == current_user.id %}` で囲み、サーバーの `edit`・`delete` と同じ条件で出す。
+- **task/detail のコメント削除ボタンが can_delete とずれていた**（F-4）: テンプレは「作者・管理者」、サーバは「作者・タスク作成者・管理者」。`comment.can_edit(current_user)`・`comment.can_delete(current_user)` をテンプレから直接呼ぶ形にして、見せる側と止める側を同一条件にした。
+- **非メンバーを担当者にできる**（F-5）: `_task_form` は全アクティブユーザーを choices に入れ、非メンバーはタスクを開けない。`create`・`edit` で `validate_on_submit` 後に `project.is_member(assignee) or is_admin` を確かめ、違えばフラッシュしてフォームに戻す。project_id=0 が create で DB に入る道もこれで閉じた。
+- **F-6（権限なしの UX が abort(403) と flash+redirect で不統一）は未修正**: 統一方向は教材設計の判断（v0.2 デザイン工程で決める）。screen-matrix.md に記録。
+- 教材: day13（register ブロックと説明）・day17（list_projects ブロックと説明2節）・day18（list.html ボタン 10 行・足し方表・説明）・day19（create ブロック 24 行・説明）・day20（edit ブロック・説明）・day22（detail.html ボタン 9 行・説明）・day24（コメントの if ブロック・表・説明）を写し直した。
+- テスト: 8 本追加。register 送り返し・管理者/メンバーの一覧・非作成者メンバーのボタン非表示・タスク作成者の他人コメント削除ボタン・非メンバー担当者の拒否（create/edit）・メンバー/管理者担当者の受理。195 passed。
+- reader-tree: 上記 Day の fix-step が要る（build/ はこの機械に未構築。roadmap の手順で再構築した後に verify N で確かめる）。

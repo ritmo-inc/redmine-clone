@@ -303,14 +303,23 @@ def create():
 
 #### 送られた内容でタスクを作る
 
-`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みです。`form = _task_form(projects)` の行と `return render_template(…)` の行の間に 16 行が入ります。
+`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みで、`form = _task_form(projects)` の行から `return render_template(…)` の行まで 29 行です。担当者の確かめが入ったのでほかのブロックより長めですが、1 つのまとまりなので途中で切らずに載せています。
 
+<!-- code-block-length-exception: complete-copy-unit -->
 ```python
 # filepath: app/routes/task.py
 # ◆ create を置き換え
 # ...
     form = _task_form(projects)
     if form.validate_on_submit():
+        # 担当者は、入れ先プロジェクトのメンバーか管理者だけ（見られない人には渡せない）
+        project = db.session.get(Project, form.project_id.data)
+        assignee = db.session.get(User, form.assignee_id.data or 0)
+        if assignee and not (
+            assignee.is_admin or (project and project.is_member(assignee))
+        ):
+            flash("担当者は、そのプロジェクトのメンバーから選んでください。", "error")
+            return render_template("task/new.html", form=form)
         try:
             new_task = Task()
             new_task.title = form.title.data
@@ -328,6 +337,8 @@ def create():
 
     return render_template("task/new.html", form=form)
 ```
+
+`validate_on_submit()` が通ったら、保存の前に担当者を 1 回だけ確かめます。担当者は選んだプロジェクトのメンバーか管理者に限ります。プロジェクトに入っていない人はタスクの画面を開けないので、担当者にしてもその人には見えません。`db.session.get(User, …)` で担当者を探し、見つかれば `is_member` でメンバーかを調べます。`form.assignee_id.data or 0` は「選んでいなければ `0`」にする決まりで、`0` の人はいないので `assignee` は `None` になり、確かめは通り抜けます。
 
 2 回目は、残りの項目を入れる 6 行です。`new_task.description = …` の行と、空行をはさんだ `db.session.add(new_task)` の行の間に入ります。
 

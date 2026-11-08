@@ -29,8 +29,10 @@ def check_project_access(project):
 @project_bp.route("/")
 @login_required
 def list_projects():
-    # 現在のユーザーがアクセスできるプロジェクトを取得
-    query = db.select(Project).filter(Project.members.any(id=current_user.id))
+    # 現在のユーザーがアクセスできるプロジェクトを取得（管理者は全件、それ以外は自分がメンバーのプロジェクト）
+    query = db.select(Project)
+    if not current_user.is_admin:
+        query = query.filter(Project.members.any(id=current_user.id))
     projects = db.session.execute(query.order_by(Project.name)).scalars().all()
 
     return render_template("project/list.html", projects=projects)

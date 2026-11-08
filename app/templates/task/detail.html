@@ -82,8 +82,10 @@
   <div class="border-bottom pb-2 mb-2">
     <strong>{{ comment.user.name }}</strong>
     <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-    {% if comment.user_id == current_user.id or current_user.is_admin %}
+    {% if comment.can_edit(current_user) %}
     <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
+    {% endif %}
+    {% if comment.can_delete(current_user) %}
     <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}" class="d-inline"
       onsubmit="return confirm('本当にこのコメントを削除しますか？')">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />

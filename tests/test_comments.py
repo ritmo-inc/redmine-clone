@@ -145,3 +145,24 @@ def test_delete_project_with_commented_task_deletes_comments(client, scenario):
     db.session.expire_all()
     assert db.session.get(Project, scenario.project_id) is None
     assert _comments(scenario.task_id) == []
+
+
+@pytest.mark.day(24)
+def test_task_creator_sees_delete_button_on_others_comment(client, scenario):
+    # can_delete は「作者・タスク作成者・管理者」。タスク作成者には他人のコメントの
+    # 削除ボタンが出る（編集は作者と管理者だけ）
+    from app.models.comment import Comment
+    from app.models.user import User
+
+    admin = db.session.get(User, scenario.admin_id)
+    comment = Comment()
+    comment.task_id = scenario.task_id
+    comment.user_id = admin.id
+    comment.content = "admin が書いたコメント"
+    db.session.add(comment)
+    db.session.commit()
+
+    scenario.login(client, "member")
+    html = client.get(f"/tasks/{scenario.task_id}/").get_data(as_text=True)
+    assert f"/comments/{comment.id}/delete" in html
+    assert f"/comments/{comment.id}/edit" not in html
