@@ -729,7 +729,7 @@ poetry run flask run --debug
 
 `http://127.0.0.1:5000/users` を開きます。taro の行の「詳細」を押します。
 
-![見出しが taro で、メールアドレスと編集のボタンが並んだユーザー詳細](./screenshots/day25/user-detail.png)
+![見出しが taro で、その下の白いカードにメールアドレス、さらに下に灰色の枠の編集のボタンが出たユーザー詳細](./screenshots/day25/user-detail.png)
 
 見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `はなこ (Admin)` になります。自分のユーザーの名前の後ろに ` (Admin)` が付いた形です。作者の手元の名前は `hanako` なので、`hanako (Admin)` と出ました。確かめたら Ctrl+C で止めます。
 
@@ -896,7 +896,7 @@ poetry run flask run --debug
 
 右上の「ログアウト」を押して taro でログインし直します。
 
-![taro でログインしたトップページ。ナビにユーザーのリンクが無い](./screenshots/day25/nav-taro.png)
+![taro でログインしたトップページ。緑の枠で「おかえりなさい、taroさん！」が出て、ナビにユーザーのリンクが無い](./screenshots/day25/nav-taro.png)
 
 ナビに「ユーザー」が出ません。アドレスバーに `http://127.0.0.1:5000/users` と打つとトップページに戻されて「管理者権限が必要です。」が出ます。
 
