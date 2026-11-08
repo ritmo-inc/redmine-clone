@@ -465,7 +465,7 @@ app/templates/user/
 
 まず間違った入力を送ります。ユーザー名に `hanako`、メールアドレスに `hanako@example.com` を入れます。パスワードに `himitsu123`、確認に `himitsu124` を入れて「登録」を押します。
 
-![パスワードの確認が違うと、欄の下にエラーの文が出る](./screenshots/day13/register-error.png)
+![パスワードの確認が違うと登録画面に戻り、ユーザー名とメールアドレスだけが残る](./screenshots/day13/register-error.png)
 
 確認の欄の下に赤い字で「パスワードが一致しません」が出ます。アドレス欄は `/register` のままです。`validate_on_submit()` が `False` を返し、ビュー関数の最後の行の `render_template` で画面を出し直したからです。ユーザー名とメールアドレスは入れた文字が残っています。パスワードの 2 つの欄は空に戻ります。パスワードを画面に書き戻さないのは `PasswordField` の決まりです。
 
