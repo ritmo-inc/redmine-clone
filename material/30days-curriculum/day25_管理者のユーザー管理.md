@@ -474,10 +474,10 @@ flowchart TD
       <tr>
         <td><span class="user-avatar avatar-sm">{{ user.name[0] }}</span>{{ user.name }}</td>
         <td>{{ user.email }}</td>
-        <td><span class="status-badge status-{{ 'warning' if user.is_admin else 'secondary' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td>
+        <td><span class="status-badge status-{{ 'warning' if user.is_admin else 'info' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td>
         <td><span class="status-badge status-{{ 'success' if user.is_active else 'secondary' }}">{{ "アクティブ" if user.is_active else "非アクティブ" }}</span></td>
         <td>{{ user.assigned_tasks|length }} 件</td>
-        <td>
+        <td class="text-end text-nowrap">
           <a href="{{ url_for('user.view_user', user_id=user.id) }}">詳細</a>
           <a href="{{ url_for('user.edit_user', user_id=user.id) }}">編集</a>
         </td>
@@ -509,7 +509,7 @@ flowchart TD
         value="{{ filters.keyword }}">
     </div>
     <div class="col-md-2 d-grid">
-      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
+      <button type="submit" class="btn btn-outline-secondary">絞り込む</button>
     </div>
   </form>
 

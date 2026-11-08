@@ -295,8 +295,8 @@ def _distributed(old):
         e = dict(e)
         p = e.get("path")
         if p == BASE:
-            e.update(lines_now=54, distributed_lines=33, typed_lines=21,
-                     reason="Bootstrap の CDN 読み込み・レイアウト・flash の表示（33行）は、教える概念が無い。ナビの項目（21行）だけを、"
+            e.update(lines_now=54, distributed_lines=35, typed_lines=21,
+                     reason="Bootstrap・Bootstrap Icons・配布の tokens.css の読み込み、レイアウト、flash の表示（35行）は、教える概念が無い。ナビの項目（21行）だけを、"
                             "そのエンドポイントができる Day ごとに足す（Day10・12・14・21・25・29）。scaffold には、ナビの項目が空の版を入れる（Phase 3.7 で build-scaffold.sh が作る）")
         elif p == "app/seed.py":
             e["reason"] = "中身はデモ用のデータの並びで、新しい概念が無い。読者は Day28 で flask seed を実行するだけにする。seed コマンドの登録（create_app の7行）は写経"

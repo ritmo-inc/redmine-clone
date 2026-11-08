@@ -480,7 +480,7 @@ flowchart TD
 {# ... #}
     <div class="page-actions">
       {% if can_edit %}
-      <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
+      <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">編集</a>
       <form action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         {% if task.status.value == "done" %}

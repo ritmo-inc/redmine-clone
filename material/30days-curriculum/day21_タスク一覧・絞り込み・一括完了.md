@@ -473,7 +473,7 @@ flowchart TD
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="d-flex justify-content-between align-items-center mb-2">
       <span class="text-muted small">{{ tasks|length }} 件</span>
-      <button type="submit" class="btn btn-sm btn-success">選んだタスクを完了にする</button>
+      <button type="submit" class="btn btn-sm btn-outline-success">選んだタスクを完了にする</button>
     </div>
     {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
   </form>
@@ -508,7 +508,7 @@ flowchart TD
       <input type="text" class="form-control" name="keyword" value="{{ filters.keyword }}" placeholder="タイトルまたは説明">
     </div>
     <div class="col d-grid">
-      <button type="submit" class="btn btn-outline-primary text-nowrap">絞り込む</button>
+      <button type="submit" class="btn btn-outline-secondary text-nowrap">絞り込む</button>
     </div>
   </form>
 

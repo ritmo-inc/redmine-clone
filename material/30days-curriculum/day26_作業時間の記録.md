@@ -758,7 +758,7 @@ app/
   <form method="POST" class="d-flex gap-2 form-card">
     {{ quick_form.hidden_tag() }}
     {{ quick_form.quick_time(class="form-select w-auto") }}
-    <button type="submit" class="btn btn-success">記録</button>
+    <button type="submit" class="btn btn-outline-secondary">記録</button>
   </form>
 </div>
 {% endblock %}
@@ -839,10 +839,10 @@ poetry run flask run --debug
     <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <input type="hidden" name="minutes" value="{{ minutes }}" />
-      <button type="submit" class="btn btn-outline-success btn-sm">{{ label }}</button>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">{{ label }}</button>
     </form>
     {% endfor %}
-    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-primary btn-sm">作業時間を記録</a>
+    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">作業時間を記録</a>
   </div>
   {% endif %}
 
@@ -874,7 +874,7 @@ poetry run flask run --debug
 {# ... #}
   <div class="panel d-flex flex-wrap gap-2 align-items-center">
     {% if task.start_at %}
-    <span class="text-success">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
+    <span class="doing-mark">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
     <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <button type="submit" class="btn btn-warning btn-sm">停止</button>

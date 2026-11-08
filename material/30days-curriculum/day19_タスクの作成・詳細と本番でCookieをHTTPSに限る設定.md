@@ -699,7 +699,7 @@ flowchart TD
     {{ task.description|default('内容なし', true)|nl2br }}
   </div>
 
-  <table class="table detail-table mb-4">
+  <table class="table detail-table detail-aside mb-4">
     <tr><th>優先度</th><td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
     <tr><th>担当者</th><td>{{ task.assignee.name if task.assignee else '未割当' }}</td></tr>
     <tr><th>期限</th><td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</td></tr>

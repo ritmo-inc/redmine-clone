@@ -602,9 +602,9 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
   </div>
 {# ... #}
         <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
-        <td class="d-flex gap-1">
+        <td class="text-end text-nowrap">
           {% if current_user.is_admin or project.created_by == current_user.id %}
-          <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">編集</a>
+          <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">編集</a>
           <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
             onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />

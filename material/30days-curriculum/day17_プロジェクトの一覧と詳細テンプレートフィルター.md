@@ -480,7 +480,7 @@ HTML では文字の中の改行は画面で空白 1 つになります。改行
     総タスク {{ statistics.total_tasks }} 件 ／ 完了 {{ statistics.done_tasks }} 件 ／
     進行中 {{ statistics.in_progress_tasks }} 件 ／ 総作業時間 {{ statistics.total_minutes|format_time }}
   </p>
-  <div class="progress mb-4">
+  <div class="progress progress-labeled mb-4">
     <div class="progress-bar bg-success" style="width: {{ statistics.completion_rate }}%">
       {{ "%.1f"|format(statistics.completion_rate) }}%
     </div>

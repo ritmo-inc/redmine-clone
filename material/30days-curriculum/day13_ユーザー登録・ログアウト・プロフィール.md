@@ -508,7 +508,7 @@ app/templates/user/
   <table class="table detail-table mb-4">
     <tr><th>名前</th><td>{{ user.name }}</td></tr>
     <tr><th>メールアドレス</th><td>{{ user.email }}</td></tr>
-    <tr><th>役割</th><td><span class="status-badge status-{{ 'warning' if user.is_admin else 'secondary' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td></tr>
+    <tr><th>役割</th><td><span class="status-badge status-{{ 'warning' if user.is_admin else 'info' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td></tr>
     <tr><th>登録日</th><td>{{ user.created_at.strftime('%Y-%m-%d') }}</td></tr>
     <tr><th>担当タスク</th><td>{{ user.assigned_tasks|length }} 件</td></tr>
   </table>

@@ -390,7 +390,7 @@ app/
 <div class="page">
   <h1 class="page-title">作業レポート</h1>
   <p class="page-subtitle mb-4">{{ today }} の作業状況</p>
-  <table class="table detail-table mb-4">
+  <table class="table stat-table mb-4">
     <tr><th>総タスク数</th><td>{{ total_tasks }} 件</td></tr>
     <tr><th>完了タスク</th><td>{{ done_tasks }} 件</td></tr>
     <tr><th>完了率</th><td>{{ completion_rate }}%</td></tr>
@@ -467,7 +467,7 @@ app/
 <div class="page">
   <h1 class="page-title">今週のレポート</h1>
   <p class="page-subtitle mb-4">{{ week_start }} ～ {{ today }}</p>
-  <table class="table detail-table mb-4">
+  <table class="table stat-table mb-4">
     <tr><th>今週作成したタスク</th><td>{{ tasks_created }} 件</td></tr>
     <tr><th>今週完了したタスク</th><td>{{ tasks_completed }} 件</td></tr>
   </table>
@@ -478,7 +478,7 @@ app/
   {% else %}
   <div class="alert alert-warning">作成したタスクが完了したタスクより多くなっています。来週は完了に集中しましょう。</div>
   {% endif %}
-  <a href="{{ url_for('report.index') }}" class="btn btn-outline-primary">基本レポートに戻る</a>
+  <a href="{{ url_for('report.index') }}" class="btn btn-outline-secondary">基本レポートに戻る</a>
 </div>
 {% endblock %}
 ```
