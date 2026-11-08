@@ -14,7 +14,7 @@
     </h1>
     <div class="page-actions">
       {% if can_edit %}
-      <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
+      <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">編集</a>
       <form action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         {% if task.status.value == "done" %}
@@ -40,7 +40,7 @@
     {{ task.description|default('内容なし', true)|nl2br }}
   </div>
 
-  <table class="table detail-table mb-4">
+  <table class="table detail-table detail-aside mb-4">
     <tr><th>優先度</th><td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
     <tr><th>担当者</th><td>{{ task.assignee.name if task.assignee else '未割当' }}</td></tr>
     <tr><th>期限</th><td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</td></tr>
@@ -54,7 +54,7 @@
   <h2 class="section-title">作業時間</h2>
   <div class="panel d-flex flex-wrap gap-2 align-items-center">
     {% if task.start_at %}
-    <span class="text-success">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
+    <span class="doing-mark">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
     <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <button type="submit" class="btn btn-warning btn-sm">停止</button>
@@ -70,10 +70,10 @@
     <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <input type="hidden" name="minutes" value="{{ minutes }}" />
-      <button type="submit" class="btn btn-outline-success btn-sm">{{ label }}</button>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">{{ label }}</button>
     </form>
     {% endfor %}
-    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-primary btn-sm">作業時間を記録</a>
+    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">作業時間を記録</a>
   </div>
   {% endif %}
 

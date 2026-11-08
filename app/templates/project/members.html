@@ -16,8 +16,8 @@
       <tr>
         <td><span class="user-avatar avatar-sm">{{ member.name[0] }}</span>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
         <td>{{ member.assigned_tasks|selectattr("project_id", "equalto", project.id)|list|length }}</td>
-        <td><span class="status-badge status-{{ 'danger' if project.created_by == member.id else 'secondary' }}">{{ "作成者" if project.created_by == member.id else "メンバー" }}</span></td>
-        <td>
+        <td><span class="status-badge status-{{ 'warning' if project.created_by == member.id else 'info' }}">{{ "作成者" if project.created_by == member.id else "メンバー" }}</span></td>
+        <td class="text-end">
           {% if can_manage and project.created_by != member.id %}
           <form action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}" method="POST"
             onsubmit="return confirm('このメンバーをプロジェクトから外してもよろしいですか？')">
