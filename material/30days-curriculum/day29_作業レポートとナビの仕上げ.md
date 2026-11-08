@@ -405,7 +405,7 @@ app/
 {% endblock %}
 ```
 
-見出しの下の `page-subtitle` は、見出しに添える小さな灰色の文の `tokens.css` の class です。表の `detail-table` は Day 13 のプロフィールと同じ、項目名と値の 2 列の表の見た目です。
+見出しの下の `page-subtitle` は、見出しに添える小さな灰色の文の `tokens.css` の class です。表の `stat-table` は配布の `tokens.css` の class で、表の 1 行 1 行を「小さな見出しと大きな数」のタイルにして横に並べます。HTML は項目名（`<th>`）と値（`<td>`）の表のままです。
 
 表の `{{ … }}` の名前は、Step 1 の `render_template(…)` で `=` の左に書いた名前です。
 

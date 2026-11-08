@@ -438,7 +438,7 @@ flowchart TD
 
 `{# ... #}` は Jinja の書き方の「今の行のまま」の印で打ちません。`<tbody>` と `</tbody>` の行の間に 11 行を差し込みます。
 
-名前の前の `<span class="user-avatar avatar-sm">{{ member.name[0] }}</span>` は、名前の頭の 1 文字を小さな丸に入れて顔の代わりに見せる部分です。`member.name[0]` は Day 2 の文字の取り出しと同じで、名前の 1 文字目です。`user-avatar` が丸の見た目、`avatar-sm` が小さい大きさを決める `tokens.css` の class です。役割の列は Day 13 と同じ `status-badge` の札で、作成者を赤（`status-danger`）、ほかのメンバーを灰色（`status-secondary`）にします。
+名前の前の `<span class="user-avatar avatar-sm">{{ member.name[0] }}</span>` は、名前の頭の 1 文字を小さな丸に入れて顔の代わりに見せる部分です。`member.name[0]` は Day 2 の文字の取り出しと同じで、名前の 1 文字目です。`user-avatar` が丸の見た目、`avatar-sm` が小さい大きさを決める `tokens.css` の class です。役割の列は Day 13 と同じ縁取りの札で、作成者を茶（`status-warning`）、ほかのメンバーを青（`status-info`）にします。外すボタンの列の `text-end` は、ボタンを列の右端に寄せる Bootstrap の class です。
 
 `{% for %}` の中に `{% else %}` を書くとリストが空のときだけ `else` の下が出ます。作成者はプロジェクトを作った時点でメンバーへ入ります。だから普段は空になりません。それでも表が空のまま何も出ない画面を避けるために書いておきます。
 

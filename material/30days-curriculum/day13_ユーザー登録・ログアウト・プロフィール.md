@@ -528,9 +528,11 @@ app/templates/user/
 |------|------|
 | `page` | 中身の横幅の上限を決めて画面の中央に寄せ、上下左右に余白を取る |
 | `page-title` | ページの見出しの大きさと太さ |
-| `status-badge` | 文字を丸い札にする。後ろに付ける `status-warning`（茶）・`status-secondary`（灰）などで色を選ぶ |
+| `status-badge` | 文字を小さな札にする。後ろに付ける `status-warning`（茶）・`status-info`（青）などで色と形を選ぶ |
 
-役割の行の `status-{{ 'warning' if user.is_admin else 'secondary' }}` は、管理者なら `status-warning`、そうでなければ `status-secondary` になります。class の名前の一部を条件で選ぶ書き方です。
+役割の行の `status-{{ 'warning' if user.is_admin else 'info' }}` は、管理者なら `status-warning`、そうでなければ `status-info` になります。class の名前の一部を条件で選ぶ書き方です。
+
+札は 2 つの形を使い分けます。`status-warning`・`status-info`・`status-danger` は縁取りの札で、役割や優先度のような「その物の性質」に使います。`status-secondary`・`status-primary`・`status-success` は先頭に点の付いた丸い札で、未対応・進行中・完了のような「今の状態」に使います。Day 17 から出てくる札も、この決まりで形が決まります。
 
 値の 5 行のうち 3 行は、`{{ user.name }}` のような列の値をそのまま出す形ではありません。
 
