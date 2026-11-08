@@ -720,7 +720,7 @@ flowchart TD
 
 見出しの行は、`<div class="d-flex justify-content-between align-items-baseline">` の中に見出しと「すべて見る」のリンクを並べています。`d-flex` は中の物を横に並べ、`justify-content-between` は左右の端に分け、`align-items-baseline` は文字の下の線をそろえる Bootstrap のクラスです。Day 22 のプロジェクトの詳細の「タスク一覧」の見出しと同じ形です。「すべて見る」の後ろの「›」の印は `tokens.css` が付けます。
 
-`stats.project_progress` は Step 2 の `ProjectProgress` のリストです。1 つずつ `p` に入れて `p.project_name` のように名前で取り出します。名前の右には `{{ p.done_tasks }}/{{ p.total_tasks }}`（完了の数 / 全部の数）と、百分率を並べます。百分率の求め方は完了率のカードと同じです。画像の社内報なら `2 * 100 / 4` で `50` です。
+`stats.project_progress` は Step 2 の `ProjectProgress` のリストです。1 つずつ `p` に入れて `p.project_name` のように名前で取り出します。名前の右には `{{ p.done_tasks }}/{{ p.total_tasks }}`（完了の数 / 全部の数）と、百分率を並べます。百分率の求め方は完了率のカードと同じです。画像の社内報なら `1 * 100 / 3` で `33.3…` になり、`int` で小数を切り捨てて `33` です。
 
 緑の帯は Bootstrap の `progress`（帯の外枠）と `progress-bar`（中の色の付いた部分）でできています。中の部分の `style="width: 50%"` が外枠の 50% の幅まで色を塗ります。グラフを描く道具を使わずに、HTML と CSS の幅だけで進み具合を見せられます。
 
