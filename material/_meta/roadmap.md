@@ -43,12 +43,13 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 - **merge 済み**: PR #156（R1 実測＋F-1〜F-5 権限・画面の不整合修正＋教材同期）・PR #157（course-library への R2 デプロイ CI/CD。main push で semver タグ＋Release＋R2 配置）。task-app 側も PR kouiso/task-app#753 として merge 済み
 - **R2a 済み・承認待ち**: draft PR #158 — `docs/design/` に tokens.css（約430行）・配布マクロ6本・モック25画面・Day別増分表・仕様書・screen-matrix のデザイン対応（空き0）。F-6 は「GET 拒否→abort(403)・処理拒否→flash+redirect」に統一する案で提示
 - day-budget.json・plan30.py・scaffold-manifest.json（docs/** 除外）・Makefile は #156 で同期済み
-- reader-tree はこの機械に未構築。直した Day（13・17・18・19・20・22・24）の fix-step は再構築後に行う
+- **reader-tree 再構築済み**（2026-11-08）: `init` → prebuild 1-3 → Day4・5 手適用 → prebuild 6-30 → `replay --all` 全 Day・付録 問題 0 → `validate` で day-30-end が app/ と一致。再構築で Day13 の試験 `test_register_redirects_authenticated_user` が scenario 依存（Project 未存在で error）と判明し、scenario 非依存に直した（別 PR #159・develop 宛。マージ待ち）
+- venv は `build/reader-tree/.venv`（uv で作成。poetry.lock 形式なので uv sync は効かず `uv pip install` で依存を入れた）
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. **reader-tree を再構築**（下の手順）→ 直した Day の fix-step → `verify N` → `replay --all` で問題 0 を確かめる
-2. **Design Freeze（R-1）の承認待ち**（PR #158）— 人の判断。承認後に R3a（配布 CSS・マクロ・base.html・HTMX・check-classes の実装）へ進む
+1. **Design Freeze（R-1）の承認待ち**（draft PR #158）— 人の判断。承認後に R3a（配布 CSS・マクロ・base.html・HTMX・check-classes の実装）へ進む
+2. PR #159（Day13 テスト修正）のマージ — ユーザー判断
 3. R2c（モックの pairwise 判定・評価者8名以上の人の作業）も承認と並行で人が必要
 4. R345a/b: Day01〜30 を新デザインで作り直し → R7 → R8 → R9（v0.2.0 梱包配布）
 
