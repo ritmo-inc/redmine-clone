@@ -10,6 +10,9 @@ name: Deploy ZIP to course-library storage
 # 配置ルール（course-library docs/OPERATIONS.md と同じ考え方）:
 # - リリース用は「バージョンごとの不変 prefix」。一度置いたオブジェクトは上書きしない。
 #   workflow_dispatch の `version` 入力で `releases/redmine-clone/<version>/` に置く。
+# - main への push（リリースの取り込み）では、前のタグからのコミット内容で版を上げ
+#   （BREAKING/「!:」付きなら major・feat なら minor・それ以外は patch）、
+#   タグ v<X.Y.Z> と GitHub Release を作ってから `releases/redmine-clone/<X.Y.Z>/` に置く。
 # - develop への push はスナップショットとして `releases/redmine-clone/dev/<sha>/` に置く。
 #   こちらも sha ごとの新規オブジェクトなので上書きは起きない。
 # - サイトが購入者に出す版は manifest 側で版を指し替える別作業（レビュー付き）。
@@ -30,7 +33,7 @@ name: Deploy ZIP to course-library storage
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, main]
   workflow_dispatch:
     inputs:
       version:
@@ -39,7 +42,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 # なぜ: 2つの実行が同時に同名キーを書くと R2 側でどちらが新しいか分からなくなる。
 # アップロードは直列にし、実行中のものは止めない。
@@ -54,9 +57,65 @@ env:
   BUCKET: course-library-materials
 
 jobs:
+  # main への push だけで動く。前のタグからのコミットを見て semver を上げ、
+  # タグと GitHub Release を作る。deploy より先に版が決まるので、R2 のキーはここの出力を使う。
+  version:
+    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    outputs:
+      version: ${{ steps.calc.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next version
+        id: calc
+        run: |
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          if [ -n "$last" ]; then
+            base="${last#v}"
+            range="${last}..HEAD"
+          else
+            # pyproject.toml の版を起点にする（タグが1本も無い初回）
+            base=$(grep -m1 '^version = ' pyproject.toml | sed 's/[^0-9.]//g')
+            range="HEAD"
+          fi
+          bump=patch
+          if git log "$range" --format='%s%n%b' | grep -qE 'BREAKING[ -]CHANGE|^[a-zA-Z]+(\([^)]*\))?!:'; then
+            bump=major
+          elif git log "$range" --format='%s' | grep -qE '^feat(\([^)]*\))?!?:'; then
+            bump=minor
+          fi
+          IFS=. read -r maj min pat <<< "$base"
+          case "$bump" in
+            major) maj=$((maj+1)); min=0; pat=0 ;;
+            minor) min=$((min+1)); pat=0 ;;
+            patch) pat=$((pat+1)) ;;
+          esac
+          ver="${maj}.${min}.${pat}"
+          echo "前の版 ${last:-（なし・起点 ${base}）} → ${ver}（${bump}、対象: ${range}）"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.calc.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${VERSION}" -m "release ${VERSION}"
+          git push origin "v${VERSION}"
+          gh release create "v${VERSION}" --title "v${VERSION}" --generate-notes
+
   deploy:
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # version は main push 以外ではスキップされる。スキップは失敗ではないので
+    # develop push・手動実行はそのまま進め、main push では版づくりの成功が要る。
+    needs: [version]
+    if: always() && (needs.version.result == 'success' || needs.version.result == 'skipped')
 
     steps:
       - uses: actions/checkout@v4
@@ -68,10 +127,12 @@ jobs:
 
       # 配置先キーを決める。
       # - workflow_dispatch: 入力 version をそのまま版として使う（形式チェック付き）
-      # - push: dev/<短 sha> のスナップショット
+      # - push main: version ジョブが作った版
+      # - push develop: dev/<短 sha> のスナップショット
       - name: Resolve object key
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if ! printf '%s' "$INPUT_VERSION" | grep -qE '^[a-z0-9][a-z0-9.-]{0,62}$'; then
@@ -79,6 +140,8 @@ jobs:
               exit 1
             fi
             PREFIX="releases/redmine-clone/${INPUT_VERSION}/"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            PREFIX="releases/redmine-clone/${RELEASE_VERSION}/"
           else
             PREFIX="releases/redmine-clone/dev/${GITHUB_SHA:0:8}/"
           fi
