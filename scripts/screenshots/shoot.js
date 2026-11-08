@@ -7,7 +7,8 @@
 //     size: [1100, 520],               // 画像の大きさ（元の画像と同じにする）
 //     setup: `python のコード`,         // app context の中で exec する（db・モデルは自分で import）。最後に commit される
 //     run: async (page, h) => {},      // 撮る直前までの操作。h.url(path)・h.login(email, pw)・h.base
-//     fullPage: false }                // true なら縦に伸ばして全体を撮る（size の高さは最小）
+//     fullPage: false,                 // true なら縦に伸ばして全体を撮る（size の高さは最小）
+//     patch: [['app/static/tokens.css', '#dc2626', '#0f766e']] }  // 任意。ツリーの写しのファイルに文字の置き換えを当ててから撮る（Day30 の着せ替えの画像）
 const { chromium } = require('playwright');
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
@@ -43,8 +44,23 @@ async function waitPort(port, ms = 20000) {
   throw new Error('flask が起動しません: ' + port);
 }
 
+function patchedTree(day, patch) {
+  const src = tree(day);
+  const key = Buffer.from(JSON.stringify(patch)).toString('hex').slice(0, 24);
+  const dir = path.join(S, 'trees-patched', `day${String(day).padStart(2, '0')}-${key}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.cpSync(src, dir, { recursive: true });
+  for (const [file, from, to] of patch) {
+    const f = path.join(dir, file);
+    const text = fs.readFileSync(f, 'utf-8');
+    if (!text.includes(from)) throw new Error(`patch: ${file} に ${from} がありません`);
+    fs.writeFileSync(f, text.split(from).join(to));
+  }
+  return dir;
+}
+
 async function shootOne(browser, sc) {
-  const dir = tree(sc.day);
+  const dir = sc.patch ? patchedTree(sc.day, sc.patch) : tree(sc.day);
   const work = fs.mkdtempSync(path.join(S, 'shootdb-'));
   const env = { ...process.env, DATABASE_URL: `sqlite:///${work}/site.db`, SECRET_KEY: 'screenshot-secret', FLASK_APP: 'app', PYTHONDONTWRITEBYTECODE: '1' };
   delete env.FLASK_DEBUG;

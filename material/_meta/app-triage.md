@@ -576,3 +576,12 @@ S1〜S21 の外で振る舞いが変わるので記録する。
 - テスト: `test_routes.py` のダッシュボードの見出しの文字列を新しい class に合わせた。195 passed。
 - 教材: 各 Day のテンプレートのブロックを写し直し（replay で照合）、Day03（配布の base.html を読む節）・Day06・Day13〜29 の class の説明、Day01 の完成品ツアー、Day30 の着せ替えの Step を書いた。画像はアプリの画面を新しいデザインで撮り直した。
 - 入れていない物: HTMX（Day29 の案A）、F-6、配布の Jinja マクロ（`docs/design/components/` は設計物として残す）。
+
+### デザインの詰め直し（2026-11-08。design-spec §12）
+
+- tokens.css を詰め直した版に置き換えた（赤は操作・現在地・ブランドの印だけ、点付きの状態の札と縁取りの属性の札、AA のコントラスト、スマートフォン幅の組み替え、全画面の審査の44件）。
+- base.html: `<body>` を `<body data-endpoint="{{ request.endpoint or '' }}">` にした（配布の行。ナビの現在地の印に使う）。
+- テンプレートは同じ行の中の付け替え（編集ボタンを `btn-outline-secondary`、役割の札を `status-info`、操作の列の `td` に `text-end`、レポートの表を `stat-table`、タスク詳細の表に `detail-aside`、プロジェクト詳細の帯に `progress-labeled` など）。
+  行が変わったのは dashboard/index.html だけ（完了率のカード +7、浮いていたリンクの行を見出しの右へ移して −2。合計 57 行）。
+- 表示の変更: ダッシュボードの「あなたのタスク」の右端にプロジェクト名と状態の札を並べる。作業時間の「クイック記録」のボタンを緑から灰色の枠にした。
+- テスト: 195 passed。reader-tree を組み直して replay --all は全 Day・付録で問題 0。
