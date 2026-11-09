@@ -459,8 +459,7 @@ def time_tracking(task_id):
 
     # アクセス権チェック
     if not _can_edit_task(task):
-        flash("このタスクの作業時間を記録する権限がありません", "danger")
-        return redirect(url_for("task.detail", task_id=task_id))
+        abort(403)
 
     form = TimeTrackingForm()
     quick_form = QuickTimeForm()
@@ -470,7 +469,7 @@ def time_tracking(task_id):
     )
 ```
 
-ここまでは画面を出すだけの骨組みです。権限の無い人にはお知らせを出してタスクの詳細画面へ戻します。権限があれば 2 つのフォームを作って記録画面のテンプレート（Step 4 で作ります）に渡します。
+ここまでは画面を出すだけの骨組みです。権限の無い人には Day 20 のタスクの `edit` と同じく 403 の画面を出します。権限があれば 2 つのフォームを作って記録画面のテンプレート（Step 4 で作ります）に渡します。
 
 1 つの画面に 2 つのフォームを置きます。どちらも同じ URL へ送ります。次のコードでどちらが送られたかを見分けて処理を分けます。
 
@@ -573,6 +572,8 @@ def quick_time_add(task_id):
     flash(f"{minutes}分の作業時間を記録しました", "success")
     return redirect(url_for("task.detail", task_id=task_id))
 ```
+
+権限の無い人への断り方は `time_tracking` と違い、お知らせを出して詳細画面へ戻します。ボタンを押して頼む処理だからです（Day 17 の表の 2 行目）。
 
 このビュー関数はフォームクラスを使いません。ボタンが送るのは見えない欄の `minutes` 1 つだけです。値も `30`・`60`・`120` の決まった数です。
 
@@ -711,16 +712,16 @@ app/
 {# filepath: app/templates/task/time_tracking.html #}
 {% extends "base.html" %} {% block title %}作業時間の記録{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
     <a class="breadcrumb-item" href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
     <span class="breadcrumb-item active">作業時間の記録</span>
   </nav>
-  <p>現在の作業時間: <strong>{{ task.time_spent|format_time }}</strong>
+  <p class="panel">現在の作業時間: <strong>{{ task.time_spent|format_time }}</strong>
     ／ 担当者: {{ task.assignee.name if task.assignee else '未割り当て' }}</p>
 
-  <form method="POST" class="mb-4">
+  <form method="POST" class="form-card mb-4">
     {{ form.hidden_tag() }}
     {{ form.hours.label(class="form-label") }}
     {{ form.hours(class="form-control w-auto") }}
@@ -754,11 +755,11 @@ app/
 {# ... #}
   </form>
 
-  <h2 class="h5">クイック記録</h2>
-  <form method="POST" class="d-flex gap-2">
+  <h2 class="section-title">クイック記録</h2>
+  <form method="POST" class="d-flex gap-2 form-card">
     {{ quick_form.hidden_tag() }}
     {{ quick_form.quick_time(class="form-select w-auto") }}
-    <button type="submit" class="btn btn-success">記録</button>
+    <button type="submit" class="btn btn-outline-secondary">記録</button>
   </form>
 </div>
 {% endblock %}
@@ -833,20 +834,20 @@ poetry run flask run --debug
   </table>
 
   {% if can_edit %}
-  <h2 class="h5 mt-4">作業時間</h2>
-  <div class="d-flex gap-2 align-items-center mb-3">
+  <h2 class="section-title">作業時間</h2>
+  <div class="panel d-flex flex-wrap gap-2 align-items-center">
     {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
     <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <input type="hidden" name="minutes" value="{{ minutes }}" />
-      <button type="submit" class="btn btn-outline-success btn-sm">{{ label }}</button>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">{{ label }}</button>
     </form>
     {% endfor %}
-    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-primary btn-sm">作業時間を記録</a>
+    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">作業時間を記録</a>
   </div>
   {% endif %}
 
-  <h2 class="h5 mt-4">コメント</h2>
+  <h2 class="section-title">コメント</h2>
 {# ... #}
 ```
 
@@ -860,6 +861,8 @@ poetry run flask run --debug
 | 2 回目 | `60` | `+1時間` | `quick_time_add` に `minutes=60` |
 | 3 回目 | `120` | `+2時間` | `quick_time_add` に `minutes=120` |
 
+ボタンはどれも灰色の枠（`btn-outline-secondary`）にそろえます。この画面で塗りの目立つボタンは、タイマーの「開始」と「停止」だけにしておくためです。
+
 ボタン 1 つごとに `<form>` を分けたのは押したボタンの `minutes` だけを送るためです。1 つの `<form>` に見えない欄を 3 つ入れると 3 つの値がそろって送られます。どのボタンを押しても同じです。
 
 `csrf_token()` の見えない欄は Day 18 の削除のボタンと同じ合言葉です。この行が無いと `400 Bad Request` になります。
@@ -872,9 +875,9 @@ poetry run flask run --debug
 {# filepath: app/templates/task/detail.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-  <div class="d-flex gap-2 align-items-center mb-3">
+  <div class="panel d-flex flex-wrap gap-2 align-items-center">
     {% if task.start_at %}
-    <span class="text-success">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
+    <span class="doing-mark">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
     <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <button type="submit" class="btn btn-warning btn-sm">停止</button>
@@ -894,8 +897,10 @@ poetry run flask run --debug
 
 | `task.start_at` | 出る文字 | 出るボタン | 押すと送る先 |
 |----------------|---------|-----------|-------------|
-| 日時が入っている（動いている） | `作業中（2026-10-31 06:56 から）` | 黄色の「停止」 | `stop_task` |
+| 日時が入っている（動いている） | `作業中（2026-10-31 06:56 から）` | 黄色の枠の「停止」 | `stop_task` |
 | `None`（止まっている） | `停止中` | 緑の「開始」 | `start_task` |
+
+動いているときの `作業中（… から）` の文字には、タスク一覧（Day 21）の「作業中」と同じ `doing-mark` の class を付けます。茶色の文字で、先頭に点が付きます。
 
 「開始」と「停止」を同時に出さないので止まっているタイマーを止める操作は画面からはできません。`strftime('%Y-%m-%d %H:%M')` は日時を `2026-10-31 06:56` の形の文字にする書き方です（Day 19 の作成日時と同じです）。
 
@@ -907,15 +912,15 @@ poetry run flask run --debug
 
 ログインしてからナビの「タスク」で `11月号の原稿を書く` を開きます。
 
-![タスクの詳細画面。表の下に作業時間の見出しがあり、停止中の文字と開始・+30分・+1時間・+2時間・作業時間を記録のボタンが横に並ぶ](./screenshots/day26/detail-time.png)
+![タスクの詳細画面。左の列の説明の欄の下に作業時間の見出しがあり、停止中の文字と緑の開始・+30分・+1時間・+2時間・作業時間を記録のボタンが横に並ぶ](./screenshots/day26/detail-time.png)
 
-表の下に「作業時間」の見出しが出ます。`停止中` の文字と 5 つのボタンが横に並びます。表の作業時間の行は Step 4 で記録した `2:00` です。
+左の列の説明の欄（`内容なし`）の下に「作業時間」の見出しが出ます。`停止中` の文字と 5 つのボタンが横に並びます。右の表の作業時間の行は Step 4 で記録した `2:00` です。
 
 5 つのボタンのうち、ここで押すのは「作業時間を記録」だけです。押すと Step 4 の記録画面に移ります。記録画面が開いたら、何も入れずにブラウザの戻るボタンで詳細画面に戻ります。「開始」・`+30分`・`+1時間`・`+2時間` は作業時間を書き換えるボタンなので、ここでは押しません。次の Step で順に押します。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
-- 詳細画面の表の下に見出し「作業時間」と「開始」・`+30分`・`+1時間`・`+2時間`・「作業時間を記録」のボタンが並ぶ
+- 詳細画面の説明の欄の下に見出し「作業時間」と「開始」・`+30分`・`+1時間`・`+2時間`・「作業時間を記録」のボタンが並ぶ
 - 「作業時間を記録」で `/tasks/1/time-tracking` の記録画面に移る
 
 #### よくあるエラー
@@ -942,7 +947,7 @@ poetry run flask run --debug
 1. 作業時間の欄の「開始」を押す
 2. 1 分ほど待ってから「停止」を押す
 
-1 では上に緑の枠で `タイマーを開始しました` が出ます。見出しの横の札は「進行中」になります。作業時間の欄は `作業中（… から）` と黄色の「停止」に入れ替わります。この Day の最初の「今日のゴール」の画像と同じ形です。
+1 では上に緑の枠で `タイマーを開始しました` が出ます。見出しの横の札は「進行中」になります。作業時間の欄は `作業中（… から）` と黄色の枠の「停止」に入れ替わります。この Day の最初の「今日のゴール」の画像と同じ形です。
 
 `から` の前の時刻は日本で試すとパソコンの時計より 9 時間前です。`start_timer` が世界標準時で入れているからです。
 
@@ -1065,8 +1070,8 @@ flowchart LR
 
 プロジェクトが無いまま「新しいタスク」を押すと、プロジェクト一覧に戻されて `タスクを作成するプロジェクトがありません。` が出ます。そのときは 1 からやり直します。
 
-| 詳細画面の表の下 | 動いている版 |
-|-----------------|-------------|
+| 詳細画面の説明の欄の下 | 動いている版 |
+|-----------------------|-------------|
 | 見出し「コメント」だけがある | 前の版。数分待って開き直す |
 | 見出し「作業時間」と「開始」のボタンがある | 今日の版 |
 

@@ -90,7 +90,7 @@ app/
 
 ```python
 # filepath: app/routes/comment.py
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -219,8 +219,7 @@ def edit_comment(comment_id):
 
     # 編集権限チェック
     if not comment.can_edit(current_user):
-        flash("❌ このコメントを編集する権限がありません", "error")
-        return redirect(url_for("task.detail", task_id=comment.task_id))
+        abort(403)
 
     form = CommentEditForm(obj=comment)
 
@@ -236,7 +235,7 @@ def edit_comment(comment_id):
 
 `# ◆ add_comment の後に追加` は「`add_comment` の関数の下に、このコードを足す」という印です。
 
-形は Day 18 のプロジェクトの `edit` と同じです。GET では今の本文を入れた編集画面を出し、POST では直した本文を保存して詳細画面へ戻ります。`CommentEditForm(obj=comment)` の `obj=` は、入力欄の最初の値を `comment.content` から取る指定です。POST で届いたときは、届いた値のほうが優先されます。
+形は Day 18 のプロジェクトの `edit` と同じです。直してよい人でなければ、編集の画面を出さずに `abort(403)` で 403 の画面にします。GET では今の本文を入れた編集画面を出し、POST では直した本文を保存して詳細画面へ戻ります。`CommentEditForm(obj=comment)` の `obj=` は、入力欄の最初の値を `comment.content` から取る指定です。POST で届いたときは、届いた値のほうが優先されます。
 
 GET と POST のどちらでも、最初に `comment.can_edit(current_user)` を確かめます。Day 23 で書いたメソッドで、書いた本人か管理者なら `True` です。
 
@@ -304,7 +303,7 @@ def delete_comment(comment_id):
 |-----------------|------|--------|
 | `ImportError: cannot import name 'CommentEditForm' from 'app.forms.comment'` | Day 23 に書いたフォームのクラス名と綴りが違う | Day 23 のフォームのファイルを開き、`class CommentEditForm(AppForm):` の綴りになっているか確かめる |
 | `IndentationError: unexpected indent` | `# ◆` の行か `# ...` の行まで打った | 印の行と `# ...` の行を消す |
-| `NameError: name 'request' is not defined` | 1 行目の `from flask import …` に `request` が無い | 1 つ目のコードの 1 行目のとおり 6 つの名前を並べる |
+| `NameError: name 'request' is not defined` | 1 行目の `from flask import …` に `request` が無い | 1 つ目のコードの 1 行目のとおり 7 つの名前を並べる |
 
 ### Step 2: コメント編集画面を書く（15分）
 
@@ -325,12 +324,12 @@ app/
 {# filepath: app/templates/comment/edit.html #}
 {% extends "base.html" %} {% block title %}コメント編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">コメント編集</h1>
+<div class="page">
+  <h1 class="page-title mb-2">コメント編集</h1>
   <p class="text-muted">
     投稿者: {{ comment.user.name }} ／ 投稿日時: {{ comment.created_at.strftime('%Y/%m/%d %H:%M') }}
   </p>
-  <form method="POST">
+  <form method="POST" class="form-card">
     {{ form.hidden_tag() }}
     {{ form.content(class="form-control mb-2") }}
     {% for error in form.content.errors %}
@@ -399,10 +398,10 @@ app/
 {# ... #}
   </table>
 
-  <h2 class="h5 mt-4">コメント</h2>
+  <h2 class="section-title">コメント</h2>
   {% for comment in comments %}
-  <div class="border-bottom pb-2 mb-2">
-    <strong>{{ comment.user.name }}</strong>
+  <div class="comment d-block">
+    <strong class="comment-author"><span class="user-avatar avatar-sm">{{ comment.user.name[0] }}</span>{{ comment.user.name }}</strong>
     <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
     {% if comment.can_edit(current_user) %}
     <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
@@ -414,7 +413,7 @@ app/
       <button type="submit" class="btn btn-link btn-sm text-danger">削除</button>
     </form>
     {% endif %}
-    <div>{{ comment.content|nl2br }}</div>
+    <div class="comment-body mt-1">{{ comment.content|nl2br }}</div>
   </div>
   {% else %}
   <p class="text-muted">まだコメントはありません。</p>
@@ -425,7 +424,17 @@ app/
 
 `{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 18 行を差し込みます。
 
-`{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
+`{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。
+
+コメント 1 件の見た目は `tokens.css` の class で付けます。
+
+| class | 見た目 |
+|------|------|
+| `comment d-block` | 1 件ごとに角の丸い白いカードで囲み、カードの間を少し空ける。`d-block` で中身を上から下へ並べる |
+| `comment-author` | 書いた人の名前を太くする。前の丸は Day 22 と同じ `user-avatar avatar-sm` |
+| `comment-body` | 本文を濃い字で、行の間を広めに出す。改行は `nl2br` が `<br>` に変えたものが出る |
+
+投稿のフォームに付けた `form-card mt-3` は、入力欄とボタンを白い面で囲み、上に少し間を空けます。`{% for %}` の中の `{% else %}` は、リストが空のときだけ出す部分です。コメントが 1 件も無いタスクでは「まだコメントはありません。」が出ます。
 
 `{% if comment.can_edit(current_user) %}` と `{% if comment.can_delete(current_user) %}` で、「編集」と「削除」を出す人を決めます。テンプレートからモデルのメソッドをそのまま呼んでいるので、条件はビュー関数が確かめるのと一字も違いません。`can_edit` は書いた本人と管理者、`can_delete` はそれにタスクを作った人を足した 3 人です。
 
@@ -465,7 +474,7 @@ flowchart LR
 {# ... #}
   {% endfor %}
 
-  <form action="{{ url_for('comment.add_comment') }}" method="post">
+  <form action="{{ url_for('comment.add_comment') }}" method="post" class="form-card mt-3">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <input type="hidden" name="task_id" value="{{ task.id }}" />
     <textarea name="content" class="form-control mb-2" rows="3" placeholder="コメントを入力..." required></textarea>
@@ -571,7 +580,7 @@ main.index                 GET        /
 
 先頭の 3 行に `comment.` で始まる行が並べば、登録できています。続きにはプロジェクト・タスク・ユーザーの行が並びます。`Methods` の列で、投稿と削除は `POST` だけだと分かります。
 
-続けて `poetry run flask run --debug` で起動し、`11月号の原稿を書く` の詳細画面を開き直します。表の下に「コメント」の見出しが出て、Day 23 に `flask shell` で作った `見出し案を3つ書きました` が並びます。自分のコメントなので「編集」と「削除」も出ます。その下に入力欄と「コメント投稿」のボタンが出ます。ここで手元の作業は一区切りです。Ctrl+C で止めます。
+続けて `poetry run flask run --debug` で起動し、`11月号の原稿を書く` の詳細画面を開き直します。説明のカードの下に「コメント」の見出しが出て、Day 23 に `flask shell` で作った `見出し案を3つ書きました` が並びます。自分のコメントなので「編集」と「削除」も出ます。その下に入力欄と「コメント投稿」のボタンが出ます。ここで手元の作業は一区切りです。Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -903,15 +912,12 @@ The method is not allowed for the requested URL.
 
 入力欄に `表紙の写真はこちらで用意します` と打って投稿します。taro のコメントには「編集」と「削除」が出ます。
 
-アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。詳細画面に戻され、赤い枠で `❌ このコメントを編集する権限がありません` が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
+アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。編集画面の代わりに「403 アクセスできません」の画面が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
 
-![taro の画面。上に赤い枠で編集する権限がありませんのお知らせが出て、hanako のコメントには編集と削除が無く、taro のコメントにだけ編集と削除が出ている](./screenshots/day24/comment-denied.png)
-
-画像には hanako のコメントが 2 件写っています。作者が、2 件目を削除する前に撮ったためです。この Step のとおりに進めたあなたの画面では、2 件目を削除したので、hanako のコメントは `見出し案を3つ書きました` の 1 件だけです。
+![taro が hanako のコメントの編集画面を開こうとして、403 アクセスできませんの画面が出た様子](./screenshots/day24/comment-denied.png)
 
 ```text
-127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /comments/1/edit HTTP/1.1" 302 -
-127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /tasks/1/ HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /comments/1/edit HTTP/1.1" 403 -
 ```
 
 最後にログアウトして、hanako でログインし直します。taro のコメントに「編集」「削除」は出ません。hanako はタスクを作った人ですが、ボタンを出す条件は書いた本人と管理者だからです（Step 3）。確かめたら Ctrl+C で止めます。
@@ -921,7 +927,7 @@ The method is not allowed for the requested URL.
 - 2 行で打ったコメントが 2 行で出て、`<b>` が文字のまま見える
 - 空白だけの投稿で、赤い枠の「コメントを入力してください」が出る
 - 編集で本文が直り、削除で一覧から消える
-- taro の画面では hanako のコメントに「編集」「削除」が出ず、`/comments/1/edit` を開くと権限のお知らせが出る
+- taro の画面では hanako のコメントに「編集」「削除」が出ず、`/comments/1/edit` を開くと 403 の画面が出る
 
 #### よくあるエラー
 

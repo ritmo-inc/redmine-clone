@@ -1,5 +1,5 @@
-<table class="table table-hover mb-0">
-  <thead class="table-light">
+<table class="table table-hover table-card">
+  <thead>
     <tr>
       {% if selectable %}<th>選択</th>{% endif %}
       <th>タイトル</th>
@@ -13,18 +13,18 @@
   </thead>
   <tbody>
     {% for task in tasks %}
-    <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+    <tr class="{% if task.is_overdue %}row-overdue{% endif %}">
       {% if selectable %}
       <td><input type="checkbox" class="form-check-input" name="task_ids" value="{{ task.id }}"></td>
       {% endif %}
       <td>
         <a href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
-        {% if task.is_doing %}<span class="badge bg-warning text-dark">作業中</span>{% endif %}
+        {% if task.is_doing %}<span class="doing-mark">作業中</span>{% endif %}
       </td>
       <td>{{ task.project.name }}</td>
       <td>{{ task.assignee.name if task.assignee else '未割り当て' }}</td>
-      <td><span class="badge bg-{{ task.status_badge_color }}">{{ task.status_label }}</span></td>
-      <td><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td>
+      <td><span class="status-badge status-{{ task.status_badge_color }}">{{ task.status_label }}</span></td>
+      <td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td>
       <td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '-' }}</td>
       <td>{{ task.time_spent|format_time }}</td>
     </tr>

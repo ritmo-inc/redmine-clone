@@ -372,7 +372,7 @@ Web サーバーを起動したターミナルに戻ります。
 
 ### Step 3: 配布の base.html を読んで HTML のタグと Bootstrap の class を知る（30分）
 
-アプリの画面はどれも `app/templates/base.html` を外枠にして作ります。上の黒い帯と下の帯はこのファイルが描きます。今日はこのファイルを読み、どの行が画面のどこになるかを確かめます。ファイルは書き換えません。
+アプリの画面はどれも `app/templates/base.html` を外枠にして作ります。上の帯と下の帯はこのファイルが描きます。今日はこのファイルを読み、どの行が画面のどこになるかを確かめます。ファイルは書き換えません。
 
 #### ブラウザで開く
 
@@ -382,13 +382,13 @@ Step 2 と同じ命令で Web サーバーを起動し、次の URL を開きま
 http://127.0.0.1:8000/app/templates/base.html
 ```
 
-冒頭の「今日のゴール」の画像と同じ画面が出ます。上に黒い帯と `Redmine Clone` の文字が出ます。中ほどに `{%` で始まる見慣れない文字が並び、下に薄い灰色の帯が出ます。
+冒頭の「今日のゴール」の画像と同じ画面が出ます。左上に `Redmine Clone` の文字が出ます。中ほどに `{%` で始まる見慣れない文字が並び、その下の中央に `© Redmine Clone` が出ます。帯の色はまだ付いていません。理由はこの後の「頭の部分を読む」で説明します。
 
 VS Code でも同じファイルを開きます。File > Open Folder で `projects` の中の `redmine-clone` を選び、左の一覧から `app`・`templates`・`base.html` の順にクリックします。`Do you trust the authors of the files in this folder?` という問いが出たら Day 1 と同じく `Yes, I trust the authors` を選びます。中身は購入した配布物なので、信頼して開いて構いません。
 
 #### 頭の部分を読む
 
-`base.html` の 1 行目から 8 行目です。読むだけで、打ちません。
+`base.html` の 1 行目から 10 行目です。読むだけで、打ちません。
 
 ```text
 <!DOCTYPE html>
@@ -398,6 +398,8 @@ VS Code でも同じファイルを開きます。File > Open Folder で `projec
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Redmine Clone{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="{{ url_for('static', filename='tokens.css') }}" rel="stylesheet" />
   </head>
 ```
 
@@ -416,15 +418,25 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 
 `<link>` の行は見た目の決まりを書いた CSS（色や余白を決める言葉）のファイルを読み込みます。読み込む先は Bootstrap（よく使う見た目を class の名前で使えるようにした部品集）です。ファイルは CDN（ファイルを配る専用のサーバー）からインターネット越しに届きます。だから配布物の中に Bootstrap のファイルはありません。
 
+`<link>` は 3 行あります。
+
+| 行 | 読み込むもの |
+|----|------|
+| 7 行目 | Bootstrap の CSS |
+| 8 行目 | Bootstrap Icons（Bootstrap の仲間のアイコン集）。Day 28 のダッシュボードでフォルダや砂時計の絵を出すのに使う |
+| 9 行目 | 配布物の `app/static/tokens.css`。このアプリの色・角の丸み・影を決めた CSS で、作者が書いて配布物に入れた |
+
+9 行目の `href` には `{{` で始まる Jinja（Python に似た命令を HTML の中へ書き込むための書き方。この Step の後半で説明します）の書き方が入っています。アプリを動かすと Flask がこの部分を `/static/tokens.css` に書き換えます。今日は Flask を動かしていないので書き換わらず、ブラウザは `{{` の文字のままのファイルを探して見つけられません。Network タブには、この行が `404` で並びます。帯の色や灰色の背景はこの CSS が付けるので、今日の画面はまだ白いままです。Day 6 で Flask がこの画面を返すようになると、白い帯の下に線が引かれ、背景が薄い灰色になります。
+
 #### 帯の部分を読む
 
-9 行目から 23 行目です。ここも読むだけです。
+11 行目から 25 行目です。ここも読むだけです。
 
 ```text
   <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-light rc-navbar">
       <div class="container-fluid">
-        <a class="navbar-brand" href="{{ url_for('main.index') }}">Redmine Clone</a>
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">Redmine<span class="brand-mark"> Clone</span></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -444,14 +456,12 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 
 | タグ | 役割 | このファイルでの使いみち |
 |------|------|------------------------|
-| `<nav>` | 移動のためのリンクをまとめる | 上の黒い帯 |
+| `<nav>` | 移動のためのリンクをまとめる | 上の帯 |
 | `<div>` | 中身をまとめる箱。それ自体に意味は無い | 帯の中の並び |
 | `<a href="...">` | リンク。`href` が行き先 | 左上の `Redmine Clone` |
 | `<button>` | 押せるボタン | 幅の狭い画面で帯の右端に出るメニューのボタン |
-| `<span>` | 文字や絵の一部をまとめる小さな箱 | ボタンの中の三本線の絵 |
+| `<span>` | 文字や絵の一部をまとめる小さな箱 | ` Clone` の文字と、ボタンの中の三本線の絵 |
 | `<ul>` | 箇条書きの一覧 | メニューの項目を入れる場所。今は空 |
-| `<button>` | 押せるボタン | 画面の幅が狭いときに出る、メニューを開くボタン |
-| `<span>` | 文字や絵の一部を囲む小さな箱。`<div>` と違って改行しない | ボタンの中の三本線の絵 |
 | `<table>` | 表 | このファイルには無い。タスク一覧の画面で使う |
 
 `<button>` の `data-bs-toggle="collapse"` と `data-bs-target="#navbarNav"` は、Bootstrap の JavaScript（ページの中で動くプログラム）が読む印です。「このボタンを押したら、`id="navbarNav"` の部分を開いたり閉じたりする」という意味になります。ブラウザの横幅を狭めると、帯の右に三本線のボタンが出ます。
@@ -460,13 +470,14 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 
 `<ul>` の中が空なのは、メニューの項目をアプリの機能ができた日に 1 つずつ足すからです。
 
-`class="navbar navbar-dark bg-dark"` のように、`class` には空白で区切って名前を並べます。どれも Bootstrap が見た目のために決めた名前で、意味は Bootstrap の CSS が決めています。覚えなくても進められます。
+`class="navbar navbar-expand-lg navbar-light rc-navbar"` のように、`class` には空白で区切って名前を並べます。ほとんどは Bootstrap が見た目のために決めた名前で、意味は Bootstrap の CSS が決めています。`rc-` で始まる名前と `brand-mark` は、配布の `tokens.css` が決めた名前です。覚えなくても進められます。
 
 | class | 見た目 |
 |-------|--------|
 | `navbar` | 横長の帯にする |
-| `bg-dark` | 背景を黒っぽい色にする |
-| `navbar-dark` | 帯の中の文字を明るい色にする |
+| `navbar-light` | 明るい背景の帯にし、中の文字を暗い色にする |
+| `rc-navbar` | 帯を白くして下に線を引く（`tokens.css` の名前。今日は効かない） |
+| `brand-mark` | ` Clone` の文字をアプリの色（赤）にする（`tokens.css` の名前。今日は効かない） |
 | `navbar-expand-lg` | 画面の横幅が広いときはメニューを横に並べ、狭いときは三本線のボタンの中へしまう |
 | `container-fluid` | 画面の横幅いっぱいに広げ、左右に少し余白を付ける |
 | `navbar-brand` | 帯の左のアプリの名前を、少し大きな文字にする |
@@ -484,48 +495,48 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 
 ![Bootstrap の CSS が届かなかったときの画面](./screenshots/day03/base-without-css.png)
 
-黒い帯が消え、文字が左上に詰まって並びます。HTML のタグは前の画面と同じです。class の意味を決める CSS が無いと見た目が付きません。画面の見た目は HTML ではなく CSS が決めています。
+文字が明朝体（細い線のはらいのある書体）になり、`Redmine Clone` が青い下線つきのリンクに変わって左上に詰まります。HTML のタグは前の画面と同じです。class の意味を決める CSS が無いと見た目が付きません。画面の見た目は HTML ではなく CSS が決めています。
 
 #### 開発者ツールで class を変えてみる
 
-開発者ツールの Elements タブ（日本語の画面では「要素」。ブラウザが読み込んだ HTML をタグの入れ子のまま表示する画面）を開きます。`<nav class="navbar navbar-expand-lg navbar-dark bg-dark">` の行を探し、`"` で囲まれた class の値の部分をダブルクリックします。値の全体が書き換えられる状態になり、文字が選ばれた色になります。
+開発者ツールの Elements タブ（日本語の画面では「要素」。ブラウザが読み込んだ HTML をタグの入れ子のまま表示する画面）を開きます。`<nav class="navbar navbar-expand-lg navbar-light rc-navbar">` の行を探し、`"` で囲まれた class の値の部分をダブルクリックします。値の全体が書き換えられる状態になり、文字が選ばれた色になります。
 
-このまま文字を打つと、選ばれた値の全体が打った文字に置き換わります。`bg-dark` だけを変えるために、次の順で操作します。
+このまま文字を打つと、選ばれた値の全体が打った文字に置き換わります。今の名前を残したまま `bg-primary` を 1 つ足すために、次の順で操作します。
 
-1. 右矢印キー（→）を 1 回押す。選ばれた色が消え、カーソルが値の最後（`bg-dark` の `k` の後ろ）に移る
-2. Backspace を 7 回押して `bg-dark` の 7 文字を消す
+1. 右矢印キー（→）を 1 回押す。選ばれた色が消え、カーソルが値のいちばん最後（`rc-navbar` の最後の文字の後ろ）に移る
+2. 空白を 1 つ打つ
 3. `bg-primary` と打って Enter を押す
 
 途中で値を消しすぎたときは Esc キーを押すと、書き換える前の値に戻ります。
 
-![bg-dark を bg-primary に変えたときの画面](./screenshots/day03/base-bg-primary.png)
+![bg-primary を足したときの画面](./screenshots/day03/base-bg-primary.png)
 
-黒い帯が青い帯に変わります。`bg-primary` は Bootstrap の主な色（青）の背景にする class です。
+白かった帯が青い帯に変わります。`bg-primary` は Bootstrap の主な色（青）の背景にする class です。class を 1 つ足すだけで、その名前の見た目が加わります。
 
-ページを読み込み直すと黒に戻ります。開発者ツールで変えたのはブラウザが持っている写しだけです。`base.html` のファイルは変わっていません。
+ページを読み込み直すと白に戻ります。開発者ツールで変えたのはブラウザが持っている写しだけです。`base.html` のファイルは変わっていません。
 
-読み込み直すと Network タブの `base.html` の行とターミナルの記録に `304` が出ることがあります。`304` は「前に渡したものから変わっていない」という返事です。ブラウザは前に受け取った `base.html` を手元にしまっています。読み込み直すときは「この日時より後に変わっていたら送って」と頼みます。ファイルが変わっていなければ Web サーバーは中身を送らず `304` だけを返します。ブラウザはしまっておいた書き換え前の中身から画面を作り直します。だから帯は黒に戻ります。
+読み込み直すと Network タブの `base.html` の行とターミナルの記録に `304` が出ることがあります。`304` は「前に渡したものから変わっていない」という返事です。ブラウザは前に受け取った `base.html` を手元にしまっています。読み込み直すときは「この日時より後に変わっていたら送って」と頼みます。ファイルが変わっていなければ Web サーバーは中身を送らず `304` だけを返します。ブラウザはしまっておいた書き換え前の中身から画面を作り直します。だから帯は白に戻ります。
 
 #### 残りの部分と `{%` の行
 
-25 行目から最後の 36 行目までです。24 行目は空の行です。
+27 行目から最後の 38 行目までです。26 行目は空の行です。
 
 ```text
-    <div class="container-fluid mt-4">
+    <main>
       {% for category, message in get_flashed_messages(with_categories=true) %}
-      <div class="alert alert-{{ 'danger' if category == 'error' else category }}">{{ message }}</div>
+      <div class="flash-area"><div class="alert alert-{{ 'danger' if category == 'error' else category }} mb-0">{{ message }}</div></div>
       {% endfor %}
       {% block content %}{% endblock %}
-    </div>
+    </main>
 
-    <footer class="py-3 bg-light text-center text-muted">© Redmine Clone</footer>
+    <footer class="rc-footer py-3 text-center">© Redmine Clone</footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>
 ```
 
-最後の 2 行の `</body>` と `</html>` は、9 行目の `<body>` と 2 行目の `<html>` を閉じる終了タグです。開始タグと終了タグは、後から開いたものを先に閉じる順で並びます。
+`<main>` はページの主な中身をまとめるタグです。最後の 2 行の `</body>` と `</html>` は、11 行目の `<body>` と 2 行目の `<html>` を閉じる終了タグです。開始タグと終了タグは、後から開いたものを先に閉じる順で並びます。
 
 `<script>` の行は Bootstrap の JavaScript のファイルを読み込みます。幅の狭い画面で三本線のボタンを押すとメニューが開くのはこのファイルの働きです。
 
@@ -533,26 +544,25 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 
 今日のブラウザは `{%` の行をそのまま文字として表示しました。タブの題名に `{% block title %}` が出たのも同じ理由です。Web サーバーがファイルを書き換えずに返したからです。アプリができた後は Flask が `{%` と `{{` の部分を実行します。ブラウザに返すのは実行した結果の HTML だけです。Jinja の書き方は Day 6 で学びます。
 
-`<footer>` は下の灰色の帯です。`py-3` は上下の余白、`bg-light` は薄い灰色の背景、`text-center` は中央ぞろえ、`text-muted` は控えめな文字の色です。
+`<footer>` は下の帯です。`py-3` は上下の余白、`text-center` は中央ぞろえです。`rc-footer` は白い背景・上の線・控えめな文字の色を付ける `tokens.css` の名前で、Day 6 から効きます。
 
 確かめ終わったら、ターミナルで Ctrl+C を押して Web サーバーを止めます。
 
 #### 確認ポイント
 
-- `http://127.0.0.1:8000/app/templates/base.html` で黒い帯と `Redmine Clone` が出る
-- 開発者ツールで `bg-dark` を `bg-primary` に変えると帯が青くなり、読み込み直すと黒に戻る
+- `http://127.0.0.1:8000/app/templates/base.html` で左上に `Redmine Clone` が出る
+- 開発者ツールで class に `bg-primary` を足すと帯が青くなり、読み込み直すと白に戻る
 - VS Code で開いた `base.html` の中身が、読み込み直した後も変わっていない
 
 #### よくあるエラー
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| 黒い帯が出ず、文字が左上に詰まる | インターネットにつながっていないので Bootstrap が届かない | つながる場所で読み込み直す。Step 3 の内容は、この画面でもタグを読む分には進められる |
+| 文字が明朝体になり、`Redmine Clone` が青い下線つきで左上に詰まる | インターネットにつながっていないので Bootstrap が届かない | つながる場所で読み込み直す。Step 3 の内容は、この画面でもタグを読む分には進められる |
 | `Error code: 404` が出る | URL の打ち間違いか、Web サーバーを `redmine-clone` の外で起動した | URL の `app/templates/base.html` のつづりを見直す。Step 2 の表の直し方で起動し直す |
 | VS Code の左の一覧に `app` が無い | `projects` を開いたまま、`redmine-clone` を開いていない | File > Open Folder で `redmine-clone` を選び直す |
-| class を書き換えたら帯が低くなり、文字が見えにくくなった | 値の全体が `bg-primary` だけになり、`navbar` などの名前が消えた | ページを読み込み直して黒い帯に戻し、Ctrl+A（macOS は Command+A）で値の全体を選んでから打ち直す |
-| 開発者ツールで書き換えた後、黒に戻せない | 書き換えた値が残っている | ページを読み込み直す。ファイルは変わっていないので元に戻る |
-| 書き換えた後、青い帯ではなく文字が詰まった画面になる。Elements の行は `class="bg-primary"` だけになっている | ダブルクリックで値の全体が選ばれたまま打ったので、`navbar` などの class も消えた | ページを読み込み直し、手順 1 の右矢印キーを押してから書き換え直す |
+| class を書き換えたら帯が低くなり、文字が詰まった。Elements の行は `class="bg-primary"` だけになっている | ダブルクリックで値の全体が選ばれたまま打ったので、`navbar` などの名前が消えた | ページを読み込み直して元に戻し、手順 1 の右矢印キーを押してから足し直す |
+| 開発者ツールで書き換えた後、白に戻せない | 書き換えた値が残っている | ページを読み込み直す。ファイルは変わっていないので元に戻る |
 
 ## 今日手に入れたもの
 
@@ -591,9 +601,9 @@ A. `200` です。`pyproject.toml` は `redmine-clone` の中にあるファイ�
 
 Chrome と Edge では画面に何も出ません。代わりにファイルがダウンロードされます。Web サーバーが `.toml` というファイルの種類を知らないためです。知らない種類のファイルは「画面に出す文書」ではなく「ただのデータ」として返します。ダウンロードになったときも頼んだファイルは届いています。だから `200` です。
 
-**Q3. 開発者ツールで `bg-dark` を `bg-primary` に変えた後、ページを読み込み直すと黒い帯に戻りました。なぜですか。**
+**Q3. 開発者ツールで class に `bg-primary` を足した後、ページを読み込み直すと白い帯に戻りました。なぜですか。**
 
-A. 開発者ツールで変えたのはブラウザが持っている写しだけだからです。`base.html` のファイルは変わっていません。読み込み直すとブラウザは Web サーバーにもう一度頼みます。ファイルが変わっていなければ返事は `304` です。そのときブラウザは手元にしまっておいた書き換え前の中身から画面を作ります。どちらの場合も画面はファイルの中身どおりの黒い帯に戻ります。
+A. 開発者ツールで変えたのはブラウザが持っている写しだけだからです。`base.html` のファイルは変わっていません。読み込み直すとブラウザは Web サーバーにもう一度頼みます。ファイルが変わっていなければ返事は `304` です。そのときブラウザは手元にしまっておいた書き換え前の中身から画面を作ります。どちらの場合も画面はファイルの中身どおりの白い帯に戻ります。
 
 ## 次回予告
 

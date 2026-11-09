@@ -154,6 +154,7 @@ from datetime import datetime
 
 from flask import (
     Blueprint,
+    abort,
     current_app,
     flash,
     redirect,
@@ -211,8 +212,7 @@ def detail(task_id):
 
     # ユーザーがこのタスクにアクセス可能かチェック
     if not _can_access_task(task):
-        flash("このタスクにはアクセスできません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # タスクのコメントを取得（古い順） - 簡単なリスト処理
     comments = []
@@ -237,11 +237,11 @@ flowchart TD
     A["/tasks/1/ を開く"] --> B{"番号 1 の<br>タスクがある？"}
     B -- 無い --> C["404 の画面"]
     B -- ある --> D{"見てよい人？"}
-    D -- いいえ --> E["プロジェクト一覧へ<br>送り返す"]
+    D -- いいえ --> E["403 の画面"]
     D -- はい --> F["詳細画面を表示"]
 ```
 
-`db.get_or_404(Task, task_id)` は番号でタスクを 1 件取り出します。無ければその場で 404 のエラーページを出して終わります。
+`db.get_or_404(Task, task_id)` は番号でタスクを 1 件取り出します。無ければその場で 404 のエラーページを出して終わります。見てよい人でなければ、Day 17 のプロジェクトの詳細と同じく `abort(403)` で 403 の画面にします。
 
 `_can_access_task(task)` はこのファイルの下のほうに書く関数です。まだ書いていない関数を呼んでいます。Python が関数の名前を探すのは、その行が実際に動いたときです。ブラウザから URL が開かれる頃にはファイルの最後まで読み込み済みなので、名前は見つかります。
 
@@ -594,9 +594,9 @@ form.project_id, form.assignee_id, form.due_date] %}
 {# filepath: app/templates/task/new.html #}
 {% extends "base.html" %} {% block title %}新しいタスク{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">新しいタスク</h1>
-  <form method="POST" action="{{ url_for('task.create') }}">
+<div class="page">
+  <h1 class="page-title mb-4">新しいタスク</h1>
+  <form method="POST" action="{{ url_for('task.create') }}" class="form-card">
     {% include "task/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
   </form>
@@ -640,11 +640,11 @@ flowchart TD
 | ログイン画面に移る | ログインしていない。`@login_required` がログイン画面へ送った | ログインしてから開き直す |
 | `/login` を開いても、ログイン画面にならずトップページに移る | 誰かでログインしたまま。Day 12 の `login` は、ログイン中の人をトップページへ送る | ナビの右端の名前を見る。`はなこ` ならそのまま進む。`taro` なら「ログアウト」を押し、はなこでログインし直す |
 
-![プロジェクトが無いときはプロジェクト一覧に戻され、赤いメッセージが出る](./screenshots/day19/no-project.png)
+![プロジェクトが無いときはプロジェクト一覧に戻され、上に赤い枠で「タスクを作成するプロジェクトがありません。」と出る](./screenshots/day19/no-project.png)
 
 ### Step 5: 詳細画面を書く（20分）
 
-タスクを 1 件表示する画面 `detail.html` を作ります。33 行あるので 2 回に分けます。まずパンくずリスト（今いる場所を「ホーム / プロジェクト / タスク」の形で示すリンクの並び）と、見出しと説明を書きます。
+タスクを 1 件表示する画面 `detail.html` を作ります。33 行あるので 2 回に分けます。まずパンくずリスト（今いる場所を「ホーム › プロジェクト › タスク」の形で示すリンクの並び）と、見出しと説明を書きます。
 
 `app/templates/task` を右クリックして `New File...` で `detail.html` を作ります。
 
@@ -652,23 +652,23 @@ flowchart TD
 {# filepath: app/templates/task/detail.html #}
 {% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
     <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
     <span class="breadcrumb-item active">{{ task.title }}</span>
   </nav>
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">
+  <div class="page-header">
+    <h1 class="page-title">
       {{ task.title }}
-      <span class="badge bg-{{ task.status_badge_color }}">{{ task.status_label }}</span>
+      <span class="status-badge status-{{ task.status_badge_color }}">{{ task.status_label }}</span>
     </h1>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
     </div>
   </div>
 
-  <div class="p-3 bg-light rounded mb-3">
+  <div class="panel">
     {{ task.description|default('内容なし', true)|nl2br }}
   </div>
 </div>
@@ -677,9 +677,9 @@ flowchart TD
 
 `task.project.name` は、タスクが入っているプロジェクトの名前です。Task には `project` の関係があります（Day 16）。だから `.` でたどれます。パンくずのリンクから、そのプロジェクトの詳細画面に戻れます。
 
-見出しの横の色付きの札（バッジ）には、Task のモデルに書いた `status_badge_color` と `status_label`（Day 16）を使います。未対応なら灰色の「未対応」、完了なら緑の「完了」です。
+見出しの横の、先頭に点の付いた丸い札（バッジ）には、Task のモデルに書いた `status_badge_color` と `status_label`（Day 16）を使います。未対応なら灰色の「未対応」、完了なら緑の「完了」です。
 
-`<div class="d-flex gap-2">` の中は空です。明日の Day 20 で、ここに編集・完了・削除のボタンが入ります。
+`<div class="page-actions">` の中は空です。明日の Day 20 で、ここに編集・完了・削除のボタンが入ります。
 
 `task.description|default('内容なし', true)|nl2br` は 2 つのフィルターを左から順に通します。
 
@@ -699,8 +699,8 @@ flowchart TD
     {{ task.description|default('内容なし', true)|nl2br }}
   </div>
 
-  <table class="table table-sm w-auto">
-    <tr><th>優先度</th><td><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
+  <table class="table detail-table detail-aside mb-4">
+    <tr><th>優先度</th><td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
     <tr><th>担当者</th><td>{{ task.assignee.name if task.assignee else '未割当' }}</td></tr>
     <tr><th>期限</th><td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</td></tr>
     <tr><th>作業時間</th><td>{{ task.time_spent|format_time }}</td></tr>
@@ -713,6 +713,8 @@ flowchart TD
 ```
 
 `{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までをこの中身に入れ替える」という印です。最初の `{# ... #}` は、説明の行より上をそのまま残すという意味です。
+
+表の `detail-table` は Day 13 のプロフィールと同じ、項目名と値の 2 列の表の見た目です。後ろの `detail-aside` は配布の `tokens.css` の class で、画面の幅が広いとき（992 ピクセル以上）にこの表を右の欄へ移し、下へスクロールしても画面に留めます。幅の狭い画面では、表は説明の下へ縦に並びます。
 
 `A if 条件 else B` は Step 3 と同じ書き方です。担当者がいなければ「未割当」、期限が無ければ「未設定」を出します。`task.assignee` が `None` のまま `.name` を読むとエラーになるので、先に有るかどうかを見ています。
 
@@ -765,9 +767,9 @@ poetry run flask run --debug
 | 担当者 | 自分（はなこ） |
 | 期限 | 今日より後の日付（画像では 2026-11-13） |
 
-![保存した後の詳細画面。緑のメッセージ、パンくず、見出しとバッジ、説明、詳細の表が並ぶ](./screenshots/day19/task-detail.png)
+![保存した後の詳細画面。上に緑の枠のメッセージ、その下にパンくずと、見出しと灰色の「未対応」の札が並ぶ。左の白いカードに説明、右に詳細の表が出る](./screenshots/day19/task-detail.png)
 
-上に緑の「タスクが作成されました。」が出て、見出しが入れたタイトルになります。URL は `/tasks/1/` のように番号付きです。
+上に緑の枠で「タスクが作成されました。」が出て、見出しが入れたタイトルになります。見出しの横には灰色の「未対応」の札、右の表の優先度には赤い縁取りの「高」の札が出ます。URL は `/tasks/1/` のように番号付きです。
 
 説明の 2 行目は `<b>下書き</b>` の文字がそのまま出ます。太字にはなりません。`nl2br` が `<` を無害な文字に直したからです。1 行目と 2 行目の間で折り返しているのは、`nl2br` が改行を `<br>` にしたからです。
 
@@ -837,7 +839,7 @@ False
 | 期限の欄の下に `期限は現在日付より後に設定してください` | 期限に今日より前の日を入れた | 今日より後の日付にする |
 | タイトルの欄から入力を促す吹き出しが出て、送信されない（英語の画面では `Please fill out this field.`） | タイトルが空。ブラウザが送る前に止めた | タイトルを入れる |
 | 保存を押すと作成画面に戻り、赤い枠で「タスクの作成に失敗しました。」と出る。ターミナルの `POST /tasks/create/` の行が `302` ではなく `200` になる | `try:` の中の行で例外が起きた。多いのは `url_for("task.detial", …)` のような名前の綴り違いで、このときタスクは保存済み | Step 2 の `try:` から `except` の上までの行を 1 字ずつ見比べる。保存済みのタスクは `/tasks/1/` のように番号で開ける |
-| プロジェクト一覧に戻され「このタスクにはアクセスできません。」と出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
+| 「403 アクセスできません」の画面が出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
 | 「404 ページが見つかりません」の画面 | その番号のタスクが無い | ターミナルの `GET /tasks/…/` の番号を見直す |
 | 開発者ツールの「Cookies」の下に `http://127.0.0.1:5000` が無い。または表に `session` の行が無い | 開発者ツールを、アプリを開いていない別のタブで開いた。または `http://localhost:5000` で開いた。`localhost` は自分のパソコンを指す名前で、`127.0.0.1` と同じアプリが開くが、ブラウザは別のアドレスとして Cookie を分けて持つ | 同じタブで `http://127.0.0.1:5000/tasks/create/` を開いてから F12 を押し直す |
 | `session` の行の Secure に ✓ が付いている | 前に `--debug` を付けずに `flask run` を起動し、そのときの Cookie が残っている | `poetry run flask run --debug` で起動していることを確かめ、右上の「ログアウト」を押してからログインし直す。Cookie が送り直され、Secure が空になる |

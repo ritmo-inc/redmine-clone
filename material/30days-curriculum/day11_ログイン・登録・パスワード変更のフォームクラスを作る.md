@@ -634,12 +634,12 @@ git status
 On branch main
 Untracked files:
   (use "git add <file>..." to include in what will be committed)
-	app/forms/
+	app/forms/user.py
 
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-`app/forms/` はまだ一度も記録に入れていない新しいフォルダです。中の `user.py` と一緒に記録します。
+`app/forms/user.py` はまだ一度も記録に入れていない新しいファイルです。同じフォルダの `validators.py` は配布物に入っていて、Day 4 の最初の記録に入っているので、ここには出ません。
 
 ```mermaid
 flowchart LR

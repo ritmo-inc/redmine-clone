@@ -6,7 +6,7 @@ Day 24 でアプリをインターネットに公開しました。登録の画�
 
 ## 今日のゴール
 
-Day 25 を終えると管理者でログインした人はナビの「ユーザー」から全員の一覧を開けるようになります。一覧は名前やメールアドレスで絞り込めます。詳細を開けば 1 人ずつの名前とメールアドレスを直せます。管理者でない人が一覧の URL を開くとトップページへ戻されます。編集の画面は本人のものなら開けて、他人のものは 403（権限が無いことを示す番号）の画面で止まります。最後に今日の変更を本番へデプロイ（新しいコードで本番のアプリを作り直すこと）します。
+Day 25 を終えると管理者でログインした人はナビの「ユーザー」から全員の一覧を開けるようになります。一覧は名前やメールアドレスで絞り込めます。詳細を開けば 1 人ずつの名前とメールアドレスを直せます。管理者でない人が一覧の URL を開くと 403（権限が無いことを示す番号）の画面で止まります。編集の画面は本人のものなら開けて、他人のものは同じ 403 の画面で止まります。最後に今日の変更を本番へデプロイ（新しいコードで本番のアプリを作り直すこと）します。
 
 ![ナビに「ユーザー」が増え、hanako（管理者）と taro（一般ユーザー）が表に並んだユーザー一覧](./screenshots/day25/users-list.png)
 
@@ -30,7 +30,7 @@ Day 8 からユーザーの表には `is_admin` の列があります。Day 18 �
 |------|--------|------|------|
 | 管理者の画面（`is_admin` での出し分け） | かんりしゃのがめん | ビューの入口で `current_user.is_admin` を確かめる。管理者でなければ追い返す。テンプレートでは同じ値でリンクを出すかどうかを決める | 学校の職員室。生徒は入口で止められ、廊下の案内板にも生徒向けには職員室の行き方を書かない |
 | ページ分け（`db.paginate`） | ぺーじわけ | 問い合わせの結果を決まった件数ずつに分けて、今のページの分だけを取り出す | 分厚い名簿を 10 人ずつのページに綴じる。1 回に開くのは 1 ページだけ |
-| `abort` | あぼーと | 渡した番号（403 など）のエラーをその場で起こす。関数はその行で止まり、Day 7 のエラーページが後を受け持つ | 学校の非常ベル。鳴らした所で授業が止まり、決まった避難の手順に移る |
+| `abort` | あぼーと | 渡した番号（403 など）のエラーをその場で起こす。関数はその行で止まり、Day 7 のエラーページが後を受け持つ。Day 17 から使っている | 学校の非常ベル。鳴らした所で授業が止まり、決まった避難の手順に移る |
 
 職員室の例えの 2 つの部分は今日のコードの 2 か所に当たります。入口で止めるのが Step 1 のビュー、案内板に書かないのが Step 5 のナビです。
 
@@ -38,7 +38,7 @@ Day 8 からユーザーの表には `is_admin` の列があります。Day 18 �
 flowchart LR
     A["GET /users"] --> B{"current_user.is_admin"}
     B -->|True| C["ユーザー一覧の画面"]
-    B -->|False| D["「管理者権限が必要です。」<br>トップページへ"]
+    B -->|False| D["403 アクセスできません<br>の画面"]
 ```
 
 ## 実装ステップ一覧
@@ -93,8 +93,7 @@ app/routes/user.py
 @login_required
 def list_users():
     if not current_user.is_admin:
-        flash("管理者権限が必要です。", "error")
-        return redirect(url_for("main.index"))
+        abort(403)
 
     filters = {
         "keyword": request.args.get("keyword", "").strip(),
@@ -201,7 +200,6 @@ def edit_user(user_id):
 
     # 自分のプロフィールまたは管理者のみ編集可能
     if user.id != current_user.id and not current_user.is_admin:
-        flash("他のユーザーのプロフィールは編集できません。", "error")
         abort(403)
 
     return render_template("user/edit_user.html", user=user)
@@ -215,9 +213,9 @@ def edit_user(user_id):
 
 編集してよいのは本人と管理者です。どちらでもなければ `abort(403)` で 403 の画面を出します。
 
-`abort` は渡した番号のエラーをその場で起こす Flask の関数です。名前は Day 7 で紹介しました。使うのは今日が初めてです。Python ではエラーが起きた行で関数が止まります。下の行には進みません。だから `abort(403)` の後に `return` は要りません。起きた 403 は Day 7 で登録した `render_error` に届きます。そこで `403 アクセスできません` の画面になります。
+`abort` は Day 17 のプロジェクトの詳細から使っている関数です。エラーが起きた行で関数が止まるので、`abort(403)` の後に `return` は要りません。
 
-ここは本人なら開ける画面です。だから一覧のように「トップページへ戻す」にはしません。開けない理由は「管理者でない」ことではなく「他人のページを開いた」ことです。そこで権限が無いことを示す 403 を返します。
+一覧と編集では開けない理由が違います。一覧は「管理者でない」こと、編集は「他人のページを開いた」ことです。それでも断り方は同じ 403 の画面です。どちらも画面を開こうとした場面だからです（Day 17 の表の 1 行目）。
 
 #### 送られた値で更新する
 
@@ -395,14 +393,14 @@ poetry run flask run --debug
 
 自分のユーザー（画像では hanako）でログインします。アドレスバーに `http://127.0.0.1:5000/users` と打って開きます。
 
-![トップページの上に赤い枠で「管理者権限が必要です。」が出た画面](./screenshots/day25/users-denied.png)
+![管理者でない hanako が /users を開いて 403 アクセスできませんの画面が出た様子](./screenshots/day25/users-denied.png)
 
-トップページへ戻されて赤い枠で「管理者権限が必要です。」が出れば正しく動いています。一覧のテンプレートはまだありません。それでも画面が出たのはテンプレートを使う前の `if` で追い返したからです。確かめたら Ctrl+C で止めます。
+「403 アクセスできません」の画面が出れば正しく動いています。一覧のテンプレートはまだありません。それでも画面が出たのはテンプレートを使う前の `if` で止めたからです。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
 - `user.list_users`・`user.view_user`・`user.edit_user` の行が増える。`user.edit_user` は 2 行ある
-- 管理者でないユーザーで `/users` を開くとトップページに「管理者権限が必要です」のお知らせが出る
+- 管理者でないユーザーで `/users` を開くと 403 の画面が出る
 
 #### よくあるエラー
 
@@ -447,10 +445,10 @@ flowchart TD
 {% extends "base.html" %}
 {% block title %}ユーザー一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-4">ユーザー一覧</h1>
+<div class="page">
+  <h1 class="page-title mb-4">ユーザー一覧</h1>
 
-  <table class="table">
+  <table class="table table-card">
     <thead>
       <tr><th>名前</th><th>メール</th><th>役割</th><th>状態</th><th>担当タスク</th><th></th></tr>
     </thead>
@@ -472,12 +470,12 @@ flowchart TD
     <tbody>
       {% for user in users %}
       <tr>
-        <td>{{ user.name }}</td>
+        <td><span class="user-avatar avatar-sm">{{ user.name[0] }}</span>{{ user.name }}</td>
         <td>{{ user.email }}</td>
-        <td>{{ "管理者" if user.is_admin else "一般ユーザー" }}</td>
-        <td>{{ "アクティブ" if user.is_active else "非アクティブ" }}</td>
+        <td><span class="status-badge status-{{ 'warning' if user.is_admin else 'info' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td>
+        <td><span class="status-badge status-{{ 'success' if user.is_active else 'secondary' }}">{{ "アクティブ" if user.is_active else "非アクティブ" }}</span></td>
         <td>{{ user.assigned_tasks|length }} 件</td>
-        <td>
+        <td class="text-end text-nowrap">
           <a href="{{ url_for('user.view_user', user_id=user.id) }}">詳細</a>
           <a href="{{ url_for('user.edit_user', user_id=user.id) }}">編集</a>
         </td>
@@ -501,19 +499,19 @@ flowchart TD
 {# filepath: app/templates/user/list.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-  <h1 class="h3 mb-4">ユーザー一覧</h1>
+  <h1 class="page-title mb-4">ユーザー一覧</h1>
 
-  <form class="row g-3 mb-4" method="GET" action="{{ url_for('user.list_users') }}">
+  <form class="row g-3 mb-4 filter-bar" method="GET" action="{{ url_for('user.list_users') }}">
     <div class="col-md-4">
       <input type="text" name="keyword" class="form-control" placeholder="名前またはメールで検索"
         value="{{ filters.keyword }}">
     </div>
     <div class="col-md-2 d-grid">
-      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
+      <button type="submit" class="btn btn-outline-secondary">絞り込む</button>
     </div>
   </form>
 
-  <table class="table">
+  <table class="table table-card">
 {# ... #}
 ```
 
@@ -699,9 +697,9 @@ app/templates/user/
 {# filepath: app/templates/user/detail.html #}
 {% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
-  <p>メールアドレス: {{ user.email }}</p>
+<div class="page">
+  <h1 class="page-title mb-3"><span class="user-avatar me-2">{{ user.name[0] }}</span>{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
+  <p class="panel">メールアドレス: {{ user.email }}</p>
   {% if current_user.is_admin or current_user.id == user.id %}
   <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-secondary">編集</a>
   {% endif %}
@@ -729,7 +727,7 @@ poetry run flask run --debug
 
 `http://127.0.0.1:5000/users` を開きます。taro の行の「詳細」を押します。
 
-![見出しが taro で、メールアドレスと編集のボタンが並んだユーザー詳細](./screenshots/day25/user-detail.png)
+![見出しが taro で、その下の白いカードにメールアドレス、さらに下に灰色の枠の編集のボタンが出たユーザー詳細](./screenshots/day25/user-detail.png)
 
 見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `はなこ (Admin)` になります。自分のユーザーの名前の後ろに ` (Admin)` が付いた形です。作者の手元の名前は `hanako` なので、`hanako (Admin)` と出ました。確かめたら Ctrl+C で止めます。
 
@@ -765,9 +763,9 @@ app/templates/user/
 {# filepath: app/templates/user/edit_user.html #}
 {% extends "base.html" %} {% block title %}ユーザー編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">ユーザー編集</h1>
-  <form method="POST">
+<div class="page">
+  <h1 class="page-title mb-4">ユーザー編集</h1>
+  <form method="POST" class="form-card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
       <label for="name" class="form-label">名前</label>
@@ -896,15 +894,15 @@ poetry run flask run --debug
 
 右上の「ログアウト」を押して taro でログインし直します。
 
-![taro でログインしたトップページ。ナビにユーザーのリンクが無い](./screenshots/day25/nav-taro.png)
+![taro でログインしたトップページ。緑の枠で「おかえりなさい、taroさん！」が出て、ナビにユーザーのリンクが無い](./screenshots/day25/nav-taro.png)
 
-ナビに「ユーザー」が出ません。アドレスバーに `http://127.0.0.1:5000/users` と打つとトップページに戻されて「管理者権限が必要です。」が出ます。
+ナビに「ユーザー」が出ません。アドレスバーに `http://127.0.0.1:5000/users` と打つと 403 の画面が出ます。
 
 次に、はなこの編集画面を直接開きます。はなこの番号は、はなこでログインしたときの一覧の「詳細」のリンクの URL で分かります。この教材の手順どおりなら、Day 12 の taro が 1 番、Day 13 に登録したはなこが 2 番（Day 23 で見た `user_id` の `2`）なので、`http://127.0.0.1:5000/user/2/edit` です。下の画像とターミナルの記録は作者の手元のもので、自分のユーザーが 1 番だったため `/user/1/edit` になっています。
 
-![赤い枠で「他のユーザーのプロフィールは編集できません。」が出た 403 アクセスできませんの画面](./screenshots/day25/edit-403.png)
+![taro がはなこの編集画面を開こうとして 403 アクセスできませんの画面が出た様子](./screenshots/day25/edit-403.png)
 
-上に赤い枠で「他のユーザーのプロフィールは編集できません。」、その下に「403 アクセスできません」が出ます。Step 1 で `flash` の後に `abort(403)` を呼んだのでお知らせと 403 の画面が一緒に出ました。ターミナルには次の行が出ます。
+「403 アクセスできません」の画面が出ます。ターミナルには次の行が出ます。
 
 ```text
 127.0.0.1 - - [31/Oct/2026 06:49:40] "GET /user/1/edit HTTP/1.1" 403 -
@@ -1004,16 +1002,16 @@ Render の説明書には作り直しが途中で失敗したときは前の版�
 | 画面 | 動いている版 |
 |------|------|
 | `404 ページが見つかりません` | 前の版。`/users` の URL がまだ無い。数分待って開き直す |
-| トップページに「管理者権限が必要です。」 | 今日の版。`list_users` が管理者でない人を追い返した |
+| `403 アクセスできません` | 今日の版。`list_users` が管理者でない人を止めた |
 
-本番のデータベースは手元の `instance/site.db` とは別のものです。手元で `flask shell` から管理者にしたのは手元の hanako だけです。本番のユーザーは管理者ではありません。だから本番では「管理者権限が必要です。」が出るのが正しい動きです。ナビにも「ユーザー」は出ません。
+本番のデータベースは手元の `instance/site.db` とは別のものです。手元で `flask shell` から管理者にしたのは手元の hanako だけです。本番のユーザーは管理者ではありません。だから本番では 403 の画面が出るのが正しい動きです。ナビにも「ユーザー」は出ません。
 
 この教材では本番に管理者を作りません。本番のデータベースを手で書き換える操作は打ち間違えると本番のユーザーの情報を直接壊すからです。今日のゴールは管理者の画面を手元で確かめるところまでです。
 
 #### 確認ポイント
 
 - `git commit` の出力に `5 files changed, 193 insertions(+)` が出る
-- 本番の URL の `/users` を開くと、トップページに「管理者権限が必要です」のお知らせが出る
+- 本番の URL の `/users` を開くと 403 の画面が出る
 
 #### よくあるエラー
 
@@ -1027,7 +1025,7 @@ Render の説明書には作り直しが途中で失敗したときは前の版�
 
 管理者はナビの「ユーザー」から全員の一覧を開いて言葉・役割・状態で絞り込めるようになりました。1 人ずつの詳細を開いて名前とメールアドレスを直せます。ほかの人と同じメールアドレスには直せません。
 
-管理者でない人にはナビのリンクを出しません。URL を打っても一覧の入口で追い返します。詳細はログインした人なら誰でも開けます。他人の編集画面は 403 で止めます。今日の版は本番にも届きました。
+管理者でない人にはナビのリンクを出しません。URL を打っても一覧の入口で 403 にします。詳細はログインした人なら誰でも開けます。他人の編集画面は 403 で止めます。今日の版は本番にも届きました。
 
 ## 今日学んだ用語
 
@@ -1048,13 +1046,13 @@ Render の説明書には作り直しが途中で失敗したときは前の版�
 
 **Q1. ナビに「ユーザー」のリンクを出さないのに、`list_users` の入口でも `is_admin` を確かめるのはなぜですか。**
 
-A. リンクが無くてもアドレスバーに `/users` と打てば一覧の URL に来られるからです。ナビの `if` が決めるのは見せ方だけです。開くのを止めるのはビューの `if` です。Step 6 で taro が URL を打ったときに追い返されたのはビューの `if` のおかげです。
+A. リンクが無くてもアドレスバーに `/users` と打てば一覧の URL に来られるからです。ナビの `if` が決めるのは見せ方だけです。開くのを止めるのはビューの `if` です。Step 6 で taro が URL を打ったときに 403 で止まったのはビューの `if` のおかげです。
 
 **Q2. メールアドレスの重なりを調べる条件に `User.id != user.id` を入れたのはなぜですか。**
 
 A. 名前だけを直すときもメールアドレスは今のまま送られるからです。本人を除かないと自分のメールアドレスと重なったと判定して止まります。Step 4 で何も変えずに「更新」を押して通ったのはこの条件があるからです。
 
-**Q3. 本番で `/users` を開くと「管理者権限が必要です。」が出ました。手元では hanako を管理者にしたのに、なぜですか。**
+**Q3. 本番で `/users` を開くと 403 の画面が出ました。手元では hanako を管理者にしたのに、なぜですか。**
 
 A. 本番のデータベースは手元の `instance/site.db` と別のものだからです。手元の `flask shell` で書き換えたのは手元の表だけです。本番のユーザーの `is_admin` は `False` のままです。
 

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from flask import (
     Blueprint,
+    abort,
     current_app,
     flash,
     redirect,
@@ -91,8 +92,7 @@ def detail(task_id):
 
     # ユーザーがこのタスクにアクセス可能かチェック
     if not _can_access_task(task):
-        flash("このタスクにはアクセスできません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # タスクのコメントを取得（古い順） - 簡単なリスト処理
     comments = []
@@ -189,8 +189,7 @@ def edit(task_id):
 
     # アクセス権チェック
     if not _can_edit_task(task):
-        flash("このタスクを編集する権限がありません。", "error")
-        return redirect(url_for("task.detail", task_id=task_id))
+        abort(403)
 
     form = _task_form(_accessible_projects())
 
@@ -339,8 +338,7 @@ def time_tracking(task_id):
 
     # アクセス権チェック
     if not _can_edit_task(task):
-        flash("このタスクの作業時間を記録する権限がありません", "danger")
-        return redirect(url_for("task.detail", task_id=task_id))
+        abort(403)
 
     form = TimeTrackingForm()
     quick_form = QuickTimeForm()

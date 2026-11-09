@@ -560,3 +560,38 @@ S1〜S21 の外で振る舞いが変わるので記録する。
 - 教材: day13（register ブロックと説明）・day17（list_projects ブロックと説明2節）・day18（list.html ボタン 10 行・足し方表・説明）・day19（create ブロック 24 行・説明）・day20（edit ブロック・説明）・day22（detail.html ボタン 9 行・説明）・day24（コメントの if ブロック・表・説明）を写し直した。
 - テスト: 8 本追加。register 送り返し・管理者/メンバーの一覧・非作成者メンバーのボタン非表示・タスク作成者の他人コメント削除ボタン・非メンバー担当者の拒否（create/edit）・メンバー/管理者担当者の受理。195 passed。
 - reader-tree: 上記 Day の fix-step が要る（build/ はこの機械に未構築。roadmap の手順で再構築した後に verify N で確かめる）。
+
+## v0.2 デザインの実装 R3a（2026-11-08・Claude Design のリデザインを app/ に入れた）
+
+ユーザーの指示で Claude Design（`docs/design/claude-design/`）で描いた画面に合わせ、見た目を変えた。決め方の理由は `docs/design/design-spec.md` の §10・§11。
+
+- **配布物を足した**: `app/static/tokens.css`（色・角丸・影の変数、Bootstrap の上書き、意味のある class。scaffold-manifest で配布、day-budget の distributed に used_from_day 6）。
+- **base.html（配布の骨組み）**: 読み込みを2行（Bootstrap Icons 1.11.3・`url_for('static', filename='tokens.css')`）足し、ナビを白（`navbar-light rc-navbar`）、ロゴの ` Clone` を `brand-mark`、中身の器を `<main>`、flash を `flash-area`、フッターを `rc-footer` にした。学習者が打つナビの項目の行は中身を変えていない。行が2つ増えたので Day10・12・14・21・25・29 の range を2ずつずらした（plan30.py・day-budget.json）。
+- **errors/error.html（配布）**: `error-page` の形。h1 の文字（`404 ページが見つかりません`）は Day7・8 の確認ポイントのため変えていない。
+- **学習者が書くテンプレート29本**: 行の並びを保ったまま class を付け替えた（`container mt-4`→`page`、見出し→`page-title`、表→`table-card`・`detail-table`、フォーム→`form-card`、`badge bg-*`→`status-badge status-*` など）。行が変わったのは dashboard/index.html（統計カードをアイコン付きに。+6行）と project/members.html（空行を h1「メンバー」に。+1行）だけ。
+- **表示が変わった所（振る舞いは変えていない）**:
+  - プロジェクト詳細の状態のバッジが `project.status` の生の値（`active`）から「進行中／完了」になった（一覧と同じ表記）。
+  - 期限切れの行の色を Bootstrap の `table-danger` から `row-overdue`（薄い赤）に、作業中の印を黄色の badge から `doing-mark` の文字にした。
+  - 名前の頭文字の丸（`user-avatar`）をメンバー・ユーザー一覧・コメント・ユーザー詳細に出す（`name[0]`）。
+- テスト: `test_routes.py` のダッシュボードの見出しの文字列を新しい class に合わせた。195 passed。
+- 教材: 各 Day のテンプレートのブロックを写し直し（replay で照合）、Day03（配布の base.html を読む節）・Day06・Day13〜29 の class の説明、Day01 の完成品ツアー、Day30 の着せ替えの Step を書いた。画像はアプリの画面を新しいデザインで撮り直した。
+- 入れていない物: HTMX（Day29 の案A）、F-6、配布の Jinja マクロ（`docs/design/components/` は設計物として残す）。
+
+### デザインの詰め直し（2026-11-08。design-spec §12）
+
+- tokens.css を詰め直した版に置き換えた（赤は操作・現在地・ブランドの印だけ、点付きの状態の札と縁取りの属性の札、AA のコントラスト、スマートフォン幅の組み替え、全画面の審査の44件）。
+- base.html: `<body>` を `<body data-endpoint="{{ request.endpoint or '' }}">` にした（配布の行。ナビの現在地の印に使う）。
+- テンプレートは同じ行の中の付け替え（編集ボタンを `btn-outline-secondary`、役割の札を `status-info`、操作の列の `td` に `text-end`、レポートの表を `stat-table`、タスク詳細の表に `detail-aside`、プロジェクト詳細の帯に `progress-labeled` など）。
+  行が変わったのは dashboard/index.html だけ（完了率のカード +7、浮いていたリンクの行を見出しの右へ移して −2。合計 57 行）。
+- 表示の変更: ダッシュボードの「あなたのタスク」の右端にプロジェクト名と状態の札を並べる。作業時間の「クイック記録」のボタンを緑から灰色の枠にした。
+- テスト: 195 passed。reader-tree を組み直して replay --all は全 Day・付録で問題 0。
+
+### F-6 権限なしの UX の統一（2026-11-09。design-spec §6）
+
+- 画面を開く拒否は `abort(403)` の 403 ページ、処理（POST）の拒否は flash＋redirect にそろえた。
+- 403 にした所: `project.detail`・`project.edit`・`project.members`・`task.detail`・`task.edit`・`task.time_tracking`・`comment.edit_comment`・`user.list_users`。
+  `user.edit_user` は flash と 403 が同時に出ていたので flash を外した（403 ページの文だけにする）。
+- flash のまま: プロジェクトとタスクの削除、完了の切り替え、メンバーの追加・削除、コメントの投稿・削除、クイック記録、タイマー。
+- `abort` の import を project.py・task.py・comment.py に足した（project.py と comment.py は同じ行の中、task.py は括弧の中に1行）。
+- テスト: `tests/test_permission_ux.py`（GET の 403 を Day ごとに7本と、POST の拒否が flash＋302 の1本）。古い2本（task.detail と /users の redirect）を 403 に書き換えた。202 passed。
+- 教材: Day07（403 を最初に使う Day を 25 から 17 へ）・17・18・19・20・22・24・25・26・30 のブロックと説明、画像の撮り直し。

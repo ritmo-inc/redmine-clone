@@ -27,12 +27,11 @@ def test_user_list_filters(client, scenario):
 
 
 @pytest.mark.day(25)
-def test_non_admin_is_redirected_from_user_list(client, scenario):
+def test_non_admin_opening_user_list_gets_403(client, scenario):
+    # 画面を開く拒否は 403 のページ（F-6。design-spec §6）
     scenario.login(client, "member")
     response = client.get("/users")
-    assert response.status_code == 302
-    # 後の Day に作る dashboard ではなく、最初からある main.index（トップ）へ戻す（S18）
-    assert response.headers["Location"] == "/"
+    assert response.status_code == 403
 
 
 @pytest.mark.day(25)

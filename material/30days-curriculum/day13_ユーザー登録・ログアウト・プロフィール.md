@@ -424,8 +424,8 @@ app/templates/user/
 {# filepath: app/templates/user/register.html #}
 {% extends "base.html" %} {% block title %}登録{% endblock %} {% block content
 %}
-<div class="container mt-4" style="max-width: 32rem">
-  <h1 class="h3 mb-3">登録</h1>
+<div class="auth-page"><div class="auth-card">
+  <h1 class="auth-brand">登録</h1>
   <form method="POST" action="{{ url_for('user.register') }}">
     {{ form.hidden_tag() }}
     {% for field in [form.name, form.email, form.password, form.password_confirm] %}
@@ -437,9 +437,9 @@ app/templates/user/
       {% endfor %}
     </div>
     {% endfor %}
-    <button type="submit" class="btn btn-primary">登録</button>
+    <button type="submit" class="btn btn-primary w-100">登録</button>
   </form>
-</div>
+</div></div>
 {% endblock %}
 ```
 
@@ -465,7 +465,7 @@ app/templates/user/
 
 まず間違った入力を送ります。ユーザー名に `hanako`、メールアドレスに `hanako@example.com` を入れます。パスワードに `himitsu123`、確認に `himitsu124` を入れて「登録」を押します。
 
-![パスワードの確認が違うと、欄の下にエラーの文が出る](./screenshots/day13/register-error.png)
+![パスワードの確認が違うと登録画面に戻り、ユーザー名とメールアドレスだけが残る](./screenshots/day13/register-error.png)
 
 確認の欄の下に赤い字で「パスワードが一致しません」が出ます。アドレス欄は `/register` のままです。`validate_on_submit()` が `False` を返し、ビュー関数の最後の行の `render_template` で画面を出し直したからです。ユーザー名とメールアドレスは入れた文字が残っています。パスワードの 2 つの欄は空に戻ります。パスワードを画面に書き戻さないのは `PasswordField` の決まりです。
 
@@ -503,12 +503,12 @@ app/templates/user/
 {# filepath: app/templates/user/profile.html #}
 {% extends "base.html" %} {% block title %}プロフィール{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">プロフィール</h1>
-  <table class="table w-auto">
+<div class="page">
+  <h1 class="page-title mb-4">プロフィール</h1>
+  <table class="table detail-table mb-4">
     <tr><th>名前</th><td>{{ user.name }}</td></tr>
     <tr><th>メールアドレス</th><td>{{ user.email }}</td></tr>
-    <tr><th>役割</th><td>{{ "管理者" if user.is_admin else "一般ユーザー" }}</td></tr>
+    <tr><th>役割</th><td><span class="status-badge status-{{ 'warning' if user.is_admin else 'info' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></td></tr>
     <tr><th>登録日</th><td>{{ user.created_at.strftime('%Y-%m-%d') }}</td></tr>
     <tr><th>担当タスク</th><td>{{ user.assigned_tasks|length }} 件</td></tr>
   </table>
@@ -520,7 +520,19 @@ app/templates/user/
 
 `app/templates/user/profile.html` を作って書きます。1 行目の `{# filepath: … #}` の行は打ちません。
 
-`<table>` の 1 行（`<tr>`）が、見出し（`<th>`）と値（`<td>`）の組 1 つです。Day 3 で読んだ表のタグです。`class="table w-auto"` は Bootstrap の class で、表に罫線を引き、幅を中身に合わせます。
+`<table>` の 1 行（`<tr>`）が、見出し（`<th>`）と値（`<td>`）の組 1 つです。Day 3 で読んだ表のタグです。`class="table detail-table mb-4"` の `table` は Bootstrap の class で、表に罫線を引きます。`detail-table` は配布の `tokens.css` の class で、表を白い枠の中に入れ、左の見出しの列を小さな灰色の文字にします。`mb-4` は下の余白です。
+
+いちばん外の `<div class="page">` と見出しの `page-title` も配布の `tokens.css` の class です。今日からログインした後の画面は、どれもこの 2 つで始めます。
+
+| class | 見た目 |
+|------|------|
+| `page` | 中身の横幅の上限を決めて画面の中央に寄せ、上下左右に余白を取る |
+| `page-title` | ページの見出しの大きさと太さ |
+| `status-badge` | 文字を小さな札にする。後ろに付ける `status-warning`（茶）・`status-info`（濃い灰）などで色と形を選ぶ |
+
+役割の行の `status-{{ 'warning' if user.is_admin else 'info' }}` は、管理者なら `status-warning`、そうでなければ `status-info` になります。class の名前の一部を条件で選ぶ書き方です。
+
+札は 2 つの形を使い分けます。`status-warning`・`status-info`・`status-danger` は縁取りの札で、役割や優先度のような「その物の性質」に使います。`status-secondary`・`status-primary`・`status-success` は先頭に点の付いた丸い札で、未対応・進行中・完了のような「今の状態」に使います。Day 17 から出てくる札も、この決まりで形が決まります。
 
 値の 5 行のうち 3 行は、`{{ user.name }}` のような列の値をそのまま出す形ではありません。
 
@@ -588,9 +600,9 @@ sequenceDiagram
 {# filepath: app/templates/user/edit_profile.html #}
 {% extends "base.html" %} {% block title %}プロフィールの編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">プロフィールの編集</h1>
-  <form method="POST" action="{{ url_for('user.edit_profile') }}">
+<div class="page">
+  <h1 class="page-title mb-4">プロフィールの編集</h1>
+  <form method="POST" action="{{ url_for('user.edit_profile') }}" class="form-card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
       <label for="name" class="form-label">名前</label>
@@ -608,6 +620,8 @@ sequenceDiagram
 ```
 
 `app/templates/user/edit_profile.html` を作って書きます。1 行目の `{# filepath: … #}` の行は打ちません。
+
+`<form>` に付けた `form-card` は、フォームを白い面・枠で囲み、横幅を読みやすい長さに抑える `tokens.css` の class です。パスワード変更の画面でも同じ形にします。
 
 フォームクラスが無いので、`form.hidden_tag()` が使えません。代わりにファイルの 6 行目（`<input type="hidden" …>` の行）で CSRF の合言葉の入力欄を自分で書きます。`csrf_token()` は Day 12 の `CSRFProtect` がどのテンプレートでも使えるようにした関数で、合言葉の文字を返します。入力欄の `name` を `csrf_token` にすると、アプリは届いた合言葉を確かめられます。
 
@@ -673,9 +687,9 @@ hanako でログインしたまま、`http://127.0.0.1:5000/profile` の「プ�
 {# filepath: app/templates/user/password_change.html #}
 {% extends "base.html" %} {% block title %}パスワード変更{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">パスワード変更</h1>
-  <form method="POST" action="{{ url_for('user.change_password') }}">
+<div class="page">
+  <h1 class="page-title mb-4">パスワード変更</h1>
+  <form method="POST" action="{{ url_for('user.change_password') }}" class="form-card">
     {{ form.hidden_tag() }}
     {% for field in [form.current_password, form.new_password, form.new_password_confirm] %}
     <div class="mb-3">

@@ -8,7 +8,7 @@
 
 ## 今日のゴール
 
-Day 17 を終えるとログインした人は自分の入っているプロジェクトの一覧と詳細を画面で見られます。メンバーでない人が詳細の URL を開くと一覧へ戻されます。そのとき画面の上に断りの知らせが出ます。
+Day 17 を終えるとログインした人は自分の入っているプロジェクトの一覧と詳細を画面で見られます。メンバーでない人が詳細の URL を開くと、中身の代わりに「403 アクセスできません」の画面が出ます。
 
 ![hanako でログインして開いたプロジェクトの詳細](./screenshots/day17/detail.png)
 
@@ -28,7 +28,7 @@ flowchart LR
     A["/projects/1/ を開く"] --> B{"ログインしているか<br>（認証）"}
     B -->|いいえ| C["ログイン画面へ"]
     B -->|はい| D{"このプロジェクトを<br>見てよいか（認可）"}
-    D -->|いいえ| E["一覧へ戻し<br>断りの知らせを出す"]
+    D -->|いいえ| E["403 アクセスできません<br>の画面を返す"]
     D -->|はい| F["詳細の画面を返す"]
 ```
 
@@ -76,7 +76,7 @@ redmine-clone/
 
 ```python
 # filepath: app/routes/project.py
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -89,7 +89,7 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 `url_prefix="/projects"` は「このファイルの URL は全部 `/projects` から始める」という指定です。ビュー関数に `@project_bp.route("/")` と書くと URL は `/projects/` になります。
 
-`current_app` と `User` は今日は使いません。`current_app` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
+`current_app`・`flash`・`redirect` と `User` は今日は使いません。`current_app`・`flash`・`redirect` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
 
 #### 2 つ目のブロック: 見てよいかを判定する関数
 
@@ -166,8 +166,7 @@ def detail(project_id):
 
     # アクセス権限をチェック
     if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # プロジェクトのタスク一覧を取得
     query = db.select(Task).filter_by(project_id=project_id)
@@ -181,12 +180,21 @@ def detail(project_id):
 関数の中は 3 段です。
 
 1. `db.get_or_404` でプロジェクトを 1 つ取り出す。無い番号なら 404 の画面にする
-2. `check_project_access` が `False` なら `flash` で断りの知らせを積んで一覧へ送る
+2. `check_project_access` が `False` なら `abort(403)` で 403 の画面にする
 3. そのプロジェクトのタスクを作った時刻の新しい順に取り出す
 
 2 が 1 より後ろにある順番には意味があります。権限を確かめるにはプロジェクトの作成者とメンバーを知る必要があるからです。
 
-`flash` の 2 つ目の引数 `"error"` は知らせの種類です。`base.html` は種類が `error` の知らせを赤い枠（`alert-danger`）で出します。
+`abort` は渡した番号のエラーをその場で起こす Flask の関数です。名前は Day 7 で紹介しました。使うのは今日が初めてです。Python ではエラーが起きた行で関数が止まり、下の行には進みません。だから `abort(403)` の後に `return` は要りません。起きた 403 は Day 7 で登録した `render_error` に届き、`403 アクセスできません` の画面になります。
+
+見てよい人でなければ、画面そのものを出しません。この教材のアプリは断り方を 2 つに分けています。
+
+| 場面 | 断り方 | 例 |
+|---|---|---|
+| 画面を開こうとした | `abort(403)` で 403 の画面 | 今日の詳細、Day 18 の編集の画面 |
+| ボタンを押して処理を頼んだ | `flash` で知らせを積み、元の画面へ戻す | Day 18 の削除 |
+
+画面を開けない人を元の画面へ戻しても、そこに用は無いからです。ボタンの処理を断ったときは、さっきまで見ていた画面に戻れば続きの操作ができます。
 
 #### 5 つ目のブロック: 詳細のビュー関数（後半）
 
@@ -324,11 +332,11 @@ redmine-clone/
 {# filepath: app/templates/project/list.html #}
 {% extends "base.html" %} {% block title %}プロジェクト一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">プロジェクト一覧</h1>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">プロジェクト一覧</h1>
   </div>
-  <table class="table table-hover">
+  <table class="table table-hover table-card">
     <thead>
       <tr><th>プロジェクト名</th><th>説明</th><th>ステータス</th><th>作成日</th><th></th></tr>
     </thead>
@@ -341,7 +349,9 @@ redmine-clone/
 
 1 行目の `{# filepath: … #}` の行は打ちません。
 
-見出しを囲む `d-flex justify-content-between` の `<div>` は見出しを左、ボタンを右に並べる Bootstrap の class です。今日はボタンがありません。Day 18 で右側に「新規プロジェクト」のボタンを足します。表の見出しの最後の空の `<th></th>` も Day 18 で編集・削除のボタンを置く列です。
+見出しを囲む `page-header` の `<div>` は、見出しを左、ボタンを右に並べる配布の `tokens.css` の class です。見出しの `page-title` は見出しの大きさと太さを決めます。今日はボタンがありません。Day 18 で右側に「新規プロジェクト」のボタンを足します。表の見出しの最後の空の `<th></th>` も Day 18 で編集・削除のボタンを置く列です。
+
+`<table>` の `table-card` は、表そのものを白い面・枠・角の丸みのカードにする `tokens.css` の class です。表を `<div>` で囲まなくても、class を 1 つ足すだけでカードの見た目になります。
 
 #### 2 つ目のブロック: 表の中身
 
@@ -354,7 +364,7 @@ redmine-clone/
       <tr>
         <td><a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a></td>
         <td>{{ project.description|truncate(50) }}</td>
-        <td>{{ "完了" if project.status == "completed" else "進行中" }}</td>
+        <td><span class="status-badge status-{{ 'success' if project.status == 'completed' else 'primary' }}">{{ "完了" if project.status == "completed" else "進行中" }}</span></td>
         <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
       </tr>
       {% else %}
@@ -428,22 +438,22 @@ redmine-clone/
 {# filepath: app/templates/project/detail.html #}
 {% extends "base.html" %} {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
     <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
     <span class="breadcrumb-item active">{{ project.name }}</span>
   </nav>
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">
-      {{ project.name }} <span class="badge bg-primary">{{ project.status }}</span>
+  <div class="page-header">
+    <h1 class="page-title">
+      {{ project.name }} <span class="status-badge status-{{ 'success' if project.status == 'completed' else 'primary' }}">{{ "完了" if project.status == "completed" else "進行中" }}</span>
     </h1>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
     </div>
   </div>
 
-  <div class="p-3 bg-light rounded mb-3">
+  <div class="panel">
     {{ project.description|default('説明なし', true)|nl2br }}
   </div>
 </div>
@@ -452,7 +462,9 @@ redmine-clone/
 
 `<nav class="breadcrumb">` はパンくずリスト（今いる画面までの道筋を「ホーム / プロジェクト一覧 / 社内報の作成」のように並べたリンク）です。一覧へ戻るリンクをここに置きます。
 
-中が空の `<div class="d-flex gap-2">` は、Day 22 でメンバー・編集・削除のボタンを置く場所です。明日の Day 18 で作る編集と削除のボタンは、プロジェクトの一覧の各行に並べます。
+中が空の `<div class="page-actions">` は、Day 22 でメンバー・編集・削除のボタンを置く場所です。`page-actions` は中のボタンを横に並べて間を空ける `tokens.css` の class です。
+
+見出しの横の状態の札は、一覧と同じ `status-badge` です。説明を囲む `<div class="panel">` の `panel` は、文章を白い面で囲む `tokens.css` の class です。明日の Day 18 で作る編集と削除のボタンは、プロジェクトの一覧の各行に並べます。
 
 説明の行は 2 つのフィルターを左から順に通します。
 
@@ -472,11 +484,11 @@ HTML では文字の中の改行は画面で空白 1 つになります。改行
     {{ project.description|default('説明なし', true)|nl2br }}
   </div>
 
-  <p>
+  <p class="text-muted">
     総タスク {{ statistics.total_tasks }} 件 ／ 完了 {{ statistics.done_tasks }} 件 ／
     進行中 {{ statistics.in_progress_tasks }} 件 ／ 総作業時間 {{ statistics.total_minutes|format_time }}
   </p>
-  <div class="progress mb-4">
+  <div class="progress progress-labeled mb-4">
     <div class="progress-bar bg-success" style="width: {{ statistics.completion_rate }}%">
       {{ "%.1f"|format(statistics.completion_rate) }}%
     </div>
@@ -494,6 +506,8 @@ HTML では文字の中の改行は画面で空白 1 つになります。改行
 | `style="width: {{ … }}%"` | 緑の帯の幅を完了の割合にする |
 
 `progress` と `progress-bar` は帯グラフを描く Bootstrap の class です。幅を割合にした `<div>` で進み具合を見せられます。グラフの部品を足す必要はありません。
+
+外側の `<div>` に足した `progress-labeled` は配布の `tokens.css` の class で、帯を白いカードに入れ、中の数字（`42.9%` など）を帯の上に大きく出します。カードの左上の「完了率」の小さな見出しも、この class が CSS で付ける文字です。テンプレートには書きません。
 
 #### 確認方法
 
@@ -721,11 +735,11 @@ Day 16 の最後に taro でログインしました。ブラウザを開いた�
 
 説明の欄に `<b>締め切り</b>` が文字のまま出ています。打った `<b>` は太字のタグとして働いていません。Jinja の自動エスケープが `<` を `&lt;` に直したからです。説明の改行は一覧では空白 1 つになっています。一覧の説明には `nl2br` を通していないからです。
 
-4 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横に `active` の札、その下の灰色の枠に説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからで、2 行目の `<b>` はここでも文字のままです。
+4 は今日のゴールの画像の画面です。見出しの「社内報の作成」の横には、先頭に青い点の付いた丸い札で「進行中」が出ます。その下の白いカードに説明が 2 行で出ます。1 行目と 2 行目の間で折り返したのは `nl2br` が改行を `<br>` にしたからで、2 行目の `<b>` はここでも文字のままです。
 
-その下には「総タスク 2 件 ／ 完了 1 件 ／ 進行中 0 件 ／ 総作業時間 2:15」が出ます。90 分と 45 分を足した 135 分を `format_time` が `2:15` にしました。緑の帯は半分まで伸びて `50.0%` が出ます。2 件のうち 1 件が完了だからです。
+その下のカードの上の段には「総タスク 2 件 ／ 完了 1 件 ／ 進行中 0 件 ／ 総作業時間 2:15」が出ます。90 分と 45 分を足した 135 分を `format_time` が `2:15` にしました。下の段には「完了率」の大きな数字で `50.0%` が出て、その下の緑の帯が半分まで伸びています。2 件のうち 1 件が完了だからです。
 
-札の `active` は表の `status` の列の値をそのまま出しています。一覧では「進行中」と日本語にしています。詳細の札だけが英語のままです。
+表の `status` の列に入っているのは `active` です。札では一覧と同じ条件で「進行中」の日本語に直して出しています。
 
 #### taro で開く
 
@@ -735,11 +749,11 @@ Day 16 の最後に taro でログインしました。ブラウザを開いた�
 2. `http://127.0.0.1:5000/projects/` を開く
 3. アドレスバーに `http://127.0.0.1:5000/projects/1/` と打って開く（`1` は Step 1 で `p.id` に出た番号）
 
-2 では「プロジェクトはまだありません。」の 1 行だけが出ます。taro は「社内報の作成」のメンバーではないので `list_projects` の探す条件に当たりません。
+2 では表の見出しの下に「プロジェクトはまだありません。」の 1 行だけが出ます。taro は「社内報の作成」のメンバーではないので `list_projects` の探す条件に当たりません。
 
-3 では詳細の画面にならず一覧の画面へ戻されます。上に赤い枠で「このプロジェクトにアクセスする権限がありません。」が出ます。
+3 では詳細の画面にならず、「403 アクセスできません」の画面が出ます。
 
-![taro が詳細の URL を開いて一覧へ戻された画面](./screenshots/day17/denied.png)
+![taro が詳細の URL を開いて 403 アクセスできませんの画面が出た様子](./screenshots/day17/denied.png)
 
 見てよい人でなければ URL を知っていても中身は出ません。これが Step 1 の `check_project_access` の役目です。
 
@@ -751,9 +765,7 @@ sequenceDiagram
     B->>F: GET /projects/1/
     F->>D: get_or_404 で社内報の作成を読む
     F->>F: check_project_access が False
-    F-->>B: 302 で /projects/ へ（知らせを積む）
-    B->>F: GET /projects/
-    F-->>B: 200 一覧（赤い枠の知らせ）
+    F-->>B: 403 アクセスできませんの画面
 ```
 
 ターミナルには次の記録が出ます。
@@ -762,13 +774,12 @@ sequenceDiagram
 127.0.0.1 - - [31/Oct/2026 07:21:00] "GET /projects/ HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 07:21:00] "GET /projects/1/ HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/ HTTP/1.1" 200 -
-127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/1/ HTTP/1.1" 302 -
-127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/ HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/1/ HTTP/1.1" 403 -
 ```
 
 ![hanako と taro で開いたときのターミナルの記録](./screenshots/day17/flask-run.png)
 
-上の 2 行が hanako、下の 3 行が taro です。同じ `/projects/1/` に対して hanako には `200`、taro には `302` が返りました。ログインの行は省いています。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
+上の 2 行が hanako、下の 2 行が taro です。同じ `/projects/1/` に対して hanako には `200`、taro には `403` が返りました。ログインの行は省いています。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
 
 #### 入れたプロジェクトを消す
 
@@ -792,7 +803,7 @@ sequenceDiagram
 - hanako の `/projects/` に「社内報の作成」の行が出る。説明の `<b>` は文字のまま見える
 - hanako の詳細に「総作業時間 2:15」と `50.0%` が出る
 - taro の `/projects/` は「プロジェクトはまだありません。」になる
-- taro が `/projects/1/` を開くと一覧へ戻って赤い枠の知らせが出る
+- taro が `/projects/1/` を開くと「403 アクセスできません」の画面が出る
 
 #### よくあるエラー
 
@@ -896,9 +907,9 @@ git log --oneline -1
 
 今日書いたコードと出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
 
-**Q1. taro が `/projects/1/` を開くと 404 の画面ではなく一覧の画面が出ました。`detail` 関数の中で何が起きましたか。**
+**Q1. taro が `/projects/1/` を開くと 404 の画面ではなく 403 の画面が出ました。`detail` 関数の中で何が起きましたか。**
 
-A. 番号 1 のプロジェクトは表にあります。だから `db.get_or_404` はプロジェクトを返します。その後の `check_project_access` が `False` を返しました。そこで `flash` と `redirect` で一覧へ送られました。
+A. 番号 1 のプロジェクトは表にあります。だから `db.get_or_404` はプロジェクトを返します。その後の `check_project_access` が `False` を返しました。そこで `abort(403)` が 403 の画面を出しました。
 
 **Q2. `nl2br_filter` の最後の行を `return Markup(str(text).replace("\n", "<br>"))` に変えると Step 5 の詳細の画面はどう変わりますか。**
 

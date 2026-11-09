@@ -1,9 +1,9 @@
 {% extends "base.html" %} {% block title %}作業レポート{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">作業レポート</h1>
-  <p class="text-muted">{{ today }} の作業状況</p>
-  <table class="table w-auto">
+<div class="page">
+  <h1 class="page-title">作業レポート</h1>
+  <p class="page-subtitle mb-4">{{ today }} の作業状況</p>
+  <table class="table stat-table mb-4">
     <tr><th>総タスク数</th><td>{{ total_tasks }} 件</td></tr>
     <tr><th>完了タスク</th><td>{{ done_tasks }} 件</td></tr>
     <tr><th>完了率</th><td>{{ completion_rate }}%</td></tr>

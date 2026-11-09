@@ -100,8 +100,7 @@ def members(project_id):
 
     # アクセス権限をチェック
     if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # メンバー管理権限をチェック（作成者または管理者のみ）
     can_manage = current_user.is_admin or project.created_by == current_user.id
@@ -115,7 +114,7 @@ def members(project_id):
 
 ファイルの最後の関数 `delete` の下に 2 行空けて書きます。
 
-メンバーの表を見てよい人はプロジェクトを見てよい人と同じです。そこで詳細画面の `detail` と同じ `check_project_access`（作成者・管理者・メンバーなら `True` を返す関数）で確かめます。
+メンバーの表を見てよい人はプロジェクトを見てよい人と同じです。そこで詳細画面の `detail` と同じ `check_project_access`（作成者・管理者・メンバーなら `True` を返す関数）で確かめ、見てよい人でなければ `detail` と同じく 403 の画面にします。
 
 見る操作と変える操作では許す人の範囲が違います。人を足したり外したりできるのは管理者と作成者だけです。その判定の結果を `can_manage` に入れてテンプレートに渡します。Step 2 の画面は `can_manage` が `True` のときだけ追加のフォームと「外す」のボタンを出します。
 
@@ -392,14 +391,14 @@ flowchart TD
 {# filepath: app/templates/project/members.html #}
 {% extends "base.html" %} {% block title %}{{ project.name }} - メンバー{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="page">
   <nav class="breadcrumb">
     <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
     <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a>
     <span class="breadcrumb-item active">メンバー</span>
   </nav>
-
-  <table class="table align-middle">
+  <h1 class="page-title mb-4">メンバー</h1>
+  <table class="table align-middle table-card">
     <thead>
       <tr><th>メンバー</th><th>担当タスク</th><th>役割</th><th></th></tr>
     </thead>
@@ -423,10 +422,10 @@ flowchart TD
     <tbody>
       {% for member in project.members %}
       <tr>
-        <td>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
+        <td><span class="user-avatar avatar-sm">{{ member.name[0] }}</span>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
         <td>{{ member.assigned_tasks|selectattr("project_id", "equalto", project.id)|list|length }}</td>
-        <td>{{ "作成者" if project.created_by == member.id else "メンバー" }}</td>
-        <td>
+        <td><span class="status-badge status-{{ 'warning' if project.created_by == member.id else 'info' }}">{{ "作成者" if project.created_by == member.id else "メンバー" }}</span></td>
+        <td class="text-end">
         </td>
       </tr>
       {% else %}
@@ -437,6 +436,8 @@ flowchart TD
 ```
 
 `{# ... #}` は Jinja の書き方の「今の行のまま」の印で打ちません。`<tbody>` と `</tbody>` の行の間に 11 行を差し込みます。
+
+名前の前の `<span class="user-avatar avatar-sm">{{ member.name[0] }}</span>` は、名前の頭の 1 文字を小さな丸に入れて顔の代わりに見せる部分です。`member.name[0]` は Day 2 の文字の取り出しと同じで、名前の 1 文字目です。`user-avatar` が丸の見た目、`avatar-sm` が小さい大きさを決める `tokens.css` の class です。役割の列は Day 13 と同じ縁取りの札で、作成者を茶（`status-warning`）、ほかのメンバーを灰色（`status-info`）にします。外すボタンの列の `text-end` は、ボタンを列の右端に寄せる Bootstrap の class です。
 
 `{% for %}` の中に `{% else %}` を書くとリストが空のときだけ `else` の下が出ます。作成者はプロジェクトを作った時点でメンバーへ入ります。だから普段は空になりません。それでも表が空のまま何も出ない画面を避けるために書いておきます。
 
@@ -459,7 +460,7 @@ flowchart LR
 {# filepath: app/templates/project/members.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-        <td>
+        <td class="text-end">
           {% if can_manage and project.created_by != member.id %}
           <form action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}" method="POST"
             onsubmit="return confirm('このメンバーをプロジェクトから外してもよろしいですか？')">
@@ -496,9 +497,9 @@ flowchart LR
   </table>
 
   {% if can_manage %}
-  <h2 class="h5">メンバー追加</h2>
+  <h2 class="section-title mt-4">メンバー追加</h2>
   {% if form.user_id.choices %}
-  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2">
+  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2 form-card">
     {{ form.csrf_token }}
     {{ form.user_id(class="form-select w-auto") }}
     {{ form.submit(class="btn btn-primary") }}
@@ -515,7 +516,7 @@ flowchart LR
 
 外側の `if` で管理できる人にだけ見出しとフォームを出します。内側の `if` は選択肢が 1 つも無いときの分かれ道です。全員がもうメンバーなら `choices` は空のリストです。空のリストは `if` では「無い」と同じに扱われます。そのときは選択欄の代わりに「追加できるユーザーがいません。」と出します。
 
-`{{ form.user_id(class="…") }}` は Step 1 で入れた選択肢を `<option>` に並べた `<select>` を書き出します。`{{ form.submit(…) }}` はフォームのクラスの「追加」のボタンです。
+`{{ form.user_id(class="…") }}` は Step 1 で入れた選択肢を `<option>` に並べた `<select>` を書き出します。`{{ form.submit(…) }}` はフォームのクラスの「追加」のボタンです。見出しの `section-title` は画面の中の小見出しの大きさを決める `tokens.css` の class です。`<form>` の `form-card` は Day 13 と同じで、選択欄とボタンを白い面で囲みます。
 
 `{{ form.csrf_token }}` はフォームが持つ合言葉の欄を見えない入力欄として書き出します。送られる欄の名前（`csrf_token`）と値は外すボタンの `csrf_token()` と同じです。違うのは `id="csrf_token"` が付くことだけです。フォームのクラスを使う画面ではこちらを使います。クラスを持たないボタンだけのフォームでは `csrf_token()` を使います。
 
@@ -550,7 +551,7 @@ Day 21 の最後にログアウトしたので、ナビの「ログイン」か�
 
 ### Step 3: プロジェクト詳細にボタンとタスクの表を足す（13分）
 
-Day 17 で作ったプロジェクトの詳細画面には見出しの右に中身の無い `<div class="d-flex gap-2">` があります。ここに 3 つのボタンを置きます。画面の下にはそのプロジェクトのタスクの表を足します。
+Day 17 で作ったプロジェクトの詳細画面には見出しの右に中身の無い `<div class="page-actions">` があります。ここに 3 つのボタンを置きます。画面の下にはそのプロジェクトのタスクの表を足します。
 
 #### メンバー・編集・削除のボタン
 
@@ -558,10 +559,10 @@ Day 17 で作ったプロジェクトの詳細画面には見出しの右に中�
 {# filepath: app/templates/project/detail.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-    <div class="d-flex gap-2">
+    <div class="page-actions">
       <a href="{{ url_for('project.members', project_id=project.id) }}" class="btn btn-outline-secondary btn-sm">メンバー</a>
       {% if current_user.is_admin or project.created_by == current_user.id %}
-      <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
+      <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-outline-secondary btn-sm">編集</a>
       <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
         onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -571,11 +572,11 @@ Day 17 で作ったプロジェクトの詳細画面には見出しの右に中�
     </div>
   </div>
 
-  <div class="p-3 bg-light rounded mb-3">
+  <div class="panel">
 {# ... #}
 ```
 
-`<div class="d-flex gap-2">` の行とその下の `</div>` の行の間に 9 行を差し込みます。下の 3 行は今ある行です。差し込む場所の目印にします。
+`<div class="page-actions">` の行とその下の `</div>` の行の間に 9 行を差し込みます。下の 3 行は今ある行です。差し込む場所の目印にします。
 
 「メンバー」と「編集」は画面を開くだけなのでリンク（`<a>`）です。「削除」はデータベースを変えます。だから Day 18 の一覧の削除と同じく `csrf_token` 入りの POST のフォームで送ります。
 
@@ -610,7 +611,7 @@ Day 16 で `Project` の `tasks` に `cascade="all, delete-orphan"` を書きま
   </div>
 
   <div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h5">タスク一覧（{{ tasks|length }}件）</h2>
+    <h2 class="section-title mb-0">タスク一覧（{{ tasks|length }}件）</h2>
     <a href="{{ url_for('task.create') }}" class="btn btn-primary btn-sm">新規タスク</a>
   </div>
   {% with selectable = false %}{% include "task/_table.html" %}{% endwith %}
@@ -618,7 +619,7 @@ Day 16 で `Project` の `tasks` に `cascade="all, delete-orphan"` を書きま
 {# ... #}
 ```
 
-進み具合の棒の `</div>` 2 つの下に空行と見出しの `<div>` から `{% with %}` の行までの 6 行を差し込みます。`<div class="container mt-4">` を閉じる最後の `</div>` はその下に残ります。
+進み具合の棒の `</div>` 2 つの下に空行と見出しの `<div>` から `{% with %}` の行までの 6 行を差し込みます。`<div class="page">` を閉じる最後の `</div>` はその下に残ります。
 
 `tasks` は詳細画面のビュー `detail` がテンプレートに渡しているリストです。このプロジェクトのタスクが新しい順に入っています。`{{ tasks|length }}` で件数を見出しに出します。
 
@@ -688,9 +689,9 @@ poetry run flask run --debug
 
 ログインして `http://127.0.0.1:5000/tasks/create/` を開きます。「保存」のボタンが見えるところまで画面を下へ送ります。
 
-![タスクの作成画面の下の端に、青い保存と灰色のキャンセルのボタンが並ぶ](./screenshots/day22/task-new-cancel.png)
+![タスクの作成画面の下の端に、赤い保存と灰色の枠のキャンセルのボタンが並ぶ](./screenshots/day22/task-new-cancel.png)
 
-「保存」の右に灰色の「キャンセル」が並べば正しく動いています。押すとタスク一覧に移ります。アドレスバーは `http://127.0.0.1:5000/tasks/` になります。確かめたら Ctrl+C で止めます。
+「保存」の右に灰色の枠の「キャンセル」が並べば正しく動いています。押すとタスク一覧に移ります。アドレスバーは `http://127.0.0.1:5000/tasks/` になります。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 

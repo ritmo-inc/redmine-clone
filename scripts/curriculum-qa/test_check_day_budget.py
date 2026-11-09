@@ -954,6 +954,14 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         {"policy"},
     ),
     (
+        "祝賀の Day でも許した概念の外は FATAL",
+        mutate(lambda b: day(b, 3)["concepts"].append("py.values")),
+        None,
+        ["--report"],
+        1,
+        {"concept", "policy"},
+    ),
+    (
         "必須の概念を消したら FATAL",
         mutate(lambda b: b["meta"]["policy"]["required_concepts"].append("git")),
         None,

@@ -302,8 +302,7 @@ def edit(project_id):
 
     # アクセス権限をチェック（作成者または管理者のみ編集可能）
     if not (current_user.is_admin or project.created_by == current_user.id):
-        flash("このプロジェクトを編集する権限がありません。", "error")
-        return redirect(url_for("project.detail", project_id=project_id))
+        abort(403)
 
     form = ProjectForm(obj=project)
 
@@ -318,7 +317,7 @@ def edit(project_id):
 
 `<int:project_id>` は URL の数字を引数で受け取る書き方です。詳細の `detail` と同じです。`db.get_or_404` はその id のプロジェクトが無ければ 404 の画面を返します。
 
-権限の `if` は `check_project_access` を使いません。`check_project_access` はメンバーにも `True` を返します。見ることはメンバー全員に許します。名前を書き換えるのは作った人と管理者だけです。権限が無ければ詳細の画面へ送り返します。
+権限の `if` は `check_project_access` を使いません。`check_project_access` はメンバーにも `True` を返します。見ることはメンバー全員に許します。名前を書き換えるのは作った人と管理者だけです。権限が無ければ Day 17 の詳細と同じく `abort(403)` で 403 の画面にします。編集の画面そのものを見せないからです。
 
 `ProjectForm(obj=project)` の `obj=` は「入力欄の最初の値をこのオブジェクトの同じ名前の属性から取る」という指定です。`project.name` が名前の欄に入り、`project.status` がステータスの欄に入った状態で画面が開きます。
 
@@ -414,7 +413,7 @@ def delete(project_id):
 
 `methods=["POST"]` だけで GET を受けません。GET はリンクを開くだけで届きます。消す URL が GET で動く場合を考えます。誰かが送ってきたリンクを開いただけでプロジェクトが消えます。POST だけに絞れば消せるのはフォームのボタンを押したときだけです。
 
-権限の確かめ方は `edit` と同じです。`db.session.delete` と `commit` で消したら一覧へ送ります。消したプロジェクトの詳細の URL はもう 404 になるので一覧に送ります。
+権限を確かめる条件は `edit` と同じです。断り方は違います。削除はボタンを押して頼む処理なので、`flash` で知らせを積んで詳細の画面へ戻します（Day 17 の表の 2 行目）。`db.session.delete` と `commit` で消したら一覧へ送ります。消したプロジェクトの詳細の URL はもう 404 になるので一覧に送ります。
 
 #### 確認ポイント
 
@@ -506,9 +505,9 @@ Step 2 の `create` が返す `project/new.html` を書きます。中身は見�
 {# filepath: app/templates/project/new.html #}
 {% extends "base.html" %} {% block title %}新しいプロジェクト{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">新しいプロジェクト</h1>
-  <form method="POST">
+<div class="page">
+  <h1 class="page-title mb-4">新しいプロジェクト</h1>
+  <form method="POST" class="form-card">
     {% include "project/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
     <a href="{{ url_for('project.list_projects') }}" class="btn btn-secondary">キャンセル</a>
@@ -557,9 +556,9 @@ Step 2 の `edit` が返す `project/edit.html` を書きます。作成画面�
 {# filepath: app/templates/project/edit.html #}
 {% extends "base.html" %} {% block title %}プロジェクトを編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">プロジェクトを編集</h1>
-  <form method="POST">
+<div class="page">
+  <h1 class="page-title mb-4">プロジェクトを編集</h1>
+  <form method="POST" class="form-card">
     {% include "project/_form.html" %}
     <button type="submit" class="btn btn-primary">保存</button>
     <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-secondary">キャンセル</a>
@@ -597,14 +596,14 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 {# filepath: app/templates/project/list.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-    <h1 class="h3">プロジェクト一覧</h1>
+    <h1 class="page-title">プロジェクト一覧</h1>
     <a href="{{ url_for('project.create') }}" class="btn btn-primary">新規プロジェクト</a>
   </div>
 {# ... #}
         <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
-        <td class="d-flex gap-1">
+        <td class="text-end text-nowrap">
           {% if current_user.is_admin or project.created_by == current_user.id %}
-          <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">編集</a>
+          <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">編集</a>
           <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
             onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -621,7 +620,7 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 | 足す場所 | 足す行 |
 |---------|--------|
 | `<h1 class="h3">プロジェクト一覧</h1>` の下 | 新規プロジェクトの `<a>` の 1 行 |
-| 作成日の `<td>` の下、`</tr>` の上 | `<td class="d-flex gap-1">` から `</td>` までの 10 行 |
+| 作成日の `<td>` の下、`</tr>` の上 | `<td class="text-end text-nowrap">` から `</td>` までの 10 行 |
 
 新規作成と編集は別の画面を開くだけなので `<a>` のリンクです。削除だけは `<form method="POST">` のボタンにします。Step 2 の `delete` は POST しか受けません。だからリンクでは消せません。
 
@@ -629,9 +628,11 @@ Step 7 でプロジェクトを作った後に開きます。その画面で見�
 
 `onsubmit="return confirm('…')"` は、フォームを送る直前に動く JavaScript（ブラウザの中で動くプログラム）です。`confirm` は「OK」と「キャンセル」のボタンがある確認の小窓を出します。OK なら送り、キャンセルなら送るのをやめます。押し間違いの削除を、サーバーへ届く前に止めます。小窓の文に「中のタスクも一緒に」と書くのは、Day 16 で `Project` の `tasks` に `cascade` を付けたので、プロジェクトを消すとそのタスクも消えるからです。押す前に、何が消えるかを知らせます。
 
-`class="d-flex gap-1"` は中の 2 つのボタンを横に並べて少し間を空ける Bootstrap の class です。何も付けないと削除の `<form>` が次の行に回り込みます。
+`class="text-end text-nowrap"` は、中の 2 つのボタンを列の右端に寄せ（`text-end`）、途中で折り返さないようにする（`text-nowrap`）Bootstrap の class です。削除の `<form>` は配布の `tokens.css` が横並びにするので、編集のボタンの横に並びます。
 
-ボタンの 2 行を `{% if %}` で囲んでいるのは、押しても断られるボタンを見せないためです。編集と削除はプロジェクトを作った人か管理者だけが使えます。メンバーでも作成者でなければ、押した先のビューが「権限がありません。」と出すだけです。出るだけ無駄なボタンは、はじめから描きません。`{% if current_user.is_admin or project.created_by == current_user.id %}` は「管理者、またはこのプロジェクトを作った人なら中身を描く」という条件です。サーバーの `edit`・`delete` が確かめるのと同じ条件なので、見せる人と使える人がずれません。
+編集のボタンは灰色の枠（`btn-outline-secondary`）、削除は赤い枠（`btn-outline-danger`）です。この教材の画面では、赤は「新しく作る」「消す」のような目立たせたい操作と今いる場所にだけ使い、普段の操作は灰色にそろえます。
+
+ボタンの 2 行を `{% if %}` で囲んでいるのは、押しても断られるボタンを見せないためです。編集と削除はプロジェクトを作った人か管理者だけが使えます。メンバーでも作成者でなければ、押した先のビューが断るだけです。出るだけ無駄なボタンは、はじめから描きません。`{% if current_user.is_admin or project.created_by == current_user.id %}` は「管理者、またはこのプロジェクトを作った人なら中身を描く」という条件です。サーバーの `edit`・`delete` が確かめるのと同じ条件なので、見せる人と使える人がずれません。
 
 #### 確認ポイント
 
@@ -714,7 +715,7 @@ POST の返事は `302`（別の URL へ移ってほしいという返事）で�
 | `/login` を開くと、ログイン画面にならずトップページに移る | 誰かでログインしたまま。`login` はログイン中の人をトップページへ送る | ナビの右端の名前を見る。`はなこ` ならそのまま進む。`taro` なら「ログアウト」を押し、はなこでログインし直す |
 | `Address already in use` と `Port 5000 is in use by another program.`（起動したとき） | Step 4 で起動したサーバーが別のターミナルで動いたままになっている | 起動し直さずにそのままブラウザで開く。起動し直したいときは、そのターミナルで Ctrl+C を押して止めてから打つ |
 | 作ったプロジェクトが一覧に出ない | Step 2 の `project.members.append(current_user)` の行が無い | 行を足してから、新しくもう 1 つ作る |
-| 編集を押すと詳細に戻り「このプロジェクトを編集する権限がありません。」が出る | 別のユーザーで作ったプロジェクトを開いた。編集できるのは作った人と管理者だけ | 今日の画面から作ったプロジェクトで試す |
+| 編集を押すと「403 アクセスできません」の画面が出る | 別のユーザーで作ったプロジェクトを開いた。編集できるのは作った人と管理者だけ | 今日の画面から作ったプロジェクトで試す |
 | 保存を押すと赤い枠で「プロジェクトの作成に失敗しました。」が出る | `commit` で失敗した。ターミナルに `Project creation failed:` で始まる行が出ている | その行の後ろの文を読む。`no such table` を含むなら `poetry run flask db upgrade` を打ち直す |
 | `Method Not Allowed` の画面（削除のボタンを押したとき） | Step 6 の削除の `<form>` に `method="POST"` が無い | Step 6 のコードと見比べて足す |
 
