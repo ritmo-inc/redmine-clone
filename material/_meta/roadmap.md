@@ -37,23 +37,25 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-08）
+## 現在地（2026-11-09）
 
 - v0.2 計画（`G:\マイドライブ\ダウンロード\2026-11-08-redmineclone-curriculum-plan.md` 第12版。リポジトリ内の版は draft PR #155 の第11版）をユーザーが承認
-- R1 実測: `docs/design/screen-matrix.md`（ルート41本×ロール5種×状態5種）と `docs/design/day-impact-and-budget.md` を b8a1eb5 で commit
-- F-1〜F-5（権限と画面の不整合）を app/ と教材（day13・17・18・19・20・22・24）で直した。テスト8本追加で 195 passed。
-  詳細は app-triage.md 末尾「v0.2 権限・画面の不整合の修正」
-- F-6（403 vs flash+redirect の不統一）は v0.2 デザイン工程で決める（screen-matrix.md に記録）
-- day-budget.json・plan30.py（range のずれと TEST_DAY）・scaffold-manifest.json（docs/** を除外）・Makefile（-x docs/*）を同期
-- 検査: ci-fast 緑・pytest 195・textlint 0・check_day_budget 緑・check_scaffold_zip_sync 緑・check_step_length 緑
-- reader-tree はこの機械に未構築。直した Day（13・17・18・19・20・22・24）の fix-step は再構築後に行う
+- R1 実測済み（screen-matrix・day-impact-and-budget）。F-1〜F-5 を app/＋教材で修正（PR #156 merged）
+- CI/CD: main への push で semver 自動計算 → タグ＋Release → R2 へ ZIP アップロード（PR #157・task-app #753 merged）
+- R2a デザイン案一式: tokens.css・マクロ6本・モック25画面・増分表・仕様書・screen-matrix 全マス埋め（draft PR #158、Design Freeze 承認待ち）
+- reader-tree 再構築済み: `replay --all` 全 Day・付録 問題0、`validate` で day-30-end が app/ と一致
+- Day13 テストの scenario 依存を修正（PR #159。マージ待ち）
+- R3a デザイン基盤を app/ に実装（draft PR #161 `r3a/design-foundation`）:
+  tokens.css＋マクロ6本を app/ に配置、全24 GET 画面を移行、週次レポートに ?weeks_ago と Day29 用 HTMX 属性、
+  F-6 統一（GET 画面ルートの拒否は abort(403)／POST-only は flash+redirect）、`flask check-classes` 追加、テスト同期。
+  検査: 影響86件 pytest 緑・black/isort/flake8/mypy 緑・check-classes rc=0
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. この作業単位を commit し、作業ブランチへ push・draft PR を作る
-2. v0.2 計画の R2 以降（直積表を元にしたデザイン案 → 計画書 v12 の工程表どおり）
-3. reader-tree を再構築し、直した Day の fix-step → `verify N` → `replay --all` で問題 0 を確かめる
-4. 全検査の後に PR の本文を更新する（draft のまま）
+1. R345a/b: Day01〜30 の教材を新デザインのコードで作り直す。各 Day の写経ブロックを新 app/ のコードに置き換え、
+   fix-step → verify N → replay --all。配布物（tokens.css・components・base.html）は Day0 雛形へ入れるか scaffold-manifest の判断を先に
+2. R7〜R9: 最終ラウンドの検査・初心者通し読み・v0.2.0 梱包（ZIP 実物確認・リリース metadata）
+3. 全検査の後に PR の本文を更新する（draft のまま）
 
 ## 以前の現在地（2026-11-01）
 
@@ -87,6 +89,10 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 
 ## ユーザー判断待ち
 
+- Design Freeze: draft PR #158（R2a デザイン案）の承認
+- PR #159（Day13 テスト修正）のマージ
+- R3a draft PR #161 のレビュー（デザイン案と合わせて見るか、実装として先に見るか）
+- 配布物の扱い: tokens.css・components/・新 base.html を Day0 雛形に含めるか（R345 着手前に scaffold-manifest へ反映）
 - `.claude/settings.json` の allow に `Bash(poetry run pytest*)` を足すか（権限の変更なので自動では足せなかった）
 - リポジトリの `.venv`（Python 3.11.11）を 3.14 で作り直すか
 - black の target-version（今 py313。black 24.10 の上限）を、3.14 対応の black に上げるか
