@@ -186,8 +186,7 @@ def detail(task_id):
 
     # ユーザーがこのタスクにアクセス可能かチェック
     if not _can_access_task(task):
-        flash("このタスクにはアクセスできません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # タスクのコメントを取得（古い順） - 簡単なリスト処理
     comments = []
@@ -203,14 +202,14 @@ def detail(task_id):
     )
 ```
 
-23 行の中に、別々の日に覚えた書き方が並んでいます。
+22 行の中に、別々の日に覚えた書き方が並んでいます。
 
 | 行 | していること | 覚えた日 |
 |------|------|------|
 | `@task_bp.route("/<int:task_id>/")` | URL の番号を `task_id` として受け取る | Day 6（Blueprint） |
 | `@login_required` | ログインしていなければログイン画面へ送る | Day 13 |
 | `db.get_or_404(Task, task_id)` | 番号の行を取り出す。無ければ 404 の画面にする | Day 7・Day 9 |
-| `flash(…)` と `redirect(url_for(…))` | お知らせを残して別の画面へ送る | Day 12 |
+| `abort(403)` | 見てよい人でなければ 403 の画面にする | Day 7・Day 17 |
 | `render_template("task/detail.html", …)` | テンプレートに値を渡して HTML を作る | Day 6 |
 
 ほかのビュー関数も骨組みはこの形です。上で URL と権限を決め、真ん中でデータベースから取り出すか保存し、最後に `render_template` か `redirect` で返します。Day 28 のダッシュボードはこの「真ん中」を `dashboard_service.py` に分けました。それでも上と最後の形は変わっていません。

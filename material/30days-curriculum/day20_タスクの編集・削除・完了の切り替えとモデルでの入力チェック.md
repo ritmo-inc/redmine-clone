@@ -91,8 +91,7 @@ def edit(task_id):
 
     # アクセス権チェック
     if not _can_edit_task(task):
-        flash("このタスクを編集する権限がありません。", "error")
-        return redirect(url_for("task.detail", task_id=task_id))
+        abort(403)
 
     form = _task_form(_accessible_projects())
 
@@ -107,7 +106,7 @@ def edit(task_id):
 
 `_can_access_task` の関数の下に 2 行空けて書きます。形は Day 18 のプロジェクトの `edit` と同じです。URL の番号のタスクを `db.get_or_404` で読み、無ければ 404 の画面を返します。
 
-権限は `_can_edit_task` で確かめます。直してよいのは管理者・作成者・担当者の 3 種類の人です。それ以外の人には赤い枠でお知らせを出し、詳細の画面へ送り返します。
+権限は `_can_edit_task` で確かめます。直してよいのは管理者・作成者・担当者の 3 種類の人です。それ以外の人には `abort(403)` で 403 の画面を出します。編集の画面そのものを見せないので、Day 18 のプロジェクトの `edit` と同じ断り方です。
 
 `_task_form(_accessible_projects())` は Day 19 の `create` と同じ呼び方です。プロジェクトの選択肢を自分が入っているものだけにしたフォームを作ります。
 
@@ -252,7 +251,7 @@ def delete(task_id):
 
 `edit` の関数の下に 2 行空けて書きます。`methods=["POST"]` だけにしたのは Day 18 のプロジェクトの `delete` と同じ理由です。GET でも消せると、送られてきたリンクを開いただけでタスクが消えます。
 
-消してよいのは管理者と作成者だけです（`_can_delete_task`）。担当者は直せても消せません。
+消してよいのは管理者と作成者だけです（`_can_delete_task`）。担当者は直せても消せません。削除はボタンで頼む処理なので、断るときは `edit` と違って `flash` で知らせ、詳細の画面へ戻します。
 
 #### 消して、プロジェクトの画面へ送る
 

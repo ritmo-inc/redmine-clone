@@ -2610,7 +2610,8 @@
       "file_count": 4,
       "test_markers": [
         "tests/test_routes.py::test_admin_sees_all_projects_in_list",
-        "tests/test_routes.py::test_member_list_still_excludes_other_projects"
+        "tests/test_routes.py::test_member_list_still_excludes_other_projects",
+        "tests/test_permission_ux.py::test_outsider_opening_project_detail_gets_403"
       ],
       "steps": [
         {
@@ -2772,7 +2773,9 @@
         "tests/test_routes.py::TestProjectRoutes::test_projects_list_authenticated",
         "tests/test_routes.py::TestProjectRoutes::test_projects_list_requires_login",
         "tests/test_routes.py::test_delete_project_with_tasks_deletes_its_tasks",
-        "tests/test_security.py::test_unauthorized_access"
+        "tests/test_security.py::test_unauthorized_access",
+        "tests/test_permission_ux.py::test_outsider_opening_project_edit_gets_403",
+        "tests/test_permission_ux.py::test_outsider_deleting_a_project_is_refused_with_a_message"
       ],
       "steps": [
         {
@@ -3008,7 +3011,7 @@
         "tests/test_routes.py::test_create_task_rejects_non_member_assignee",
         "tests/test_routes.py::test_create_task_rejects_project_outside_membership",
         "tests/test_routes.py::test_create_task_without_project_goes_to_project_list",
-        "tests/test_routes.py::test_task_detail_of_other_project_goes_to_project_list"
+        "tests/test_routes.py::test_task_detail_of_other_project_shows_403"
       ],
       "steps": [
         {
@@ -3158,7 +3161,8 @@
         "tests/test_routes.py::test_delete_task_returns_to_its_project",
         "tests/test_routes.py::test_edit_task_rejects_non_member_assignee",
         "tests/test_routes.py::test_edit_task_sets_updated_at_in_utc",
-        "tests/test_routes.py::test_toggle_task_complete_hides_exception_text"
+        "tests/test_routes.py::test_toggle_task_complete_hides_exception_text",
+        "tests/test_permission_ux.py::test_outsider_opening_task_edit_gets_403"
       ],
       "steps": [
         {
@@ -3468,7 +3472,8 @@
         "tests/test_boundaries.py::test_project_detail_delete_confirm_says_tasks_go_too",
         "tests/test_routes.py::test_non_creator_member_sees_no_edit_delete_buttons",
         "tests/test_routes.py::test_project_delete_is_post_form_with_confirm",
-        "tests/test_security.py::test_member_name_is_not_put_into_confirm_script"
+        "tests/test_security.py::test_member_name_is_not_put_into_confirm_script",
+        "tests/test_permission_ux.py::test_outsider_opening_project_members_gets_403"
       ],
       "steps": [
         {
@@ -3748,7 +3753,8 @@
         "tests/test_comments.py::test_member_can_post_comment",
         "tests/test_comments.py::test_other_user_cannot_edit_or_delete_comment",
         "tests/test_comments.py::test_outsider_cannot_post_comment",
-        "tests/test_comments.py::test_task_creator_sees_delete_button_on_others_comment"
+        "tests/test_comments.py::test_task_creator_sees_delete_button_on_others_comment",
+        "tests/test_permission_ux.py::test_editing_someone_elses_comment_gets_403"
       ],
       "steps": [
         {
@@ -3883,7 +3889,7 @@
         "tests/test_users.py::test_admin_edit_user_rejects_duplicate_name",
         "tests/test_users.py::test_admin_edit_user_rejects_too_long_values",
         "tests/test_users.py::test_admin_sees_user_list_with_links",
-        "tests/test_users.py::test_non_admin_is_redirected_from_user_list",
+        "tests/test_users.py::test_non_admin_opening_user_list_gets_403",
         "tests/test_users.py::test_user_detail_page",
         "tests/test_users.py::test_user_list_filters"
       ],
@@ -4052,7 +4058,8 @@
         "tests/test_time_tracking.py::test_quick_time_rejects_invalid_minutes",
         "tests/test_time_tracking.py::test_start_and_stop_timer_adds_elapsed_minutes",
         "tests/test_time_tracking.py::test_starting_timer_stops_my_other_running_timer",
-        "tests/test_time_tracking.py::test_time_tracking_form_converts_hours_to_minutes"
+        "tests/test_time_tracking.py::test_time_tracking_form_converts_hours_to_minutes",
+        "tests/test_permission_ux.py::test_outsider_opening_time_tracking_gets_403"
       ],
       "steps": [
         {

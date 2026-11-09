@@ -90,7 +90,7 @@ app/
 
 ```python
 # filepath: app/routes/comment.py
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -219,8 +219,7 @@ def edit_comment(comment_id):
 
     # 編集権限チェック
     if not comment.can_edit(current_user):
-        flash("❌ このコメントを編集する権限がありません", "error")
-        return redirect(url_for("task.detail", task_id=comment.task_id))
+        abort(403)
 
     form = CommentEditForm(obj=comment)
 
@@ -236,7 +235,7 @@ def edit_comment(comment_id):
 
 `# ◆ add_comment の後に追加` は「`add_comment` の関数の下に、このコードを足す」という印です。
 
-形は Day 18 のプロジェクトの `edit` と同じです。GET では今の本文を入れた編集画面を出し、POST では直した本文を保存して詳細画面へ戻ります。`CommentEditForm(obj=comment)` の `obj=` は、入力欄の最初の値を `comment.content` から取る指定です。POST で届いたときは、届いた値のほうが優先されます。
+形は Day 18 のプロジェクトの `edit` と同じです。直してよい人でなければ、編集の画面を出さずに `abort(403)` で 403 の画面にします。GET では今の本文を入れた編集画面を出し、POST では直した本文を保存して詳細画面へ戻ります。`CommentEditForm(obj=comment)` の `obj=` は、入力欄の最初の値を `comment.content` から取る指定です。POST で届いたときは、届いた値のほうが優先されます。
 
 GET と POST のどちらでも、最初に `comment.can_edit(current_user)` を確かめます。Day 23 で書いたメソッドで、書いた本人か管理者なら `True` です。
 
@@ -304,7 +303,7 @@ def delete_comment(comment_id):
 |-----------------|------|--------|
 | `ImportError: cannot import name 'CommentEditForm' from 'app.forms.comment'` | Day 23 に書いたフォームのクラス名と綴りが違う | Day 23 のフォームのファイルを開き、`class CommentEditForm(AppForm):` の綴りになっているか確かめる |
 | `IndentationError: unexpected indent` | `# ◆` の行か `# ...` の行まで打った | 印の行と `# ...` の行を消す |
-| `NameError: name 'request' is not defined` | 1 行目の `from flask import …` に `request` が無い | 1 つ目のコードの 1 行目のとおり 6 つの名前を並べる |
+| `NameError: name 'request' is not defined` | 1 行目の `from flask import …` に `request` が無い | 1 つ目のコードの 1 行目のとおり 7 つの名前を並べる |
 
 ### Step 2: コメント編集画面を書く（15分）
 
@@ -913,15 +912,12 @@ The method is not allowed for the requested URL.
 
 入力欄に `表紙の写真はこちらで用意します` と打って投稿します。taro のコメントには「編集」と「削除」が出ます。
 
-アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。詳細画面に戻され、赤い枠で `❌ このコメントを編集する権限がありません` が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
+アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。編集画面の代わりに「403 アクセスできません」の画面が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
 
-![taro の画面。上に赤い枠で編集する権限がありませんのお知らせが出て、hanako のコメントには編集と削除が無く、taro のコメントにだけ編集と削除が出ている](./screenshots/day24/comment-denied.png)
-
-画像には hanako のコメントが 2 件写っています。作者が、2 件目を削除する前に撮ったためです。この Step のとおりに進めたあなたの画面では、2 件目を削除したので、hanako のコメントは `見出し案を3つ書きました` の 1 件だけです。
+![taro が hanako のコメントの編集画面を開こうとして、403 アクセスできませんの画面が出た様子](./screenshots/day24/comment-denied.png)
 
 ```text
-127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /comments/1/edit HTTP/1.1" 302 -
-127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /tasks/1/ HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /comments/1/edit HTTP/1.1" 403 -
 ```
 
 最後にログアウトして、hanako でログインし直します。taro のコメントに「編集」「削除」は出ません。hanako はタスクを作った人ですが、ボタンを出す条件は書いた本人と管理者だからです（Step 3）。確かめたら Ctrl+C で止めます。
@@ -931,7 +927,7 @@ The method is not allowed for the requested URL.
 - 2 行で打ったコメントが 2 行で出て、`<b>` が文字のまま見える
 - 空白だけの投稿で、赤い枠の「コメントを入力してください」が出る
 - 編集で本文が直り、削除で一覧から消える
-- taro の画面では hanako のコメントに「編集」「削除」が出ず、`/comments/1/edit` を開くと権限のお知らせが出る
+- taro の画面では hanako のコメントに「編集」「削除」が出ず、`/comments/1/edit` を開くと 403 の画面が出る
 
 #### よくあるエラー
 

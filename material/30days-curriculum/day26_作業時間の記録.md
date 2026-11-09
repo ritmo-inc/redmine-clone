@@ -459,8 +459,7 @@ def time_tracking(task_id):
 
     # アクセス権チェック
     if not _can_edit_task(task):
-        flash("このタスクの作業時間を記録する権限がありません", "danger")
-        return redirect(url_for("task.detail", task_id=task_id))
+        abort(403)
 
     form = TimeTrackingForm()
     quick_form = QuickTimeForm()
@@ -470,7 +469,7 @@ def time_tracking(task_id):
     )
 ```
 
-ここまでは画面を出すだけの骨組みです。権限の無い人にはお知らせを出してタスクの詳細画面へ戻します。権限があれば 2 つのフォームを作って記録画面のテンプレート（Step 4 で作ります）に渡します。
+ここまでは画面を出すだけの骨組みです。権限の無い人には Day 20 のタスクの `edit` と同じく 403 の画面を出します。権限があれば 2 つのフォームを作って記録画面のテンプレート（Step 4 で作ります）に渡します。
 
 1 つの画面に 2 つのフォームを置きます。どちらも同じ URL へ送ります。次のコードでどちらが送られたかを見分けて処理を分けます。
 
@@ -573,6 +572,8 @@ def quick_time_add(task_id):
     flash(f"{minutes}分の作業時間を記録しました", "success")
     return redirect(url_for("task.detail", task_id=task_id))
 ```
+
+権限の無い人への断り方は `time_tracking` と違い、お知らせを出して詳細画面へ戻します。ボタンを押して頼む処理だからです（Day 17 の表の 2 行目）。
 
 このビュー関数はフォームクラスを使いません。ボタンが送るのは見えない欄の `minutes` 1 つだけです。値も `30`・`60`・`120` の決まった数です。
 

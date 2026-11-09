@@ -8,7 +8,7 @@
 
 ## 今日のゴール
 
-Day 17 を終えるとログインした人は自分の入っているプロジェクトの一覧と詳細を画面で見られます。メンバーでない人が詳細の URL を開くと一覧へ戻されます。そのとき画面の上に断りの知らせが出ます。
+Day 17 を終えるとログインした人は自分の入っているプロジェクトの一覧と詳細を画面で見られます。メンバーでない人が詳細の URL を開くと、中身の代わりに「403 アクセスできません」の画面が出ます。
 
 ![hanako でログインして開いたプロジェクトの詳細](./screenshots/day17/detail.png)
 
@@ -28,7 +28,7 @@ flowchart LR
     A["/projects/1/ を開く"] --> B{"ログインしているか<br>（認証）"}
     B -->|いいえ| C["ログイン画面へ"]
     B -->|はい| D{"このプロジェクトを<br>見てよいか（認可）"}
-    D -->|いいえ| E["一覧へ戻し<br>断りの知らせを出す"]
+    D -->|いいえ| E["403 アクセスできません<br>の画面を返す"]
     D -->|はい| F["詳細の画面を返す"]
 ```
 
@@ -76,7 +76,7 @@ redmine-clone/
 
 ```python
 # filepath: app/routes/project.py
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -89,7 +89,7 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 `url_prefix="/projects"` は「このファイルの URL は全部 `/projects` から始める」という指定です。ビュー関数に `@project_bp.route("/")` と書くと URL は `/projects/` になります。
 
-`current_app` と `User` は今日は使いません。`current_app` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
+`current_app`・`flash`・`redirect` と `User` は今日は使いません。`current_app`・`flash`・`redirect` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
 
 #### 2 つ目のブロック: 見てよいかを判定する関数
 
@@ -166,8 +166,7 @@ def detail(project_id):
 
     # アクセス権限をチェック
     if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # プロジェクトのタスク一覧を取得
     query = db.select(Task).filter_by(project_id=project_id)
@@ -181,12 +180,21 @@ def detail(project_id):
 関数の中は 3 段です。
 
 1. `db.get_or_404` でプロジェクトを 1 つ取り出す。無い番号なら 404 の画面にする
-2. `check_project_access` が `False` なら `flash` で断りの知らせを積んで一覧へ送る
+2. `check_project_access` が `False` なら `abort(403)` で 403 の画面にする
 3. そのプロジェクトのタスクを作った時刻の新しい順に取り出す
 
 2 が 1 より後ろにある順番には意味があります。権限を確かめるにはプロジェクトの作成者とメンバーを知る必要があるからです。
 
-`flash` の 2 つ目の引数 `"error"` は知らせの種類です。`base.html` は種類が `error` の知らせを赤い枠（`alert-danger`）で出します。
+`abort` は渡した番号のエラーをその場で起こす Flask の関数です。名前は Day 7 で紹介しました。使うのは今日が初めてです。Python ではエラーが起きた行で関数が止まり、下の行には進みません。だから `abort(403)` の後に `return` は要りません。起きた 403 は Day 7 で登録した `render_error` に届き、`403 アクセスできません` の画面になります。
+
+見てよい人でなければ、画面そのものを出しません。この教材のアプリは断り方を 2 つに分けています。
+
+| 場面 | 断り方 | 例 |
+|---|---|---|
+| 画面を開こうとした | `abort(403)` で 403 の画面 | 今日の詳細、Day 18 の編集の画面 |
+| ボタンを押して処理を頼んだ | `flash` で知らせを積み、元の画面へ戻す | Day 18 の削除 |
+
+画面を開けない人を元の画面へ戻しても、そこに用は無いからです。ボタンの処理を断ったときは、さっきまで見ていた画面に戻れば続きの操作ができます。
 
 #### 5 つ目のブロック: 詳細のビュー関数（後半）
 
@@ -743,9 +751,9 @@ Day 16 の最後に taro でログインしました。ブラウザを開いた�
 
 2 では表の見出しの下に「プロジェクトはまだありません。」の 1 行だけが出ます。taro は「社内報の作成」のメンバーではないので `list_projects` の探す条件に当たりません。
 
-3 では詳細の画面にならず一覧の画面へ戻されます。上に赤い枠で「このプロジェクトにアクセスする権限がありません。」が出ます。
+3 では詳細の画面にならず、「403 アクセスできません」の画面が出ます。
 
-![taro が詳細の URL を開いて一覧へ戻された画面](./screenshots/day17/denied.png)
+![taro が詳細の URL を開いて 403 アクセスできませんの画面が出た様子](./screenshots/day17/denied.png)
 
 見てよい人でなければ URL を知っていても中身は出ません。これが Step 1 の `check_project_access` の役目です。
 
@@ -757,9 +765,7 @@ sequenceDiagram
     B->>F: GET /projects/1/
     F->>D: get_or_404 で社内報の作成を読む
     F->>F: check_project_access が False
-    F-->>B: 302 で /projects/ へ（知らせを積む）
-    B->>F: GET /projects/
-    F-->>B: 200 一覧（赤い枠の知らせ）
+    F-->>B: 403 アクセスできませんの画面
 ```
 
 ターミナルには次の記録が出ます。
@@ -768,13 +774,12 @@ sequenceDiagram
 127.0.0.1 - - [31/Oct/2026 07:21:00] "GET /projects/ HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 07:21:00] "GET /projects/1/ HTTP/1.1" 200 -
 127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/ HTTP/1.1" 200 -
-127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/1/ HTTP/1.1" 302 -
-127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/ HTTP/1.1" 200 -
+127.0.0.1 - - [31/Oct/2026 07:21:01] "GET /projects/1/ HTTP/1.1" 403 -
 ```
 
 ![hanako と taro で開いたときのターミナルの記録](./screenshots/day17/flask-run.png)
 
-上の 2 行が hanako、下の 3 行が taro です。同じ `/projects/1/` に対して hanako には `200`、taro には `302` が返りました。ログインの行は省いています。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
+上の 2 行が hanako、下の 2 行が taro です。同じ `/projects/1/` に対して hanako には `200`、taro には `403` が返りました。ログインの行は省いています。時刻はあなたの画面と違います。確かめたら Ctrl+C で止めます。
 
 #### 入れたプロジェクトを消す
 
@@ -798,7 +803,7 @@ sequenceDiagram
 - hanako の `/projects/` に「社内報の作成」の行が出る。説明の `<b>` は文字のまま見える
 - hanako の詳細に「総作業時間 2:15」と `50.0%` が出る
 - taro の `/projects/` は「プロジェクトはまだありません。」になる
-- taro が `/projects/1/` を開くと一覧へ戻って赤い枠の知らせが出る
+- taro が `/projects/1/` を開くと「403 アクセスできません」の画面が出る
 
 #### よくあるエラー
 
@@ -902,9 +907,9 @@ git log --oneline -1
 
 今日書いたコードと出た結果を思い出しながら答えてみてください。答えは各問のすぐ下にあります。
 
-**Q1. taro が `/projects/1/` を開くと 404 の画面ではなく一覧の画面が出ました。`detail` 関数の中で何が起きましたか。**
+**Q1. taro が `/projects/1/` を開くと 404 の画面ではなく 403 の画面が出ました。`detail` 関数の中で何が起きましたか。**
 
-A. 番号 1 のプロジェクトは表にあります。だから `db.get_or_404` はプロジェクトを返します。その後の `check_project_access` が `False` を返しました。そこで `flash` と `redirect` で一覧へ送られました。
+A. 番号 1 のプロジェクトは表にあります。だから `db.get_or_404` はプロジェクトを返します。その後の `check_project_access` が `False` を返しました。そこで `abort(403)` が 403 の画面を出しました。
 
 **Q2. `nl2br_filter` の最後の行を `return Markup(str(text).replace("\n", "<br>"))` に変えると Step 5 の詳細の画面はどう変わりますか。**
 

@@ -100,8 +100,7 @@ def members(project_id):
 
     # アクセス権限をチェック
     if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # メンバー管理権限をチェック（作成者または管理者のみ）
     can_manage = current_user.is_admin or project.created_by == current_user.id
@@ -115,7 +114,7 @@ def members(project_id):
 
 ファイルの最後の関数 `delete` の下に 2 行空けて書きます。
 
-メンバーの表を見てよい人はプロジェクトを見てよい人と同じです。そこで詳細画面の `detail` と同じ `check_project_access`（作成者・管理者・メンバーなら `True` を返す関数）で確かめます。
+メンバーの表を見てよい人はプロジェクトを見てよい人と同じです。そこで詳細画面の `detail` と同じ `check_project_access`（作成者・管理者・メンバーなら `True` を返す関数）で確かめ、見てよい人でなければ `detail` と同じく 403 の画面にします。
 
 見る操作と変える操作では許す人の範囲が違います。人を足したり外したりできるのは管理者と作成者だけです。その判定の結果を `can_manage` に入れてテンプレートに渡します。Step 2 の画面は `can_manage` が `True` のときだけ追加のフォームと「外す」のボタンを出します。
 
