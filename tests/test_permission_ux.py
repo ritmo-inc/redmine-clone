@@ -3,7 +3,6 @@
 import pytest
 
 from app import db
-from app.models import Comment
 
 
 def _assert_403(client, url):
@@ -44,6 +43,8 @@ def test_outsider_opening_time_tracking_gets_403(client, scenario):
 
 @pytest.mark.day(24)
 def test_editing_someone_elses_comment_gets_403(client, scenario):
+    from app.models.comment import Comment
+
     comment = Comment(
         content="by member", task_id=scenario.task_id, user_id=scenario.member_id
     )
