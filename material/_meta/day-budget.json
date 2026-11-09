@@ -50,14 +50,14 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2792,
-      "lines_per_coding_day": 107.4,
-      "minutes_needed": 3207,
+      "lines_total": 2786,
+      "lines_per_coding_day": 107.2,
+      "minutes_needed": 3204,
       "minutes_capacity": 3120,
-      "minutes_over_total": 303,
-      "minutes_left_on_other_days": 216,
+      "minutes_over_total": 301,
+      "minutes_left_on_other_days": 217,
       "concepts_on_coding_days": 43,
-      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3207 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
+      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3204 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
     },
     "policy": {
       "celebration_day": 30,
@@ -1637,8 +1637,8 @@
             ]
           ],
           "lines": 54,
-          "file_lines_now": 213,
-          "file_lines_planned": 213
+          "file_lines_now": 211,
+          "file_lines_planned": 211
         },
         {
           "path": "app/templates/user/login.html",
@@ -1814,8 +1814,8 @@
             "change_password"
           ],
           "lines": 82,
-          "file_lines_now": 213,
-          "file_lines_planned": 213
+          "file_lines_now": 211,
+          "file_lines_planned": 211
         },
         {
           "path": "app/templates/user/register.html",
@@ -2499,24 +2499,24 @@
           "range": [
             [
               1,
-              2
-            ],
-            [
-              4,
-              4
-            ],
-            [
-              6,
-              8
-            ],
-            [
-              10,
               10
+            ],
+            [
+              12,
+              12
+            ],
+            [
+              14,
+              16
+            ],
+            [
+              18,
+              18
             ]
           ],
-          "lines": 57,
-          "file_lines_now": 230,
-          "file_lines_planned": 230
+          "lines": 64,
+          "file_lines_now": 235,
+          "file_lines_planned": 235
         },
         {
           "path": "app/templates/project/list.html",
@@ -2606,7 +2606,7 @@
         }
       ],
       "note": "作成の画面は Day18。この Day は Day9 の flask shell でプロジェクトを入れて、一覧と詳細に出す。一覧の編集・削除と詳細のボタンは、そのビューを書く Day に足す",
-      "copy_lines": 134,
+      "copy_lines": 141,
       "file_count": 4,
       "test_markers": [
         "tests/test_routes.py::test_admin_sees_all_projects_in_list",
@@ -2711,13 +2711,13 @@
           ],
           "range": [
             [
-              5,
-              5
+              13,
+              13
             ]
           ],
-          "lines": 86,
-          "file_lines_now": 230,
-          "file_lines_planned": 230
+          "lines": 85,
+          "file_lines_now": 235,
+          "file_lines_planned": 235
         },
         {
           "path": "app/templates/project/_form.html",
@@ -2762,7 +2762,7 @@
           "file_lines_planned": 36
         }
       ],
-      "copy_lines": 129,
+      "copy_lines": 128,
       "file_count": 5,
       "test_markers": [
         "tests/test_boundaries.py::test_create_project_allows_newlines_in_description",
@@ -2936,8 +2936,8 @@
             ]
           ],
           "lines": 113,
-          "file_lines_now": 378,
-          "file_lines_planned": 378
+          "file_lines_now": 376,
+          "file_lines_planned": 376
         },
         {
           "path": "app/templates/task/_form.html",
@@ -3094,9 +3094,9 @@
             "delete",
             "toggle_task_complete"
           ],
-          "lines": 105,
-          "file_lines_now": 378,
-          "file_lines_planned": 378
+          "lines": 104,
+          "file_lines_now": 376,
+          "file_lines_planned": 376
         },
         {
           "path": "app/templates/task/edit.html",
@@ -3149,7 +3149,7 @@
           "file_lines_planned": 157
         }
       ],
-      "copy_lines": 167,
+      "copy_lines": 166,
       "file_count": 5,
       "test_markers": [
         "tests/test_issue93_additions.py::test_task_detail_has_complete_and_reopen_button",
@@ -3253,8 +3253,8 @@
             "bulk_complete"
           ],
           "lines": 89,
-          "file_lines_now": 378,
-          "file_lines_planned": 378
+          "file_lines_now": 376,
+          "file_lines_planned": 376
         },
         {
           "path": "app/templates/task/list.html",
@@ -3421,9 +3421,9 @@
             "add_member",
             "remove_member"
           ],
-          "lines": 87,
-          "file_lines_now": 230,
-          "file_lines_planned": 230
+          "lines": 86,
+          "file_lines_now": 235,
+          "file_lines_planned": 235
         },
         {
           "path": "app/templates/project/members.html",
@@ -3466,7 +3466,7 @@
           "file_lines_planned": 11
         }
       ],
-      "copy_lines": 150,
+      "copy_lines": 149,
       "file_count": 4,
       "test_markers": [
         "tests/test_boundaries.py::test_project_detail_delete_confirm_says_tasks_go_too",
@@ -3676,9 +3676,9 @@
           "path": "app/routes/comment.py",
           "mode": "whole",
           "anchor": null,
-          "lines": 64,
-          "file_lines_now": 64,
-          "file_lines_planned": 64
+          "lines": 63,
+          "file_lines_now": 63,
+          "file_lines_planned": 63
         },
         {
           "path": "app/templates/comment/edit.html",
@@ -3741,7 +3741,7 @@
           "file_lines_planned": 39
         }
       ],
-      "copy_lines": 149,
+      "copy_lines": 148,
       "file_count": 5,
       "test_markers": [
         "tests/test_boundaries.py::test_add_comment_rejects_control_chars",
@@ -3838,9 +3838,9 @@
             "view_user",
             "edit_user"
           ],
-          "lines": 77,
-          "file_lines_now": 213,
-          "file_lines_planned": 213
+          "lines": 75,
+          "file_lines_now": 211,
+          "file_lines_planned": 211
         },
         {
           "path": "app/templates/user/list.html",
@@ -3881,7 +3881,7 @@
           "file_lines_planned": 21
         }
       ],
-      "copy_lines": 174,
+      "copy_lines": 172,
       "file_count": 5,
       "test_markers": [
         "tests/test_boundaries.py::test_admin_edit_user_length_boundary",
@@ -4022,9 +4022,9 @@
               17
             ]
           ],
-          "lines": 71,
-          "file_lines_now": 378,
-          "file_lines_planned": 378
+          "lines": 70,
+          "file_lines_now": 376,
+          "file_lines_planned": 376
         },
         {
           "path": "app/templates/task/time_tracking.html",
@@ -4049,7 +4049,7 @@
           "file_lines_planned": 102
         }
       ],
-      "copy_lines": 178,
+      "copy_lines": 177,
       "file_count": 5,
       "test_markers": [
         "tests/test_time_tracking.py::test_outsider_cannot_start_timer",
