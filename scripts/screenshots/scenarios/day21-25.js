@@ -106,7 +106,7 @@ module.exports = [
     } },
   { out: P + 'day24/comment-edit.png', day: 24, size: [1280, 600], setup: setup({ taroMember: true, comments: [C1, C2] }),
     run: async (page, h) => { await hanako(h); await page.goto(h.url('/comments/2/edit')); } },
-  { out: P + 'day24/comment-denied.png', day: 24, size: [1280, 1100], setup: setup({ taroMember: true, comments: [C1, C2, C3] }),
+  { out: P + 'day24/comment-denied.png', day: 24, size: [1100, 560], setup: setup({ taroMember: true, comments: [C1, C2, C3] }),
     run: async (page, h) => { await taro(h); await page.goto(h.url('/comments/1/edit')); } },
   // ---- Day 25 ----
   { out: P + 'day25/users-denied.png', day: 25, size: [1100, 560], setup: setup({ taroMember: true }),
