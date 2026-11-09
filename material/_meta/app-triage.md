@@ -585,3 +585,13 @@ S1〜S21 の外で振る舞いが変わるので記録する。
   行が変わったのは dashboard/index.html だけ（完了率のカード +7、浮いていたリンクの行を見出しの右へ移して −2。合計 57 行）。
 - 表示の変更: ダッシュボードの「あなたのタスク」の右端にプロジェクト名と状態の札を並べる。作業時間の「クイック記録」のボタンを緑から灰色の枠にした。
 - テスト: 195 passed。reader-tree を組み直して replay --all は全 Day・付録で問題 0。
+
+### F-6 権限なしの UX の統一（2026-11-09。design-spec §6）
+
+- 画面を開く拒否は `abort(403)` の 403 ページ、処理（POST）の拒否は flash＋redirect にそろえた。
+- 403 にした所: `project.detail`・`project.edit`・`project.members`・`task.detail`・`task.edit`・`task.time_tracking`・`comment.edit_comment`・`user.list_users`。
+  `user.edit_user` は flash と 403 が同時に出ていたので flash を外した（403 ページの文だけにする）。
+- flash のまま: プロジェクトとタスクの削除、完了の切り替え、メンバーの追加・削除、コメントの投稿・削除、クイック記録、タイマー。
+- `abort` の import を project.py・task.py・comment.py に足した（project.py と comment.py は同じ行の中、task.py は括弧の中に1行）。
+- テスト: `tests/test_permission_ux.py`（GET の 403 を Day ごとに7本と、POST の拒否が flash＋302 の1本）。古い2本（task.detail と /users の redirect）を 403 に書き換えた。202 passed。
+- 教材: Day07（403 を最初に使う Day を 25 から 17 へ）・17・18・19・20・22・24・25・26・30 のブロックと説明、画像の撮り直し。
