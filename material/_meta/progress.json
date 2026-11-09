@@ -1612,6 +1612,13 @@
         "ci_fast": "rc=0",
         "evidence": "http.server を day-02-end の写しで起動し、base.html に If-Modified-Since を付けると 304、/nothing の 404 の直前に code 404, message File not found の行が出ることを確認。unzip -d redmine-clone の 2 回目の問いが replace redmine-clone/poetry.lock? で始まることを確認。インストーラーの POST_MESSAGE_NOT_IN_PATH の文面を install.python-poetry.org のソースで確認。base.html の 3 つのコードブロックは day-03-end の base.html と一致",
         "not_verified": "GUI ブラウザでの開発者ツールの日本語表示名（ネットワーク・ヘッダー・名前・要素・リクエスト URL など）、Ctrl+A で属性値の全体を選ぶ操作、Edge の初回の確認画面、Chrome の Mac 版のダウンロードボタンと dmg の画面の文言、python.org の Mac 版で python3 が 3.14 を指すこと、画像（screenshots/ は読めず、三本線のボタンが写っているかは未確認）"
+      },
+      "refix_gate3_r3": {
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-10）",
+        "check_day_budget": "rc=0",
+        "applied": "Gate 3 3回目: Poetry 成功行の説明の重複を解消・Linux はシェルが bash なので ~/.bashrc に書く説明を追加（crossref 対応）・配布ファイル一覧の文を分割（textlint 文長）",
+        "date": "2026-11-10"
       }
     },
     "04": {
@@ -1673,6 +1680,13 @@
           "Windows のポート重複で実際にどちらの挙動になるか: Windows の実機で未確認"
         ],
         "gates": "textlint day04 0（全体の rc=1 は day02 の未 commit の書きかけ 169:127 の 1 件）/ check_quality ALL CHECKS PASS / check_tone PASS / writing_lint FATAL 0・未処置 0・stale 0 / check_day_budget rc=0 / verify 04 問題 0 / replay 04 問題 0 / ci-fast rc=0（env314）"
+      },
+      "refix_gate3_r3": {
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-10）",
+        "check_day_budget": "rc=0",
+        "applied": "Gate 3 3回目: `13 files changed` を実測の `15 files changed` に修正し、ターミナル画像を新 scaffold（15 ファイル・日本語フォント・main 表記）で撮り直した",
+        "date": "2026-11-10"
       }
     },
     "05": {
@@ -1767,6 +1781,13 @@
         "check_quality": "check_quality.sh material/30days-curriculum/ で Day06 の検査は全部 PASS（コードブロック長・コード完全性・文体を含む）",
         "loop_replay": "replay 06 問題 0 件",
         "replay_drift": "corpus の replay --all は Day 11・15・16・23・26・27 で app/forms/*.py の import 順ずれで落ちる。build/reader-tree と bare の写しが fix/16 系（AppForm・app/forms/validators.py）の教材で再構築されているためで、stash で変更前 HEAD でも同じ落ち方を確認した既存のずれ。ccr の教材と app/ は FlaskForm で互いに一致"
+      },
+      "refix_gate3_r3": {
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-10）",
+        "check_day_budget": "rc=0",
+        "applied": "Gate 3 3回目: プロジェクトのツリー図に forms/・logging_config.py・seed.py を追加し、routes に __init__.py が無い理由と render_template(\"main/index.html\") の読み方を実態に合わせた",
+        "date": "2026-11-10"
       }
     },
     "07": {
@@ -2410,6 +2431,13 @@
         "loop_replay": "replay 28 問題 0 件",
         "ci_fast": "rc=0（env314）",
         "open": "reader-tree の render.yaml に healthCheckPath: /health が無い（day-24-end〜day-30-end、本体の render.yaml だけにある）。main.py のコメントもこの設定を指す。統合担当が Day 24 か Day 28 に足して reader-tree を作り直したら、Day 28 の Step 5・7・Q3 を『Render が /health を見る』説明に戻す"
+      },
+      "refix_gate3_r3": {
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-10）",
+        "check_day_budget": "rc=0",
+        "applied": "Gate 3 3回目（BLOCKER）: Step 4 のコードブロックで左列 .col-lg-6 を閉じる `    </div>` が 1 行欠けていて、次のブロックの足し場所の目印（`      </div>` と `    </div>`）と合わなかったのを修正",
+        "date": "2026-11-10"
       }
     },
     "29": {
@@ -2438,6 +2466,13 @@
         "ci_fast": "rc=0",
         "evidence": "コードは reader-tree の day 29 step 1〜5 の commit から写した（report.py 6 ブロック、dashboard.html・weekly.html 各 1、__init__.py 1、base.html 1）。flask shell・flask routes・画面・git の出力は Step の commit の写しと seed した DB で採った（p4/day29/capture.log・capture6.log・g）",
         "not_verified": "Render の画面と本番の自動デプロイ、git push の GitHub 側の出力（手元の bare で確かめた）、Windows/macOS、Chromium 以外のブラウザ、Gate 3 の冷えた読み手、人の所要時間、月曜日に日本の時刻で今週のレポートを開いたときの数（app_change_needed を参照）"
+      },
+      "refix_gate3_r3": {
+        "textlint": "npm run lint:text rc=0（全体 0 件）",
+        "check_quality": "check_quality.sh material/30days-curriculum/ ALL CHECKS PASS（2026-11-10）",
+        "check_day_budget": "rc=0",
+        "applied": "Gate 3 3回目: tasks_completed_this_week を定義前に使う骨組みブロックに「この後のコードブロックで書く」旨の注記を追加",
+        "date": "2026-11-10"
       }
     },
     "16": {

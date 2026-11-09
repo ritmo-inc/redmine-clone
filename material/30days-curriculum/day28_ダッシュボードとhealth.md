@@ -711,6 +711,7 @@ flowchart TD
         <p class="text-muted">プロジェクトがありません。</p>
         {% endfor %}
       </div>
+    </div>
   </div>
 </div>
 {% endblock %}
