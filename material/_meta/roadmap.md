@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-08（Claude Design でのリデザインと R3a の実装・教材の改稿。ブランチ `ccr-4b857f40-nu5lp8`。R2a の draft PR #158 の commit を含む）
+- 最終更新: 2026-11-09（F-6 の統一・HTMX を入れない決定・2 回の通し読みの指摘の修正。v0.2 リデザインは #160 で develop に入った）
 - push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -37,7 +37,17 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-08 夜）
+## 現在地（2026-11-09）
+
+- **v0.2 リデザインは develop に入った**: #160（squash）。その後 #164（project.py の import の形）と #165（conftest）が develop に入った
+- **F-6 を入れた**: 画面を開く拒否は `abort(403)` の 403 ページ、処理（POST）の拒否は flash＋redirect（design-spec §6・app-triage の「F-6 権限なしの UX の統一」）。
+  403 を最初に使う Day が 25 から 17 になり、Day17 に断り方の表を置いた。Day07・17〜26・30 の本文とブロック、画像 5 枚（Day17 のターミナル・Day17・24・25 の 403）を直した
+- **HTMX（Day29 の案A）は入れないと決めた**: 理由は design-spec §11（30 日目の前日に新しいライブラリと概念を足すほどの価値が無い。Day29 が 120 分を超える）
+- **通し読み（Gate 3）を 2 回回した**: Day07・17〜20・22・24〜26・30。1 回目は F-6 の直し漏れ（BLOCKER 3）、2 回目は Day21 の taro の担当（BLOCKER 1。F-5 の確かめで保存されない）を見つけ、どれも直した。
+  Day21 は自分を担当者にして断られる様子を見せ、Day22 で taro をメンバーにした後に担当者を taro に変える流れにした（画像 7 枚を撮り直し）
+- 検査: pytest 202 passed・ci-fast 緑・textlint 0・check_quality 緑（replay --all 全 Day・付録で問題 0）・check_day_budget 緑
+
+## 以前の現在地（2026-11-08 夜）
 
 - **Claude Design でリデザインした**: ユーザーの指示「claude design でリデザインを先に行ってからそのまま自律的に作業に入って」で、R2a の tokens を元に
   Claude Design のキャンバス（https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ）に主要8画面を描いた。ソースは `docs/design/claude-design/`。
@@ -56,12 +66,14 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. draft PR の本文の更新と、レビューの指摘への対応
-2. HTMX（Day29 の案A: 週次レポートの期間の切り替えを `hx-get`+`hx-select`）。アプリの振る舞いとテスト・Day29 の本文・日割り（概念 0→1）が変わる。Day29 が120分を超えるので U-13 の承認が要る
-3. F-6（権限なしの UX を「GET の拒否は abort(403)、処理の拒否は flash」に統一）。`design-spec.md` §6 の決定どおりに app/ と教材を直す
-4. Gate 3（予備知識の無い読み手の通し読み）を新しい本文でもう一度回す。とくに Day01・03・06・28・30
-5. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）は人の作業。ユーザーが集める
-6. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。クラウド環境では `.png` の読み込みが禁止されていて実施できなかった。書いた本人は同じファイルで一致を確認済み。ユーザーの判断で完了扱いにして引き継いだ
+自分で進められる作業は残っていない。残りは人の作業だけ。
+
+1. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。クラウド環境では `.png` の読み込みが禁止されていて、作者以外のエージェントに見せられない。
+   2026-11-09 に撮り直した画像がリポジトリの画像とバイト単位で同じことを確かめた（作者の目では一致）。人が GitHub で 3 枚を見れば閉じられる
+2. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
+3. #162・#163 を Project 盤 #8 に載せる（このセッションの gh は検索だけなので盤を操作できない）
+
+済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の回し直し（2 回、BLOCKER 0 まで直した）
 
 ## 以前の現在地（2026-11-01）
 
