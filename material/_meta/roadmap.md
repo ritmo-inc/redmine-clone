@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-10（3 回目の通し読みの指摘を修正。Day28 の `</div>` 欠落・Day03/04/06 の古い記述・Day29 の前方参照注記。品質ゲート・textlint 全緑）
+- 最終更新: 2026-11-10（R9 準備完了: version 0.2.0・ZIP 検証緑・初回リリースの版ずれを両リポジトリで修正。残りは main マージの判断と R2 secrets の設定だけ）
 - push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -47,6 +47,9 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
   Day21 は自分を担当者にして断られる様子を見せ、Day22 で taro をメンバーにした後に担当者を taro に変える流れにした（画像 7 枚を撮り直し）
 - **3 回目の通し読み（Day28〜30）の指摘を直した**: Day28 Step4 のコードブロックで `</div>`（左列の閉じ）が 1 行欠けていて次の Step の目印と合わなかったのを修正。
   Day29 で `tasks_completed_this_week` を定義前に使うブロックに「この後のブロックで書く」旨の注記を追加。Day03 の `.bashrc` の説明（Linux はシェルが bash なので `~/.bashrc` に書く）と配布ファイルの一覧、Day04 の `13 files changed`→実測 `15 files changed`、Day06 のツリー図（`forms/`・`logging_config.py`・`seed.py` を追加）を実態に合わせた。Day04 のターミナル画像を新 scaffold（15 ファイル・日本語フォント）で撮り直した
+- **R9 の準備が終わった**: pyproject.toml を `0.2.0` に更新、`make zip-export` + `verify-zip` で ZIP が Day0 ツリー（15 ファイル）とバイト一致・除外区分の混入なし・中の version も 0.2.0
+- **deploy-r2.yml の初回リリースのずれを直した**: タグ無しの初回は宣言版をそのまま出す形に変更（このままだと 0.2.0 → v0.3.0 になっていた）。task-app 側も同じ修正を PR #755 で main に入れた
+- **task-app のデプロイは実動作を確認した**: main へのマージで `version` ジョブがタグ+GitHub Release を作成（v1.1.0 は旧ロジックで生成済み、今回 v1.1.1 が正しく patch 判定された）。deploy ジョブは Check R2 secrets で設計どおり停止
 - 検査: pytest 202 passed・ci-fast 緑・textlint 0・check_quality 緑（replay --all 全 Day・付録で問題 0）・check_day_budget 緑・ZIP は manifest とバイト一致
 
 ## 以前の現在地（2026-11-08 夜）
@@ -68,12 +71,19 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. **R9（v0.2.0 の梱包）**: `pyproject.toml` の version を `0.2.0` に上げる → `make zip-export` → `scaffold_manifest.py verify-zip` → develop を main にマージすると `deploy-r2.yml` がタグ `v0.2.0`・GitHub Release・R2 アップロードを作る（main のマージはユーザーが押す）
-2. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。人が GitHub で 3 枚を見れば閉じられる
-3. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
-4. #162・#163 を Project 盤 #8 に載せる（盤の操作ができる環境で）
+1. **R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**:
+   `R2_ACCOUNT_ID`・`R2_ACCESS_KEY_ID`・`R2_SECRET_ACCESS_KEY`（手順は deploy-r2.yml 冒頭コメント）。
+   未設定の間は develop push ごとに deploy ジョブが Check R2 secrets で止まる（設計どおりの停止）
+2. **R9（v0.2.0 リリース）= develop → main のマージ**: main と develop は旧構造（app/main/route.py 等）と新構造で 26 ファイルが衝突するので、
+   通常のマージはできない。履歴をつなぎつつ中身を develop と一致させる形で入れる
+   （`git checkout main` → `git merge -s ours --no-commit origin/develop` → `git read-tree -m -u origin/develop` → commit。
+   これで両親を持つマージコミットになり、木は develop と完全一致する）。
+   マージすると `version` ジョブが `v0.2.0` タグ + GitHub Release を作り、deploy が `releases/redmine-clone/0.2.0/` へ R2 アップロード（secrets 設定後）
+3. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。人が GitHub で 3 枚を見れば閉じられる
+4. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
+5. #162・#163 を Project 盤 #8 に載せる（盤の操作ができる環境で）
 
-済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の通し読み（3 回。BLOCKER は全て修正済み）
+済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の通し読み（3 回。BLOCKER は全て修正済み）、v0.2.0 の version・ZIP・初回リリース修正
 
 ## 以前の現在地（2026-11-01）
 
