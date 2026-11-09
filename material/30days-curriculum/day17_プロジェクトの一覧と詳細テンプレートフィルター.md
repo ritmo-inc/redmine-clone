@@ -57,11 +57,11 @@ flowchart LR
 
 **合計時間**: 約 98 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 132 行あります。読む時間とエラーを直す時間で 40 分ほどを足してください。全部で約 138 分です。2 回に分けるなら Step 1 の確認が終わったところで区切れます。
+表の分は手を動かす時間です。今日は写すコードが 141 行あります。読む時間とエラーを直す時間で 40 分ほどを足してください。全部で約 138 分です。2 回に分けるなら Step 1 の確認が終わったところで区切れます。
 
 ### Step 1: 一覧と詳細のビューを書く（30分）
 
-`app/routes/project.py` を新しく作って関数を 3 つ書きます。権限を確かめる関数・一覧のビュー関数・詳細のビュー関数です。1 つのファイルに 72 行あります。5 つのブロックに分けて書きます。
+`app/routes/project.py` を新しく作って関数を 3 つ書きます。権限を確かめる関数・一覧のビュー関数・詳細のビュー関数です。1 つのファイルに 81 行あります。5 つのブロックに分けて書きます。
 
 ```text
 redmine-clone/
@@ -99,7 +99,7 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 `from flask import (` から `)` までは、読み込む名前が多いので 1 行に 1 つずつ並べた書き方です。Day 12 の `user.py` と同じ形です。
 
-`current_app`・`flash`・`redirect` と `User` は今日は使いません。`current_app`・`flash`・`redirect` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
+`current_app`・`flash`・`redirect`・`url_for` と `User` は今日は使いません。`current_app`・`flash`・`redirect`・`url_for` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
 
 #### 2 つ目のブロック: 見てよいかを判定する関数
 
@@ -819,7 +819,7 @@ sequenceDiagram
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `/projects/` が `Not Found` になる | Step 4 の `register_blueprint(project_bp)` が無い | Step 4 の 4 つ目のブロックを見直す |
+| `/projects/` を開くと「404 ページが見つかりません」の画面になる | Step 4 の `register_blueprint(project_bp)` が無い | Step 4 の 4 つ目のブロックを見直す |
 | hanako の一覧に何も出ない | Step 1 の確認方法で `p.add_member(hanako)` を打っていない | `flask shell` で `p = db.session.get(Project, 1)`・`p.add_member(hanako)`・`db.session.commit()` を打つ |
 | 詳細で `ZeroDivisionError: division by zero` が出る | `completion_rate` の `if total_tasks > 0 else 0` が無い | Step 1 の 5 つ目のブロックと見比べて足す |
 | 説明の `<b>締め切り</b>` が太字になる | `nl2br_filter` で `escape` を通していないか、テンプレートに `\|safe` を書いた | Step 4 の 2 つ目のブロックと見比べ、`escape(line)` の形に直す |
@@ -865,7 +865,7 @@ git log --oneline -1
 
 ```text
 [main 38c79d4] プロジェクトの一覧と詳細の画面とフィルターを足す
- 4 files changed, 154 insertions(+)
+ 4 files changed, 163 insertions(+)
  create mode 100644 app/routes/project.py
  create mode 100644 app/templates/project/detail.html
  create mode 100644 app/templates/project/list.html

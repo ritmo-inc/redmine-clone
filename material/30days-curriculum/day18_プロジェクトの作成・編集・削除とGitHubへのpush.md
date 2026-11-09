@@ -715,7 +715,7 @@ POST の返事は `302`（別の URL へ移ってほしいという返事）で�
 | `/login` を開くと、ログイン画面にならずトップページに移る | 誰かでログインしたまま。`login` はログイン中の人をトップページへ送る | ナビの右端の名前を見る。`はなこ` ならそのまま進む。`taro` なら「ログアウト」を押し、はなこでログインし直す |
 | `Address already in use` と `Port 5000 is in use by another program.`（起動したとき） | Step 4 で起動したサーバーが別のターミナルで動いたままになっている | 起動し直さずにそのままブラウザで開く。起動し直したいときは、そのターミナルで Ctrl+C を押して止めてから打つ |
 | 作ったプロジェクトが一覧に出ない | Step 2 の `project.members.append(current_user)` の行が無い | 行を足してから、新しくもう 1 つ作る |
-| 編集を押すと「403 アクセスできません」の画面が出る | 別のユーザーで作ったプロジェクトを開いた。編集できるのは作った人と管理者だけ | 今日の画面から作ったプロジェクトで試す |
+| 編集の URL（`/projects/<番号>/edit/`）を直接開くと「403 アクセスできません」の画面が出る | 別のユーザーで作ったプロジェクトの番号を打った。編集できるのは作った人と管理者だけで、そうでなければ一覧に編集のボタンも出ない | 今日の画面から作ったプロジェクトの番号で開く |
 | 保存を押すと赤い枠で「プロジェクトの作成に失敗しました。」が出る | `commit` で失敗した。ターミナルに `Project creation failed:` で始まる行が出ている | その行の後ろの文を読む。`no such table` を含むなら `poetry run flask db upgrade` を打ち直す |
 | `Method Not Allowed` の画面（削除のボタンを押したとき） | Step 6 の削除の `<form>` に `method="POST"` が無い | Step 6 のコードと見比べて足す |
 
@@ -755,7 +755,7 @@ git commit -m "プロジェクトの作成・編集・削除を作る"
 
 ```text
 [main 92a787f] プロジェクトの作成・編集・削除を作る
- 5 files changed, 151 insertions(+)
+ 5 files changed, 152 insertions(+)
  create mode 100644 app/templates/project/_form.html
  create mode 100644 app/templates/project/edit.html
  create mode 100644 app/templates/project/new.html
@@ -775,7 +775,7 @@ git push
 
 ```text
 To https://github.com/<ユーザー名>/redmine-clone.git
-   b1a3d19..1309320  main -> main
+   b1a3d19..92a787f  main -> main
 ```
 
 Step 1 で `-u` を付けたので送り先を書かずに `git push` だけで送れました。`b1a3d19..1309320` は「GitHub の `main` をこの記録からこの記録まで進めた」という意味です。7 文字の英数字はあなたの画面と違います。

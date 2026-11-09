@@ -303,7 +303,7 @@ def create():
 
 #### 送られた内容でタスクを作る
 
-`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みで、`form = _task_form(projects)` の行から `return render_template(…)` の行まで 29 行です。担当者の確かめが入ったのでほかのブロックより長めですが、1 つのまとまりなので途中で切らずに載せています。
+`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みで、`form = _task_form(projects)` の行から `return render_template(…)` の行まで 26 行です。担当者の確かめが入ったのでほかのブロックより長めですが、1 つのまとまりなので途中で切らずに載せています。
 
 <!-- code-block-length-exception: complete-copy-unit -->
 ```python
@@ -392,7 +392,7 @@ sequenceDiagram
 
 #### 保存に失敗したら作成画面に戻す
 
-値を入れる行から `redirect` までは、すべて `try:` の中にあります。Day 18 のプロジェクトの作成と同じ形です。`try:` の中のどこかで例外（Python が「この先へ進めない」と知らせるエラー）が起きると、残りの行を飛ばして `except Exception:` の下へ進みます。うまくいったときは `try:` の中の `return redirect(…)` で関数を抜けるので、`except` の行は通りません。
+値を入れる行から `redirect` までは、すべて `try:` の中にあります。うまくいったときは `try:` の中の `return redirect(…)` で関数を抜けるので、`except` の行は通りません。
 
 ```mermaid
 flowchart TD

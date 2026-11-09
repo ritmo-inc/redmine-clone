@@ -973,7 +973,7 @@ git push
 
 ```text
 [main 5c1e0a7] 管理者のユーザー管理の画面を足す
- 5 files changed, 193 insertions(+)
+ 5 files changed, 191 insertions(+)
  create mode 100644 app/templates/user/detail.html
  create mode 100644 app/templates/user/edit_user.html
  create mode 100644 app/templates/user/list.html
@@ -1010,7 +1010,7 @@ Render の説明書には作り直しが途中で失敗したときは前の版�
 
 #### 確認ポイント
 
-- `git commit` の出力に `5 files changed, 193 insertions(+)` が出る
+- `git commit` の出力に `5 files changed, 191 insertions(+)` が出る（`191` は空行の打ち方で少し違ってもよい）
 - 本番の URL の `/users` を開くと 403 の画面が出る
 
 #### よくあるエラー

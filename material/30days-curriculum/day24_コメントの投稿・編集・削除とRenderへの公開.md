@@ -84,7 +84,7 @@ app/
     └── user.py
 ```
 
-89 行あるので、5 つのコードに分けて書き足します。
+88 行あるので、5 つのコードに分けて書き足します。
 
 #### Blueprint と、投稿の入口
 
@@ -161,7 +161,7 @@ flowchart TD
         return redirect(url_for("task.detail", task_id=task.id))
 ```
 
-`# ◆ add_comment を置き換え` は「`add_comment` の関数を、このコードで置き換える」という印です。先頭の `# ...` は「ここまでの行はそのまま残す」という意味です。印の行と `# ...` の行は打ちません。1 つ目のコードの最後の `return redirect(…)` の行の下に、空行と `# コメントの作成` から 12 行を足します。
+`# ◆ add_comment を置き換え` は「`add_comment` の関数を、このコードで置き換える」という印です。先頭の `# ...` は「ここまでの行はそのまま残す」という意味です。印の行と `# ...` の行は打ちません。1 つ目のコードの最後の `return redirect(…)` の行の下に、空行を 1 行あけて、`# コメントの作成` から始まる 11 行を足します。
 
 字下げに気をつけてください。足す行は空白 8 つで、`if not (…)` の行と同じ深さです。空白 12 個にすると、権限が無いときにだけ動く行になり、コメントは保存されません。
 
@@ -193,7 +193,7 @@ flowchart TD
     return redirect(url_for("task.list_tasks"))
 ```
 
-`flash("💬 …")` と、その下の `return` の 2 行は今ある行で、足す場所の目印です。その下に、空行と `# バリデーションエラーの場合` から 12 行を足します。足す行の字下げは空白 4 つで、`if form.validate_on_submit():` と同じ深さです。
+`flash("💬 …")` と、その下の `return` の 2 行は今ある行で、足す場所の目印です。その下に、空行を 1 行あけて、`# バリデーションエラーの場合` から始まる 11 行を足します。足す行の字下げは空白 4 つで、`if form.validate_on_submit():` と同じ深さです。
 
 ここへ来るのは、`validate_on_submit()` が `False` だったときです。`form.errors` は「欄の名前 → エラーの文のリスト」の辞書です。
 
@@ -978,7 +978,7 @@ git push
 
 ```text
 [main 1063b65] コメントの投稿・編集・削除と render.yaml
- 5 files changed, 176 insertions(+)
+ 5 files changed, 177 insertions(+)
  create mode 100644 app/routes/comment.py
  create mode 100644 app/templates/comment/edit.html
  create mode 100644 render.yaml

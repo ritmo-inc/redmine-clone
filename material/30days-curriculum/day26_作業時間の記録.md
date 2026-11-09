@@ -684,6 +684,7 @@ Day 25 の最後に taro でログインしました。ブラウザを開いた�
 | `NameError: name 'TimeTrackingForm' is not defined` | import の行を足していない | 最初のコードの 2 行目を、`from app.forms.task import TaskForm` の下に足す |
 | `/tasks/1/start` が `Not Found` になる | `@task_bp.route` の URL の綴りが違う。または保存していない | `"/<int:task_id>/start"` と見比べて保存し、`flask run` を起動し直す |
 | `IndentationError: unexpected indent` | 置き換えのコードで、`# ...` の行まで打った | `# ◆` の行と `# ...` の行は打たず、その間の行だけを打つ |
+| `/tasks/1/time-tracking` を開くと「403 アクセスできません」 | taro でログインしている。作業時間を記録できるのは管理者・作成者・担当者だけ | 「ログアウト」を押し、はなこでログインし直す |
 
 ### Step 4: 作業時間の画面を書く（19分）
 
