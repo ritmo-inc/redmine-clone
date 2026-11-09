@@ -82,7 +82,7 @@ DAYS = [
          concepts=["web.cookie_session", "sec.password_hash", "auth.flask_login"],
          files=[(UM, A, "User.set_password・check_password", r(6) + u("User.set_password", "User.check_password"), "パスワードのメソッドを足す", {"schema": False}),
                 (I, A, "LoginManager・load_user", r(6, (25, 28), 110, 175) + u("load_user"), "LoginManager を設定する"),
-                (BASE, A, NAV + ": ログイン状態で切り替える枠", r(34, 37, 40), "ナビにログイン状態の枠を足す")]),
+                (BASE, A, NAV + ": ログイン状態で切り替える枠", r(36, 39, 42), "ナビにログイン状態の枠を足す")]),
     dict(day=11, title="フォームクラスを作る（ログイン・登録・パスワード変更）", features=["users_auth（フォーム）"],
          concepts=["web.html_form", "flask.request", "form.wtforms"],
          files=[(UF, W, None, "all", "3つのフォームクラスを書く")],
@@ -92,7 +92,7 @@ DAYS = [
          files=[(UR, W, "user_bp と login", r(1, (3, 13), (15, 17), (19, 20)) + u("login"), "user_bp と login を書く"),
                 ("app/templates/user/login.html", W, None, "all", "ログイン画面を書く"),
                 (I, A, "CSRFProtect・user_bp の登録・_postgres_url", r(2, 9, 31, (34, 36), 112, 153, 157) + u("_postgres_url"), "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す"),
-                (BASE, A, NAV + ": ログイン", r(38), "ナビにログインを足す")]),
+                (BASE, A, NAV + ": ログイン", r(40), "ナビにログインを足す")]),
     dict(day=13, title="ユーザー登録・ログアウト・プロフィール", features=["users_auth（登録・ログアウト・プロフィールと編集・パスワード変更）"],
          concepts=["auth.login_required"],
          note="ナビの『登録』『ログアウト』『プロフィール』は Day14 に足す。この Day は /register と /profile を URL で開く",
@@ -103,7 +103,7 @@ DAYS = [
                 ("app/templates/user/password_change.html", W, None, "all", "パスワード変更画面を書く")]),
     dict(day=14, title="ナビの仕上げ（利用者）、Project モデル、gunicorn", features=["users_auth（ナビ）", "projects（モデル）", "deploy（gunicorn）"],
          concepts=["db.fk_one_to_many", "deploy.gunicorn"],
-         files=[(BASE, A, NAV + ": プロフィール・ログアウト・登録", r((35, 36), 39), "ナビにプロフィール・ログアウト・登録を足す"),
+         files=[(BASE, A, NAV + ": プロフィール・ログアウト・登録", r((37, 38), 41), "ナビにプロフィール・ログアウト・登録を足す"),
                 (PM, W, "Project（列・creator）", r(1, 3, 5, (27, 51), (66, 67)), "Project モデルを書く"),
                 (UM, A, "User.created_projects", r((44, 49)), "User 側の関係を足す", {"schema": True}),
                 ("app/models/__init__.py", A, "Project の import", r(4), "models パッケージに Project を足す"),
@@ -160,7 +160,7 @@ DAYS = [
                 ("app/templates/task/list.html", W, None, "all", "一覧画面を書く"),
                 ("app/templates/task/_table.html", W, None, "all", "タスクの表を部品にする"),
                 (TM, A, "is_doing", u("Task.is_doing"), "作業中かどうかを返すプロパティを足す", {"schema": False}),
-                (BASE, A, NAV + ": プロジェクト・タスク", r(18, (20, 21), 26), "ナビにプロジェクトとタスクを足す")]),
+                (BASE, A, NAV + ": プロジェクト・タスク", r(20, (22, 23), 28), "ナビにプロジェクトとタスクを足す")]),
     dict(day=22, title="プロジェクトのメンバー画面と、プロジェクト詳細の仕上げ", features=["project_members（ビュー・画面）", "projects（詳細の仕上げ）"],
          concepts=[],
          files=[(PR, A, "members・add_member・remove_member", u("members", "add_member", "remove_member"), "メンバーのビューを書く"),
@@ -190,7 +190,7 @@ DAYS = [
                 ("app/templates/user/list.html", W, None, "all", "ユーザー一覧を書く"),
                 ("app/templates/user/detail.html", W, None, "all", "ユーザー詳細を書く"),
                 ("app/templates/user/edit_user.html", W, None, "all", "ユーザー編集を書く"),
-                (BASE, A, NAV + ": ユーザー（管理者）", r((23, 25)), "管理者のナビを足す")]),
+                (BASE, A, NAV + ": ユーザー（管理者）", r((25, 27)), "管理者のナビを足す")]),
     dict(day=26, title="作業時間の記録", features=["time_tracking"],
          concepts=[],
          push=("commit・push して Render の自動デプロイを待つ", 5),
@@ -222,9 +222,9 @@ DAYS = [
                 ("app/templates/report/dashboard.html", W, None, "all", "統計画面を書く"),
                 ("app/templates/report/weekly.html", W, None, "all", "週次レポート画面を書く"),
                 (I, A, "report_bp の登録", r(150, 161), "report_bp を登録する"),
-                (BASE, A, NAV + ": ダッシュボード・レポート・検索", r(19, 22, (28, 32)), "ナビにダッシュボード・レポート・検索を足す")]),
-    dict(day=30, title="祝賀と総まとめ（新機能なし）", files=[],
-         pre_steps=[("30日で作ったものを画面とコードで振り返る", 40), ("本番の URL で通しの操作を確かめる", 30), ("次に学ぶことを選ぶ", 20)]),
+                (BASE, A, NAV + ": ダッシュボード・レポート・検索", r(21, 24, (30, 34)), "ナビにダッシュボード・レポート・検索を足す")]),
+    dict(day=30, title="祝賀と総まとめ（新機能なし。CSS の変数で着せ替える）", files=[], concepts=["web.css_variables"],
+         pre_steps=[("30日で作ったものを画面とコードで振り返る", 40), ("本番の URL で通しの操作を確かめる", 30), ("CSS の変数で自分の色に着せ替える", 24), ("次に学ぶことを選ぶ", 20)]),
 ]
 
 
@@ -295,8 +295,8 @@ def _distributed(old):
         e = dict(e)
         p = e.get("path")
         if p == BASE:
-            e.update(lines_now=54, distributed_lines=33, typed_lines=21,
-                     reason="Bootstrap の CDN 読み込み・レイアウト・flash の表示（33行）は、教える概念が無い。ナビの項目（21行）だけを、"
+            e.update(lines_now=54, distributed_lines=35, typed_lines=21,
+                     reason="Bootstrap・Bootstrap Icons・配布の tokens.css の読み込み、レイアウト、flash の表示（35行）は、教える概念が無い。ナビの項目（21行）だけを、"
                             "そのエンドポイントができる Day ごとに足す（Day10・12・14・21・25・29）。scaffold には、ナビの項目が空の版を入れる（Phase 3.7 で build-scaffold.sh が作る）")
         elif p == "app/seed.py":
             e["reason"] = "中身はデモ用のデータの並びで、新しい概念が無い。読者は Day28 で flask seed を実行するだけにする。seed コマンドの登録（create_app の7行）は写経"

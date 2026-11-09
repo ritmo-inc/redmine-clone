@@ -6,9 +6,9 @@ Day 27 でタスクとプロジェクトを言葉で探せるようになりま�
 
 ## 今日のゴール
 
-Day 28 を終えると `http://127.0.0.1:5000/dashboard/` でダッシュボード（自分に関係する数と一覧をひと目で見る画面）が開きます。札には担当のタスクの数・完了の数・未完了の数が並びます。プロジェクトごとの進み具合は緑の帯で出ます。`/health` を開くとデータベースにつながっているかが `{"status": "ok"}` の形で返ります。最後に今日の変更を本番へ届けて本番の `/health` を開きます。
+Day 28 を終えると `http://127.0.0.1:5000/dashboard/` でダッシュボード（自分に関係する数と一覧をひと目で見る画面）が開きます。いちばん上に自分が担当のタスクの完了率が大きな数字で出て、その下のカードに担当のタスクの数・完了の数・未完了の数が並びます。プロジェクトごとの進み具合は緑の帯で出ます。`/health` を開くとデータベースにつながっているかが `{"status": "ok"}` の形で返ります。最後に今日の変更を本番へ届けて本番の `/health` を開きます。
 
-![ダッシュボード。上に「プロジェクト 2」「総タスク数 5」「完了タスク 2」「未完了タスク 3」の4枚のカード、左下に新人歓迎会 50% と社内報 33% の緑の帯、右下にあなたのタスクの一覧](./screenshots/day28/dashboard-hanako.png)
+![ダッシュボード。上から、完了率 40% の大きな数字と緑の帯、4枚のカード（プロジェクト 2・総タスク数 5・完了 2・未完了 3）、新人歓迎会と社内報の緑の帯、あなたのタスクの一覧](./screenshots/day28/dashboard-hanako.png)
 
 画像は作者の手元のデータで撮ったものです。画像の「社内報」は、あなたの手元の`社内ポータルの改修（第2期）`にあたります。「新人歓迎会」は作者が試しに作ったプロジェクトで、この教材ではあなたは作っていません。あなたの画面には、あなたが担当のタスクがあるプロジェクト（`社内ポータルの改修（第2期）`）だけが並び、数もこれまでに作ったタスクで変わります。
 
@@ -553,7 +553,7 @@ poetry run flask run --debug
 
 hanako でログインしてアドレスバーに `http://127.0.0.1:5000/dashboard/` と打って開きます。
 
-![赤字の大きな見出しで jinja2.exceptions.TemplateNotFound と出て、その下に dashboard/index.html と書かれた画面](./screenshots/day28/template-not-found.png)
+![黒い大きな見出しで jinja2.exceptions.TemplateNotFound と出て、その下の小さな字に dashboard/index.html と書かれた画面](./screenshots/day28/template-not-found.png)
 
 `jinja2.exceptions.TemplateNotFound: dashboard/index.html` が出れば今は正しい状態です。ビュー関数が動いて Step 2 の関数が数え終わりました。そのあとでまだ無いテンプレートを探して止まりました。テンプレートは Step 4 で作ります。確かめたら Ctrl+C で止めます。
 
@@ -573,7 +573,7 @@ hanako でログインしてアドレスバーに `http://127.0.0.1:5000/dashboa
 
 ### Step 4: ダッシュボード画面を書く（26分）
 
-ダッシュボードのテンプレートを作ります。47 行あるので 3 回に分けて書きます。
+ダッシュボードのテンプレートを作ります。58 行あるので 4 回に分けて書きます。
 
 ```text
 app/templates/
@@ -588,32 +588,69 @@ app/templates/
 
 `app/templates` を右クリックして `New Folder...` で `dashboard` のフォルダを作ります。その中に `New File...` で `index.html` を作ります。
 
-画面は上の段と下の段に分かれます。下の段はさらに左右に分かれます。
+画面は上から 3 つの段に分かれます。いちばん上は完了率の大きな数字、次は 4 枚のカード、下の段は左右に分かれます。
 
 ```mermaid
 flowchart TD
-    A["上の段: 4枚のカード<br>プロジェクト・総タスク数・完了タスク・未完了タスク"] --> B["下の段の左: プロジェクト進捗<br>緑の帯"]
+    H["いちばん上: 完了率のカード<br>大きな数字・緑の帯・完了と未完了の件数"] --> A["2 段目: 4枚のカード<br>プロジェクト・総タスク数・完了タスク・未完了タスク"]
+    A --> B["下の段の左: プロジェクト進捗<br>緑の帯"]
     A --> C["下の段の右: あなたのタスク<br>一覧"]
 ```
 
-#### 4 枚のカードを書く
+#### 完了率のカードを書く
 
-上の段には、見出しと数を枠で囲んだ四角を 4 つ横に並べます。この四角を、Bootstrap の `card` のクラスの名前に合わせてカードと呼びます。Day 26 までの「札」（`badge` の、文字の横の小さな色付きの印）とは別の部品です。
+いちばん上に、自分が担当のタスクのうち何割が終わったかを、大きな数字で出します。ダッシュボードを開いたとき、最初に目へ入る数です。
 
 ```html
 {# filepath: app/templates/dashboard/index.html #}
 {% extends "base.html" %} {% block title %}ダッシュボード{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-4">ダッシュボード</h1>
-  <div class="row mb-4">
-    {% for label, value in [("プロジェクト", stats.total_projects), ("総タスク数", stats.total_tasks),
-    ("完了タスク", stats.done_tasks), ("未完了タスク", stats.pending_tasks)] %}
-    <div class="col-md-3">
-      <div class="card"><div class="card-body">
-        <div class="text-muted small">{{ label }}</div>
-        <div class="h4 mb-0">{{ value }}</div>
-      </div></div>
+<div class="page">
+  <h1 class="page-title mb-4">ダッシュボード</h1>
+  {% set rate = (stats.done_tasks * 100 / stats.total_tasks) | int if stats.total_tasks > 0 else 0 %}
+  <div class="panel stat-hero">
+    <div class="stat-label">あなたのタスクの完了率</div>
+    <div class="stat-value">{{ rate }}<small>%</small></div>
+    <div class="progress"><div class="progress-bar" style="width: {{ rate }}%"></div></div>
+    <div class="stat-legend"><span>完了 {{ stats.done_tasks }} 件</span><span>未完了 {{ stats.pending_tasks }} 件</span></div>
+  </div>
+</div>
+{% endblock %}
+```
+
+`{% set rate = … %}` はテンプレートの中で変数を作る書き方です。完了の数 × 100 ÷ 全部の数で、完了の割合を百分率で求めます。そのうえで `| int` で小数点より下を切り捨てます。全部の数が 0 のときは割り算をせず、結果を `0` とします。Python も Jinja も、0 で割ると `ZeroDivisionError` で止まるからです。
+
+| 行 | 出るもの |
+|------|------|
+| `<div class="stat-label">` | 「あなたのタスクの完了率」の小さな見出し |
+| `<div class="stat-value">{{ rate }}<small>%</small></div>` | `50%` のような大きな数字。`<small>` で `%` だけを小さくする |
+| `<div class="progress">` の行 | 緑の帯。中の `progress-bar` の幅を `{{ rate }}%` にする |
+| `<div class="stat-legend">` | 帯の下の「完了 3 件」「未完了 3 件」 |
+
+`panel` は文章や数を白い面で囲む `tokens.css` のクラスで、`stat-hero` はその中の数字を大きくし、帯を太くします。`stat-legend` は、中の 2 つの `<span>` の前に、完了は緑の点、未完了は白抜きの点を付けます。点は CSS が描くので、テンプレートには書きません。
+
+#### 4 枚のカードを書く
+
+完了率のカードの下に、数を 4 つ並べます。この四角をカードと呼びます。見た目は配布の `tokens.css` の `stat-card` のクラスが付けます。Day 17 から使っている「札」（`status-badge` の、文字の横の小さな色付きの印）とは別の部品です。
+
+```html
+{# filepath: app/templates/dashboard/index.html #}
+{# ◆ block content を置き換え #}
+{# ... #}
+    <div class="stat-legend"><span>完了 {{ stats.done_tasks }} 件</span><span>未完了 {{ stats.pending_tasks }} 件</span></div>
+  </div>
+  <div class="row g-3 mb-4">
+    {% for label, value, icon, tone in [("プロジェクト", stats.total_projects, "folder", ""),
+    ("総タスク数", stats.total_tasks, "check2-square", "icon-info"), ("完了タスク", stats.done_tasks, "check2-circle", "icon-success"),
+    ("未完了タスク", stats.pending_tasks, "hourglass-split", "icon-warning")] %}
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon {{ tone }}"><i class="bi bi-{{ icon }}"></i></div>
+        <div>
+          <div class="stat-label">{{ label }}</div>
+          <div class="stat-value">{{ value }}</div>
+        </div>
+      </div>
     </div>
     {% endfor %}
   </div>
@@ -621,22 +658,35 @@ flowchart TD
 {% endblock %}
 ```
 
-`{% for %}` の行は長いので 2 行に折り返しています。2 行目の `("完了タスク", …` も同じ `{% for … %}` の続きです。
+`{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。`{# ... #}` は「ここは今の行のまま」の印で、打ちません。完了率のカードの最後の 2 行（`stat-legend` の行と `  </div>`）の下に、`<div class="row g-3 mb-4">` から `  </div>` までの 15 行を足します。
 
-`{% for %}` に渡しているのは `(見出し, 数)` の組を 4 つ並べたリストです。`{% for label, value in … %}` と書けば組の 1 つ目が `label` に、2 つ目が `value` に入ります。
+`{% for %}` の行は長いので 3 行に折り返しています。2 行目と 3 行目も同じ `{% for … %}` の続きです。
 
-| 回目 | `label` | `value` |
-|------|------|------|
-| 1 | `プロジェクト` | `stats.total_projects` |
-| 2 | `総タスク数` | `stats.total_tasks` |
-| 3 | `完了タスク` | `stats.done_tasks` |
-| 4 | `未完了タスク` | `stats.pending_tasks` |
+`{% for %}` に渡しているのは `(見出し, 数, アイコンの名前, 色)` の組を 4 つ並べたリストです。`{% for label, value, icon, tone in … %}` と書けば、組の中の 4 つの値が前から順に 4 つの名前へ入ります。
 
-同じ形のカードを 4 回書く代わりに、違うところ（見出しと数）だけをリストに集めました。カードの見た目を直したくなっても、直すのは 1 か所で済みます。
+| 回目 | `label` | `value` | `icon` | `tone` |
+|------|------|------|------|------|
+| 1 | `プロジェクト` | `stats.total_projects` | `folder` | `""`（空。灰色のまま） |
+| 2 | `総タスク数` | `stats.total_tasks` | `check2-square` | `icon-info`（青） |
+| 3 | `完了タスク` | `stats.done_tasks` | `check2-circle` | `icon-success`（緑） |
+| 4 | `未完了タスク` | `stats.pending_tasks` | `hourglass-split` | `icon-warning`（茶） |
+
+同じ形のカードを 4 回書く代わりに、違うところ（見出し・数・アイコン・色）だけをリストに集めました。カードの見た目を直したくなっても、直すのは 1 か所で済みます。
 
 `stats.total_projects` は辞書のキーの取り出しです。Jinja では `stats["total_projects"]` を `stats.total_projects` とも書けます。
 
-`col-md-3` は Bootstrap の横幅のクラスで、12 に分けた横幅のうち 3 を使います。カード 4 枚で 12 になり、横に 1 列で並びます。`card` と `card-body` は枠と内側の余白を付けるクラスです。
+`col-6 col-lg-3` は Bootstrap の横幅のクラスです。横幅を 12 に分けて数え、`col-6` は 6 つ分で半分の幅、`col-lg-3` は大きな画面（`lg`）のときだけ 3 つ分です。大きな画面では 4 枚が横に 1 列で並び、スマートフォンのような幅の狭い画面では 2 枚ずつ 2 段に並びます。`g-3` はカードとカードの間のすき間です。
+
+`<i class="bi bi-{{ icon }}"></i>` はアイコンを 1 つ出すタグです。`base.html` の頭で読み込んでいる Bootstrap Icons（Bootstrap の仲間のアイコン集）は、`bi bi-folder` のように `bi-` に続けてアイコンの名前を書くと、その絵を出します。1 回目なら `bi bi-folder` になり、フォルダの絵が出ます。
+
+| class | 見た目 |
+|------|------|
+| `stat-card` | 白い面・枠・角の丸みでカードにし、アイコンと文字を並べる |
+| `stat-icon` | アイコンを薄い色の四角の中に置く |
+| `icon-info` などの `tone` | アイコンの四角の色を変える。空なら灰色 |
+| `stat-label`・`stat-value` | 小さな見出しと、大きな数 |
+
+どれも配布の `app/static/tokens.css` に書いてあるクラスで、あなたが CSS を書く必要はありません。
 
 #### プロジェクトの進み具合を書く
 
@@ -649,38 +699,30 @@ flowchart TD
 
   <div class="row">
     <div class="col-lg-6 mb-4">
-      <h2 class="h5">プロジェクト進捗</h2>
-      {% for p in stats.project_progress %}
-      {% set percentage = (p.done_tasks * 100 / p.total_tasks) | int if p.total_tasks > 0 else 0 %}
-      <div>{{ p.project_name }} <span class="float-end">{{ percentage }}%</span></div>
-      <div class="progress mb-3">
-        <div class="progress-bar bg-success" style="width: {{ percentage }}%"></div>
+      <div class="d-flex justify-content-between align-items-baseline"><h2 class="section-title">プロジェクト進捗</h2><a href="{{ url_for('project.list_projects') }}">すべて見る</a></div>
+      <div class="panel">
+        {% for p in stats.project_progress %}
+        {% set percentage = (p.done_tasks * 100 / p.total_tasks) | int if p.total_tasks > 0 else 0 %}
+        <div>{{ p.project_name }} <span class="float-end">{{ p.done_tasks }}/{{ p.total_tasks }}<span class="text-muted ms-2">{{ percentage }}%</span></span></div>
+        <div class="progress mb-3">
+          <div class="progress-bar" style="width: {{ percentage }}%"></div>
+        </div>
+        {% else %}
+        <p class="text-muted">プロジェクトがありません。</p>
+        {% endfor %}
       </div>
-      {% else %}
-      <p class="text-muted">プロジェクトがありません。</p>
-      {% endfor %}
-      <a href="{{ url_for('project.list_projects') }}">全プロジェクト表示</a>
-    </div>
   </div>
 </div>
 {% endblock %}
 ```
 
-`{# ... #}` は Jinja の書き方の「今の行のまま」の印で、打ちません。カードの `{% endfor %}` と、その下の `  </div>` の行の後ろに、空行と `<div class="row">` から始まる下の段を足します。最後の `</div>` と `{% endblock %}` は、もとからある 2 行です。
+カードの `{% endfor %}` と、その下の `  </div>` の行の後ろに、空行と `<div class="row">` から始まる下の段を足します。最後の `</div>` と `{% endblock %}` は、もとからある 2 行です。
 
-`stats.project_progress` は Step 2 の `ProjectProgress` のリストです。1 つずつ `p` に入れて `p.project_name` のように名前で取り出します。
+見出しの行は、`<div class="d-flex justify-content-between align-items-baseline">` の中に見出しと「すべて見る」のリンクを並べています。`d-flex` は中の物を横に並べ、`justify-content-between` は左右の端に分け、`align-items-baseline` は文字の下の線をそろえる Bootstrap のクラスです。Day 22 のプロジェクトの詳細の「タスク一覧」の見出しと同じ形です。「すべて見る」の後ろの「›」の印は `tokens.css` が付けます。
 
-`{% set percentage = … %}` はテンプレートの中で変数を作る書き方です。完了の割合を百分率にします。
+`stats.project_progress` は Step 2 の `ProjectProgress` のリストです。1 つずつ `p` に入れて `p.project_name` のように名前で取り出します。名前の右には `{{ p.done_tasks }}/{{ p.total_tasks }}`（完了の数 / 全部の数）と、百分率を並べます。百分率の求め方は完了率のカードと同じです。画像の社内報なら `1 * 100 / 3` で `33.3…` になり、`int` で小数を切り捨てて `33` です。
 
-| 部分 | 意味 |
-|------|------|
-| `p.done_tasks * 100 / p.total_tasks` | 完了の数 × 100 ÷ 全部の数。画像の社内報なら `1 * 100 / 3` で `33.33…` |
-| `\| int` | 小数点より下を切り捨てて `33` にする |
-| `if p.total_tasks > 0 else 0` | 全部の数が 0 なら、割り算をせずに `0` にする |
-
-最後の `if … else` は 0 で割るのを防ぐ書き方です。Python も Jinja も 0 で割ると `ZeroDivisionError` で止まります。
-
-緑の帯は Bootstrap の `progress`（帯の外枠）と `progress-bar`（中の色の付いた部分）でできています。中の部分の `style="width: 66%"` が外枠の 66% の幅まで色を塗ります。グラフを描く道具を使わずに HTML と CSS の幅だけで進み具合を見せられます。
+緑の帯は Bootstrap の `progress`（帯の外枠）と `progress-bar`（中の色の付いた部分）でできています。中の部分の `style="width: 50%"` が外枠の 50% の幅まで色を塗ります。グラフを描く道具を使わずに、HTML と CSS の幅だけで進み具合を見せられます。
 
 `{% for %}` の中の `{% else %}` は Day 22 と同じです。リストが空のときだけ「プロジェクトがありません。」を出します。
 
@@ -690,31 +732,34 @@ flowchart TD
 {# filepath: app/templates/dashboard/index.html #}
 {# ◆ block content を置き換え #}
 {# ... #}
-      <a href="{{ url_for('project.list_projects') }}">全プロジェクト表示</a>
+        <p class="text-muted">プロジェクトがありません。</p>
+        {% endfor %}
+      </div>
     </div>
     <div class="col-lg-6 mb-4">
-      <h2 class="h5">あなたのタスク</h2>
-      <ul class="list-group mb-2">
+      <div class="d-flex justify-content-between align-items-baseline"><h2 class="section-title">あなたのタスク</h2><a href="{{ url_for('task.list_tasks') }}">すべて見る</a></div>
+      <ul class="list-group">
         {% for task in my_tasks %}
         <li class="list-group-item d-flex justify-content-between">
           <a href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
-          <span class="badge bg-primary">{{ task.project.name }}</span>
+          <span class="text-muted small">{{ task.project.name }} <span class="status-badge status-{{ task.status_badge_color }} ms-2">{{ task.status_label }}</span></span>
         </li>
         {% else %}
         <li class="list-group-item text-muted">担当タスクはありません。</li>
         {% endfor %}
       </ul>
-      <a href="{{ url_for('task.list_tasks') }}">全タスク表示</a>
     </div>
   </div>
 {# ... #}
 ```
 
-「全プロジェクト表示」のリンクの下に `    </div>` の行があります。その行と下の段を閉じる `  </div>` の行の間に `<div class="col-lg-6 mb-4">` から 2 つ目の `</div>` までを足します。
+プロジェクト進捗の `{% endfor %}` の下に `      </div>` と `    </div>` の 2 行があります。その 2 行と、下の段を閉じる `  </div>` の行の間に `<div class="col-lg-6 mb-4">` から 2 つ目の `</div>` までを足します。
 
 `col-lg-6` は 12 のうち 6 で半分の幅です。左の進み具合と右の一覧が横に半分ずつ並びます。`lg` は「大きな画面のとき」の意味です。幅の狭い画面では上下に並びます。
 
-`task.project.name` は Task のモデルに書いた `project` の関係（タスクからそのタスクが属するプロジェクトをたどる道）を使ってプロジェクトの名前を取り出しています。`badge` は小さな札のクラスです。どのプロジェクトのタスクかを右端に出します。
+`<ul class="list-group">` と `<li class="list-group-item">` は、並びを点の付かない白い枠の一覧にする Bootstrap のクラスです。
+
+`task.project.name` は Task のモデルに書いた `project` の関係（タスクからそのタスクが属するプロジェクトをたどる道）を使ってプロジェクトの名前を取り出しています。`text-muted small` は文字を小さく薄い色にする Bootstrap のクラスです。その横には Day 21 のタスク一覧と同じ状態の札（`status-badge`）を並べます。`ms-2` は札の左に少し間を空けるクラスです。
 
 #### 確認方法
 
@@ -731,8 +776,10 @@ hanako でログインして `http://127.0.0.1:5000/dashboard/` を開きます�
 #### 確認ポイント
 
 - 見出しに「ダッシュボード」が出る
+- いちばん上のカードに完了率の数字と緑の帯が出て、帯の下の完了と未完了の件数が 4 枚のカードの数と合っている
 - 4 枚のカードに数が出て、「総タスク数」が「完了タスク」と「未完了タスク」の和になっている
-- 「プロジェクト進捗」に、担当のタスクがあるプロジェクトの名前と割合と緑の帯が出る
+- 「プロジェクト進捗」に、担当のタスクがあるプロジェクトの名前と「完了の数/全部の数」と割合と緑の帯が出る
+- 「あなたのタスク」に、自分が担当のタスクの名前が並び、右端にそのタスクのプロジェクトの名前が出る
 
 #### よくあるエラー
 
@@ -879,17 +926,17 @@ poetry run flask run --debug
 
 そのまま hanako でログインすると `next` の URL に従ってダッシュボードが開きます。「今日のゴール」の画像と同じ画面です。
 
-「あなたのタスク」の一覧でタスクの名前を押すとそのタスクの詳細画面が開きます。「全プロジェクト表示」はプロジェクト一覧へ、「全タスク表示」はタスク一覧へ進みます。
+「あなたのタスク」の一覧でタスクの名前を押すとそのタスクの詳細画面が開きます。「プロジェクト進捗」の右の「すべて見る」はプロジェクト一覧へ、「あなたのタスク」の右の「すべて見る」はタスク一覧へ進みます。
 
 #### taro で開く
 
 ログアウトして taro でログインします。もう一度 `/dashboard/` を開きます。
 
-![taro のダッシュボード。「プロジェクト 1」「総タスク数 1」「完了タスク 0」「未完了タスク 1」のカード、社内報 0% の帯、あなたのタスクに表紙の写真を選ぶ](./screenshots/day28/dashboard-taro.png)
+![taro のダッシュボード。いちばん上の完了率は 0% で帯は灰色のまま、その下に「プロジェクト 1」「総タスク数 1」「完了タスク 0」「未完了タスク 1」のカード](./screenshots/day28/dashboard-taro.png)
 
 同じ URL なのに数が hanako と違います。ビュー関数は `current_user.id` を渡します。Step 2 の問い合わせはすべて `assignee_id == user_id` で絞っています。だから人によって数が変わります。
 
-`社内ポータルの改修（第2期）`（画像では社内報）には hanako のタスクもありますが、taro の帯は `0%` です。taro が担当のタスク 1 件のうち、完了が 0 件だからです。進み具合は、プロジェクト全体ではなく自分の担当の分だけで数えています。
+`社内ポータルの改修（第2期）`には hanako のタスクもありますが、taro の画面では完了率も、下のプロジェクト進捗の帯も `0%` です。taro が担当のタスク 1 件のうち、完了が 0 件だからです。進み具合は、プロジェクト全体ではなく自分の担当の分だけで数えています。
 
 #### /health を開く
 

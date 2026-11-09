@@ -458,12 +458,12 @@ flowchart TD
 {% extends "base.html" %}
 {% block title %}{% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h2">
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">
       {% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}
     </h1>
-    <div>
+    <div class="page-actions">
       <a href="{{ url_for('task.list_tasks') if is_my_tasks else url_for('task.my_tasks') }}" class="btn btn-outline-secondary">{{ "すべてのタスク" if is_my_tasks else "マイタスク" }}</a>
       <a href="{{ url_for('task.create') }}" class="btn btn-primary">新しいタスク</a>
     </div>
@@ -473,7 +473,7 @@ flowchart TD
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="d-flex justify-content-between align-items-center mb-2">
       <span class="text-muted small">{{ tasks|length }} 件</span>
-      <button type="submit" class="btn btn-sm btn-success">選んだタスクを完了にする</button>
+      <button type="submit" class="btn btn-sm btn-outline-success">選んだタスクを完了にする</button>
     </div>
     {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
   </form>
@@ -503,12 +503,12 @@ flowchart TD
     </div>
   </div>
 
-  <form method="get" action="{{ url_for('task.my_tasks') if is_my_tasks else url_for('task.list_tasks') }}" class="row g-3 mb-4">
+  <form method="get" action="{{ url_for('task.my_tasks') if is_my_tasks else url_for('task.list_tasks') }}" class="row g-2 mb-4 filter-bar">
     <div class="col-md-3">
       <input type="text" class="form-control" name="keyword" value="{{ filters.keyword }}" placeholder="タイトルまたは説明">
     </div>
-    <div class="col-md-1 d-grid">
-      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
+    <div class="col d-grid">
+      <button type="submit" class="btn btn-outline-secondary text-nowrap">絞り込む</button>
     </div>
   </form>
 
@@ -525,7 +525,7 @@ flowchart TD
 
 `value="{{ filters.keyword }}"` で絞り込んだ後も打った言葉が入力欄に残ります。`placeholder` は欄が空のときに薄く出る説明の文字です。
 
-`class="row g-3"` と `col-md-3` は Bootstrap（見た目を整える CSS の部品集）の並べ方です。横幅を 12 に分けて数えます。`col-md-3` は 3 つ分の幅を使います。
+`class="row g-2 mb-4 filter-bar"` の `row g-2` と `col-md-3` は Bootstrap（見た目を整える CSS の部品集）の並べ方です。横幅を 12 に分けて数えます。`col-md-3` は 3 つ分の幅を使います。`filter-bar` は絞り込みの欄の並びを白い帯で囲む `tokens.css` の class です。「絞り込む」ボタンの `text-nowrap` は、ボタンの文字を途中で折り返さない Bootstrap の class です。
 
 #### プロジェクトと担当者の選択欄
 
@@ -555,7 +555,7 @@ flowchart TD
       </select>
     </div>
     {% endif %}
-    <div class="col-md-1 d-grid">
+    <div class="col d-grid">
 {# ... #}
 ```
 
@@ -590,7 +590,7 @@ flowchart TD
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-1 d-grid">
+    <div class="col d-grid">
 {# ... #}
 ```
 
@@ -648,8 +648,8 @@ app/templates/task/
 
 ```html
 {# filepath: app/templates/task/_table.html #}
-<table class="table table-hover mb-0">
-  <thead class="table-light">
+<table class="table table-hover table-card">
+  <thead>
     <tr>
       {% if selectable %}<th>選択</th>{% endif %}
       <th>タイトル</th>
@@ -663,10 +663,10 @@ app/templates/task/
   </thead>
   <tbody>
     {% for task in tasks %}
-    <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+    <tr class="{% if task.is_overdue %}row-overdue{% endif %}">
       <td>
         <a href="{{ url_for('task.detail', task_id=task.id) }}">{{ task.title }}</a>
-        {% if task.is_doing %}<span class="badge bg-warning text-dark">作業中</span>{% endif %}
+        {% if task.is_doing %}<span class="doing-mark">作業中</span>{% endif %}
       </td>
     </tr>
     {% endfor %}
@@ -678,9 +678,9 @@ app/templates/task/
 
 `<thead>` は見出しの行、`<tbody>` はデータの行を入れる場所です。`{% for task in tasks %}` でタスク 1 件につき `<tr>`（表の 1 行）を 1 つ作ります。
 
-`{% if task.is_overdue %}table-danger{% endif %}` は期限を過ぎて完了していないタスクの行に `table-danger` を付けます。Bootstrap はこの class の行を赤い色にします。`is_overdue` は Task のモデルにあるプロパティです（Day 16）。
+`{% if task.is_overdue %}row-overdue{% endif %}` は期限を過ぎて完了していないタスクの行に `row-overdue` を付けます。配布の `tokens.css` は、この class の行を薄い赤の背景にします。`is_overdue` は Task のモデルにあるプロパティです（Day 16）。
 
-タイトルはリンクにして詳細画面 `/tasks/<番号>/` を開けるようにします。横の `task.is_doing` は Step 4 で Task のモデルに足すプロパティです。今はまだありません。Jinja は無い名前を読んでもエラーにせず空の値として扱います。だから今は `{% if %}` が成り立たず「作業中」の札は出ません。
+タイトルはリンクにして詳細画面 `/tasks/<番号>/` を開けるようにします。横の `task.is_doing` は Step 4 で Task のモデルに足すプロパティです。今はまだありません。Jinja は無い名前を読んでもエラーにせず空の値として扱います。だから今は `{% if %}` が成り立たず「作業中」の印は出ません。`doing-mark` は「作業中」の文字を小さな茶色の字にする `tokens.css` の class です。
 
 #### 残りの列と、タスクが無いときの行
 
@@ -690,7 +690,7 @@ app/templates/task/
 {# filepath: app/templates/task/_table.html #}
 {# ◆ ファイル全体を置き換え #}
 {# ... #}
-    <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+    <tr class="{% if task.is_overdue %}row-overdue{% endif %}">
       {% if selectable %}
       <td><input type="checkbox" class="form-check-input" name="task_ids" value="{{ task.id }}"></td>
       {% endif %}
@@ -699,8 +699,8 @@ app/templates/task/
       </td>
       <td>{{ task.project.name }}</td>
       <td>{{ task.assignee.name if task.assignee else '未割り当て' }}</td>
-      <td><span class="badge bg-{{ task.status_badge_color }}">{{ task.status_label }}</span></td>
-      <td><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td>
+      <td><span class="status-badge status-{{ task.status_badge_color }}">{{ task.status_label }}</span></td>
+      <td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td>
       <td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '-' }}</td>
       <td>{{ task.time_spent|format_time }}</td>
     </tr>
@@ -833,7 +833,7 @@ True
 
 ### Step 5: ナビにプロジェクトとタスクを足す（10分）
 
-画面の上の黒い帯（ナビ）に「プロジェクト」と「タスク」のリンクを足します。これで URL を打たずにどの画面からでも一覧へ移れます。
+画面の上の帯（ナビ）に「プロジェクト」と「タスク」のリンクを足します。これで URL を打たずにどの画面からでも一覧へ移れます。
 
 `app/templates/base.html` の左側のリンクの並び `<ul class="navbar-nav me-auto">` の中に 4 行を入れます。今はこの並びが空です。
 
@@ -884,7 +884,7 @@ True
 poetry run flask run --debug
 ```
 
-はなこ（`hanako@example.com`）でログインし、ナビの「タスク」から一覧を開きます。ナビの右端が `はなこ` になっていることを確かめてから、右上の「新しいタスク」で、次のタスクを足します。プロジェクトは自分のプロジェクト（画像では「社内報」）、期限は今日より後の日付にします。担当者の taro は、Day 12 に `flask shell` で入れたもう 1 人のユーザーです。担当者の選択欄には、プロジェクトのメンバーかどうかに関係なく、ユーザー全員が並びます。選択欄に taro が無ければ、ログアウトしてナビの「登録」から、ユーザー名 `taro`・メールアドレス `taro@example.com` で登録し、自分のユーザーでログインし直します。
+はなこ（`hanako@example.com`）でログインし、ナビの「タスク」から一覧を開きます。ナビの右端に自分の名前（画像では `hanako`）と「ログアウト」が出ていることを確かめてから、右上の「新しいタスク」で、次のタスクを足します。プロジェクトは自分のプロジェクト（画像では「社内報」）、期限は今日より後の日付にします。担当者の taro は、Day 12 に `flask shell` で入れたもう 1 人のユーザーです。担当者の選択欄には、プロジェクトのメンバーかどうかに関係なく、ユーザー全員が並びます。選択欄に taro が無ければ、ログアウトしてナビの「登録」から、ユーザー名 `taro`・メールアドレス `taro@example.com` で登録し、自分のユーザーでログインし直します。
 
 | タイトル | ステータス | 優先度 | 担当者 | 説明 |
 |---------|-----------|-------|-------|------|

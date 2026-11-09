@@ -104,6 +104,11 @@
       "why": "バイナリ"
     },
     {
+      "path": "app/static/tokens.css",
+      "category": "配布",
+      "why": "v0.2 のデザイン（色・角丸・影の変数と Bootstrap の上書き・意味のあるクラス）。読者はテンプレートからクラス名で使うだけで、中身は打たない。Day30 の着せ替えで :root の変数だけを書き換える"
+    },
+    {
       "path": "app/templates/errors/error.html",
       "category": "配布",
       "why": "表示だけの画面。Day7 で読者が書くのはハンドラの側（day-budget の distributed）"

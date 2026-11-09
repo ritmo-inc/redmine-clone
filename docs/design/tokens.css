@@ -5,7 +5,11 @@
    構成:
      1. デザイントークン（:root の CSS 変数）— Day30 の着せ替え対象
      2. Bootstrap の上書き — 変数を部品へ当てる層
-     3. 意味のあるクラス — 学習者がテンプレートに書く名前（check-classes の正表）
+     3. 意味のあるクラス — テンプレートに書く名前
+     4. 既にある要素にクラスを1つ付けるだけで器になるクラス
+     5. 画面ごとの仕上げ（テンプレートの行を増やさずに効く規則）
+   約束: 赤（accent）は「操作」「現在地」「ブランドの印」だけに使う。
+         数は大きく等幅に。意味の札は色だけでなく形でも区別する。
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -23,36 +27,45 @@
   --rc-bg: #f6f7f9;
   --rc-surface: #ffffff;
   --rc-surface-muted: #f9fafb;
+  --rc-surface-hover: #f3f4f6;
   --rc-border: #e5e7eb;
-  --rc-border-strong: #d1d5db;
+  --rc-border-strong: #d1d5db;     /* 飾りの線とボタンの枠（文字のある部品）だけに使う */
+  --rc-border-input: #868d99;      /* 入力欄・選択欄・チェックボックスの枠。白の上 3.34、#f9fafb の上 3.20、#f6f7f9 の上 3.12（WCAG 1.4.11） */
 
-  /* 文字 */
+  /* 文字（muted は背景 #f6f7f9 の上で 5.40:1、白の上で 5.78:1） */
   --rc-text: #111827;
   --rc-text-secondary: #4b5563;
-  --rc-text-muted: #6b7280;
+  --rc-text-muted: #5f6672;
   --rc-text-inverse: #ffffff;
 
-  /* 意味色（ステータスと通知に使う） */
-  --rc-success: #16a34a;
+  /* 意味色（ステータスと通知に使う。文字に使う色は AA を満たす） */
+  --rc-success: #15803d;          /* 白の上 5.02、soft の上 4.79 */
   --rc-success-soft: #f0fdf4;
   --rc-success-border: #bbf7d0;
   --rc-info: #2563eb;
+  --rc-info-text: #1d4ed8;        /* #eff6ff の上 6.16 */
   --rc-info-soft: #eff6ff;
   --rc-info-border: #bfdbfe;
   --rc-warning: #b45309;
   --rc-warning-soft: #fffbeb;
   --rc-warning-border: #fde68a;
-  --rc-danger: #dc2626;
+  --rc-danger: #dc2626;           /* 枠・線・塗りに使う */
+  --rc-danger-text: #b91c1c;      /* 薄い地の上の文字に使う（#fef2f2 の上 5.91、白の上 6.47） */
   --rc-danger-soft: #fef2f2;
   --rc-danger-border: #fecaca;
+  --rc-neutral-tag: #475569;      /* 属性の札（優先度「低」・役割）。白の上 7.58。進行中の青と分ける */
 
   /* ステータス（タスク・プロジェクト共通の3状態） */
   --rc-status-todo: #4b5563;
   --rc-status-todo-bg: #f3f4f6;
   --rc-status-doing: #2563eb;
   --rc-status-doing-bg: #eff6ff;
-  --rc-status-done: #16a34a;
+  --rc-status-done: #15803d;
   --rc-status-done-bg: #f0fdf4;
+
+  /* 進捗（完了率は「完了」の意味色。アクセントの赤を警告に見せない） */
+  --rc-progress: var(--rc-status-done);
+  --rc-progress-track: #eceef2;
 
   /* 角丸 */
   --rc-radius-sm: 6px;
@@ -65,66 +78,241 @@
   --rc-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
   --rc-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
 
-  /* タイポグラフィ */
+  /* タイポグラフィ（外部フォントは読み込まない。各 OS の和文ゴシックに落ちる） */
   --rc-font-sans:
-    "Inter", "Noto Sans JP", -apple-system, "Segoe UI", "Hiragino Sans",
-    "Yu Gothic UI", "Meiryo", sans-serif;
-  --rc-font-size-page-title: 1.5rem;
-  --rc-font-size-section-title: 1.125rem;
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  --rc-font-size-page-title: 1.75rem;     /* 28px */
+  --rc-font-size-section-title: 1rem;     /* 16px / 700。page-title との比 1.75 */
   --rc-font-weight-title: 700;
   --rc-font-weight-label: 600;
 
   /* 余白（ページレベルの縦リズムだけ。要素間は Bootstrap の spacing を使う） */
-  --rc-page-padding-y: 2rem;
-  --rc-section-gap: 1.5rem;
+  --rc-page-padding-y: 2.25rem;
+  --rc-section-gap: 1.75rem;
+  --rc-surface-pad-x: 1.25rem;    /* 白い面の内側の左右の余白。面ごとに文字の左端がずれないよう1つにそろえる */
 
   /* レイアウト */
   --rc-navbar-height: 56px;
   --rc-content-max: 1140px;
+
+  /* Bootstrap の変数を rc の値にそろえる（!important 付きの utility もこれで追従する） */
+  --bs-success: #15803d;
+  --bs-success-rgb: 21, 128, 61;
+  --bs-danger-rgb: 185, 28, 28;
+  --bs-secondary-color: var(--rc-text-muted);   /* .text-muted（!important）の色 */
+  --bs-border-color: var(--rc-border);
+  --bs-form-invalid-color: #b91c1c;
+  --bs-form-invalid-border-color: var(--rc-danger);
+  --bs-focus-ring-color: color-mix(in srgb, var(--rc-accent) 30%, transparent);
 }
 
 /* --------------------------------------------------------------------------
    2. Bootstrap の上書き（トークンを部品に当てる）
    -------------------------------------------------------------------------- */
 
+/* 上に止めたナビの下に、フォーカスした部品が潜らないようにする（WCAG 2.4.11） */
+html {
+  scroll-padding-top: calc(var(--rc-navbar-height) + 0.75rem);
+  scroll-padding-bottom: 0.75rem;
+}
+
+/* 本文。flex の縦並びにして、短いページでもフッターを画面の下端に置く */
 body {
   background-color: var(--rc-bg);
   color: var(--rc-text);
   font-family: var(--rc-font-sans);
   font-size: 0.9375rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main {
+  flex: 1 0 auto;
 }
 
-/* ナビバー: 白い表面 + 下線のモダンな SaaS 型 */
+/* フォーカス: キーボードで今いる場所を必ず見せる（Day30 で accent に追従） */
+:focus-visible {
+  outline: 2px solid var(--rc-accent);
+  outline-offset: 2px;
+}
+
+/* ナビバー: 白い表面 + 下線。上に止め、下の内容が少し透ける */
 .rc-navbar {
-  background-color: var(--rc-surface);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background-color: color-mix(in srgb, var(--rc-surface) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
   border-bottom: 1px solid var(--rc-border);
   min-height: var(--rc-navbar-height);
 }
 .rc-navbar .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--rc-text);
+  font-size: 1.0625rem;
   font-weight: var(--rc-font-weight-title);
   letter-spacing: -0.01em;
+}
+/* ブランドの印（bi-kanban \f44d。読み上げない） */
+.rc-navbar .navbar-brand::before {
+  content: "\f44d";
+  content: "\f44d" / "";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--rc-radius);
+  background-color: var(--rc-accent);
+  color: var(--rc-accent-contrast);
+  font-family: "bootstrap-icons";
+  font-size: 0.9375rem;
+  font-weight: normal;
+  line-height: 1;
 }
 .rc-navbar .navbar-brand .brand-mark {
   color: var(--rc-accent);
 }
 .rc-navbar .nav-link {
+  display: flex;
+  align-items: center;
   color: var(--rc-text-secondary);
+  font-size: 0.875rem;
   font-weight: 500;
   border-radius: var(--rc-radius-sm);
-  padding: 0.375rem 0.75rem;
+  padding: 0.4375rem 0.75rem;
 }
 .rc-navbar .nav-link:hover,
 .rc-navbar .nav-link.active {
   color: var(--rc-text);
-  background-color: var(--rc-surface-muted);
+  background-color: var(--rc-surface-hover);
+}
+.rc-navbar .nav-link:focus-visible,
+.rc-navbar .navbar-toggler:focus {
+  box-shadow: 0 0 0 2px var(--rc-accent);
+}
+/* ナビのアイコン（ナビの項目の行は変えず、href の末尾で付ける。字形は bootstrap-icons 1.11.3） */
+.rc-navbar .nav-link::before {
+  display: inline-block;
+  width: 1.125rem;
+  margin-right: 0.5rem;
+  font-family: "bootstrap-icons";
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1;
+  text-align: center;
+}
+.rc-navbar .nav-link[href$="/dashboard/"]::before { content: "\f3f4"; content: "\f3f4" / ""; }
+.rc-navbar .nav-link[href$="/projects/"]::before  { content: "\f3d9"; content: "\f3d9" / ""; }
+.rc-navbar .nav-link[href$="/tasks/"]::before     { content: "\f271"; content: "\f271" / ""; }
+.rc-navbar .nav-link[href$="/report/"]::before    { content: "\f17c"; content: "\f17c" / ""; }
+.rc-navbar .nav-link[href$="/users"]::before      { content: "\f4d0"; content: "\f4d0" / ""; }
+.rc-navbar .nav-link[href$="/profile"]::before    { content: "\f4d7"; content: "\f4d7" / ""; }
+.rc-navbar .nav-link[href$="/logout"]::before     { content: "\f1c3"; content: "\f1c3" / ""; }
+.rc-navbar .nav-link[href$="/logout"] {
+  color: var(--rc-text-muted);
+}
+/* 帯が横並びの幅では、右の利用者の段のアイコンを出さない。992〜1199px は左のアイコンも出さない（幅が足りない） */
+@media (min-width: 992px) {
+  .rc-navbar .navbar-nav:not(.me-auto) .nav-link::before { content: none; }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .rc-navbar .navbar-nav.me-auto .nav-link::before { content: none; }
+}
+/* 現在地: 面の形・太字・色の3つで示す（色だけに頼らない）。body の data-endpoint を使う */
+body[data-endpoint^="dashboard."] .rc-navbar .nav-link[href$="/dashboard/"],
+body[data-endpoint^="project."] .rc-navbar .nav-link[href$="/projects/"],
+body[data-endpoint^="task."] .rc-navbar .nav-link[href$="/tasks/"],
+body[data-endpoint^="comment."] .rc-navbar .nav-link[href$="/tasks/"],
+body[data-endpoint^="report."] .rc-navbar .nav-link[href$="/report/"],
+body[data-endpoint="user.list_users"] .rc-navbar .nav-link[href$="/users"],
+body[data-endpoint="user.view_user"] .rc-navbar .nav-link[href$="/users"],
+body[data-endpoint="user.edit_user"] .rc-navbar .nav-link[href$="/users"],
+body[data-endpoint="user.profile"] .rc-navbar .nav-link[href$="/profile"],
+body[data-endpoint="user.edit_profile"] .rc-navbar .nav-link[href$="/profile"],
+body[data-endpoint="user.change_password"] .rc-navbar .nav-link[href$="/profile"],
+body[data-endpoint="user.login"] .rc-navbar .nav-link[href$="/login"],
+body[data-endpoint="user.register"] .rc-navbar .nav-link[href$="/register"] {
+  color: var(--rc-accent-hover);          /* #b91c1c on #fef2f2 = 5.91:1 */
+  background-color: var(--rc-accent-soft);
+  font-weight: 600;
+}
+/* 検索欄（テンプレートの行は変えず、属性で装う。虫眼鏡は bi-search の形） */
+.rc-navbar input[type="search"] {
+  width: 15rem;
+  font-size: 0.875rem;
+  padding-left: 2rem;
+  background: var(--rc-surface-muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%235f6672' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") no-repeat 0.625rem center / 14px;
+  border-color: var(--rc-border-input);
+}
+.rc-navbar input[type="search"]:focus,
+body[data-endpoint^="search."] .rc-navbar input[type="search"] {
+  background-color: var(--rc-surface);
+  border-color: var(--rc-accent);
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .rc-navbar input[type="search"] { width: 10rem; }
+}
+/* 畳んだナビ（992px 未満）: 帯との間に線を引き、項目を指で押せる高さにする。
+   開いた中身が画面より高いとき（横向きの電話・拡大表示）は、メニューの中だけスクロールさせる（WCAG 1.4.10）。
+   余白は子に持たせる（.navbar-collapse に padding を付けると、開閉のアニメーションで高さが 0 まで縮まない）。
+   左右の 4px は、overflow で切られないようにフォーカスの輪の分だけ取り、外側の負の余白で相殺する */
+@media (max-width: 991.98px) {
+  .rc-navbar .navbar-collapse {
+    max-height: calc(100vh - var(--rc-navbar-height) - 0.5rem - 1px);
+    max-height: calc(100dvh - var(--rc-navbar-height) - 0.5rem - 1px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0.5rem -4px 0;
+    border-top: 1px solid var(--rc-border);
+  }
+  .rc-navbar .navbar-collapse > * {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .rc-navbar .navbar-collapse > :first-child { padding-top: 0.5rem; }
+  .rc-navbar .navbar-collapse > :last-child { padding-bottom: 0.75rem; }
+  .rc-navbar .nav-link {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+  /* base.html の me-2（margin-right の !important）も打ち消し、右端をナビの項目とそろえる */
+  .rc-navbar input[type="search"] { width: 100%; margin: 0.5rem 0 !important; }
 }
 
-/* ボタン */
+/* ボタン: 中立の枠を基本にし、塗りは画面の主な操作だけ */
 .btn {
   border-radius: var(--rc-radius);
-  font-weight: 500;
+  font-weight: 600;
+  --bs-btn-focus-box-shadow: 0 0 0 2px var(--rc-surface), 0 0 0 4px var(--rc-accent);
+  /* 大きさ: 本文（15px）より一段小さい 14px。高さは約 37px で、入力欄（約 36.5px）と並ぶ */
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-padding-y: 0.4375rem;
+  --bs-btn-padding-x: 0.875rem;
+  --bs-btn-line-height: 1.5;
+}
+/* 小さいボタン（約 31.5px）。この規則は .btn の後に置く（同じ詳細度なので、前に置くと .btn の値に負ける）。
+   角丸は上の .btn が border-radius を直に書いているので、変数ではなく値そのもので上書きする */
+.btn-sm {
+  --bs-btn-font-size: 0.8125rem;
+  --bs-btn-padding-y: 0.3125rem;
+  --bs-btn-padding-x: 0.625rem;
+  border-radius: var(--rc-radius-sm);
+}
+/* ページ見出しの右・節見出しの右の操作は、btn-sm で書かれていても一覧の見出しの右と同じ大きさにする */
+.page-actions .btn,
+.section-title + .btn-sm {
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-padding-y: 0.4375rem;
+  --bs-btn-padding-x: 0.875rem;
+  border-radius: var(--rc-radius);
 }
 .btn-primary {
   --bs-btn-bg: var(--rc-accent);
@@ -135,9 +323,11 @@ body {
   --bs-btn-active-border-color: var(--rc-accent-hover);
   --bs-btn-disabled-bg: var(--rc-accent);
   --bs-btn-disabled-border-color: var(--rc-accent);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
 }
 .btn-outline-primary {
-  --bs-btn-color: var(--rc-accent);
+  --bs-btn-color: var(--rc-accent-hover);
+  --bs-btn-bg: var(--rc-surface);
   --bs-btn-border-color: var(--rc-accent-border);
   --bs-btn-hover-bg: var(--rc-accent-soft);
   --bs-btn-hover-border-color: var(--rc-accent-border);
@@ -146,25 +336,82 @@ body {
   --bs-btn-active-border-color: var(--rc-accent-border);
   --bs-btn-active-color: var(--rc-accent-hover);
 }
+/* 中立の枠のボタン。キャンセル・user/detail の編集（btn-secondary）も同じ見た目にし、
+   灰色の塗りが主操作の赤い塗りと同じ重さで並ばないようにする（テンプレートの行は変えない） */
+.btn-secondary,
 .btn-outline-secondary {
-  --bs-btn-color: var(--rc-text-secondary);
+  --bs-btn-color: var(--rc-text);
+  --bs-btn-bg: var(--rc-surface);
   --bs-btn-border-color: var(--rc-border-strong);
-  --bs-btn-hover-bg: var(--rc-surface-muted);
+  --bs-btn-hover-bg: var(--rc-surface-hover);
   --bs-btn-hover-border-color: var(--rc-border-strong);
   --bs-btn-hover-color: var(--rc-text);
+  --bs-btn-active-bg: var(--rc-surface-hover);
+  --bs-btn-active-border-color: var(--rc-border-strong);
+  --bs-btn-active-color: var(--rc-text);
+  --bs-btn-disabled-color: var(--rc-text-muted);
+  --bs-btn-disabled-bg: var(--rc-surface);
+  --bs-btn-disabled-border-color: var(--rc-border);
 }
 .btn-outline-danger {
-  --bs-btn-color: var(--rc-danger);
+  --bs-btn-color: var(--rc-danger-text);
+  --bs-btn-bg: var(--rc-surface);
   --bs-btn-border-color: var(--rc-danger-border);
   --bs-btn-hover-bg: var(--rc-danger-soft);
   --bs-btn-hover-border-color: var(--rc-danger-border);
-  --bs-btn-hover-color: var(--rc-danger);
+  --bs-btn-hover-color: var(--rc-danger-text);
+  --bs-btn-active-bg: var(--rc-danger-soft);
+  --bs-btn-active-border-color: var(--rc-danger-border);
+  --bs-btn-active-color: var(--rc-danger-text);
 }
+.btn-success {
+  --bs-btn-bg: var(--rc-success);
+  --bs-btn-border-color: var(--rc-success);
+  --bs-btn-hover-bg: #166534;
+  --bs-btn-hover-border-color: #166534;
+  --bs-btn-active-bg: #166534;
+  --bs-btn-active-border-color: #166534;
+  --bs-btn-disabled-bg: var(--rc-success);
+  --bs-btn-disabled-border-color: var(--rc-success);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--rc-success);
+  --bs-btn-bg: var(--rc-success-soft);
+  --bs-btn-border-color: var(--rc-success-border);
+  --bs-btn-hover-bg: #dcfce7;
+  --bs-btn-hover-color: #166534;
+  --bs-btn-hover-border-color: var(--rc-success-border);
+  --bs-btn-active-bg: #dcfce7;
+  --bs-btn-active-color: #166534;
+  --bs-btn-active-border-color: var(--rc-success-border);
+}
+.btn-outline-warning,
+.btn-warning {               /* 停止（task/detail L60）は黄色の塗りをやめ、琥珀の枠にする */
+  --bs-btn-color: var(--rc-warning);
+  --bs-btn-bg: var(--rc-surface);
+  --bs-btn-border-color: var(--rc-warning-border);
+  --bs-btn-hover-bg: var(--rc-warning-soft);
+  --bs-btn-hover-color: var(--rc-warning);
+  --bs-btn-hover-border-color: var(--rc-warning-border);
+  --bs-btn-active-bg: var(--rc-warning-soft);
+  --bs-btn-active-color: var(--rc-warning);
+  --bs-btn-active-border-color: var(--rc-warning-border);
+}
+/* 文字のリンクは一段濃い accent-hover を使う（#b91c1c は #f6f7f9 の上 6.04、白の上 6.47）。
+   Day30 で --rc-accent を着せ替えても、文字の色は AA に届きやすい。
+   ホバーは 20% 黒に寄せ（既定値で #941616、地の上 8.21）、下線で形でも区別する。
+   塗りの .btn-primary・ロゴ・帯・フォーカスの輪は --rc-accent のまま */
 .btn-link, a {
-  color: var(--rc-accent);
+  color: var(--rc-accent-hover);
+  text-decoration: none;
 }
 a:hover {
-  color: var(--rc-accent-hover);
+  color: color-mix(in srgb, var(--rc-accent-hover) 80%, #000);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.btn:hover, .nav-link:hover, .navbar-brand:hover, .list-group-item-action:hover {
+  text-decoration: none;
 }
 
 /* カードとパネル */
@@ -184,9 +431,26 @@ a:hover {
 }
 
 /* リストグループ */
+.list-group {
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+}
 .list-group-item {
   border-color: var(--rc-border);
-  padding: 0.75rem 1rem;
+  padding: 0.875rem var(--rc-surface-pad-x);
+}
+/* 左に題名・右に「プロジェクト名＋札」の行（dashboard）。間を空け、右は1行のまま。折り返すのは左の題名だけ */
+.list-group-item.d-flex {
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.list-group-item.d-flex > a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.list-group-item.d-flex > span {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .list-group-item:first-child {
   border-top-left-radius: var(--rc-radius-lg);
@@ -197,24 +461,80 @@ a:hover {
   border-bottom-right-radius: var(--rc-radius-lg);
 }
 
-/* テーブル: 見出しを小さく薄く、罫線は行の下だけ */
+/* テーブル: 日本語の見出しに大文字化と字間をかけない。数字は等幅で桁をそろえる */
 .table {
   --bs-table-bg: var(--rc-surface);
+  --bs-table-color: var(--rc-text-secondary);
   --bs-table-hover-bg: var(--rc-surface-muted);
+  --bs-table-hover-color: var(--rc-text);
+  --bs-table-border-color: var(--rc-border);
   color: var(--rc-text-secondary);
 }
 .table > thead > tr > th {
-  color: var(--rc-text-muted);
-  font-size: 0.75rem;
+  color: var(--rc-text-secondary);
+  font-size: 0.8125rem;
   font-weight: var(--rc-font-weight-label);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
   border-bottom: 1px solid var(--rc-border-strong);
   padding: 0.625rem 0.75rem;
 }
 .table > tbody > tr > td {
-  padding: 0.75rem;
+  padding: 0.8125rem 0.75rem;
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+/* 操作の列: フォームを横に並べ、隣どうしに少し間を空ける */
+.table > tbody > tr > td form {
+  display: inline-block;
+  margin: 0;
+}
+.table > tbody > tr > td.text-end > * + * {
+  margin-left: 0.25rem;
+}
+/* 表の中の小さなボタンは行の高さを押し広げない（見た目と押せる大きさはそのまま）。
+   31.5px − 8px ＝ 23.5px で行の高さ（24px）に収まり、ボタンのある行もない行も約 51px にそろう */
+.table > tbody > tr > td .btn-sm {
+  margin-block: -0.25rem;
+}
+/* 操作の列の素のリンク（users の 詳細・編集）は、ほかの一覧の btn-sm btn-outline-secondary と同じ枠のボタンの見た目にする
+   （user/list の行は変えない）。押せる物だと形でも分かり、赤い文字が縦に並ばない */
+.table > tbody > tr > td.text-end > a:not(.btn) {
+  display: inline-block;
+  margin-block: -0.25rem;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--rc-border-strong);
+  border-radius: var(--rc-radius-sm);
+  background-color: var(--rc-surface);
+  color: var(--rc-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.table > tbody > tr > td.text-end > a:not(.btn):hover,
+.table > tbody > tr > td.text-end > a:not(.btn):active {
+  background-color: var(--rc-surface-hover);
+  color: var(--rc-text);
+  text-decoration: none;
+}
+/* 一覧の主の名前は黒の太字。赤はホバーのときだけ（操作の列 td.text-end のリンクは上の枠のボタンの見た目） */
+.table > tbody > tr > td:not(.text-end) > a:not(.btn),
+.list-group-item > a:not(.btn) {
+  color: var(--rc-text);
+  font-weight: 600;
+}
+.table > tbody > tr > td:not(.text-end) > a:not(.btn):hover,
+.list-group-item > a:not(.btn):hover {
+  color: var(--rc-accent-hover);
+}
+/* 空の行（colspan）を空の状態の部品にそろえる */
+.table > tbody > tr > td[colspan] {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--rc-text-muted);
+  font-size: 0.875rem;
 }
 .table-card {
   border: 1px solid var(--rc-border);
@@ -235,7 +555,7 @@ a:hover {
 }
 .form-control,
 .form-select {
-  border-color: var(--rc-border-strong);
+  border-color: var(--rc-border-input);
   border-radius: var(--rc-radius);
   color: var(--rc-text);
   font-size: 0.9375rem;
@@ -243,7 +563,18 @@ a:hover {
 .form-control:focus,
 .form-select:focus {
   border-color: var(--rc-accent);
-  box-shadow: 0 0 0 3px var(--rc-accent-soft);
+  box-shadow: 0 0 0 1px var(--rc-accent), 0 0 0 4px color-mix(in srgb, var(--rc-accent) 18%, transparent);
+}
+.form-check-input {
+  border-color: var(--rc-border-input);
+}
+.form-check-input:checked {
+  background-color: var(--rc-accent);
+  border-color: var(--rc-accent);
+}
+.form-check-input:focus {
+  border-color: var(--rc-accent);
+  box-shadow: 0 0 0 2px var(--rc-surface), 0 0 0 4px var(--rc-accent);
 }
 .form-control.is-invalid,
 .form-select.is-invalid,
@@ -251,39 +582,56 @@ a:hover {
   border-color: var(--rc-danger);
 }
 .invalid-feedback {
-  color: var(--rc-danger);
+  color: var(--rc-danger-text);
 }
 .form-text {
   color: var(--rc-text-muted);
 }
 
-/* アラート（フラッシュ） */
+/* アラート（flash と weekly）: 先頭にアイコン、文字は AA の濃さ */
 .alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
   border-radius: var(--rc-radius);
   border-width: 1px;
+  box-shadow: var(--rc-shadow-sm);
   font-size: 0.9375rem;
+  padding: 0.75rem 1rem;
+}
+.alert::before {
+  flex-shrink: 0;
+  font-family: "bootstrap-icons";
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1.5;
 }
 .alert-success {
   color: var(--rc-success);
   background-color: var(--rc-success-soft);
   border-color: var(--rc-success-border);
 }
+.alert-success::before { content: "\f26a"; content: "\f26a" / ""; }
 .alert-danger,
 .alert-error {
-  color: var(--rc-danger);
+  color: var(--rc-danger-text);
   background-color: var(--rc-danger-soft);
   border-color: var(--rc-danger-border);
 }
+.alert-danger::before,
+.alert-error::before { content: "\f332"; content: "\f332" / ""; }
 .alert-warning {
   color: var(--rc-warning);
   background-color: var(--rc-warning-soft);
   border-color: var(--rc-warning-border);
 }
+.alert-warning::before { content: "\f33a"; content: "\f33a" / ""; }
 .alert-info {
-  color: var(--rc-info);
+  color: var(--rc-info-text);
   background-color: var(--rc-info-soft);
   border-color: var(--rc-info-border);
 }
+.alert-info::before { content: "\f430"; content: "\f430" / ""; }
 
 /* バッジ（Bootstrap の badge はベース形だけ整える。状態色は下の .status-* を使う） */
 .badge {
@@ -292,17 +640,36 @@ a:hover {
   padding: 0.3em 0.75em;
 }
 
-/* プログレスバー */
+/* プログレスバー: 完了率は「完了」の緑。細い帯の中に押し込まれた数字は見せない（数は隣の文字かタイルで出す） */
 .progress {
   height: 8px;
   border-radius: var(--rc-radius-pill);
-  background-color: var(--rc-border);
+  background-color: var(--rc-progress-track);
+  overflow: hidden;
 }
-.progress-bar {
-  background-color: var(--rc-accent);
-}
+.progress-bar,
 .progress-bar.bg-success {
-  background-color: var(--rc-success);
+  background-color: var(--rc-progress) !important;
+}
+.progress:not(.progress-labeled) > .progress-bar {
+  font-size: 0;
+}
+
+/* ページ送り（users の一覧）: Bootstrap の青をやめ、現在地の赤にそろえる */
+.pagination {
+  --bs-pagination-color: var(--rc-text-secondary);
+  --bs-pagination-bg: var(--rc-surface);
+  --bs-pagination-border-color: var(--rc-border);
+  --bs-pagination-hover-color: var(--rc-text);
+  --bs-pagination-hover-bg: var(--rc-surface-hover);
+  --bs-pagination-hover-border-color: var(--rc-border);
+  --bs-pagination-focus-color: var(--rc-text);
+  --bs-pagination-focus-bg: var(--rc-surface);
+  --bs-pagination-focus-box-shadow: 0 0 0 2px var(--rc-accent);
+  --bs-pagination-active-color: var(--rc-accent-contrast);
+  --bs-pagination-active-bg: var(--rc-accent);
+  --bs-pagination-active-border-color: var(--rc-accent);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ドロップダウン・モーダル */
@@ -317,16 +684,17 @@ a:hover {
   box-shadow: var(--rc-shadow-lg);
 }
 
-/* フッター */
+/* フッター: 面を消して線だけ残し、画面の下端に置く */
 .rc-footer {
+  flex-shrink: 0;
   color: var(--rc-text-muted);
   font-size: 0.8125rem;
   border-top: 1px solid var(--rc-border);
-  background-color: var(--rc-surface);
+  background-color: transparent;
 }
 
 /* --------------------------------------------------------------------------
-   3. 意味のあるクラス（学習者がテンプレートに書く名前）
+   3. 意味のあるクラス（テンプレートに書く名前）
    -------------------------------------------------------------------------- */
 
 /* ページの器: base.html の中身ラッパー */
@@ -336,47 +704,99 @@ a:hover {
   padding: var(--rc-page-padding-y) 1rem;
 }
 
-/* ページ見出し（components/page_header.html マクロが出す） */
+/* 見出しの文字組み: palt（詰め）は見出しと大きな数だけ。本文にはかけない */
+.page-title, .section-title, .auth-brand, .hero-title, .error-title, .stat-value {
+  font-feature-settings: "palt";
+}
+
+/* ページ見出し */
 .page-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: var(--rc-section-gap);
+  margin-bottom: 1.5rem;   /* ほかの画面の h1.page-title.mb-4（Bootstrap の 1.5rem）と同じ。最初の面の上端がどの画面でも同じ高さに来る */
 }
 .page-title {
   font-size: var(--rc-font-size-page-title);
   font-weight: var(--rc-font-weight-title);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
   color: var(--rc-text);
   margin-bottom: 0;
+}
+.page-header .page-title,
+.page-title:has(> .status-badge),
+.page-title:has(> .user-avatar) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+/* 見出しの中の頭文字の丸（user/detail）。ページの地の上なので、白い面＋枠で輪郭を出す。
+   赤は「操作・現在地・ブランドの印」だけなので使わない。間は gap が受け持つ（テンプレートの me-2 を打ち消す） */
+.page-title > .user-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  margin: 0 !important;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  box-shadow: var(--rc-shadow-sm);
+  font-size: 1rem;
+  text-transform: uppercase;
 }
 .page-subtitle {
   color: var(--rc-text-muted);
   font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
   margin-top: 0.25rem;
   margin-bottom: 0;
 }
 .page-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
 }
-
-/* 節見出し */
-.section-title {
-  font-size: var(--rc-font-size-section-title);
-  font-weight: var(--rc-font-weight-label);
-  color: var(--rc-text);
-  margin-bottom: 0.75rem;
+.page-actions form {
+  display: contents;
 }
 
-/* 統計カード（components/stat_card.html マクロが出す） */
+/* 節見出し（小さく太く） */
+.section-title {
+  font-size: var(--rc-font-size-section-title);
+  font-weight: var(--rc-font-weight-title);
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--rc-text);
+  margin-bottom: 0.875rem;
+}
+/* 節見出しの右の「すべて見る」（dashboard。見出しと同じ d-flex の行に置く） */
+.section-title + a:not(.btn) {
+  color: var(--rc-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.section-title + a:not(.btn):hover {
+  color: var(--rc-accent-hover);
+}
+.section-title + a:not(.btn)::after {
+  content: "\f285";
+  content: "\f285" / "";
+  margin-left: 0.25rem;
+  font-family: "bootstrap-icons";
+  font-size: 0.6875rem;
+  font-weight: normal;
+}
+
+/* 統計カード: 数を主役に。アイコンの地は中立（赤は操作だけ） */
 .stat-card {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  padding: 1rem 1.25rem;
+  gap: 1rem;
+  padding: var(--rc-surface-pad-x);
   background-color: var(--rc-surface);
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
@@ -386,41 +806,67 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--rc-radius);
-  background-color: var(--rc-accent-soft);
-  color: var(--rc-accent);
-  font-size: 1.125rem;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rc-radius-lg);
+  background-color: var(--rc-status-todo-bg);
+  color: #374151;
+  font-size: 1.25rem;
   flex-shrink: 0;
 }
 .stat-icon.icon-success { background-color: var(--rc-success-soft); color: var(--rc-success); }
 .stat-icon.icon-info { background-color: var(--rc-info-soft); color: var(--rc-info); }
 .stat-icon.icon-warning { background-color: var(--rc-warning-soft); color: var(--rc-warning); }
 .stat-label {
-  color: var(--rc-text-muted);
+  color: var(--rc-text-secondary);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .stat-value {
-  font-size: 1.375rem;
+  font-size: 1.875rem;
   font-weight: var(--rc-font-weight-title);
   color: var(--rc-text);
-  line-height: 1.2;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ステータスバッジ（components/status_badge.html マクロが出す） */
+/* ステータスバッジ。状態は「先頭に点のある丸い札」 */
 .status-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
   border-radius: var(--rc-radius-pill);
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.25em 0.75em;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  padding: 0.1875rem 0.625rem;
   white-space: nowrap;
+  vertical-align: middle;
 }
 .status-badge.status-todo { color: var(--rc-status-todo); background-color: var(--rc-status-todo-bg); }
 .status-badge.status-doing { color: var(--rc-status-doing); background-color: var(--rc-status-doing-bg); }
 .status-badge.status-done { color: var(--rc-status-done); background-color: var(--rc-status-done-bg); }
+.status-badge.status-todo::before,
+.status-badge.status-doing::before,
+.status-badge.status-done::before,
+.status-badge.status-secondary::before,
+.status-badge.status-primary::before,
+.status-badge.status-success::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+/* 未対応・非アクティブは中空の点 */
+.status-badge.status-todo::before,
+.status-badge.status-secondary::before {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
 
 /* 空の状態（components/empty_state.html マクロが出す） */
 .empty-state {
@@ -449,23 +895,46 @@ a:hover {
 
 /* ログイン・登録の中央カード */
 .auth-page {
+  width: 100%;
   max-width: 420px;
   margin: 0 auto;
-  padding: var(--rc-page-padding-y) 1rem;
+  padding: 3rem 1rem;
 }
 .auth-card {
   background-color: var(--rc-surface);
   border: 1px solid var(--rc-border);
   border-radius: var(--rc-radius-lg);
   box-shadow: var(--rc-shadow-md);
-  padding: 2rem;
+  padding: 2.5rem 2.25rem;
 }
 .auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
   text-align: center;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: var(--rc-font-weight-title);
+  letter-spacing: 0.02em;
   color: var(--rc-text);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+/* 見出しの上にブランドの印（ナビと同じ bi-kanban） */
+.auth-card > .auth-brand::before {
+  content: "\f44d";
+  content: "\f44d" / "";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--rc-radius-lg);
+  background-color: var(--rc-accent);
+  color: var(--rc-accent-contrast);
+  font-family: "bootstrap-icons";
+  font-size: 1.375rem;
+  font-weight: normal;
+  line-height: 1;
 }
 .auth-brand .brand-mark {
   color: var(--rc-accent);
@@ -494,15 +963,38 @@ a:hover {
   margin-bottom: 0;
 }
 
-/* コメント（task/detail の会話列） */
+/* コメント（task/detail の会話列）: 1件ずつ白い面に。操作は控えめ、削除の赤はホバーのときだけ */
 .comment {
   display: flex;
   gap: 0.75rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--rc-border);
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  padding: 1rem var(--rc-surface-pad-x);
+  margin-bottom: 0.5rem;
 }
 .comment:last-child {
-  border-bottom: none;
+  border-bottom: 1px solid var(--rc-border);
+}
+.comment small {
+  margin-left: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.comment .btn-link {
+  color: var(--rc-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0 0.25rem;
+}
+.comment .btn-link:hover {
+  color: var(--rc-text);
+}
+.comment .btn-link.text-danger {
+  color: var(--rc-text-muted) !important;
+}
+.comment .btn-link.text-danger:hover {
+  color: var(--rc-danger-text) !important;
 }
 .comment-avatar {
   display: flex;
@@ -511,8 +1003,8 @@ a:hover {
   width: 36px;
   height: 36px;
   border-radius: var(--rc-radius-pill);
-  background-color: var(--rc-accent-soft);
-  color: var(--rc-accent);
+  background-color: var(--rc-status-todo-bg);
+  color: #374151;
   font-weight: var(--rc-font-weight-label);
   font-size: 0.875rem;
   flex-shrink: 0;
@@ -527,44 +1019,82 @@ a:hover {
   font-weight: var(--rc-font-weight-label);
 }
 .comment-body {
-  color: var(--rc-text-secondary);
-  white-space: pre-wrap;
+  color: var(--rc-text);
+  line-height: 1.75;
 }
 
-/* エラーページ */
+/* エラーページ（番号は赤い大きな字。上に道しるべの印） */
 .error-page {
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 4rem 1rem;
+  padding: 5rem 1rem;
   text-align: center;
 }
+.error-page::before {
+  content: "\f2d1";
+  content: "\f2d1" / "";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  background-color: var(--rc-surface);
+  box-shadow: var(--rc-shadow-sm);
+  color: var(--rc-text-secondary);
+  font-family: "bootstrap-icons";
+  font-size: 1.5rem;
+  line-height: 1;
+}
 .error-code {
-  font-size: 4rem;
-  font-weight: var(--rc-font-weight-title);
+  font-size: 4.5rem;
+  font-weight: 800;
   color: var(--rc-accent);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 .error-title {
   font-size: 1.25rem;
-  font-weight: var(--rc-font-weight-label);
+  font-weight: var(--rc-font-weight-title);
   color: var(--rc-text);
-  margin-top: 0.75rem;
+  margin-top: 1rem;
 }
 .error-body {
   color: var(--rc-text-muted);
   margin-top: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
 }
 
-/* ランディング（main/index・未ログインの入口） */
+/* ランディング（main/index・未ログインの入口）。縦の中央に置き、背景はログイン・登録と同じ（5節） */
 .hero {
   text-align: center;
-  padding: 4rem 1rem 3rem;
+  padding: 3rem 1rem 5rem;
+}
+/* 見出しの上にブランドの印（ナビ・ログインと同じ bi-kanban。読み上げない） */
+.hero::before {
+  content: "\f44d";
+  content: "\f44d" / "";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 1.5rem;
+  border-radius: var(--rc-radius-lg);
+  background-color: var(--rc-accent);
+  color: var(--rc-accent-contrast);
+  font-family: "bootstrap-icons";
+  font-size: 1.625rem;
+  font-weight: normal;
+  line-height: 1;
 }
 .hero-title {
-  font-size: 2.25rem;
-  font-weight: var(--rc-font-weight-title);
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3rem);   /* 390px で約 2.3rem、1280px で 3rem */
+  font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--rc-text);
 }
@@ -574,8 +1104,9 @@ a:hover {
 .hero-body {
   color: var(--rc-text-secondary);
   font-size: 1.0625rem;
-  max-width: 560px;
+  max-width: 46rem;                /* 説明の1文（約37字）が 1280px で1行に収まる幅 */
   margin: 1rem auto 2rem;
+  text-wrap: balance;
 }
 .feature-grid {
   display: grid;
@@ -604,7 +1135,7 @@ a:hover {
   margin-bottom: 0;
 }
 
-/* メンバー一覧の行アバター（members/detail で使う小さな顔マーク） */
+/* メンバー一覧の行アバター（頭文字の丸。中立の灰、管理者だけ琥珀） */
 .user-avatar {
   display: inline-flex;
   align-items: center;
@@ -612,8 +1143,8 @@ a:hover {
   width: 32px;
   height: 32px;
   border-radius: var(--rc-radius-pill);
-  background-color: var(--rc-accent-soft);
-  color: var(--rc-accent);
+  background-color: var(--rc-status-todo-bg);
+  color: #374151;
   font-weight: var(--rc-font-weight-label);
   font-size: 0.8125rem;
 }
@@ -626,4 +1157,863 @@ a:hover {
 .search-hit {
   color: var(--rc-text);
   font-weight: var(--rc-font-weight-label);
+}
+
+/* --------------------------------------------------------------------------
+   4. 既にある要素にクラスを1つ付けるだけで器になるクラス
+   --------------------------------------------------------------------------
+   テンプレートの行を増やさずに見た目を変えるための名前。たとえば
+   <table class="table table-card"> と書けば、表そのものが白いカードになる。
+   -------------------------------------------------------------------------- */
+
+/* 表そのものをカードにする（.table と一緒に付ける） */
+.table.table-card {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+.table.table-card > :not(caption) > * > * {
+  border-bottom-color: var(--rc-border);
+}
+.table.table-card > tbody > tr:last-child > td {
+  border-bottom: none;
+}
+.table.table-card > thead > tr > th {
+  background-color: var(--rc-surface-muted);
+}
+/* 表のカードの最初と最後の列は、ほかの白い面と同じ左右の余白にする（文字の左端をそろえる） */
+.table.table-card > thead > tr > th:first-child,
+.table.table-card > tbody > tr > td:first-child {
+  padding-left: var(--rc-surface-pad-x);
+}
+.table.table-card > thead > tr > th:last-child,
+.table.table-card > tbody > tr > td:last-child {
+  padding-right: var(--rc-surface-pad-x);
+}
+
+/* 項目名と値の2列の表（詳細画面・プロフィール）。項目名は折り返さない */
+.table.detail-table {
+  width: auto;
+  min-width: 20rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  overflow: hidden;
+}
+.table.detail-table th {
+  color: var(--rc-text-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--rc-font-weight-label);
+  width: 1%;
+  white-space: nowrap;
+  padding: 0.625rem 2rem 0.625rem var(--rc-surface-pad-x);
+}
+.table.detail-table > tbody > tr > td,
+.table.detail-table td {
+  color: var(--rc-text);
+  padding: 0.625rem var(--rc-surface-pad-x);
+  font-variant-numeric: tabular-nums;
+}
+.table.detail-table tr:last-child > * {
+  border-bottom: none;
+}
+/* ページに直に置いた項目名と値の表（profile）は、フォームと同じ 40rem までにする。
+   th の width:1% のままだと、自動の表の幅が親いっぱいまで広がり、値の右が白い空き地になる。
+   task/detail の右の欄（.detail-aside）は除く */
+.page > .table.detail-table:not(.detail-aside) {
+  width: min(100%, 40rem);
+}
+.page > .table.detail-table:not(.detail-aside) th {
+  width: 9rem;
+}
+
+/* フォームをカードにする（<form class="form-card">） */
+.form-card {
+  max-width: 40rem;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  padding: 1.5rem var(--rc-surface-pad-x);
+}
+/* コメントの投稿欄は会話列と同じ幅にする */
+.form-card:has(textarea[name="content"]) {
+  max-width: none;
+}
+
+/* 文章や数字をまとめる白い面（説明文・統計の行）。日本語の行間 */
+.panel {
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  padding: 1rem var(--rc-surface-pad-x);
+  margin-bottom: var(--rc-section-gap);
+  color: var(--rc-text-secondary);
+  line-height: 1.75;
+}
+/* 面の中の最後の段落・最後の帯の下に余白を残さない（下の余白を上とそろえる。帯の mb-3 は !important なので打ち消す） */
+.panel > p:last-child {
+  margin-bottom: 0;
+}
+.panel > .progress:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 絞り込み・検索のフォームの帯。.row の負の余白と列の幅を消し、flex で1行に詰める
+   （テンプレートの行は増やさない。下の余白はテンプレートの mb-4 に任せる） */
+.filter-bar {
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+  padding: 1rem var(--rc-surface-pad-x);
+  margin-left: 0;
+  margin-right: 0;
+}
+.row.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0;
+}
+.row.filter-bar > * {
+  /* 選択欄は中身の文字の幅より縮めない（「すべてのプロジェクト」が切れないように） */
+  flex: 1 0 auto;
+  width: auto;
+  max-width: none;
+  margin-top: 0;
+  padding: 0;
+}
+.row.filter-bar > :first-child {
+  flex: 1 1 12rem;
+}
+.row.filter-bar > :last-child {
+  flex: 0 0 auto;
+}
+.row.filter-bar .form-label {
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+/* 欄の多い帯（子が8つあるのは search/index だけ。task/list は5〜6、user/list は4）は格子にして列をそろえる。
+   flex の折り返しだと、2行目に残った1欄だけが横いっぱいに伸びる。768〜991px は選択欄の文字が切れないよう2列 */
+@media (min-width: 768px) {
+  .row.filter-bar:has(> :nth-child(8)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.5rem 0.75rem;
+  }
+  .row.filter-bar:has(> :nth-child(8)) > :last-child {
+    justify-content: flex-end;
+  }
+}
+@media (min-width: 992px) {
+  .row.filter-bar:has(> :nth-child(8)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* status-badge の色を Bootstrap の色の名前で選ぶ（モデルの badge_color をそのまま使う）
+   secondary・primary・success は状態（点のある丸い札。点は3節で付ける）、
+   info・warning・danger は属性（優先度・役割。縁取りの角の丸い札） */
+.status-badge.status-secondary { color: var(--rc-status-todo); background-color: var(--rc-status-todo-bg); }
+.status-badge.status-primary { color: var(--rc-status-doing); background-color: var(--rc-status-doing-bg); }
+.status-badge.status-success { color: var(--rc-status-done); background-color: var(--rc-status-done-bg); }
+.status-badge.status-info,
+.status-badge.status-warning,
+.status-badge.status-danger {
+  border-radius: var(--rc-radius-sm);
+  background-color: var(--rc-surface);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  padding: 0.125rem 0.5rem;
+}
+.status-badge.status-info { color: var(--rc-neutral-tag); }      /* 7.58 */
+.status-badge.status-warning { color: var(--rc-warning); }       /* 5.02 */
+.status-badge.status-danger { color: var(--rc-danger-text); }    /* 6.47 */
+
+/* パンくず */
+.breadcrumb {
+  --bs-breadcrumb-divider: "›";
+  --bs-breadcrumb-divider-color: #9ca3af;
+  --bs-breadcrumb-item-padding-x: 0.5rem;
+  font-size: 0.8125rem;
+  margin-bottom: 0.5rem;
+}
+.breadcrumb-item a,
+a.breadcrumb-item {
+  color: var(--rc-text-secondary);
+  text-decoration: none;
+}
+.breadcrumb-item a:hover,
+a.breadcrumb-item:hover {
+  color: var(--rc-text);
+}
+.breadcrumb-item.active {
+  color: var(--rc-text-muted);
+}
+/* 区切りの「›」を読み上げない（見た目は同じ）。値は上の --bs-breadcrumb-divider から取るので出どころは1か所。
+   1行目は alt の書き方が使えないブラウザ向けで、2行目が使えるブラウザで上書きする（ナビ・alert と同じ書き方） */
+.breadcrumb-item + .breadcrumb-item::before {
+  content: var(--bs-breadcrumb-divider, "›");
+  content: var(--bs-breadcrumb-divider, "›") / "";
+}
+
+/* ページ見出しの行の中のバッジ（h1 の中。並びは 3節の flex が受け持つ） */
+.page-title .status-badge {
+  margin-left: 0;
+  letter-spacing: 0.02em;
+}
+
+/* 行の中に置く名前の頭文字の丸（user-avatar の小さい版） */
+.user-avatar.avatar-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+  margin-right: 0.375rem;
+}
+
+/* 統計の枠の中の数（stat-card の中で card-body の代わりに使う） */
+.stat-card .stat-value + .stat-label,
+.stat-card .stat-label + .stat-value {
+  margin-top: 0.125rem;
+}
+
+/* 「作業中」の印（一覧の行と task/detail の作業時間欄）。琥珀の点と文字 */
+.doing-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  margin-left: 0.375rem;
+  color: var(--rc-warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.doing-mark::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background-color: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent);
+}
+.panel > .doing-mark {
+  margin-left: 0;
+  font-size: 0.8125rem;
+}
+
+/* 期限切れの行: 背景に加え、左の線と「期限切れ」の札で示す（色だけにしない。WCAG 1.4.1）
+   線は td の中の絶対配置なので、列がずれず、ホバーの塗りも消さない */
+.table > tbody > tr.row-overdue > td {
+  background-color: var(--rc-danger-soft);
+}
+.table > tbody > tr.row-overdue > td:first-child {
+  position: relative;
+}
+.table > tbody > tr.row-overdue > td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--rc-danger);
+}
+.table > tbody > tr.row-overdue > td > a:not(.btn)::after {
+  content: "期限切れ";
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05em 0.5em;
+  border-radius: var(--rc-radius-sm);
+  background-color: var(--rc-danger-text);    /* 白 on #b91c1c = 6.47:1 */
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+}
+
+/* flash の表示の帯（base.html。ページの器と同じ幅にそろえる） */
+.flash-area {
+  max-width: var(--rc-content-max);
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+}
+
+/* 新: 文字の入る進捗バー（project/detail）。数字を帯の上に大きく出し、帯は数字の下に引く。
+   塗りは .progress-bar の幅そのものなので、0% のときは塗らない（形で 0% を偽らない） */
+.progress.progress-labeled {
+  --bs-progress-height: auto;
+  position: relative;
+  display: block;
+  height: auto;
+  overflow: visible;
+  padding: 1.25rem var(--rc-surface-pad-x) calc(1.5rem + 10px + 0.625rem);
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+}
+.progress.progress-labeled::before {             /* 帯の地（残りの部分） */
+  content: "";
+  position: absolute;
+  left: var(--rc-surface-pad-x);
+  right: var(--rc-surface-pad-x);
+  bottom: 1.5rem;
+  height: 10px;
+  border-radius: var(--rc-radius-pill);
+  background-color: var(--rc-progress-track);
+}
+.progress.progress-labeled > .progress-bar {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  background: none !important;                 /* .bg-success の !important (0,1,0) に (0,3,0) で勝つ */
+  color: var(--rc-text);
+  text-align: left;
+  white-space: nowrap;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: none;
+}
+.progress.progress-labeled > .progress-bar::before {   /* 数字の上の小さな見出し（CSS が足す文字） */
+  content: "完了率";
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--rc-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.progress.progress-labeled > .progress-bar::after {    /* 帯の塗り（幅はバーの幅＝完了率） */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.625rem);
+  width: 100%;
+  height: 10px;
+  border-radius: var(--rc-radius-pill);
+  background-color: var(--rc-progress);
+}
+/* 帯のすぐ上の集計の行（project/detail）は、完了率のカードの上の段にして1枚にまとめる（カードの外に浮かせない） */
+.page > p.text-muted:has(+ .progress-labeled) {
+  margin-bottom: 0;
+  padding: 0.875rem var(--rc-surface-pad-x) 0.75rem;
+  background-color: var(--rc-surface-muted);
+  border: 1px solid var(--rc-border);
+  border-bottom: 0;
+  border-radius: var(--rc-radius-lg) var(--rc-radius-lg) 0 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.page > p.text-muted + .progress.progress-labeled {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* 新: 数のタイルの表（report/dashboard・weekly）。tr を1枚のタイルにする
+   （<tr> を直に書いても、ブラウザが tbody を補うので > tbody で当たる） */
+.table.stat-table {
+  --bs-table-bg: transparent;
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.table.stat-table > tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+.table.stat-table > tbody > tr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: var(--rc-surface-pad-x);
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+}
+.table.stat-table > tbody > tr > th,
+.table.stat-table > tbody > tr > td {
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.table.stat-table > tbody > tr > th {
+  color: var(--rc-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table.stat-table > tbody > tr > td {
+  color: var(--rc-text);
+  font-size: 1.875rem;            /* dashboard の .stat-value と同じ大きさ */
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "palt";
+}
+
+/* 新: 詳細の右の属性欄（task/detail の属性の表）。992px 以上で本文と2列にし、欄を画面に留める。
+   最後の行を 1fr にして、欄が左より高いときの余りをその行だけに逃がす（左の要素の間は開かない） */
+@media (min-width: 992px) {
+  .page:has(> .detail-aside) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: auto auto repeat(40, auto) 1fr;
+    column-gap: 2rem;
+    row-gap: 0;
+    align-items: start;
+  }
+  .page:has(> .detail-aside) > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .page:has(> .detail-aside) > .breadcrumb {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .page:has(> .detail-aside) > .page-header {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .page:has(> .detail-aside) > .table.detail-aside {
+    grid-column: 2;
+    grid-row: 3 / -1;
+    width: 100%;
+    min-width: 0;
+    position: sticky;
+    top: calc(var(--rc-navbar-height) + 1rem);
+  }
+}
+
+/* 新: ダッシュボードの主役のカード（完了率の大きな数・帯・凡例） */
+.panel.stat-hero {
+  padding: 1.5rem var(--rc-surface-pad-x) 1.375rem;
+}
+.stat-hero .stat-value {
+  margin: 0.375rem 0 1rem;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.stat-hero .stat-value small {
+  margin-left: 0.25rem;
+  color: var(--rc-text-muted);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.panel.stat-hero .progress {
+  height: 10px;
+  margin: 0;
+}
+.stat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.875rem;
+  color: var(--rc-text-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.stat-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.stat-legend > span::before {           /* 1つ目＝完了（塗りの緑の点）、2つ目＝未完了（中空の点＝帯の残り） */
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background-color: var(--rc-progress);
+}
+.stat-legend > span + span::before {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--rc-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   5. 画面ごとの仕上げ（テンプレートの行を増やさずに効く規則）
+   -------------------------------------------------------------------------- */
+
+/* ダッシュボードのプロジェクト進捗（.panel の中の細い帯） */
+.panel .float-end {
+  color: var(--rc-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.panel .progress {
+  height: 6px;
+  margin-top: 0.375rem;
+}
+/* 列の中の最後の面は、下の余白を列の mb-4 に任せる（.panel 自身の margin-bottom と二重にしない） */
+.row > [class*="col"] > .panel:last-child {
+  margin-bottom: 0;
+}
+/* ダッシュボードの下の2列（col-lg-6 を使うのはこの画面だけ）は、992px 以上で高さをそろえる。
+   低い側の面が伸びる。リストが伸びるときは最後の行が余りを受け持ち、白い面と枠が下端まで届く */
+@media (min-width: 992px) {
+  .page > .row > .col-lg-6 {
+    display: flex;
+    flex-direction: column;
+  }
+  .page > .row > .col-lg-6 > .panel,
+  .page > .row > .col-lg-6 > .list-group {
+    flex: 1 1 auto;
+    margin-bottom: 0;
+  }
+  .page > .row > .col-lg-6 > .list-group > .list-group-item:last-child {
+    flex-grow: 1;
+  }
+}
+
+/* 空の状態の一文を、表の空の行（td[colspan]）と同じ形にそろえる：中央・14px・上下 2.5rem。
+   ダッシュボードの2枚（.panel の中の p と、list-group の1行）は、どちらも高さが約 104px になる */
+.panel > p.text-muted:only-child {
+  margin: 0;
+  padding: 1.5rem 0;              /* .panel の上下 1rem と合わせて 2.5rem */
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.list-group-item.text-muted:only-child {
+  padding: 2.5rem var(--rc-surface-pad-x);
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+/* ページに直に置いた「ありません」の一文（search の0件・members の追加できる人なし・コメント0件）は白い面にする。
+   見出しのすぐ下の補足の行（comment/edit の投稿者の行）と、帯の上の集計の行（project/detail）は除く */
+.page > p.text-muted:not(.page-title + p):not(:has(+ .progress-labeled)) {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-sm);
+}
+
+/* 統計カードのアイコン（dashboard L18 の <i class="bi bi-…">）を読み上げない。字形は bootstrap-icons 1.11.3 の値。
+   alt の書き方が使えないブラウザでは宣言ごと捨てられ、Bootstrap Icons の既定の content に戻る */
+.stat-icon > .bi-folder::before          { content: "\f3d7" / ""; }
+.stat-icon > .bi-check2-square::before   { content: "\f271" / ""; }
+.stat-icon > .bi-check2-circle::before   { content: "\f270" / ""; }
+.stat-icon > .bi-hourglass-split::before { content: "\f41f" / ""; }
+
+/* 作業レポート（report/dashboard L12）の帯: 数のタイルの下で何の帯かが分かるよう、小さな見出しを CSS で付ける */
+.page > .table.stat-table + .progress {
+  position: relative;
+  height: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2.75rem;            /* 上の見出し（約 13px＋0.5rem）の分もタイルから離す */
+  overflow: visible;
+}
+.page > .table.stat-table + .progress > .progress-bar {
+  border-radius: inherit;
+  color: #ffffff;                 /* 帯の中の「33.3%」を白い字で出す（緑の上で 5:1 以上） */
+  font-size: 0.75rem;             /* 上の .progress:not(.progress-labeled) の font-size: 0 を戻す */
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.page > .table.stat-table + .progress::before {
+  content: "全体の進み具合（完了率）";
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.5rem);
+  color: var(--rc-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* flex の外に直に並べたボタン（report・profile の2つ、フォームの 保存｜キャンセル）の間を、
+   .page-actions の gap（8px）にそろえる。改行の空白（約 4px）＋ 0.25rem。
+   余白は前のボタンの右に付けるので、折り返したときに2つ目の左端が字下げされない */
+:where(.page, form:not(.d-flex)) > .btn:has(+ .btn) {
+  margin-inline-end: 0.25rem;
+}
+/* フォームの最後のボタン列を、最後の入力欄から少し離す（最後の入力欄の mb-3 に足す） */
+.form-card:not(.d-flex) > .mb-3:last-of-type ~ .btn {        /* ~ で後ろのボタン全部に付け、保存とキャンセルの高さをそろえる */
+  margin-top: 0.5rem;
+}
+
+/* 作業時間の記録（task/time_tracking）: この画面だけページ見出しが無いので、パンくずの最後の項目を見出しの形で見せる */
+body[data-endpoint="task.time_tracking"] .breadcrumb {
+  margin-bottom: 1.5rem;
+}
+body[data-endpoint="task.time_tracking"] .breadcrumb-item.active {
+  flex: 1 0 100%;
+  padding-left: 0;
+  margin-top: 0.5rem;
+  color: var(--rc-text);
+  font-size: var(--rc-font-size-page-title);
+  font-weight: var(--rc-font-weight-title);
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  font-feature-settings: "palt";
+}
+body[data-endpoint="task.time_tracking"] .breadcrumb-item.active::before {
+  content: none;
+}
+/* 時間の入力欄と送信ボタンを横に並べる（ラベルとエラーの行は全幅） */
+.form-card:has(> input[name="hours"]) {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.form-card:has(> input[name="hours"]) > .form-label,
+.form-card:has(> input[name="hours"]) > .text-danger {
+  grid-column: 1 / -1;
+}
+.form-card:has(> input[name="hours"]) > .btn {
+  margin-top: 0 !important;       /* L19 の mt-2（!important の utility）を打ち消す */
+}
+
+/* 入口（main/index）: 見出しの塊を縦の中央に置く */
+main:has(> .hero) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ログイン・登録: カードを縦の中央に。flash は上に縦に積む（横に並べない） */
+main:has(> .auth-page) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+main:has(> .auth-page) > .flash-area {
+  width: 100%;
+  max-width: 420px;
+}
+/* ログイン前の3画面（ログイン・登録・入口）は同じ背景 */
+body:has(.auth-page),
+body:has(> main > .hero) {
+  background: radial-gradient(circle at 50% 0%, var(--rc-accent-soft) 0, var(--rc-bg) 55%) fixed;
+}
+
+/* スマートフォン幅 */
+@media (max-width: 767.98px) {
+  .table.table-card {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    /* 横に続きがあるときだけ、その端に影を出す（スクロールの影。JS なし）。
+       白の層（local）は中身と一緒に動き、影の層（scroll）は端に留まるので、端まで送ると白が影を隠す */
+    --bs-table-bg: transparent;
+    background:
+      linear-gradient(to right, var(--rc-surface) 40%, rgba(255, 255, 255, 0)) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--rc-surface) 40%, rgba(255, 255, 255, 0)) right center / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) left center / 1.25rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), rgba(16, 24, 40, 0)) right center / 1.25rem 100% no-repeat scroll,
+      var(--rc-surface);
+  }
+  .table.table-card > thead > tr > th,
+  .table.table-card > tbody > tr > td {
+    white-space: nowrap;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+  .table.table-card > thead > tr > th:first-child,
+  .table.table-card > tbody > tr > td:first-child {
+    padding-left: 0.875rem;
+  }
+  .table.table-card > thead > tr > th:last-child,
+  .table.table-card > tbody > tr > td:last-child {
+    padding-right: 0.875rem;
+  }
+  /* 期限切れの行の地は、影が透けるよう少し透かした内側の影で塗る（ホバーの塗りは Bootstrap の state が上に乗る） */
+  .table.table-card > tbody > tr.row-overdue > td {
+    background-color: transparent;
+    --bs-table-bg-type: color-mix(in srgb, var(--rc-danger-soft) 85%, transparent);
+  }
+  /* 主の名前の列（リンクの入るセル。操作の列は除く）は折り返して幅を譲る */
+  .table.table-card > tbody > tr > td:has(> a:not(.btn)):not(.text-end) {
+    white-space: normal;
+    min-width: 10rem;
+  }
+  /* プロジェクト一覧の説明の列（最大50文字）も折り返す。幅に上限を付け、右の列が見えやすくする */
+  body[data-endpoint="project.list_projects"] .table.table-card > tbody > tr > td:nth-child(2) {
+    white-space: normal;
+    min-width: 11rem;
+    max-width: 14rem;
+  }
+  /* プロジェクト詳細の中のタスク表は、全行が同じ値になる「プロジェクト」の列を出さない（_table.html は共通部品なので CSS で隠す） */
+  body[data-endpoint="project.detail"] .table.table-card > thead > tr > th:nth-child(2),
+  body[data-endpoint="project.detail"] .table.table-card > tbody > tr > td:nth-child(2) {
+    display: none;
+  }
+
+  /* メンバーの表（td > small.text-muted を持つ table-card はこれだけ）は、1人を2段×2列のカードにする。
+     名前とメール｜役割、担当タスク N｜外す。横にスクロールせず 358px に収まる */
+  .table.table-card:has(td > small.text-muted) {
+    display: block;
+    overflow: visible;
+  }
+  .table.table-card:has(td > small.text-muted) > thead {
+    display: none;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody {
+    display: block;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--rc-border);
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr:last-child {
+    border-bottom: none;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    margin-left: calc(24px + 0.375rem);
+    color: var(--rc-text-muted);
+    font-size: 0.8125rem;
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(2)::before {
+    content: "担当タスク ";
+  }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .table.table-card:has(td > small.text-muted) > tbody > tr > td[colspan] { grid-column: 1 / -1; }
+  /* 名前の下にメールを置く（頭文字の丸の幅だけ字下げ） */
+  .table.table-card > tbody > tr > td > small.text-muted {
+    display: block;
+    margin-left: calc(24px + 0.375rem);
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 575.98px) {
+  .page {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+  .page-header {
+    flex-wrap: wrap;
+  }
+  .page-title {
+    font-size: 1.375rem;
+  }
+  .page-header .page-title {
+    flex: 1 1 100%;
+  }
+  .page-actions {
+    flex-wrap: wrap;
+  }
+  .page-title > .user-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.9375rem;
+  }
+  .stat-hero .stat-value {
+    font-size: 2.75rem;
+  }
+  /* 統計カードを2列にしたときは、アイコンを上に積んでラベルに全幅を渡す（「プロジェク／ト」と折れない）。
+     高さは列いっぱいにして、同じ段の2枚をそろえる。report・weekly のタイルも同じ余白にする */
+  .stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 1rem;
+    height: 100%;
+  }
+  .stat-card .stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.0625rem;
+  }
+  .stat-card .stat-label {
+    white-space: nowrap;
+  }
+  .table.stat-table > tbody > tr {
+    padding: 1rem;
+  }
+  .auth-card {
+    padding: 2rem 1.5rem;
+  }
+  .hero::before {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1.25rem;
+    font-size: 1.375rem;
+  }
+  /* 地の文として並ぶボタンが狭い幅で折り返したとき、上下がくっつかないようにする */
+  :where(.page, form:not(.d-flex)) > .btn:has(+ .btn),
+  :where(.page, form:not(.d-flex)) > .btn + .btn {
+    margin-block: 0.25rem;
+  }
+  /* 指で押す部品を約 40px にする（削除と編集が隣り合うので、押し間違えを減らす） */
+  .btn-sm {
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-padding-x: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+  }
+  /* コメントの 編集・削除: 押せる面は広げ、見出しの行の高さは負の余白で今のままにする */
+  .comment .btn-link {
+    padding: 0 0.5rem;
+    margin: -0.5625rem 0;
+  }
+  /* 表の中のボタンと操作のリンク: 40px の面を持たせ、行の高さは負の余白で押し広げない */
+  .table > tbody > tr > td .btn-sm {
+    margin-block: -0.5rem;
+  }
+  .table > tbody > tr > td.text-end > a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-block: -0.5rem;
+  }
+  .table .form-check-input {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0;
+  }
+}
+
+/* iPhone の Safari は 16px 未満の入力欄にフォーカスすると画面を拡大し、戻さない。
+   ナビが畳まれる幅（992px 未満。縦向きの iPad を含む）では入力欄を 16px にする。
+   ナビの検索欄の規則と同じ詳細度なので、ファイルの最後に置いて勝たせる */
+@media (max-width: 991.98px) {
+  .form-control,
+  .form-select,
+  .rc-navbar input[type="search"] {
+    font-size: 1rem;
+  }
 }

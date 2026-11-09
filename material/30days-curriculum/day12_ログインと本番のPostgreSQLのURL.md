@@ -19,7 +19,7 @@ Day 12 を終えると、ブラウザの `http://127.0.0.1:5000/login` でログ
 
 ## なぜこれをやるのか
 
-ログインの画面は、見た目は入力欄 2 つとボタン 1 つです。ところが裏では 3 つのことが起きます。届いた値を確かめる、表のユーザーとパスワードを照らし合わせる、ログインの状態を Cookie に覚える、の 3 つです。値の確かめは Day 11 のフォームクラスが、照らし合わせは Day 10 の `check_password` が、Cookie は Day 10 の Flask-Login が受け持ちます。今日書くビュー関数は、この 3 つの部品を順番に呼ぶ役目です。
+ログインの画面は、見た目は入力欄 2 つとチェック 1 つ、ボタン 1 つです。ところが裏では 3 つのことが起きます。届いた値を確かめる、表のユーザーとパスワードを照らし合わせる、ログインの状態を Cookie に覚える、の 3 つです。値の確かめは Day 11 のフォームクラスが、照らし合わせは Day 10 の `check_password` が、Cookie は Day 10 の Flask-Login が受け持ちます。今日書くビュー関数は、この 3 つの部品を順番に呼ぶ役目です。
 
 ```mermaid
 sequenceDiagram
@@ -376,8 +376,8 @@ app/templates/
 {# filepath: app/templates/user/login.html #}
 {% extends "base.html" %} {% block title %}ログイン{% endblock %} {% block
 content %}
-<div class="container mt-4" style="max-width: 32rem">
-  <h1 class="h3 mb-3">ログイン</h1>
+<div class="auth-page"><div class="auth-card">
+  <h1 class="auth-brand">ログイン</h1>
   <form method="POST" action="{{ url_for('user.login', next=request.args.get('next')) }}">
     {{ form.hidden_tag() }}
     {% for field in [form.email, form.password] %}
@@ -393,9 +393,9 @@ content %}
       {{ form.remember(class="form-check-input") }}
       {{ form.remember.label(class="form-check-label") }}
     </div>
-    <button type="submit" class="btn btn-primary">ログイン</button>
+    <button type="submit" class="btn btn-primary w-100">ログイン</button>
   </form>
-</div>
+</div></div>
 {% endblock %}
 ```
 
@@ -416,7 +416,17 @@ content %}
 
 `form.hidden_tag()` が今日の安全の要です。Day 11 では、画面を通らずに送ったので `csrf_token` が無いと断られました。この 1 行が画面を開くたびに合言葉を作り、`<input type="hidden" name="csrf_token" value="…">` として埋め込みます。合言葉がどう攻撃を防ぐかは Step 3 で説明します。
 
-ログインのボタンは `<button>` を直接書いています。Day 11 で `LoginForm` に送信ボタンの欄を作らなかったのはこのためです。
+ログインのボタンは `<button>` を直接書いています。Day 11 で `LoginForm` に送信ボタンの欄を作らなかったのはこのためです。`w-100` はボタンを横幅いっぱいに広げる Bootstrap の class です。
+
+外側の 2 つの `<div>` と見出しの class は、配布の `tokens.css` の名前です。
+
+| class | 見た目 |
+|------|------|
+| `auth-page` | 中身を画面の中央に寄せ、幅を狭くそろえる |
+| `auth-card` | 白い面・枠・影でカードにし、内側に余白を取る |
+| `auth-brand` | 見出しを中央にそろえて太くする |
+
+`<div class="auth-page"><div class="auth-card">` は 2 つの `<div>` を 1 行に書いています。閉じるときも下の `</div></div>` で 2 つをまとめて閉じます。外の `auth-page` が置き場所を、中の `auth-card` がカードの見た目を受け持ちます。
 
 `action=` の `url_for` に `next=request.args.get('next')` を渡しているのは、Step 1 の 5 つ目のブロックのためです。`login` が `next` を読むのは、ボタンを押したときの POST の URL からです。`/login?next=/profile` で画面を開いても、送り先が `?next=` の無い `/login` だと、POST には `next` が付いていきません。そこで、画面を開いた URL の `next` を読み、送り先の URL にも付け直します。`request` は Flask がどのテンプレートにも最初から渡している名前なので、テンプレートの中でもそのまま使えます。
 
@@ -809,7 +819,7 @@ Chrome か Edge で `http://127.0.0.1:5000/` を開きます。ナビの右端�
 
 ![ナビの右端にログインのリンクが出たトップページ](./screenshots/day12/top-nav.png)
 
-「ログイン」を押すと `http://127.0.0.1:5000/login` に移り、見出し「ログイン」と 2 つの入力欄が出ます。
+「ログイン」を押すと `http://127.0.0.1:5000/login` に移ります。白いカードに見出し「ログイン」と 2 つの入力欄、「ログインを記憶する」のチェック、赤いボタンが並びます。ナビの「ログイン」は薄い赤の面と赤い字に変わり、今いる画面だと分かります。
 
 #### パスワードを間違える
 

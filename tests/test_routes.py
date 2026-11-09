@@ -313,7 +313,7 @@ class TestDashboardRoutes:
         response = client.get("/dashboard/")
         assert response.status_code == 200
         # ナビの /dashboard/ のリンクではなく、画面の見出しで確かめる
-        assert '<h1 class="h3 mb-4">ダッシュボード</h1>' in response.get_data(
+        assert '<h1 class="page-title mb-4">ダッシュボード</h1>' in response.get_data(
             as_text=True
         )
 
@@ -461,11 +461,10 @@ def test_create_task_without_project_goes_to_project_list(client, scenario):
 
 
 @pytest.mark.day(19)
-def test_task_detail_of_other_project_goes_to_project_list(client, scenario):
+def test_task_detail_of_other_project_shows_403(client, scenario):
     scenario.login(client, "outsider")
     response = client.get(f"/tasks/{scenario.task_id}/")
-    assert response.status_code == 302
-    assert response.headers["Location"] == "/projects/"
+    assert response.status_code == 403
 
 
 @pytest.mark.day(20)

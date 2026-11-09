@@ -150,8 +150,7 @@ def edit_profile():
 @login_required
 def list_users():
     if not current_user.is_admin:
-        flash("管理者権限が必要です。", "error")
-        return redirect(url_for("main.index"))
+        abort(403)
 
     filters = {
         "keyword": request.args.get("keyword", "").strip(),
@@ -193,7 +192,6 @@ def edit_user(user_id):
 
     # 自分のプロフィールまたは管理者のみ編集可能
     if user.id != current_user.id and not current_user.is_admin:
-        flash("他のユーザーのプロフィールは編集できません。", "error")
         abort(403)
 
     if request.method == "POST":

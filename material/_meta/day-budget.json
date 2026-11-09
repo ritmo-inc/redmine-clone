@@ -28,9 +28,9 @@
       }
     },
     "totals": {
-      "nonblank_now": 2813,
-      "physical_now": 3328,
-      "nonblank_planned": 2780,
+      "nonblank_now": 2827,
+      "physical_now": 3341,
+      "nonblank_planned": 2792,
       "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
       "capacity_coding_days": 5200
     },
@@ -50,14 +50,14 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2748,
-      "lines_per_coding_day": 105.7,
-      "minutes_needed": 3190,
+      "lines_total": 2792,
+      "lines_per_coding_day": 107.4,
+      "minutes_needed": 3207,
       "minutes_capacity": 3120,
-      "minutes_over_total": 287,
-      "minutes_left_on_other_days": 217,
+      "minutes_over_total": 303,
+      "minutes_left_on_other_days": 216,
       "concepts_on_coding_days": 43,
-      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3190 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
+      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3207 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
     },
     "policy": {
       "celebration_day": 30,
@@ -102,7 +102,11 @@
           "normalize_database_url": "S20 で PostgreSQL 側を _postgres_url に分けた。normalize_database_url は Day8 に1日で書き切り、_postgres_url は Day12 に関数ごと足す（最後の行の呼び出しは Day8 に書くが、Day12 まで SQLite の URL しか通らない）"
         }
       },
-      "learner_branch": "main"
+      "learner_branch": "main",
+      "celebration_concepts_allowed": [
+        "web.css_variables"
+      ],
+      "celebration_concepts_why": "v0.2 計画 §3.2（ユーザー承認済み）: Day30 に配布の tokens.css の色を CSS の変数で書き換える着せ替えを置き、概念「CSS の変数」を1つだけ教える。新しい機能・ファイル・写経の行は足さない"
     },
     "decisions": [
       "日数は30日。Day1〜29 で機能を作り、Day30 は祝賀（新機能・概念・ファイルなし）",
@@ -629,6 +633,13 @@
       "level": "prework",
       "prereq": [
         "env.terminal"
+      ]
+    },
+    "web.css_variables": {
+      "name": "CSS の変数（:root に --名前: 値 を置き、var(--名前) で読む）。配布の tokens.css の色を書き換えて全画面を着せ替える",
+      "level": "teach",
+      "prereq": [
+        "web.bootstrap"
       ]
     }
   },
@@ -1457,20 +1468,20 @@
           "anchor": "ナビ: ログイン状態で切り替える枠",
           "range": [
             [
-              34,
-              34
+              36,
+              36
             ],
             [
-              37,
-              37
+              39,
+              39
             ],
             [
-              40,
-              40
+              42,
+              42
             ]
           ],
           "lines": 3,
-          "file_lines_now": 54,
+          "file_lines_now": 56,
           "file_lines_planned": 21
         }
       ],
@@ -1684,12 +1695,12 @@
           "anchor": "ナビ: ログイン",
           "range": [
             [
-              38,
-              38
+              40,
+              40
             ]
           ],
           "lines": 1,
-          "file_lines_now": 54,
+          "file_lines_now": 56,
           "file_lines_planned": 21
         }
       ],
@@ -1862,7 +1873,7 @@
       "steps": [
         {
           "title": "5つのビューを書く",
-          "minutes": 40
+          "minutes": 41
         },
         {
           "title": "登録画面を書く",
@@ -1935,7 +1946,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 135
+      "minutes_total": 136
     },
     {
       "day": 14,
@@ -1959,16 +1970,16 @@
           "anchor": "ナビ: プロフィール・ログアウト・登録",
           "range": [
             [
-              35,
-              36
+              37,
+              38
             ],
             [
-              39,
-              39
+              41,
+              41
             ]
           ],
           "lines": 3,
-          "file_lines_now": 54,
+          "file_lines_now": 56,
           "file_lines_planned": 21
         },
         {
@@ -2599,12 +2610,13 @@
       "file_count": 4,
       "test_markers": [
         "tests/test_routes.py::test_admin_sees_all_projects_in_list",
-        "tests/test_routes.py::test_member_list_still_excludes_other_projects"
+        "tests/test_routes.py::test_member_list_still_excludes_other_projects",
+        "tests/test_permission_ux.py::test_outsider_opening_project_detail_gets_403"
       ],
       "steps": [
         {
           "title": "一覧と詳細のビューを書く",
-          "minutes": 30
+          "minutes": 31
         },
         {
           "title": "一覧画面を書く",
@@ -2670,7 +2682,7 @@
         }
       ],
       "minutes_overhead": 40,
-      "minutes_total": 138
+      "minutes_total": 139
     },
     {
       "day": 18,
@@ -2761,7 +2773,9 @@
         "tests/test_routes.py::TestProjectRoutes::test_projects_list_authenticated",
         "tests/test_routes.py::TestProjectRoutes::test_projects_list_requires_login",
         "tests/test_routes.py::test_delete_project_with_tasks_deletes_its_tasks",
-        "tests/test_security.py::test_unauthorized_access"
+        "tests/test_security.py::test_unauthorized_access",
+        "tests/test_permission_ux.py::test_outsider_opening_project_edit_gets_403",
+        "tests/test_permission_ux.py::test_outsider_deleting_a_project_is_refused_with_a_message"
       ],
       "steps": [
         {
@@ -2902,19 +2916,19 @@
             ],
             [
               3,
-              12
+              13
             ],
             [
-              14,
-              15
+              15,
+              16
             ],
             [
-              17,
-              19
+              18,
+              20
             ],
             [
-              21,
-              22
+              22,
+              23
             ],
             [
               170,
@@ -2997,7 +3011,7 @@
         "tests/test_routes.py::test_create_task_rejects_non_member_assignee",
         "tests/test_routes.py::test_create_task_rejects_project_outside_membership",
         "tests/test_routes.py::test_create_task_without_project_goes_to_project_list",
-        "tests/test_routes.py::test_task_detail_of_other_project_goes_to_project_list"
+        "tests/test_routes.py::test_task_detail_of_other_project_shows_403"
       ],
       "steps": [
         {
@@ -3006,7 +3020,7 @@
         },
         {
           "title": "作成と詳細のビューを書く",
-          "minutes": 50
+          "minutes": 53
         },
         {
           "title": "共通フォームを書く",
@@ -3056,7 +3070,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 137
+      "minutes_total": 140
     },
     {
       "day": 20,
@@ -3147,12 +3161,13 @@
         "tests/test_routes.py::test_delete_task_returns_to_its_project",
         "tests/test_routes.py::test_edit_task_rejects_non_member_assignee",
         "tests/test_routes.py::test_edit_task_sets_updated_at_in_utc",
-        "tests/test_routes.py::test_toggle_task_complete_hides_exception_text"
+        "tests/test_routes.py::test_toggle_task_complete_hides_exception_text",
+        "tests/test_permission_ux.py::test_outsider_opening_task_edit_gets_403"
       ],
       "steps": [
         {
           "title": "編集・削除・完了の切り替えのビューを書く",
-          "minutes": 44
+          "minutes": 50
         },
         {
           "title": "編集画面を書く",
@@ -3210,7 +3225,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 134
+      "minutes_total": 140
     },
     {
       "day": 21,
@@ -3275,20 +3290,20 @@
           "anchor": "ナビ: プロジェクト・タスク",
           "range": [
             [
-              18,
-              18
-            ],
-            [
               20,
-              21
+              20
             ],
             [
-              26,
-              26
+              22,
+              23
+            ],
+            [
+              28,
+              28
             ]
           ],
           "lines": 4,
-          "file_lines_now": 54,
+          "file_lines_now": 56,
           "file_lines_planned": 21
         }
       ],
@@ -3414,9 +3429,9 @@
           "path": "app/templates/project/members.html",
           "mode": "whole",
           "anchor": null,
-          "lines": 47,
-          "file_lines_now": 47,
-          "file_lines_planned": 47
+          "lines": 48,
+          "file_lines_now": 48,
+          "file_lines_planned": 48
         },
         {
           "path": "app/templates/project/detail.html",
@@ -3451,13 +3466,14 @@
           "file_lines_planned": 11
         }
       ],
-      "copy_lines": 149,
+      "copy_lines": 150,
       "file_count": 4,
       "test_markers": [
         "tests/test_boundaries.py::test_project_detail_delete_confirm_says_tasks_go_too",
         "tests/test_routes.py::test_non_creator_member_sees_no_edit_delete_buttons",
         "tests/test_routes.py::test_project_delete_is_post_form_with_confirm",
-        "tests/test_security.py::test_member_name_is_not_put_into_confirm_script"
+        "tests/test_security.py::test_member_name_is_not_put_into_confirm_script",
+        "tests/test_permission_ux.py::test_outsider_opening_project_members_gets_403"
       ],
       "steps": [
         {
@@ -3470,7 +3486,7 @@
         },
         {
           "title": "プロジェクト詳細にボタンとタスクの表を足す",
-          "minutes": 13
+          "minutes": 14
         },
         {
           "title": "タスクの作成画面にキャンセル（タスク一覧へ）を足す",
@@ -3509,7 +3525,7 @@
         }
       ],
       "minutes_overhead": 10,
-      "minutes_total": 114
+      "minutes_total": 115
     },
     {
       "day": 23,
@@ -3737,7 +3753,8 @@
         "tests/test_comments.py::test_member_can_post_comment",
         "tests/test_comments.py::test_other_user_cannot_edit_or_delete_comment",
         "tests/test_comments.py::test_outsider_cannot_post_comment",
-        "tests/test_comments.py::test_task_creator_sees_delete_button_on_others_comment"
+        "tests/test_comments.py::test_task_creator_sees_delete_button_on_others_comment",
+        "tests/test_permission_ux.py::test_editing_someone_elses_comment_gets_403"
       ],
       "steps": [
         {
@@ -3855,12 +3872,12 @@
           "anchor": "ナビ: ユーザー（管理者）",
           "range": [
             [
-              23,
-              25
+              25,
+              27
             ]
           ],
           "lines": 3,
-          "file_lines_now": 54,
+          "file_lines_now": 56,
           "file_lines_planned": 21
         }
       ],
@@ -3872,7 +3889,7 @@
         "tests/test_users.py::test_admin_edit_user_rejects_duplicate_name",
         "tests/test_users.py::test_admin_edit_user_rejects_too_long_values",
         "tests/test_users.py::test_admin_sees_user_list_with_links",
-        "tests/test_users.py::test_non_admin_is_redirected_from_user_list",
+        "tests/test_users.py::test_non_admin_opening_user_list_gets_403",
         "tests/test_users.py::test_user_detail_page",
         "tests/test_users.py::test_user_list_filters"
       ],
@@ -4001,8 +4018,8 @@
           ],
           "range": [
             [
-              16,
-              16
+              17,
+              17
             ]
           ],
           "lines": 71,
@@ -4041,7 +4058,8 @@
         "tests/test_time_tracking.py::test_quick_time_rejects_invalid_minutes",
         "tests/test_time_tracking.py::test_start_and_stop_timer_adds_elapsed_minutes",
         "tests/test_time_tracking.py::test_starting_timer_stops_my_other_running_timer",
-        "tests/test_time_tracking.py::test_time_tracking_form_converts_hours_to_minutes"
+        "tests/test_time_tracking.py::test_time_tracking_form_converts_hours_to_minutes",
+        "tests/test_permission_ux.py::test_outsider_opening_time_tracking_gets_403"
       ],
       "steps": [
         {
@@ -4285,9 +4303,9 @@
           "path": "app/templates/dashboard/index.html",
           "mode": "whole",
           "anchor": null,
-          "lines": 46,
-          "file_lines_now": 46,
-          "file_lines_planned": 46
+          "lines": 57,
+          "file_lines_now": 57,
+          "file_lines_planned": 57
         },
         {
           "path": "app/routes/main.py",
@@ -4307,7 +4325,7 @@
           "file_lines_planned": 19
         }
       ],
-      "copy_lines": 152,
+      "copy_lines": 163,
       "file_count": 5,
       "test_markers": [
         "tests/test_health.py::test_health_returns_503_when_database_is_unreachable",
@@ -4330,7 +4348,7 @@
         },
         {
           "title": "ダッシュボード画面を書く",
-          "minutes": 26
+          "minutes": 31
         },
         {
           "title": "/health を書く",
@@ -4362,7 +4380,7 @@
         }
       ],
       "minutes_overhead": 30,
-      "minutes_total": 144
+      "minutes_total": 149
     },
     {
       "day": 29,
@@ -4423,20 +4441,20 @@
           "anchor": "ナビ: ダッシュボード・レポート・検索",
           "range": [
             [
-              19,
-              19
+              21,
+              21
             ],
             [
-              22,
-              22
+              24,
+              24
             ],
             [
-              28,
-              32
+              30,
+              34
             ]
           ],
           "lines": 7,
-          "file_lines_now": 54,
+          "file_lines_now": 56,
           "file_lines_planned": 21
         }
       ],
@@ -4525,9 +4543,11 @@
     },
     {
       "day": 30,
-      "title": "祝賀と総まとめ（新機能なし）",
+      "title": "祝賀と総まとめ（新機能なし。CSS の変数で着せ替える）",
       "features": [],
-      "concepts": [],
+      "concepts": [
+        "web.css_variables"
+      ],
       "use": [],
       "early_use": [],
       "prework": [],
@@ -4544,22 +4564,26 @@
           "minutes": 30
         },
         {
+          "title": "CSS の変数で自分の色に着せ替える",
+          "minutes": 24
+        },
+        {
           "title": "次に学ぶことを選ぶ",
           "minutes": 20
         }
       ],
       "minutes_overhead": 0,
-      "minutes_total": 90
+      "minutes_total": 114
     }
   ],
   "distributed": [
     {
       "path": "app/templates/base.html",
       "lines_now": 54,
-      "distributed_lines": 33,
+      "distributed_lines": 35,
       "typed_lines": 21,
       "kind": "配布（骨組み）",
-      "reason": "Bootstrap の CDN 読み込み・レイアウト・flash の表示（33行）は、教える概念が無い。ナビの項目（21行）だけを、そのエンドポイントができる Day ごとに足す（Day10・12・14・21・25・29）。scaffold には、ナビの項目が空の版を入れる（Phase 3.7 で build-scaffold.sh が作る）"
+      "reason": "Bootstrap・Bootstrap Icons・配布の tokens.css の読み込み、レイアウト、flash の表示（35行）は、教える概念が無い。ナビの項目（21行）だけを、そのエンドポイントができる Day ごとに足す（Day10・12・14・21・25・29）。scaffold には、ナビの項目が空の版を入れる（Phase 3.7 で build-scaffold.sh が作る）"
     },
     {
       "path": "app/forms/validators.py",
@@ -4592,6 +4616,13 @@
       "lines_now": null,
       "kind": "配布",
       "reason": "バイナリ"
+    },
+    {
+      "path": "app/static/tokens.css",
+      "lines_now": 773,
+      "kind": "配布",
+      "reason": "v0.2 のデザインの変数と部品の見た目。読者はクラス名で使うだけで、中身を打つ新しい概念が無い（Day30 の着せ替えで :root の変数だけを書き換える）",
+      "used_from_day": 6
     },
     {
       "path": "pyproject.toml・poetry.lock・poetry.toml",
@@ -4846,7 +4877,7 @@
       "limit": 120,
       "excess": 12,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4855,11 +4886,11 @@
     {
       "day": 13,
       "item": "minutes",
-      "value": 135,
+      "value": 136,
       "limit": 120,
-      "excess": 15,
+      "excess": 16,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4872,7 +4903,7 @@
       "limit": 120,
       "excess": 8,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4885,7 +4916,7 @@
       "limit": 120,
       "excess": 30,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4894,11 +4925,11 @@
     {
       "day": 17,
       "item": "minutes",
-      "value": 138,
+      "value": 139,
       "limit": 120,
-      "excess": 18,
+      "excess": 19,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4911,7 +4942,7 @@
       "limit": 120,
       "excess": 28,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4920,11 +4951,11 @@
     {
       "day": 19,
       "item": "minutes",
-      "value": 137,
+      "value": 140,
       "limit": 120,
-      "excess": 17,
+      "excess": 20,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4933,11 +4964,11 @@
     {
       "day": 20,
       "item": "minutes",
-      "value": 134,
+      "value": 140,
       "limit": 120,
-      "excess": 14,
+      "excess": 20,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4950,7 +4981,7 @@
       "limit": 120,
       "excess": 33,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4963,7 +4994,7 @@
       "limit": 120,
       "excess": 30,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4976,7 +5007,7 @@
       "limit": 120,
       "excess": 25,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -4989,7 +5020,7 @@
       "limit": 120,
       "excess": 16,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -5002,7 +5033,7 @@
       "limit": 120,
       "excess": 17,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
@@ -5011,11 +5042,11 @@
     {
       "day": 28,
       "item": "minutes",
-      "value": 144,
+      "value": 149,
       "limit": 120,
-      "excess": 24,
+      "excess": 29,
       "accepted": {
-        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3180 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
         "approved": true,
         "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"

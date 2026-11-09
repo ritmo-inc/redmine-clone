@@ -35,7 +35,7 @@
 | 25 | user/list, user/detail, edit_user, base アンカー | 97 | 26 | 17 | +8 | ✓ | `table-card` +2、detail にカード+アバター +4、edit にカード器 +2 |
 | 26 | task/time_tracking, detail アンカー | 53 | 22 | 17 | +8 | ✓ | 記録フォームのカード +2、一覧の `table-card` +2、detail 側バーのカード +4 |
 | 27 | search/index | 39 | 0 | 0 | 0 | ⚠ 上限ちょうど | **行追加なし**。`search-hit`・`status-badge` のクラス付け替えのみ |
-| 28 | dashboard/index | 46 | 48 | 15 | +7 | ✓ | 統計カードを `stat_card` マクロ呼出しへ −1、進捗のカード器 +3、タスクのリストをカードへ +5 |
+| 28 | dashboard/index | 46 | 48 | 15 | +11 | ✓ | 実装（2026-11-08）: 統計カードのアイコン・2列の器 +6、完了率のカード +7、リンクを見出しの右へ移して −2 で、46→57 行 |
 | 29 | report/dashboard, report/weekly, base アンカー | 44 | 89 | 11 | +9 | ⚠ 上限内・余り小 | stat_card 呼出し +2、`table-card` +2、weekly の期間切替 `btn-group`+HTMX 属性行 +5 |
 | 30 | （新規: tokens.css の :root 書き換え） | — | — | 別規則 | +20 | ✓ | 計画独自ルール「学習者が打つ CSS は Day30 の着せ替え 20 行まで」。:root の変数を書き換える |
 
