@@ -3,8 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-08（v0.2 計画の R1＋権限の不整合修正。ブランチ `r1/screen-matrix-and-budget`。#144・#145 は merge 済みで develop が最新）
-- push 先は作業ブランチ `r1/screen-matrix-and-budget`。develop・main へは push しない
+- 最終更新: 2026-11-08（R1＋F-1〜F-5 は #156、course-library への CI/CD は #157 として develop に merge 済み。R2a デザイン案は draft PR #158 で Design Freeze 承認待ち）
+- push 先は作業ブランチ `r2a/design-v1`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
   2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
@@ -39,21 +39,19 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 現在地（2026-11-08）
 
-- v0.2 計画（`G:\マイドライブ\ダウンロード\2026-11-08-redmineclone-curriculum-plan.md` 第12版。リポジトリ内の版は draft PR #155 の第11版）をユーザーが承認
-- R1 実測: `docs/design/screen-matrix.md`（ルート41本×ロール5種×状態5種）と `docs/design/day-impact-and-budget.md` を b8a1eb5 で commit
-- F-1〜F-5（権限と画面の不整合）を app/ と教材（day13・17・18・19・20・22・24）で直した。テスト8本追加で 195 passed。
-  詳細は app-triage.md 末尾「v0.2 権限・画面の不整合の修正」
-- F-6（403 vs flash+redirect の不統一）は v0.2 デザイン工程で決める（screen-matrix.md に記録）
-- day-budget.json・plan30.py（range のずれと TEST_DAY）・scaffold-manifest.json（docs/** を除外）・Makefile（-x docs/*）を同期
-- 検査: ci-fast 緑・pytest 195・textlint 0・check_day_budget 緑・check_scaffold_zip_sync 緑・check_step_length 緑
-- reader-tree はこの機械に未構築。直した Day（13・17・18・19・20・22・24）の fix-step は再構築後に行う
+- v0.2 計画（`G:\マイドライブ\ダウンロード\2026-11-08-redmineclone-curriculum-plan.md` 第12版）をユーザーが承認
+- **merge 済み**: PR #156（R1 実測＋F-1〜F-5 権限・画面の不整合修正＋教材同期）・PR #157（course-library への R2 デプロイ CI/CD。main push で semver タグ＋Release＋R2 配置）。task-app 側も PR kouiso/task-app#753 として merge 済み
+- **R2a 済み・承認待ち**: draft PR #158 — `docs/design/` に tokens.css（約430行）・配布マクロ6本・モック25画面・Day別増分表・仕様書・screen-matrix のデザイン対応（空き0）。F-6 は「GET 拒否→abort(403)・処理拒否→flash+redirect」に統一する案で提示
+- day-budget.json・plan30.py・scaffold-manifest.json（docs/** 除外）・Makefile は #156 で同期済み
+- **reader-tree 再構築済み**（2026-11-08）: `init` → prebuild 1-3 → Day4・5 手適用 → prebuild 6-30 → `replay --all` 全 Day・付録 問題 0 → `validate` で day-30-end が app/ と一致。再構築で Day13 の試験 `test_register_redirects_authenticated_user` が scenario 依存（Project 未存在で error）と判明し、scenario 非依存に直した（別 PR #159・develop 宛。マージ待ち）
+- venv は `build/reader-tree/.venv`（uv で作成。poetry.lock 形式なので uv sync は効かず `uv pip install` で依存を入れた）
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. この作業単位を commit し、作業ブランチへ push・draft PR を作る
-2. v0.2 計画の R2 以降（直積表を元にしたデザイン案 → 計画書 v12 の工程表どおり）
-3. reader-tree を再構築し、直した Day の fix-step → `verify N` → `replay --all` で問題 0 を確かめる
-4. 全検査の後に PR の本文を更新する（draft のまま）
+1. **Design Freeze（R-1）の承認待ち**（draft PR #158）— 人の判断。承認後に R3a（配布 CSS・マクロ・base.html・HTMX・check-classes の実装）へ進む
+2. PR #159（Day13 テスト修正）のマージ — ユーザー判断
+3. R2c（モックの pairwise 判定・評価者8名以上の人の作業）も承認と並行で人が必要
+4. R345a/b: Day01〜30 を新デザインで作り直し → R7 → R8 → R9（v0.2.0 梱包配布）
 
 ## 以前の現在地（2026-11-01）
 

@@ -1,0 +1,20 @@
+{# filepath: app/templates/components/page_header.html #}
+{#
+  ページ見出し。タイトルと（任意で）サブタイトル・右側のアクションを出す。
+  呼び方:
+    {{ page_header("タスク一覧") }}
+    {{ page_header("プロジェクト", "全4件", url_for('project.create'), "新規プロジェクト") }}
+#}
+{% macro page_header(title, subtitle=None, action_url=None, action_label=None) %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    {% if subtitle %}<p class="page-subtitle">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if action_url %}
+  <div class="page-actions">
+    <a href="{{ action_url }}" class="btn btn-primary">{{ action_label }}</a>
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}

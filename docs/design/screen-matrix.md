@@ -102,3 +102,40 @@ report/dashboard・report/weekly は 0 件を生数値で出すだけで空文�
 - POST-only ルート（13本: #6,13,15,20,22,23,29,30,32,33,34,35,36うちリダイレクトのみの物）は画面を持たず、リダイレクト先の行に帰属する。デザイン変更の影響は無いが、確認フロー（confirm モーダル化等）を入れる場合は別途数える。
 - デザイン変更が直接触るのは **テンプレートを render する GET ルート 24 本**（#1,3,4,5,7,8,9,10,11,12,14,16,17,18,19,21,24,25,26,27,28,31,36,37,38）と base.html・エラーページ。
 - 状態の網羅確認（空/エラー/権限なしの表示）は、上表で ○ のセルが対象。— のセルに無理に状態を作らない。
+
+## デザイン対応（R2a。R-1「全マスにデザインか該当なしの理由」の正本）
+
+全 24 GET 画面のデザインは `docs/design/mock/` の静的 HTML が正。状態セル（空・エラー・権限なし・読み込み中）のデザインは下表の「状態の出し方」に統一する。`×` はその状態自体が表の定義で「—（なし）」のマス。
+
+| # | 画面 | ロールごとの差 | 空 | エラー | 権限なし | 読み込み中 |
+|---|---|---|---|---|---|---|
+| 1 | main.index | ロール差なし（未ログイン用の軽ナビのみ切替） | × | × | × | 該当なし（HTMX 無し） |
+| 3 | dashboard.index | 自分のデータのみ（ロール差はデータ範囲・見た目共通） | empty_state（PJ無・担当無） | × | login リダイレクト（画面なし） | 該当なし |
+| 4 | register | ロール差なし | × | is-invalid フォーム（mock 22） | × | 該当なし |
+| 5 | login | ロール差なし | × | is-invalid フォーム＋alert（mock 22） | × | 該当なし |
+| 7 | profile | 自分のみ（ロール差なし） | × | × | × | 該当なし |
+| 8 | edit_profile | 自分のみ | × | is-invalid（mock 22） | × | 該当なし |
+| 9 | user.list | 管理者のみ | empty_state（0件） | × | **abort(403)→error-page**（F-6。現行 flash → GET なので 403 化） | 該当なし |
+| 10 | user.detail | 編集ボタンは管理者/本人のみ | × | × | 404（対象なし→error-page 404） | 該当なし |
+| 11 | user.edit_user | 管理者+本人 | × | is-invalid | **abort(403)→error-page**（現行どおり＋新デザイン） | 該当なし |
+| 12 | change_password | 自分のみ | × | is-invalid（現PW誤り） | × | 該当なし |
+| 14 | comment.edit | 作者+管理者 | × | is-invalid | **abort(403)**（F-6。GET 権限なしを統一） | 該当なし |
+| 16 | project.list | admin 全PJ/他は自PJ（見た目共通） | empty_state＋作成ボタン | × | login リダイレクト | 該当なし |
+| 17 | project.detail | 編集/削除ボタンは作成者+admin のみ | empty_state（タスク0）＋rate0 の progress | × | **abort(403)**（F-6）・404 | 該当なし |
+| 18 | project.create | ロール差なし | × | is-invalid | × | 該当なし |
+| 19 | project.edit | 管理者+作成者 | × | is-invalid | **abort(403)**（F-6）・404 | 該当なし |
+| 21 | project.members | 追加フォーム/外すボタンは can_manage のみ | empty_state（0件・追加可0） | × | **abort(403)**（F-6） | 該当なし |
+| 24 | task.list | admin 全PJ/他は自PJ（見た目共通） | empty_state | × | login リダイレクト | 該当なし |
+| 25 | task.my_tasks | 自分のみ | empty_state | × | × | 該当なし |
+| 26 | task.detail | ボタンは can_edit/can_delete | empty_state（コメント0） | × | **abort(403)**（F-6）・404 | 該当なし |
+| 27 | task.create | 管理者+メンバー（0PJ の非 admin は redirect） | × | is-invalid | flash+redirect（遷移先画面の alert） | 該当なし |
+| 28 | task.edit | 管理者+作成者+担当者 | × | is-invalid | **abort(403)**（F-6）・404 | 該当なし |
+| 31 | task.time_tracking | 管理者+作成者+担当者 | empty_state（記録0） | is-invalid（hours） | **abort(403)**（F-6）・404 | 該当なし |
+| 36 | report.index | 自分のデータのみ | **empty_state に変更**（現行は 0 表示） | × | × | 該当なし |
+| 37 | report.weekly | 自分のみ | **empty_state に変更**＋条件アラート | × | × | **spinner**（Day29 HTMX・hx-get 中のみ・mock 22） |
+| 38 | search.index | 自タスク+アクセス可PJ（見た目共通） | empty_state（0件・初期状態） | is-invalid | × | 該当なし |
+
+- **POST-only の 13 ルート**: 画面なし。権限なしは F-6 の「処理の拒否 = flash＋安全な画面へ redirect」に統一（現行どおり）。
+- **`/health`（#2）**: JSON なのでデザイン対象外。
+- **base.html・errors/error.html**: 配布物。デザインは `mock/_nav.html`（ナビ）と `mock/20・21`（エラーページ）。
+- **空きマスの残数: 0**（R-1 の条件）。F-6 の「GET 権限なし → abort(403)」への統一で 403 が出る行は design-spec §6 の対象ルートに限る。

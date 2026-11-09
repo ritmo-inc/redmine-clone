@@ -1,0 +1,17 @@
+{# filepath: app/templates/components/status_badge.html #}
+{#
+  ステータスバッジ。モデルの status（"todo" / "in_progress" / "done" / "completed"）を
+  日本語ラベルと色に対応させて出す。タスクとプロジェクトで共通。
+  呼び方:
+    {{ status_badge(task.status) }}
+    {{ status_badge(project.status) }}
+#}
+{% macro status_badge(status) %}
+{% set label, cls = {
+  "todo": ("未着手", "status-todo"),
+  "in_progress": ("進行中", "status-doing"),
+  "done": ("完了", "status-done"),
+  "completed": ("完了", "status-done"),
+}.get(status, (status, "status-todo")) %}
+<span class="status-badge {{ cls }}">{{ label }}</span>
+{% endmacro %}
