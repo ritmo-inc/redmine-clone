@@ -76,7 +76,15 @@ redmine-clone/
 
 ```python
 # filepath: app/routes/project.py
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    url_for,
+)
 from flask_login import current_user, login_required
 
 from app import db
