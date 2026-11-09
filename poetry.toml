@@ -4,14 +4,8 @@ in-project = true
 
 [installer]
 parallel = true
-no-binary = []
-modern-installation = true
 
 [repositories]
 [repositories.pypi]
 url = "https://pypi.org/simple"
 default = true
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"

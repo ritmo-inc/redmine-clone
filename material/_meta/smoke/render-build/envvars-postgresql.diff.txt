@@ -1,0 +1,6 @@
+2c2,4
+< PYTHON_VERSION	value	3.11.11
+---
+> PYTHON_VERSION	value	3.14.6
+> POETRY_VERSION	value	2.5.1
+> POETRY_VIRTUALENVS_CREATE	value	false

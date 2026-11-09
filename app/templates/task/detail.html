@@ -1,230 +1,108 @@
-{% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %} {%
-block content %}
-<div class="container mt-4">
-  <!-- パンくずリスト -->
-  <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item">
-        <a href="{{ url_for('main.home') }}" class="text-decoration-none">
-          <i class="fas fa-home"></i> ホーム
-        </a>
-      </li>
-      <li class="breadcrumb-item">
-        <a href="{{ url_for('task.list') }}" class="text-decoration-none">
-          <i class="fas fa-tasks"></i> タスク一覧
-        </a>
-      </li>
-      <li class="breadcrumb-item active" aria-current="page">
-        {{ task.title }}
-      </li>
-    </ol>
+{% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<div class="page">
+  <nav class="breadcrumb">
+    <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
+    <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
+    <span class="breadcrumb-item active">{{ task.title }}</span>
   </nav>
 
-  <div class="row">
-    <div class="col-md-8">
-      <!-- タスク詳細 -->
-      <div class="card shadow-sm mb-4">
-        <div
-          class="card-header bg-light d-flex justify-content-between align-items-center py-3"
-        >
-          <h1 class="h4 mb-0">
-            {{ task.title }}
-            <span
-              class="badge {% if task.status_id == 1 %}bg-secondary{% elif task.status_id == 2 %}bg-primary{% elif task.status_id == 3 %}bg-success{% endif %} ms-2"
-            >
-              {% if task.status_id == 1 %}未着手{% elif task.status_id == 2 %}進行中{% elif task.status_id == 3 %}完了{% else %}未設定{% endif %}
-            </span>
-          </h1>
-          <div class="btn-group">
-            {% if task.user_id == current_user.id or current_user.is_admin %}
-            <a
-              href="{{ url_for('task.edit', task_id=task.id) }}"
-              class="btn btn-outline-primary btn-sm"
-            >
-              <i class="fas fa-edit"></i> 編集
-            </a>
-            <form
-              action="{{ url_for('task.delete', task_id=task.id) }}"
-              method="post"
-              class="d-inline"
-            >
-              <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-              />
-              <button
-                type="submit"
-                class="btn btn-outline-danger btn-sm"
-                onclick="return confirm('このタスクを削除してもよろしいですか？');"
-              >
-                <i class="fas fa-trash"></i> 削除
-              </button>
-            </form>
-            {% endif %}
-          </div>
-        </div>
-        <div class="card-body">
-          <!-- タスクの内容 -->
-          <div class="mb-4">
-            <h6 class="text-muted mb-3">
-              <i class="fas fa-align-left"></i> タスクの内容
-            </h6>
-            <div class="p-3 bg-light rounded">
-              {{ task.description|default('内容なし', true)|nl2br }}
-            </div>
-          </div>
-
-          <!-- メタ情報 -->
-          <div class="row g-3">
-            <!-- プロジェクト -->
-            <div class="col-md-6">
-              <h6 class="text-muted mb-2">
-                <i class="fas fa-project-diagram"></i> プロジェクト
-              </h6>
-              {% if task.project %}
-              <a
-                href="{{ url_for('project.detail', project_id=task.project.id) }}"
-                class="text-decoration-none"
-              >
-                {{ task.project.title }}
-              </a>
-              {% else %}
-              <span class="text-muted">未設定</span>
-              {% endif %}
-            </div>
-
-            <!-- 優先度 -->
-            <div class="col-md-6">
-              <h6 class="text-muted mb-2">
-                <i class="fas fa-flag"></i> 優先度
-              </h6>
-              <span
-                class="badge {% if task.priority_id == 1 %}bg-info{% elif task.priority_id == 2 %}bg-warning{% elif task.priority_id == 3 %}bg-danger{% endif %}"
-              >
-                {% if task.priority_id == 1 %}低{% elif task.priority_id == 2 %}中{% elif task.priority_id == 3 %}高{% else %}未設定{% endif %}
-              </span>
-            </div>
-
-            <!-- 担当者 -->
-            <div class="col-md-6">
-              <h6 class="text-muted mb-2">
-                <i class="fas fa-user"></i> 担当者
-              </h6>
-              {% if task.assignee %}
-              <span>{{ task.assignee.name }}</span>
-              {% else %}
-              <span class="text-muted">未割当</span>
-              {% endif %}
-            </div>
-
-            <!-- 期限 -->
-            <div class="col-md-6">
-              <h6 class="text-muted mb-2">
-                <i class="fas fa-calendar"></i> 期限
-              </h6>
-              {% if task.due_at %}
-              <span>{{ task.due_at.strftime('%Y-%m-%d') }}</span>
-              {% else %}
-              <span class="text-muted">未設定</span>
-              {% endif %}
-            </div>
-
-            <!-- 進捗セクションをYAGNIの法則に従って削除 -->
-          </div>
-        </div>
-      </div>
-
-      <!-- タイムログ -->
-      {% if task.user_id == current_user.id %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light py-3">
-          <h5 class="mb-0"><i class="fas fa-clock"></i> 作業時間</h5>
-        </div>
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              {% if task.start_at %}
-              <span class="text-success">
-                <i class="fas fa-play-circle"></i> 作業中
-              </span>
-              <small class="text-muted ms-2">
-                {{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から
-              </small>
-              {% else %}
-              <span class="text-muted">
-                <i class="fas fa-stop-circle"></i> 停止中
-              </span>
-              {% endif %}
-            </div>
-            <div>
-              {% if task.start_at %}
-              <form
-                action="{{ url_for('task.stop_task', task_id=task.id) }}"
-                method="post"
-                class="d-inline"
-              >
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="{{ csrf_token() }}"
-                />
-                <button type="submit" class="btn btn-warning btn-sm">
-                  <i class="fas fa-stop"></i> 停止
-                </button>
-              </form>
-              {% else %}
-              <form
-                action="{{ url_for('task.start_task', task_id=task.id) }}"
-                method="post"
-                class="d-inline"
-              >
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="{{ csrf_token() }}"
-                />
-                <button type="submit" class="btn btn-success btn-sm">
-                  <i class="fas fa-play"></i> 開始
-                </button>
-              </form>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="page-header">
+    <h1 class="page-title">
+      {{ task.title }}
+      <span class="status-badge status-{{ task.status_badge_color }}">{{ task.status_label }}</span>
+    </h1>
+    <div class="page-actions">
+      {% if can_edit %}
+      <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">編集</a>
+      <form action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        {% if task.status.value == "done" %}
+        <input type="hidden" name="status" value="in_progress" />
+        <button type="submit" class="btn btn-outline-warning btn-sm">再開する</button>
+        {% else %}
+        <input type="hidden" name="status" value="done" />
+        <button type="submit" class="btn btn-outline-success btn-sm">完了にする</button>
+        {% endif %}
+      </form>
+      {% endif %}
+      {% if can_delete %}
+      <form action="{{ url_for('task.delete', task_id=task.id) }}" method="post"
+        onsubmit="return confirm('このタスクを削除してもよろしいですか？')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn btn-outline-danger btn-sm">削除</button>
+      </form>
       {% endif %}
     </div>
-
-    <div class="col-md-4">
-      <!-- タスクメタデータ -->
-      <div class="card shadow-sm sticky-top" style="top: 1rem">
-        <div class="card-body">
-          <h5 class="h6 mb-4"><i class="fas fa-info-circle"></i> タスク情報</h5>
-          <div class="mb-3">
-            <small class="text-muted d-block mb-2">作成者</small>
-            <span>
-              <i class="fas fa-user-edit"></i>
-              {{ task.creator.name if task.creator else '不明' }}
-            </span>
-          </div>
-          <div class="mb-3">
-            <small class="text-muted d-block mb-2">作成日時</small>
-            <span>
-              <i class="fas fa-calendar-plus"></i>
-              {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}
-            </span>
-          </div>
-          <div class="mb-3">
-            <small class="text-muted d-block mb-2">更新日時</small>
-            <span>
-              <i class="fas fa-calendar-check"></i>
-              {{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
+
+  <div class="panel">
+    {{ task.description|default('内容なし', true)|nl2br }}
+  </div>
+
+  <table class="table detail-table detail-aside mb-4">
+    <tr><th>優先度</th><td><span class="status-badge status-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
+    <tr><th>担当者</th><td>{{ task.assignee.name if task.assignee else '未割当' }}</td></tr>
+    <tr><th>期限</th><td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</td></tr>
+    <tr><th>作業時間</th><td>{{ task.time_spent|format_time }}</td></tr>
+    <tr><th>作成者</th><td>{{ task.creator.name if task.creator else '不明' }}</td></tr>
+    <tr><th>作成日時</th><td>{{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+    <tr><th>更新日時</th><td>{{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+  </table>
+
+  {% if can_edit %}
+  <h2 class="section-title">作業時間</h2>
+  <div class="panel d-flex flex-wrap gap-2 align-items-center">
+    {% if task.start_at %}
+    <span class="doing-mark">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
+    <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-warning btn-sm">停止</button>
+    </form>
+    {% else %}
+    <span class="text-muted">停止中</span>
+    <form action="{{ url_for('task.start_task', task_id=task.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-success btn-sm">開始</button>
+    </form>
+    {% endif %}
+    {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
+    <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="minutes" value="{{ minutes }}" />
+      <button type="submit" class="btn btn-outline-secondary btn-sm">{{ label }}</button>
+    </form>
+    {% endfor %}
+    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm">作業時間を記録</a>
+  </div>
+  {% endif %}
+
+  <h2 class="section-title">コメント</h2>
+  {% for comment in comments %}
+  <div class="comment d-block">
+    <strong class="comment-author"><span class="user-avatar avatar-sm">{{ comment.user.name[0] }}</span>{{ comment.user.name }}</strong>
+    <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    {% if comment.can_edit(current_user) %}
+    <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
+    {% endif %}
+    {% if comment.can_delete(current_user) %}
+    <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}" class="d-inline"
+      onsubmit="return confirm('本当にこのコメントを削除しますか？')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-link btn-sm text-danger">削除</button>
+    </form>
+    {% endif %}
+    <div class="comment-body mt-1">{{ comment.content|nl2br }}</div>
+  </div>
+  {% else %}
+  <p class="text-muted">まだコメントはありません。</p>
+  {% endfor %}
+
+  <form action="{{ url_for('comment.add_comment') }}" method="post" class="form-card mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="task_id" value="{{ task.id }}" />
+    <textarea name="content" class="form-control mb-2" rows="3" placeholder="コメントを入力..." required></textarea>
+    <button type="submit" class="btn btn-primary">コメント投稿</button>
+  </form>
 </div>
 {% endblock %}

@@ -1,138 +1,189 @@
 import os
-from datetime import timedelta
-from typing import Any, Dict, Optional, Tuple, Union, cast
+import re
 
-from flask import Flask, flash, redirect, render_template, url_for
+from dotenv import load_dotenv
+from flask import Flask, current_app
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
-from markupsafe import Markup
-from sqlalchemy.exc import SQLAlchemyError
-from werkzeug.exceptions import HTTPException
-from werkzeug.wrappers.response import Response
+from markupsafe import Markup, escape
+from sqlalchemy.orm import DeclarativeBase
 
+from app.core.error_handler import register_error_handlers
 from app.logging_config import setup_logging
-from app.security import SecurityMiddleware
+
+
+# db.Model は実行時に作られるクラスで、mypy が親クラスとして扱えない。
+# DeclarativeBase を継承した Base を SQLAlchemy(model_class=Base) に渡し、モデルは Base を継承する
+class Base(DeclarativeBase):
+    pass
+
 
 # データベースとログインマネージャーの初期化
-db: SQLAlchemy = SQLAlchemy()
+db: SQLAlchemy = SQLAlchemy(model_class=Base)
 login_manager: LoginManager = LoginManager()
-login_manager.login_view = "user.login"  # Blueprint名を正しく設定
+login_manager.login_view = "user.login"
 login_manager.login_message = "このページにアクセスするにはログインが必要です。"
 login_manager.login_message_category = "warning"
-migrate: Migrate = Migrate()
-security: SecurityMiddleware = SecurityMiddleware()
+# render_as_batch: SQLite は ALTER TABLE でできることが少ないので、列の変更を「作り直してコピー」の形で生成させる
+migrate: Migrate = Migrate(render_as_batch=True)
 csrf: CSRFProtect = CSRFProtect()
 
 
-def create_app(config_object: Optional[Dict[str, Any]] = None) -> Flask:
-    app = Flask(__name__)
+# PostgreSQL に使うドライバ（pyproject.toml の psycopg[binary]）
+POSTGRES_DRIVER = "psycopg"
+_URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*")
 
-    # 基本設定
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "default-development-key")
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=1)
-    app.config["SESSION_COOKIE_SECURE"] = not app.debug
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB
-    app.config["ITEMS_PER_PAGE"] = 20
 
-    # データベース設定
-    if app.testing:
-        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
-        app.config["WTF_CSRF_ENABLED"] = False
+def normalize_database_url(database_url: str, project_root: str) -> str:
+    # sqlite:/// の相対パスは、起動した場所ではなくプロジェクト直下を起点にする
+    if database_url in ("sqlite://", "sqlite:///:memory:"):
+        return database_url
+    if database_url.startswith("sqlite:///"):
+        db_path = database_url[len("sqlite:///") :]
+        if not os.path.isabs(db_path):
+            db_path = os.path.join(project_root, db_path)
+        return f"sqlite:///{db_path}"
+    return _postgres_url(database_url)
+
+
+def _postgres_url(database_url: str) -> str:
+    # postgres:// は SQLAlchemy 1.4 で削除され、ドライバ名の無い postgresql:// は SQLAlchemy 2.0 では
+    # 入れていない psycopg2 を選ぶ。どちらも postgresql+psycopg:// に書き換え、それ以外はエラーにする
+    scheme, separator, rest = database_url.partition("://")
+    if separator and scheme in ("postgres", "postgresql"):
+        return f"postgresql+{POSTGRES_DRIVER}://{rest}"
+    if separator and scheme == f"postgresql+{POSTGRES_DRIVER}":
+        return database_url
+    # "://" が無い URL では partition が URL 全体を scheme に返し、パスワードも含まれる。
+    # スキームとして読める形（RFC 3986 の ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )）の
+    # ときだけ文面に入れる
+    if separator and _URL_SCHEME.fullmatch(scheme):
+        shown = f"スキーム {scheme!r} "
     else:
-        # 絶対パスを使用してデータベースファイルを指定
-        base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-        instance_dir = os.path.join(base_dir, "instance")
-        db_path = os.path.join(instance_dir, "site.db")
+        shown = "値（スキームを読み取れない形）"
+    raise ValueError(
+        f"DATABASE_URL の{shown}には対応していません。"
+        f"sqlite:/// か postgresql:// で始まる URL を設定してください。"
+    )
 
-        # インスタンスディレクトリが存在することを確認
-        os.makedirs(instance_dir, exist_ok=True)
 
-        # データベースファイルが存在することを確認
-        if not os.path.exists(db_path):
-            try:
-                open(db_path, "w").close()
-                os.chmod(db_path, 0o666)
-                print(f"Created database file at {db_path}")
-            except Exception as e:
-                print(f"Warning: Could not create database file: {e}")
+def create_app(config_object=None, instance_path=None):
+    # .envファイルを読み込む
+    load_dotenv()
 
-        # データベースURLを設定
-        app.config["SQLALCHEMY_DATABASE_URI"] = (
-            os.environ.get("DATABASE_URL") or f"sqlite:///{db_path}"
-        )
+    app = Flask(__name__, instance_path=instance_path)
 
-        print(f"Database path: {db_path}")
-        print(f"Database URL: {app.config['SQLALCHEMY_DATABASE_URI']}")
+    # 基本設定（config.py の Config）。そのあと環境で決まる値を足す
+    app.config.from_object("config.Config")
+    # セキュリティ上重要: 本番環境では必ず環境変数で強力なキーを設定してください
+    app.config["SECRET_KEY"] = os.environ.get(
+        "SECRET_KEY", "dev-key-change-in-production-warning"
+    )
+    # HTTPS のときだけ Cookie を送る（flask run --debug の http://127.0.0.1 では送れるよう外す）
+    app.config["SESSION_COOKIE_SECURE"] = not app.debug
 
-    # config_objectが指定されている場合は設定を上書き
-    if config_object:
+    # config_object（テストの設定など）が指定されていれば上書きする
+    if isinstance(config_object, dict):
         app.config.update(config_object)
+    elif config_object is not None:
+        app.config.from_object(config_object)
+
+    # データベース設定（config_object に SQLALCHEMY_DATABASE_URI があればそれを、
+    # 無ければ環境変数 DATABASE_URL を使う。どちらも無ければ instance/site.db）
+    os.makedirs(app.instance_path, exist_ok=True)
+    project_root = os.path.dirname(os.path.dirname(__file__))
+    database_url = app.config.get("SQLALCHEMY_DATABASE_URI") or os.environ.get(
+        "DATABASE_URL"
+    )
+    if database_url:
+        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(
+            database_url, project_root
+        )
+    else:
+        db_path = os.path.join(app.instance_path, "site.db")
+        app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
 
     # 基本設定の初期化
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
-    security.init_app(app)
     csrf.init_app(app)
 
-    with app.app_context():
-        db.create_all()
-        app.logger.info("Database tables created")
+    # 403・404・500 のエラーページ
+    register_error_handlers(app)
+
+    # モデルのインポート（マイグレーション実行のため）
+    from app import models
 
     # ロギング設定
-    setup_logging(app)
-
-    # エラーハンドリング
-    @app.errorhandler(404)
-    def not_found_error(error: HTTPException) -> Tuple[str, int]:
-        return render_template("errors/404.html"), 404
-
-    @app.errorhandler(500)
-    def internal_error(error: HTTPException) -> Tuple[str, int]:
-        db.session.rollback()
-        app.logger.error(f"500 Error: {error}", exc_info=True)
-        return render_template("errors/500.html"), 500
+    if not app.debug and not app.testing:
+        setup_logging(app)
 
     # nl2brフィルターの追加
     @app.template_filter("nl2br")
-    def nl2br_filter(text: Optional[str]) -> Union[str, Markup]:
+    def nl2br_filter(text):
         if not text:
             return ""
-        return Markup(text.replace("\n", "<br>"))
+        # 先に escape してから <br> を足す。escape しないまま Markup にすると、
+        # 入力に含まれる <script> がそのまま HTML として出てしまう
+        lines = str(text).split("\n")
+        return Markup("<br>").join(escape(line) for line in lines)
 
-    # Blueprint登録
-    from app.main.route import main
-    from app.project.route import project_bp
-    from app.task.route import task_bp
-    from app.timelog.route import timelog_bp
-    from app.user.route import user_bp
+    # 時間フォーマット用フィルター
+    @app.template_filter("format_time")
+    def format_time_filter(minutes):
+        if not minutes:
+            return "0:00"
+        minutes = int(
+            minutes
+        )  # time_spent は Float 列なので、表示の前に整数の分にそろえる
+        hours = minutes // 60
+        mins = minutes % 60
+        return f"{hours}:{mins:02d}"
 
+    from app.routes.comment import comment_bp
+    from app.routes.dashboard import dashboard_bp
+    from app.routes.main import main_bp
+    from app.routes.project import project_bp
+    from app.routes.report import report_bp
+    from app.routes.search import search_bp
+    from app.routes.task import task_bp
+    from app.routes.user import user_bp
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(dashboard_bp)
     app.register_blueprint(user_bp)
-    app.register_blueprint(main)
-    app.register_blueprint(task_bp, url_prefix="/task")
-    app.register_blueprint(project_bp, url_prefix="/projects")
-    app.register_blueprint(timelog_bp)
+    app.register_blueprint(comment_bp)
+    app.register_blueprint(project_bp)
+    app.register_blueprint(task_bp)
+    app.register_blueprint(report_bp)
+    app.register_blueprint(search_bp)
 
-    # ルートルート
-    @app.route("/")
-    def root() -> Response:
-        return redirect(url_for("main.home"))
+    # CLIコマンドの登録
+    @app.cli.command()
+    def seed() -> None:
+        from app.seed import seed_test_data
+
+        seed_test_data()
+        app.logger.info("シードデータを作成しました")
 
     return app
 
 
 # ユーザーローダーの設定
-@login_manager.user_loader  # type: ignore
-def load_user(user_id: str) -> Optional[Any]:  # 型アノテーションを修正
-    # ここでUserモデルを直接インポートして使用
-    from app.user.model import User
+@login_manager.user_loader
+def load_user(user_id):
+    from app.models.user import User
 
     try:
-        return User.query.get(int(user_id))
-    except Exception:
+        return db.session.get(User, int(user_id))
+    except (ValueError, TypeError) as e:
+        # ユーザーIDが不正な形式の場合
+        current_app.logger.warning(f"Invalid user_id format: {user_id}, error: {e}")
+        return None
+    except Exception as e:
+        # その他のデータベースエラーなど（重複除去）
+        current_app.logger.error(f"Error loading user {user_id}: {e}")
         return None

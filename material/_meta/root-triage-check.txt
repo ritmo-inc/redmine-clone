@@ -1,0 +1,11 @@
+git ls-files | grep -v / : 22 件
+表の行: 27 行（削除以外 22、削除 5）
+表に無い tracked ファイル: 0 件 
+表では残すのに tracked でないファイル: 0 件 
+表では削除なのに tracked のままのファイル: 0 件 
+表で重複している行: 0 件 
+削除したファイルへの参照（git grep -nE 'TUTORIAL_SYSTEM|Taskfile|init_db\.py|setup\.py|wsgi\.py'）:
+  material/_meta/（作業記録、数えない）: 16 件
+  material/ 直下の旧教材（Phase 4 末に削除、数えない）: 18 件
+  それ以外: 0 件
+✅ ルート直下の仕分けと実物が一致し、削除したファイルへの参照は 0 件

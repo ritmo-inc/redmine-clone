@@ -1,0 +1,6 @@
+{"out": "material/30days-curriculum/screenshots/day17/flask-run.png", "width": 1100, "style": "plain",
+ "lines": [["$ ", "poetry run flask run --debug", "prompt"],
+  ["127.0.0.1 - - [31/Oct/2026 07:21:00] \"GET /projects/ HTTP/1.1\" 200 -"],
+  ["127.0.0.1 - - [31/Oct/2026 07:21:00] \"GET /projects/1/ HTTP/1.1\" 200 -"],
+  ["127.0.0.1 - - [31/Oct/2026 07:21:01] \"GET /projects/ HTTP/1.1\" 200 -"],
+  ["127.0.0.1 - - [31/Oct/2026 07:21:01] \"GET /projects/1/ HTTP/1.1\" 403 -", "red"]]}

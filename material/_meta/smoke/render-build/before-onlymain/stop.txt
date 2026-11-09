@@ -1,0 +1,6 @@
+pg_ctl stop の後、kill -0 4508:
+postgres pid 4508 は消えた
+ps -o pid,cmd -p 4508:
+  PID CMD
+(該当なし)
+作業ツリーの status は実行前と同じ

@@ -1,0 +1,2 @@
+start pid=4881（pgid も同じ）を TERM で止めた後、pgrep -g 4881:
+pgid 4881 のプロセスは 0 件

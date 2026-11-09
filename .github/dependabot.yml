@@ -1,0 +1,34 @@
+version: 2
+updates:
+  # Pythonセキュリティアップデート（脆弱性チェック）
+  - package-ecosystem: 'pip'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+      day: 'saturday'
+      time: '09:00'
+      timezone: 'Asia/Tokyo'
+    open-pull-requests-limit: 5
+    labels:
+      - 'security'
+    vulnerability-alerts: true
+    allow:
+      - dependency-type: 'all'
+        update-types: ['security']
+
+  # GitHub Actions のセキュリティアップデート
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+      day: 'saturday'
+      time: '09:00'
+      timezone: 'Asia/Tokyo'
+    open-pull-requests-limit: 3
+    labels:
+      - 'security'
+      - 'github-actions'
+    vulnerability-alerts: true
+    allow:
+      - dependency-type: 'all'
+        update-types: ['security']

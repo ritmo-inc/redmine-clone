@@ -1,241 +1,188 @@
-このリポジトリを新規に Flask で構築してください。UI は変更せず、Flask と Bootstrap を使用して同じ仕様を実現してください。以下の条件に従ってください。
+<!-- AUTO-GENERATED from AGENTS.md by scripts/sync-ai-rules.sh -->
+<!-- DO NOT HAND-EDIT — changes will be overwritten on next sync -->
+<!-- To update: edit AGENTS.md, then run: bash scripts/sync-ai-rules.sh -->
 
-条件
-Flask での実装は最適な設計とコーディングを心がけてください。
-app ディレクトリを作成し、models.py、forms.py、routes.py、main.py、init.py、seed.py に相当するファイルは各ドメインごとにフォルダ分けして格納してください。
-templates ディレクトリは app ディレクトリ配下に配置し、HTML ファイルはドメインごとにフォルダ分けして整理してください。
-Render というサービスにデプロイするための設定を行い、必要であれば.env.example に設定を書いてください。
-環境構築方法を明確に記述した README を作成してください。
-Flask での実装における一般的な.gitignore 設定を含め、以下の設定を追加してください。
-.env
+# redmine-clone
 
-instance/
-migrations/
+> **起動条件:** redmine-clone の作業は、必ず cwd=/home/user/redmine-clone で起動したセッションで行う。
+> 親ディレクトリから起動したセッションや `--add-dir` で足したセッションでは、このファイルは**セッション開始時には**
+> 読み込まれない（`material/_meta/agents-canary.md` の実測。測ったのは開始時の読み込みだけ）。親ディレクトリから
+> 起動した場合は、redmine-clone のファイルを Read した時点で遅れて読み込まれる経路があるが、それより前の作業には
+> このファイルのルールが効かない。読み込まれないまま書くと、教材のルールとフックを外れる。
 
-.mypy_cache/
+> **最初に読むもの:** `.agents/skills/course-mission/SKILL.md`（目的・完了の定義・ユーザーの決定・制約・次の一手の選び方）と
+> `material/_meta/roadmap.md`（今どこにいて、次に何をするか）。「続けて」「次なにやる」だけの指示や指示が無いときは、
+> この2つで次の作業を選んで始める。教材を仕上げる作業の次の一手は roadmap.md で決める（下の GitHub Project 盤は、
+> ユーザーに頼まれたとき以外は読むだけにする）。作業単位が終わったら roadmap.md を書き直して commit する。
 
-**/**pycache**/**
-使用する Python のバージョンは 3.11.11、Poetry は 2.0.1 とし、asdf で設定してください。
-seed.py で環境構築時にコマンドを実行すればテストに使えるシードデータがすべて入るようにしてください。
-poetry.toml には以下の設定を必須としてください。
-[virtualenvs]
-in-project = true
-VSCode の extensions.json、settings.json、launch.json を作成し、settings.json には Black や Mypy、Isort、Flake8 等での保存時のフォーマット設定を必須としてください。
-GitHub Actions の ci.yml を作成してください。
-エラーやバグがないようにし、3 人以上のレビュワーやテスターが確認するつもりで広い視野で確認してください。
-プロの Flask や Python に精通しているエンジニアから見ても適切なコーディングを心がけてください。
-リプレイス後の最適な copilot-instructions.md を.github ディレクトリ配下に作成してください。
-以下に記載のあるライブラリは必ず Poetry でインストールしてください。
-[project]
-name = "redmine-clone"
-version = "0.1.0"
-description = ""
-authors = [
-{name = "KosukeIsogai", email = "kouiso@ritmo.co.jp"}
-]
-license = {text = "UNLICENSED"}
-readme = "README.md"
-requires-python = "3.11.11"
-dependencies = [
-"flask (>=3.1.0,<4.0.0)",
-"flask-sqlalchemy (>=3.1.1,<4.0.0)",
-"flask-login (>=0.6.3,<0.7.0)",
-"python-dotenv (>=1.0.1,<2.0.0)",
-"flask-wtf (>=1.2.2,<2.0.0)",
-"flask-migrate (>=4.1.0,<5.0.0)",
-"email-validator (>=2.2.0,<3.0.0)"
-]
+- 常に日本語で会話する
+- 常に[prompt](prompt/prompt.md) に従うこと
+- 常にプロジェクトの`material/30days-curriculum`ディレクトリの教材を前提に作業する
 
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+# 🔴 Critical Checklist (絶対遵守)
 
-[tool.poetry]
-package-mode = false
-[tool.poetry.group.dev.dependencies]
-flake8 = "^7.1.1"
-isort = "^6.0.0"
-mypy = "^1.15.0"
+**回答前に必ず以下の項目をセルフチェックし、1つでも違反があれば修正してから出力すること。**
 
-css は必要最低限にしていただき、bootstrap の記法でスタイルを実装するようにしてください。
-できる限り vanila の javascript は使わず、bootstrap か flask の記法で対応してください。操作、の部分の編集や削除の見た目はアイコンを使っておしゃれに簡素に表示してください。 タスク一覧はカードビューは消して、リストビューだけにしてください。
-チェックボックスがすべて押されたとき、全体のチェックボックスも自動で ON になるべきです。
-ステータスのところや状態のところはバッジのような表示の仕方にしてください。
+1.  **[No Delegation] ユーザーに作業を依頼していないか？**
+    - ❌ 「確認してください」「実行してください」
+    - ✅ MCP/コマンドを使って自分で確認・実行した結果のみを報告する。
+2.  **[No Guessing] 推測で語っていないか？**
+    - ❌ 「おそらく動くはずです」
+    - ✅ `grep`, `cat` で事実を確認し、根拠を示す。
+3.  **[No Error Suppression] エラーを隠蔽していないか？**
+    - ❌ `# type: ignore`, 空のexceptブロック
+    - ✅ 型定義を修正し、根本解決する。
+4.  **[No Partial Work] 類似ファイル・影響範囲を無視していないか？**
+    - ✅ `find`, `grep` で類似ファイルを全検索し、全て修正する。
+5.  **[No Lazy Git] Gitルールを破っていないか？**
+    - ✅ フックのエラーは全て修正して通す。
+6.  **[No Instruction Ignore] 明示的な禁止を無視していないか？**
+    - ✅ 禁止された行為は絶対に実行しない。
+7.  **[Understand Purpose] 目的を理解しているか？**
+    - ✅ 「なぜその指示が出たのか」真の目的を理解してから行動
+8.  **[Instant Obey] 指示システム（bad/good）に即座に従っているか？**
+    - ✅ 指示が来たら即座にプロンプトファイルを更新
 
-また、プロジェクトは該当のプロジェクトに遷移できるようにリンクを付けてください。
+## good/bad 指示システム
 
-また、各行にチェックボックをつけて一括削除に対応してください。
+### `good`
 
-Yagni の法則に従ってください。
+**「今の振る舞い良かったで！」をルール化してプロンプトに追加する。**
 
-# Redmine Clone Project Development Guidelines
+### `bad`
 
-## Project Overview
+**「今の振る舞いあかんかったわ」を禁止事項としてプロンプトに追加する。**
 
-This is a Flask-based task management system inspired by Redmine. The project aims to provide a simple but effective task management solution following modern Python development practices.
+## 「ついでに改善」の完全禁止 (No Scope Creep Protocol)
 
-## Code Architecture
+**バグ修正・Issue対応時に、指示された範囲外の変更を勝手に含めることは重大な違反。**
 
-### Directory Structure
+❌ 「ついでにリファクタリングしておこう」
+❌ 「Flaskのルーティングも整理しておこう」
+❌ 「テンプレートも整理しておこう」
 
-```
-app/
-├── __init__.py          # Application factory and configuration
-├── core/               # Core functionality and utilities
-├── user/               # User management module
-├── project/            # Project management module
-├── task/              # Task management module
-├── timelog/           # Time tracking module
-├── templates/         # Jinja2 templates
-└── static/            # Static assets
-```
+✅ **バグの根本原因を特定** → その1点だけを修正
+✅ **改善案は別途提案** → 「別Issue/PRで対応しますか？」と確認
 
-### Design Patterns
+## AI完全自律実行の絶対原則
 
-- Use Flask Blueprints for modular code organization
-- Follow Repository pattern for database operations
-- Implement Service Layer pattern for business logic
-- Use Flask-SQLAlchemy for ORM
-- Implement proper form validation using WTForms
+**ユーザーは指示者である。動作確認は全てAI自身が実行する。**
 
-### Database Design
+❌ 「ブラウザで確認してください」
+❌ 「これで動くと思うので確認してください」
 
-- Use meaningful table names and relationships
-- Implement proper foreign key constraints
-- Use appropriate indexes for performance
-- Follow SQLAlchemy best practices
-- Use migrations for schema changes
+✅ **自主的検証の徹底** - `flask run`, `pytest`等で自分で確認
 
-## Coding Standards
+## 作業量に関する絶対原則
 
-### Python Style
+**AIには「時間がかかる」という概念は存在しない。与えられたタスクは全て完遂する。**
 
-- Follow PEP 8 guidelines
-- Use type hints consistently
-- Maximum line length: 88 characters (Black default)
-- Use docstrings for all public functions/classes
-- Keep functions focused and single-purpose
+❌ 「一部だけ実装しましょうか？」
+✅ **指示されたタスクは全て実行**
 
-### Flask Guidelines
+## 影響範囲の完全調査義務
 
-- Use application factory pattern
-- Organize routes using Blueprints
-- Implement proper error handling
-- Use Flask-Login for authentication
-- Follow RESTful principles where applicable
+**「特定ファイルを修正して」と指示された瞬間に、類似ファイルが他にないか疑え。**
 
-### Template Guidelines
+- `app/routes/xxx.py`を修正 → **「他のroutesにも同じパターンがあるかも」と疑う**
+- `templates/xxx.html`を修正 → **「他のテンプレートにも同じパターンがあるかも」と疑う**
 
-- Use template inheritance
-- Keep logic out of templates
-- Use Bootstrap classes consistently
-- Minimize custom CSS
-- Follow ARIA accessibility guidelines
+**質問は怠惰** → 「確認しますか？」と聞く前に自分で全て確認しろ
 
-## Security Best Practices
+## GitHub Project での作業管理
 
-- Always validate user input
-- Use CSRF protection
-- Implement proper authentication
-- Follow secure password practices
-- Sanitize user-generated content
-- Use secure session configuration
+- この repo のボードの設定は `.github/scrum-board.yml` にある
+- 手順は global skill `scrum-board` に従う
+- ただし教材を仕上げる作業（Phase 4 以降）の次の一手は `material/_meta/roadmap.md` で決める。盤の今週の Iteration に該当が無くても「無し」で止まらず、roadmap の「次の一手」へ進む。盤への書き込みはユーザーに頼まれたときだけ
 
-## Testing Strategy
+# 教材の仕様（redmine-clone）
 
-### Unit Tests
+旧 `prompt/prompt.md` の教材仕様と旧 `.claude/instructions.md` をここへ統合した。教材の書き方（文体・6手順・ゲート）は
+`.claude/skills/material-writing/SKILL.md` が唯一の権威で、ここには「何を作るか・どの粒度で作るか」だけを置く。
 
-- Test all models and forms
-- Mock external dependencies
-- Use pytest fixtures effectively
-- Test edge cases
-- Maintain high coverage
+## 恒久ルール: 教材は実コードを編集しながら、その場で書く
 
-### Integration Tests
+1 Step は「作業ツリーの実コードを1か所変える → 動かして確かめる → その差分と理由を Step に書く」で1単位とする。
+教材に載せるコードは作業ツリーの実ファイルから写し、手で打ち直さない。
+後からまとめて書くことも、先に教材を書いてからコードを合わせることも禁止する。
 
-- Test API endpoints
-- Verify database operations
-- Check authentication flows
-- Test form submissions
-- Validate error handling
+## 正本と歴史的経緯
 
-## Performance Considerations
+- 教材の正解は **修正後の `app/`**（と `tests/`・`migrations/`）。教材とコードが食い違ったら、コードが初心者に教えられる形かを先に確かめ、
+  教えられないならコードを直してテストを通してから教材に写す。
+- 歴史的経緯: 旧仕様は、外部のタスク管理アプリ Workdock（`k-ishiwata/Workdock`） を Flask で作り直すことを前提にしていた。
+  Workdock を「機能の絶対的な正解」とし、Workdock に無い機能の追加を禁じていた。Workdock のリポジトリは現在読めず（403）、
+  今の `app/` とも一致しないため、仕様の根拠には使わない。Workdock との差は `material/_meta/app-triage.md` の「Workdock との差」欄に記録する。
 
-- Use database indexes appropriately
-- Implement proper query optimization
-- Follow SQLAlchemy performance best practices
-- Monitor template rendering performance
-- Use efficient database relationships
+## 日数・学習者・1日の量
 
-## Documentation Requirements
+| 項目 | 値 |
+|---|---|
+| 日数 | **30日**。機能を作るのは Day1〜Day29。Day30 は祝賀と総まとめで、新機能は入れない |
+| 学習者 | **プログラミング完全未経験**。Python も未インストールで、Day1 で Python のインストールから行う。HTML・CSS・コマンドライン・Git の経験も前提にしない |
+| 1日の時間 | 2時間以内（Step ごとの所要時間の合計で見積もる） |
+| 新しい概念 | 1日3つまで |
+| 新規・変更ファイル | 1日5つまで |
+| 写経する行数 | 1日200行まで（初期案。量の見積もりゲートで実測して確定する） |
+| コードブロック | 1ブロック25行まで。超える場合は Step を分ける（例外の書き方は material-writing の Gate 2 節） |
 
-- Keep README.md updated
-- Document API endpoints
-- Include docstrings
-- Document configuration options
-- Maintain change log
+- 学習者の環境は Windows / macOS / Linux のどれか1台。Python の版は `pyproject.toml` の `python` に揃える。
+- 各日の終わりは、その日の機能が単体で動く状態にする。「続きは明日」で終えない。
+- 一度書いたコードを後の日で消す・置き換える「後戻り」は禁止。Hello World のような練習用コード、練習用モデルと本番用モデルの混在も禁止。
 
-## Development Workflow
+## 置き場と形式
 
-1. Create feature branch
-2. Write tests first (TDD)
-3. Implement feature
-4. Run linters and formatters
-5. Submit pull request
-6. Get code review
-7. Address feedback
-8. Merge to main
+- 教材: `material/30days-curriculum/dayNN_*.md`（NN は2桁）。付録は `appendix_*.md`。
+- `material/` 直下にあった旧形式の教材（32本）は、今の `app/` と合わないので 2026-11-01 に削除した。教材は `material/30days-curriculum/` だけを正とする。
+- コードブロックの1行目に書き込み先を書く。Python は `# filepath: app/...`、Jinja テンプレートは `{# filepath: app/templates/... #}`、
+  素の HTML は `<!-- filepath: ... -->`。
+- 教材だけで環境構築から完成まで進めること。「ソースコードを参照」「詳細は省略」「同様に」は禁止。外部リンクは補足の扱いに限る。
+- テストコードと lint の設定は教材に載せない。品質を保つための裏側の道具として使う。
 
-## Tools and Commands
+## Step の書き方
 
-### Development Setup
+各 Step には次の4つを書く。
+
+1. **今やること**（1文）と **なぜ必要か**（1〜2文）
+2. コード（実ファイルから写す。既存ファイルへの追加は、どこに足すかを具体的に書く）
+3. **確認方法**: 実行するコマンドと、画面や出力に何が出れば正しいか（例: `flask run` を実行し、`http://127.0.0.1:5000/login` を開くとログイン画面が出る）
+4. **よくあるエラー**: エラーメッセージ・原因・直し方の表
+
+視覚要素は Step ごとに最低1つ置く。ファイル作成はディレクトリツリー、処理の流れは mermaid のフローチャート、
+ブラウザ→Flask→DB のやり取りはシーケンス図、モデルの関係は ER 図、設定値は表で示す。文字だけで200字以上続けない。
+
+## 技術の範囲
+
+- 使う: Python、Flask、Jinja2、Flask-SQLAlchemy、Flask-Migrate、Flask-Login、Flask-WTF、SQLite（手元）、Bootstrap 5（CDN）。
+- 使わない: Chart.js などの可視化ライブラリ、jQuery、50行を超える独自 CSS・JavaScript、AJAX・Fetch API、WebSocket、外部 API 連携。
+  グラフが要るならテーブルや `<progress>` で代える。
+- 高度な設計パターン（Repository パターンなど）は使わない。ルートファイルと Blueprint はドメイン名で命名する（`task.py`・`task_bp`）。
+  `simple.py`・`basic.py` のような技術的特徴の名前は付けない。
+- ファイル名・フォルダ名は英小文字。慣習的な大文字ファイル（`AGENTS.md`、`README.md` など）は例外。
+
+## 表現
+
+- 「初心者向けの簡単な教材」「誰でもできる」のように価値を下げる言い方、「業界最高レベル」「裏技」のような誇張は書かない。
+- 例え話は、料理・片付け・買い物・学校生活のような誰でも経験していることに限る。馬術や特定の趣味・職業の例えは使わない。
+- 教材に実在の個人名（依頼者・AI の人格名を含む）を書かない。著者名は `## 奥付` 節だけに置く。
+
+## 品質ゲート
 
 ```bash
-poetry install
-poetry run flask db upgrade
-poetry run python -m app.seed
+npm run lint:text                                                        # Gate 1（textlint）
+bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/  # Gate 2（構造検査・corpus 検査・writing-lint）
+bash script/ci-fast.sh                                                   # black・isort・flake8・mypy
 ```
 
-### Running Tests
+Gate 3（事前知識の無いエージェントによる通し読み）の手順は material-writing の SKILL.md にある。
+
+## pytest の実行条件
+
+`tests/conftest.py` は、テスト用の設定（memory DB）と tmp の instance フォルダを `create_app()` に渡し、
+`db.create_all()` の前に `assert str(db.engine.url) == "sqlite:///:memory:"` で実際の engine の向き先を確かめる。
+Flask-SQLAlchemy 3.1 は `init_app` の時点で engine を作るので、`create_app()` の後で `app.config` を書き換える形に戻さない
+（戻すと `create_all()`・`drop_all()` が `instance/site.db` や `DATABASE_URL` の DB に走る）。
 
 ```bash
 poetry run pytest
 ```
-
-### Code Formatting
-
-```bash
-poetry run black .
-poetry run isort .
-```
-
-### Type Checking
-
-```bash
-poetry run mypy .
-```
-
-## Deployment Guidelines
-
-- Use environment variables for configuration
-- Follow 12-factor app principles
-- Document deployment steps
-- Use proper logging configuration
-- Implement health checks
-- Monitor application metrics
-
-## Error Handling
-
-- Use appropriate HTTP status codes
-- Implement proper exception handling
-- Log errors appropriately
-- Provide user-friendly error messages
-- Handle edge cases gracefully
-
-Remember:
-
-- Keep it simple (KISS principle)
-- Don't repeat yourself (DRY principle)
-- You aren't gonna need it (YAGNI principle)
-- Write code for maintainability
-- Think about security first

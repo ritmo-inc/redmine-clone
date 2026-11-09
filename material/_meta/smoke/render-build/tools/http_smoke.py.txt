@@ -1,0 +1,81 @@
+"""gunicorn で起動したアプリに HTTP を投げ、ステータスを JSON に残す（依存なし）。
+
+使い方: http_smoke.py <base URL> <healthCheckPath> <出力 JSON>
+匿名で /health・/login・/register を開き、seed の管理者でログインしてから主要 URL を開く。
+"""
+
+import http.cookiejar
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+base, health, out = sys.argv[1:4]
+# 本番設定は SESSION_COOKIE_SECURE=True。Render は https で受けるが、手元は http なので、
+# Secure の付いた Cookie も返すポリシーにする（ブラウザも 127.0.0.1 では Secure の Cookie を送る）。
+class LocalPolicy(http.cookiejar.DefaultCookiePolicy):
+    def return_ok_secure(self, cookie, request):
+        return True
+
+
+jar = http.cookiejar.CookieJar(policy=LocalPolicy())
+opener = urllib.request.build_opener(
+    urllib.request.HTTPCookieProcessor(jar), urllib.request.ProxyHandler({})
+)
+
+
+def fetch(path, data=None):
+    req = urllib.request.Request(base + path, data=data)
+    try:
+        with opener.open(req, timeout=20) as r:
+            return r.status, r.geturl(), r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.geturl(), e.read().decode("utf-8", "replace")
+
+
+results = []
+
+
+def check(path, who):
+    status, final, body = fetch(path)
+    title = re.search(r"<title>(.*?)</title>", body, re.S)
+    results.append(
+        {
+            "who": who,
+            "path": path,
+            "status": status,
+            "final_path": urllib.parse.urlsplit(final).path,
+            "title": title.group(1).strip() if title else None,
+            "body_head": body[:80] if status != 200 else None,
+        }
+    )
+    return status, body
+
+
+for p in [health or "/health", "/login", "/register"]:
+    check(p, "anonymous")
+
+status, _, body = fetch("/login")
+m = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', body)
+form = {"email": "admin@example.com", "password": "Admin123!"}
+if m:
+    form["csrf_token"] = m.group(1)
+status, final, body = fetch("/login", urllib.parse.urlencode(form).encode())
+logged_in = urllib.parse.urlsplit(final).path != "/login" and status == 200
+results.append({"who": "admin", "path": "POST /login", "status": status,
+                "final_path": urllib.parse.urlsplit(final).path, "logged_in": logged_in})
+
+if logged_in:
+    for p in ["/", "/dashboard/", "/projects/", "/projects/1", "/projects/1/members/", "/projects/create/",
+              "/tasks/", "/tasks/my_tasks/", "/tasks/1/", "/tasks/create/", "/tasks/1/edit/",
+              "/tasks/1/time-tracking", "/search/?keyword=%E3%82%BF%E3%82%B9%E3%82%AF", "/report/", "/report/weekly",
+              "/profile", "/profile/edit", "/users", "/user/1", "/change_password"]:
+        check(p, "admin")
+
+json.dump(results, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+ok = [r for r in results if r["status"] == 200]
+print(f"HTTP: {len(ok)}/{len(results)} が 200、ログイン={'成功' if logged_in else '失敗'}")
+for r in results:
+    print(f"  {r['status']}  {r['who']:9} {r['path']}  -> {r['final_path']}")

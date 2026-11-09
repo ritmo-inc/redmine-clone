@@ -1,0 +1,18 @@
+# 古い記述の機械ゲート（scripts/check-stale-refs.sh）の許可リスト。
+# 書式: パス<TAB>行の中身に含まれる文字列<TAB>理由
+# 1行が1件。行の中身は「その行に含まれる部分文字列」で照合する（行番号はずれるので使わない）。
+# どの一致にも当たらなくなった項目は「使われていない許可」として失敗にする（直した後に許可だけ残すと、
+# 次に同じ古い記述を書いたとき黙って通るため）。
+AGENTS.md	npm run lint:text	教材の textlint は npm で動かす（package.json の lint:text）。古い記述ではなく現行のコマンド
+prompt/prompt.md	`npm run lint:text`	同上（技術スタック表の教材 lint の行）
+prompt/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	同上（Gate 1 のコマンド）
+.claude/skills/material-writing/SKILL.md	npm run lint:text	同上（このリポジトリの値の節のゲートのコマンド）
+.claude/skills/material-writing/SKILL.md	task-app の30日分に writing-lint を当てたヒット561件	共通節（正本は姉妹教材、sync-skill-common.sh が写す）。精度表の出典としての記述で、このリポジトリでは直せない
+.claude/skills/material-writing/SKILL.md	### writing-lint の精度表（2026-10-30、task-app の day01〜30）	同上（共通節の見出し）
+.claude/skills/material-writing/SKILL.md	task-app の30本すべてで rc=1 になった	同上（共通節の ai-smell-lint の記録）
+scripts/curriculum-qa/run_writing_lint.py	task-app と redmine-clone で使う	姉妹教材の run_writing_lint.py をそのまま移した（プラン Phase 3 の指示）。モードの説明で、古い記述ではない
+# --- 参照切れ（CLAUDE.md・doc/）。Phase 1・2 レビューの確定12（rg "CLAUDE\.md|doc/" が0件にならない）への対応 ---
+# 作業記録（material/_meta/）は、過去にあったファイル名を説明として挙げているだけで、参照ではない
+material/_meta/agents-canary.md	CLAUDE.md	Phase 2 のカナリアの記録。CLAUDE.md と AGENTS.md のどちらが読まれるかを比べた表と結論
+material/_meta/prompt-port-triage.md	CLAUDE.md を AGENTS.md	Phase 3 の移植の記録（pre-mortem の例を CLAUDE.md から AGENTS.md に置き換えた、という説明）
+material/_meta/prompt-port-triage.md	`doc/plans/`	Phase 3 の移植の記録（doc/plans/ を material/_meta/plans/ に置き換えた、という説明）

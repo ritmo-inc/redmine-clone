@@ -1,0 +1,2 @@
+start pid=3924（pgid も同じ）を TERM で止めた後、pgrep -g 3924:
+pgid 3924 のプロセスは 0 件

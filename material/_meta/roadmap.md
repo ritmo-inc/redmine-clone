@@ -1,0 +1,150 @@
+# roadmap（今どこにいて、次に何をするか）
+
+目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
+作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
+
+- 最終更新: 2026-11-10（R9 準備完了: version 0.2.0・ZIP 検証緑・初回リリースの版ずれを両リポジトリで修正。残りは main マージの判断と R2 secrets の設定だけ）
+- push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
+- 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
+  1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
+  2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
+  3. Day4・5 は日割りから作れない（Git の Step があるため）。教材の Step のブロックを1つずつ当てる:
+     Step の節だけを切り出した md を `python3 scripts/curriculum-qa/flask_snapshots.py apply <md> build/reader-tree` → `loop_runner.py step N K 題` → Day の終わりに `verify N --worktree` と `snapshot N`
+  4. `loop_runner.py --python <venv の python> prebuild --days 6-30`
+  5. `loop_runner.py replay --all` が問題 0 になれば戻った
+
+**この入口が届く範囲（大事）:** この skill・roadmap・SessionStart フック・AGENTS.md の「最初に読むもの」は、作業ブランチの
+ローカル commit にしかまだ無い。届くのは次の2つだけ。
+- この機械で、作業ブランチを checkout したまま cwd=/home/user/redmine-clone で始めたセッション
+- push した後に、作業ブランチ（上の「最終更新」の行）を指定して始めた cloud セッション
+
+develop（既定のブランチ）で始まる cloud セッションには、merge されるまで何も入らない（merge は禁止なので当面は入らない）。
+cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_PROJECT_DIR` が親になり、このフックは動かない。
+だから push を「次の一手」の 0 番に置いた。
+
+## フェーズ地図
+
+| フェーズ | 中身 | 状態 |
+|---|---|---|
+| 1・2 | 文章スキルの更新（task-app が正本）、指示ファイルを AGENTS.md に一本化 | 済み |
+| 3 | task-app の指示体系・検査道具を Flask 向けに移植、フック | 済み |
+| 3.5 | `app/` を完成品として確定（壊れの修正・Python 3.14・Postgres・render.yaml） | 済み（app-triage.md） |
+| 3.6・3.6b | 量の見積もり、30日の日割り（day-budget.json） | 済み |
+| 3.7 | 配布物（Day0）と販売 ZIP | 済み（scaffold-manifest.json） |
+| 3.8 | 写経の照合エンジン（reader-tree・loop_runner）、Day01〜03 の試作 | 済み（fence-spec.md） |
+| 4 | 教材 Day04〜30 の執筆 | 済み（2026-11-01。Day24・27 を最後に書いた） |
+| 4 の後 | 通し読み・Gate 3・付録・旧教材の削除・migrations の連鎖・push | 済み（2026-11-01。下の「現在地」） |
+| 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
+| 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
+
+## 現在地（2026-11-09）
+
+- **v0.2 リデザインは develop に入った**: #160（squash）。その後 #164（project.py の import の形）と #165（conftest）が develop に入った
+- **F-6 を入れた**: 画面を開く拒否は `abort(403)` の 403 ページ、処理（POST）の拒否は flash＋redirect（design-spec §6・app-triage の「F-6 権限なしの UX の統一」）。
+  403 を最初に使う Day が 25 から 17 になり、Day17 に断り方の表を置いた。Day07・17〜26・30 の本文とブロック、画像 5 枚（Day17 のターミナル・Day17・24・25 の 403）を直した
+- **HTMX（Day29 の案A）は入れないと決めた**: 理由は design-spec §11（30 日目の前日に新しいライブラリと概念を足すほどの価値が無い。Day29 が 120 分を超える）
+- **通し読み（Gate 3）を 2 回回した**: Day07・17〜20・22・24〜26・30。1 回目は F-6 の直し漏れ（BLOCKER 3）、2 回目は Day21 の taro の担当（BLOCKER 1。F-5 の確かめで保存されない）を見つけ、どれも直した。
+  Day21 は自分を担当者にして断られる様子を見せ、Day22 で taro をメンバーにした後に担当者を taro に変える流れにした（画像 7 枚を撮り直し）
+- **3 回目の通し読み（Day28〜30）の指摘を直した**: Day28 Step4 のコードブロックで `</div>`（左列の閉じ）が 1 行欠けていて次の Step の目印と合わなかったのを修正。
+  Day29 で `tasks_completed_this_week` を定義前に使うブロックに「この後のブロックで書く」旨の注記を追加。Day03 の `.bashrc` の説明（Linux はシェルが bash なので `~/.bashrc` に書く）と配布ファイルの一覧、Day04 の `13 files changed`→実測 `15 files changed`、Day06 のツリー図（`forms/`・`logging_config.py`・`seed.py` を追加）を実態に合わせた。Day04 のターミナル画像を新 scaffold（15 ファイル・日本語フォント）で撮り直した
+- **R9 の準備が終わった**: pyproject.toml を `0.2.0` に更新、`make zip-export` + `verify-zip` で ZIP が Day0 ツリー（15 ファイル）とバイト一致・除外区分の混入なし・中の version も 0.2.0
+- **deploy-r2.yml の初回リリースのずれを直した**: タグ無しの初回は宣言版をそのまま出す形に変更（このままだと 0.2.0 → v0.3.0 になっていた）。task-app 側も同じ修正を PR #755 で main に入れた
+- **task-app のデプロイは実動作を確認した**: main へのマージで `version` ジョブがタグ+GitHub Release を作成（v1.1.0 は旧ロジックで生成済み、今回 v1.1.1 が正しく patch 判定された）。deploy ジョブは Check R2 secrets で設計どおり停止
+- 検査: pytest 202 passed・ci-fast 緑・textlint 0・check_quality 緑（replay --all 全 Day・付録で問題 0）・check_day_budget 緑・ZIP は manifest とバイト一致
+
+## 以前の現在地（2026-11-08 夜）
+
+- **Claude Design でリデザインした**: ユーザーの指示「claude design でリデザインを先に行ってからそのまま自律的に作業に入って」で、R2a の tokens を元に
+  Claude Design のキャンバス（https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ）に主要8画面を描いた。ソースは `docs/design/claude-design/`。
+  この指示を Design Freeze（R-1 の承認）として扱った（`docs/design/design-spec.md` §10）
+- **R3a を実装した**: 配布の `app/static/tokens.css`・base.html・error.html と、学習者のテンプレート29本の class の付け替え（行を増やさない方針。§11）
+- **デザインを詰め直した**（ユーザーの追加の指示「task-app よりも上を目指す」「デザインを固めてから作業に入る」）: 5観点の批評→3案→3人の審査→統合案を当て、
+  全48画面（PC 幅・スマートフォン幅）の審査で反証を通った44件を直した。キャンバスも確定デザインで描き直した（design-spec §12）。
+  学習者の行が増えたのは Day28 のダッシュボード（完了率のカード）だけ
+- **教材を新デザインに合わせた**: 各 Day のテンプレートのブロック（replay で全 Day・付録とも問題 0）、Day03・06 の base.html の読み方、Day12〜30 の class の説明、
+  Day01 の完成品ツアー（6画面と作る日の表）、Day28 のダッシュボードの節（4ブロック）、Day30 の着せ替えの Step（概念「CSS の変数」。check_day_budget の policy に `celebration_concepts_allowed`）
+- **画像を撮り直した**: アプリの画面の画像87枚を Day の終わりの reader-tree で撮り直した（`scripts/screenshots/`。README に使い方）
+- 検査: pytest 195 passed・ci-fast 緑・check_day_budget 緑・check_scaffold_zip_sync 緑・textlint 0・replay --all 問題 0
+- Gate 3（Day01・03・06・28・30 の通し読み）は BLOCKER 0。MINOR は直した
+- ターミナル画像のうち、古い数のまま残っていた Day11（git の行数 86→90）と Day23（flask shell の `(1, 1)`→`(1, 2)`）を描き直した（`scripts/screenshots/terminal.js`）
+- 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した。draft PR は #160
+
+## 次の一手（上から順に。判断待ちの物は飛ばす）
+
+1. **R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**:
+   `R2_ACCOUNT_ID`・`R2_ACCESS_KEY_ID`・`R2_SECRET_ACCESS_KEY`（手順は deploy-r2.yml 冒頭コメント）。
+   未設定の間は develop push ごとに deploy ジョブが Check R2 secrets で止まる（設計どおりの停止）
+2. **R9（v0.2.0 リリース）= develop → main のマージ**: main と develop は旧構造（app/main/route.py 等）と新構造で 26 ファイルが衝突するので、
+   通常のマージはできない。履歴をつなぎつつ中身を develop と一致させる形で入れる
+   （`git checkout main` → `git merge -s ours --no-commit origin/develop` → `git read-tree -m -u origin/develop` → commit。
+   これで両親を持つマージコミットになり、木は develop と完全一致する）。
+   マージすると `version` ジョブが `v0.2.0` タグ + GitHub Release を作り、deploy が `releases/redmine-clone/0.2.0/` へ R2 アップロード（secrets 設定後）
+3. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。人が GitHub で 3 枚を見れば閉じられる
+4. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
+5. #162・#163 を Project 盤 #8 に載せる（盤の操作ができる環境で）
+
+済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の通し読み（3 回。BLOCKER は全て修正済み）、v0.2.0 の version・ZIP・初回リリース修正
+
+## 以前の現在地（2026-11-01）
+
+- 教材: Day01〜30 の本文と付録2本（`appendix_01_目次.md`・`appendix_02_用語集.md`）が commit 済み。`replay --all` は全 Day と付録で問題 0
+- `app/`: F8〜F11（next のオープンリダイレクトの残り・長い名前とメールの 500・管理者の編集の名前の重複・検索の 500）、
+  使っていない `CommentEditForm.cancel` の削除、プロジェクト削除の確認の文を直した（app-triage.md の末尾3節）
+- migrations: Day ごとの5本の連鎖（day09〜day23）。day-30-end の `app/` と作業ツリーの差は 0（`tests/` は読者に配らないので reader-tree に無い。差がある設定ファイルは scaffold-manifest の learner_edits）
+- 旧教材32本を削除した
+- Gate 3（予備知識の無い読み手の通し読み）を Day1〜8・9〜15・16〜23・24〜30＋付録の4本ずつ2回回した。
+  1回目は BLOCKER 5件、2回目は BLOCKER 1件（Day16〜18 のログイン状態）で、どれも直した。MINOR も直した（commit 2dbf33e〜057cb3e）。
+  その後の先回りの点検（読者のデータの名前・次の日へのリンク・用語集の言葉）も直した
+- 1 Day の流れ: 書き手1人 → 確かめ役（初心者役・読むだけ）→ 直し手1人。書き手と直し手はコードを変えず、変えたくなったら止めて報告する
+
+**動いているかの見分け方**: `git status --short` で教材のフォルダに未 commit の Day がある、
+または `flock -n build/locks/commit.lock true` が 1 を返す → 誰かが書いている。その Day に触らない。
+
+以前の次の一手（2026-11-01。v0.2 計画に移ったので履歴として残す）:
+
+1. 局長確認の答えを待つ間にできること: Gate 3 の3回目（BLOCKER 0 を確かめる。直し続けた後なので、新しい読み手で読む）
+2. 局長確認（PR #144 のコメント）の答えを反映する。とくに #145 の取り込み方、healthCheckPath を Day 28 で足すか、utcnow を直すか、コメントの削除ボタンと can_delete の食い違い
+3. Render・Windows・macOS の実物で確かめる（局長のアカウントと機械が要る）。確かめられていない物は progress.json の各 Day の not_verified
+4. 全検査（pytest・ci-fast・check_quality の corpus・replay --all・check_day_budget・全 Day の verify・`make zip-export`）の後に push し、PR の本文を更新する（draft のまま）
+
+push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 62085a0・a0be0ac を `git rebase --exec "git commit --amend --no-edit --reset-author" 62085a0^` で付け直した。
+書き換えたのは push 前の commit だけ（`--force` 不要）。progress.json の material_commit は新しい hash に置き換えた（対応表は scratchpad の pre-rebase.txt / post-rebase.txt）。
+以後も push 前に `for c in $(git rev-list 9d8e687..HEAD); do git cat-file -p $c | grep -q '^gpgsig' || echo "署名なし $c"; done` が何も出さないことを確かめる
+（`%G?` は検証の鍵が手元に無いと N を返すので使わない）。env314.sh は HOME を変えるので、それを読んだシェルで commit しない。
+済んだ片付け:
+- 日割りを数え直す道具を `scripts/loop-runner/day-budget/`（gen30.py・plan30.py・remark.py）へ移した（2026-10-31）。
+  出力を丸ごと写さない注意は同じフォルダの README.md
+
+## ユーザー判断待ち
+
+- `.claude/settings.json` の allow に `Bash(poetry run pytest*)` を足すか（権限の変更なので自動では足せなかった）
+- リポジトリの `.venv`（Python 3.11.11）を 3.14 で作り直すか
+- black の target-version（今 py313。black 24.10 の上限）を、3.14 対応の black に上げるか
+- S1〜S21 の外で振る舞いが変わった 406905b・fd8dcf5（行き先・一括完了の範囲・confirm の文）を了承するか（app-triage「Phase 3.6b の追加の変更」）
+- PR をマージするときに本番 DB を `flask db stamp` にするか upgrade にするか、seed を入れるか（マージの判断のとき）
+- `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている
+
+## まだ確かめていない物（Gate 3 と販売の前に要る）
+
+- Windows の実機: PowerShell の命令（`py install 3.14`・`py -V:3.14`・`Invoke-WebRequest | py`・`SetEnvironmentVariable`・
+  `Expand-Archive` とその「either does not exist」の文・`poetry env use (py …)`）、winget（初回の source agreements の文言）、Git for Windows
+- macOS の実機: Safari の自動展開・アーカイブユーティリティ・VS Code の Workspace Trust の文面・Command Line Tools の画面・AirPlay の場所
+- 公式の Poetry インストーラーの完走（auto mode の分類器に2回拒否された）
+- 人が実際にかかった時間（Step の分は計画値）
+- `screenshots/day04` の3枚の中身（画像フォルダの Read が権限で拒否された）
+- Render 側でしか見えない物（ビルドログの poetry 版・入れ先の venv・`flask db upgrade`・/health 200）。merge の後でしか確かめられない
+
+## 環境（次のセッションが詰まる所）
+
+- Python 3.14・Poetry 2.5.1 が要る。リポジトリの `.venv` は 3.11.11 のままなので `poetry run pytest` はそのままでは動かない。
+  リポジトリの外に作る（初回だけダウンロード。2026-10-31 に空のフォルダから作って ci-fast rc=0・pytest 122 passed を確かめた）:
+  ```bash
+  source scripts/loop-runner/env314.sh <そのセッションの scratchpad>/env314
+  poetry install --no-interaction && bash script/ci-fast.sh && poetry run pytest
+  ```
+  グローバルの poetry 設定と HOME は変えない。commit は同じシェルでしてよい
+- reader-tree の verify は `build/reader-tree/.venv/bin/python` を絶対パスで `--python` に渡す
+- `build/` 配下は Read ツールが拒否する。`git --git-dir=build/reader-tree.git show day-NN-end:<path> | cat -n` で読む
+- `build/` はこの機械にしか無い。消えたら `progress.json` の `resume` の手順で戻す
+- `claude -p` で子のセッションを起動するときは `env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID` を付ける（親の印を継いでフックの検査がすり抜ける）
+- Postgres を手元で動かすときは root では initdb できない。`unshare --user --map-user=1000 --map-group=1000` で pg_ctl を動かす

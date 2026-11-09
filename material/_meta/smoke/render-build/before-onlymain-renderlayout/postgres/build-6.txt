@@ -1,0 +1,10 @@
+# 全文
+2026-10-30 16:30:39,169 - INFO - Starting database initialization...
+2026-10-30 16:30:39,195 - INFO - Application startup
+2026-10-30 16:30:39,233 - INFO - Creating database...
+2026-10-30 16:30:39,233 - INFO - Database URI: sqlite:///$RUN/postgres/src/instance/site.db
+2026-10-30 16:30:39,233 - INFO - Instance directory exists: $RUN/postgres/src/instance
+2026-10-30 16:30:39,233 - INFO - Created empty database file: $RUN/postgres/src/instance/site.db
+2026-10-30 16:30:39,247 - INFO - Database tables created successfully!
+2026-10-30 16:30:39,247 - INFO - Database file size: 40960 bytes
+2026-10-30 16:30:39,247 - INFO - Database initialization completed!

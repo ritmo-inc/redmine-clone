@@ -14,8 +14,8 @@ Redmine にインスパイアされた、最新の Python プラクティスと 
 
 ## 要件
 
-- Python 3.11.11
-- Poetry 2.0.1
+- Python 3.14 系（手元で確かめた版は 3.14.6）
+- Poetry 2.5.1
 - SQLite3
 
 ## クイックスタート
@@ -33,9 +33,9 @@ echo '. "$HOME/.asdf/completions/asdf.bash"' >> ~/.bashrc
 # Pythonプラグインの追加
 asdf plugin add python
 
-# Python 3.11.11のインストール
-asdf install python 3.11.11
-asdf global python 3.11.11
+# Python 3.14.6のインストール
+asdf install python 3.14.6
+asdf global python 3.14.6
 
 # Poetryのインストール
 curl -sSL https://install.python-poetry.org | python3 -
@@ -71,7 +71,7 @@ curl -sSL https://install.python-poetry.org | python3 -
 5. サンプルデータの読み込み（オプション）:
 
    ```bash
-   poetry run python -m app.seed
+   poetry run flask seed
    ```
 
 6. 開発サーバーの実行:
@@ -125,14 +125,6 @@ poetry run flake8 .
 poetry run mypy .
 ```
 
-### プリコミットフック
-
-プリコミットフックのインストール:
-
-```bash
-poetry run pre-commit install
-```
-
 ## データベースマイグレーション
 
 マイグレーションの作成:
@@ -159,12 +151,11 @@ poetry run flask db downgrade
 app/
 ├── __init__.py          # アプリケーションファクトリ
 ├── core/               # コア機能
-├── user/               # ユーザー管理
-├── project/            # プロジェクト管理
-├── task/              # タスク管理
-├── timelog/           # 時間追跡
-├── templates/         # Jinja2テンプレート
-└── static/            # 静的アセット
+├── forms/              # フォーム定義
+├── models/             # データベースモデル
+├── routes/             # ルート定義
+├── static/             # 静的アセット
+└── templates/          # Jinja2テンプレート
 ```
 
 ## デプロイ
@@ -175,7 +166,9 @@ app/
 2. Render で新しい Web サービスを作成
 3. フォークしたリポジトリを接続
 4. 環境変数の追加:
-   - `PYTHON_VERSION`: 3.11.11
+   - `PYTHON_VERSION`: 3.14.6
+   - `POETRY_VERSION`: 2.5.1
+   - `POETRY_VIRTUALENVS_CREATE`: false（値は `render.yaml` の envVars と同じ）
    - `SECRET_KEY`: あなたのシークレットキー
    - `DATABASE_URL`: あなたのデータベース URL
 
@@ -192,7 +185,7 @@ app/
 シードスクリプト実行後:
 
 - メール: admin@example.com
-- パスワード: password
+- パスワード: Admin123!
 
 ## ライセンス
 

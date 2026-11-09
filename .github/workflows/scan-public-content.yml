@@ -1,0 +1,93 @@
+name: Scan Public Content
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_target:
+    types: [opened, edited, reopened, ready_for_review]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  scan:
+    name: 公開内容チェック
+    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-4vcpu-ubuntu-2404' }}
+    # ボットの本文・コメントは検査しない。
+    # このワークフロー自身の目印コメントを除外しないと、投稿→編集のループになる。
+    # （目印の識別子文字列で判定する）
+    if: >-
+      (github.event_name == 'issues' && github.event.issue.user.type != 'Bot') ||
+      (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' && !contains(github.event.comment.body, 'public-content-scan:')) ||
+      (github.event_name == 'pull_request_target' && github.event.pull_request.draft != true && github.event.pull_request.user.type != 'Bot') ||
+      (github.event_name == 'pull_request_review_comment' && github.event.comment.user.type != 'Bot')
+    steps:
+      - name: Checkout base code
+        uses: actions/checkout@v7
+        with:
+          # PR 系イベントでも base 側のコードだけを使う（issue #143 の要件）。
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+
+      - name: Scan body
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const lib = `${process.env.GITHUB_WORKSPACE}/.github/scripts`;
+            const { markerFor, renderScanComment, scanText } = await import(
+              `${lib}/content-scan.mjs`
+            );
+            const { upsertMarkerComment } = await import(
+              `${lib}/upsert-comment.mjs`
+            );
+
+            const name = context.eventName;
+            const p = context.payload;
+            let body = '';
+            let number;
+            // issue 本文・各コメント・PR 本文で別々の目印コメントを持つ。
+            let markerTarget;
+            if (name === 'issues') {
+              body = p.issue.body;
+              number = p.issue.number;
+              markerTarget = 'issue-body';
+            } else if (name === 'issue_comment') {
+              body = p.comment.body;
+              number = p.issue.number;
+              markerTarget = `comment-${p.comment.id}`;
+            } else if (name === 'pull_request_target') {
+              body = p.pull_request.body;
+              number = p.pull_request.number;
+              markerTarget = 'pr-body';
+            } else if (name === 'pull_request_review_comment') {
+              body = p.comment.body;
+              number = p.pull_request.number;
+              markerTarget = `review-comment-${p.comment.id}`;
+            } else {
+              core.info(`未対応のイベント ${name} のためスキップ`);
+              return;
+            }
+
+            const hits = scanText(body || '');
+            const commentBody = renderScanComment({ target: markerTarget, hits });
+            const action = await upsertMarkerComment({
+              github,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issueNumber: number,
+              marker: markerFor(markerTarget),
+              body: commentBody,
+              ok: hits.length === 0,
+            });
+            core.info(`marker comment: ${action}`);
+            if (hits.length > 0) {
+              const total = hits.reduce((n, h) => n + h.count, 0);
+              core.setFailed(
+                `公開内容チェック: ${markerTarget} で ${total} 件検出`,
+              );
+            }

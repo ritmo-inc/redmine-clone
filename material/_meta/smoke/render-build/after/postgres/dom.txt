@@ -1,0 +1,25 @@
+DOM: 24 件中 失敗 0 件
+  OK  200 anonymous /health
+  OK  200 anonymous /login
+  OK  200 anonymous /register
+  OK  - admin UI ログイン
+  OK  200 admin /
+  OK  200 admin /dashboard/
+  OK  200 admin /projects/
+  OK  200 admin /projects/1
+  OK  200 admin /projects/1/members/
+  OK  200 admin /projects/create/
+  OK  200 admin /tasks/
+  OK  200 admin /tasks/my_tasks/
+  OK  200 admin /tasks/1/
+  OK  200 admin /tasks/create/
+  OK  200 admin /tasks/1/edit/
+  OK  200 admin /tasks/1/time-tracking
+  OK  200 admin /search/?keyword=%E3%82%BF%E3%82%B9%E3%82%AF
+  OK  200 admin /report/
+  OK  200 admin /report/weekly
+  OK  200 admin /profile
+  OK  200 admin /profile/edit
+  OK  200 admin /users
+  OK  200 admin /user/1
+  OK  200 admin /change_password
