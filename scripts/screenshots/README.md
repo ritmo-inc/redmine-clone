@@ -8,6 +8,13 @@
 
 - `build/reader-tree.git` と `build/reader-tree/.venv`（`material/_meta/roadmap.md` の手順で作る）
 - Playwright（`require('playwright')` が動くこと）
+- 日本語のフォント。Linux のコンテナには中国語の字形のフォント（WenQuanYi など）しか無いことがあり、そのまま撮ると日本語が中国語の字形で写る。
+  撮る前に次を打つ（`scripts/screenshots/fonts.conf` は、日本語を Noto Sans CJK JP で描くように並べる設定）:
+  ```bash
+  apt-get install -y fonts-noto-cjk
+  mkdir -p ~/.config/fontconfig && cp scripts/screenshots/fonts.conf ~/.config/fontconfig/fonts.conf && fc-cache -f
+  fc-match "sans-serif:lang=ja"   # Noto Sans CJK JP と出れば撮ってよい
+  ```
 
 ## 使い方
 

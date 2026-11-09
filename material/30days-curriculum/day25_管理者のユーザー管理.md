@@ -113,7 +113,7 @@ def list_users():
 
 `edit_profile` の関数の下に 2 行空けて書きます。
 
-関数に入って最初にするのが管理者かどうかの判定です。`@login_required` はログインしているかしか見ません。ログインした人の中から管理者だけを通すのはこの `if` の役目です。管理者でなければお知らせを出してトップページへ送り返します。
+関数に入って最初にするのが管理者かどうかの判定です。`@login_required` はログインしているかしか見ません。ログインした人の中から管理者だけを通すのはこの `if` の役目です。管理者でなければ `abort(403)` で 403 の画面にします。
 
 `filters` は Day 21 のタスク一覧と同じ形の辞書です。URL の `?` より後ろ（クエリ文字列）から絞り込みの条件を集めています。3 つの条件は次のコードで問い合わせに足します。
 
@@ -487,7 +487,7 @@ flowchart TD
 {# ... #}
 ```
 
-`{# ... #}` は Jinja の書き方の「今の行のまま」の印です。この 2 行は打ちません。`<tbody>` と `</tbody>` の行の間に 16 行を差し込みます。
+`{# ... #}` は Jinja の書き方の「今の行のまま」の印です。この 2 行は打ちません。`<tbody>` と `</tbody>` の行の間に 15 行を差し込みます。
 
 `users` は Step 1 の `db.paginate` が返したページ分けの入れ物です。`{% for user in users %}` は今のページの 10 人までを順に取り出します。
 
@@ -515,7 +515,7 @@ flowchart TD
 {# ... #}
 ```
 
-`<h1>` の行の下の空行と `<table class="table">` の行の間に `<form` から `</form>` までと空行を差し込みます。
+`<h1>` の行の下の空行と `<table class="table table-card">` の行の間に `<form` から `</form>` までと空行を差し込みます。
 
 フォームは Day 21 のタスクの絞り込みと同じ `method="GET"` です。入力欄の `name="keyword"` が Step 1 の `request.args.get("keyword", "")` の名前と対になります。
 
@@ -914,7 +914,7 @@ poetry run flask run --debug
 
 - 管理者でログインすると `/users` に「ユーザー一覧」の見出しが出る
 - 管理者でログインするとナビに「ユーザー」が出る
-- taro でログインするとナビに「ユーザー」が出ない。`/users` を開くとトップページに戻される
+- taro でログインするとナビに「ユーザー」が出ない。`/users` を開くと 403 の画面が出る
 - taro でも hanako の詳細は開ける。「編集」のボタンは出ない
 - taro で hanako の編集画面を開くと 403 の画面が出る
 
@@ -973,7 +973,7 @@ git push
 
 ```text
 [main 5c1e0a7] 管理者のユーザー管理の画面を足す
- 5 files changed, 193 insertions(+)
+ 5 files changed, 191 insertions(+)
  create mode 100644 app/templates/user/detail.html
  create mode 100644 app/templates/user/edit_user.html
  create mode 100644 app/templates/user/list.html
@@ -1010,7 +1010,7 @@ Render の説明書には作り直しが途中で失敗したときは前の版�
 
 #### 確認ポイント
 
-- `git commit` の出力に `5 files changed, 193 insertions(+)` が出る
+- `git commit` の出力に `5 files changed, 191 insertions(+)` が出る（`191` は空行の打ち方で少し違ってもよい）
 - 本番の URL の `/users` を開くと 403 の画面が出る
 
 #### よくあるエラー

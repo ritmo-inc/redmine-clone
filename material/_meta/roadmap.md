@@ -3,8 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-09（PR #160 を develop にマージ。reader-tree を新教材で再構築し、day-budget を実ファイルに再同期。全ゲート緑）
-- push 先は `develop`。PR #160 系の作業ブランチ `ccr-4b857f40-nu5lp8` はマージ済み。main への push は引き続き文書の決まりで守る（v0.2.0 の時だけ）
+- 最終更新: 2026-11-09（F-6 の統一・HTMX を入れない決定・2 回の通し読みの指摘の修正。v0.2 リデザインは #160 で develop に入った）
+- push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
   2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
@@ -39,21 +39,41 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 現在地（2026-11-09）
 
-- **PR #160 を develop にマージした**（2026-11-09T02:43Z。ユーザーの「一旦マージして残りの作業を進めて」で）。Claude Design でのリデザイン・教材30日の改稿・画像87枚の撮り直しが develop に入った。競合していた R3a 系 PR #161 は閉じた
-- **reader-tree を新しい教材で再構築した**: `init` → Day4/5 手適用（両 Day の env Step に `kind: "env"` を追加）→ prebuild 6-30 → `replay --all` 全 Day・付録 問題 0 → `validate` で **day-30-end のツリーが app/ と完全一致**。途中の修正: fix-step で Day17 に `flash`・Day18 step2 に forms import を追加、Day5 step3 の rebase 衝突（`load_dotenv()` 行）を解消
-- **day-budget を実ファイルに再同期した**（PR #160 のコード差分でずれていた分）: project.py の Day17/18 の range を最終ファイルの行位置に修正、task.py の Day19/26 の range を直して前方参照（Day19 が Day26 の TimeTrackingForm 系 import 行を書く計算になっていた）を解消、file_lines_now・copy_lines・nonblank_planned を実測に更新。14件の承認済み超過はそのまま
-- **マージ済みの小さい修正**: PR #164（project.py の import 整形）、PR #165（conftest の memory DB 判定を SQLAlchemy 2.1 でも通る形に）
-- F-6（権限なし UX の統一）は PR #160 に入っていた: GET を含むルートの事前ガード→`abort(403)`、POST 専用の拒否→flash＋redirect（design-spec §6 と照合済み）
-- HTMX は採用しない線で確定（PR #160 に入らなかった。Day29 の週次レポートは `?weeks_ago=N` のクエリ切替）
-- 検査: pytest 202 passed・check_quality.sh ALL CHECKS PASS（check_day_budget・replay --all・scaffold/ZIP 同期・corpus 全緑）・textlint 0
+- **v0.2 リデザインは develop に入った**: #160（squash）。その後 #164（project.py の import の形）と #165（conftest）が develop に入った
+- **F-6 を入れた**: 画面を開く拒否は `abort(403)` の 403 ページ、処理（POST）の拒否は flash＋redirect（design-spec §6・app-triage の「F-6 権限なしの UX の統一」）。
+  403 を最初に使う Day が 25 から 17 になり、Day17 に断り方の表を置いた。Day07・17〜26・30 の本文とブロック、画像 5 枚（Day17 のターミナル・Day17・24・25 の 403）を直した
+- **HTMX（Day29 の案A）は入れないと決めた**: 理由は design-spec §11（30 日目の前日に新しいライブラリと概念を足すほどの価値が無い。Day29 が 120 分を超える）
+- **通し読み（Gate 3）を 2 回回した**: Day07・17〜20・22・24〜26・30。1 回目は F-6 の直し漏れ（BLOCKER 3）、2 回目は Day21 の taro の担当（BLOCKER 1。F-5 の確かめで保存されない）を見つけ、どれも直した。
+  Day21 は自分を担当者にして断られる様子を見せ、Day22 で taro をメンバーにした後に担当者を taro に変える流れにした（画像 7 枚を撮り直し）
+- 検査: pytest 202 passed・ci-fast 緑・textlint 0・check_quality 緑（replay --all 全 Day・付録で問題 0）・check_day_budget 緑
+
+## 以前の現在地（2026-11-08 夜）
+
+- **Claude Design でリデザインした**: ユーザーの指示「claude design でリデザインを先に行ってからそのまま自律的に作業に入って」で、R2a の tokens を元に
+  Claude Design のキャンバス（https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ）に主要8画面を描いた。ソースは `docs/design/claude-design/`。
+  この指示を Design Freeze（R-1 の承認）として扱った（`docs/design/design-spec.md` §10）
+- **R3a を実装した**: 配布の `app/static/tokens.css`・base.html・error.html と、学習者のテンプレート29本の class の付け替え（行を増やさない方針。§11）
+- **デザインを詰め直した**（ユーザーの追加の指示「task-app よりも上を目指す」「デザインを固めてから作業に入る」）: 5観点の批評→3案→3人の審査→統合案を当て、
+  全48画面（PC 幅・スマートフォン幅）の審査で反証を通った44件を直した。キャンバスも確定デザインで描き直した（design-spec §12）。
+  学習者の行が増えたのは Day28 のダッシュボード（完了率のカード）だけ
+- **教材を新デザインに合わせた**: 各 Day のテンプレートのブロック（replay で全 Day・付録とも問題 0）、Day03・06 の base.html の読み方、Day12〜30 の class の説明、
+  Day01 の完成品ツアー（6画面と作る日の表）、Day28 のダッシュボードの節（4ブロック）、Day30 の着せ替えの Step（概念「CSS の変数」。check_day_budget の policy に `celebration_concepts_allowed`）
+- **画像を撮り直した**: アプリの画面の画像87枚を Day の終わりの reader-tree で撮り直した（`scripts/screenshots/`。README に使い方）
+- 検査: pytest 195 passed・ci-fast 緑・check_day_budget 緑・check_scaffold_zip_sync 緑・textlint 0・replay --all 問題 0
+- Gate 3（Day01・03・06・28・30 の通し読み）は BLOCKER 0。MINOR は直した
+- ターミナル画像のうち、古い数のまま残っていた Day11（git の行数 86→90）と Day23（flask shell の `(1, 1)`→`(1, 2)`）を描き直した（`scripts/screenshots/terminal.js`）
+- 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した。draft PR は #160
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. **R7 最終ラウンド検査**: `poetry run pytest`（環境は下の「環境」節）・ci-fast 相当（black/isort/flake8/mypy）・`flask check-classes`（存在すれば）・migrations の Day 連鎖の再確認・`make zip-export` で販売 ZIP を作り内容を検査
-2. **R8 Gate 3 の再回し**: 予備知識の無い読み手の通し読みを新しい本文で行う（とくに Day01・03・06・28・30。前回 BLOCKER 0・MINOR 対応済みだが、マージ後の本文でもう一度）
-3. **R9 v0.2.0 梱包**: ZIP の中身の最終確認・release メタデータ（pyproject.toml の version・scaffold-manifest の一致）→ main へのマージでタグ・リリース・course-library への R2 配置が CI で走る（deploy-r2.yml）
-4. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）は人の作業。ユーザーが集める
-5. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。ユーザーの判断待ち
+自分で進められる作業は残っていない。残りは人の作業だけ。
+
+1. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。クラウド環境では `.png` の読み込みが禁止されていて、作者以外のエージェントに見せられない。
+   2026-11-09 に撮り直した画像がリポジトリの画像とバイト単位で同じことを確かめた（作者の目では一致）。人が GitHub で 3 枚を見れば閉じられる
+2. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
+3. #162・#163 を Project 盤 #8 に載せる（このセッションの gh は検索だけなので盤を操作できない）
+
+済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の回し直し（2 回、BLOCKER 0 まで直した）
 
 ## 以前の現在地（2026-11-01）
 

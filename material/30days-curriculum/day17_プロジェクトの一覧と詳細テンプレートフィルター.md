@@ -57,11 +57,11 @@ flowchart LR
 
 **合計時間**: 約 98 分です。
 
-表の分は手を動かす時間です。今日は写すコードが 132 行あります。読む時間とエラーを直す時間で 40 分ほどを足してください。全部で約 138 分です。2 回に分けるなら Step 1 の確認が終わったところで区切れます。
+表の分は手を動かす時間です。今日は写すコードが 141 行あります。読む時間とエラーを直す時間で 40 分ほどを足してください。全部で約 138 分です。2 回に分けるなら Step 1 の確認が終わったところで区切れます。
 
 ### Step 1: 一覧と詳細のビューを書く（30分）
 
-`app/routes/project.py` を新しく作って関数を 3 つ書きます。権限を確かめる関数・一覧のビュー関数・詳細のビュー関数です。1 つのファイルに 72 行あります。5 つのブロックに分けて書きます。
+`app/routes/project.py` を新しく作って関数を 3 つ書きます。権限を確かめる関数・一覧のビュー関数・詳細のビュー関数です。1 つのファイルに 81 行あります。5 つのブロックに分けて書きます。
 
 ```text
 redmine-clone/
@@ -97,7 +97,9 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 `url_prefix="/projects"` は「このファイルの URL は全部 `/projects` から始める」という指定です。ビュー関数に `@project_bp.route("/")` と書くと URL は `/projects/` になります。
 
-`current_app`・`flash`・`redirect` と `User` は今日は使いません。`current_app`・`flash`・`redirect` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
+`from flask import (` から `)` までは、読み込む名前が多いので 1 行に 1 つずつ並べた書き方です。Day 12 の `user.py` と同じ形です。
+
+`current_app`・`flash`・`redirect`・`url_for` と `User` は今日は使いません。`current_app`・`flash`・`redirect`・`url_for` は Day 18 でこのファイルに作成・編集・削除を足すとき、`User` は Day 22 でメンバーを足す画面を書くときに使います。VS Code が薄い色で出しても、そのまま進みます。
 
 #### 2 つ目のブロック: 見てよいかを判定する関数
 
@@ -134,7 +136,7 @@ def check_project_access(project):
 | 2 | `current_user.is_admin` か `project.created_by == current_user.id` | 管理者かプロジェクトを作った人 |
 | 3 | `project.members` の中に同じ `id` の人がいる | メンバー |
 
-判定はビュー関数の中へ直接書かずに別の関数へ分けました。Day 19 以降でタスクやコメントの画面を作るときも「このプロジェクトを見てよいか」を確かめるからです。同じ判定を何か所にも書いておくと直すときに 1 か所だけ直し忘れることがあります。直し忘れた画面からは見せてはいけない人にも中身が見えてしまいます。関数にしておけば直すのは 1 か所です。
+判定はビュー関数の中へ直接書かずに別の関数へ分けました。今日の詳細の画面と Day 22 のメンバーの画面の 2 か所で「このプロジェクトを見てよいか」を確かめるからです。同じ判定を何か所にも書いておくと直すときに 1 か所だけ直し忘れることがあります。直し忘れた画面からは見せてはいけない人にも中身が見えてしまいます。関数にしておけば直すのは 1 か所です。
 
 #### 3 つ目のブロック: 一覧のビュー関数
 
@@ -155,7 +157,7 @@ def list_projects():
 
 `check_project_access` の下に空行を 2 行あけて書きます。
 
-`Project.members.any(id=current_user.id)` は「メンバーの中にこの `id` の人が 1 人でもいるプロジェクト」という探す条件です。SQLAlchemy が中間テーブル `project_members` を通って探す命令を組み立てます。一覧には自分がメンバーとして入っているプロジェクトだけが名前の順に並びます。ただし管理者だけは `is_admin` でこの絞り込みを飛ばすので、全部のプロジェクトが並びます。Day 19 の `_accessible_projects` と同じ考え方です。管理者はどのプロジェクトも詳細・編集・削除ができるので、一覧からたどれないとその権限を使う道がありません。
+`Project.members.any(id=current_user.id)` は「メンバーの中にこの `id` の人が 1 人でもいるプロジェクト」という探す条件です。SQLAlchemy が中間テーブル `project_members` を通って探す命令を組み立てます。一覧には自分がメンバーとして入っているプロジェクトだけが名前の順に並びます。ただし管理者だけは `is_admin` でこの絞り込みを飛ばすので、全部のプロジェクトが並びます。Day 19 でタスクの作成画面に並べるプロジェクトを集めるときも、同じ考え方で管理者だけ絞り込みを飛ばします。管理者はどのプロジェクトも詳細・編集・削除ができるので、一覧からたどれないとその権限を使う道がありません。
 
 一覧では `check_project_access` を呼びません。探す条件で初めから絞れば表から読む行が少なくて済みます。全部のプロジェクトを取ってから 1 つずつ確かめるより速く終わります。
 
@@ -200,9 +202,9 @@ def detail(project_id):
 | 場面 | 断り方 | 例 |
 |---|---|---|
 | 画面を開こうとした | `abort(403)` で 403 の画面 | 今日の詳細、Day 18 の編集の画面 |
-| ボタンを押して処理を頼んだ | `flash` で知らせを積み、元の画面へ戻す | Day 18 の削除 |
+| ボタンを押して処理を頼んだ | `flash` で知らせを積み、そのデータの詳細の画面へ送る | Day 18 の削除 |
 
-画面を開けない人を元の画面へ戻しても、そこに用は無いからです。ボタンの処理を断ったときは、さっきまで見ていた画面に戻れば続きの操作ができます。
+画面を開こうとした人に見せられる中身はありません。だから 403 の画面で「見る権限が無い」ことをそのまま伝えます。ボタンの処理を断ったときは、そのデータの詳細の画面に戻れば、知らせを読んで別の操作を選べます。
 
 #### 5 つ目のブロック: 詳細のビュー関数（後半）
 
@@ -817,7 +819,7 @@ sequenceDiagram
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `/projects/` が `Not Found` になる | Step 4 の `register_blueprint(project_bp)` が無い | Step 4 の 4 つ目のブロックを見直す |
+| `/projects/` を開くと「404 ページが見つかりません」の画面になる | Step 4 の `register_blueprint(project_bp)` が無い | Step 4 の 4 つ目のブロックを見直す |
 | hanako の一覧に何も出ない | Step 1 の確認方法で `p.add_member(hanako)` を打っていない | `flask shell` で `p = db.session.get(Project, 1)`・`p.add_member(hanako)`・`db.session.commit()` を打つ |
 | 詳細で `ZeroDivisionError: division by zero` が出る | `completion_rate` の `if total_tasks > 0 else 0` が無い | Step 1 の 5 つ目のブロックと見比べて足す |
 | 説明の `<b>締め切り</b>` が太字になる | `nl2br_filter` で `escape` を通していないか、テンプレートに `\|safe` を書いた | Step 4 の 2 つ目のブロックと見比べ、`escape(line)` の形に直す |
@@ -863,7 +865,7 @@ git log --oneline -1
 
 ```text
 [main 38c79d4] プロジェクトの一覧と詳細の画面とフィルターを足す
- 4 files changed, 154 insertions(+)
+ 4 files changed, 163 insertions(+)
  create mode 100644 app/routes/project.py
  create mode 100644 app/templates/project/detail.html
  create mode 100644 app/templates/project/list.html

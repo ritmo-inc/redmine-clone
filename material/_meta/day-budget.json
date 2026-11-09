@@ -50,14 +50,14 @@
         3
       ],
       "coding_days": "Day4〜29（26 日）",
-      "lines_total": 2786,
-      "lines_per_coding_day": 107.2,
-      "minutes_needed": 3204,
+      "lines_total": 2792,
+      "lines_per_coding_day": 107.4,
+      "minutes_needed": 3207,
       "minutes_capacity": 3120,
-      "minutes_over_total": 301,
-      "minutes_left_on_other_days": 217,
+      "minutes_over_total": 303,
+      "minutes_left_on_other_days": 216,
       "concepts_on_coding_days": 43,
-      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3204 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
+      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3207 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
     },
     "policy": {
       "celebration_day": 30,

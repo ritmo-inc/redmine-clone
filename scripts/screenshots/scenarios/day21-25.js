@@ -1,9 +1,10 @@
 // 担当 c: Day 21〜25。作者の手元の状態（hanako が 1 番、taro が 2 番、プロジェクト「社内報」）で撮る
 const P = 'material/30days-curriculum/screenshots/';
 
-// opts: taroMember（Day 22 で taro がメンバーになった後か）, comments（[[user, content], ...]）, admin
+// opts: taroMember（Day 22 で taro がメンバーになった後か）, taroAssignee（Day 22 で表紙の写真を選ぶを taro に任せた後か。既定は taroMember と同じ）, comments（[[user, content], ...]）, admin
 function setup(opts = {}) {
   const { taroMember = false, comments = [], admin = false, printed = true } = opts;
+  const taroAssignee = opts.taroAssignee ?? taroMember;
   let s = `from datetime import datetime, timedelta
 from app.models.user import User
 from app.models.project import Project
@@ -27,7 +28,7 @@ rows = [
     ("11月号の原稿を書く", "見出しを3つ決める\\n<b>下書き</b>を共有する", TaskStatus.TODO, 3, hanako, datetime(2026, 11, 13)),
     ("印刷所に入稿する", None, TaskStatus.${printed ? 'DONE' : 'TODO'}, 3, hanako, datetime(2026, 11, 20)),
     ("先月号の感想を集める", None, TaskStatus.DONE, 1, hanako, None),
-    ("表紙の写真を選ぶ", "春の原稿と並べて選ぶ", TaskStatus.IN_PROGRESS, 2, taro, datetime(2026, 11, 16)),
+    ("表紙の写真を選ぶ", "春の原稿と並べて選ぶ", TaskStatus.IN_PROGRESS, 2, ${taroAssignee ? 'taro' : 'hanako'}, datetime(2026, 11, 16)),
 ]
 for i, (title, desc, st, pr, who, due) in enumerate(rows):
     t = Task(title=title, description=desc, status=st, priority=pr, project_id=p.id,
@@ -86,7 +87,7 @@ module.exports = [
     run: async (page, h) => { await hanako(h); await page.goto(h.url('/projects/1/members/')); } },
   { out: P + 'day22/members-as-taro.png', day: 22, size: [1100, 560], setup: setup({ taroMember: true }),
     run: async (page, h) => { await taro(h); await page.goto(h.url('/projects/1/members/')); } },
-  { out: P + 'day22/project-detail.png', day: 22, size: [1100, 760], setup: setup({ taroMember: true }),
+  { out: P + 'day22/project-detail.png', day: 22, size: [1100, 760], setup: setup(),
     run: async (page, h) => { await hanako(h); await page.goto(h.url('/projects/1/')); } },
   { out: P + 'day22/task-new-cancel.png', day: 22, size: [1100, 560], setup: setup({ taroMember: true }),
     run: async (page, h) => {
