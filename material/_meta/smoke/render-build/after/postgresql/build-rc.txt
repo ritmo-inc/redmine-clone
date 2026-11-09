@@ -1,0 +1,3 @@
+1	rc=0	poetry --version
+2	rc=0	poetry install --only main --no-interaction
+3	rc=0	mkdir -p instance logs uploads

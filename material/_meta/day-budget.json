@@ -1,0 +1,5158 @@
+{
+  "meta": {
+    "status": "30日の日割り（Phase 3.6b）。2026-10-30 のユーザー決定（30日・機能は全部残す・1日の上限は変えない・S1〜S21 を app/ に入れる）を反映した。行数は scratchpad の gen30.py が作業ツリーの実ファイルから数えている。ゲート（引数なし）で app/・tests/ と突き合わせる",
+    "repo_head": "5400080",
+    "measured_on": "2026-10-30",
+    "limits": {
+      "copy_lines": 200,
+      "concepts": 3,
+      "files": 5,
+      "minutes": 120
+    },
+    "counting": {
+      "unit": "空行を除いた物理行（コメント・docstring・テンプレの装飾の行は数える）",
+      "why": [
+        "読者が実際に打つのは物理行で、SLOC が外すコメントと docstring も、教材のコードを app/ と一致させる（Phase 4 の diff 0）以上は打つことになる。だから SLOC では打つ量を少なく見積もる",
+        "空行は Enter 1回で手間がほぼ無く、PEP 8 の『関数の間は2行空ける』のような書式で数が変わる。数えると、書式を守ったコードほど予算を食う",
+        "なので『物理行から空行だけを除く』を基本にする。コメントと docstring を減らしたいときは、数え方で外すのではなく app/ 側から消す（simplify の S1）"
+      ],
+      "rejected": {
+        "physical_with_blank": "書式で数が揺れる。§4 の 4,000 行はこの数え方だったので、比べるときは meta.totals.physical_now を見る",
+        "sloc": "打つ行を数え落とす（コメント・docstring 463 行ほか）"
+      },
+      "minutes_model": "Step ごとに 8 分＋1行 0.4 分で打つ時間を見積もり、写経のある Day にだけ minutes_overhead を足す（teach 1つ 10 分・early_use と use 1つ 5 分・Day ごとに 10 分。説明を読む時間、エラーを直す時間、Windows と macOS の差を吸収する時間の分）。どちらも実測ではない。Day01〜03 の試作で測って置き換える。Day1〜3・21 は作業ごとの見積もりに説明を含めている",
+      "minutes_overhead": {
+        "per_teach": 10,
+        "per_other": 5,
+        "per_day": 10
+      }
+    },
+    "totals": {
+      "nonblank_now": 2827,
+      "physical_now": 3341,
+      "nonblank_planned": 2792,
+      "note": "now は作業ツリーの数え直し（写経に入れたファイル。base.html は配布の骨組みも含めた全体）。planned は days の lines の合計（base.html は写経の21行だけ）。check_day_budget.py が planned を --report で、now をゲートで数え直す",
+      "capacity_coding_days": 5200
+    },
+    "file_mode": {
+      "whole": "ファイル全体（新規作成）。fence-spec の (a)",
+      "anchor": "既存ファイルのアンカー（関数・クラス・{% block %}）への追加。fence-spec の (b)"
+    },
+    "sources": [
+      "scratchpad/p36b/replan/gen30.py（日割りの組み立て。行数は作業ツリーから数える）",
+      "scratchpad/p36b/replan/plan30.py（各 Day のファイルと unit・range、テストの Day）",
+      "scratchpad/p36/concepts.json（概念の一覧の元）"
+    ],
+    "shape": {
+      "no_code_days": [
+        1,
+        2,
+        3
+      ],
+      "coding_days": "Day4〜29（26 日）",
+      "lines_total": 2792,
+      "lines_per_coding_day": 107.4,
+      "minutes_needed": 3207,
+      "minutes_capacity": 3120,
+      "minutes_over_total": 303,
+      "minutes_left_on_other_days": 216,
+      "concepts_on_coding_days": 43,
+      "note": "Day4〜12 は1日3概念の上限で進みが決まり（Flask・DB・認証の概念が前提の順に並ぶ）、行が少なく時間が余る。Day13〜28 は行が多く時間が超える。合計 3207 分が枠 3120 分を超えるので、写経のある Day の中でどう並べ替えても、全 Day を 120 分以内にはできない"
+    },
+    "policy": {
+      "celebration_day": 30,
+      "required_concepts": [
+        "env.python_install",
+        "py.values",
+        "py.control",
+        "py.functions",
+        "env.git_basics",
+        "env.github",
+        "deploy.render"
+      ],
+      "migrate_concept": "db.migrate",
+      "models_glob": "app/models/*.py",
+      "commit_from_concept": "env.git_basics",
+      "push_from_concept": "deploy.render",
+      "assign_scope": [
+        "app/**",
+        "tests/**",
+        "migrations/**",
+        "*.py",
+        "*.yaml",
+        "*.yml",
+        "*.toml",
+        "*.ini",
+        "*.lock",
+        ".env.example",
+        ".gitignore",
+        ".editorconfig",
+        ".flake8"
+      ],
+      "why": "§4 の『最終日は祝賀で新機能なし』『Python 入門・Git・デプロイは祝賀の前まで』と、初心者が詰まる抜け（migrate の Step、commit・push の Step）を、下書きを動かすたびに機械で見るため",
+      "one_day_per_function": {
+        "rule": "関数は1日で書き切り、書いた行を後の Day で書き換えない（後戻り禁止）",
+        "exceptions": {
+          "create_app": "拡張・Blueprint・フィルター・CLI の登録を足していく組み立ての関数。Day4〜29 に分けて書き足すが、足すのは新しい行だけで、前の Day に書いた行は変えない（files の range が Day ごとの行を指す）"
+        },
+        "pending": {},
+        "resolved": {
+          "models の import": "app/models/__init__.py をモデルごとに1行の import にした（ed8b674）。Day9 にコメントと User、Day14 に Project、Day16 に Task、Day23 に Comment の行を足す。create_app は from app import models の1行（Day9）",
+          "前向きの参照": "前の Day の行が後の Day のビュー・テンプレート・名前を指す所は 0 件（check_day_budget の forward）。Day ごとのツリーで起動・GET の全画面・その Day までのテストを check_day_trees.py で確かめた",
+          "normalize_database_url": "S20 で PostgreSQL 側を _postgres_url に分けた。normalize_database_url は Day8 に1日で書き切り、_postgres_url は Day12 に関数ごと足す（最後の行の呼び出しは Day8 に書くが、Day12 まで SQLite の URL しか通らない）"
+        }
+      },
+      "learner_branch": "main",
+      "celebration_concepts_allowed": [
+        "web.css_variables"
+      ],
+      "celebration_concepts_why": "v0.2 計画 §3.2（ユーザー承認済み）: Day30 に配布の tokens.css の色を CSS の変数で書き換える着せ替えを置き、概念「CSS の変数」を1つだけ教える。新しい機能・ファイル・写経の行は足さない"
+    },
+    "decisions": [
+      "日数は30日。Day1〜29 で機能を作り、Day30 は祝賀（新機能・概念・ファイルなし）",
+      "機能は全部残す（options の O1〜O6 は落とさない。M1〜M4 は採らない）",
+      "1日の上限は 写経 200 行・新しい概念 3つ・新規と変更のファイル 5つ・Step 合計 120 分のまま",
+      "簡素化 S1〜S21 は app/ に入れた（S3・S9・S18 の振る舞いの変化も了承済み）",
+      "学習者向けの render.yaml（scaffold で配るもの）は branch: main。redmine-clone 本体の render.yaml は develop のまま（Phase 3.7）"
+    ],
+    "known_gaps": [
+      "見積もり分（minutes）だけは over が残る（over の accepted、approved: false＝ユーザー未了承）。合計が枠を超えるので、並べ替えでは消せない。行・概念・ファイルは全 Day が上限内",
+      "前の Day の行が後の Day のものを指す所は、ビュー・テンプレート・import の名前まで 0 件（check_day_budget の forward）。テンプレートの中の属性やモデルの relationship の文字列は静的には見ず、check_day_trees.py が Day ごとのツリーで起動・GET の全画面・その Day までのテストを回して確かめる（Day4〜29 で 0 件）",
+      "User の親クラス UserMixin（Day8）は、LoginManager を教える Day10 より前に書く（import は通る）。Day10 で何のための親クラスかを説明する",
+      "画面の部品を後の Day に足す所がある（ナビの項目、プロジェクト一覧の新規作成・編集・削除は Day18、プロジェクト詳細のボタンとタスクの表は Day22、タスク詳細のボタンは Day20、作成画面のキャンセルは Day22）。どれも行の単位で range に書いてあり、書いた行は後で書き換えない"
+    ],
+    "repo_head_note": "数えた app/・tests/・config.py・gunicorn.conf.py・render.yaml・migrations/ を最後に変えた commit（この JSON の commit ではない）",
+    "checks": "days[].checks は loop-runner の verify_day が flask run で起動したアプリに当てる確認ポイント（Phase 3.8）。as は未ログイン（省略）・member・admin・outsider（check_day_trees.DATA が作る4人。パスワード testpass）、path の <project_id> などは同じデータの id、status は省略すると 200、dom は css（タグ・.class・#id・[属性=値] と子孫の並び）と text（その要素の文字に含まれる文字列）、count（その数ちょうど。0 は「無い」）"
+  },
+  "concepts": {
+    "env.editor": {
+      "name": "エディタ（VS Code）でフォルダを開き、ファイルを作って保存する",
+      "level": "prework",
+      "prereq": []
+    },
+    "env.terminal": {
+      "name": "ターミナルの基本（開き方・cd・ls/dir・カレントディレクトリ・コマンドの止め方 Ctrl+C）",
+      "level": "teach",
+      "prereq": []
+    },
+    "env.python_install": {
+      "name": "Python 3.14 のインストール（python.org のインストーラ、Windows の PATH、版の確かめ方）",
+      "level": "teach",
+      "prereq": [
+        "env.terminal"
+      ]
+    },
+    "env.poetry_install": {
+      "name": "Poetry 2.5.1 そのもののインストール",
+      "level": "prework",
+      "prereq": [
+        "env.python_install"
+      ]
+    },
+    "env.poetry": {
+      "name": "Poetry と仮想環境（pyproject.toml・poetry.lock・poetry install・poetry add・poetry run・.venv）",
+      "level": "teach",
+      "prereq": [
+        "env.poetry_install"
+      ]
+    },
+    "env.git_basics": {
+      "name": "Git の基本（git init・add・commit・status・log・.gitignore、user.name/email の設定）",
+      "level": "teach",
+      "prereq": [
+        "env.terminal",
+        "env.git_install"
+      ]
+    },
+    "env.github": {
+      "name": "GitHub にリポジトリを作って push する（remote・push・認証）",
+      "level": "teach",
+      "prereq": [
+        "env.git_basics"
+      ]
+    },
+    "env.accounts": {
+      "name": "GitHub と Render のアカウント作成",
+      "level": "prework",
+      "prereq": []
+    },
+    "env.dotenv": {
+      "name": "環境変数と .env（SECRET_KEY・DATABASE_URL、python-dotenv、.env を Git に入れない理由）",
+      "level": "teach",
+      "prereq": [
+        "flask.config",
+        "env.git_basics"
+      ]
+    },
+    "py.values": {
+      "name": "値・変数・型（str・int・float・bool・None）と print、f 文字列",
+      "level": "teach",
+      "prereq": [
+        "env.python_install"
+      ]
+    },
+    "py.collections": {
+      "name": "リストと辞書（[]・{}・内包表記は読むだけ）",
+      "level": "teach",
+      "prereq": [
+        "py.values"
+      ]
+    },
+    "py.control": {
+      "name": "if と for（インデントの意味を含む）",
+      "level": "teach",
+      "prereq": [
+        "py.values"
+      ]
+    },
+    "py.functions": {
+      "name": "関数（def・引数・戻り値・既定値・キーワード引数）",
+      "level": "teach",
+      "prereq": [
+        "py.control"
+      ]
+    },
+    "py.modules": {
+      "name": "モジュールとパッケージ（import・from…import・__init__.py・app パッケージ）",
+      "level": "teach",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "py.decorators": {
+      "name": "デコレータの使い方（@app.route・@login_required・@property を『関数に印を付ける』として）",
+      "level": "use",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "py.classes": {
+      "name": "クラス（class・インスタンス・属性・メソッド・self・継承）",
+      "level": "teach",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "py.property": {
+      "name": "@property（メソッドを属性のように読む）",
+      "level": "use",
+      "prereq": [
+        "py.classes",
+        "py.decorators"
+      ]
+    },
+    "py.exceptions": {
+      "name": "例外（try/except・raise・rollback と組で使う）",
+      "level": "teach",
+      "prereq": [
+        "py.control"
+      ]
+    },
+    "py.enum": {
+      "name": "Enum（選べる値を固定する）",
+      "level": "use",
+      "prereq": [
+        "py.classes"
+      ]
+    },
+    "py.datetime": {
+      "name": "datetime と timedelta（今の時刻・差・strftime・strptime）",
+      "level": "use",
+      "prereq": [
+        "py.values"
+      ]
+    },
+    "py.type_hints": {
+      "name": "型ヒント（Mapped[int]・Optional[str]・-> bool）を読む",
+      "level": "use",
+      "prereq": [
+        "py.classes"
+      ]
+    },
+    "web.http": {
+      "name": "HTTP の基本（URL・リクエストとレスポンス・GET と POST・ステータスコード 200/302/403/404/500）",
+      "level": "teach",
+      "prereq": [
+        "env.terminal"
+      ]
+    },
+    "web.html": {
+      "name": "HTML の基本（タグ・見出し・リンク・表・一覧）",
+      "level": "teach",
+      "prereq": []
+    },
+    "web.html_form": {
+      "name": "HTML のフォーム（form・input・select・textarea・method・name 属性）",
+      "level": "teach",
+      "prereq": [
+        "web.html",
+        "web.http"
+      ]
+    },
+    "web.bootstrap": {
+      "name": "Bootstrap 5 を CDN で読み込み、class でレイアウトする",
+      "level": "use",
+      "prereq": [
+        "web.html"
+      ]
+    },
+    "web.cookie_session": {
+      "name": "Cookie とセッション（ログイン状態をどう覚えるか）",
+      "level": "teach",
+      "prereq": [
+        "web.http"
+      ]
+    },
+    "flask.app_route": {
+      "name": "Flask の最小構成（Flask()・ルート・ビュー関数・flask run・--debug・http://127.0.0.1:5000）",
+      "level": "teach",
+      "prereq": [
+        "py.decorators",
+        "py.modules",
+        "web.http",
+        "env.poetry"
+      ]
+    },
+    "flask.factory": {
+      "name": "アプリケーションファクトリ（create_app・拡張機能の init_app）",
+      "level": "teach",
+      "prereq": [
+        "flask.app_route",
+        "py.functions"
+      ]
+    },
+    "flask.blueprint": {
+      "name": "Blueprint（機能ごとにルートを分ける・url_prefix・register_blueprint）",
+      "level": "teach",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "flask.config": {
+      "name": "設定（config.py の Config・app.config・from_object・SECRET_KEY）",
+      "level": "teach",
+      "prereq": [
+        "flask.factory",
+        "py.classes"
+      ]
+    },
+    "flask.templates": {
+      "name": "テンプレート（render_template・templates/ の置き場・{{ 値 }} の出力）",
+      "level": "teach",
+      "prereq": [
+        "flask.app_route",
+        "web.html"
+      ]
+    },
+    "jinja.control": {
+      "name": "Jinja の {% if %} と {% for %}",
+      "level": "teach",
+      "prereq": [
+        "flask.templates",
+        "py.control"
+      ]
+    },
+    "jinja.inheritance": {
+      "name": "テンプレートの継承（base.html・{% extends %}・{% block %}）",
+      "level": "teach",
+      "prereq": [
+        "flask.templates"
+      ]
+    },
+    "flask.url_for_redirect": {
+      "name": "url_for と redirect（エンドポイント名から URL を作る・POST の後に別の画面へ送る）",
+      "level": "teach",
+      "prereq": [
+        "flask.blueprint"
+      ]
+    },
+    "flask.request": {
+      "name": "request（request.form・request.args・type=int・getlist）",
+      "level": "teach",
+      "prereq": [
+        "web.html_form",
+        "flask.app_route",
+        "py.collections"
+      ]
+    },
+    "flask.flash": {
+      "name": "flash メッセージ（get_flashed_messages を base.html で出す）",
+      "level": "use",
+      "prereq": [
+        "jinja.inheritance",
+        "flask.url_for_redirect"
+      ]
+    },
+    "flask.errors": {
+      "name": "エラーの扱い（abort・db.get_or_404・errorhandler・エラーページ）",
+      "level": "teach",
+      "prereq": [
+        "web.http",
+        "jinja.inheritance"
+      ]
+    },
+    "flask.template_filter": {
+      "name": "テンプレートフィルター（{{ x|length }} と自作の nl2br・format_time）",
+      "level": "teach",
+      "prereq": [
+        "flask.templates",
+        "py.functions"
+      ]
+    },
+    "flask.cli": {
+      "name": "Flask の CLI コマンド（flask seed を作る・flask db を使う）",
+      "level": "use",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "db.concepts": {
+      "name": "データベースの考え方（テーブル・行・列・主キー・SQLite のファイル instance/site.db）",
+      "level": "teach",
+      "prereq": []
+    },
+    "db.model": {
+      "name": "SQLAlchemy のモデル（Base・__tablename__・mapped_column / db.Column・列の型・nullable・unique・default）",
+      "level": "teach",
+      "prereq": [
+        "db.concepts",
+        "py.classes",
+        "flask.factory"
+      ]
+    },
+    "db.migrate": {
+      "name": "Flask-Migrate（flask db init・migrate・upgrade、migrations/ を Git に入れる）",
+      "level": "teach",
+      "prereq": [
+        "db.model",
+        "flask.cli"
+      ]
+    },
+    "db.session_crud": {
+      "name": "保存・更新・削除（db.session.add・commit・delete・rollback）",
+      "level": "teach",
+      "prereq": [
+        "db.model"
+      ]
+    },
+    "db.select": {
+      "name": "取り出し（db.select・filter_by・filter・order_by・scalars().all()・scalar_one_or_none・db.session.get・db.get_or_404）",
+      "level": "teach",
+      "prereq": [
+        "db.session_crud"
+      ]
+    },
+    "db.fk_one_to_many": {
+      "name": "外部キーと一対多（ForeignKey・relationship・back_populates・ondelete）",
+      "level": "teach",
+      "prereq": [
+        "db.select"
+      ]
+    },
+    "db.multiple_fk": {
+      "name": "同じテーブルへの複数の外部キー（foreign_keys= で作成者と担当者を区別）",
+      "level": "teach",
+      "prereq": [
+        "db.fk_one_to_many"
+      ]
+    },
+    "db.many_to_many": {
+      "name": "多対多と中間テーブル（project_members・secondary）",
+      "level": "teach",
+      "prereq": [
+        "db.fk_one_to_many"
+      ]
+    },
+    "db.enum_column": {
+      "name": "選択肢の固定（Enum 列・TaskStatus・TaskPriority・label と badge_color）",
+      "level": "teach",
+      "prereq": [
+        "db.model",
+        "py.classes"
+      ]
+    },
+    "db.validates": {
+      "name": "モデルでの入力チェック（@validates・独自の例外 ValidationError）",
+      "level": "teach",
+      "prereq": [
+        "db.model",
+        "py.exceptions"
+      ]
+    },
+    "db.search_query": {
+      "name": "条件を組み立てる検索（like/ilike・or_・and_・in_）",
+      "level": "teach",
+      "prereq": [
+        "db.select"
+      ]
+    },
+    "db.aggregate": {
+      "name": "集計（func.count・sum と case・group_by・join）",
+      "level": "teach",
+      "prereq": [
+        "db.search_query"
+      ]
+    },
+    "db.fk_cycle": {
+      "name": "外部キーの循環と use_alter",
+      "level": "use",
+      "prereq": [
+        "db.multiple_fk"
+      ],
+      "dropped_by": "S3"
+    },
+    "form.wtforms": {
+      "name": "Flask-WTF のフォームクラス（FlaskForm・各 Field・validators・validate_on_submit・choices・coerce・テンプレでの描画とエラー表示）",
+      "level": "teach",
+      "prereq": [
+        "py.classes",
+        "web.html_form",
+        "flask.request"
+      ]
+    },
+    "sec.csrf": {
+      "name": "CSRF と対策（CSRFProtect・csrf_token・テストでは切っている理由）",
+      "level": "teach",
+      "prereq": [
+        "web.cookie_session",
+        "web.html_form"
+      ]
+    },
+    "sec.password_hash": {
+      "name": "パスワードのハッシュ化（generate_password_hash・check_password_hash）",
+      "level": "teach",
+      "prereq": [
+        "db.model"
+      ]
+    },
+    "auth.flask_login": {
+      "name": "Flask-Login（LoginManager・user_loader・UserMixin・login_user・logout_user・current_user）",
+      "level": "teach",
+      "prereq": [
+        "web.cookie_session",
+        "db.select",
+        "sec.password_hash"
+      ]
+    },
+    "auth.login_required": {
+      "name": "ログイン必須（@login_required・login_view・next）",
+      "level": "teach",
+      "prereq": [
+        "auth.flask_login",
+        "py.decorators"
+      ]
+    },
+    "authz.ownership": {
+      "name": "権限（作成者・担当者・メンバーかで操作を許す、判定をヘルパー関数にまとめる）",
+      "level": "teach",
+      "prereq": [
+        "auth.flask_login",
+        "db.fk_one_to_many"
+      ]
+    },
+    "authz.admin": {
+      "name": "管理者（is_admin で管理者だけの画面とボタンを出す）",
+      "level": "teach",
+      "prereq": [
+        "authz.ownership"
+      ]
+    },
+    "sec.xss": {
+      "name": "XSS と自動エスケープ（Jinja が < を &lt; にする・Markup・escape・|safe を使わない理由）",
+      "level": "teach",
+      "prereq": [
+        "flask.templates"
+      ]
+    },
+    "app.service": {
+      "name": "処理をまとめる関数（dashboard_service.py に集計を切り出す）",
+      "level": "use",
+      "prereq": [
+        "py.classes",
+        "db.aggregate"
+      ]
+    },
+    "app.logging": {
+      "name": "ログ（logging・setup_logging・logs/）",
+      "level": "use",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "test.pytest": {
+      "name": "pytest（テスト関数・assert・fixture・テスト用の設定）",
+      "level": "backstage",
+      "prereq": [
+        "py.functions"
+      ]
+    },
+    "deploy.prod_config": {
+      "name": "開発と本番の違い（debug を切る・SECRET_KEY を環境変数で・SESSION_COOKIE_SECURE）",
+      "level": "teach",
+      "prereq": [
+        "env.dotenv",
+        "web.cookie_session"
+      ]
+    },
+    "deploy.postgres": {
+      "name": "PostgreSQL と DATABASE_URL（ドライバ psycopg・postgres:// の書き換え・SQLite との違い）",
+      "level": "teach",
+      "prereq": [
+        "db.concepts",
+        "env.dotenv"
+      ]
+    },
+    "deploy.gunicorn": {
+      "name": "本番用の Web サーバー（gunicorn・gunicorn.conf.py・flask run を本番で使わない理由）",
+      "level": "teach",
+      "prereq": [
+        "flask.factory"
+      ]
+    },
+    "deploy.render": {
+      "name": "Render へのデプロイ（render.yaml・buildCommand・startCommand・envVars・fromDatabase・generateValue・PYTHON_VERSION・POETRY_VERSION・POETRY_VIRTUALENVS_CREATE・ログの読み方）",
+      "level": "teach",
+      "prereq": [
+        "env.github",
+        "deploy.gunicorn",
+        "deploy.postgres",
+        "db.migrate"
+      ]
+    },
+    "deploy.health": {
+      "name": "ヘルスチェック（/health・SELECT 1・200 と 503）",
+      "level": "use",
+      "prereq": [
+        "flask.blueprint",
+        "db.select",
+        "deploy.render"
+      ]
+    },
+    "env.git_install": {
+      "name": "Git のインストール（Windows は Git for Windows、macOS は Xcode Command Line Tools）と git --version",
+      "level": "prework",
+      "prereq": [
+        "env.terminal"
+      ]
+    },
+    "web.css_variables": {
+      "name": "CSS の変数（:root に --名前: 値 を置き、var(--名前) で読む）。配布の tokens.css の色を書き換えて全画面を着せ替える",
+      "level": "teach",
+      "prereq": [
+        "web.bootstrap"
+      ]
+    }
+  },
+  "days": [
+    {
+      "day": 1,
+      "title": "ターミナルを開き、Python を入れて値と変数を試す",
+      "features": [],
+      "concepts": [
+        "env.terminal",
+        "env.python_install",
+        "py.values"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [
+        "env.editor"
+      ],
+      "files": [],
+      "copy_lines": 0,
+      "file_count": 0,
+      "steps": [
+        {
+          "title": "エディタとターミナルを開く",
+          "minutes": 25
+        },
+        {
+          "title": "Python 3.14 を入れて版を確かめる",
+          "minutes": 40
+        },
+        {
+          "title": "対話モードで値・変数・f 文字列を試す",
+          "minutes": 40
+        }
+      ],
+      "minutes_overhead": 0,
+      "minutes_total": 105
+    },
+    {
+      "day": 2,
+      "title": "if・for・関数・import を対話モードで試す",
+      "features": [],
+      "concepts": [
+        "py.control",
+        "py.functions",
+        "py.modules"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [],
+      "copy_lines": 0,
+      "file_count": 0,
+      "steps": [
+        {
+          "title": "if と for",
+          "minutes": 35
+        },
+        {
+          "title": "関数を定義して呼ぶ",
+          "minutes": 35
+        },
+        {
+          "title": "import でモジュールを読む",
+          "minutes": 30
+        }
+      ],
+      "minutes_overhead": 0,
+      "minutes_total": 100
+    },
+    {
+      "day": 3,
+      "title": "Poetry で部品を入れ、HTTP と HTML を見る",
+      "features": [
+        "foundation（配布物の展開と poetry install）"
+      ],
+      "concepts": [
+        "env.poetry",
+        "web.http",
+        "web.html"
+      ],
+      "use": [
+        "web.bootstrap"
+      ],
+      "early_use": [],
+      "prework": [
+        "env.poetry_install"
+      ],
+      "files": [],
+      "copy_lines": 0,
+      "file_count": 0,
+      "steps": [
+        {
+          "title": "Poetry を入れて配布物を poetry install する",
+          "minutes": 45
+        },
+        {
+          "title": "ブラウザの開発者ツールで GET と応答を見る",
+          "minutes": 30
+        },
+        {
+          "title": "配布の base.html を読んで HTML のタグと Bootstrap の class を知る",
+          "minutes": 30
+        }
+      ],
+      "minutes_overhead": 0,
+      "minutes_total": 105
+    },
+    {
+      "day": 4,
+      "title": "Git で記録を始め、create_app でアプリを起動する",
+      "features": [
+        "foundation"
+      ],
+      "concepts": [
+        "env.git_basics",
+        "flask.app_route",
+        "flask.factory"
+      ],
+      "use": [
+        "py.decorators"
+      ],
+      "early_use": [],
+      "prework": [
+        "env.git_install"
+      ],
+      "files": [
+        {
+          "path": "app/__init__.py",
+          "mode": "whole",
+          "anchor": "create_app の骨組み",
+          "range": [
+            [
+              5,
+              5
+            ],
+            [
+              72,
+              72
+            ],
+            [
+              76,
+              76
+            ],
+            [
+              172,
+              172
+            ]
+          ],
+          "lines": 4,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        }
+      ],
+      "copy_lines": 4,
+      "file_count": 1,
+      "steps": [
+        {
+          "title": "Git を入れて git --version で版を確かめる（prework の確認）",
+          "minutes": 15
+        },
+        {
+          "title": "git init -b main（枝の名前を main にする）・配布の .gitignore を読む・最初の commit",
+          "minutes": 30,
+          "kind": "commit"
+        },
+        {
+          "title": "create_app を書いて flask run で起動し、flask routes で / のルートがまだ無いこと（だから 404 になること）を確かめる",
+          "minutes": 10
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Not Found"
+            },
+            {
+              "css": "p",
+              "text": "The requested URL was not found on the server."
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 45,
+      "minutes_total": 110
+    },
+    {
+      "day": 5,
+      "title": "設定を config.py と .env に分ける",
+      "features": [
+        "foundation（設定）"
+      ],
+      "concepts": [
+        "py.classes",
+        "flask.config",
+        "env.dotenv"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "config.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 11,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "load_dotenv・from_object・SECRET_KEY・config_object",
+          "range": [
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              73,
+              74
+            ],
+            [
+              78,
+              83
+            ],
+            [
+              87,
+              91
+            ]
+          ],
+          "lines": 15,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        }
+      ],
+      "copy_lines": 26,
+      "file_count": 2,
+      "steps": [
+        {
+          "title": "配布の .env.example を .env に写して SECRET_KEY を入れる",
+          "minutes": 8
+        },
+        {
+          "title": "Config クラスを書く",
+          "minutes": 12
+        },
+        {
+          "title": "create_app に設定を読み込ませる",
+          "minutes": 14
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Not Found"
+            },
+            {
+              "css": "p",
+              "text": "The requested URL was not found on the server."
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 40,
+      "minutes_total": 87
+    },
+    {
+      "day": 6,
+      "title": "Blueprint とテンプレートでトップページを出す",
+      "features": [
+        "foundation（トップ）"
+      ],
+      "concepts": [
+        "flask.blueprint",
+        "flask.templates",
+        "jinja.inheritance"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/main.py",
+          "mode": "whole",
+          "anchor": "main_bp と index",
+          "unit": [
+            "index"
+          ],
+          "range": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "lines": 8,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        },
+        {
+          "path": "app/templates/main/index.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 7,
+          "file_lines_now": 7,
+          "file_lines_planned": 7
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "main_bp の登録",
+          "range": [
+            [
+              148,
+              148
+            ],
+            [
+              155,
+              155
+            ]
+          ],
+          "lines": 2,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        }
+      ],
+      "copy_lines": 17,
+      "file_count": 3,
+      "steps": [
+        {
+          "title": "main_bp とトップのルートを書く",
+          "minutes": 11
+        },
+        {
+          "title": "トップのテンプレートを書く",
+          "minutes": 11
+        },
+        {
+          "title": "main_bp を登録する",
+          "minutes": 9
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            },
+            {
+              "css": "a.navbar-brand",
+              "text": "Redmine Clone"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 40,
+      "minutes_total": 84
+    },
+    {
+      "day": 7,
+      "title": "エラーページ（403・404・500）",
+      "features": [
+        "errors"
+      ],
+      "concepts": [
+        "py.collections",
+        "jinja.control",
+        "flask.errors"
+      ],
+      "use": [
+        "app.logging"
+      ],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/core/error_handler.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 21,
+          "file_lines_now": 21,
+          "file_lines_planned": 21
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "エラーハンドラとログの登録",
+          "range": [
+            [
+              13,
+              14
+            ],
+            [
+              114,
+              115
+            ],
+            [
+              120,
+              122
+            ]
+          ],
+          "lines": 7,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        }
+      ],
+      "copy_lines": 28,
+      "file_count": 2,
+      "steps": [
+        {
+          "title": "403・404・500 のハンドラを書く",
+          "minutes": 16
+        },
+        {
+          "title": "ハンドラとログの設定を登録する",
+          "minutes": 11
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        },
+        {
+          "path": "/no-such-page",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "404 ページが見つかりません"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 45,
+      "minutes_total": 85
+    },
+    {
+      "day": 8,
+      "title": "データベースと User モデル",
+      "features": [
+        "foundation（DB）",
+        "users_auth（User モデル）"
+      ],
+      "concepts": [
+        "db.concepts",
+        "db.model",
+        "py.exceptions"
+      ],
+      "use": [
+        "py.type_hints",
+        "py.datetime"
+      ],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "Base・db・DB の URL（SQLite）・db.init_app",
+          "unit": [
+            "normalize_database_url"
+          ],
+          "range": [
+            [
+              8,
+              8
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              17,
+              20
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              93,
+              106
+            ],
+            [
+              108,
+              109
+            ]
+          ],
+          "lines": 34,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/models/user.py",
+          "mode": "whole",
+          "anchor": "User（列）",
+          "unit": [
+            "User.__repr__"
+          ],
+          "range": [
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              21,
+              23
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              29,
+              35
+            ]
+          ],
+          "lines": 27,
+          "file_lines_now": 54,
+          "file_lines_planned": 54
+        }
+      ],
+      "note": "normalize_database_url の最後の行が呼ぶ _postgres_url は Day12 に書く。それまで SQLite の URL しか使わないので、呼ばれることは無い",
+      "copy_lines": 61,
+      "file_count": 2,
+      "test_markers": [
+        "tests/test_basic_auth.py::TestBasicAuth::test_app_loads",
+        "tests/test_errors.py::test_unhandled_exception_shows_500_page",
+        "tests/test_errors.py::test_unknown_url_shows_404_page",
+        "tests/test_main.py::test_error_page_links_to_top_page"
+      ],
+      "steps": [
+        {
+          "title": "create_app に DB をつなぐ",
+          "minutes": 22
+        },
+        {
+          "title": "User モデルを書く",
+          "minutes": 19
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        },
+        {
+          "path": "/no-such-page",
+          "status": 404,
+          "dom": [
+            {
+              "css": "h1",
+              "text": "404"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 50,
+      "minutes_total": 104
+    },
+    {
+      "day": 9,
+      "title": "flask db upgrade で表を作り、ユーザーを入れて取り出す",
+      "features": [
+        "migrations"
+      ],
+      "concepts": [
+        "db.migrate",
+        "db.session_crud",
+        "db.select"
+      ],
+      "use": [
+        "flask.cli"
+      ],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "Migrate・モデルの import",
+          "range": [
+            [
+              7,
+              7
+            ],
+            [
+              29,
+              30
+            ],
+            [
+              111,
+              111
+            ],
+            [
+              117,
+              118
+            ]
+          ],
+          "lines": 6,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/models/__init__.py",
+          "mode": "whole",
+          "anchor": "コメントと User の import",
+          "range": [
+            [
+              1,
+              2
+            ],
+            [
+              6,
+              6
+            ]
+          ],
+          "lines": 3,
+          "file_lines_now": 6,
+          "file_lines_planned": 6
+        }
+      ],
+      "copy_lines": 9,
+      "file_count": 2,
+      "steps": [
+        {
+          "title": "Migrate を create_app に足す",
+          "minutes": 10
+        },
+        {
+          "title": "models パッケージを作る",
+          "minutes": 9
+        },
+        {
+          "title": "flask db init・migrate・upgrade を実行する（migrations/ はコマンドが作る）",
+          "minutes": 25,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask shell でユーザーを add・commit し、db.select で取り出す",
+          "minutes": 15
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 45,
+      "minutes_total": 117
+    },
+    {
+      "day": 10,
+      "title": "パスワードのハッシュと LoginManager",
+      "features": [
+        "users_auth（土台）"
+      ],
+      "concepts": [
+        "web.cookie_session",
+        "sec.password_hash",
+        "auth.flask_login"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/models/user.py",
+          "mode": "anchor",
+          "anchor": "User.set_password・check_password",
+          "unit": [
+            "User.set_password",
+            "User.check_password"
+          ],
+          "range": [
+            [
+              6,
+              6
+            ]
+          ],
+          "lines": 5,
+          "file_lines_now": 54,
+          "schema": false,
+          "file_lines_planned": 54
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "LoginManager・load_user",
+          "unit": [
+            "load_user"
+          ],
+          "range": [
+            [
+              6,
+              6
+            ],
+            [
+              25,
+              28
+            ],
+            [
+              110,
+              110
+            ],
+            [
+              175,
+              175
+            ]
+          ],
+          "lines": 20,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/templates/base.html",
+          "mode": "anchor",
+          "anchor": "ナビ: ログイン状態で切り替える枠",
+          "range": [
+            [
+              36,
+              36
+            ],
+            [
+              39,
+              39
+            ],
+            [
+              42,
+              42
+            ]
+          ],
+          "lines": 3,
+          "file_lines_now": 56,
+          "file_lines_planned": 21
+        }
+      ],
+      "copy_lines": 28,
+      "file_count": 3,
+      "test_markers": [
+        "tests/test_basic_auth.py::TestBasicAuth::test_basic_user_creation",
+        "tests/test_models.py::TestUserModel::test_user_admin_property",
+        "tests/test_models.py::TestUserModel::test_user_creation",
+        "tests/test_models.py::TestUserModel::test_user_password_hashing"
+      ],
+      "steps": [
+        {
+          "title": "パスワードのメソッドを足す",
+          "minutes": 10
+        },
+        {
+          "title": "LoginManager を設定する",
+          "minutes": 16
+        },
+        {
+          "title": "ナビにログイン状態の枠を足す",
+          "minutes": 9
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            },
+            {
+              "css": "ul.navbar-nav",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 40,
+      "minutes_total": 88
+    },
+    {
+      "day": 11,
+      "title": "フォームクラスを作る（ログイン・登録・パスワード変更）",
+      "features": [
+        "users_auth（フォーム）"
+      ],
+      "concepts": [
+        "web.html_form",
+        "flask.request",
+        "form.wtforms"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/forms/user.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 78,
+          "file_lines_now": 78,
+          "file_lines_planned": 78
+        }
+      ],
+      "copy_lines": 78,
+      "file_count": 1,
+      "steps": [
+        {
+          "title": "3つのフォームクラスを書く",
+          "minutes": 39
+        },
+        {
+          "title": "flask shell で app.test_request_context(method='POST', data=…) を開き、request.form に入った値でフォームの validate() の結果とエラーを見る",
+          "minutes": 15
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 40,
+      "minutes_total": 107
+    },
+    {
+      "day": 12,
+      "title": "ログインと、本番の PostgreSQL の URL",
+      "features": [
+        "users_auth（ログイン）",
+        "deploy（DATABASE_URL）"
+      ],
+      "concepts": [
+        "sec.csrf",
+        "flask.url_for_redirect",
+        "deploy.postgres"
+      ],
+      "use": [
+        "flask.flash"
+      ],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/user.py",
+          "mode": "whole",
+          "anchor": "user_bp と login",
+          "unit": [
+            "login"
+          ],
+          "range": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              13
+            ],
+            [
+              15,
+              17
+            ],
+            [
+              19,
+              20
+            ]
+          ],
+          "lines": 54,
+          "file_lines_now": 211,
+          "file_lines_planned": 211
+        },
+        {
+          "path": "app/templates/user/login.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 23,
+          "file_lines_now": 23,
+          "file_lines_planned": 23
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "CSRFProtect・user_bp の登録・_postgres_url",
+          "unit": [
+            "_postgres_url"
+          ],
+          "range": [
+            [
+              2,
+              2
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              31,
+              31
+            ],
+            [
+              34,
+              36
+            ],
+            [
+              112,
+              112
+            ],
+            [
+              153,
+              153
+            ],
+            [
+              157,
+              157
+            ]
+          ],
+          "lines": 28,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/templates/base.html",
+          "mode": "anchor",
+          "anchor": "ナビ: ログイン",
+          "range": [
+            [
+              40,
+              40
+            ]
+          ],
+          "lines": 1,
+          "file_lines_now": 56,
+          "file_lines_planned": 21
+        }
+      ],
+      "copy_lines": 106,
+      "file_count": 4,
+      "test_markers": [
+        "tests/test_basic_auth.py::TestBasicAuth::test_login_page_loads",
+        "tests/test_boundaries.py::test_login_keeps_inside_next_with_japanese",
+        "tests/test_boundaries.py::test_login_refuses_more_outside_next",
+        "tests/test_database_config.py::test_default_sqlite_creates_instance_and_db_file",
+        "tests/test_database_config.py::test_postgres_url_is_normalized_and_engine_builds",
+        "tests/test_database_config.py::test_sqlite_absolute_path_is_kept",
+        "tests/test_database_config.py::test_sqlite_memory_is_kept",
+        "tests/test_database_config.py::test_sqlite_relative_path_starts_from_project_root",
+        "tests/test_database_config.py::test_unsupported_url_error_hides_password",
+        "tests/test_database_config.py::test_unsupported_url_fails_loudly",
+        "tests/test_routes.py::TestAuthRoutes::test_invalid_login",
+        "tests/test_routes.py::TestAuthRoutes::test_login_form_posts_next_back",
+        "tests/test_routes.py::TestAuthRoutes::test_login_ignores_external_next",
+        "tests/test_routes.py::TestAuthRoutes::test_login_page_accessible",
+        "tests/test_routes.py::TestAuthRoutes::test_login_redirects_to_next",
+        "tests/test_routes.py::TestAuthRoutes::test_valid_login"
+      ],
+      "steps": [
+        {
+          "title": "user_bp と login を書く",
+          "minutes": 30
+        },
+        {
+          "title": "ログイン画面を書く",
+          "minutes": 17
+        },
+        {
+          "title": "CSRF の保護・user_bp・PostgreSQL の URL の書き換えを足す",
+          "minutes": 19
+        },
+        {
+          "title": "ナビにログインを足す",
+          "minutes": 8
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/login",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "ログイン"
+            },
+            {
+              "css": "form input[name=csrf_token]",
+              "count": 1
+            },
+            {
+              "css": "input[name=email]"
+            },
+            {
+              "css": "input[name=password]"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "ログイン"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Redmine Clone"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 45,
+      "minutes_total": 132
+    },
+    {
+      "day": 13,
+      "title": "ユーザー登録・ログアウト・プロフィール",
+      "features": [
+        "users_auth（登録・ログアウト・プロフィールと編集・パスワード変更）"
+      ],
+      "concepts": [
+        "auth.login_required"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/user.py",
+          "mode": "anchor",
+          "anchor": "register・logout・profile・edit_profile・change_password",
+          "unit": [
+            "register",
+            "logout",
+            "profile",
+            "edit_profile",
+            "change_password"
+          ],
+          "lines": 82,
+          "file_lines_now": 211,
+          "file_lines_planned": 211
+        },
+        {
+          "path": "app/templates/user/register.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 19,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        },
+        {
+          "path": "app/templates/user/profile.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 15,
+          "file_lines_now": 15,
+          "file_lines_planned": 15
+        },
+        {
+          "path": "app/templates/user/edit_profile.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 19,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        },
+        {
+          "path": "app/templates/user/password_change.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 19,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        }
+      ],
+      "note": "ナビの『登録』『ログアウト』『プロフィール』は Day14 に足す。この Day は /register と /profile を URL で開く",
+      "copy_lines": 154,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_basic_auth.py::TestBasicAuth::test_register_page_loads",
+        "tests/test_basic_auth.py::test_register_redirects_authenticated_user",
+        "tests/test_boundaries.py::test_edit_profile_length_boundary",
+        "tests/test_boundaries.py::test_register_counts_email_length_after_lower",
+        "tests/test_boundaries.py::test_register_email_boundary",
+        "tests/test_boundaries.py::test_register_refuses_name_that_matches_after_strip",
+        "tests/test_boundaries.py::test_register_rejects_control_chars",
+        "tests/test_routes.py::TestAuthRoutes::test_logout",
+        "tests/test_routes.py::TestAuthRoutes::test_register_page_accessible",
+        "tests/test_users.py::test_edit_profile_rejects_duplicate_name",
+        "tests/test_users.py::test_edit_profile_rejects_too_long_email",
+        "tests/test_users.py::test_edit_profile_rejects_too_long_name",
+        "tests/test_users.py::test_register_rejects_mismatched_password_confirm",
+        "tests/test_users.py::test_register_rejects_too_long_email",
+        "tests/test_users.py::test_register_stores_name_without_html_escape"
+      ],
+      "steps": [
+        {
+          "title": "5つのビューを書く",
+          "minutes": 41
+        },
+        {
+          "title": "登録画面を書く",
+          "minutes": 16
+        },
+        {
+          "title": "プロフィール画面を書く",
+          "minutes": 14
+        },
+        {
+          "title": "プロフィール編集画面を書く",
+          "minutes": 16
+        },
+        {
+          "title": "パスワード変更画面を書く",
+          "minutes": 16
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/register",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "登録"
+            },
+            {
+              "css": "input[name=name]"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/profile",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィール"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/profile/edit",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィールの編集"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/change_password",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "パスワード変更"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 136
+    },
+    {
+      "day": 14,
+      "title": "ナビの仕上げ（利用者）、Project モデル、gunicorn",
+      "features": [
+        "users_auth（ナビ）",
+        "projects（モデル）",
+        "deploy（gunicorn）"
+      ],
+      "concepts": [
+        "db.fk_one_to_many",
+        "deploy.gunicorn"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/templates/base.html",
+          "mode": "anchor",
+          "anchor": "ナビ: プロフィール・ログアウト・登録",
+          "range": [
+            [
+              37,
+              38
+            ],
+            [
+              41,
+              41
+            ]
+          ],
+          "lines": 3,
+          "file_lines_now": 56,
+          "file_lines_planned": 21
+        },
+        {
+          "path": "app/models/project.py",
+          "mode": "whole",
+          "anchor": "Project（列・creator）",
+          "range": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ],
+            [
+              31,
+              35
+            ],
+            [
+              37,
+              41
+            ],
+            [
+              43,
+              44
+            ],
+            [
+              46,
+              51
+            ],
+            [
+              66,
+              67
+            ]
+          ],
+          "lines": 25,
+          "file_lines_now": 69,
+          "file_lines_planned": 69
+        },
+        {
+          "path": "app/models/user.py",
+          "mode": "anchor",
+          "anchor": "User.created_projects",
+          "range": [
+            [
+              44,
+              49
+            ]
+          ],
+          "lines": 6,
+          "file_lines_now": 54,
+          "schema": true,
+          "file_lines_planned": 54
+        },
+        {
+          "path": "app/models/__init__.py",
+          "mode": "anchor",
+          "anchor": "Project の import",
+          "range": [
+            [
+              4,
+              4
+            ]
+          ],
+          "lines": 1,
+          "file_lines_now": 6,
+          "file_lines_planned": 6
+        },
+        {
+          "path": "gunicorn.conf.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 7,
+          "file_lines_now": 7,
+          "file_lines_planned": 7
+        }
+      ],
+      "copy_lines": 42,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_main.py::test_top_page_is_guide_for_guest"
+      ],
+      "steps": [
+        {
+          "title": "ナビにプロフィール・ログアウト・登録を足す",
+          "minutes": 9
+        },
+        {
+          "title": "Project モデルを書く",
+          "minutes": 18
+        },
+        {
+          "title": "User 側の関係を足す",
+          "minutes": 10
+        },
+        {
+          "title": "models パッケージに Project を足す",
+          "minutes": 8
+        },
+        {
+          "title": "gunicorn の設定を書き、手元で gunicorn 'app:create_app()' を起動する",
+          "minutes": 11
+        },
+        {
+          "title": "flask db migrate・upgrade で表を足す",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ログイン"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "登録"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "member"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "ログアウト"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "ログイン",
+              "count": 0
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 30,
+      "minutes_total": 111
+    },
+    {
+      "day": 15,
+      "title": "プロジェクトのメンバー（多対多）、状態・優先度の Enum、プロジェクトのフォーム",
+      "features": [
+        "project_members（モデル）",
+        "tasks（Enum）",
+        "projects（フォーム）"
+      ],
+      "concepts": [
+        "db.many_to_many"
+      ],
+      "use": [
+        "py.enum",
+        "py.property"
+      ],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/models/project.py",
+          "mode": "anchor",
+          "anchor": "project_members・Project.members・add_member・remove_member・is_member",
+          "unit": [
+            "Project.add_member",
+            "Project.remove_member",
+            "Project.is_member"
+          ],
+          "range": [
+            [
+              7,
+              24
+            ],
+            [
+              53,
+              59
+            ]
+          ],
+          "lines": 33,
+          "file_lines_now": 69,
+          "schema": true,
+          "file_lines_planned": 69
+        },
+        {
+          "path": "app/models/user.py",
+          "mode": "anchor",
+          "anchor": "User.member_projects",
+          "range": [
+            [
+              54,
+              60
+            ]
+          ],
+          "lines": 7,
+          "file_lines_now": 54,
+          "schema": true,
+          "file_lines_planned": 54
+        },
+        {
+          "path": "app/models/task.py",
+          "mode": "whole",
+          "anchor": "TaskStatus・TaskPriority",
+          "unit": [
+            "TaskStatus",
+            "TaskPriority"
+          ],
+          "range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "lines": 40,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/forms/project.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 22,
+          "file_lines_now": 22,
+          "file_lines_planned": 22
+        }
+      ],
+      "copy_lines": 102,
+      "file_count": 4,
+      "test_markers": [
+        "tests/test_models.py::TestProjectModel::test_project_creation"
+      ],
+      "steps": [
+        {
+          "title": "中間テーブルとメンバーのメソッドを足す",
+          "minutes": 21
+        },
+        {
+          "title": "User 側の関係を足す",
+          "minutes": 11
+        },
+        {
+          "title": "状態と優先度の Enum を書く",
+          "minutes": 24
+        },
+        {
+          "title": "プロジェクトとメンバー追加のフォームを書く",
+          "minutes": 17
+        },
+        {
+          "title": "flask db migrate・upgrade で表を足す",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/profile",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィール"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 30,
+      "minutes_total": 128
+    },
+    {
+      "day": 16,
+      "title": "Task モデル（作成者と担当者）とタスクのフォーム",
+      "features": [
+        "tasks（モデル・フォーム）"
+      ],
+      "concepts": [
+        "db.multiple_fk",
+        "db.enum_column"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/models/task.py",
+          "mode": "anchor",
+          "anchor": "Task（列・関係・表示用）",
+          "unit": [
+            "Task.__repr__",
+            "Task.status_label",
+            "Task.status_badge_color",
+            "Task.priority_label",
+            "Task.priority_badge_color",
+            "Task.is_overdue"
+          ],
+          "range": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              62,
+              62
+            ],
+            [
+              64,
+              64
+            ],
+            [
+              66,
+              95
+            ],
+            [
+              97,
+              104
+            ]
+          ],
+          "lines": 64,
+          "file_lines_now": 157,
+          "schema": true,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/models/user.py",
+          "mode": "anchor",
+          "anchor": "User.assigned_tasks・created_tasks",
+          "range": [
+            [
+              37,
+              43
+            ]
+          ],
+          "lines": 7,
+          "file_lines_now": 54,
+          "schema": true,
+          "file_lines_planned": 54
+        },
+        {
+          "path": "app/models/project.py",
+          "mode": "anchor",
+          "anchor": "Project.tasks・progress",
+          "unit": [
+            "Project.progress"
+          ],
+          "range": [
+            [
+              61,
+              64
+            ]
+          ],
+          "lines": 11,
+          "file_lines_now": 69,
+          "schema": true,
+          "file_lines_planned": 69
+        },
+        {
+          "path": "app/models/__init__.py",
+          "mode": "anchor",
+          "anchor": "Task の import",
+          "range": [
+            [
+              5,
+              5
+            ]
+          ],
+          "lines": 1,
+          "file_lines_now": 6,
+          "file_lines_planned": 6
+        },
+        {
+          "path": "app/forms/task.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 56,
+          "file_lines_now": 56,
+          "file_lines_planned": 56
+        }
+      ],
+      "copy_lines": 139,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_main.py::test_login_redirects_to_top_page",
+        "tests/test_main.py::test_top_page_for_logged_in_user",
+        "tests/test_models.py::TestProjectModel::test_project_tasks_relationship",
+        "tests/test_models.py::TestTaskModel::test_task_creation",
+        "tests/test_models.py::TestTaskModel::test_task_is_overdue_property",
+        "tests/test_models.py::TestTaskModel::test_task_priority_enum",
+        "tests/test_models.py::TestTaskModel::test_task_status_enum",
+        "tests/test_models.py::test_user_and_task_tables_do_not_reference_each_other",
+        "tests/test_users.py::test_edit_profile_rejects_duplicate_email",
+        "tests/test_users.py::test_login_with_malformed_email_does_not_log_in",
+        "tests/test_users.py::test_profile_and_edit_profile",
+        "tests/test_users.py::test_register_rejects_invalid_input"
+      ],
+      "steps": [
+        {
+          "title": "Task モデルを書く",
+          "minutes": 34
+        },
+        {
+          "title": "User 側の関係を足す",
+          "minutes": 11
+        },
+        {
+          "title": "Project 側の関係を足す",
+          "minutes": 12
+        },
+        {
+          "title": "models パッケージに Task を足す",
+          "minutes": 8
+        },
+        {
+          "title": "タスクのフォームを書く",
+          "minutes": 30
+        },
+        {
+          "title": "flask db migrate・upgrade で表を足す",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/profile",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロフィール"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 30,
+      "minutes_total": 150
+    },
+    {
+      "day": 17,
+      "title": "プロジェクトの一覧と詳細、テンプレートフィルター",
+      "features": [
+        "projects（一覧・詳細）"
+      ],
+      "concepts": [
+        "authz.ownership",
+        "flask.template_filter",
+        "sec.xss"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/project.py",
+          "mode": "whole",
+          "anchor": "project_bp・check_project_access・list_projects・detail",
+          "unit": [
+            "check_project_access",
+            "list_projects",
+            "detail"
+          ],
+          "range": [
+            [
+              1,
+              10
+            ],
+            [
+              12,
+              12
+            ],
+            [
+              14,
+              16
+            ],
+            [
+              18,
+              18
+            ]
+          ],
+          "lines": 64,
+          "file_lines_now": 235,
+          "file_lines_planned": 235
+        },
+        {
+          "path": "app/templates/project/list.html",
+          "mode": "whole",
+          "anchor": "新規作成ボタンと編集・削除の欄を除く",
+          "range": [
+            [
+              1,
+              5
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              29,
+              36
+            ]
+          ],
+          "lines": 25,
+          "file_lines_now": 36,
+          "file_lines_planned": 36
+        },
+        {
+          "path": "app/templates/project/detail.html",
+          "mode": "whole",
+          "anchor": "ボタンとタスクの表を除く",
+          "range": [
+            [
+              1,
+              8
+            ],
+            [
+              10,
+              14
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              31,
+              39
+            ],
+            [
+              46,
+              47
+            ]
+          ],
+          "lines": 29,
+          "file_lines_now": 43,
+          "file_lines_planned": 43
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "nl2br・format_time・project_bp の登録",
+          "range": [
+            [
+              10,
+              10
+            ],
+            [
+              124,
+              132
+            ],
+            [
+              134,
+              144
+            ],
+            [
+              149,
+              149
+            ],
+            [
+              159,
+              159
+            ]
+          ],
+          "lines": 23,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        }
+      ],
+      "note": "作成の画面は Day18。この Day は Day9 の flask shell でプロジェクトを入れて、一覧と詳細に出す。一覧の編集・削除と詳細のボタンは、そのビューを書く Day に足す",
+      "copy_lines": 141,
+      "file_count": 4,
+      "test_markers": [
+        "tests/test_routes.py::test_admin_sees_all_projects_in_list",
+        "tests/test_routes.py::test_member_list_still_excludes_other_projects",
+        "tests/test_permission_ux.py::test_outsider_opening_project_detail_gets_403"
+      ],
+      "steps": [
+        {
+          "title": "一覧と詳細のビューを書く",
+          "minutes": 31
+        },
+        {
+          "title": "一覧画面を書く",
+          "minutes": 18
+        },
+        {
+          "title": "詳細画面を書く",
+          "minutes": 20
+        },
+        {
+          "title": "フィルターを足し、project_bp を登録する",
+          "minutes": 17
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/projects/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロジェクト一覧"
+            },
+            {
+              "css": "table a",
+              "text": "Alpha"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Alpha"
+            }
+          ]
+        },
+        {
+          "as": "outsider",
+          "path": "/projects/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロジェクト一覧"
+            },
+            {
+              "css": "table a",
+              "text": "Alpha",
+              "count": 0
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 40,
+      "minutes_total": 139
+    },
+    {
+      "day": 18,
+      "title": "プロジェクトの作成・編集・削除と、GitHub への push",
+      "features": [
+        "projects（作成・編集・削除）",
+        "deploy（GitHub）"
+      ],
+      "concepts": [
+        "env.github"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [
+        "env.accounts"
+      ],
+      "files": [
+        {
+          "path": "app/routes/project.py",
+          "mode": "anchor",
+          "anchor": "フォームの import・create・edit・delete",
+          "unit": [
+            "create",
+            "edit",
+            "delete"
+          ],
+          "range": [
+            [
+              13,
+              13
+            ]
+          ],
+          "lines": 85,
+          "file_lines_now": 235,
+          "file_lines_planned": 235
+        },
+        {
+          "path": "app/templates/project/_form.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 10,
+          "file_lines_now": 10,
+          "file_lines_planned": 10
+        },
+        {
+          "path": "app/templates/project/new.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 11,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/templates/project/edit.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 11,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/templates/project/list.html",
+          "mode": "anchor",
+          "anchor": "新規作成ボタンと編集・削除の欄",
+          "range": [
+            [
+              6,
+              6
+            ],
+            [
+              19,
+              28
+            ]
+          ],
+          "lines": 11,
+          "file_lines_now": 36,
+          "file_lines_planned": 36
+        }
+      ],
+      "copy_lines": 128,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_boundaries.py::test_create_project_allows_newlines_in_description",
+        "tests/test_boundaries.py::test_create_project_rejects_control_chars",
+        "tests/test_boundaries.py::test_project_list_delete_confirm_says_tasks_go_too",
+        "tests/test_routes.py::TestProjectRoutes::test_create_project_get",
+        "tests/test_routes.py::TestProjectRoutes::test_create_project_post",
+        "tests/test_routes.py::TestProjectRoutes::test_projects_list_authenticated",
+        "tests/test_routes.py::TestProjectRoutes::test_projects_list_requires_login",
+        "tests/test_routes.py::test_delete_project_with_tasks_deletes_its_tasks",
+        "tests/test_security.py::test_unauthorized_access",
+        "tests/test_permission_ux.py::test_outsider_opening_project_edit_gets_403",
+        "tests/test_permission_ux.py::test_outsider_deleting_a_project_is_refused_with_a_message"
+      ],
+      "steps": [
+        {
+          "title": "GitHub にリポジトリを作り、git push -u origin main で送る",
+          "minutes": 25,
+          "kind": "push"
+        },
+        {
+          "title": "作成・編集・削除のビューを書く",
+          "minutes": 42
+        },
+        {
+          "title": "共通フォームを書く",
+          "minutes": 12
+        },
+        {
+          "title": "作成画面を書く",
+          "minutes": 12
+        },
+        {
+          "title": "編集画面を書く",
+          "minutes": 12
+        },
+        {
+          "title": "一覧に新規作成・編集・削除を足す",
+          "minutes": 12
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/projects/",
+          "dom": [
+            {
+              "css": "a.btn",
+              "text": "新規プロジェクト"
+            },
+            {
+              "css": "a.btn",
+              "text": "編集"
+            },
+            {
+              "css": "button",
+              "text": "削除"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/create/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "新しいプロジェクト"
+            },
+            {
+              "css": "input[name=name]"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/edit/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "プロジェクトを編集"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 148
+    },
+    {
+      "day": 19,
+      "title": "タスクの作成・詳細と、本番で Cookie を HTTPS に限る設定",
+      "features": [
+        "tasks（作成・詳細）",
+        "deploy（Cookie の設定）"
+      ],
+      "concepts": [
+        "deploy.prod_config"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "task_bp の登録・SESSION_COOKIE_SECURE",
+          "range": [
+            [
+              84,
+              85
+            ],
+            [
+              152,
+              152
+            ],
+            [
+              160,
+              160
+            ]
+          ],
+          "lines": 4,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/routes/task.py",
+          "mode": "whole",
+          "anchor": "task_bp・_accessible_projects・_can_access_project・_can_access_task・_can_edit_task・_can_delete_task・_task_form・create・detail",
+          "unit": [
+            "_accessible_projects",
+            "_can_access_project",
+            "_can_access_task",
+            "_can_edit_task",
+            "_can_delete_task",
+            "_task_form",
+            "create",
+            "detail"
+          ],
+          "range": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              13
+            ],
+            [
+              15,
+              16
+            ],
+            [
+              18,
+              20
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              170,
+              170
+            ]
+          ],
+          "lines": 113,
+          "file_lines_now": 376,
+          "file_lines_planned": 376
+        },
+        {
+          "path": "app/templates/task/_form.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 11,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/templates/task/new.html",
+          "mode": "whole",
+          "anchor": "キャンセルを除く",
+          "range": [
+            [
+              1,
+              7
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "lines": 10,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/templates/task/detail.html",
+          "mode": "whole",
+          "anchor": "ボタン・作業時間欄・コメント欄を除く",
+          "range": [
+            [
+              1,
+              8
+            ],
+            [
+              10,
+              15
+            ],
+            [
+              36,
+              37
+            ],
+            [
+              39,
+              41
+            ],
+            [
+              43,
+              51
+            ],
+            [
+              107,
+              108
+            ]
+          ],
+          "lines": 30,
+          "file_lines_now": 102,
+          "file_lines_planned": 102
+        }
+      ],
+      "note": "タスク詳細の編集・完了の切り替え・削除のボタンは Day20、作成画面の『キャンセル』（タスク一覧へ）は Day22 に足す",
+      "copy_lines": 168,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_routes.py::TestTaskRoutes::test_create_task_get",
+        "tests/test_routes.py::TestTaskRoutes::test_create_task_post",
+        "tests/test_routes.py::TestTaskRoutes::test_task_detail",
+        "tests/test_routes.py::test_create_task_accepts_member_or_admin_assignee",
+        "tests/test_routes.py::test_create_task_rejects_non_member_assignee",
+        "tests/test_routes.py::test_create_task_rejects_project_outside_membership",
+        "tests/test_routes.py::test_create_task_without_project_goes_to_project_list",
+        "tests/test_routes.py::test_task_detail_of_other_project_shows_403"
+      ],
+      "steps": [
+        {
+          "title": "task_bp を登録し、本番の Cookie 設定を足す",
+          "minutes": 10
+        },
+        {
+          "title": "作成と詳細のビューを書く",
+          "minutes": 53
+        },
+        {
+          "title": "共通フォームを書く",
+          "minutes": 12
+        },
+        {
+          "title": "作成画面を書く",
+          "minutes": 12
+        },
+        {
+          "title": "詳細画面を書く",
+          "minutes": 20
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/create/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "新しいタスク"
+            },
+            {
+              "css": "input[name=title]"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Write report"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 140
+    },
+    {
+      "day": 20,
+      "title": "タスクの編集・削除・完了の切り替えと、モデルでの入力チェック",
+      "features": [
+        "tasks（編集・削除・完了の切り替え・入力チェック）"
+      ],
+      "concepts": [
+        "db.validates"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/task.py",
+          "mode": "anchor",
+          "anchor": "edit・delete・toggle_task_complete",
+          "unit": [
+            "edit",
+            "delete",
+            "toggle_task_complete"
+          ],
+          "lines": 104,
+          "file_lines_now": 376,
+          "file_lines_planned": 376
+        },
+        {
+          "path": "app/templates/task/edit.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 11,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/templates/task/detail.html",
+          "mode": "anchor",
+          "anchor": "編集・完了の切り替え・削除のボタン",
+          "range": [
+            [
+              16,
+              35
+            ]
+          ],
+          "lines": 20,
+          "file_lines_now": 102,
+          "file_lines_planned": 102
+        },
+        {
+          "path": "app/core/exceptions.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 9,
+          "file_lines_now": 9,
+          "file_lines_planned": 9
+        },
+        {
+          "path": "app/models/task.py",
+          "mode": "anchor",
+          "anchor": "validate_title・validate_description・validate_estimated_hours",
+          "unit": [
+            "Task.validate_title",
+            "Task.validate_description",
+            "Task.validate_estimated_hours"
+          ],
+          "range": [
+            [
+              9,
+              9
+            ]
+          ],
+          "lines": 22,
+          "file_lines_now": 157,
+          "schema": false,
+          "file_lines_planned": 157
+        }
+      ],
+      "copy_lines": 166,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_issue93_additions.py::test_task_detail_has_complete_and_reopen_button",
+        "tests/test_issue93_additions.py::test_task_title_length_boundary",
+        "tests/test_issue93_additions.py::test_toggle_task_complete",
+        "tests/test_routes.py::TestTaskRoutes::test_edit_task",
+        "tests/test_routes.py::test_create_and_edit_task_with_due_date",
+        "tests/test_routes.py::test_create_task_with_too_long_description_shows_error",
+        "tests/test_routes.py::test_delete_task_returns_to_its_project",
+        "tests/test_routes.py::test_edit_task_rejects_non_member_assignee",
+        "tests/test_routes.py::test_edit_task_sets_updated_at_in_utc",
+        "tests/test_routes.py::test_toggle_task_complete_hides_exception_text",
+        "tests/test_permission_ux.py::test_outsider_opening_task_edit_gets_403"
+      ],
+      "steps": [
+        {
+          "title": "編集・削除・完了の切り替えのビューを書く",
+          "minutes": 50
+        },
+        {
+          "title": "編集画面を書く",
+          "minutes": 12
+        },
+        {
+          "title": "タスク詳細にボタンを足す",
+          "minutes": 16
+        },
+        {
+          "title": "ValidationError を作る",
+          "minutes": 12
+        },
+        {
+          "title": "@validates を足す",
+          "minutes": 17
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "a.btn",
+              "text": "編集"
+            },
+            {
+              "css": "button",
+              "text": "完了にする"
+            },
+            {
+              "css": "button",
+              "text": "削除"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/edit/",
+          "dom": [
+            {
+              "css": "input[name=title]"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 140
+    },
+    {
+      "day": 21,
+      "title": "タスク一覧・絞り込み・一括完了",
+      "features": [
+        "tasks（一覧）",
+        "task_filters",
+        "bulk"
+      ],
+      "concepts": [
+        "db.search_query"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/task.py",
+          "mode": "anchor",
+          "anchor": "_render_task_list・list_tasks・my_tasks・bulk_complete",
+          "unit": [
+            "_render_task_list",
+            "list_tasks",
+            "my_tasks",
+            "bulk_complete"
+          ],
+          "lines": 89,
+          "file_lines_now": 376,
+          "file_lines_planned": 376
+        },
+        {
+          "path": "app/templates/task/list.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 65,
+          "file_lines_now": 65,
+          "file_lines_planned": 65
+        },
+        {
+          "path": "app/templates/task/_table.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 37,
+          "file_lines_now": 37,
+          "file_lines_planned": 37
+        },
+        {
+          "path": "app/models/task.py",
+          "mode": "anchor",
+          "anchor": "is_doing",
+          "unit": [
+            "Task.is_doing"
+          ],
+          "lines": 3,
+          "file_lines_now": 157,
+          "schema": false,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/templates/base.html",
+          "mode": "anchor",
+          "anchor": "ナビ: プロジェクト・タスク",
+          "range": [
+            [
+              20,
+              20
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              28,
+              28
+            ]
+          ],
+          "lines": 4,
+          "file_lines_now": 56,
+          "file_lines_planned": 21
+        }
+      ],
+      "copy_lines": 198,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_bulk.py::test_bulk_complete_by_creator_of_unassigned_task",
+        "tests/test_bulk.py::test_bulk_complete_ignores_task_after_creator_left_project",
+        "tests/test_bulk.py::test_bulk_complete_ignores_task_of_other_member_in_same_project",
+        "tests/test_bulk.py::test_bulk_complete_ignores_tasks_of_other_people",
+        "tests/test_bulk.py::test_bulk_complete_marks_selected_tasks_done",
+        "tests/test_bulk.py::test_bulk_complete_without_selection",
+        "tests/test_bulk.py::test_my_tasks_shows_only_assigned",
+        "tests/test_bulk.py::test_task_list_filters_by_status_and_keyword",
+        "tests/test_bulk.py::test_task_list_has_bulk_complete_form",
+        "tests/test_issue93_additions.py::test_project_stats_enum",
+        "tests/test_routes.py::TestProjectRoutes::test_project_detail",
+        "tests/test_routes.py::TestTaskRoutes::test_tasks_list_authenticated",
+        "tests/test_routes.py::TestTaskRoutes::test_tasks_list_requires_login",
+        "tests/test_security.py::test_project_access_control",
+        "tests/test_users.py::test_project_name_is_escaped_once"
+      ],
+      "steps": [
+        {
+          "title": "一覧・マイタスク・一括完了のビューを書く",
+          "minutes": 44
+        },
+        {
+          "title": "一覧画面を書く",
+          "minutes": 34
+        },
+        {
+          "title": "タスクの表を部品にする",
+          "minutes": 23
+        },
+        {
+          "title": "作業中かどうかを返すプロパティを足す",
+          "minutes": 9
+        },
+        {
+          "title": "ナビにプロジェクトとタスクを足す",
+          "minutes": 10
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "タスク一覧"
+            },
+            {
+              "css": "table a",
+              "text": "Write report"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/my_tasks/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "マイタスク"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "プロジェクト"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "タスク"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 153
+    },
+    {
+      "day": 22,
+      "title": "プロジェクトのメンバー画面と、プロジェクト詳細の仕上げ",
+      "features": [
+        "project_members（ビュー・画面）",
+        "projects（詳細の仕上げ）"
+      ],
+      "concepts": [],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/project.py",
+          "mode": "anchor",
+          "anchor": "members・add_member・remove_member",
+          "unit": [
+            "members",
+            "add_member",
+            "remove_member"
+          ],
+          "lines": 86,
+          "file_lines_now": 235,
+          "file_lines_planned": 235
+        },
+        {
+          "path": "app/templates/project/members.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 48,
+          "file_lines_now": 48,
+          "file_lines_planned": 48
+        },
+        {
+          "path": "app/templates/project/detail.html",
+          "mode": "anchor",
+          "anchor": "メンバー・編集・削除のボタンとタスクの表",
+          "range": [
+            [
+              15,
+              23
+            ],
+            [
+              41,
+              45
+            ]
+          ],
+          "lines": 14,
+          "file_lines_now": 43,
+          "file_lines_planned": 43
+        },
+        {
+          "path": "app/templates/task/new.html",
+          "mode": "anchor",
+          "anchor": "キャンセル",
+          "range": [
+            [
+              8,
+              8
+            ]
+          ],
+          "lines": 1,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        }
+      ],
+      "copy_lines": 149,
+      "file_count": 4,
+      "test_markers": [
+        "tests/test_boundaries.py::test_project_detail_delete_confirm_says_tasks_go_too",
+        "tests/test_routes.py::test_non_creator_member_sees_no_edit_delete_buttons",
+        "tests/test_routes.py::test_project_delete_is_post_form_with_confirm",
+        "tests/test_security.py::test_member_name_is_not_put_into_confirm_script",
+        "tests/test_permission_ux.py::test_outsider_opening_project_members_gets_403"
+      ],
+      "steps": [
+        {
+          "title": "メンバーのビューを書く",
+          "minutes": 43
+        },
+        {
+          "title": "メンバー画面を書く",
+          "minutes": 27
+        },
+        {
+          "title": "プロジェクト詳細にボタンとタスクの表を足す",
+          "minutes": 14
+        },
+        {
+          "title": "タスクの作成画面にキャンセル（タスク一覧へ）を足す",
+          "minutes": 8
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/members/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "メンバー追加"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/projects/<project_id>/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "タスク一覧"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 10,
+      "minutes_total": 115
+    },
+    {
+      "day": 23,
+      "title": "Comment モデルとコメントのフォーム",
+      "features": [
+        "comments（モデル・フォーム）"
+      ],
+      "concepts": [],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/models/comment.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 41,
+          "file_lines_now": 41,
+          "file_lines_planned": 41
+        },
+        {
+          "path": "app/models/task.py",
+          "mode": "anchor",
+          "anchor": "Task.comments",
+          "range": [
+            [
+              106,
+              109
+            ]
+          ],
+          "lines": 4,
+          "file_lines_now": 157,
+          "schema": true,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/models/user.py",
+          "mode": "anchor",
+          "anchor": "User.comments",
+          "range": [
+            [
+              51,
+              52
+            ]
+          ],
+          "lines": 2,
+          "file_lines_now": 54,
+          "schema": true,
+          "file_lines_planned": 54
+        },
+        {
+          "path": "app/models/__init__.py",
+          "mode": "anchor",
+          "anchor": "Comment の import",
+          "range": [
+            [
+              3,
+              3
+            ]
+          ],
+          "lines": 1,
+          "file_lines_now": 6,
+          "file_lines_planned": 6
+        },
+        {
+          "path": "app/forms/comment.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 29,
+          "file_lines_now": 29,
+          "file_lines_planned": 29
+        }
+      ],
+      "copy_lines": 77,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_boundaries.py::test_comment_edit_form_has_no_cancel_field",
+        "tests/test_boundaries.py::test_migrations_chain_matches_models",
+        "tests/test_comments.py::test_delete_project_with_commented_task_deletes_comments",
+        "tests/test_comments.py::test_delete_task_with_comments_deletes_comments"
+      ],
+      "steps": [
+        {
+          "title": "Comment モデルを書く",
+          "minutes": 24
+        },
+        {
+          "title": "Task 側の関係を足す",
+          "minutes": 10
+        },
+        {
+          "title": "User 側の関係を足す",
+          "minutes": 9
+        },
+        {
+          "title": "models パッケージに Comment を足す",
+          "minutes": 8
+        },
+        {
+          "title": "コメントのフォームを書く",
+          "minutes": 20
+        },
+        {
+          "title": "flask db migrate・upgrade で表を足す",
+          "minutes": 12,
+          "kind": "migrate"
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "git add と git commit でこの Day の終わりを残す",
+          "minutes": 3,
+          "kind": "commit"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "Write report"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 10,
+      "minutes_total": 106
+    },
+    {
+      "day": 24,
+      "title": "コメントの投稿・編集・削除と、Render への公開",
+      "features": [
+        "comments",
+        "deploy"
+      ],
+      "concepts": [
+        "deploy.render"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/comment.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 63,
+          "file_lines_now": 63,
+          "file_lines_planned": 63
+        },
+        {
+          "path": "app/templates/comment/edit.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 18,
+          "file_lines_now": 18,
+          "file_lines_planned": 18
+        },
+        {
+          "path": "app/templates/task/detail.html",
+          "mode": "anchor",
+          "anchor": "コメント欄",
+          "range": [
+            [
+              80,
+              99
+            ],
+            [
+              101,
+              106
+            ]
+          ],
+          "lines": 26,
+          "file_lines_now": 102,
+          "file_lines_planned": 102
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "comment_bp の登録",
+          "range": [
+            [
+              146,
+              146
+            ],
+            [
+              158,
+              158
+            ]
+          ],
+          "lines": 2,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "render.yaml",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 39,
+          "file_lines_now": 39,
+          "learner_lines": {
+            "4": "    runtime: python\n    plan: free",
+            "14": "    branch: main",
+            "35": {
+              "drop": "    healthCheckPath: /health"
+            },
+            "39": "    plan: free"
+          },
+          "file_lines_planned": 39
+        }
+      ],
+      "copy_lines": 148,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_boundaries.py::test_add_comment_rejects_control_chars",
+        "tests/test_comments.py::test_admin_who_is_not_member_can_post_comment",
+        "tests/test_comments.py::test_author_can_edit_and_delete_comment",
+        "tests/test_comments.py::test_comment_html_is_escaped_and_newlines_become_br",
+        "tests/test_comments.py::test_comment_without_task_id_goes_to_task_list",
+        "tests/test_comments.py::test_empty_comment_returns_to_task_without_saving",
+        "tests/test_comments.py::test_member_can_post_comment",
+        "tests/test_comments.py::test_other_user_cannot_edit_or_delete_comment",
+        "tests/test_comments.py::test_outsider_cannot_post_comment",
+        "tests/test_comments.py::test_task_creator_sees_delete_button_on_others_comment",
+        "tests/test_permission_ux.py::test_editing_someone_elses_comment_gets_403"
+      ],
+      "steps": [
+        {
+          "title": "コメントのビューを書く",
+          "minutes": 34
+        },
+        {
+          "title": "コメント編集画面を書く",
+          "minutes": 15
+        },
+        {
+          "title": "タスク詳細にコメント欄を足す",
+          "minutes": 18
+        },
+        {
+          "title": "comment_bp を登録する",
+          "minutes": 9
+        },
+        {
+          "title": "render.yaml を書く（branch は main）",
+          "minutes": 24
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く",
+          "minutes": 20,
+          "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "コメント"
+            },
+            {
+              "css": "button",
+              "text": "コメント投稿"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/comments/<comment_id>/edit",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "コメント編集"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 150
+    },
+    {
+      "day": 25,
+      "title": "ユーザー管理（管理者）",
+      "features": [
+        "user_admin"
+      ],
+      "concepts": [
+        "authz.admin"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/user.py",
+          "mode": "anchor",
+          "anchor": "list_users・view_user・edit_user",
+          "unit": [
+            "list_users",
+            "view_user",
+            "edit_user"
+          ],
+          "lines": 75,
+          "file_lines_now": 211,
+          "file_lines_planned": 211
+        },
+        {
+          "path": "app/templates/user/list.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 65,
+          "file_lines_now": 65,
+          "file_lines_planned": 65
+        },
+        {
+          "path": "app/templates/user/detail.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 10,
+          "file_lines_now": 10,
+          "file_lines_planned": 10
+        },
+        {
+          "path": "app/templates/user/edit_user.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 19,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        },
+        {
+          "path": "app/templates/base.html",
+          "mode": "anchor",
+          "anchor": "ナビ: ユーザー（管理者）",
+          "range": [
+            [
+              25,
+              27
+            ]
+          ],
+          "lines": 3,
+          "file_lines_now": 56,
+          "file_lines_planned": 21
+        }
+      ],
+      "copy_lines": 172,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_boundaries.py::test_admin_edit_user_length_boundary",
+        "tests/test_errors.py::test_editing_other_user_shows_403_page",
+        "tests/test_users.py::test_admin_edit_user_rejects_duplicate_name",
+        "tests/test_users.py::test_admin_edit_user_rejects_too_long_values",
+        "tests/test_users.py::test_admin_sees_user_list_with_links",
+        "tests/test_users.py::test_non_admin_opening_user_list_gets_403",
+        "tests/test_users.py::test_user_detail_page",
+        "tests/test_users.py::test_user_list_filters"
+      ],
+      "steps": [
+        {
+          "title": "ユーザー管理のビューを書く",
+          "minutes": 39
+        },
+        {
+          "title": "ユーザー一覧を書く",
+          "minutes": 34
+        },
+        {
+          "title": "ユーザー詳細を書く",
+          "minutes": 12
+        },
+        {
+          "title": "ユーザー編集を書く",
+          "minutes": 16
+        },
+        {
+          "title": "管理者のナビを足す",
+          "minutes": 9
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "commit・push して Render の自動デプロイを待つ",
+          "minutes": 5,
+          "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "admin",
+          "path": "/users",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "ユーザー一覧"
+            },
+            {
+              "css": "td",
+              "text": "member@example.com"
+            }
+          ]
+        },
+        {
+          "as": "admin",
+          "path": "/user/<user_id>",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "member"
+            }
+          ]
+        },
+        {
+          "as": "admin",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ユーザー"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ユーザー",
+              "count": 0
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 20,
+      "minutes_total": 145
+    },
+    {
+      "day": 26,
+      "title": "作業時間の記録",
+      "features": [
+        "time_tracking"
+      ],
+      "concepts": [],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/models/task.py",
+          "mode": "anchor",
+          "anchor": "start_timer・stop_timer",
+          "unit": [
+            "Task.start_timer",
+            "Task.stop_timer"
+          ],
+          "lines": 24,
+          "file_lines_now": 157,
+          "schema": false,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/forms/time_tracking.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 30,
+          "file_lines_now": 30,
+          "file_lines_planned": 30
+        },
+        {
+          "path": "app/routes/task.py",
+          "mode": "anchor",
+          "anchor": "作業時間のフォームの import・time_tracking・quick_time_add・start_task・stop_task",
+          "unit": [
+            "time_tracking",
+            "quick_time_add",
+            "start_task",
+            "stop_task"
+          ],
+          "range": [
+            [
+              17,
+              17
+            ]
+          ],
+          "lines": 70,
+          "file_lines_now": 376,
+          "file_lines_planned": 376
+        },
+        {
+          "path": "app/templates/task/time_tracking.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 27,
+          "file_lines_now": 27,
+          "file_lines_planned": 27
+        },
+        {
+          "path": "app/templates/task/detail.html",
+          "mode": "anchor",
+          "anchor": "作業時間欄",
+          "range": [
+            [
+              53,
+              78
+            ]
+          ],
+          "lines": 26,
+          "file_lines_now": 102,
+          "file_lines_planned": 102
+        }
+      ],
+      "copy_lines": 177,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_time_tracking.py::test_outsider_cannot_start_timer",
+        "tests/test_time_tracking.py::test_owner_sees_timer_on_task_detail",
+        "tests/test_time_tracking.py::test_quick_time_adds_minutes",
+        "tests/test_time_tracking.py::test_quick_time_rejects_invalid_minutes",
+        "tests/test_time_tracking.py::test_start_and_stop_timer_adds_elapsed_minutes",
+        "tests/test_time_tracking.py::test_starting_timer_stops_my_other_running_timer",
+        "tests/test_time_tracking.py::test_time_tracking_form_converts_hours_to_minutes",
+        "tests/test_permission_ux.py::test_outsider_opening_time_tracking_gets_403"
+      ],
+      "steps": [
+        {
+          "title": "タイマーのメソッドを足す",
+          "minutes": 18
+        },
+        {
+          "title": "作業時間のフォームを書く",
+          "minutes": 20
+        },
+        {
+          "title": "作業時間のビューを書く",
+          "minutes": 36
+        },
+        {
+          "title": "作業時間の画面を書く",
+          "minutes": 19
+        },
+        {
+          "title": "タスク詳細に作業時間欄を足す",
+          "minutes": 18
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "commit・push して Render の自動デプロイを待つ",
+          "minutes": 5,
+          "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/time-tracking",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "クイック記録"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/tasks/<task_id>/",
+          "dom": [
+            {
+              "css": "h2",
+              "text": "作業時間"
+            },
+            {
+              "css": "button",
+              "text": "開始"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 10,
+      "minutes_total": 136
+    },
+    {
+      "day": 27,
+      "title": "横断検索",
+      "features": [
+        "search"
+      ],
+      "concepts": [],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/forms/search.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 56,
+          "file_lines_now": 56,
+          "file_lines_planned": 56
+        },
+        {
+          "path": "app/routes/search.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 103,
+          "file_lines_now": 103,
+          "file_lines_planned": 103
+        },
+        {
+          "path": "app/templates/search/index.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 39,
+          "file_lines_now": 39,
+          "file_lines_planned": 39
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "search_bp の登録",
+          "range": [
+            [
+              151,
+              151
+            ],
+            [
+              162,
+              162
+            ]
+          ],
+          "lines": 2,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        }
+      ],
+      "note": "ナビの検索窓は Day29 に足す。この Day は /search/ を URL で開く",
+      "copy_lines": 200,
+      "file_count": 4,
+      "test_markers": [
+        "tests/test_boundaries.py::test_search_rejects_control_chars",
+        "tests/test_boundaries.py::test_valid_search_does_query_tasks",
+        "tests/test_boundaries.py::test_value_outside_the_choices_does_not_query_tasks",
+        "tests/test_search.py::test_date_from_alone_runs_search_and_filters_by_due_date",
+        "tests/test_search.py::test_date_to_at_the_last_day_of_the_calendar_does_not_fail",
+        "tests/test_search.py::test_date_to_includes_the_whole_end_date",
+        "tests/test_search.py::test_keyword_finds_task_and_project",
+        "tests/test_search.py::test_keyword_ignores_case_with_ilike",
+        "tests/test_search.py::test_outsider_does_not_see_other_peoples_tasks",
+        "tests/test_search.py::test_quick_search_page_is_removed",
+        "tests/test_search.py::test_search_page_without_condition_shows_form",
+        "tests/test_search.py::test_status_filter_excludes_other_status",
+        "tests/test_search.py::test_value_outside_the_choices_shows_form_without_search"
+      ],
+      "steps": [
+        {
+          "title": "検索フォームを書く",
+          "minutes": 30
+        },
+        {
+          "title": "検索のビューを書く",
+          "minutes": 49
+        },
+        {
+          "title": "検索画面を書く",
+          "minutes": 24
+        },
+        {
+          "title": "search_bp を登録する",
+          "minutes": 9
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "commit・push して Render の自動デプロイを待つ",
+          "minutes": 5,
+          "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/search/?keyword=Write",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "検索"
+            },
+            {
+              "css": "h2",
+              "text": "タスク（1件）"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 10,
+      "minutes_total": 137
+    },
+    {
+      "day": 28,
+      "title": "ダッシュボードと /health",
+      "features": [
+        "dashboard",
+        "deploy（ヘルスチェック）",
+        "seed（配布を使う）"
+      ],
+      "concepts": [
+        "db.aggregate"
+      ],
+      "use": [
+        "app.service",
+        "deploy.health"
+      ],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "dashboard_bp の登録・flask seed コマンド",
+          "range": [
+            [
+              147,
+              147
+            ],
+            [
+              156,
+              156
+            ],
+            [
+              164,
+              167
+            ],
+            [
+              169,
+              170
+            ]
+          ],
+          "lines": 8,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/core/dashboard_service.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 76,
+          "file_lines_now": 76,
+          "file_lines_planned": 76
+        },
+        {
+          "path": "app/routes/dashboard.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 11,
+          "file_lines_now": 11,
+          "file_lines_planned": 11
+        },
+        {
+          "path": "app/templates/dashboard/index.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 57,
+          "file_lines_now": 57,
+          "file_lines_planned": 57
+        },
+        {
+          "path": "app/routes/main.py",
+          "mode": "anchor",
+          "anchor": "health",
+          "unit": [
+            "health"
+          ],
+          "range": [
+            [
+              5,
+              5
+            ]
+          ],
+          "lines": 11,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        }
+      ],
+      "copy_lines": 163,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_health.py::test_health_returns_503_when_database_is_unreachable",
+        "tests/test_health.py::test_health_returns_ok_without_login",
+        "tests/test_routes.py::TestDashboardRoutes::test_dashboard_authenticated",
+        "tests/test_routes.py::TestDashboardRoutes::test_dashboard_requires_login"
+      ],
+      "steps": [
+        {
+          "title": "dashboard_bp と seed コマンドを登録する",
+          "minutes": 11
+        },
+        {
+          "title": "集計の関数を書く",
+          "minutes": 38
+        },
+        {
+          "title": "ダッシュボードのビューを書く",
+          "minutes": 12
+        },
+        {
+          "title": "ダッシュボード画面を書く",
+          "minutes": 31
+        },
+        {
+          "title": "/health を書く",
+          "minutes": 12
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "commit・push して Render の自動デプロイを待ち、/health を開く",
+          "minutes": 5,
+          "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/dashboard/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "ダッシュボード"
+            }
+          ]
+        },
+        {
+          "path": "/health"
+        }
+      ],
+      "minutes_overhead": 30,
+      "minutes_total": 149
+    },
+    {
+      "day": 29,
+      "title": "作業レポートとナビの仕上げ",
+      "features": [
+        "reports"
+      ],
+      "concepts": [],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [
+        {
+          "path": "app/routes/report.py",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 65,
+          "file_lines_now": 65,
+          "file_lines_planned": 65
+        },
+        {
+          "path": "app/templates/report/dashboard.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 18,
+          "file_lines_now": 18,
+          "file_lines_planned": 18
+        },
+        {
+          "path": "app/templates/report/weekly.html",
+          "mode": "whole",
+          "anchor": null,
+          "lines": 19,
+          "file_lines_now": 19,
+          "file_lines_planned": 19
+        },
+        {
+          "path": "app/__init__.py",
+          "mode": "anchor",
+          "anchor": "report_bp の登録",
+          "range": [
+            [
+              150,
+              150
+            ],
+            [
+              161,
+              161
+            ]
+          ],
+          "lines": 2,
+          "file_lines_now": 157,
+          "file_lines_planned": 157
+        },
+        {
+          "path": "app/templates/base.html",
+          "mode": "anchor",
+          "anchor": "ナビ: ダッシュボード・レポート・検索",
+          "range": [
+            [
+              21,
+              21
+            ],
+            [
+              24,
+              24
+            ],
+            [
+              30,
+              34
+            ]
+          ],
+          "lines": 7,
+          "file_lines_now": 56,
+          "file_lines_planned": 21
+        }
+      ],
+      "copy_lines": 111,
+      "file_count": 5,
+      "test_markers": [
+        "tests/test_pages.py::test_every_get_page_renders",
+        "tests/test_routes.py::TestReportRoutes::test_reports_authenticated",
+        "tests/test_routes.py::TestReportRoutes::test_reports_requires_login",
+        "tests/test_routes.py::TestReportRoutes::test_task_report",
+        "tests/test_routes.py::TestReportRoutes::test_weekly_report_counts_task_done_on_monday_morning",
+        "tests/test_search.py::test_nav_search_box_sends_keyword_to_search_page"
+      ],
+      "steps": [
+        {
+          "title": "レポートのビューを書く",
+          "minutes": 34
+        },
+        {
+          "title": "統計画面を書く",
+          "minutes": 15
+        },
+        {
+          "title": "週次レポート画面を書く",
+          "minutes": 16
+        },
+        {
+          "title": "report_bp を登録する",
+          "minutes": 9
+        },
+        {
+          "title": "ナビにダッシュボード・レポート・検索を足す",
+          "minutes": 11
+        },
+        {
+          "title": "flask run で画面を開いて確かめる（テストは読者に配らず、作者の verify_day が test_markers を回す）",
+          "minutes": 10
+        },
+        {
+          "title": "commit・push して Render の自動デプロイを待ち、本番でレポートを開く",
+          "minutes": 5,
+          "kind": "push"
+        }
+      ],
+      "checks": [
+        {
+          "as": "member",
+          "path": "/report/",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "作業レポート"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/report/weekly",
+          "dom": [
+            {
+              "css": "h1",
+              "text": "今週のレポート"
+            }
+          ]
+        },
+        {
+          "as": "member",
+          "path": "/",
+          "dom": [
+            {
+              "css": "nav a.nav-link",
+              "text": "ダッシュボード"
+            },
+            {
+              "css": "nav a.nav-link",
+              "text": "レポート"
+            },
+            {
+              "css": "form input[name=keyword]"
+            }
+          ]
+        }
+      ],
+      "minutes_overhead": 10,
+      "minutes_total": 110
+    },
+    {
+      "day": 30,
+      "title": "祝賀と総まとめ（新機能なし。CSS の変数で着せ替える）",
+      "features": [],
+      "concepts": [
+        "web.css_variables"
+      ],
+      "use": [],
+      "early_use": [],
+      "prework": [],
+      "files": [],
+      "copy_lines": 0,
+      "file_count": 0,
+      "steps": [
+        {
+          "title": "30日で作ったものを画面とコードで振り返る",
+          "minutes": 40
+        },
+        {
+          "title": "本番の URL で通しの操作を確かめる",
+          "minutes": 30
+        },
+        {
+          "title": "CSS の変数で自分の色に着せ替える",
+          "minutes": 24
+        },
+        {
+          "title": "次に学ぶことを選ぶ",
+          "minutes": 20
+        }
+      ],
+      "minutes_overhead": 0,
+      "minutes_total": 114
+    }
+  ],
+  "distributed": [
+    {
+      "path": "app/templates/base.html",
+      "lines_now": 54,
+      "distributed_lines": 35,
+      "typed_lines": 21,
+      "kind": "配布（骨組み）",
+      "reason": "Bootstrap・Bootstrap Icons・配布の tokens.css の読み込み、レイアウト、flash の表示（35行）は、教える概念が無い。ナビの項目（21行）だけを、そのエンドポイントができる Day ごとに足す（Day10・12・14・21・25・29）。scaffold には、ナビの項目が空の版を入れる（Phase 3.7 で build-scaffold.sh が作る）"
+    },
+    {
+      "path": "app/forms/validators.py",
+      "lines_now": 26,
+      "kind": "配布",
+      "reason": "不具合16（NUL・制御文字で画面が落ちる）の直し。フォームの親クラス AppForm が、欄の検査が通ったあと文字の欄の制御文字を断る。読者は Day11 から AppForm を継承して書くだけで、ファイルの中身は打たない（新しい概念が無い）",
+      "used_from_day": 11
+    },
+    {
+      "path": "app/seed.py",
+      "lines_now": 109,
+      "kind": "配布",
+      "reason": "中身はデモ用のデータの並びで、新しい概念が無い。読者は Day28 で flask seed を実行するだけにする。seed コマンドの登録（create_app の7行）は写経"
+    },
+    {
+      "path": "app/templates/errors/error.html",
+      "lines_now": 8,
+      "kind": "配布",
+      "reason": "表示だけの画面。Day7 で読者が書くのはハンドラ（core/error_handler.py）の側。画面に出るのはハンドラを登録する Day7 から（used_from_day）",
+      "used_from_day": 7
+    },
+    {
+      "path": "app/logging_config.py",
+      "lines_now": 9,
+      "kind": "配布",
+      "reason": "ログの書式の設定だけで、初心者が Day の中で確かめる手段が無い"
+    },
+    {
+      "path": "app/static/favicon.ico",
+      "lines_now": null,
+      "kind": "配布",
+      "reason": "バイナリ"
+    },
+    {
+      "path": "app/static/tokens.css",
+      "lines_now": 773,
+      "kind": "配布",
+      "reason": "v0.2 のデザインの変数と部品の見た目。読者はクラス名で使うだけで、中身を打つ新しい概念が無い（Day30 の着せ替えで :root の変数だけを書き換える）",
+      "used_from_day": 6
+    },
+    {
+      "path": "pyproject.toml・poetry.lock・poetry.toml",
+      "lines_now": 54,
+      "kind": "配布",
+      "reason": "poetry add を Day ごとに打たせると、版の解決が読者の日付で変わり、app/ の lock と一致しない。検証済みの lock を配って Day3 で poetry install だけを実行する"
+    },
+    {
+      "path": ".env.example",
+      "lines_now": 7,
+      "kind": "配布",
+      "reason": "Day5（設定を config.py と .env に分ける日）で .env に写して値を入れる。ファイル自体は打たない。load_dotenv と環境変数の説明も Day5"
+    },
+    {
+      "path": [
+        "migrations/env.py",
+        "migrations/alembic.ini",
+        "migrations/script.py.mako",
+        "migrations/README"
+      ],
+      "lines_now": 134,
+      "kind": "コマンドで生成（写経しない）",
+      "reason": "flask db init が作る生成物"
+    },
+    {
+      "path": "migrations/versions/*.py",
+      "lines_now": 206,
+      "kind": "コマンドで生成（写経しない）",
+      "reason": "flask db migrate が作る。読者の手元では Day9・14・15・16・23 の5本になる。app/ も reader-tree の day-30-end と同じ5本（revision day09〜day23）に置き換えた（2026-11-01）"
+    },
+    {
+      "path": ".editorconfig・.flake8・mypy.ini",
+      "lines_now": null,
+      "kind": "配布",
+      "reason": "教材には載せない（AGENTS.md「テストコードと lint の設定は教材に載せない」）。読者のエディタと dev 依存（flake8・mypy）が読む設定なので scaffold には入れる（Phase 3.7、scaffold-manifest.json）"
+    },
+    {
+      "path": "pytest.ini・README.md",
+      "lines_now": null,
+      "kind": "除外",
+      "reason": "pytest.ini はテスト（読者に配らない）の設定。README.md は完成したアプリの説明で、git clone・flask db upgrade など Day0 のツリーでは動かない手順が書いてある（Phase 3.7、scaffold-manifest.json）"
+    },
+    {
+      "path": ".gitignore",
+      "lines_now": null,
+      "kind": "配布",
+      "reason": "Day4 の最初の commit で .venv・instance/・.env を Git に入れないために、最初から手元に要る。Day4 で中身を読んで理由を説明する（打たない）"
+    },
+    {
+      "path": "tests/",
+      "lines_now": null,
+      "kind": "除外（読者に配らない。作者の verify_day だけが使う）",
+      "reason": "test.pytest は backstage（AGENTS.md「テストコードは教材に載せない」）。各 Day の最後の確認は flask run と画面で行い、test_markers は Phase 3.8 の verify_day が Day の時点のツリーで回す。conftest の app fixture が db を使うので、どのテストも Day8 より前には回せない。scenario fixture は Task を作るので、scenario を使うテストは Day16 以降に置いた"
+    }
+  ],
+  "simplify": [
+    {
+      "id": "S1",
+      "target": "写経する Python ファイルの docstring（config.py を含む）",
+      "change": "削除し、説明は教材の本文に書く。理由のコメント（なぜ）は残す",
+      "saved": 355,
+      "why": "AGENTS.md のコメント規約は『なぜ』だけ。今の docstring はほぼ関数名の言い換えで、写経の行だけを増やしている",
+      "applied_to_days": true,
+      "result": "app/ に入れた（3f27f47）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S2",
+      "target": "未使用のモデルのメンバーとフォーム",
+      "change": "User.avatar_color・active_tasks・total_hours_logged・to_dict・update_login_info、Task.to_dict・status_id・due_at・is_assignee・is_creator・complete・is_done・status_display・get_priority_display・time_spent_format・total_logged_hours、Project.to_dict・is_active、Comment.content_preview・is_recent、UserForm・QuickCommentForm を削除",
+      "saved": 146,
+      "why": "app/・tests/ を grep して参照0件（concepts の reduction_candidates）。update_login_info は中身が pass なのに load_user が毎リクエスト commit している（F12）",
+      "applied_to_days": true,
+      "result": "app/ に入れた（8bbce5c）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S3",
+      "target": "User.run_task_id・running_task、Task.user_id・User.tasks",
+      "change": "削除。bulk_complete の権限判定を担当者か作成者に直す（テストを足す）",
+      "saved": 7,
+      "why": "user と task の外部キーの循環（use_alter）の原因で、どこからも使われていない（F5）。消すと db.fk_cycle を教えずに済む。権限判定の変更は振る舞いの変更なので、テストで固定する",
+      "applied_to_days": true,
+      "result": "app/ に入れた（c39ca62）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S4",
+      "target": "app/core/__init__.py・app/forms/__init__.py・app/routes/__init__.py",
+      "change": "削除",
+      "saved": 25,
+      "why": "再エクスポートだけで、どこからも import されていない（measure-code の所見）",
+      "applied_to_days": true,
+      "result": "app/ に入れた（7db973e）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S5",
+      "target": "エラー処理（core/error_handler.py・error_helpers.py・security.py）",
+      "change": "error_handler.py を 403・404・500 のハンドラ3つにする（173→40行）。error_helpers.py・security.py は削除し、パスワード長とメール形式は WTForms の Length・Email に寄せる",
+      "saved": 245,
+      "why": "request.is_json の分岐は AJAX を使わない方針では到達しない。error_helpers と security を使うのは user.py だけ",
+      "applied_to_days": true,
+      "result": "app/ に入れた（68f220f）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S6",
+      "target": "テンプレのインライン JS/CSS（5本）",
+      "change": "削除。確認ダイアログが要る所は form の onsubmit に confirm を1行で書く",
+      "saved": 145,
+      "why": "AGENTS.md「技術の範囲」は50行を超える独自 JS を使わないとしている。search/index だけで59行ある",
+      "applied_to_days": true,
+      "result": "app/ に入れた（99bc600）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S7",
+      "target": "テンプレの装飾（class 付きの div の入れ子・アイコン・属性だけの行）",
+      "change": "Bootstrap のカードとグリッドの入れ子を浅くし、装飾の行を半分にする",
+      "saved": 581,
+      "why": "装飾は全テンプレで1,162行（base.html を除く）あり、教える概念が無い。見た目は少し素朴になる。半分は見積もりで、実際の削減量は書き直してから数える",
+      "applied_to_days": true,
+      "result": "app/ に入れた（c549a94）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S8",
+      "target": "テンプレのコメント行",
+      "change": "削除",
+      "saved": 71,
+      "why": "S1 と同じ",
+      "applied_to_days": true,
+      "result": "app/ に入れた（99bc600）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S9",
+      "target": "クイック検索（search/quick_results.html・quick_search・QuickSearchForm）",
+      "change": "ナビの検索欄から search.index に送り、結果は詳細検索の画面で出す",
+      "saved": 229,
+      "why": "同じ検索結果を出す画面が2つある。ナビから検索する操作は残る。テスト2本（test_quick_search ほか）は送り先を変えて残す",
+      "applied_to_days": true,
+      "result": "app/ に入れた（cb3138c）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S10",
+      "target": "routes/search.py の補助関数3つ",
+      "change": "task.py の _accessible_projects を使い回す",
+      "saved": 59,
+      "why": "見られるプロジェクトの絞り方が task.py と search.py に別々にある",
+      "applied_to_days": true,
+      "result": "app/ に入れた（cb3138c）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S11",
+      "target": "register・login・task.create の request.form 直読み",
+      "change": "RegistrationForm・LoginForm・TaskForm に寄せる",
+      "saved": 70,
+      "why": "フォームの扱いが2通りある（F6）。1通りにすると form.wtforms だけ教えれば済み、ビューの手書きの検証が消える",
+      "applied_to_days": true,
+      "result": "app/ に入れた（5da70fa）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S12",
+      "target": "task/new・edit、project/new・edit、タスクの表",
+      "change": "task/_form.html・project/_form.html・task/_table.html を {% include %} で共有する（新規3ファイル）",
+      "saved": 139,
+      "why": "作成と編集の画面がほぼ同じ内容を2回持っている。タスクの表は task/list と project/detail に2つある",
+      "applied_to_days": true,
+      "result": "app/ に入れた（ed971b2）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S13",
+      "target": "project/detail.html の削除モーダル",
+      "change": "confirm 付きの POST フォームにする",
+      "saved": 30,
+      "why": "モーダルの装飾と JS が要らなくなる",
+      "applied_to_days": true,
+      "result": "app/ に入れた（99bc600）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S14",
+      "target": "core/dashboard_service.py",
+      "change": "staticmethod だけのクラスを関数3つにする",
+      "saved": 15,
+      "why": "AGENTS.md は高度な設計パターンを使わないとしている。クラスにする理由が無い",
+      "applied_to_days": true,
+      "result": "app/ に入れた（3c44e06）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S15",
+      "target": "gunicorn.conf.py",
+      "change": "bind・workers・timeout・accesslog の4項目にし、workers は固定値にする",
+      "saved": 21,
+      "why": "workers=cpu*2+1 は Render の 512MB でメモリが足りるか確かめていない（HANDOFF の残り）",
+      "applied_to_days": true,
+      "result": "app/ に入れた（a03d69c）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S16",
+      "target": "main.index",
+      "change": "dashboard.index と user.login へ redirect するのをやめ、静的な案内ページ main/index.html（新規）を返す",
+      "saved": -12,
+      "why": "今の形は後の Day のエンドポイントを参照するので、Day4 に最終形で書けない（F3）。後戻り禁止のまま最初の画面を出すため",
+      "applied_to_days": true,
+      "result": "app/ に入れた（efc2640）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S17",
+      "target": "task.create の重複した @task_bp.route",
+      "change": "1行削除",
+      "saved": 1,
+      "why": "F12",
+      "applied_to_days": true,
+      "result": "入れる物が無かった（task.create の route は c49c494 の時点で1行だけ。見積もり F12 の誤り）"
+    },
+    {
+      "id": "S18",
+      "target": "後の Day の Blueprint を指す url_for（user.py:159 login 後・user.py:237 list_users の権限なし・errors/error.html:37・project/detail.html:11・task/detail.html:8）",
+      "change": "どれも url_for('main.index')（S16 の静的な案内ページ）に向ける",
+      "saved": 0,
+      "why": "dashboard_bp は Day20 に作るので、Day10〜19 のログイン・エラーページ・パンくずが BuildError で落ちる（F3 と同じ問題で、S16 は main.index しか直していなかった）。check_day_budget の endpoint が6か所を出す",
+      "applied_to_days": true,
+      "result": "app/ に入れた（efc2640）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S19",
+      "target": "tests/conftest.py と test_models・test_routes・test_users の先頭の import",
+      "change": "後の Day のモデル（project・task）を読む import を、使うフィクスチャとテストの関数の中へ移すか、Day ごとの conftest に分ける。test_users.py の pytestmark をテスト関数ごとのマーカーにし、tests/ のマーカーを日割りに合わせる",
+      "saved": 0,
+      "why": "マーカーで絞っても import は収集のときに走るので、Day4〜13 の verify_day が ImportError で回らない。テストは写経しないので行の予算は変わらない",
+      "applied_to_days": true,
+      "result": "app/ に入れた（a2b7a4f）。行数は days の lines が実ファイルから数え直している"
+    },
+    {
+      "id": "S20",
+      "target": "app/__init__.py の normalize_database_url",
+      "change": "Postgres 側の分岐を別の関数（例: _postgres_url）に分け、Day19 で関数ごと足す",
+      "saved": -2,
+      "why": "1つの関数を Day6 と Day19 に分けて書くと『関数は1日で書き切る』に反する。分ければ Day6 は SQLite だけの関数を書き切れる",
+      "applied_to_days": true,
+      "result": "app/ に入れた（e0aff86）。行数は days の lines が実ファイルから数え直している。normalize_database_url は Day8、_postgres_url は Day12 に、どちらも1日で書き切る"
+    },
+    {
+      "id": "S21",
+      "target": "create_app のモデルの import（try/except ImportError で同じ import を2回書いている）",
+      "change": "from app.models import project, task, user の1行にする（Day ごとに import するモデルを足す）",
+      "saved": 7,
+      "why": "except の中でも同じ import をしていて、失敗を拾う意味が無い。残すと py.exceptions を Day4〜6 に先に使うことになる",
+      "applied_to_days": true,
+      "result": "app/ に入れた（2408337）。行数は days の lines が実ファイルから数え直している"
+    }
+  ],
+  "over": [
+    {
+      "day": 12,
+      "item": "minutes",
+      "value": 132,
+      "limit": 120,
+      "excess": 12,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 13,
+      "item": "minutes",
+      "value": 136,
+      "limit": 120,
+      "excess": 16,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 15,
+      "item": "minutes",
+      "value": 128,
+      "limit": 120,
+      "excess": 8,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 16,
+      "item": "minutes",
+      "value": 150,
+      "limit": 120,
+      "excess": 30,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 17,
+      "item": "minutes",
+      "value": 139,
+      "limit": 120,
+      "excess": 19,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 18,
+      "item": "minutes",
+      "value": 148,
+      "limit": 120,
+      "excess": 28,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 19,
+      "item": "minutes",
+      "value": 140,
+      "limit": 120,
+      "excess": 20,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 20,
+      "item": "minutes",
+      "value": 140,
+      "limit": 120,
+      "excess": 20,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 21,
+      "item": "minutes",
+      "value": 153,
+      "limit": 120,
+      "excess": 33,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 24,
+      "item": "minutes",
+      "value": 150,
+      "limit": 120,
+      "excess": 30,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 25,
+      "item": "minutes",
+      "value": 145,
+      "limit": 120,
+      "excess": 25,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 26,
+      "item": "minutes",
+      "value": 136,
+      "limit": 120,
+      "excess": 16,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 27,
+      "item": "minutes",
+      "value": 137,
+      "limit": 120,
+      "excess": 17,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    },
+    {
+      "day": 28,
+      "item": "minutes",
+      "value": 149,
+      "limit": 120,
+      "excess": 29,
+      "accepted": {
+        "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
+        "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
+        "approved": true,
+        "approval": "2026-10-31 ユーザー了承（原文「2時間になってもいいから30日に収めよう」）。日数は30のまま、この超過を受け入れる"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "O1",
+      "kind": "scope_cut",
+      "drop": "検索（詳細検索）",
+      "saves_lines": 348,
+      "frees": "Day19 の 343 行（Day19 は deploy だけになる）",
+      "lost": "キーワード・ステータスでプロジェクトをまたいで探す画面。タスク一覧の絞り込み（Day16）は残るので、自分が見られるタスクの検索はできる",
+      "tests_removed": 6,
+      "decision": "落とさない（2026-10-30 のユーザー決定: 30日にして機能は全部残す）"
+    },
+    {
+      "id": "O2",
+      "kind": "scope_cut",
+      "drop": "作業レポート（統計・週次）",
+      "saves_lines": 212,
+      "frees": "Day20 の約210行",
+      "lost": "週ごとの集計画面。ダッシュボードの集計は残る",
+      "tests_removed": 0,
+      "decision": "落とさない（2026-10-30 のユーザー決定: 30日にして機能は全部残す）"
+    },
+    {
+      "id": "O3",
+      "kind": "scope_cut",
+      "drop": "ダッシュボード",
+      "saves_lines": 186,
+      "frees": "Day20 の約190行",
+      "lost": "ログイン後の要約画面。O2 と両方落とすと db.aggregate（集計）を教える場所が無くなる",
+      "tests_removed": 0,
+      "decision": "落とさない（2026-10-30 のユーザー決定: 30日にして機能は全部残す）"
+    },
+    {
+      "id": "O4",
+      "kind": "scope_cut",
+      "drop": "作業時間（タイマー・クイック記録・時間入力）",
+      "saves_lines": 315,
+      "frees": "Day18 の約300行",
+      "lost": "タスクにかけた時間の記録。レポートは作業時間を集計しているので、O4 を選ぶならレポートの中身も変わる",
+      "tests_removed": 7,
+      "decision": "落とさない（2026-10-30 のユーザー決定: 30日にして機能は全部残す）"
+    },
+    {
+      "id": "O5",
+      "kind": "scope_cut",
+      "drop": "ユーザー管理（管理者の一覧・詳細・編集）",
+      "saves_lines": 204,
+      "frees": "Day17 の約200行",
+      "lost": "管理者が他人のアカウントを止める・権限を変える画面。authz.admin を教える場所はコメント権限などに移す",
+      "tests_removed": 4,
+      "decision": "落とさない（2026-10-30 のユーザー決定: 30日にして機能は全部残す）"
+    },
+    {
+      "id": "O6",
+      "kind": "scope_cut",
+      "drop": "コメントの編集・削除（投稿は残す）",
+      "saves_lines": 71,
+      "frees": "Day17 の約70行",
+      "lost": "書いたコメントを直す・消す操作",
+      "tests_removed": 2,
+      "decision": "落とさない（2026-10-30 のユーザー決定: 30日にして機能は全部残す）"
+    },
+    {
+      "id": "M1",
+      "kind": "method",
+      "drop": "（機能は落とさない）テンプレの装飾を骨組みとして配布し、読者は Jinja とフォームの行だけを書く",
+      "saves_lines": 581,
+      "frees": "テンプレの多い Day12〜20 で1日あたり約60行",
+      "lost": "読者が HTML の骨組みを自分で書く経験。fence-spec に『骨組みの中の印に差し込む』3つ目の書式が要り、Phase 3.8 の規約（差し込みは2種類だけ）を変えることになる",
+      "tests_removed": 0,
+      "decision": "採らない（2026-10-30 のユーザー決定: 30日にし、1日の上限は変えない）"
+    },
+    {
+      "id": "M2",
+      "kind": "method",
+      "drop": "（機能は落とさない）Day4〜11 の概念の数え方を見直し、web.http・py.modules・py.collections・sec.csrf・env.dotenv のような小さい概念を use（その日の他の概念の中で説明）に回す",
+      "saves_lines": 0,
+      "frees": "認証が1〜2日早く終わり、プロジェクトとタスクを Day10 から始められる。Day12〜20 に約1.5日分（約300行）の余裕ができる",
+      "lost": "1日3概念の上限の解釈がゆるくなる",
+      "tests_removed": 0,
+      "decision": "採らない（2026-10-30 のユーザー決定: 30日にし、1日の上限は変えない）"
+    },
+    {
+      "id": "M3",
+      "kind": "method",
+      "drop": "（機能は落とさない）Day1〜3 の Python 入門と環境を2日にまとめる",
+      "saves_lines": 0,
+      "frees": "機能に使える日が1日（200行）増える",
+      "lost": "Day1〜2 の時間が120分を超える見込み（インストールのつまずきを吸収する時間が減る）",
+      "tests_removed": 0,
+      "decision": "採らない（2026-10-30 のユーザー決定: 30日にし、1日の上限は変えない）"
+    },
+    {
+      "id": "M4",
+      "kind": "limit",
+      "drop": "（機能は落とさない）1日の上限を上げる（例: 写経 250 行・150 分）",
+      "saves_lines": 0,
+      "frees": "Day4〜20 の枠が 850 行増える",
+      "lost": "AGENTS.md の『1日2時間以内』と食い違う。上げるなら AGENTS.md の改訂が要る",
+      "tests_removed": 0,
+      "decision": "採らない（2026-10-30 のユーザー決定: 30日にし、1日の上限は変えない）"
+    }
+  ]
+}

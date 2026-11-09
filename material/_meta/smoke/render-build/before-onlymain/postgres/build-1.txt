@@ -1,0 +1,2 @@
+# 全文
+Requirement already satisfied: pip in $RUN/postgres/venv/lib/python3.11/site-packages (26.2.2)

@@ -1,0 +1,355 @@
+{
+  "meta": {
+    "status": "Phase 3.7 で作った。git の tracked ファイル全部を、配布・写経・除外のどれか1つに入れる唯一の定義",
+    "categories": {
+      "配布": "scaffold（Day0 のツリー）にそのまま入れる。読者は打たない",
+      "写経": "読者が教材を見ながら打つ。scaffold には入れない（day0 が stub のものだけ、どの Day も書かない行を残した形で入れる）",
+      "除外": "scaffold にも販売 ZIP にも入れない（作者の道具・テスト・教材の原稿・コマンドで生成するもの）"
+    },
+    "rules": [
+      "各エントリは path（1ファイル）か glob（「ディレクトリ/**」= その下の全部）のどちらか。glob はこの形だけを使う（Makefile の zip -x の「ディレクトリ/*」と1対1に直せるようにするため）",
+      "path は glob より優先する。同じファイルに path が2つ、または path の無いファイルに glob が2つ当たったら定義の誤り",
+      "tracked ファイルがどのエントリにも当たらない、またはどの tracked ファイルにも当たらないエントリがあると、scripts/build-scaffold.sh は exit 1",
+      "写経のファイルは day-budget.json のどれかの Day が書く。Day が書くファイルは必ず写経。day0 が stub なのは、day-budget の distributed で typed_lines を持つ配布の骨組み（base.html）だけ",
+      "ルート直下のファイルの区分は app-triage.md の「ルート直下」表の配布の区分と同じにする（scripts/curriculum-qa/scaffold_manifest.py が突き合わせる）",
+      "除外のエントリと untracked のエントリは、Makefile の zip-export の -x と同じ集合にする（scripts/curriculum-qa/check_scaffold_zip_sync.py）"
+    ],
+    "scaffold_dir_default": "build/scaffold",
+    "zip": "dist/redmine-clone.zip",
+    "forbidden_in_day0": [
+      "kouiso",
+      "ritmo",
+      "Isogai",
+      ".claude",
+      "curriculum-qa",
+      "loop-runner",
+      "material-writing",
+      ".serena",
+      "node_modules",
+      "scaffold",
+      "写経",
+      "AGENTS.md"
+    ],
+    "forbidden_in_day0_why": "Day0 のツリーは販売 ZIP の中身そのもの。作者の個人情報（氏名・勤務先のメールのドメイン）と、読者の手元に無い作者の道具の名前が残っていないかを、scaffold_manifest.py が中身の全行で見る。配布のファイルに当たったら learner_edits で読者の版から外す",
+    "zip_layout": "ZIP はファイルを最上位に置き、フォルダで包まない。Windows の「すべて展開」と macOS のアーカイブユーティリティは ZIP の名前のフォルダを作って中に展開するので、包むと redmine-clone/redmine-clone の二重になる。コマンドの unzip だけはその場に広げるので、Day3 の本文では unzip redmine-clone.zip -d redmine-clone と書く（Phase 4）"
+  },
+  "appendix": {
+    "ships": false,
+    "decision": "Day ごとの完成コード（付録）は販売 ZIP に入れない",
+    "why": [
+      "姉妹教材（task-app）の商品も「教材 PDF」と「写経の土台（ZIP）」の2点で、Day ごとの完成コードは入れていない。同じ形にそろえる",
+      "各 Day の本文に、その Day に打つコードが全部載る（ファイル全体か、アンカーで示した関数・ブロック単位）。答えは本文にあるので、別に配ると同じコードの置き場が2つになり、本文を直したときに ZIP 側が古くなる",
+      "詰まった読者が戻る手段は Git にする。Day4 で git init -b main をして、Step ごとに commit する（day-budget の steps）。git diff と git restore で、直前の動いていた状態に戻れる"
+    ],
+    "revisit": "Phase 4 の写経ループ（loop 30/30）が緑になった後に、読者の問い合わせで「戻れない」が出たら、reader-tree の day-NN-end tag から answers/dayNN/ を作って ZIP に足すかを決め直す"
+  },
+  "learner_variants": {
+    "render.yaml": {
+      "day": 24,
+      "source": "day-budget.json の Day24 の learner_lines（14行目を branch: main、web と DB の plan を free にし、healthCheckPath の行を外す）",
+      "why": "redmine-clone 本体の render.yaml は develop を指す（2026-10-30 のユーザー決定でそのまま）。読者のリポジトリは Day4 の git init -b main で main だけを持つので、読者が打つ版は branch: main にする。plan は書かないと web が 0.5c-512mb、DB が 0.1c-256mb（どちらも有料）になり、本体の DB の starter は今の plan の一覧に無いので、読者の版は両方 free にする（https://render.com/docs/blueprint-spec、2026-10-31 確認）。healthCheckPath: /health は、/health が Day28 まで無いので Day24 の初回デプロイのヘルスチェックが 404 になる。Day28 に足すと Day28 のファイルが上限の5を超えるので、読者の版からは外す（Render は既定のポートの確認でヘルスチェックする）。python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml が読者の版を出力する"
+    }
+  },
+  "untracked": [
+    {
+      "glob": ".venv/**",
+      "why": "poetry install が作る仮想環境（poetry.toml の in-project）"
+    },
+    {
+      "glob": "instance/**",
+      "why": "create_app が作る SQLite の置き場"
+    },
+    {
+      "glob": "build/**",
+      "why": "scaffold・reader-tree・day-trees の作業場"
+    },
+    {
+      "glob": "dist/**",
+      "why": "販売 ZIP の出力先"
+    },
+    {
+      "glob": "audit/**",
+      "why": "教材の監査ログの置き場（作者用）"
+    },
+    {
+      "path": ".env",
+      "why": "読者が .env.example から作る秘密の値"
+    }
+  ],
+  "entries": [
+    {
+      "glob": "app/**",
+      "category": "写経",
+      "why": "アプリ本体。day-budget.json の days が、どの行をどの Day に打つかを決める"
+    },
+    {
+      "path": "app/seed.py",
+      "category": "配布",
+      "why": "デモ用データの並びで新しい概念が無い。読者は Day28 で flask seed を実行するだけ（day-budget の distributed）",
+      "tradeoff": "Day0 から入るので、Day8〜23 で読者が書く User・Task・Project のフィールド（department・is_admin・TaskStatus など）が先に見え、モデルが揃う Day23 までは import 先が無い（Day4 のツリーで mypy . が seed.py の import-not-found 4件を出す）。それでも Day0 に置くのは、読者は mypy を実行しない（lint の設定は教材に載せない。day-budget の distributed）うえ、エディタ（VS Code の Pylance）は既定で開いたファイルにだけ警告を出し、本文が seed.py を開かせるのは Day28 だけだから。Day28 に別のファイルとして渡す形は、ZIP の中身＝Day0 のツリーという1対1を崩し、Day ごとの配布物を別に持つ仕組みが要るので取らない。Phase 4 の写経ループで、Day28 より前に seed.py を開かせる本文が出たら、この判断を見直す"
+    },
+    {
+      "path": "app/logging_config.py",
+      "category": "配布",
+      "why": "ログの書式の設定だけで、初心者が Day の中で確かめる手段が無い（day-budget の distributed）"
+    },
+    {
+      "path": "app/forms/validators.py",
+      "category": "配布",
+      "why": "フォームの親クラス AppForm（不具合16の直し。文字の欄の制御文字を入口で断る）。読者は Day11 から AppForm を継承して書くだけで中身は打たない（day-budget の distributed）"
+    },
+    {
+      "path": "app/static/favicon.ico",
+      "category": "配布",
+      "why": "バイナリ"
+    },
+    {
+      "path": "app/static/tokens.css",
+      "category": "配布",
+      "why": "v0.2 のデザイン（色・角丸・影の変数と Bootstrap の上書き・意味のあるクラス）。読者はテンプレートからクラス名で使うだけで、中身は打たない。Day30 の着せ替えで :root の変数だけを書き換える"
+    },
+    {
+      "path": "app/templates/errors/error.html",
+      "category": "配布",
+      "why": "表示だけの画面。Day7 で読者が書くのはハンドラの側（day-budget の distributed）"
+    },
+    {
+      "path": "app/templates/base.html",
+      "category": "写経",
+      "day0": "stub",
+      "why": "Bootstrap の読み込み・レイアウト・flash の表示は配布の骨組みとして最初から入れ、ナビの項目だけを Day10・12・14・21・25・29 に打つ。scaffold にはナビの項目が空の版を入れる（day-budget の distributed の typed_lines）"
+    },
+    {
+      "path": "config.py",
+      "category": "写経",
+      "why": "Day5 で打つ（設定を config.py と .env に分ける日）"
+    },
+    {
+      "path": "gunicorn.conf.py",
+      "category": "写経",
+      "why": "Day14 で打つ"
+    },
+    {
+      "path": "render.yaml",
+      "category": "写経",
+      "why": "Day24 で打つ。読者の版は learner_variants（branch: main）。本体の版（branch: develop）は配らない"
+    },
+    {
+      "path": ".editorconfig",
+      "category": "配布",
+      "why": "エディタが暗黙に読む。改行と字下げをそろえ、写したコードの空白の違いを減らす"
+    },
+    {
+      "path": ".env.example",
+      "category": "配布",
+      "why": "Day5 で .env に写して値を入れる見本。ファイル自体は打たない"
+    },
+    {
+      "path": ".flake8",
+      "category": "配布",
+      "why": "pyproject の dev 依存（flake8）が読む設定。読者のエディタの警告を本体と同じ規則にする",
+      "learner_edits": [
+        {
+          "from": "    migrations,\n    .claude,\n    scripts/curriculum-qa,\n    scripts/loop-runner,\n    node_modules",
+          "to": "    migrations"
+        }
+      ],
+      "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"
+    },
+    {
+      "path": ".gitignore",
+      "category": "配布",
+      "why": "Day4 の最初の commit で .venv・instance/・.env を Git に入れないために、最初から手元に要る。Day4 で中身を読んで理由を説明する（打たない）",
+      "learner_edits": [
+        {
+          "from": ".serena/",
+          "to": null
+        },
+        {
+          "from": "logs/*\n!logs/.gitkeep",
+          "to": null
+        },
+        {
+          "from": "\n# Node\nnode_modules/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*",
+          "to": null
+        },
+        {
+          "from": "\n# material-writing ゲートの緊急停止（.claude/hooks/rollback-material-writing-gate.md）\n.claude/disable-material-writing-gate",
+          "to": null
+        }
+      ],
+      "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"
+    },
+    {
+      "path": "mypy.ini",
+      "category": "配布",
+      "why": "学習者の環境でも使う設定（プラン Phase 3.7）。pyproject の dev 依存（mypy）が読む",
+      "learner_edits": [
+        {
+          "from": "# build/ は写経ビルドの複製置き場で、app/ の複製が入ると \"Duplicate module named app\" で落ちる。\n# .claude・scripts/curriculum-qa・scripts/loop-runner は移植元・上流の原形を保つ道具、\n# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^build/|^\\.claude/|^scripts/curriculum-qa/|^scripts/loop-runner/|^migrations/versions/|^node_modules/|^\\.venv/)",
+          "to": "# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^migrations/versions/|^\\.venv/)"
+        }
+      ],
+      "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"
+    },
+    {
+      "path": "poetry.lock",
+      "category": "配布",
+      "why": "検証済みの版を配って Day3 で poetry install だけを実行する（day-budget の distributed）"
+    },
+    {
+      "path": "poetry.toml",
+      "category": "配布",
+      "why": "in-project の仮想環境（.venv をフォルダの中に見せる）。学習者の環境でも使う設定（プラン Phase 3.7）"
+    },
+    {
+      "path": "pyproject.toml",
+      "category": "配布",
+      "why": "poetry add を Day ごとに打たせると版の解決が読者の日付で変わり、lock と一致しない（day-budget の distributed）",
+      "learner_edits": [
+        {
+          "from": "authors = [\"KosukeIsogai <kouiso@ritmo.co.jp>\"]",
+          "to": null
+        },
+        {
+          "from": "# readme は書かない。package-mode = false で配らないうえ、README.md を入れない scaffold\n# （Day0 のツリー）で poetry check が「Declared README file does not exist」で落ちるため。",
+          "to": null
+        },
+        {
+          "from": "# 移植した検査スクリプト（scripts/curriculum-qa・scripts/loop-runner）と vendor（.claude）は\n# 移植元・上流との差分を追えるよう原形を保つので整形しない。build/ は写経ビルドの複製置き場、\n# migrations/versions は Flask-Migrate の生成物。\nextend-exclude = '^/(\\.claude|scripts/curriculum-qa|scripts/loop-runner|migrations/versions|build)/'",
+          "to": "# migrations/versions は Flask-Migrate の生成物なので整形しない。\nextend-exclude = '^/migrations/versions/'"
+        },
+        {
+          "from": "extend_skip_glob = [\".claude/*\", \"scripts/curriculum-qa/*\", \"scripts/loop-runner/*\", \"migrations/versions/*\", \"build/*\"]",
+          "to": "extend_skip_glob = [\"migrations/versions/*\"]"
+        }
+      ],
+      "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"
+    },
+    {
+      "path": ".markdownlint.json",
+      "category": "除外",
+      "why": "教材の原稿の lint 設定（作者用）"
+    },
+    {
+      "path": ".node-version",
+      "category": "除外",
+      "why": "textlint 用の Node の版（作者用）"
+    },
+    {
+      "path": ".textlintrc.json",
+      "category": "除外",
+      "why": "教材の原稿の lint 設定（作者用）"
+    },
+    {
+      "path": ".tool-versions",
+      "category": "除外",
+      "why": "asdf 用。読者は python.org のインストーラで入れる（Day1）"
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "除外",
+      "why": "AI への指示の正本（作者用）"
+    },
+    {
+      "path": "Makefile",
+      "category": "除外",
+      "why": "販売 ZIP を作る道具（作者用）"
+    },
+    {
+      "path": "README.md",
+      "category": "除外",
+      "why": "完成したアプリの説明で、git clone・flask db upgrade など Day0 のツリーでは動かない手順が書いてある。読者の最初の手順は Day3 の本文"
+    },
+    {
+      "path": "package-lock.json",
+      "category": "除外",
+      "why": "教材の原稿の lint 道具（作者用）"
+    },
+    {
+      "path": "package.json",
+      "category": "除外",
+      "why": "教材の原稿の lint 道具（作者用）"
+    },
+    {
+      "path": "pytest.ini",
+      "category": "除外",
+      "why": "テストは読者に配らない（day-budget の distributed の tests/）。作者の verify_day だけが使う"
+    },
+    {
+      "path": "renovate.json",
+      "category": "除外",
+      "why": "本体リポジトリの依存更新の設定"
+    },
+    {
+      "glob": ".agents/**",
+      "category": "除外",
+      "why": "AI の skill（作者用）"
+    },
+    {
+      "glob": ".claude/**",
+      "category": "除外",
+      "why": "AI の設定と hook（作者用）"
+    },
+    {
+      "glob": ".devcontainer/**",
+      "category": "除外",
+      "why": "作者の開発コンテナ"
+    },
+    {
+      "glob": ".gemini/**",
+      "category": "除外",
+      "why": "レビュー bot の設定（作者用）"
+    },
+    {
+      "glob": ".github/**",
+      "category": "除外",
+      "why": "本体リポジトリの CI とテンプレート"
+    },
+    {
+      "glob": ".vscode/**",
+      "category": "除外",
+      "why": "作者の VS Code 設定（flake8 の行長など本体と食い違う値が残っている）"
+    },
+    {
+      "glob": "docs/**",
+      "category": "除外",
+      "why": "設計の実測と決定の記録（作者用）。読者には配らない"
+    },
+    {
+      "glob": "logs/**",
+      "category": "除外",
+      "why": "logs/.gitkeep だけ。アプリのログは instance/logs に出る"
+    },
+    {
+      "glob": "material/**",
+      "category": "除外",
+      "why": "教材の原稿と作業記録。読者には PDF で渡す"
+    },
+    {
+      "glob": "migrations/**",
+      "category": "除外",
+      "why": "flask db init・flask db migrate が作る生成物。読者は Day9 から自分のコマンドで作る（day-budget の distributed）"
+    },
+    {
+      "glob": "prompt/**",
+      "category": "除外",
+      "why": "AI への指示（作者用）"
+    },
+    {
+      "glob": "script/**",
+      "category": "除外",
+      "why": "本体の CI 用の lint の入口（作者用）"
+    },
+    {
+      "glob": "scripts/**",
+      "category": "除外",
+      "why": "教材の検査・scaffold と ZIP を作る道具（作者用）"
+    },
+    {
+      "glob": "tests/**",
+      "category": "除外",
+      "why": "テストは読者に配らない。作者の verify_day が Day の時点のツリーで回す（day-budget の distributed）"
+    }
+  ]
+}

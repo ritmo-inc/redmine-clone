@@ -1,0 +1,19 @@
+{% extends "base.html" %} {% block title %}今週のレポート{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 class="page-title">今週のレポート</h1>
+  <p class="page-subtitle mb-4">{{ week_start }} ～ {{ today }}</p>
+  <table class="table stat-table mb-4">
+    <tr><th>今週作成したタスク</th><td>{{ tasks_created }} 件</td></tr>
+    <tr><th>今週完了したタスク</th><td>{{ tasks_completed }} 件</td></tr>
+  </table>
+  {% if tasks_completed > tasks_created %}
+  <div class="alert alert-success">作成したタスクより多く完了できています。このペースを維持しましょう。</div>
+  {% elif tasks_completed == tasks_created %}
+  <div class="alert alert-info">作成したタスクと完了したタスクが同じです。</div>
+  {% else %}
+  <div class="alert alert-warning">作成したタスクが完了したタスクより多くなっています。来週は完了に集中しましょう。</div>
+  {% endif %}
+  <a href="{{ url_for('report.index') }}" class="btn btn-outline-secondary">基本レポートに戻る</a>
+</div>
+{% endblock %}

@@ -1,105 +1,11 @@
-{% extends "base.html" %} {% block title %}新しいタスク{% endblock %} {% block
-content %}
-<div class="container mt-5">
-  <h1 class="display-4">新しいタスク</h1>
-  <div class="card">
-    <div class="card-body">
-      <form method="POST" action="{{ url_for('task.new') }}" class="needs-validation" novalidate>
-        {{ form.hidden_tag() }}
-        <div class="form-group">
-          {{ form.title.label(class="form-control-label") }}
-          {{ form.title(class="form-control", required=True) }}
-          {% if form.title.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.title.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% else %}
-            <div class="invalid-feedback">タイトルを入力してください。</div>
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {{ form.description.label(class="form-control-label") }}
-          {{ form.description(class="form-control") }}
-          {% if form.description.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.description.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {{ form.status_id.label(class="form-control-label") }}
-          {{ form.status_id(class="form-control") }}
-          {% if form.status_id.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.status_id.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {{ form.priority_id.label(class="form-control-label") }}
-          {{ form.priority_id(class="form-control") }}
-          {% if form.priority_id.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.priority_id.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {{ form.due_at.label(class="form-control-label") }}
-          {{ form.due_at(class="form-control", type="date") }}
-          {% if form.due_at.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.due_at.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {{ form.project_id.label(class="form-control-label") }}
-          {{ form.project_id(class="form-control") }}
-          {% if form.project_id.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.project_id.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {{ form.user_id.label(class="form-control-label") }}
-          {{ form.user_id(class="form-control") }}
-          {% if form.user_id.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.user_id.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <!-- 進捗フィールドをYAGNIの法則に従って削除 -->
-        <div class="form-group">
-          {{ form.time.label(class="form-control-label") }}
-          {{ form.time(class="form-control", min="0") }}
-          {% if form.time.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.time.errors %}
-                {{ error }}
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button>
-      </form>
-    </div>
-  </div>
+{% extends "base.html" %} {% block title %}新しいタスク{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 class="page-title mb-4">新しいタスク</h1>
+  <form method="POST" action="{{ url_for('task.create') }}" class="form-card">
+    {% include "task/_form.html" %}
+    <button type="submit" class="btn btn-primary">保存</button>
+    <a href="{{ url_for('task.list_tasks') }}" class="btn btn-secondary">キャンセル</a>
+  </form>
 </div>
 {% endblock %}

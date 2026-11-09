@@ -20,10 +20,13 @@ wheels/
 *.egg
 
 # Virtual Environment
-.env
 .venv
 venv/
 ENV/
+
+# Environment
+*.env*
+!.env.example
 
 # Flask
 instance/
@@ -39,6 +42,7 @@ instance/
 *.swp
 *.swo
 .DS_Store
+.serena/
 
 # Testing
 .coverage
@@ -59,9 +63,8 @@ migrations/*
 !migrations/alembic.ini
 !migrations/env.py
 !migrations/script.py.mako
+# versions/ の migration はアプリの一部として commit する
 !migrations/versions/
-!migrations/versions/*.py
-!migrations/versions/__pycache__/
 
 migrations_backup/
 
@@ -79,3 +82,6 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# material-writing ゲートの緊急停止（.claude/hooks/rollback-material-writing-gate.md）
+.claude/disable-material-writing-gate

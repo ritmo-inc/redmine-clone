@@ -6,12 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+# なぜ: 置き換えられた PR の検査結果は最新コミットの判定に使えない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
+    timeout-minutes: 15
     strategy:
       matrix:
-        python-version: ["3.11.11"]
+        python-version: ["3.14"]
 
     steps:
       - uses: actions/checkout@v4
@@ -21,9 +30,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # なぜ: lock を作った版と同じ Poetry にそろえる（版を変えるときは render.yaml の POETRY_VERSION と一緒に）。
       - name: Install Poetry
         run: |
-          curl -sSL https://install.python-poetry.org | python3 -
+          curl -sSL https://install.python-poetry.org | python3 - --version 2.5.1
 
       - name: Configure Poetry
         run: |
@@ -34,17 +44,12 @@ jobs:
         id: cache
         with:
           path: .venv
-          key: ${{ runner.os }}-poetry-${{ hashFiles('**/poetry.lock') }}
+          key: ${{ runner.os }}-python-${{ matrix.python-version }}-poetry-${{ hashFiles('poetry.lock', 'pyproject.toml') }}
           restore-keys: |
-            ${{ runner.os }}-poetry-
+            ${{ runner.os }}-python-${{ matrix.python-version }}-poetry-
 
       - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: poetry install
+        run: poetry install --sync
 
-      - name: Run linting
-        run: |
-          poetry run black . --check
-          poetry run isort . --check
-          poetry run flake8 .
-          poetry run mypy .
+      - name: Local and cloud CI checks
+        run: bash script/ci-fast.sh

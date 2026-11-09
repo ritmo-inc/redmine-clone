@@ -1,0 +1,2 @@
+start pid=6720（pgid も同じ）を TERM で止めた後、pgrep -g 6720:
+pgid 6720 のプロセスは 0 件

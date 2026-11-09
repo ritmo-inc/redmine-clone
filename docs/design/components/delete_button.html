@@ -1,0 +1,14 @@
+{# filepath: app/templates/components/delete_button.html #}
+{#
+  削除ボタン。confirm 付きの小さい POST フォーム（CSRF トークン入り）。
+  一覧や詳細で「編集」の隣に置く。権限の判定は呼び出し側の if で行う。
+  呼び方:
+    {{ delete_button(url_for('project.delete', project_id=project.id), "このプロジェクトを、中のタスクも一緒に削除します。取り消せません。") }}
+#}
+{% macro delete_button(action_url, confirm_message, label="削除") %}
+<form action="{{ action_url }}" method="POST" class="d-inline"
+  onsubmit="return confirm('{{ confirm_message }}')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <button type="submit" class="btn btn-sm btn-outline-danger">{{ label }}</button>
+</form>
+{% endmacro %}

@@ -1,0 +1,42 @@
+# 先頭20行と末尾20行（全文は scratch の $RUN/postgresql/start.log）
+[2026-10-30 16:29:17 +0000] [5219] [INFO] Starting gunicorn 21.2.0
+[2026-10-30 16:29:17 +0000] [5219] [INFO] Listening at: http://0.0.0.0:47417 (5219)
+[2026-10-30 16:29:17 +0000] [5219] [INFO] Using worker: sync
+[2026-10-30 16:29:17 +0000] [5223] [INFO] Booting worker with pid: 5223
+[2026-10-30 16:29:17 +0000] [5224] [INFO] Booting worker with pid: 5224
+[2026-10-30 16:29:17 +0000] [5225] [INFO] Booting worker with pid: 5225
+[2026-10-30 16:29:17 +0000] [5226] [INFO] Booting worker with pid: 5226
+[2026-10-30 16:29:17 +0000] [5227] [INFO] Booting worker with pid: 5227
+[2026-10-30 16:29:17 +0000] [5228] [INFO] Booting worker with pid: 5228
+[2026-10-30 16:29:18 +0000] [5229] [INFO] Booting worker with pid: 5229
+[2026-10-30 16:29:18 +0000] [5230] [INFO] Booting worker with pid: 5230
+[2026-10-30 16:29:18 +0000] [5231] [INFO] Booting worker with pid: 5231
+[2026-10-30 16:29:18,387] INFO in error_handler: Application startup
+[2026-10-30 16:29:18,493] INFO in error_handler: Application startup
+127.0.0.1 - - [30/Oct/2026:16:29:18 +0000] "GET / HTTP/1.1" 302 199 "-" "curl/8.5.0"
+[2026-10-30 16:29:18,584] INFO in error_handler: Application startup
+[2026-10-30 16:29:18,885] INFO in error_handler: Application startup
+[2026-10-30 16:29:19,042] INFO in error_handler: Application startup
+[2026-10-30 16:29:19,047] INFO in error_handler: Application startup
+[2026-10-30 16:29:19,098] INFO in error_handler: Application startup
+# ……
+[2026-10-30 16:29:24 +0000] [5229] [INFO] Worker exiting (pid: 5229)
+[2026-10-30 16:29:24 +0000] [5231] [INFO] Worker exiting (pid: 5231)
+[2026-10-30 16:29:24 +0000] [5227] [INFO] Worker exiting (pid: 5227)
+[2026-10-30 16:29:24 +0000] [5225] [INFO] Worker exiting (pid: 5225)
+[2026-10-30 16:29:24 +0000] [5226] [INFO] Worker exiting (pid: 5226)
+[2026-10-30 16:29:24 +0000] [5224] [INFO] Worker exiting (pid: 5224)
+[2026-10-30 16:29:24 +0000] [5223] [INFO] Worker exiting (pid: 5223)
+[2026-10-30 16:29:24 +0000] [5230] [INFO] Worker exiting (pid: 5230)
+[2026-10-30 16:29:24 +0000] [5228] [INFO] Worker exiting (pid: 5228)
+[2026-10-30 16:29:24 +0000] [5219] [INFO] Handling signal: term
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5231) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5229) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5227) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5224) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5225) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5226) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5230) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5223) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [ERROR] Worker (pid:5228) was sent SIGTERM!
+[2026-10-30 16:29:24 +0000] [5219] [INFO] Shutting down: Master

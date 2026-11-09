@@ -1,0 +1,193 @@
+[
+ {
+  "who": "anonymous",
+  "path": "/health",
+  "status": 200,
+  "final_path": "/health",
+  "title": null,
+  "body_head": null
+ },
+ {
+  "who": "anonymous",
+  "path": "/login",
+  "status": 200,
+  "final_path": "/login",
+  "title": "ログイン",
+  "body_head": null
+ },
+ {
+  "who": "anonymous",
+  "path": "/register",
+  "status": 200,
+  "final_path": "/register",
+  "title": "登録",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "POST /login",
+  "status": 200,
+  "final_path": "/dashboard/",
+  "logged_in": true
+ },
+ {
+  "who": "admin",
+  "path": "/",
+  "status": 200,
+  "final_path": "/dashboard/",
+  "title": "ダッシュボード",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/dashboard/",
+  "status": 200,
+  "final_path": "/dashboard/",
+  "title": "ダッシュボード",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/projects/",
+  "status": 200,
+  "final_path": "/projects/",
+  "title": "プロジェクト一覧",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/projects/1",
+  "status": 200,
+  "final_path": "/projects/1",
+  "title": "テストプロジェクト1",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/projects/1/members/",
+  "status": 200,
+  "final_path": "/projects/1/members/",
+  "title": "テストプロジェクト1 - メンバー管理",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/projects/create/",
+  "status": 200,
+  "final_path": "/projects/create/",
+  "title": "新しいプロジェクト",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/tasks/",
+  "status": 200,
+  "final_path": "/tasks/",
+  "title": "タスク一覧",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/tasks/my_tasks/",
+  "status": 200,
+  "final_path": "/tasks/my_tasks/",
+  "title": "マイタスク",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/tasks/1/",
+  "status": 200,
+  "final_path": "/tasks/1/",
+  "title": "タスク1",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/tasks/create/",
+  "status": 200,
+  "final_path": "/tasks/create/",
+  "title": "新しいタスク",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/tasks/1/edit/",
+  "status": 200,
+  "final_path": "/tasks/1/edit/",
+  "title": "タスクの編集",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/tasks/1/time-tracking",
+  "status": 200,
+  "final_path": "/tasks/1/time-tracking",
+  "title": "Redmine Clone",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/search/?keyword=%E3%82%BF%E3%82%B9%E3%82%AF",
+  "status": 200,
+  "final_path": "/search/",
+  "title": "🔍 検索 - タスク・プロジェクト検索",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/report/",
+  "status": 200,
+  "final_path": "/report/",
+  "title": "作業レポート - Redmine Clone",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/report/weekly",
+  "status": 200,
+  "final_path": "/report/weekly",
+  "title": "今週のレポート - Redmine Clone",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/profile",
+  "status": 200,
+  "final_path": "/profile",
+  "title": "プロフィール",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/profile/edit",
+  "status": 200,
+  "final_path": "/profile/edit",
+  "title": "プロフィールの編集",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/users",
+  "status": 200,
+  "final_path": "/users",
+  "title": "ユーザー一覧",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/user/1",
+  "status": 200,
+  "final_path": "/user/1",
+  "title": "admin",
+  "body_head": null
+ },
+ {
+  "who": "admin",
+  "path": "/change_password",
+  "status": 200,
+  "final_path": "/change_password",
+  "title": "パスワード変更",
+  "body_head": null
+ }
+]

@@ -1,0 +1,2 @@
+start pid=5219（pgid も同じ）を TERM で止めた後、pgrep -g 5219:
+pgid 5219 のプロセスは 0 件

@@ -1,0 +1,51 @@
+# Pull Request Labeler Configuration
+# ファイルパスのパターンに基づいて自動的にラベルを付与
+
+# アプリケーションコード
+app:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'app/**'
+
+# テスト
+tests:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'tests/**'
+
+# 教材・ドキュメント
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '*.md'
+          - 'material/**'
+
+# スクリプト
+scripts:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'scripts/**'
+
+# GitHub Actions / CI
+ci-cd:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/**/*.yml'
+
+# 依存関係
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'requirements*.txt'
+          - 'pyproject.toml'
+          - 'Pipfile'
+
+# AI設定
+ai-config:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'prompt/**'
+          - 'AGENTS.md'
+          - '.claude/**'
+          - '.agents/**'

@@ -1,185 +1,36 @@
-{% extends "base.html" %}
-{% block title %}プロジェクト一覧{% endblock %}
+{% extends "base.html" %} {% block title %}プロジェクト一覧{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-project-diagram"></i> プロジェクト一覧</h2>
-    <div class="d-flex gap-2">
-      <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
-        <i class="fas fa-filter"></i> フィルター
-      </button>
-      <a href="{{ url_for('project.new') }}" class="btn btn-primary">
-        <i class="fas fa-plus-circle"></i> 新規プロジェクト
-      </a>
-    </div>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">プロジェクト一覧</h1>
+    <a href="{{ url_for('project.create') }}" class="btn btn-primary">新規プロジェクト</a>
   </div>
-
-  <!-- フィルター -->
-  <div class="collapse mb-4 filter-section" id="filterCollapse">
-    <div class="card shadow-sm">
-      <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-filter"></i> 検索フィルター</span>
-        <button type="button" class="btn btn-link btn-sm text-decoration-none" id="clearFilters">
-          <i class="fas fa-times"></i> クリア
-        </button>
-      </div>
-      <div class="card-body">
-        <form class="row g-3" method="GET" id="filterForm">
-          <div class="col-md-4">
-            <div class="input-group">
-              <span class="input-group-text"><i class="fas fa-search"></i></span>
-              <input type="text" name="keyword" class="form-control" placeholder="プロジェクト名で検索" value="{{ request.args.get('keyword', '') }}">
-            </div>
-          </div>
-          <div class="col-md-4">
-            <select name="status" class="form-select">
-              <option value="">全てのステータス</option>
-              <option value="active" {% if request.args.get('status') == 'active' %}selected{% endif %}>進行中</option>
-              <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>完了</option>
-            </select>
-          </div>
-          <div class="col-md-4">
-            <div class="d-grid">
-              <button type="submit" class="btn btn-primary">
-                <i class="fas fa-filter"></i> フィルター適用
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-      <div class="card-header bg-light">
-        <div class="d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">プロジェクト一覧</h5>
-        </div>
-      </div>
-      <div class="list-group list-group-flush">
-        {% for project in projects %}
-        <div class="list-group-item">
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center">
-              <!-- Project item start -->
-              <div>
-                <h5 class="mb-1">
-                  <a href="{{ url_for('project.detail', project_id=project.id) }}"
-                     class="text-decoration-none">{{ project.title }}</a>
-                </h5>
-                <p class="mb-1 text-muted small">
-                  <i class="bi bi-calendar"></i>
-                  作成日: {{ project.created_at.strftime('%Y-%m-%d') }}
-                </p>
-              </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <span class="badge bg-{{ 'success' if project.is_completed else 'primary' }} me-2">
-                {{ '完了' if project.is_completed else '進行中' }}
-              </span>
-              <div class="dropdown">
-                <button class="btn btn-link text-dark" type="button" data-bs-toggle="dropdown">
-                  <i class="bi bi-three-dots-vertical"></i>
-                </button>
-                <ul class="dropdown-menu">
-                  <li>
-                    <a class="dropdown-item" href="{{ url_for('project.edit', project_id=project.id) }}">
-                      <i class="bi bi-pencil"></i> 編集
-                    </a>
-                  </li>
-                  <li>
-                    <hr class="dropdown-divider">
-                  </li>
-                  <li>
-                    <form action="{{ url_for('project.delete', project_id=project.id) }}" method="post"
-                          onsubmit="return confirm('このプロジェクトを削除してもよろしいですか？');">
-                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                      <button type="submit" class="dropdown-item text-danger">
-                        <i class="bi bi-trash"></i> 削除
-                      </button>
-                    </form>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          {% if project.description %}
-          <p class="mb-0 mt-2">{{ project.description|truncate(100) }}</p>
+  <table class="table table-hover table-card">
+    <thead>
+      <tr><th>プロジェクト名</th><th>説明</th><th>ステータス</th><th>作成日</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for project in projects %}
+      <tr>
+        <td><a href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a></td>
+        <td>{{ project.description|truncate(50) }}</td>
+        <td><span class="status-badge status-{{ 'success' if project.status == 'completed' else 'primary' }}">{{ "完了" if project.status == "completed" else "進行中" }}</span></td>
+        <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
+        <td class="text-end text-nowrap">
+          {% if current_user.is_admin or project.created_by == current_user.id %}
+          <a href="{{ url_for('project.edit', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">編集</a>
+          <form action="{{ url_for('project.delete', project_id=project.id) }}" method="POST"
+            onsubmit="return confirm('このプロジェクトを、中のタスクも一緒に削除します。取り消せません。')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
+          </form>
           {% endif %}
-        </div>
-        {% else %}
-        <div class="list-group-item text-center py-4">
-          <p class="text-muted mb-0">プロジェクトがありません</p>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-
-  <!-- ページネーション -->
-  {% if pagination and pagination.pages > 1 %}
-  <nav aria-label="Page navigation" class="my-4">
-    <ul class="pagination justify-content-center">
-      <!-- 前のページ -->
-      {% if pagination.has_prev %}
-      <li class="page-item">
-        <a class="page-link" href="{{ url_for('project.list_projects', page=pagination.prev_num) }}" aria-label="Previous">
-          <span aria-hidden="true">&laquo;</span>
-        </a>
-      </li>
+        </td>
+      </tr>
       {% else %}
-      <li class="page-item disabled">
-        <span class="page-link">&laquo;</span>
-      </li>
-      {% endif %}
-
-      <!-- ページ番号 -->
-      {% for page_num in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
-        {% if page_num %}
-          {% if page_num == pagination.page %}
-          <li class="page-item active">
-            <span class="page-link">{{ page_num }}</span>
-          </li>
-          {% else %}
-          <li class="page-item">
-            <a class="page-link" href="{{ url_for('project.list_projects', page=page_num) }}">{{ page_num }}</a>
-          </li>
-          {% endif %}
-        {% else %}
-        <li class="page-item disabled">
-          <span class="page-link">...</span>
-        </li>
-        {% endif %}
+      <tr><td colspan="5" class="text-muted">プロジェクトはまだありません。</td></tr>
       {% endfor %}
-
-      <!-- 次のページ -->
-      {% if pagination.has_next %}
-      <li class="page-item">
-        <a class="page-link" href="{{ url_for('project.list_projects', page=pagination.next_num) }}" aria-label="Next">
-          <span aria-hidden="true">&raquo;</span>
-        </a>
-      </li>
-      {% else %}
-      <li class="page-item disabled">
-        <span class="page-link">&raquo;</span>
-      </li>
-      {% endif %}
-    </ul>
-    <div class="text-center text-muted">
-      表示: {{ pagination.page }} / {{ pagination.pages }} ページ （全 {{ pagination.total }} 件）
-    </div>
-  </nav>
-  {% endif %}
+    </tbody>
+  </table>
 </div>
-{% endblock content %}
-
-{% block scripts %}
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  // フィルタークリアボタンの処理
-  document.getElementById('clearFilters').addEventListener('click', function(e) {
-    e.preventDefault();
-    document.getElementById('filterForm').reset();
-  });
-});
-</script>
-{% endblock scripts %}
+{% endblock %}

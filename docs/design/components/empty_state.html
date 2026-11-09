@@ -1,0 +1,17 @@
+{# filepath: app/templates/components/empty_state.html #}
+{#
+  空の状態。「まだ何も無い」画面に置く。アクション（最初の1件を作るボタン）を付けられる。
+  呼び方:
+    {{ empty_state("プロジェクトはまだありません", "最初のプロジェクトを作りましょう。") }}
+    {{ empty_state("タスクはまだありません", "このプロジェクトの最初のタスクを登録しましょう。", url_for('task.create'), "タスクを作成") }}
+#}
+{% macro empty_state(title, body, action_url=None, action_label=None, icon="inbox") %}
+<div class="empty-state">
+  <div class="empty-state-icon"><i class="bi bi-{{ icon }}"></i></div>
+  <div class="empty-state-title">{{ title }}</div>
+  <div class="empty-state-body">{{ body }}</div>
+  {% if action_url %}
+  <a href="{{ action_url }}" class="btn btn-primary">{{ action_label }}</a>
+  {% endif %}
+</div>
+{% endmacro %}
