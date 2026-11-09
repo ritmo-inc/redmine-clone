@@ -35,7 +35,7 @@ def app(tmp_path: Path) -> Generator[Flask, None, None]:
 
     with app.app_context():
         # create_all / drop_all が memory DB 以外に走らないよう、実際の engine の向き先を先に確かめる
-        assert str(db.engine.url) == "sqlite:///:memory:"
+        assert db.engine.url.database == ":memory:"
         db.create_all()
         yield app
         db.session.remove()
