@@ -114,7 +114,7 @@ def edit(task_id):
 
 #### 送られた値で保存する
 
-`edit` を置き換えて、保存の処理を足します。担当者の確かめが入ったので 37 行とほかのブロックより長めですが、`if form.validate_on_submit():` から最後の `return render_template(…)` までは 1 つのまとまりです。だから途中で切らずに載せています。
+`edit` を置き換えて、保存の処理を足します。担当者の確かめが入ったのでブロックが 37 行とほかより長めですが、`if form.validate_on_submit():` から最後の `return render_template(…)` までは 1 つのまとまりです。だから途中で切らずに載せています。
 
 <!-- code-block-length-exception: complete-copy-unit -->
 ```python
@@ -157,7 +157,7 @@ def edit(task_id):
 # ...
 ```
 
-先頭と最後の `# ...` は「ここは今の行のまま」の印で、打ちません。`form = …` の行と `return render_template(` の行の間に、`if` から 2 つ目の `flash` までを差し込みます。
+先頭と最後の `# ...` は「ここは今の行のまま」の印で、打ちません。`form = …` の行と `return render_template(` の行の間に、`if` から最後（3 つ目）の `flash` までを差し込みます。
 
 保存ボタンを押すと POST で届き、`validate_on_submit()` がフォームの決まりを確かめます。次に Day 19 の `create` と同じ担当者の確かめをします。入れ替え先のプロジェクトのメンバーでない人は、担当者にできません。通れば `try` に進み、タスクの属性を書き換えて `commit` します。Day 18 のプロジェクトの `edit` と同じく、`get_or_404` で読んだタスクはもうセッション（データベースに書く変更をためておく `db.session`）に入っています。だから `db.session.add` は要りません。
 
@@ -440,7 +440,7 @@ Day 19 でタスクを作ったはなこ（`hanako@example.com`）でログイ�
 
 ![見出しがタスクの編集で、タイトルと説明に今の値が入った編集画面](./screenshots/day20/task-edit.png)
 
-見出しが「タスクの編集」になり、タイトルと説明の欄に Day 19 で入れた値が入っていれば正しく動いています。Step 1 の `elif request.method == "GET":` の 7 行が値を入れました。確かめたら Ctrl+C で止めます。
+見出しが「タスクの編集」になり、タイトルと説明の欄に Day 19 で入れた値が入っていれば正しく動いています。Step 1 の `elif request.method == "GET":` の下の、`form.` で始まる 7 行が値を入れました。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 

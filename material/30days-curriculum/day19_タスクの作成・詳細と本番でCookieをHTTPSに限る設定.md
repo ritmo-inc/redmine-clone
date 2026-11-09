@@ -140,7 +140,7 @@ redmine-clone/
 | `detail` | `/tasks/<番号>/` | タスクを 1 件表示する |
 | `_accessible_projects` | なし | ログイン中の人が使えるプロジェクトの一覧を返す |
 | `_task_form` | なし | 選択肢を詰めたフォームを返す |
-| `_can_access_project` ほか 4 つ | なし | 見てよいか・直してよいか・消してよいかを返す |
+| `_can_access_project` など 4 つ | なし | 見てよいか・直してよいか・消してよいかを返す |
 
 名前が `_` で始まる関数は URL を持ちません。このファイルの中から呼ぶための部品です。
 
@@ -299,11 +299,11 @@ def create():
     return render_template("task/new.html", form=form)
 ```
 
-タスクは必ずどれかのプロジェクトに入ります。入れ先のプロジェクトが 1 つも無い人には作成画面を出しても選べません。`if not projects:` で空のリストを見つけたら、理由を `flash` で表示してプロジェクト一覧へ送ります。
+タスクは必ずどれかのプロジェクトに入ります。入れ先のプロジェクトが 1 つも無い人には作成画面を出しても選べません。`if not projects:` で空のリストを見つけたら、理由を `flash` で表示してプロジェクト一覧へ送ります。これは権限が無いのではなく、選べるプロジェクトが無いという断りです。だから Day 17 の表とは違い、403 の画面にはせず、プロジェクトを作れる一覧へ案内します。
 
 #### 送られた内容でタスクを作る
 
-`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みで、`form = _task_form(projects)` の行から `return render_template(…)` の行まで 29 行です。担当者の確かめが入ったのでほかのブロックより長めですが、1 つのまとまりなので途中で切らずに載せています。
+`create` を置き換えて、保存の処理を足します。2 回に分けて書きます。1 回目は保存の骨組みで、`form = _task_form(projects)` の行から `return render_template(…)` の行まで 26 行です。担当者の確かめが入ったのでほかのブロックより長めですが、1 つのまとまりなので途中で切らずに載せています。
 
 <!-- code-block-length-exception: complete-copy-unit -->
 ```python
@@ -392,7 +392,7 @@ sequenceDiagram
 
 #### 保存に失敗したら作成画面に戻す
 
-値を入れる行から `redirect` までは、すべて `try:` の中にあります。Day 18 のプロジェクトの作成と同じ形です。`try:` の中のどこかで例外（Python が「この先へ進めない」と知らせるエラー）が起きると、残りの行を飛ばして `except Exception:` の下へ進みます。うまくいったときは `try:` の中の `return redirect(…)` で関数を抜けるので、`except` の行は通りません。
+値を入れる行から `redirect` までは、すべて `try:` の中にあります。うまくいったときは `try:` の中の `return redirect(…)` で関数を抜けるので、`except` の行は通りません。
 
 ```mermaid
 flowchart TD
@@ -442,6 +442,8 @@ def _can_access_task(task):
 ```
 
 `project in current_user.member_projects` は「そのプロジェクトが自分の入っているプロジェクトの中にあるか」を返します。タスクを見てよいかは、タスクが入っているプロジェクトを見てよいかで決めます。`_can_access_task` は `task.project` を `_can_access_project` に渡すだけの関数です。
+
+Day 17 の `check_project_access` とは別に書いたのは、タスクの側の決まりが少し違うからです。プロジェクトは作った人ならメンバーでなくても開けます。タスクは管理者とメンバーだけです。Day 18 から作成の画面は作った人を必ずメンバーに入れるので、普段の使い方では結果は変わりません。
 
 最後のコードを `_can_access_task` の下に足します。
 
@@ -894,7 +896,7 @@ git commit -m "タスクの作成・詳細と、本番で Cookie を HTTPS に�
 
 `[main` の後ろの 7 文字はあなたの画面では違う文字になります。`5 files changed` は 5 つのファイルを記録に入れたという意味です。`create mode` の 4 行が今日作ったファイルです。`app/__init__.py` は書き足しただけなので `create mode` の行には出ません。
 
-もう一度 `git status` を打つと `Your branch is ahead of 'origin/main' by 1 commit.` と出ます。手元の記録が GitHub（記録をインターネット上に置いておくサービス）より 1 つ進んだという意味です。GitHub にも送るときは `git push` を打ちます（Day 18 と同じ命令です）。
+もう一度 `git status` を打ちます。`Your branch is ahead of 'origin/main' by 1 commit.` と `nothing to commit, working tree clean` の 2 行が出ます。1 行目は手元の記録が GitHub（記録をインターネット上に置いておくサービス）より 1 つ進んだという意味です。GitHub にも送るときは `git push` を打ちます（Day 18 と同じ命令です）。
 
 #### 確認ポイント
 
@@ -909,7 +911,7 @@ git commit -m "タスクの作成・詳細と、本番で Cookie を HTTPS に�
 
 ## 今日手に入れたもの
 
-`/tasks/create/` でタスクを作り、`/tasks/<番号>/` で 1 件ずつ見られるようになりました。作成画面に並ぶプロジェクトは自分が入っているものだけです。他の人のタスクの番号を打っても、プロジェクト一覧に送り返されます。
+`/tasks/create/` でタスクを作り、`/tasks/<番号>/` で 1 件ずつ見られるようになりました。作成画面に並ぶプロジェクトは自分が入っているものだけです。他の人のタスクの番号を打っても、「403 アクセスできません」の画面で止まります。
 
 ログインの Cookie は、`--debug` を付けない本番の起動では HTTPS の通信にしか乗りません。
 

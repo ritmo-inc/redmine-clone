@@ -84,7 +84,7 @@ app/
     └── user.py
 ```
 
-89 行あるので、5 つのコードに分けて書き足します。
+88 行あるので、5 つのコードに分けて書き足します。
 
 #### Blueprint と、投稿の入口
 
@@ -161,7 +161,7 @@ flowchart TD
         return redirect(url_for("task.detail", task_id=task.id))
 ```
 
-`# ◆ add_comment を置き換え` は「`add_comment` の関数を、このコードで置き換える」という印です。先頭の `# ...` は「ここまでの行はそのまま残す」という意味です。印の行と `# ...` の行は打ちません。1 つ目のコードの最後の `return redirect(…)` の行の下に、空行と `# コメントの作成` から 12 行を足します。
+`# ◆ add_comment を置き換え` は「`add_comment` の関数を、このコードで置き換える」という印です。先頭の `# ...` は「ここまでの行はそのまま残す」という意味です。印の行と `# ...` の行は打ちません。1 つ目のコードの最後の `return redirect(…)` の行の下に、空行を 1 行あけて、`# コメントの作成` から始まる 11 行を足します。
 
 字下げに気をつけてください。足す行は空白 8 つで、`if not (…)` の行と同じ深さです。空白 12 個にすると、権限が無いときにだけ動く行になり、コメントは保存されません。
 
@@ -193,7 +193,7 @@ flowchart TD
     return redirect(url_for("task.list_tasks"))
 ```
 
-`flash("💬 …")` と、その下の `return` の 2 行は今ある行で、足す場所の目印です。その下に、空行と `# バリデーションエラーの場合` から 12 行を足します。足す行の字下げは空白 4 つで、`if form.validate_on_submit():` と同じ深さです。
+`flash("💬 …")` と、その下の `return` の 2 行は今ある行で、足す場所の目印です。その下に、空行を 1 行あけて、`# バリデーションエラーの場合` から始まる 11 行を足します。足す行の字下げは空白 4 つで、`if form.validate_on_submit():` と同じ深さです。
 
 ここへ来るのは、`validate_on_submit()` が `False` だったときです。`form.errors` は「欄の名前 → エラーの文のリスト」の辞書です。
 
@@ -243,7 +243,7 @@ GET と POST のどちらでも、最初に `comment.can_edit(current_user)` を
 |---------|-----------|------|
 | コメントを書いた本人 | `True` | 編集画面が出る |
 | 管理者 | `True` | 編集画面が出る |
-| それ以外（taro など） | `False` | 「編集する権限がありません」を出して詳細画面へ |
+| それ以外（taro など） | `False` | 403 の画面 |
 
 Step 3 で、ほかの人のコメントには「編集」のリンクを出さないようにします。それでも、アドレスバーに `/comments/1/edit` と打てばこの関数に届きます。リンクを隠すことと、開くのを止めることは別の仕事です。止めるのはこの `if` です。
 
@@ -422,7 +422,7 @@ app/
 {# ... #}
 ```
 
-`{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 18 行を差し込みます。
+`{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。前後の `{# ... #}` は「ここは今の行のまま」です。`</table>` と `</div>` の 2 行は今ある行で、足す場所の目印です。その間に、空行と `<h2 …>コメント</h2>` から `{% endfor %}` までの 20 行を差し込みます。
 
 `{% for … %}` から `{% else %}` までが、コメント 1 件ごとに繰り返す部分です。
 
@@ -920,7 +920,7 @@ The method is not allowed for the requested URL.
 127.0.0.1 - - [01/Nov/2026 00:44:27] "GET /comments/1/edit HTTP/1.1" 403 -
 ```
 
-最後にログアウトして、hanako でログインし直します。taro のコメントに「編集」「削除」は出ません。hanako はタスクを作った人ですが、ボタンを出す条件は書いた本人と管理者だからです（Step 3）。確かめたら Ctrl+C で止めます。
+最後にログアウトして、hanako でログインし直します。taro のコメントには「削除」だけが出て、「編集」は出ません。hanako はこのタスクを作った人なので消すことはできます。直せるのは書いた本人と管理者だけです（Step 3 の表）。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
@@ -935,9 +935,9 @@ The method is not allowed for the requested URL.
 |-----------------|------|--------|
 | 投稿しても何も増えず、お知らせも出ない | 投稿のフォームの `name="content"` の綴りが違い、`CommentForm` が本文を読めていない | Step 3 の 2 つ目のコードの `<textarea name="content" …>` と見比べる |
 | `400 Bad Request` と `The CSRF token is missing.` の画面 | 投稿か削除のフォームに `<input type="hidden" name="csrf_token" …>` が無い | Step 3 のコードのとおり、`<form …>` のすぐ下に合言葉の欄を足す |
-| 2 行で打ったコメントが 1 行につながって出る | `{{ comment.content|nl2br }}` の `|nl2br` が無い | Step 3 の 1 つ目のコードの `<div>{{ comment.content|nl2br }}</div>` と見比べる |
-| taro で hanako のコメントに「編集」が出る | Step 3 の `{% if %}` の `comment.user_id == current_user.id` が別の条件になっている。または taro が管理者 | Step 3 の 1 つ目のコードの `{% if … %}` の行と見比べる |
-| taro で詳細画面を開くと「このタスクにはアクセスできません。」 | taro が`社内ポータルの改修（第2期）`のメンバーでない | hanako でログインし、そのプロジェクトのメンバー画面で taro を足す（Day 22） |
+| 2 行で打ったコメントが 1 行につながって出る | `{{ comment.content|nl2br }}` の `|nl2br` が無い | Step 3 の 1 つ目のコードの `<div class="comment-body mt-1">{{ comment.content|nl2br }}</div>` と見比べる |
+| taro で hanako のコメントに「編集」が出る | Step 3 の `{% if comment.can_edit(current_user) %}` が別の条件になっている。または taro が管理者 | Step 3 の 1 つ目のコードの `{% if comment.can_edit(current_user) %}` の行と見比べる |
+| taro で詳細画面を開くと「403 アクセスできません」 | taro が`社内ポータルの改修（第2期）`のメンバーでない | hanako でログインし、そのプロジェクトのメンバー画面で taro を足す（Day 22） |
 
 ### Step 7: commit・push し、Render の Blueprint で初回デプロイして本番の URL を開く（20分）
 
@@ -978,7 +978,7 @@ git push
 
 ```text
 [main 1063b65] コメントの投稿・編集・削除と render.yaml
- 5 files changed, 176 insertions(+)
+ 5 files changed, 177 insertions(+)
  create mode 100644 app/routes/comment.py
  create mode 100644 app/templates/comment/edit.html
  create mode 100644 render.yaml
@@ -1084,7 +1084,7 @@ Render がデータベースを作り、web サービスの build と起動を�
 
 Render のログの行の頭には、時刻などが付くことがあります。だから探す文字が行のどこかに含まれていれば、その行が出たと見ます。
 
-`Context impl` の行は、手元の Step 5 では `SQLiteImpl` でした。本番では `PostgresqlImpl` になります。`DATABASE_URL` に Render のデータベースの URL が入り、Day 12 の関数で PostgreSQL の接続口ができた印です。`Running upgrade` の行の番号は、Day 23 までに手元で `flask db migrate` が作った記録の番号です。
+`Context impl` の行は、手元の Step 5 では `SQLiteImpl` でした。本番では `PostgresqlImpl` になります。`DATABASE_URL` に Render のデータベースの URL が入り、Day 12 の関数で PostgreSQL につなぐ準備ができた印です。`Running upgrade` の行の番号は、Day 23 までに手元で `flask db migrate` が作った記録の番号です。
 
 最後に、サービスが動き始めた知らせがログか画面に出ます。サービスの画面の上のほうに、`https://` で始まり `.onrender.com` で終わる URL が出ます。これが本番の URL です。メモしておきます。Day 25 からも毎回開きます。
 
