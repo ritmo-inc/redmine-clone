@@ -169,6 +169,221 @@ def create_app(config_object=None, instance_path=None):
         seed_test_data()
         app.logger.info("シードデータを作成しました")
 
+    @app.cli.command("check-classes")
+    def check_classes() -> None:
+        """テンプレートの class / hx-* 属性の打ち間違いを一覧する。
+
+        意味のあるクラス（tokens.css 3 節）と Bootstrap 5.3 の既知クラスに
+        当てはまらない class 名、既知でない hx-* 属性を ファイル名:行 で出す。
+        見た目が崩れる・HTMX が動かない原因の9割は名前の打ち間違い。
+        """
+        import re
+        from pathlib import Path
+
+        # tokens.css に定義した意味のあるクラス一覧（3 節）
+        semantic = {
+            "page",
+            "page-header",
+            "page-title",
+            "page-subtitle",
+            "page-actions",
+            "section-title",
+            "stat-card",
+            "stat-icon",
+            "icon-success",
+            "icon-info",
+            "icon-warning",
+            "stat-label",
+            "stat-value",
+            "status-badge",
+            "status-todo",
+            "status-doing",
+            "status-done",
+            "empty-state",
+            "empty-state-icon",
+            "empty-state-title",
+            "empty-state-body",
+            "table-card",
+            "detail-list",
+            "comment",
+            "comment-avatar",
+            "comment-meta",
+            "comment-author",
+            "comment-body",
+            "user-avatar",
+            "avatar-admin",
+            "auth-page",
+            "auth-card",
+            "auth-brand",
+            "auth-links",
+            "error-page",
+            "error-code",
+            "error-title",
+            "error-body",
+            "hero",
+            "hero-title",
+            "hero-body",
+            "feature-grid",
+            "feature-card",
+            "search-hit",
+            "rc-navbar",
+            "rc-footer",
+            "brand-mark",
+        }
+        # Bootstrap 5.3 で一般的なクラスの接頭辞（一覧化しきれないので先頭一致）
+        bootstrap_prefixes = (
+            "btn",
+            "navbar",
+            "nav-",
+            "container",
+            "row",
+            "col",
+            "card",
+            "table",
+            "form",
+            "alert",
+            "badge",
+            "list-group",
+            "progress",
+            "modal",
+            "dropdown",
+            "d-",
+            "p-",
+            "m-",
+            "mb-",
+            "mt-",
+            "ms-",
+            "me-",
+            "px-",
+            "py-",
+            "pt-",
+            "pb-",
+            "g-",
+            "gap-",
+            "w-",
+            "h-",
+            "fw-",
+            "fs-",
+            "text",
+            "bg-",
+            "border",
+            "rounded",
+            "shadow",
+            "position",
+            "top-",
+            "bottom",
+            "start",
+            "end",
+            "flex",
+            "justify",
+            "align",
+            "float",
+            "visually",
+            "sticky",
+            "fixed",
+            "overflow",
+            "z-",
+            "ratio",
+            "vr",
+            "placeholder",
+            "collapse",
+            "fade",
+            "show",
+            "active",
+            "disabled",
+            "is-",
+            "invalid",
+            "valid",
+            "small",
+            "lead",
+            "display",
+            "mark",
+            "initialism",
+            "blockquote",
+            "figure",
+            "img-",
+            "thumbnail",
+            "caption",
+            "spinner",
+            "offcanvas",
+            "accordion",
+            "breadcrumb",
+            "pagination",
+            "page-",
+            "toast",
+            "tooltip",
+            "popover",
+            "carousel",
+            "icon-",
+            "link-",
+            "stretched",
+            "truncated",
+            "user-select",
+            "pe-",
+            "ps-",
+            "object-",
+            "clearfix",
+            "vstack",
+            "hstack",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "h-",
+            "bi",
+            "bi-",
+        )
+        known_hx = {
+            "hx-get",
+            "hx-post",
+            "hx-put",
+            "hx-delete",
+            "hx-patch",
+            "hx-target",
+            "hx-swap",
+            "hx-select",
+            "hx-trigger",
+            "hx-confirm",
+            "hx-indicator",
+            "hx-push-url",
+            "hx-vals",
+            "hx-headers",
+            "hx-include",
+            "hx-boost",
+            "hx-disabled-elt",
+        }
+
+        # app.root_path はアプリケーションパッケージ（app/）の絶対パス
+        tpl_root = Path(app.root_path) / "templates"
+        problems = []
+        attr_re = re.compile(r'class="([^"]*)"|(hx-[a-z-]+)=')
+        jinja_re = re.compile(r"{[{%#].*?[#}%]}", re.DOTALL)
+        for path in sorted(tpl_root.rglob("*.html")):
+            for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                for m in attr_re.finditer(line):
+                    if m.group(2):
+                        if m.group(2) not in known_hx:
+                            problems.append((path, i, m.group(2)))
+                        continue
+                    # Jinja タグ（{% if %} など）を除去してから単語を検査
+                    raw = jinja_re.sub(" ", m.group(1))
+                    for cls in raw.split():
+                        if cls in semantic:
+                            continue
+                        known = any(
+                            cls == b.rstrip("-") or cls.startswith(b)
+                            for b in bootstrap_prefixes
+                        )
+                        if not known:
+                            problems.append((path, i, cls))
+        for path, line_no, name in problems:
+            app.logger.warning(f"{path}:{line_no}: 不明な名前 {name}")
+        if problems:
+            raise SystemExit(f"check-classes: {len(problems)} 件の不明な名前があります")
+        app.logger.info("check-classes: 問題ありません")
+
     return app
 
 

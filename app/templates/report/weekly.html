@@ -1,19 +1,44 @@
-{% extends "base.html" %} {% block title %}今週のレポート{% endblock %}
+{% extends "base.html" %} {% block title %}{{ "今週" if weeks_ago == 0 else "{}週前".format(weeks_ago) }}のレポート{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">今週のレポート</h1>
-  <p class="text-muted">{{ week_start }} ～ {{ today }}</p>
-  <table class="table w-auto">
-    <tr><th>今週作成したタスク</th><td>{{ tasks_created }} 件</td></tr>
-    <tr><th>今週完了したタスク</th><td>{{ tasks_completed }} 件</td></tr>
-  </table>
-  {% if tasks_completed > tasks_created %}
-  <div class="alert alert-success">作成したタスクより多く完了できています。このペースを維持しましょう。</div>
-  {% elif tasks_completed == tasks_created %}
-  <div class="alert alert-info">作成したタスクと完了したタスクが同じです。</div>
-  {% else %}
-  <div class="alert alert-warning">作成したタスクが完了したタスクより多くなっています。来週は完了に集中しましょう。</div>
-  {% endif %}
-  <a href="{{ url_for('report.index') }}" class="btn btn-outline-primary">基本レポートに戻る</a>
+{% from "components/stat_card.html" import stat_card %}
+{% from "components/empty_state.html" import empty_state %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">週次レポート</h1>
+    <p class="page-subtitle">期間ごとの完了タスクと作成タスク</p>
+  </div>
+  <div class="page-actions">
+    <div class="btn-group">
+      {% for n, label in [(0, "今週"), (1, "先週"), (2, "先々週")] %}
+      <a href="{{ url_for('report.weekly_report', weeks_ago=n) }}"
+         class="btn btn-outline-secondary{% if weeks_ago == n %} active{% endif %}"
+         hx-get="{{ url_for('report.weekly_report', weeks_ago=n) }}"
+         hx-target="#weekly-body" hx-select="#weekly-body" hx-swap="innerHTML">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
 </div>
+
+<div id="weekly-body">
+  <p class="text-muted">{{ week_start }} ～ {{ week_end }}</p>
+
+  {% if tasks_created == 0 and tasks_completed == 0 %}
+  {{ empty_state("この週の活動はありません", "タスクを作る・完了すると、ここに集計が出ます。") }}
+  {% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">{{ stat_card("作成したタスク", tasks_created, "plus-square", "info") }}</div>
+    <div class="col-md-6">{{ stat_card("完了したタスク", tasks_completed, "check2-circle", "success") }}</div>
+  </div>
+
+  {% if tasks_completed > tasks_created %}
+  <div class="alert alert-success d-flex align-items-center"><i class="bi bi-check-circle me-2"></i>作成したタスクより多く完了できています。このペースを維持しましょう。</div>
+  {% elif tasks_completed == tasks_created %}
+  <div class="alert alert-info d-flex align-items-center"><i class="bi bi-info-circle me-2"></i>作成したタスクと完了したタスクが同じです。</div>
+  {% else %}
+  <div class="alert alert-warning d-flex align-items-center"><i class="bi bi-exclamation-triangle me-2"></i>作成したタスクが完了したタスクより多くなっています。来週は完了に集中しましょう。</div>
+  {% endif %}
+  {% endif %}
+</div>
+
+<a href="{{ url_for('report.index') }}" class="btn btn-outline-primary">基本レポートに戻る</a>
 {% endblock %}

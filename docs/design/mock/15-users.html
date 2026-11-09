@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ユーザー管理 — Redmine Clone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="../tokens.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg rc-navbar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Redmine<span class="brand-mark"> Clone</span></a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="04-dashboard.html">ダッシュボード</a></li>
+            <li class="nav-item"><a class="nav-link" href="05-projects.html">プロジェクト</a></li>
+            <li class="nav-item"><a class="nav-link" href="09-tasks.html">タスク</a></li>
+            <li class="nav-item"><a class="nav-link" href="17-report.html">レポート</a></li>
+            <li class="nav-item"><a class="nav-link active" href="15-users.html">ユーザー</a></li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="13-profile.html"><i class="bi bi-person-circle me-1"></i>管理者</a></li>
+            <li class="nav-item"><a class="nav-link" href="01-index.html">ログアウト</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">ユーザー管理</h1>
+          <p class="page-subtitle">全4名（管理者のみ表示）</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="table table-hover">
+          <thead>
+            <tr><th>名前</th><th>メールアドレス</th><th>権限</th><th>登録日</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="user-avatar avatar-admin me-2">管</span>管理者</td>
+              <td>admin@example.com</td>
+              <td><span class="status-badge status-doing">管理者</span></td>
+              <td>2026-09-01</td>
+              <td class="text-end"><a href="16-user-edit.html" class="btn btn-sm btn-outline-primary">編集</a></td>
+            </tr>
+            <tr>
+              <td><span class="user-avatar me-2">田</span>山田 太郎</td>
+              <td>taro@example.com</td>
+              <td><span class="status-badge status-todo">一般</span></td>
+              <td>2026-09-20</td>
+              <td class="text-end"><a href="16-user-edit.html" class="btn btn-sm btn-outline-primary">編集</a></td>
+            </tr>
+            <tr>
+              <td><span class="user-avatar me-2">佐</span>佐藤 花子</td>
+              <td>hanako@example.com</td>
+              <td><span class="status-badge status-todo">一般</span></td>
+              <td>2026-10-02</td>
+              <td class="text-end"><a href="16-user-edit.html" class="btn btn-sm btn-outline-primary">編集</a></td>
+            </tr>
+            <tr>
+              <td><span class="user-avatar me-2">鈴</span>鈴木 一郎</td>
+              <td>ichiro@example.com</td>
+              <td><span class="status-badge status-todo">一般</span></td>
+              <td>2026-10-18</td>
+              <td class="text-end"><a href="16-user-edit.html" class="btn btn-sm btn-outline-primary">編集</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="rc-footer py-3 text-center">© Redmine Clone</footer>
+  </body>
+</html>

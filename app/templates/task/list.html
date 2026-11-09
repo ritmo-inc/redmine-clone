@@ -1,67 +1,71 @@
 {% extends "base.html" %}
 {% block title %}{% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h2">
-      {% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}
-    </h1>
-    <div>
-      <a href="{{ url_for('task.list_tasks') if is_my_tasks else url_for('task.my_tasks') }}" class="btn btn-outline-secondary">{{ "すべてのタスク" if is_my_tasks else "マイタスク" }}</a>
-      <a href="{{ url_for('task.create') }}" class="btn btn-primary">新しいタスク</a>
-    </div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if is_my_tasks %}マイタスク{% else %}タスク一覧{% endif %}</h1>
+    <p class="page-subtitle">全{{ tasks|length }}件</p>
   </div>
-
-  <form method="get" action="{{ url_for('task.my_tasks') if is_my_tasks else url_for('task.list_tasks') }}" class="row g-3 mb-4">
-    <div class="col-md-3">
-      <input type="text" class="form-control" name="keyword" value="{{ filters.keyword }}" placeholder="タイトルまたは説明">
-    </div>
-    <div class="col-md-2">
-      <select class="form-select" name="project_id">
-        <option value="">すべてのプロジェクト</option>
-        {% for project in projects %}
-        <option value="{{ project.id }}" {% if filters.project_id == project.id %}selected{% endif %}>{{ project.name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    {% if not is_my_tasks %}
-    <div class="col-md-2">
-      <select class="form-select" name="assignee_id">
-        <option value="">すべての担当者</option>
-        {% for user in users %}
-        <option value="{{ user.id }}" {% if filters.assignee_id == user.id %}selected{% endif %}>{{ user.name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    {% endif %}
-    <div class="col-md-2">
-      <select class="form-select" name="status">
-        <option value="">すべてのステータス</option>
-        {% for value, label in task_statuses.items() %}
-        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-2">
-      <select class="form-select" name="priority">
-        <option value="">すべての優先度</option>
-        {% for value, label in task_priorities.items() %}
-        <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-1 d-grid">
-      <button type="submit" class="btn btn-outline-primary">絞り込む</button>
-    </div>
-  </form>
-
-  <form method="post" action="{{ url_for('task.bulk_complete') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <span class="text-muted small">{{ tasks|length }} 件</span>
-      <button type="submit" class="btn btn-sm btn-success">選んだタスクを完了にする</button>
-    </div>
-    {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
-  </form>
+  <div class="page-actions">
+    <a href="{{ url_for('task.list_tasks') if is_my_tasks else url_for('task.my_tasks') }}" class="btn btn-outline-secondary">{{ "すべてのタスク" if is_my_tasks else "マイタスク" }}</a>
+    <a href="{{ url_for('task.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>新しいタスク</a>
+  </div>
 </div>
+
+<form method="get" action="{{ url_for('task.my_tasks') if is_my_tasks else url_for('task.list_tasks') }}" class="row g-2 mb-4 align-items-end">
+  <div class="col-md-3">
+    <label class="form-label mb-1">キーワード</label>
+    <input type="text" class="form-control" name="keyword" value="{{ filters.keyword }}" placeholder="タイトルまたは説明">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label mb-1">プロジェクト</label>
+    <select class="form-select" name="project_id">
+      <option value="">すべて</option>
+      {% for project in projects %}
+      <option value="{{ project.id }}" {% if filters.project_id == project.id %}selected{% endif %}>{{ project.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if not is_my_tasks %}
+  <div class="col-md-2">
+    <label class="form-label mb-1">担当者</label>
+    <select class="form-select" name="assignee_id">
+      <option value="">すべて</option>
+      {% for user in users %}
+      <option value="{{ user.id }}" {% if filters.assignee_id == user.id %}selected{% endif %}>{{ user.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="col-md-2">
+    <label class="form-label mb-1">ステータス</label>
+    <select class="form-select" name="status">
+      <option value="">すべて</option>
+      {% for value, label in task_statuses.items() %}
+      <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label mb-1">優先度</label>
+    <select class="form-select" name="priority">
+      <option value="">すべて</option>
+      {% for value, label in task_priorities.items() %}
+      <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-1">
+    <button type="submit" class="btn btn-outline-primary w-100">絞り込む</button>
+  </div>
+</form>
+
+<form method="post" action="{{ url_for('task.bulk_complete') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">{{ tasks|length }} 件</span>
+    <button type="submit" class="btn btn-sm btn-success">選んだタスクを完了にする</button>
+  </div>
+  {% with selectable = true %}{% include "task/_table.html" %}{% endwith %}
+</form>
 {% endblock %}

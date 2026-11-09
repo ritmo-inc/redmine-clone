@@ -1,7 +1,13 @@
 {% extends "base.html" %} {% block title %}ユーザー編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">ユーザー編集</h1>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">ユーザー編集</h1>
+    <p class="page-subtitle">{{ user.name }} の情報を変更します</p>
+  </div>
+</div>
+
+<div class="card"><div class="card-body">
   <form method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
@@ -13,7 +19,7 @@
       <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required />
     </div>
     <button type="submit" class="btn btn-primary">更新</button>
-    <a href="{{ url_for('user.view_user', user_id=user.id) }}" class="btn btn-secondary">キャンセル</a>
+    <a href="{{ url_for('user.view_user', user_id=user.id) }}" class="btn btn-outline-secondary">キャンセル</a>
   </form>
-</div>
+</div></div>
 {% endblock %}

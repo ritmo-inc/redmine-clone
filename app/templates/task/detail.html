@@ -1,108 +1,124 @@
 {% extends "base.html" %} {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <nav class="breadcrumb">
-    <a class="breadcrumb-item" href="{{ url_for('main.index') }}">ホーム</a>
-    <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
-    <span class="breadcrumb-item active">{{ task.title }}</span>
-  </nav>
-
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">
-      {{ task.title }}
-      <span class="badge bg-{{ task.status_badge_color }}">{{ task.status_label }}</span>
-    </h1>
-    <div class="d-flex gap-2">
-      {% if can_edit %}
-      <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-primary btn-sm">編集</a>
-      <form action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        {% if task.status.value == "done" %}
-        <input type="hidden" name="status" value="in_progress" />
-        <button type="submit" class="btn btn-outline-warning btn-sm">再開する</button>
-        {% else %}
-        <input type="hidden" name="status" value="done" />
-        <button type="submit" class="btn btn-outline-success btn-sm">完了にする</button>
-        {% endif %}
-      </form>
-      {% endif %}
-      {% if can_delete %}
-      <form action="{{ url_for('task.delete', task_id=task.id) }}" method="post"
-        onsubmit="return confirm('このタスクを削除してもよろしいですか？')">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <button type="submit" class="btn btn-outline-danger btn-sm">削除</button>
-      </form>
-      {% endif %}
-    </div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ task.title }}</h1>
+    <p class="page-subtitle"><a href="{{ url_for('project.detail', project_id=task.project.id) }}">{{ task.project.name }}</a></p>
   </div>
-
-  <div class="p-3 bg-light rounded mb-3">
-    {{ task.description|default('内容なし', true)|nl2br }}
+  <div class="page-actions">
+    {% if can_edit %}
+    <a href="{{ url_for('task.edit', task_id=task.id) }}" class="btn btn-outline-primary">編集</a>
+    <form action="{{ url_for('task.toggle_task_complete', task_id=task.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      {% if task.status.value == "done" %}
+      <input type="hidden" name="status" value="in_progress" />
+      <button type="submit" class="btn btn-outline-warning">再開する</button>
+      {% else %}
+      <input type="hidden" name="status" value="done" />
+      <button type="submit" class="btn btn-outline-success"><i class="bi bi-check2 me-1"></i>完了にする</button>
+      {% endif %}
+    </form>
+    {% endif %}
+    {% if can_delete %}
+    <form action="{{ url_for('task.delete', task_id=task.id) }}" method="post"
+      onsubmit="return confirm('このタスクを削除してもよろしいですか？')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-outline-danger">削除</button>
+    </form>
+    {% endif %}
   </div>
+</div>
 
-  <table class="table table-sm w-auto">
-    <tr><th>優先度</th><td><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></td></tr>
-    <tr><th>担当者</th><td>{{ task.assignee.name if task.assignee else '未割当' }}</td></tr>
-    <tr><th>期限</th><td>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</td></tr>
-    <tr><th>作業時間</th><td>{{ task.time_spent|format_time }}</td></tr>
-    <tr><th>作成者</th><td>{{ task.creator.name if task.creator else '不明' }}</td></tr>
-    <tr><th>作成日時</th><td>{{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
-    <tr><th>更新日時</th><td>{{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
-  </table>
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body">
+      <dl class="detail-list">
+        <dt>ステータス</dt><dd><span class="status-badge {{ 'status-done' if task.status_label == '完了' else 'status-doing' if task.status_label == '進行中' else 'status-todo' }}">{{ task.status_label }}</span></dd>
+        <dt>優先度</dt><dd><span class="badge bg-{{ task.priority_badge_color }}">{{ task.priority_label }}</span></dd>
+        <dt>担当者</dt><dd>{% if task.assignee %}<span class="user-avatar me-1">{{ task.assignee.name[0] }}</span>{{ task.assignee.name }}{% else %}未割当{% endif %}</dd>
+        <dt>期限</dt><dd>{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '未設定' }}</dd>
+        <dt>作成者</dt><dd>{{ task.creator.name if task.creator else '不明' }}</dd>
+        <dt>作成日時</dt><dd>{{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dt>更新日時</dt><dd>{{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dt>説明</dt><dd>{{ task.description|default('内容なし', true)|nl2br }}</dd>
+      </dl>
+    </div></div>
+
+    <h2 class="section-title">コメント（{{ comments|length }}件）</h2>
+    <div class="card mb-4"><div class="card-body">
+      {% for comment in comments %}
+      <div class="comment">
+        <div class="comment-avatar">{{ comment.user.name[0] }}</div>
+        <div>
+          <div class="comment-meta">
+            <span class="comment-author">{{ comment.user.name }}</span> · {{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}
+            {% if comment.can_edit(current_user) %}
+            <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
+            {% endif %}
+            {% if comment.can_delete(current_user) %}
+            <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}" class="d-inline"
+              onsubmit="return confirm('本当にこのコメントを削除しますか？')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-link btn-sm text-danger">削除</button>
+            </form>
+            {% endif %}
+          </div>
+          <div class="comment-body">{{ comment.content|nl2br }}</div>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-title">まだコメントはありません</div>
+      </div>
+      {% endfor %}
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="section-title">コメントを書く</h2>
+      <form action="{{ url_for('comment.add_comment') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="task_id" value="{{ task.id }}" />
+        <textarea name="content" class="form-control mb-3" rows="3" placeholder="コメントを入力" required></textarea>
+        <button type="submit" class="btn btn-primary">投稿する</button>
+      </form>
+    </div></div>
+  </div>
 
   {% if can_edit %}
-  <h2 class="h5 mt-4">作業時間</h2>
-  <div class="d-flex gap-2 align-items-center mb-3">
-    {% if task.start_at %}
-    <span class="text-success">作業中（{{ task.start_at.strftime('%Y-%m-%d %H:%M') }} から）</span>
-    <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button type="submit" class="btn btn-warning btn-sm">停止</button>
-    </form>
-    {% else %}
-    <span class="text-muted">停止中</span>
-    <form action="{{ url_for('task.start_task', task_id=task.id) }}" method="post">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button type="submit" class="btn btn-success btn-sm">開始</button>
-    </form>
-    {% endif %}
-    {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
-    <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <input type="hidden" name="minutes" value="{{ minutes }}" />
-      <button type="submit" class="btn btn-outline-success btn-sm">{{ label }}</button>
-    </form>
-    {% endfor %}
-    <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-primary btn-sm">作業時間を記録</a>
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-stopwatch me-1"></i>作業時間</div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="stat-label">合計</span><span class="stat-value" style="font-size:1.125rem;">{{ task.time_spent|format_time }}</span>
+        </div>
+        <div class="d-flex gap-2 align-items-center mb-3">
+          {% if task.start_at %}
+          <span class="text-success small">作業中（{{ task.start_at.strftime('%H:%M') }} から）</span>
+          <form action="{{ url_for('task.stop_task', task_id=task.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-warning btn-sm">停止</button>
+          </form>
+          {% else %}
+          <form action="{{ url_for('task.start_task', task_id=task.id) }}" method="post" class="flex-fill">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-success btn-sm w-100"><i class="bi bi-play-fill me-1"></i>タイマー開始</button>
+          </form>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2 mb-3">
+          {% for minutes, label in [(30, '+30分'), (60, '+1時間'), (120, '+2時間')] %}
+          <form action="{{ url_for('task.quick_time_add', task_id=task.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="minutes" value="{{ minutes }}" />
+            <button type="submit" class="btn btn-outline-success btn-sm">{{ label }}</button>
+          </form>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('task.time_tracking', task_id=task.id) }}" class="btn btn-outline-secondary btn-sm w-100">作業時間を記録</a>
+      </div>
+    </div>
   </div>
   {% endif %}
-
-  <h2 class="h5 mt-4">コメント</h2>
-  {% for comment in comments %}
-  <div class="border-bottom pb-2 mb-2">
-    <strong>{{ comment.user.name }}</strong>
-    <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-    {% if comment.can_edit(current_user) %}
-    <a href="{{ url_for('comment.edit_comment', comment_id=comment.id) }}" class="btn btn-link btn-sm">編集</a>
-    {% endif %}
-    {% if comment.can_delete(current_user) %}
-    <form method="post" action="{{ url_for('comment.delete_comment', comment_id=comment.id) }}" class="d-inline"
-      onsubmit="return confirm('本当にこのコメントを削除しますか？')">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <button type="submit" class="btn btn-link btn-sm text-danger">削除</button>
-    </form>
-    {% endif %}
-    <div>{{ comment.content|nl2br }}</div>
-  </div>
-  {% else %}
-  <p class="text-muted">まだコメントはありません。</p>
-  {% endfor %}
-
-  <form action="{{ url_for('comment.add_comment') }}" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-    <input type="hidden" name="task_id" value="{{ task.id }}" />
-    <textarea name="content" class="form-control mb-2" rows="3" placeholder="コメントを入力..." required></textarea>
-    <button type="submit" class="btn btn-primary">コメント投稿</button>
-  </form>
 </div>
 {% endblock %}

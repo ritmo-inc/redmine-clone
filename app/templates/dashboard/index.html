@@ -1,35 +1,40 @@
 {% extends "base.html" %} {% block title %}ダッシュボード{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-4">ダッシュボード</h1>
-  <div class="row mb-4">
-    {% for label, value in [("プロジェクト", stats.total_projects), ("総タスク数", stats.total_tasks),
-    ("完了タスク", stats.done_tasks), ("未完了タスク", stats.pending_tasks)] %}
-    <div class="col-md-3">
-      <div class="card"><div class="card-body">
-        <div class="text-muted small">{{ label }}</div>
-        <div class="h4 mb-0">{{ value }}</div>
-      </div></div>
-    </div>
-    {% endfor %}
+{% from "components/stat_card.html" import stat_card %}
+{% from "components/empty_state.html" import empty_state %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">ダッシュボード</h1>
+    <p class="page-subtitle">{{ current_user.name }}さんの作業の全体像</p>
   </div>
+</div>
 
-  <div class="row">
-    <div class="col-lg-6 mb-4">
-      <h2 class="h5">プロジェクト進捗</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">{{ stat_card("プロジェクト", stats.total_projects, "folder") }}</div>
+  <div class="col-md-3">{{ stat_card("総タスク数", stats.total_tasks, "check2-square", "info") }}</div>
+  <div class="col-md-3">{{ stat_card("完了タスク", stats.done_tasks, "check2-circle", "success") }}</div>
+  <div class="col-md-3">{{ stat_card("未完了タスク", stats.pending_tasks, "hourglass-split", "warning") }}</div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <h2 class="section-title">プロジェクト進捗</h2>
+    <div class="card"><div class="card-body">
       {% for p in stats.project_progress %}
       {% set percentage = (p.done_tasks * 100 / p.total_tasks) | int if p.total_tasks > 0 else 0 %}
-      <div>{{ p.project_name }} <span class="float-end">{{ percentage }}%</span></div>
-      <div class="progress mb-3">
-        <div class="progress-bar bg-success" style="width: {{ percentage }}%"></div>
+      <div class="d-flex justify-content-between mb-1">
+        <span class="fw-semibold">{{ p.project_name }}</span><span class="text-muted">{{ percentage }}%</span>
       </div>
+      <div class="progress mb-3"><div class="progress-bar bg-success" style="width: {{ percentage }}%"></div></div>
       {% else %}
-      <p class="text-muted">プロジェクトがありません。</p>
+      {{ empty_state("プロジェクトがありません") }}
       {% endfor %}
-      <a href="{{ url_for('project.list_projects') }}">全プロジェクト表示</a>
-    </div>
-    <div class="col-lg-6 mb-4">
-      <h2 class="h5">あなたのタスク</h2>
+      <a href="{{ url_for('project.list_projects') }}" class="small">全プロジェクト表示</a>
+    </div></div>
+  </div>
+  <div class="col-lg-6 mb-4">
+    <h2 class="section-title">あなたのタスク</h2>
+    <div class="card"><div class="card-body">
       <ul class="list-group mb-2">
         {% for task in my_tasks %}
         <li class="list-group-item d-flex justify-content-between">
@@ -37,11 +42,11 @@
           <span class="badge bg-primary">{{ task.project.name }}</span>
         </li>
         {% else %}
-        <li class="list-group-item text-muted">担当タスクはありません。</li>
+        {{ empty_state("担当タスクはありません") }}
         {% endfor %}
       </ul>
-      <a href="{{ url_for('task.list_tasks') }}">全タスク表示</a>
-    </div>
+      <a href="{{ url_for('task.list_tasks') }}" class="small">全タスク表示</a>
+    </div></div>
   </div>
 </div>
 {% endblock %}

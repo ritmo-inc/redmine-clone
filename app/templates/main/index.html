@@ -1,7 +1,35 @@
 {% extends "base.html" %} {% block title %}Redmine Clone{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h1 class="h3">Redmine Clone</h1>
-  <p>プロジェクトとタスクを管理するアプリです。上のメニューから始めてください。</p>
+<div class="hero">
+  <h1 class="hero-title">チームのタスクを、<span class="brand-mark">ひとつの画面</span>で。</h1>
+  <p class="hero-body">
+    プロジェクト・タスク・作業時間・レポートまで。小さなチームの仕事の進み具合が、
+    このアプリひとつで追えます。
+  </p>
+  <a href="{{ url_for('user.register') }}" class="btn btn-primary btn-lg me-2">無料ではじめる</a>
+  <a href="{{ url_for('user.login') }}" class="btn btn-outline-secondary btn-lg">ログイン</a>
+</div>
+
+<div class="feature-grid">
+  <div class="feature-card">
+    <div class="stat-icon"><i class="bi bi-kanban"></i></div>
+    <h3>プロジェクト管理</h3>
+    <p>プロジェクトとメンバーをまとめて管理。誰が何を担当しているかが一目で分かります。</p>
+  </div>
+  <div class="feature-card">
+    <div class="stat-icon icon-info"><i class="bi bi-check2-square"></i></div>
+    <h3>タスク追跡</h3>
+    <p>未着手・進行中・完了の3ステータスでタスクを整理。担当者と締切もまとめて見渡せます。</p>
+  </div>
+  <div class="feature-card">
+    <div class="stat-icon icon-success"><i class="bi bi-stopwatch"></i></div>
+    <h3>作業時間の記録</h3>
+    <p>ワンクリックのタイマーと手入力で、タスクごとの作業時間を記録できます。</p>
+  </div>
+  <div class="feature-card">
+    <div class="stat-icon icon-warning"><i class="bi bi-bar-chart"></i></div>
+    <h3>週次レポート</h3>
+    <p>週ごとの完了数と作業時間を自動集計。進み具合の振り返りに使えます。</p>
+  </div>
 </div>
 {% endblock %}

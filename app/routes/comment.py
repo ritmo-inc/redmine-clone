@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -55,8 +55,7 @@ def edit_comment(comment_id):
 
     # 編集権限チェック
     if not comment.can_edit(current_user):
-        flash("❌ このコメントを編集する権限がありません", "error")
-        return redirect(url_for("task.detail", task_id=comment.task_id))
+        abort(403)
 
     form = CommentEditForm(obj=comment)
 

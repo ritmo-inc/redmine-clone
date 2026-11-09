@@ -1,11 +1,19 @@
 {% extends "base.html" %} {% block title %}プロジェクトを編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h2 mb-4">プロジェクトを編集</h1>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">プロジェクトを編集</h1>
+    <p class="page-subtitle">{{ project.name }}</p>
+  </div>
+</div>
+
+<div class="card"><div class="card-body">
   <form method="POST">
     {% include "project/_form.html" %}
-    <button type="submit" class="btn btn-primary">保存</button>
-    <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-secondary">キャンセル</a>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">保存する</button>
+      <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-outline-secondary">キャンセル</a>
+    </div>
   </form>
-</div>
+</div></div>
 {% endblock %}

@@ -1,23 +1,43 @@
 {% extends "base.html" %} {% block title %}{{ project.name }} - メンバー{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <nav class="breadcrumb">
-    <a class="breadcrumb-item" href="{{ url_for('project.list_projects') }}">プロジェクト一覧</a>
-    <a class="breadcrumb-item" href="{{ url_for('project.detail', project_id=project.id) }}">{{ project.name }}</a>
-    <span class="breadcrumb-item active">メンバー</span>
-  </nav>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">メンバー</h1>
+    <p class="page-subtitle">{{ project.name }} — {{ project.members|length }}名</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('project.detail', project_id=project.id) }}" class="btn btn-outline-secondary">プロジェクトに戻る</a>
+  </div>
+</div>
 
+{% if can_manage %}
+<div class="card mb-4"><div class="card-body">
+  <h2 class="section-title">メンバーを追加</h2>
+  {% if form.user_id.choices %}
+  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {{ form.user_id(class="form-select", style="max-width: 320px;") }}
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+  {% else %}
+  <p class="text-muted mb-0">追加できるユーザーがいません。</p>
+  {% endif %}
+</div></div>
+{% endif %}
+
+<div class="table-card">
   <table class="table align-middle">
     <thead>
-      <tr><th>メンバー</th><th>担当タスク</th><th>役割</th><th></th></tr>
+      <tr><th>メンバー</th><th>メールアドレス</th><th>担当タスク</th><th>役割</th><th></th></tr>
     </thead>
     <tbody>
       {% for member in project.members %}
       <tr>
-        <td>{{ member.name }} <small class="text-muted">{{ member.email }}</small></td>
+        <td><span class="user-avatar me-2">{{ member.name[0] }}</span>{{ member.name }}</td>
+        <td>{{ member.email }}</td>
         <td>{{ member.assigned_tasks|selectattr("project_id", "equalto", project.id)|list|length }}</td>
-        <td>{{ "作成者" if project.created_by == member.id else "メンバー" }}</td>
-        <td>
+        <td><span class="status-badge {{ 'status-doing' if project.created_by == member.id else 'status-todo' }}">{{ "作成者" if project.created_by == member.id else "メンバー" }}</span></td>
+        <td class="text-end">
           {% if can_manage and project.created_by != member.id %}
           <form action="{{ url_for('project.remove_member', project_id=project.id, user_id=member.id) }}" method="POST"
             onsubmit="return confirm('このメンバーをプロジェクトから外してもよろしいですか？')">
@@ -28,22 +48,11 @@
         </td>
       </tr>
       {% else %}
-      <tr><td colspan="4" class="text-muted">メンバーが登録されていません。</td></tr>
+      <tr><td colspan="5"><div class="empty-state">
+        <div class="empty-state-title">メンバーが登録されていません</div>
+      </div></td></tr>
       {% endfor %}
     </tbody>
   </table>
-
-  {% if can_manage %}
-  <h2 class="h5">メンバー追加</h2>
-  {% if form.user_id.choices %}
-  <form action="{{ url_for('project.add_member', project_id=project.id) }}" method="POST" class="d-flex gap-2">
-    {{ form.csrf_token }}
-    {{ form.user_id(class="form-select w-auto") }}
-    {{ form.submit(class="btn btn-primary") }}
-  </form>
-  {% else %}
-  <p class="text-muted">追加できるユーザーがいません。</p>
-  {% endif %}
-  {% endif %}
 </div>
 {% endblock %}

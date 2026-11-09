@@ -1,4 +1,12 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    url_for,
+)
 from flask_login import current_user, login_required
 
 from app import db
@@ -46,8 +54,7 @@ def detail(project_id):
 
     # アクセス権限をチェック
     if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # プロジェクトのタスク一覧を取得
     query = db.select(Task).filter_by(project_id=project_id)
@@ -121,8 +128,7 @@ def edit(project_id):
 
     # アクセス権限をチェック（作成者または管理者のみ編集可能）
     if not (current_user.is_admin or project.created_by == current_user.id):
-        flash("このプロジェクトを編集する権限がありません。", "error")
-        return redirect(url_for("project.detail", project_id=project_id))
+        abort(403)
 
     form = ProjectForm(obj=project)
 
@@ -191,8 +197,7 @@ def members(project_id):
 
     # アクセス権限をチェック
     if not check_project_access(project):
-        flash("このプロジェクトにアクセスする権限がありません。", "error")
-        return redirect(url_for("project.list_projects"))
+        abort(403)
 
     # メンバー管理権限をチェック（作成者または管理者のみ）
     can_manage = current_user.is_admin or project.created_by == current_user.id

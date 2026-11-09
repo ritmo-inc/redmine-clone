@@ -313,7 +313,7 @@ class TestDashboardRoutes:
         response = client.get("/dashboard/")
         assert response.status_code == 200
         # ナビの /dashboard/ のリンクではなく、画面の見出しで確かめる
-        assert '<h1 class="h3 mb-4">ダッシュボード</h1>' in response.get_data(
+        assert '<h1 class="page-title">ダッシュボード</h1>' in response.get_data(
             as_text=True
         )
 
@@ -374,8 +374,12 @@ class TestReportRoutes:
             TestDataFactory.commit()
 
         html = client.get("/report/weekly").get_data(as_text=True)
-        assert re.search(r"今週作成したタスク</th><td>1 件", html)
-        assert re.search(r"今週完了したタスク</th><td>1 件", html)
+        assert re.search(
+            r'stat-label">作成したタスク</div>\s*<div class="stat-value">1<', html
+        )
+        assert re.search(
+            r'stat-label">完了したタスク</div>\s*<div class="stat-value">1<', html
+        )
 
 
 @pytest.mark.day(20)
@@ -461,11 +465,11 @@ def test_create_task_without_project_goes_to_project_list(client, scenario):
 
 
 @pytest.mark.day(19)
-def test_task_detail_of_other_project_goes_to_project_list(client, scenario):
+def test_task_detail_of_other_project_is_forbidden(client, scenario):
+    # 画面系ルートの権限拒否は 403 エラーページを返す（F-6 で統一）
     scenario.login(client, "outsider")
     response = client.get(f"/tasks/{scenario.task_id}/")
-    assert response.status_code == 302
-    assert response.headers["Location"] == "/projects/"
+    assert response.status_code == 403
 
 
 @pytest.mark.day(20)

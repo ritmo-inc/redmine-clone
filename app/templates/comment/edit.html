@@ -1,18 +1,23 @@
 {% extends "base.html" %} {% block title %}コメント編集{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3 mb-3">コメント編集</h1>
-  <p class="text-muted">
-    投稿者: {{ comment.user.name }} ／ 投稿日時: {{ comment.created_at.strftime('%Y/%m/%d %H:%M') }}
-  </p>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">コメント編集</h1>
+    <p class="page-subtitle">投稿者: {{ comment.user.name }} ／ {{ comment.created_at.strftime('%Y/%m/%d %H:%M') }}</p>
+  </div>
+</div>
+
+<div class="card"><div class="card-body">
   <form method="POST">
     {{ form.hidden_tag() }}
-    {{ form.content(class="form-control mb-2") }}
+    {{ form.content(class="form-control mb-3") }}
     {% for error in form.content.errors %}
-    <div class="text-danger small">{{ error }}</div>
+    <div class="invalid-feedback d-block">{{ error }}</div>
     {% endfor %}
-    {{ form.submit(class="btn btn-primary") }}
-    <a href="{{ url_for('task.detail', task_id=comment.task_id) }}" class="btn btn-secondary">キャンセル</a>
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('task.detail', task_id=comment.task_id) }}" class="btn btn-outline-secondary">キャンセル</a>
+    </div>
   </form>
-</div>
+</div></div>
 {% endblock %}

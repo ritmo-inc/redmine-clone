@@ -1,18 +1,32 @@
 {% extends "base.html" %} {% block title %}作業レポート{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">作業レポート</h1>
-  <p class="text-muted">{{ today }} の作業状況</p>
-  <table class="table w-auto">
-    <tr><th>総タスク数</th><td>{{ total_tasks }} 件</td></tr>
-    <tr><th>完了タスク</th><td>{{ done_tasks }} 件</td></tr>
-    <tr><th>完了率</th><td>{{ completion_rate }}%</td></tr>
-    <tr><th>作業時間</th><td>{{ total_work_minutes|format_time }}</td></tr>
-  </table>
-  <div class="progress mb-4">
-    <div class="progress-bar" style="width: {{ completion_rate }}%">{{ completion_rate }}%</div>
+{% from "components/stat_card.html" import stat_card %}
+{% from "components/empty_state.html" import empty_state %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">作業レポート</h1>
+    <p class="page-subtitle">{{ today }} の作業状況</p>
   </div>
-  <a href="{{ url_for('report.weekly_report') }}" class="btn btn-primary">今週のレポート</a>
-  <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary">ダッシュボードに戻る</a>
+  <div class="page-actions">
+    <a href="{{ url_for('report.weekly_report') }}" class="btn btn-primary"><i class="bi bi-calendar-week me-1"></i>今週のレポート</a>
+  </div>
 </div>
+
+{% if total_tasks == 0 %}
+{{ empty_state("まだデータがありません", "タスクを作って進めると、ここに集計が出ます。", url_for('task.create'), "タスクを作成") }}
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">{{ stat_card("総タスク数", total_tasks, "check2-square", "info") }}</div>
+  <div class="col-md-3">{{ stat_card("完了タスク", done_tasks, "check2-circle", "success") }}</div>
+  <div class="col-md-3">{{ stat_card("完了率", "{}%".format(completion_rate), "percent") }}</div>
+  <div class="col-md-3">{{ stat_card("作業時間", total_work_minutes|format_time, "stopwatch", "warning") }}</div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between mb-1">
+    <span class="fw-semibold">完了率</span><span class="text-muted">{{ completion_rate }}%</span>
+  </div>
+  <div class="progress"><div class="progress-bar" style="width: {{ completion_rate }}%"></div></div>
+</div></div>
+{% endif %}
 {% endblock %}

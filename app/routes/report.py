@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
@@ -53,24 +53,32 @@ def index():
 @login_required
 def weekly_report():
 
-    # 今週の月曜 0 時を計算（created_at・updated_at と同じ UTC で比べる）
-    today = datetime.utcnow()
-    monday = today - timedelta(days=today.weekday())
-    week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
+    # ?weeks_ago=N で N 週前のレポートを表示する（0=今週・1=先週…。52 週まで遡れる）
+    weeks_ago = request.args.get("weeks_ago", 0, type=int)
+    weeks_ago = min(max(weeks_ago, 0), 52)
 
-    # 今週作成されたタスク
+    # 対象週の月曜 0 時を計算（created_at・updated_at と同じ UTC で比べる）
+    today = datetime.utcnow()
+    monday = today - timedelta(days=today.weekday() + weeks_ago * 7)
+    week_start = monday.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_end = week_start + timedelta(days=7)
+
+    # 対象週に作成されたタスク
     tasks_created_this_week = db.session.scalar(
         db.select(func.count(Task.id)).filter(
-            Task.created_by == current_user.id, Task.created_at >= week_start
+            Task.created_by == current_user.id,
+            Task.created_at >= week_start,
+            Task.created_at < week_end,
         )
     )
 
-    # 今週完了したタスク
+    # 対象週に完了したタスク
     tasks_completed_this_week = db.session.scalar(
         db.select(func.count(Task.id)).filter(
             Task.assignee_id == current_user.id,
             Task.status == TaskStatus.DONE,
             Task.updated_at >= week_start,
+            Task.updated_at < week_end,
         )
     )
 
@@ -78,6 +86,7 @@ def weekly_report():
         "report/weekly.html",
         tasks_created=tasks_created_this_week,
         tasks_completed=tasks_completed_this_week,
+        weeks_ago=weeks_ago,
         week_start=week_start.strftime("%Y年%m月%d日"),
-        today=today.strftime("%Y年%m月%d日"),
+        week_end=(week_end - timedelta(days=1)).strftime("%Y年%m月%d日"),
     )

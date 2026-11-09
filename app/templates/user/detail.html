@@ -1,10 +1,29 @@
 {% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h1 class="h3">{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
-  <p>メールアドレス: {{ user.email }}</p>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ user.name }}</h1>
+    <p class="page-subtitle">ユーザー詳細</p>
+  </div>
   {% if current_user.is_admin or current_user.id == user.id %}
-  <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-secondary">編集</a>
+  <div class="page-actions">
+    <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-outline-primary">編集</a>
+  </div>
   {% endif %}
 </div>
+
+<div class="card"><div class="card-body">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <span class="user-avatar{% if user.is_admin %} avatar-admin{% endif %}" style="width:56px;height:56px;font-size:1.25rem;">{{ user.name[0] }}</span>
+    <div>
+      <div class="fw-bold" style="font-size:1.125rem;">{{ user.name }}</div>
+      <div class="text-muted small">{{ user.email }}</div>
+    </div>
+  </div>
+  <dl class="detail-list">
+    <dt>名前</dt><dd>{{ user.name }}</dd>
+    <dt>メールアドレス</dt><dd>{{ user.email }}</dd>
+    <dt>役割</dt><dd>{{ "管理者" if user.is_admin else "一般ユーザー" }}</dd>
+  </dl>
+</div></div>
 {% endblock %}
