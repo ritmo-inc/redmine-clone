@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-09（F-6 の統一・HTMX を入れない決定・2 回の通し読みの指摘の修正。v0.2 リデザインは #160 で develop に入った）
+- 最終更新: 2026-11-10（3 回目の通し読みの指摘を修正。Day28 の `</div>` 欠落・Day03/04/06 の古い記述・Day29 の前方参照注記。品質ゲート・textlint 全緑）
 - push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -45,7 +45,9 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 - **HTMX（Day29 の案A）は入れないと決めた**: 理由は design-spec §11（30 日目の前日に新しいライブラリと概念を足すほどの価値が無い。Day29 が 120 分を超える）
 - **通し読み（Gate 3）を 2 回回した**: Day07・17〜20・22・24〜26・30。1 回目は F-6 の直し漏れ（BLOCKER 3）、2 回目は Day21 の taro の担当（BLOCKER 1。F-5 の確かめで保存されない）を見つけ、どれも直した。
   Day21 は自分を担当者にして断られる様子を見せ、Day22 で taro をメンバーにした後に担当者を taro に変える流れにした（画像 7 枚を撮り直し）
-- 検査: pytest 202 passed・ci-fast 緑・textlint 0・check_quality 緑（replay --all 全 Day・付録で問題 0）・check_day_budget 緑
+- **3 回目の通し読み（Day28〜30）の指摘を直した**: Day28 Step4 のコードブロックで `</div>`（左列の閉じ）が 1 行欠けていて次の Step の目印と合わなかったのを修正。
+  Day29 で `tasks_completed_this_week` を定義前に使うブロックに「この後のブロックで書く」旨の注記を追加。Day03 の `.bashrc` の説明（Linux はシェルが bash なので `~/.bashrc` に書く）と配布ファイルの一覧、Day04 の `13 files changed`→実測 `15 files changed`、Day06 のツリー図（`forms/`・`logging_config.py`・`seed.py` を追加）を実態に合わせた。Day04 のターミナル画像を新 scaffold（15 ファイル・日本語フォント）で撮り直した
+- 検査: pytest 202 passed・ci-fast 緑・textlint 0・check_quality 緑（replay --all 全 Day・付録で問題 0）・check_day_budget 緑・ZIP は manifest とバイト一致
 
 ## 以前の現在地（2026-11-08 夜）
 
@@ -66,14 +68,12 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-自分で進められる作業は残っていない。残りは人の作業だけ。
+1. **R9（v0.2.0 の梱包）**: `pyproject.toml` の version を `0.2.0` に上げる → `make zip-export` → `scaffold_manifest.py verify-zip` → develop を main にマージすると `deploy-r2.yml` がタグ `v0.2.0`・GitHub Release・R2 アップロードを作る（main のマージはユーザーが押す）
+2. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。人が GitHub で 3 枚を見れば閉じられる
+3. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
+4. #162・#163 を Project 盤 #8 に載せる（盤の操作ができる環境で）
 
-1. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。クラウド環境では `.png` の読み込みが禁止されていて、作者以外のエージェントに見せられない。
-   2026-11-09 に撮り直した画像がリポジトリの画像とバイト単位で同じことを確かめた（作者の目では一致）。人が GitHub で 3 枚を見れば閉じられる
-2. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
-3. #162・#163 を Project 盤 #8 に載せる（このセッションの gh は検索だけなので盤を操作できない）
-
-済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の回し直し（2 回、BLOCKER 0 まで直した）
+済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の通し読み（3 回。BLOCKER は全て修正済み）
 
 ## 以前の現在地（2026-11-01）
 

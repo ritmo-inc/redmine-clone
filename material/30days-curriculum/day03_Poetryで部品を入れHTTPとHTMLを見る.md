@@ -64,23 +64,25 @@ Windows の PowerShell では次の 1 行を打ちます。途中で改行せず
 (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | py -V:3.14 - --version 2.5.1
 ```
 
-macOS のターミナルでは次の 1 行を打ちます。
+macOS・Linux のターミナルでは次の 1 行を打ちます。
 
 ```bash
 curl -sSL https://install.python-poetry.org | python3.14 - --version 2.5.1
 ```
 
+`curl` はファイルをインターネットから受け取る命令です。Linux で `curl: command not found` と出たときは、先に `sudo apt install curl` を打って入れてから、もう一度この 1 行を打ちます。
+
 `|` の左側がプログラムをダウンロードする命令で、右側がそれを Python 3.14 に実行させる命令です。`--version 2.5.1` は入れる Poetry の版の指定です。この教材は Poetry 2.5.1 で確かめています。
 
 3.14 を選ぶ理由はどちらの OS でも確実に呼べる Python だからです。macOS の `python3` は Apple が入れた古い版のことがあります。Day 1 で `Install Certificates.command` を実行して証明書を入れたのも 3.14 の側だけです。
 
-画面に `Installing Poetry (2.5.1)` と出て、最後に `Poetry (2.5.1) is installed now. Great!` の 1 行が出れば成功です。その下に `To get started you need Poetry's bin directory` で始まる案内が続くことがあります。この案内はエラーではありません。次の「poetry 命令をどこからでも呼べるようにする」で行う作業を知らせています。途中には次のような行もあります。
+画面に `Installing Poetry (2.5.1)` と出て、最後に `Poetry (2.5.1) is installed now. Great!` の 1 行が出れば成功です。
 
 ```text
 Poetry (2.5.1) is installed now. Great!
 ```
 
-その下に `To get started you need Poetry's bin directory` で始まる文も出ます。「`poetry` 命令を置いたフォルダが PATH に入っていない」という知らせです。失敗ではありません。次の節で PATH に足します。
+その下に `To get started you need Poetry's bin directory` で始まる文も出ます。「`poetry` 命令を置いたフォルダが PATH に入っていない」という知らせです。失敗ではありません。次の「poetry 命令をどこからでも呼べるようにする」で PATH に足します。
 
 この文のかっこの中に出るのが `poetry` 命令を置いたフォルダの場所です。macOS は `/Users/あなたの名前/.local/bin`、Windows は `C:\Users\あなたの名前\AppData\Roaming\Python\Scripts` です。
 
@@ -94,7 +96,13 @@ macOS では次の 1 行を打ちます。
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
 
-`~/.zshrc` はターミナルを開くたびに読まれる設定のファイルです。`~` は Day 1 で見たとおりホームフォルダを指します。`echo` は後ろの `'…'` の中の文字をそのまま出す命令です。出す文字の `export PATH="…"` は「PATH をこの値にする」という zsh への指示で、ここでは書き足すための文字として扱います。`$HOME` はホームフォルダの場所に置き換わる書き方です。`>>` は左の命令が出した文字をファイルの最後に書き足す記号です。だからこの 1 行で `~/.zshrc` の最後に「ホームフォルダの中の `.local/bin` も探す」という設定が足されます。
+Linux では書き足す先が `~/.zshrc` ではなく `~/.bashrc` になります。Ubuntu の端末では bash が動いていると Day 1 で説明しました。bash が読む設定のファイルは `~/.bashrc` です。
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+`~/.zshrc` と `~/.bashrc` はターミナルを開くたびに読まれる設定のファイルです。`~` は Day 1 で見たとおりホームフォルダを指します。`echo` は後ろの `'…'` の中の文字をそのまま出す命令です。出す文字の `export PATH="…"` は「PATH をこの値にする」というターミナルへの指示で、ここでは書き足すための文字として扱います。`$HOME` はホームフォルダの場所に置き換わる書き方です。`>>` は左の命令が出した文字をファイルの最後に書き足す記号です。だからこの 1 行で設定ファイルの最後に「ホームフォルダの中の `.local/bin` も探す」という設定が足されます。
 
 Windows では次の 1 行を打ちます。
 
@@ -118,7 +126,7 @@ poetry --version
 
 ZIP の中身はフォルダに包まれず、ファイルがそのまま並んでいます。`projects` に直接展開するとファイルが `projects` の中に散らばります。だから展開先に `redmine-clone` という空のフォルダを指定します。
 
-macOS では次の 4 行を打ちます。
+macOS・Linux では次の 4 行を打ちます。
 
 ```bash
 cd ~/projects
@@ -126,6 +134,8 @@ unzip ~/Downloads/redmine-clone.zip -d redmine-clone
 cd redmine-clone
 ls -a
 ```
+
+Linux で `unzip: command not found` と出たときは、先に `sudo apt install unzip` を打って入れてから、もう一度この 4 行を打ちます。
 
 Windows では次の 4 行を打ちます。
 
@@ -173,13 +183,13 @@ pyproject.toml
 | `pyproject.toml` | 使う部品の名前と版の範囲。Python は 3.14 と決めてある | 今日 |
 | `poetry.lock` | 実際に入れる部品の版を 1 つずつ固定した一覧 | 今日 |
 | `poetry.toml` | Poetry の設定。部品置き場をこのフォルダの `.venv` に作る | 今日 |
-| `app` | アプリのコードを置くフォルダ。今は配布のファイルが 5 つだけ | 今日（`base.html` を読む） |
+| `app` | アプリのコードを置くフォルダ。今は配布のファイルが 7 つだけ | 今日（`base.html` を読む） |
 | `.gitignore` | 変更の記録に入れないファイルの一覧 | Day 4 |
 | `.env.example` | 秘密の設定を書くファイルの見本 | Day 5 |
 | `.editorconfig` | 改行と字下げの決まり。対応したエディタが読む | 読者は開かない |
 | `.flake8`・`mypy.ini` | コードの書き方を点検する道具の設定 | 読者は開かない |
 
-`app` の中には `templates/base.html`・`templates/errors/error.html`・`seed.py`・`logging_config.py`・`static/favicon.ico` の 5 つがあります。どれも配布のファイルです。打たずにそのまま使い、書き換えるときは教材がその日に指示します。
+`app` の中にも配布ファイルがあります。`templates/base.html`・`templates/errors/error.html`・`static/favicon.ico`・`static/tokens.css` が見た目の部品です。`seed.py`・`logging_config.py`・`forms/validators.py` が動きの部品です。打たずにそのまま使い、書き換えるときは教材がその日に指示します。
 
 #### poetry install で部品を入れる
 
@@ -231,7 +241,7 @@ poetry run flask --version
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `CERTIFICATE_VERIFY_FAILED` を含む文（macOS） | Day 1 の `Install Certificates.command` を実行していない | Finder でアプリケーションの中の `Python 3.14` フォルダを開き、`Install Certificates.command` をダブルクリックしてから入れ直す |
-| `zsh: command not found: poetry` か `The term 'poetry' is not recognized` を含む文 | PATH の設定の前に開いたターミナルを使っている | ターミナルを開き直す。それでも出るときは、Poetry を入れたときに出たフォルダの場所と PATH に足した場所が同じかを見比べる |
+| `zsh: command not found: poetry` か `bash: command not found: poetry` か `The term 'poetry' is not recognized` を含む文 | PATH の設定の前に開いたターミナルを使っている。Linux で `~/.zshrc` に書き足したときも出る（Ubuntu は `~/.bashrc` を読む） | ターミナルを開き直す。それでも出るときは、Poetry を入れたときに出たフォルダの場所と PATH に足した場所が同じかを見比べる。Linux は `~/.bashrc` に書き足したかを確かめる |
 | `unzip` が `replace redmine-clone/` で始まる問いを出す、か `Expand-Archive` が `already exists` を含む文を出す | 展開先の `redmine-clone` がすでにあり、中にファイルがある | 大文字の `N`（残りを全部書き換えない）を押すか Ctrl+C で止める。小文字の `n` は 1 ファイル分しか断らないので、同じ問いがファイルの数だけ続く。前の展開で何も書き換えていなければ、`cd ~/projects` に戻って `mv redmine-clone redmine-clone-old` で名前を変え、もう一度展開する |
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外で `poetry install` を打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | `Poetry was unable to find a compatible version.` で始まる文 | PATH の `python` が 3.14 ではなく、Poetry が 3.14 を自分で探しても見つからなかった | macOS は `poetry env use python3.14`、Windows は `poetry env use (py -V:3.14 -c "import sys; print(sys.executable)")` で 3.14 の場所を Poetry に教え、`poetry install` を打ち直す |
@@ -433,7 +443,7 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 11 行目から 25 行目です。ここも読むだけです。
 
 ```text
-  <body>
+  <body data-endpoint="{{ request.endpoint or '' }}">
     <nav class="navbar navbar-expand-lg navbar-light rc-navbar">
       <div class="container-fluid">
         <a class="navbar-brand" href="{{ url_for('main.index') }}">Redmine<span class="brand-mark"> Clone</span></a>
@@ -451,6 +461,8 @@ HTML は名前を `<` と `>` で囲んだタグで中身をはさみます。`<
 ```
 
 `<body>` から下が画面に出る部分です。`<head>` の中は画面に出ず、`<body>` の中だけが描かれます。
+
+`<body>` のタグに付いている `data-endpoint="…"` は、今どの画面を見ているかを CSS に伝える印です。`{{ request.endpoint or '' }}` の部分が、Flask がページを返すたびにその画面の名前へ書き換わります。配布の `tokens.css` はこの印を読んで、ナビの中で「今いる場所」のリンクに印を付けます。今日は `{{` のままなので効きません。ナビにリンクが並ぶ Day 14 に効き目が見えます。
 
 タグは入れ子にできます。`<nav>` の中に `<div>` があり、その中に `<a>` があります。段ボールの中に小さな箱を入れるのと同じで、外のタグが中のタグをまとめます。字下げは入れ子の深さを見やすくするためのもので、ブラウザは字下げを見ません。
 
