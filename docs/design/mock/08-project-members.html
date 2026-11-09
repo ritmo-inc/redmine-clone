@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>メンバー — Redmine Clone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="../tokens.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg rc-navbar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Redmine<span class="brand-mark"> Clone</span></a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="04-dashboard.html">ダッシュボード</a></li>
+            <li class="nav-item"><a class="nav-link active" href="05-projects.html">プロジェクト</a></li>
+            <li class="nav-item"><a class="nav-link" href="09-tasks.html">タスク</a></li>
+            <li class="nav-item"><a class="nav-link" href="17-report.html">レポート</a></li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="13-profile.html"><i class="bi bi-person-circle me-1"></i>山田 太郎</a></li>
+            <li class="nav-item"><a class="nav-link" href="01-index.html">ログアウト</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">メンバー</h1>
+          <p class="page-subtitle">Webサイトリニューアル — 3名</p>
+        </div>
+        <div class="page-actions">
+          <a href="06-project-detail.html" class="btn btn-outline-secondary">プロジェクトに戻る</a>
+        </div>
+      </div>
+
+      <div class="card mb-4"><div class="card-body">
+        <h2 class="section-title">メンバーを追加</h2>
+        <form class="d-flex gap-2">
+          <select class="form-select" style="max-width: 320px;">
+            <option>追加するユーザーを選ぶ</option>
+            <option>高橋 次郎</option>
+            <option>伊藤 美咲</option>
+          </select>
+          <button type="submit" class="btn btn-primary">追加</button>
+        </form>
+      </div></div>
+
+      <div class="table-card">
+        <table class="table">
+          <thead>
+            <tr><th>名前</th><th>メールアドレス</th><th>役割</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="user-avatar me-2">田</span>山田 太郎</td>
+              <td>taro@example.com</td>
+              <td><span class="status-badge status-doing">作成者</span></td>
+              <td class="text-end text-muted">—</td>
+            </tr>
+            <tr>
+              <td><span class="user-avatar me-2">佐</span>佐藤 花子</td>
+              <td>hanako@example.com</td>
+              <td><span class="status-badge status-todo">メンバー</span></td>
+              <td class="text-end"><button class="btn btn-sm btn-outline-danger">外す</button></td>
+            </tr>
+            <tr>
+              <td><span class="user-avatar me-2">鈴</span>鈴木 一郎</td>
+              <td>ichiro@example.com</td>
+              <td><span class="status-badge status-todo">メンバー</span></td>
+              <td class="text-end"><button class="btn btn-sm btn-outline-danger">外す</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="rc-footer py-3 text-center">© Redmine Clone</footer>
+  </body>
+</html>

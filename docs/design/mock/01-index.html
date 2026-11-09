@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redmine Clone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="../tokens.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg rc-navbar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Redmine<span class="brand-mark"> Clone</span></a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="02-login.html">ログイン</a></li>
+            <li class="nav-item"><a class="nav-link" href="03-register.html">登録</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="hero">
+        <h1 class="hero-title">チームのタスクを、<span class="brand-mark">ひとつの画面</span>で。</h1>
+        <p class="hero-body">
+          プロジェクト・タスク・作業時間・レポートまで。小さなチームの仕事の進み具合が、
+          このアプリひとつで追えます。
+        </p>
+        <a href="03-register.html" class="btn btn-primary btn-lg me-2">無料ではじめる</a>
+        <a href="02-login.html" class="btn btn-outline-secondary btn-lg">ログイン</a>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="stat-icon"><i class="bi bi-kanban"></i></div>
+          <h3>プロジェクト管理</h3>
+          <p>プロジェクトとメンバーをまとめて管理。誰が何を担当しているかが一目で分かります。</p>
+        </div>
+        <div class="feature-card">
+          <div class="stat-icon icon-info"><i class="bi bi-check2-square"></i></div>
+          <h3>タスク追跡</h3>
+          <p>未着手・進行中・完了の3ステータスでタスクを整理。担当者と締切もまとめて見渡せます。</p>
+        </div>
+        <div class="feature-card">
+          <div class="stat-icon icon-success"><i class="bi bi-stopwatch"></i></div>
+          <h3>作業時間の記録</h3>
+          <p>ワンクリックのタイマーと手入力で、タスクごとの作業時間を記録できます。</p>
+        </div>
+        <div class="feature-card">
+          <div class="stat-icon icon-warning"><i class="bi bi-bar-chart"></i></div>
+          <h3>週次レポート</h3>
+          <p>週ごとの完了数と作業時間を自動集計。進み具合の振り返りに使えます。</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="rc-footer py-3 text-center">© Redmine Clone</footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
