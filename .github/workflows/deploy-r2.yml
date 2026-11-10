@@ -189,7 +189,7 @@ jobs:
           grep "rclone-v${RCLONE_VERSION}-linux-amd64.zip" SHA256SUMS | sha256sum -c -
           unzip -q "rclone-v${RCLONE_VERSION}-linux-amd64.zip"
           echo "${PWD}/rclone-v${RCLONE_VERSION}-linux-amd64" >> "${GITHUB_PATH}"
-          rclone version
+          "${PWD}/rclone-v${RCLONE_VERSION}-linux-amd64/rclone" version
 
       # R2 は S3 互換 API。access_key_id / secret_access_key / endpoint を環境変数で渡す。
       # copyto で指定キーへ新規オブジェクトとして置く（prefix は sha・version ごとに新しい）。
