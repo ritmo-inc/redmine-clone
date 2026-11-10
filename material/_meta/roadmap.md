@@ -71,9 +71,13 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-1. **R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**:
-   `R2_ACCOUNT_ID`・`R2_ACCESS_KEY_ID`・`R2_SECRET_ACCESS_KEY`（手順は deploy-r2.yml 冒頭コメント）。
-   未設定の間は develop push ごとに deploy ジョブが Check R2 secrets で止まる（設計どおりの停止）
+1. ~~**R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**~~
+   **済み（2026-11-10）**: `R2_ACCOUNT_ID`・`R2_ACCESS_KEY_ID`・`R2_SECRET_ACCESS_KEY` を両リポジトリへ設定済み
+   （キーは 1Password `adult-ai-app` ボールトの既存 R2 アクセスキー。アカウント共通の読み書き権限で course-library-materials への書き込みを実測）。
+   設定後に見つかった deploy-r2.yml のバグ2件（rclone を PATH 反映前に呼ぶ・`RCLONE_VERSION` env が rclone 自身の
+   `--version` フラグと衝突）は #167・#168 で修正、main にも #169 で反映。以降 develop push（dev/<sha>/ 配置）・
+   main push（version → タグ → deploy）・workflow_dispatch の3経路すべてで R2 アップロードが実動作確認済み
+   （`releases/redmine-clone/0.2.0/`・`0.2.1/`・task-app `1.1.2/` まで実オブジェクトを確認）
 2. **R9（v0.2.0 リリース）= develop → main のマージ**: main と develop は旧構造（app/main/route.py 等）と新構造で 26 ファイルが衝突するので、
    通常のマージはできない。履歴をつなぎつつ中身を develop と一致させる形で入れる
    （`git checkout main` → `git merge -s ours --no-commit origin/develop` → `git read-tree -m -u origin/develop` → commit。
