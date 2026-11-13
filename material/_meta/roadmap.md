@@ -89,7 +89,7 @@
 
 1. ~~**R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**~~
    **済み（2026-11-10）**: `R2_ACCOUNT_ID`・`R2_ACCESS_KEY_ID`・`R2_SECRET_ACCESS_KEY` を両リポジトリへ設定済み
-   （キーは 1Password `adult-ai-app` ボールトの既存 R2 アクセスキー。アカウント共通の読み書き権限で course-library-materials への書き込みを実測）。
+   （キーは 1Password の、別プロジェクト用の保管庫にある既存 R2 アクセスキー。アカウント共通の読み書き権限で course-library-materials への書き込みを実測）。
    設定後に見つかった deploy-r2.yml のバグ2件（rclone を PATH 反映前に呼ぶ・`RCLONE_VERSION` env が rclone 自身の
    `--version` フラグと衝突）は #167・#168 で修正、main にも #169 で反映。以降 develop push（dev/<sha>/ 配置）・
    main push（version → タグ → deploy）・workflow_dispatch の3経路すべてで R2 アップロードが実動作確認済み
@@ -101,7 +101,10 @@
 4. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
 5. #162・#163 を Project 盤 #8 に載せる（盤の操作ができる環境で）
 6. **セット公開の関門**: 教材・skill・検査道具を他の教材づくりの仕組み（edu-creator）へ組み込む作業は、この関門を通るまで redmine-clone の skill・検査道具・ファイルを
-   動かさない・消さない（コピーで進める）。関門の中身は、上の検査（pytest・ci-fast・textlint・check_quality・check_day_budget・`replay --all`・`make zip-export`）が `develop` の先頭で全部通ること
+   動かさない・消さない（コピーで進める）。**関門はまだ通っていない**。通ったと数えるのは、次の 3 つがそろった時だけ（`develop` の先頭での手元の検査は関門ではない）:
+   (a) 本番の course-library から、買った人と同じ道で、商品の合言葉を使って最新の ZIP を実際に 1 回落とした記録（日時・版・ZIP の sha256）
+   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は `v0.2.1`）の版と同じ。2026-11-11 時点で目録は 30 行目が `0.1.0` のままで、まだ一致していない
+   (c) course-library の公開前検査の、この商品の分が通った出力
 7. **動作確認**: Windows・macOS の実機と Render 側（下の「まだ確かめていない物」）。実機と Render は、磯貝さんの機械とアカウントが要る
 8. **人の試し読み**: 事前知識の無い人に Day01 から読んでもらい、詰まった所・かかった時間を記録する（L1a〜L1d と同じ線）
 9. 判断待ちの物（下）が決まるまで、権限の設定（`.claude/settings.json`）・本番・develop へのマージは動かさない
@@ -143,11 +146,11 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 2026-11-13 に 6 件を今の状態と突き合わせた。残るのは 5 件。権限の設定は磯貝さんの許可が要るので、自分では変えない。
 
 - `.claude/settings.json` の allow に `Bash(poetry run pytest*)` を足すか（権限の変更なので自動では足せなかった）。**残る**: `git grep -n "poetry run pytest" -- .claude/settings.json` が何も出さない
-- ~~リポジトリの `.venv`（Python 3.11.11）を 3.14 で作り直すか~~ **消した**: 今の clone にも作業ツリーにも `.venv` は無い（`ls -d .venv` が No such file）。環境は `env314.sh` でリポジトリの外に作る（下の「環境」）
+- ~~リポジトリの `.venv`（Python 3.11.11）を 3.14 で作り直すか~~ **消した（前提が無くなったため。磯貝さんが決めたからではない）**: 新しい clone にも作業ツリーにも `.venv` は無い（`ls -d .venv` が No such file）。環境は `env314.sh` でリポジトリの外に作る（下の「環境」）
 - black の target-version（今 py313。black 24.10 の上限）を、3.14 対応の black に上げるか。**残る**: `pyproject.toml` 42 行目がまだ `target-version = ['py313']`
 - S1〜S21 の外で振る舞いが変わった 406905b・fd8dcf5（行き先・一括完了の範囲・confirm の文）を了承するか（app-triage「Phase 3.6b の追加の変更」）。**残る**: 変更の記録は app-triage の 358〜362 行目にあるが、了承の記録は `course-mission` の決定の表に無い（表にあるのは S1〜S21 の了承だけ）
 - PR をマージするときに本番 DB を `flask db stamp` にするか upgrade にするか、seed を入れるか（マージの判断のとき）。**残る**: `develop` へのマージは Render の本番の deploy になる見込みで、答えはまだ無い
-- `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている。**残る**: `.claude/settings.json` 20〜23 行目は develop だけ
+- `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている。**残る**: `.claude/settings.json` 20〜24 行目は develop だけ
 
 ## まだ確かめていない物（Gate 3 と販売の前に要る）
 
@@ -161,7 +164,7 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 
 ## 環境（次のセッションが詰まる所）
 
-- Python 3.14・Poetry 2.5.1 が要る。リポジトリの `.venv` は 3.11.11 のままなので `poetry run pytest` はそのままでは動かない。
+- Python 3.14・Poetry 2.5.1 が要る。新しい clone に `.venv` は無い（以前の作業場所では 3.11.11 だった）ので、`poetry run pytest` はそのままでは動かない。
   リポジトリの外に作る（初回だけダウンロード。2026-10-31 に空のフォルダから作って ci-fast rc=0・pytest 122 passed を確かめた）:
   ```bash
   source scripts/loop-runner/env314.sh <そのセッションの scratchpad>/env314
