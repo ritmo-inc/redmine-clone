@@ -3,8 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-10（R9 準備完了: version 0.2.0・ZIP 検証緑・初回リリースの版ずれを両リポジトリで修正。残りは main マージの判断と R2 secrets の設定だけ）
-- push 先は作業ブランチ `ccr-4b857f40-nu5lp8`。develop・main へは push しない
+- 最終更新: 2026-11-13（`v0.2.0`・`v0.2.1` の公開が済み、R9 は済み。develop の先頭は `1dbf877`。残りは下の「次の一手」）
+- push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
   2. Day1〜3 は写経が無いので prebuild で tag だけ打つ: `loop_runner.py --python <venv の python> prebuild --days 1-3`
@@ -13,14 +13,10 @@
   4. `loop_runner.py --python <venv の python> prebuild --days 6-30`
   5. `loop_runner.py replay --all` が問題 0 になれば戻った
 
-**この入口が届く範囲（大事）:** この skill・roadmap・SessionStart フック・AGENTS.md の「最初に読むもの」は、作業ブランチの
-ローカル commit にしかまだ無い。届くのは次の2つだけ。
-- この機械で、作業ブランチを checkout したまま cwd=/home/user/redmine-clone で始めたセッション
-- push した後に、作業ブランチ（上の「最終更新」の行）を指定して始めた cloud セッション
-
-develop（既定のブランチ）で始まる cloud セッションには、merge されるまで何も入らない（merge は禁止なので当面は入らない）。
-cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_PROJECT_DIR` が親になり、このフックは動かない。
-だから push を「次の一手」の 0 番に置いた。
+**この入口が届く範囲（大事）:** この skill・roadmap・SessionStart フック・AGENTS.md の「最初に読むもの」は `develop` に入っている。
+ただし AGENTS.md の自動読み込みは、cwd がリポジトリの直下のセッションでしか効かない（AGENTS.md の起動条件。`/home/user/redmine-clone` はもともとの cloud セッションの置き場で、
+今の Mac や WSL には無い）。cwd がリポジトリの外や親フォルダのセッションでは `$CLAUDE_PROJECT_DIR` が親になり、フックは動かない。
+そういうセッションは、最初に AGENTS.md・`.agents/skills/course-mission/SKILL.md`・この roadmap を自分で Read する。
 
 ## フェーズ地図
 
@@ -37,7 +33,27 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-09）
+## 現在地（2026-11-13）
+
+- **v0.2.0 と v0.2.1 は公開済み**: GitHub Release は `v0.2.0`（2026-11-09）と `v0.2.1`（2026-11-10。Latest。`0652d1d`）。`main` の先頭は `0652d1d` で、タグ `v0.2.1` と一致する。
+  R9（develop → main の取り込み）は済み。R2 の置き場にも `releases/redmine-clone/0.2.0/`・`0.2.1/` がある。
+  購入者に見える版は course-library の目録が決める別作業で、この repo の作業ではない
+- **develop の先頭は `1dbf877`**（#170）。`main` と `develop` は 2 ファイル（`.github/workflows/deploy-r2.yml` と `material/_meta/roadmap.md`）だけ違う
+  （`gh api repos/ritmo-inc/redmine-clone/compare/main...develop` で確認）
+- **検査（WSL・Python 3.14.6・Poetry 2.5.1・develop `1dbf877` で実測）**: pytest 202 passed・ci-fast rc0・textlint rc0・check_quality ALL PASS・
+  check_day_budget rc0（承認済みの超過 14 日）・`replay --all` 問題 0・`make zip-export` rc0（59,441 バイト、sha256 は `cd566c01…78d1`。v0.2.1 のタグから作った ZIP と同一）
+- **`make zip-export` は、reader-tree を作り直した後に `material/_meta/progress.json` が未 commit だと止まる**。reader-tree の道具がこの file に commit の番号と時刻を書くため。
+  この変更は commit も `git restore` もしない。ZIP を作る時は、その変更の無い作業ツリー（例: 新しく切った作業ツリー）で打つ
+- **PR 144 に付いていた確認 4 点の今**（`gh pr view 144 -R ritmo-inc/redmine-clone --comments` と、`git grep` で突き合わせた。144・145 とも MERGED）:
+  1. 145 の取り込み方: 済み。145 は 2026-11-05 に 144 の branch へマージされ、144 ごと `develop` に入った
+  2. `healthCheckPath` を Day28 で足すか: 足さない。本体の `render.yaml` は 35 行目に `healthCheckPath: /health` を持つが、読者の `render.yaml` には無く、
+     Day24・Day28 の本文がそう説明している（`git grep -n healthCheckPath`）
+  3. `utcnow` を直すか: 直していない。`app/models/`・`app/routes/` に `datetime.utcnow` が残る（`git grep -n utcnow -- app/` が 17 行）。
+     直すと Day 8〜29 の写経が変わるため、`app-triage.md` の「残した物」に記録してある
+  4. コメントの削除ボタンと `can_delete` の食い違い: 直した。テンプレートが `comment.can_delete(current_user)` を直接呼ぶ形になり、
+     見せる条件と止める条件が同じになった（`app/templates/task/detail.html:88`・`app/models/comment.py:49`。`app-triage.md` の F-4）
+
+## 以前の現在地（2026-11-09）
 
 - **v0.2 リデザインは develop に入った**: #160（squash）。その後 #164（project.py の import の形）と #165（conftest）が develop に入った
 - **F-6 を入れた**: 画面を開く拒否は `abort(403)` の 403 ページ、処理（POST）の拒否は flash＋redirect（design-spec §6・app-triage の「F-6 権限なしの UX の統一」）。
@@ -78,16 +94,19 @@ cwd=/home/user など親フォルダで始めたセッションでは `$CLAUDE_P
    `--version` フラグと衝突）は #167・#168 で修正、main にも #169 で反映。以降 develop push（dev/<sha>/ 配置）・
    main push（version → タグ → deploy）・workflow_dispatch の3経路すべてで R2 アップロードが実動作確認済み
    （`releases/redmine-clone/0.2.0/`・`0.2.1/`・task-app `1.1.2/` まで実オブジェクトを確認）
-2. **R9（v0.2.0 リリース）= develop → main のマージ**: main と develop は旧構造（app/main/route.py 等）と新構造で 26 ファイルが衝突するので、
-   通常のマージはできない。履歴をつなぎつつ中身を develop と一致させる形で入れる
-   （`git checkout main` → `git merge -s ours --no-commit origin/develop` → `git read-tree -m -u origin/develop` → commit。
-   これで両親を持つマージコミットになり、木は develop と完全一致する）。
-   マージすると `version` ジョブが `v0.2.0` タグ + GitHub Release を作り、deploy が `releases/redmine-clone/0.2.0/` へ R2 アップロード（secrets 設定後）
+2. ~~**R9（v0.2.0 リリース）= develop → main のマージ**~~
+   **済み**: `v0.2.0`（2026-11-09）と `v0.2.1`（2026-11-10）が公開された。`main` の先頭 `0652d1d` が `v0.2.1`。
+   `version` ジョブがタグと GitHub Release を作り、deploy が `releases/redmine-clone/0.2.0/`・`0.2.1/` へ R2 アップロードした（上の 1 と「現在地（2026-11-13）」）
 3. 画面画像 3 枚（Day06・07・10）の独立の突き合わせ（#162・#163）。人が GitHub で 3 枚を見れば閉じられる
 4. R2c（評価者8名の pairwise）・L1a〜L1d（人の試行）。ユーザーが集める
 5. #162・#163 を Project 盤 #8 に載せる（盤の操作ができる環境で）
+6. **セット公開の関門**: 教材・skill・検査道具を他の教材づくりの仕組み（edu-creator）へ組み込む作業は、この関門を通るまで redmine-clone の skill・検査道具・ファイルを
+   動かさない・消さない（コピーで進める）。関門の中身は、上の検査（pytest・ci-fast・textlint・check_quality・check_day_budget・`replay --all`・`make zip-export`）が `develop` の先頭で全部通ること
+7. **動作確認**: Windows・macOS の実機と Render 側（下の「まだ確かめていない物」）。実機と Render は、磯貝さんの機械とアカウントが要る
+8. **人の試し読み**: 事前知識の無い人に Day01 から読んでもらい、詰まった所・かかった時間を記録する（L1a〜L1d と同じ線）
+9. 判断待ちの物（下）が決まるまで、権限の設定（`.claude/settings.json`）・本番・develop へのマージは動かさない
 
-済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の通し読み（3 回。BLOCKER は全て修正済み）、v0.2.0 の version・ZIP・初回リリース修正
+済み・決めた物: draft PR の本文とレビュー（#160 は merge 済み）、HTMX（入れない）、F-6（入れた）、Gate 3 の通し読み（3 回。BLOCKER は全て修正済み）、v0.2.0・v0.2.1 の公開（R9）
 
 ## 以前の現在地（2026-11-01）
 
@@ -121,12 +140,14 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 
 ## ユーザー判断待ち
 
-- `.claude/settings.json` の allow に `Bash(poetry run pytest*)` を足すか（権限の変更なので自動では足せなかった）
-- リポジトリの `.venv`（Python 3.11.11）を 3.14 で作り直すか
-- black の target-version（今 py313。black 24.10 の上限）を、3.14 対応の black に上げるか
-- S1〜S21 の外で振る舞いが変わった 406905b・fd8dcf5（行き先・一括完了の範囲・confirm の文）を了承するか（app-triage「Phase 3.6b の追加の変更」）
-- PR をマージするときに本番 DB を `flask db stamp` にするか upgrade にするか、seed を入れるか（マージの判断のとき）
-- `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている
+2026-11-13 に 6 件を今の状態と突き合わせた。残るのは 5 件。権限の設定は磯貝さんの許可が要るので、自分では変えない。
+
+- `.claude/settings.json` の allow に `Bash(poetry run pytest*)` を足すか（権限の変更なので自動では足せなかった）。**残る**: `git grep -n "poetry run pytest" -- .claude/settings.json` が何も出さない
+- ~~リポジトリの `.venv`（Python 3.11.11）を 3.14 で作り直すか~~ **消した**: 今の clone にも作業ツリーにも `.venv` は無い（`ls -d .venv` が No such file）。環境は `env314.sh` でリポジトリの外に作る（下の「環境」）
+- black の target-version（今 py313。black 24.10 の上限）を、3.14 対応の black に上げるか。**残る**: `pyproject.toml` 42 行目がまだ `target-version = ['py313']`
+- S1〜S21 の外で振る舞いが変わった 406905b・fd8dcf5（行き先・一括完了の範囲・confirm の文）を了承するか（app-triage「Phase 3.6b の追加の変更」）。**残る**: 変更の記録は app-triage の 358〜362 行目にあるが、了承の記録は `course-mission` の決定の表に無い（表にあるのは S1〜S21 の了承だけ）
+- PR をマージするときに本番 DB を `flask db stamp` にするか upgrade にするか、seed を入れるか（マージの判断のとき）。**残る**: `develop` へのマージは Render の本番の deploy になる見込みで、答えはまだ無い
+- `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている。**残る**: `.claude/settings.json` 20〜23 行目は develop だけ
 
 ## まだ確かめていない物（Gate 3 と販売の前に要る）
 
