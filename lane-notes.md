@@ -35,6 +35,8 @@ OPEN PRs now: 0 (besides NOTES #176)
 MANAGER 13:55Z bundle 4: icons KEEP final (Bootstrap Icons; lessons type bi classes); Tier A leftovers keep; Tier B defects: a) emoji in comment/search labels (.py), b) time_tracking input width, c) user detail 「(Admin)」+ initial; d) overdue row keep; e) 403/404 icon keep. b+c one SBI + one PR (ASK-4 before merge); a) with #182's PR (own ask).
 DECIDED | emoji item a) filed as its own SBI instead of editing #182 | reason psp rule: never edit a filed SBI | revert: close the new SBI and comment on #182
 S19 done, S22 done, S23 done; remainder AGENT_ACTIONABLE=0 (S11,S17,S20,S21 wait on S10/O5)
+DESIGN figdiff 7/7 pixel route (local PNG, no token-diff): match 96.98-99.68%, diff areas = icons + 2-3px row offsets; 07 login offset is canvas height (not a real diff). Tier B 16/16.
+HOUR 13:56Z | merged 4 (171,172,174,184) | closed 0 | output 4 | open PR 3->0 (+NOTES 176) | open issues 1->10 | ledger open 10->7 | owner 2 | device 0 | stuck at none
 issues filed 177-183, 185, 186 (9 SBIs under #175); findings.tsv filed 63 fixed 22 not-filed 1; S22 done; O7 measured 要る (fixed 22, 8 files) -> owner ASK-2
 MANAGER 13:50Z bundle 3: icons keep Bootstrap Icons (artifact note + spec:26,174,179), verify live tile 01; ユーザー nav keep (hanako is admin in tour); Tier B reference = tokens + tile 00 + spec §12, mock/ not structural; no app/ change -> ASK-4 not sent, no design issue; finish 16/16 Tier B + tour-data re-shoot + figdiff retry (mcompare).
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
