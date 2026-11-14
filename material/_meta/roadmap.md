@@ -35,13 +35,13 @@
 
 ## 現在地（2026-11-13）
 
-- **v0.2.0 と v0.2.1 は公開済み**: GitHub Release は `v0.2.0`（2026-11-09）と `v0.2.1`（2026-11-10。Latest。`0652d1d`）。`main` の先頭は `0652d1d` で、タグ `v0.2.1` と一致する。
+- **v0.2.0 と v0.2.1 は公開済み**: GitHub Release は `v0.2.0`（2026-11-09）と `v0.2.1`（2026-11-10。Latest。`0652d1d`）。`main` の先頭は `0652d1d` で、タグ `v0.2.1` と一致する（2026-11-14 に `gh api repos/ritmo-inc/redmine-clone/git/tags/<タグの sha>` で指す先が `0652d1d` と確認。`gh release list` で `v0.2.1` が Latest）。
   R9（develop → main の取り込み）は済み。R2 の置き場にも `releases/redmine-clone/0.2.0/`・`0.2.1/` がある。
   購入者に見える版は course-library の目録が決める別作業で、この repo の作業ではない
 - **develop の先頭は `1dbf877`**（#170）。`main` と `develop` は 2 ファイル（`.github/workflows/deploy-r2.yml` と `material/_meta/roadmap.md`）だけ違う
   （`gh api repos/ritmo-inc/redmine-clone/compare/main...develop` で確認）
 - **検査（WSL・Python 3.14.6・Poetry 2.5.1・develop `1dbf877` で実測）**: pytest 202 passed・ci-fast rc0・textlint rc0・check_quality ALL PASS・
-  check_day_budget rc0（承認済みの超過 14 日）・`replay --all` 問題 0・`make zip-export` rc0（59,441 バイト、sha256 は `cd566c01…78d1`。v0.2.1 のタグから作った ZIP と同一）
+  check_day_budget rc0（承認済みの超過 14 日）・`replay --all` 問題 0・`make zip-export` rc0（59,441 バイト、sha256 は `cd566c01…78d1`。v0.2.1 のタグから作った ZIP と同一。ZIP の分は 2026-11-13 の手元の記録で、11-14 は再計測していない）
 - **`make zip-export` は、reader-tree を作り直した後に `material/_meta/progress.json` が未 commit だと止まる**。reader-tree の道具がこの file に commit の番号と時刻を書くため。
   この変更は commit も `git restore` もしない。ZIP を作る時は、その変更の無い作業ツリー（例: 新しく切った作業ツリー）で打つ
 - **PR 144 に付いていた確認 4 点の今**（`gh pr view 144 -R ritmo-inc/redmine-clone --comments` と、`git grep` で突き合わせた。144・145 とも MERGED）:
@@ -103,7 +103,7 @@
 6. **セット公開の関門**: 教材・skill・検査道具を他の教材づくりの仕組み（edu-creator）へ組み込む作業は、この関門を通るまで redmine-clone の skill・検査道具・ファイルを
    動かさない・消さない（コピーで進める）。**関門はまだ通っていない**。通ったと数えるのは、次の 3 つがそろった時だけ（`develop` の先頭での手元の検査は関門ではない）:
    (a) 本番の course-library から、買った人と同じ道で、商品の合言葉を使って最新の ZIP を実際に 1 回落とした記録（日時・版・ZIP の sha256）
-   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は `v0.2.1`）の版と同じ。2026-11-11 時点で目録は 30 行目が `0.1.0` のままで、まだ一致していない
+   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は `v0.2.1`）の版と同じ。2026-11-11 時点で目録は 30 行目が `0.1.0` のままで、まだ一致していない（2026-11-14 に再確認しようとしたが、course-library の repo をこの環境から読めず、未確認）
    (c) course-library の公開前検査の、この商品の分が通った出力
 7. **動作確認**: Windows・macOS の実機と Render 側（下の「まだ確かめていない物」）。実機と Render は、磯貝さんの機械とアカウントが要る
 8. **人の試し読み**: 事前知識の無い人に Day01 から読んでもらい、詰まった所・かかった時間を記録する（L1a〜L1d と同じ線）
