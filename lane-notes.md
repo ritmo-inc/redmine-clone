@@ -1,4 +1,4 @@
-STATE RUNNING 2026-11-14T12:40Z | counts pending
+STATE RUNNING 2026-11-14T14:03Z PAUSED | merged 4 PRs, 9 SBIs filed, ledger 23/30 done, waiting S10/O5
 mission: それぞれのプロジェクトに書いてあるプランに書いてある作業をやること / どのプロジェクトもまず既存のPRを本質的に対処することを作業を優先してください。そうしないと溜まってばっかりなので
 model claude-opus-5-5 | advisor present | github via gh | push via git | png pending
 goal: work plan redmine-clone as LEAD until DONE or DONE-WAITING | DONE-WAITING satisfies it: yes
@@ -37,6 +37,10 @@ DECIDED | emoji item a) filed as its own SBI instead of editing #182 | reason ps
 S19 done, S22 done, S23 done; remainder AGENT_ACTIONABLE=0 (S11,S17,S20,S21 wait on S10/O5)
 DESIGN figdiff 7/7 pixel route (local PNG, no token-diff): match 96.98-99.68%, diff areas = icons + 2-3px row offsets; 07 login offset is canvas height (not a real diff). Tier B 16/16.
 HOUR 13:56Z | merged 4 (171,172,174,184) | closed 0 | output 4 | open PR 3->0 (+NOTES 176) | open issues 1->10 | ledger open 10->7 | owner 2 | device 0 | stuck at none
+PAUSED 14:03Z (manager: weekly allowance reserved for other work)
+- in flight: missue posting 2 SBIs (design b+c, emoji) under #175 — check plan verification/issue-post/posted.tsv for which landed, sub-issue links, #175 child list; mfixbc PR for design b+c (branch fix/design-time-input-user-detail, worktree /Users/kouiso/ghq/_lanes/rc-fixbc, progress plan verification/wbc-result.md), told to finish its step and push.
+- resume first: 1) read posted.tsv, finish any unposted SBI/link/#175 edit; 2) finish design b+c PR (heavy checks only with / >= 20 GiB and the lock, else WSL), Closes the new SBI, fresh review, stop before merge (ASK-4); 3) rewrite plan final-report.md and send owner asks in one message: ASK-2 release (O7 measured 要る; a,b,c change ZIP files), ASK-3/O5 accounts, ASK-4 design PRs to develop, Figma token revoke; CI stays disabled (re-enable needs an unbilled runner, #112); design line: Tier A 7/7 icon glyphs kept, Tier B 16/16, 3 defects filed, 2 kept; 4) 課題 review band -> for main session; 5) STATE line 1.
+- queued GitHub writes: none of mine (members' only, above).
 issues filed 177-183, 185, 186 (9 SBIs under #175); findings.tsv filed 63 fixed 22 not-filed 1; S22 done; O7 measured 要る (fixed 22, 8 files) -> owner ASK-2
 MANAGER 13:50Z bundle 3: icons keep Bootstrap Icons (artifact note + spec:26,174,179), verify live tile 01; ユーザー nav keep (hanako is admin in tour); Tier B reference = tokens + tile 00 + spec §12, mock/ not structural; no app/ change -> ASK-4 not sent, no design issue; finish 16/16 Tier B + tour-data re-shoot + figdiff retry (mcompare).
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
