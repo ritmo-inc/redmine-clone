@@ -199,6 +199,40 @@ def run(
         return rc, kinds, out.getvalue() + err.getvalue()
 
 
+def body_md(day: int, title: str, steps: list[int], whole: int | None, hand: int) -> str:
+    rows = "\n".join(f"| Step {i} | s{i} | {m}分 |" for i, m in enumerate(steps, 1))
+    tail = f"全部で約 {whole} 分です。\n" if whole is not None else ""
+    return f"# Day {day}: {title}\n\n| Step | 内容 | 時間 |\n|---|---|---|\n{rows}\n\n{tail}\n**合計時間**: 約 {hand} 分です。\n"
+
+
+def toc_row(day: int, title: str, hand: int, whole: int | None) -> str:
+    w = "なし" if whole is None else f"{whole} 分"
+    return f"| [Day {day}](./day{day:02d}_x.md) | {title} | ゴール | {hand} 分 | {w} |"
+
+
+# base_budget の 3 日分（Day1 は Step 10・10 で minutes_total 22、Day2 は 5 で 8、Day3 は 30 で 30）に合う本文と目次。
+def body_files(**over: str) -> dict[str, str]:
+    cur = "material/30days-curriculum/"
+    files = {
+        **FILES,
+        cur + "day01_x.md": body_md(1, "一日目", [10, 10], 22, 20),
+        cur + "day02_x.md": body_md(2, "二日目", [5], 8, 5),
+        cur + "day03_x.md": body_md(3, "三日目", [30], None, 30),
+        cur + "appendix_01_目次.md": "\n".join(
+            [toc_row(1, "一日目", 20, 22), toc_row(2, "二日目", 5, 8), toc_row(3, "三日目", 30, None)]
+        )
+        + "\n",
+    }
+    files.update({cur + k: v for k, v in over.items()})
+    return files
+
+
+def without_body(name: str) -> dict[str, str]:
+    files = body_files()
+    del files["material/30days-curriculum/" + name]
+    return files
+
+
 def mutate(
     fn: Callable[[dict[str, Any]], None],
     totals: bool = True,
@@ -1229,6 +1263,80 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         [],
         1,
         {"sync"},
+    ),
+    # 本文との突き合わせ（body）
+    ("本文と目次が日割りと同じなら通る", base_budget(), body_files(), [], 0, set()),
+    (
+        "本文の Step の分が steps と違えば body",
+        base_budget(),
+        body_files(**{"day01_x.md": body_md(1, "一日目", [10, 12], 22, 22)}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "本文の全部で約が minutes_total と違えば body",
+        base_budget(),
+        body_files(**{"day02_x.md": body_md(2, "二日目", [5], 9, 5)}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "全部で約の無い Day は合計時間を minutes_total に当てる",
+        base_budget(),
+        body_files(**{"day03_x.md": body_md(3, "三日目", [30], None, 31)}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次の題が本文の見出しと違えば body",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": toc_row(1, "違う題", 20, 22) + "\n" + toc_row(2, "二日目", 5, 8) + "\n" + toc_row(3, "三日目", 30, None) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次の手を動かす時間が本文の合計時間と違えば body（Day 19・23・30 で実際にずれた所）",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": "\n".join([toc_row(1, "一日目", 20, 22), toc_row(2, "二日目", 7, 8), toc_row(3, "三日目", 30, None)]) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次の全部の目安が本文の全部で約と違えば body",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": "\n".join([toc_row(1, "一日目", 20, 21), toc_row(2, "二日目", 5, 8), toc_row(3, "三日目", 30, None)]) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次が「なし」の Day に本文の全部で約があれば body",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": "\n".join([toc_row(1, "一日目", 20, None), toc_row(2, "二日目", 5, 8), toc_row(3, "三日目", 30, None)]) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "ほかの Day の本文があるのに 1 日分の本文が無ければ body",
+        base_budget(),
+        without_body("day02_x.md"),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次に無い Day があれば body",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": toc_row(1, "一日目", 20, 22) + "\n" + toc_row(2, "二日目", 5, 8) + "\n"}),
+        [],
+        1,
+        {"body"},
     ),
     # 入口
     (
