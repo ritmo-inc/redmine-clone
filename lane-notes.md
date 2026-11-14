@@ -9,7 +9,9 @@ DEPLOY | merge to main -> production (tag, GitHub Release, R2 versioned ZIP) | e
 START 2026-11-14T12:40Z lead session (Mac lane). handoff: restart packet 2026-11-14 20:40 JST; next step = PR 171 review
 DECIDED | develop merges allowed although DEPLOY says production | reason owner answer 4-b 「はい（全部）」 (plan answers line 21, ruling line 27) and the plan's rule: only PRs not touching app/, migrations/, render.yaml, pyproject.toml, poetry.lock (plan line 460); owner's words win over G5 | revert: revert PR on develop
 DECIDED | paid auto review condition (plan 397 (b)) not blocking | reason workflow "Claude Code Review" is disabled_manually, so ready does not trigger it; re-check after each ready | revert: ask owner if it is re-enabled
-worktree /Users/kouiso/ghq/_lanes/rc-notes notes/redmine-clone (this file)
+worktree /Users/kouiso/ghq/_lanes/rc-notes notes/redmine-clone (this file) | NOTES PR #176 (never merged)
+manager spawned 12:50Z name rc-manager (fable high), scene a pending
+members 12:50Z: m171 (PR 171 prep), m172 (PR 172 prep, 12 vs 22), m174 (PR 174 local pytest), msweep (2.4 unpushed sweep)
 
 ## needs owner
 - O5: new GitHub and Render accounts for the Day18/Day24 checks (who creates them, when; otherwise S17 stays BLOCKED)
