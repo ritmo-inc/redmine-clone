@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-13（`v0.2.0`・`v0.2.1` の公開が済み、R9 は済み。develop の先頭は `1dbf877`。残りは下の「次の一手」）
+- 最終更新: 2026-11-14（`v0.2.0`・`v0.2.1` の公開が済み、R9 は済み。develop は #171・#172・#174 を取り込み済み。残りは下の「次の一手」）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -38,10 +38,13 @@
 - **v0.2.0 と v0.2.1 は公開済み**: GitHub Release は `v0.2.0`（2026-11-09）と `v0.2.1`（2026-11-10。Latest。`0652d1d`）。`main` の先頭は `0652d1d` で、タグ `v0.2.1` と一致する（2026-11-14 に `gh api repos/ritmo-inc/redmine-clone/git/tags/<タグの sha>` で指す先が `0652d1d` と確認。`gh release list` で `v0.2.1` が Latest）。
   R9（develop → main の取り込み）は済み。R2 の置き場にも `releases/redmine-clone/0.2.0/`・`0.2.1/` がある。
   購入者に見える版は course-library の目録が決める別作業で、この repo の作業ではない
-- **develop の先頭は `1dbf877`**（#170）。`main` と `develop` は 2 ファイル（`.github/workflows/deploy-r2.yml` と `material/_meta/roadmap.md`）だけ違う
-  （`gh api repos/ritmo-inc/redmine-clone/compare/main...develop` で確認）
+- **develop の状態（2026-11-14 時点）**: R9 の後に #170（R2 secrets 設定の記録）・#171（この roadmap と course-mission の更新）・#172（日割りの分と付録の目次を本文の時間にそろえる修正）・
+  #174（CI を develop 向けの PR と push でも走らせ、pytest を足す設定）がマージされた。#174 の CI は今は無効にしてあり、動いていない。
+  `main` と `develop` は 8 ファイルが違う（`gh api repos/ritmo-inc/redmine-clone/compare/main...develop` の files で確認）:
+  `.agents/skills/course-mission/SKILL.md`・`.github/workflows/ci.yml`・`.github/workflows/deploy-r2.yml`・`appendix_01_目次.md`・`day-budget.json`・`roadmap.md`・
+  `check_day_budget.py`・`test_check_day_budget.py`。
 - **検査（WSL・Python 3.14.6・Poetry 2.5.1・develop `1dbf877` で実測）**: pytest 202 passed・ci-fast rc0・textlint rc0・check_quality ALL PASS・
-  check_day_budget rc0（承認済みの超過 14 日）・`replay --all` 問題 0・`make zip-export` rc0（59,441 バイト、sha256 は `cd566c01…78d1`。v0.2.1 のタグから作った ZIP と同一。ZIP の分は 2026-11-13 の手元の記録で、11-14 は再計測していない）
+  check_day_budget rc0（承認済みの超過 14 日）・`replay --all` 問題 0・`make zip-export` rc0（59,441 バイト、sha256 は `cd566c01…78d1`。v0.2.1 のタグから作った ZIP と同一。ZIP の分は 2026-11-13 の手元の記録で、11-14 は再計測していない。ZIP の sha256 は作る機械で変わる。比べるなら、同じ機械で v0.2.1 のタグから作った ZIP と比べる。Mac で測った値は `fe290fdd…3cdc`・59,441 バイトで、上の WSL の値とは別の機械の値）
 - **`make zip-export` は、reader-tree を作り直した後に `material/_meta/progress.json` が未 commit だと止まる**。reader-tree の道具がこの file に commit の番号と時刻を書くため。
   この変更は commit も `git restore` もしない。ZIP を作る時は、その変更の無い作業ツリー（例: 新しく切った作業ツリー）で打つ
 - **PR 144 に付いていた確認 4 点の今**（`gh pr view 144 -R ritmo-inc/redmine-clone --comments` と、`git grep` で突き合わせた。144・145 とも MERGED）:
