@@ -21,6 +21,9 @@ MANAGER 12:47Z scene a (rc-manager) PASS LINE per PR at current head: (a) fresh 
 MANAGER decisions: develop merges confirmed for 171/172/174 (4-b); 174 outside line-460 list; merge 174 (keep-draft has no path); merge order 171 -> 174 -> 172, serial, plan:459 read-only checks after each; 172: lesson body is the truth; file 8.md as [SBI] P3 under #175 (rewritten); file ONE tooling [SBI] P3 after 172 merges; O7 measure after last merge, expected owner ask; owner asks: CI re-enable, main release (rec. no), O5.
 DECIDED | pass line (c) may run on the Mac or the WSL py3.14 env | reason run location is staffing (lead), manager's WSL pick came from an old Mac guard note; the rc and head are what count | revert: rerun on WSL
 REVIEW 172 FAIL must1 want2 at 9f890ac (comment 6877471961) -> FIX (m172)
+171 | LAND | merged squash 3dacc8a | head ba73e68 | checks 9 ok 1 neutral, local pytest 202 passed | review issuecomment-6877952684 | gate issuecomment-6877970241 | MERGED 13:28Z; follow-up: roadmap.md:44 sha note, :6 date (separate PR)
+172 | LAND | round 2 PASS (rev172b) at 16e67ec, REVIEW comment pending post | local pytest 202 passed
+174 | review | rev174 running at 0c4c3f8 | local pytest 202 passed
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
 
 ## needs owner
