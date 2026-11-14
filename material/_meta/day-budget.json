@@ -1563,7 +1563,7 @@
       "steps": [
         {
           "title": "3つのフォームクラスを書く",
-          "minutes": 39
+          "minutes": 38
         },
         {
           "title": "flask shell で app.test_request_context(method='POST', data=…) を開き、request.form に入った値でフォームの validate() の結果とエラーを見る",
@@ -1591,7 +1591,7 @@
         }
       ],
       "minutes_overhead": 40,
-      "minutes_total": 107
+      "minutes_total": 106
     },
     {
       "day": 12,
@@ -1873,7 +1873,7 @@
       "steps": [
         {
           "title": "5つのビューを書く",
-          "minutes": 41
+          "minutes": 40
         },
         {
           "title": "登録画面を書く",
@@ -1946,7 +1946,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 136
+      "minutes_total": 135
     },
     {
       "day": 14,
@@ -2616,7 +2616,7 @@
       "steps": [
         {
           "title": "一覧と詳細のビューを書く",
-          "minutes": 31
+          "minutes": 30
         },
         {
           "title": "一覧画面を書く",
@@ -2682,7 +2682,7 @@
         }
       ],
       "minutes_overhead": 40,
-      "minutes_total": 139
+      "minutes_total": 138
     },
     {
       "day": 18,
@@ -3020,7 +3020,7 @@
         },
         {
           "title": "作成と詳細のビューを書く",
-          "minutes": 53
+          "minutes": 50
         },
         {
           "title": "共通フォームを書く",
@@ -3070,7 +3070,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 140
+      "minutes_total": 137
     },
     {
       "day": 20,
@@ -3167,7 +3167,7 @@
       "steps": [
         {
           "title": "編集・削除・完了の切り替えのビューを書く",
-          "minutes": 50
+          "minutes": 44
         },
         {
           "title": "編集画面を書く",
@@ -3225,7 +3225,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 140
+      "minutes_total": 134
     },
     {
       "day": 21,
@@ -3486,7 +3486,7 @@
         },
         {
           "title": "プロジェクト詳細にボタンとタスクの表を足す",
-          "minutes": 14
+          "minutes": 13
         },
         {
           "title": "タスクの作成画面にキャンセル（タスク一覧へ）を足す",
@@ -3525,7 +3525,7 @@
         }
       ],
       "minutes_overhead": 10,
-      "minutes_total": 115
+      "minutes_total": 114
     },
     {
       "day": 23,
@@ -3896,7 +3896,7 @@
       "steps": [
         {
           "title": "ユーザー管理のビューを書く",
-          "minutes": 39
+          "minutes": 33
         },
         {
           "title": "ユーザー一覧を書く",
@@ -3972,7 +3972,7 @@
         }
       ],
       "minutes_overhead": 20,
-      "minutes_total": 145
+      "minutes_total": 139
     },
     {
       "day": 26,
@@ -4348,7 +4348,7 @@
         },
         {
           "title": "ダッシュボード画面を書く",
-          "minutes": 31
+          "minutes": 26
         },
         {
           "title": "/health を書く",
@@ -4380,7 +4380,7 @@
         }
       ],
       "minutes_overhead": 30,
-      "minutes_total": 149
+      "minutes_total": 144
     },
     {
       "day": 29,
@@ -4886,9 +4886,9 @@
     {
       "day": 13,
       "item": "minutes",
-      "value": 136,
+      "value": 135,
       "limit": 120,
-      "excess": 16,
+      "excess": 15,
       "accepted": {
         "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
@@ -4925,9 +4925,9 @@
     {
       "day": 17,
       "item": "minutes",
-      "value": 139,
+      "value": 138,
       "limit": 120,
-      "excess": 19,
+      "excess": 18,
       "accepted": {
         "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
@@ -4951,9 +4951,9 @@
     {
       "day": 19,
       "item": "minutes",
-      "value": 140,
+      "value": 137,
       "limit": 120,
-      "excess": 20,
+      "excess": 17,
       "accepted": {
         "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
@@ -4964,9 +4964,9 @@
     {
       "day": 20,
       "item": "minutes",
-      "value": 140,
+      "value": 134,
       "limit": 120,
-      "excess": 20,
+      "excess": 14,
       "accepted": {
         "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
@@ -5003,9 +5003,9 @@
     {
       "day": 25,
       "item": "minutes",
-      "value": 145,
+      "value": 139,
       "limit": 120,
-      "excess": 25,
+      "excess": 19,
       "accepted": {
         "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
@@ -5042,9 +5042,9 @@
     {
       "day": 28,
       "item": "minutes",
-      "value": 149,
+      "value": 144,
       "limit": 120,
-      "excess": 29,
+      "excess": 24,
       "accepted": {
         "reason": "見積もりの係数（Step ごとに 8 分＋1行 0.4 分、概念・use・Day ごとの上乗せ）では、写経のある Day4〜29（26 日）の合計 3207 分が枠 3120 分に収まらない。Flask・DB・認証の概念は前提の順に並ぶので Day4〜12 は1日3概念で埋まり、行が少ないまま時間が余る（meta.shape の minutes_left_on_other_days）。余った時間に回せる行は、どれもまだ教えていない概念を使う。行・概念・ファイルの上限と、各 Day の終わりにアプリが動くこと（前向きの参照 0）を守って全機能を入れると、後半の Day の時間だけが超える",
         "until": "Phase 3.8 の試作（Day01〜03 と1つの機能の Day）で Step ごとの時間を測り、係数を置き換えたら数え直す。それでも超える Day は Step を分けるか日割りを組み直す",
