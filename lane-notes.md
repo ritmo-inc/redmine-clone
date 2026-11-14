@@ -29,7 +29,8 @@ issues | prose checks prose1 + prose2 done, fixes applied, missue posting 9 SBIs
 OWNER (via 統括, plan manager-notes-20261114.md): design page https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ 「デザイン通りになるように全部作ること」 -> new ledger row DESIGN after open PRs; mdesign opening it (inventory to plan design/inventory.md). Note: app/ templates are copied into the lessons, so redesign touches app/ (plan:460 per-PR ask) and curriculum -> manager judges scope.
 OWNER ruling: 「CIはローカルで通れば通ったものとみなしていいよ」 -> LOCAL-CHECK on the merged head counts as checks passed.
 MANAGER 13:41Z bundle 2 (design): app already built from this artifact in #160 (roadmap.md:73-80; sources docs/design/claude-design/*.dc.html). Measure first. Tier A 7 artifact screens vs artifact (repo copy rendered locally, check equals artifact); Tier B other screens vs docs/design/design-spec.md + mock/ (chrome/tokens/parts). designdiff compare_design, one side-by-side PNG per screen in plan design/shots/. 0 diff = no PR. Fix rule: app/ + lessons in same PR, lowest layer first, structure changes back to manager. ASK-4 (design PRs to develop redeploy production) only if diff list has app/ change. ASK-1 (CI re-enable) WITHDRAWN. Order: 174 merge -> SBIs -> findings ledger -> O7 -> design comparison -> final report -> design fix PRs.
-174 | FIX | round 2 PASS (issuecomment-6878116015) but 書き方チェック failure: no 関連Issue; manager asked (rec. new PBI+SBI)
+174 | LAND | merged squash 179696c | head 8c5fd9a | checks latest all ok (書き方 fixed by body Refs #117, manager ruling) , local pytest 202 | review issuecomment-6878116015 | gate issuecomment-6878158686 | MERGED 13:44Z
+OPEN PRs now: 0 (besides NOTES #176)
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
 
 ## needs owner
