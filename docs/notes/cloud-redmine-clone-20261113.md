@@ -1,13 +1,18 @@
-DONE 2026-11-14T04:01Z — redmine-clone [cloud]
+DONE 2026-11-14T04:04Z — redmine-clone [cloud]
 
 ## waiting on owner / needs device
 
 | PR | 足りない物（持ち主だけが出せる） | おすすめ |
 |---|---|---|
 | #171（head `69965c47`） | must 1 件の修正を #171 のブランチへ入れること。修正は作って `docs/notes/patches/pr171-roadmap-162-163.patch` に置いた（`git apply` で当たる、2 行）。このセッションは指定のブランチにしか push できない | パッチを #171 のブランチに当てて push する（このセッションに許可を出すか、前のセッションが当てる）。その後に別のレビューを通して「merge #171」 |
-| #172（head `872eddaa`） | (1) 検査を #172 に入れる許可: `docs/notes/patches/pr172-check-body.patch`（check_day_budget.py に本文の照合 `body` を足し、自己テスト 6 件を追加）。develop では FATAL 22 件で落ち、#172 の head では通る。足した自己テスト 5 件は今の検査では落ち、パッチ後は 107/107 合格。(2) 本文の分を正にする判断。(3) `docs/notes/patches/pr172-meta-shape.patch`（meta.shape を 3183・281・218 に、説明文の 3207 を 3183 に。over[].accepted.reason の了承の文は変えていない） | (1)(3) 2 つのパッチを #172 のブランチに当てる。(2) 本文を正にする。over[].accepted.reason の「3207 分」は了承の記録なので残し、直すかは持ち主が決める |
+| #172（head `872eddaa`） | (1) 検査を #172 に入れる許可: `docs/notes/patches/pr172-check-body.patch`（check_day_budget.py に本文の照合 `body` を足し、自己テスト 6 件を追加）。develop では FATAL 22 件で落ち、#172 の head では通る。足した自己テスト 5 件は今の検査では落ち、パッチ後は 107/107 合格。(2) 本文の分を正にする判断。(3) `docs/notes/patches/pr172-meta-shape.patch`（meta.shape を 3183・281・218 に、説明文と over[].accepted.reason 14 件の「合計 3207 分」を 3183 に） | (1)(3) 2 つのパッチを #172 のブランチに当てる。(2) 本文を正にする。over[].accepted.reason の「3207 分」は了承の記録なので残し、直すかは持ち主が決める |
 | #155（head `03573796`） | 依頼で対象外。残すか閉じるかの判断 | 依頼の範囲外なので判断は持ち主に任せる |
 | #173（このノート） | 「merge #173」 | 検査はすべて緑（Semgrep 成功、mergeable clean）。マージしてよい |
+
+パッチの別レビュー（2026-11-14T04:04Z、パッチを書いていないエージェント）: pr171-roadmap-162-163 OK、pr172-check-body OK、pr172-meta-shape は初版が FIX（over[].accepted.reason 14 件の「合計 3207 分」が残っていた）→ 直して置き直し、check_day_budget 緑。roadmap の「食い違い無し」の元の記録は #163 の 2026-11-11 のコメント（https://github.com/ritmo-inc/redmine-clone/issues/163）。
+S19 の行: 依頼の決まり（一覧が issue にも確認のコメントにも無ければ、ノートにそう書いてこの行を止める）どおり止めた。見つかった不具合は #172 の 1 件だけで、その修正と検査は上のパッチまで済んでいる。
+
+起票の提案（追加）: [SBI] check_day_budget の body 検査の改善（`全部で約` を行の形で絞る、目次の行が書式に合わないときに理由を出す、同じ Day の本文が 2 つあるときに出す）。[SBI] meta.shape の 3 つの数を検査で検算する。
 
 CI の書き方チェック・公開内容チェックは draft だと skip する。draft を外すと有料の自動レビューが動くので、外すかどうかも持ち主が決める。
 
