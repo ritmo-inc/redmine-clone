@@ -24,7 +24,10 @@ REVIEW 172 FAIL must1 want2 at 9f890ac (comment 6877471961) -> FIX (m172)
 171 | LAND | merged squash 3dacc8a | head ba73e68 | checks 9 ok 1 neutral, local pytest 202 passed | review issuecomment-6877952684 | gate issuecomment-6877970241 | MERGED 13:28Z; follow-up: roadmap.md:44 sha note, :6 date (separate PR)
 172 | LAND | merged squash b3f8357 | head 16e67ec | checks 15 ok 1 neutral, local pytest 202 passed | review issuecomment-6877957792 | gate issuecomment-6877998960 | MERGED 13:30Z; follow-up wants -> tooling SBI
 174 | FIX | rev174 FAIL must1 (body ticket box) want1 (cancel-in-progress on pushes) at 0c4c3f8, issuecomment-6877974999 | m174 fixing
-issues | drafts in plan verification/issue-post/ (8 SBI + #175 body) | prose check prose1 running
+DECIDED | no GitHub Project board writes for the new SBIs | reason repo AGENTS.md (GitHub Project section): 盤への書き込みはユーザーに頼まれたときだけ; repo rule is stricter than the global one | revert: register on the board when asked
+issues | prose checks prose1 + prose2 done, fixes applied, missue posting 9 SBIs + #175 edit | drafts in plan verification/issue-post/ (8 SBI + #175 body) | prose check prose1 running
+OWNER (via 統括, plan manager-notes-20261114.md): design page https://claude.ai/artifact/NYi7RBgHWCS8pjRWfayrxZ 「デザイン通りになるように全部作ること」 -> new ledger row DESIGN after open PRs; mdesign opening it (inventory to plan design/inventory.md). Note: app/ templates are copied into the lessons, so redesign touches app/ (plan:460 per-PR ask) and curriculum -> manager judges scope.
+OWNER ruling: 「CIはローカルで通れば通ったものとみなしていいよ」 -> LOCAL-CHECK on the merged head counts as checks passed.
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
 
 ## needs owner
