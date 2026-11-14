@@ -1,0 +1,189 @@
+diff --git a/scripts/curriculum-qa/check_day_budget.py b/scripts/curriculum-qa/check_day_budget.py
+index f7f90ce..cbc43ca 100644
+--- a/scripts/curriculum-qa/check_day_budget.py
++++ b/scripts/curriculum-qa/check_day_budget.py
+@@ -50,6 +50,10 @@ Step の見積もり合計 120 分を上限にしている。これを超えた
+     master のこともあり、Render の Blueprint が枝を見つけられない）。
+ 12. 範囲の指定（range）: anchor と、2つ以上の Day に出るファイルの項目は unit か range を必ず持つ。
+     無いと、Day の間で行を付け替えても合計が同じなら通ってしまう。
++14. 本文との突き合わせ（body）: material/30days-curriculum/dayNN_*.md があれば、本文の Step の表
++    （`| Step N | 題 | M分 |`）の分の並びが steps の minutes と同じか、「全部で約 N 分」（無い Day は
++    「**合計時間**: 約 N 分」）が minutes_total と同じか。付録 appendix_01_*.md の目次の行の題・手を動かす時間・
++    全部の目安が、本文の見出し・合計時間・全部で約と同じか。数と決まった書き方の文字列が一致するかだけを見る。
+ 
+ モード:
+ - 既定（ゲート）: どれか1件でもあれば exit 1。Phase 3.6 の了承後と Phase 4 で使う。
+@@ -135,6 +139,12 @@ REGISTER = re.compile(r"register_blueprint\(\s*(\w+)")
+ RENDER = re.compile(r"render_template\(\s*['\"]([^'\"]+)['\"]")
+ JINJA_LOAD = re.compile(r"{%-?\s*(?:extends|include)\s+['\"]([^'\"]+)['\"]")
+ TEMPLATES = "app/templates/"
++CURRICULUM = "material/30days-curriculum"
++BODY_STEP = re.compile(r"^\| Step (\d+) \| .* \| (\d+)分 \|$", re.M)
++BODY_ALL = re.compile(r"全部で約 (\d+) 分")
++BODY_HAND = re.compile(r"^\*\*合計時間\*\*: 約 (\d+) 分", re.M)
++BODY_H1 = re.compile(r"^# Day (\d+): (.+)$", re.M)
++TOC_ROW = re.compile(r"^\| \[Day (\d+)\]\([^)]*\) \| (.*?) \| .*? \| (\d+) 分 \| (なし|\d+ 分) \|$", re.M)
+ 
+ Finding = tuple[str, Any, str]
+ 
+@@ -1338,6 +1348,64 @@ def check_tests(budget: dict[str, Any], repo: Path) -> list[Finding]:
+     return out
+ 
+ 
++def read_body(repo: Path, day: int) -> dict[str, Any] | None:
++    """Day の本文から、Step の表の分・全部で約・合計時間・見出しを読む。本文が無ければ None。"""
++    found = sorted((repo / CURRICULUM).glob(f"day{day:02d}_*.md"))
++    if not found:
++        return None
++    text = found[0].read_text(encoding="utf-8")
++    h1 = BODY_H1.search(text)
++    whole = BODY_ALL.search(text)
++    hand = BODY_HAND.search(text)
++    return {
++        "file": found[0].name,
++        "steps": [int(m.group(2)) for m in BODY_STEP.finditer(text)],
++        "all": int(whole.group(1)) if whole else None,
++        "hand": int(hand.group(1)) if hand else None,
++        "title": h1.group(2) if h1 and int(h1.group(1)) == day else None,
++    }
++
++
++def check_body(budget: dict[str, Any], repo: Path) -> list[Finding]:
++    """日割りの分と付録の目次が、学習者の読む本文の数と同じか（本文の無いチェックアウトでは見ない）。"""
++    out: list[Finding] = []
++    bodies: dict[int, dict[str, Any]] = {}
++    for d in budget["days"]:
++        b = read_body(repo, d["day"])
++        if b is None:
++            continue
++        bodies[d["day"]] = b
++        want = [int(s["minutes"]) for s in d["steps"]]
++        if b["steps"] != want:
++            out.append(("body", d["day"], f"{b['file']} の Step の表の分 {b['steps']} が steps の minutes {want} と違います"))
++        total = b["all"] if b["all"] is not None else b["hand"]
++        label = "全部で約" if b["all"] is not None else "合計時間"
++        if total is None:
++            out.append(("body", d["day"], f"{b['file']} に「全部で約 N 分」も「**合計時間**: 約 N 分」もありません"))
++        elif total != d.get("minutes_total"):
++            out.append(("body", d["day"], f"{b['file']} の{label} {total} 分が minutes_total {d.get('minutes_total')} と違います"))
++    tocs = sorted((repo / CURRICULUM).glob("appendix_01_*.md"))
++    if not tocs or not bodies:
++        return out
++    seen: set[int] = set()
++    for m in TOC_ROW.finditer(tocs[0].read_text(encoding="utf-8")):
++        day = int(m.group(1))
++        seen.add(day)
++        b = bodies.get(day)
++        if b is None:
++            continue
++        whole = None if m.group(4) == "なし" else int(m.group(4)[:-2])
++        if m.group(2) != b["title"]:
++            out.append(("body", day, f"目次の題「{m.group(2)}」が本文の見出し「{b['title']}」と違います"))
++        if int(m.group(3)) != b["hand"]:
++            out.append(("body", day, f"目次の手を動かす時間 {m.group(3)} 分が本文の合計時間 {b['hand']} 分と違います"))
++        if whole != b["all"]:
++            out.append(("body", day, f"目次の全部の目安 {m.group(4)} が本文の全部で約 {b['all']} 分と違います"))
++    for day in sorted(set(bodies) - seen):
++        out.append(("body", day, f"付録 {tocs[0].name} の目次にこの Day の行がありません"))
++    return out
++
++
+ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Finding], dict[str, Any]]:
+     budget = load(budget_path)
+     limits = limits_of(budget)
+@@ -1366,6 +1434,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
+     findings += check_tests(budget, repo)
+     findings += check_endpoints(budget, repo)
+     findings += check_forward(budget, repo)
++    findings += check_body(budget, repo)
+     return excess, findings, {"budget": budget, "limits": limits, "no_range": no_range, "accepted": notes}
+ 
+ 
+diff --git a/scripts/curriculum-qa/test_check_day_budget.py b/scripts/curriculum-qa/test_check_day_budget.py
+index d93cb90..6ce1538 100644
+--- a/scripts/curriculum-qa/test_check_day_budget.py
++++ b/scripts/curriculum-qa/test_check_day_budget.py
+@@ -199,6 +199,34 @@ def run(
+         return rc, kinds, out.getvalue() + err.getvalue()
+ 
+ 
++def body_md(day: int, title: str, steps: list[int], whole: int | None, hand: int) -> str:
++    rows = "\n".join(f"| Step {i} | s{i} | {m}分 |" for i, m in enumerate(steps, 1))
++    tail = f"全部で約 {whole} 分です。\n" if whole is not None else ""
++    return f"# Day {day}: {title}\n\n| Step | 内容 | 時間 |\n|---|---|---|\n{rows}\n\n{tail}\n**合計時間**: 約 {hand} 分です。\n"
++
++
++def toc_row(day: int, title: str, hand: int, whole: int | None) -> str:
++    w = "なし" if whole is None else f"{whole} 分"
++    return f"| [Day {day}](./day{day:02d}_x.md) | {title} | ゴール | {hand} 分 | {w} |"
++
++
++# base_budget の 3 日分（Day1 は Step 10・10 で minutes_total 22、Day2 は 5 で 8、Day3 は 30 で 30）に合う本文と目次。
++def body_files(**over: str) -> dict[str, str]:
++    cur = "material/30days-curriculum/"
++    files = {
++        **FILES,
++        cur + "day01_x.md": body_md(1, "一日目", [10, 10], 22, 20),
++        cur + "day02_x.md": body_md(2, "二日目", [5], 8, 5),
++        cur + "day03_x.md": body_md(3, "三日目", [30], None, 30),
++        cur + "appendix_01_目次.md": "\n".join(
++            [toc_row(1, "一日目", 20, 22), toc_row(2, "二日目", 5, 8), toc_row(3, "三日目", 30, None)]
++        )
++        + "\n",
++    }
++    files.update({cur + k: v for k, v in over.items()})
++    return files
++
++
+ def mutate(
+     fn: Callable[[dict[str, Any]], None],
+     totals: bool = True,
+@@ -1230,6 +1258,48 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
+         1,
+         {"sync"},
+     ),
++    # 本文との突き合わせ（body）
++    ("本文と目次が日割りと同じなら通る", base_budget(), body_files(), [], 0, set()),
++    (
++        "本文の Step の分が steps と違えば body",
++        base_budget(),
++        body_files(**{"day01_x.md": body_md(1, "一日目", [10, 12], 22, 22)}),
++        [],
++        1,
++        {"body"},
++    ),
++    (
++        "本文の全部で約が minutes_total と違えば body",
++        base_budget(),
++        body_files(**{"day02_x.md": body_md(2, "二日目", [5], 9, 5)}),
++        [],
++        1,
++        {"body"},
++    ),
++    (
++        "全部で約の無い Day は合計時間を minutes_total に当てる",
++        base_budget(),
++        body_files(**{"day03_x.md": body_md(3, "三日目", [30], None, 31)}),
++        [],
++        1,
++        {"body"},
++    ),
++    (
++        "目次の題が本文の見出しと違えば body",
++        base_budget(),
++        body_files(**{"appendix_01_目次.md": toc_row(1, "違う題", 20, 22) + "\n" + toc_row(2, "二日目", 5, 8) + "\n" + toc_row(3, "三日目", 30, None) + "\n"}),
++        [],
++        1,
++        {"body"},
++    ),
++    (
++        "目次に無い Day があれば body",
++        base_budget(),
++        body_files(**{"appendix_01_目次.md": toc_row(1, "一日目", 20, 22) + "\n" + toc_row(2, "二日目", 5, 8) + "\n"}),
++        [],
++        1,
++        {"body"},
++    ),
+     # 入口
+     (
+         "--material は未実装と出して 2",
