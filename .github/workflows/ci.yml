@@ -10,10 +10,10 @@ on:
 permissions:
   contents: read
 
-# なぜ: 置き換えられた PR の検査結果は最新コミットの判定に使えない。
+# なぜ: 置き換えられた PR の検査結果は最新コミットの判定に使えない。develop と main への push は、次のマージに打ち切られると検査が残らないので止めない。
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
