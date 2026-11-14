@@ -227,6 +227,12 @@ def body_files(**over: str) -> dict[str, str]:
     return files
 
 
+def without_body(name: str) -> dict[str, str]:
+    files = body_files()
+    del files["material/30days-curriculum/" + name]
+    return files
+
+
 def mutate(
     fn: Callable[[dict[str, Any]], None],
     totals: bool = True,
@@ -1288,6 +1294,38 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         "目次の題が本文の見出しと違えば body",
         base_budget(),
         body_files(**{"appendix_01_目次.md": toc_row(1, "違う題", 20, 22) + "\n" + toc_row(2, "二日目", 5, 8) + "\n" + toc_row(3, "三日目", 30, None) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次の手を動かす時間が本文の合計時間と違えば body（Day 19・23・30 で実際にずれた所）",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": "\n".join([toc_row(1, "一日目", 20, 22), toc_row(2, "二日目", 7, 8), toc_row(3, "三日目", 30, None)]) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次の全部の目安が本文の全部で約と違えば body",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": "\n".join([toc_row(1, "一日目", 20, 21), toc_row(2, "二日目", 5, 8), toc_row(3, "三日目", 30, None)]) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "目次が「なし」の Day に本文の全部で約があれば body",
+        base_budget(),
+        body_files(**{"appendix_01_目次.md": "\n".join([toc_row(1, "一日目", 20, None), toc_row(2, "二日目", 5, 8), toc_row(3, "三日目", 30, None)]) + "\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "ほかの Day の本文があるのに 1 日分の本文が無ければ body",
+        base_budget(),
+        without_body("day02_x.md"),
         [],
         1,
         {"body"},

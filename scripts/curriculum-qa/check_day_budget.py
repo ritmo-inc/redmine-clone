@@ -1370,9 +1370,11 @@ def check_body(budget: dict[str, Any], repo: Path) -> list[Finding]:
     """日割りの分と付録の目次が、学習者の読む本文の数と同じか（本文の無いチェックアウトでは見ない）。"""
     out: list[Finding] = []
     bodies: dict[int, dict[str, Any]] = {}
+    missing: list[int] = []
     for d in budget["days"]:
         b = read_body(repo, d["day"])
         if b is None:
+            missing.append(d["day"])
             continue
         bodies[d["day"]] = b
         want = [int(s["minutes"]) for s in d["steps"]]
@@ -1384,6 +1386,9 @@ def check_body(budget: dict[str, Any], repo: Path) -> list[Finding]:
             out.append(("body", d["day"], f"{b['file']} に「全部で約 N 分」も「**合計時間**: 約 N 分」もありません"))
         elif total != d.get("minutes_total"):
             out.append(("body", d["day"], f"{b['file']} の{label} {total} 分が minutes_total {d.get('minutes_total')} と違います"))
+    if bodies:
+        for day in missing:
+            out.append(("body", day, f"本文 day{day:02d}_*.md が見つかりません（ほかの Day の本文はあります）"))
     tocs = sorted((repo / CURRICULUM).glob("appendix_01_*.md"))
     if not tocs or not bodies:
         return out
