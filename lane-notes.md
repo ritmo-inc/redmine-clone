@@ -22,8 +22,9 @@ MANAGER decisions: develop merges confirmed for 171/172/174 (4-b); 174 outside l
 DECIDED | pass line (c) may run on the Mac or the WSL py3.14 env | reason run location is staffing (lead), manager's WSL pick came from an old Mac guard note; the rc and head are what count | revert: rerun on WSL
 REVIEW 172 FAIL must1 want2 at 9f890ac (comment 6877471961) -> FIX (m172)
 171 | LAND | merged squash 3dacc8a | head ba73e68 | checks 9 ok 1 neutral, local pytest 202 passed | review issuecomment-6877952684 | gate issuecomment-6877970241 | MERGED 13:28Z; follow-up: roadmap.md:44 sha note, :6 date (separate PR)
-172 | LAND | round 2 PASS (rev172b) at 16e67ec, REVIEW comment pending post | local pytest 202 passed
-174 | review | rev174 running at 0c4c3f8 | local pytest 202 passed
+172 | LAND | merged squash b3f8357 | head 16e67ec | checks 15 ok 1 neutral, local pytest 202 passed | review issuecomment-6877957792 | gate issuecomment-6877998960 | MERGED 13:30Z; follow-up wants -> tooling SBI
+174 | FIX | rev174 FAIL must1 (body ticket box) want1 (cancel-in-progress on pushes) at 0c4c3f8, issuecomment-6877974999 | m174 fixing
+issues | drafts in plan verification/issue-post/ (8 SBI + #175 body) | prose check prose1 running
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
 
 ## needs owner
