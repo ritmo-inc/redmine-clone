@@ -1,4 +1,22 @@
-DONE 2026-11-14T04:04Z — redmine-clone [cloud]
+PAUSED 2026-11-14T04:09Z — redmine-clone [cloud]（予算の判断で一時停止。RESUME か後継のセッションが続ける）
+
+## 一時停止の時点の状態
+
+済み:
+- #171 にパッチ（roadmap の次の一手 3・5）を push した。新しい head `6749475`。この head で ci-fast・pytest 202 passed・textlint・check_quality ALL PASS・zip-export rc0（sha256 `99697329…be2d`）
+- #172 に 2 つの commit を push した（`806d888` 本文照合の検査 body、`9f890ac` meta.shape と了承の理由の合計分）。新しい head `9f890ac`。同じ検査がすべて緑、check_day_budget の自己テスト 107/107
+- パッチの中身は、書いていないエージェントのレビューを通っている（下の「パッチの別レビュー」）
+
+途中:
+- 新しい head `6749475`（#171）・`9f890ac`（#172）を、書いていないエージェントがまだレビューしていない。PR のコメントもまだ書いていない
+- #172 の本文はまだ前の diff のまま（検査と meta.shape の commit が本文に無い）
+
+次の一手（この順）:
+1. 書いていないエージェントに #171 `6749475` と #172 `9f890ac` をレビューさせ、判定と head SHA を各 PR にコメントする
+2. #172 の本文の「変更内容」に 2 つの commit を足す（本文と diff を合わせる）
+3. must が 0 になったら、下の表の #171・#172 を「マージ可・持ち主の merge #N 待ち」に書き換える
+4. マージはしない。持ち主が「merge #N」と書いたときだけ
+
 
 ## waiting on owner / needs device
 
