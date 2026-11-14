@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %}
 {% block content %}
 <div class="page">
-  <h1 class="page-title mb-3"><span class="user-avatar me-2">{{ user.name[0] }}</span>{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
+  <h1 class="page-title mb-3"><span class="user-avatar me-2">{{ user.name[0] }}</span>{{ user.name }}<span class="status-badge status-{{ 'warning' if user.is_admin else 'info' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></h1>
   <p class="panel">メールアドレス: {{ user.email }}</p>
   {% if current_user.is_admin or current_user.id == user.id %}
   <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-secondary">編集</a>
