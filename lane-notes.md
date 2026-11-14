@@ -13,7 +13,14 @@ worktree /Users/kouiso/ghq/_lanes/rc-notes notes/redmine-clone (this file) | NOT
 manager spawned 12:50Z name rc-manager (fable high), scene a pending
 members 12:50Z: m171 (PR 171 prep), m172 (PR 172 prep, 12 vs 22), m174 (PR 174 local pytest), msweep (2.4 unpushed sweep)
 
+worktree /Users/kouiso/ghq/_lanes/rc-lead develop clean (.omc/ tool output only)
+worktree rc-w171 docs/refresh-roadmap-20261111 clean | rc-w172 fix/s19-minutes clean | rc-w172-dev detached develop clean | rc-wci ci/run-on-develop-prs clean
+worktree /Users/kouiso/ghq/ritmo-inc/redmine-clone chore/remove-custom-words | left: cdce00c (content merged as #152), branch ccr-2d4474a7-dcepn3 (upstream gone, ~12 commits, not checked), wip/session-sweep-20260706 c6b9dda (local backup of hook/devcontainer edits; not pushed: owner's own work, references a hook file not in the commit)
+DECIDED | wip/session-sweep-20260706 stays local, not pushed | reason owner's 07-06 backup of personal tooling, not this plan's work | revert: push it as wip/ branch
+FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
+
 ## needs owner
+- Figma token in the repo (.devcontainer/setup-mcp.sh): revoke it in Figma (needs his login). Recommendation: revoke; the lane can then open a PR that reads it from an env var instead.
 - O5: new GitHub and Render accounts for the Day18/Day24 checks (who creates them, when; otherwise S17 stays BLOCKED)
 - O7: only if needed by plan line 408 (1); decided by facts after S19
 
