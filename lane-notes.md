@@ -31,6 +31,8 @@ OWNER ruling: 「CIはローカルで通れば通ったものとみなしてい�
 MANAGER 13:41Z bundle 2 (design): app already built from this artifact in #160 (roadmap.md:73-80; sources docs/design/claude-design/*.dc.html). Measure first. Tier A 7 artifact screens vs artifact (repo copy rendered locally, check equals artifact); Tier B other screens vs docs/design/design-spec.md + mock/ (chrome/tokens/parts). designdiff compare_design, one side-by-side PNG per screen in plan design/shots/. 0 diff = no PR. Fix rule: app/ + lessons in same PR, lowest layer first, structure changes back to manager. ASK-4 (design PRs to develop redeploy production) only if diff list has app/ change. ASK-1 (CI re-enable) WITHDRAWN. Order: 174 merge -> SBIs -> findings ledger -> O7 -> design comparison -> final report -> design fix PRs.
 174 | LAND | merged squash 179696c | head 8c5fd9a | checks latest all ok (書き方 fixed by body Refs #117, manager ruling) , local pytest 202 | review issuecomment-6878116015 | gate issuecomment-6878158686 | MERGED 13:44Z
 OPEN PRs now: 0 (besides NOTES #176)
+184 | review | follow-up docs PR for 171 wants (roadmap sha note, date, develop state) head 6c2ecc4 | rev184 running
+MANAGER 13:50Z bundle 3: icons keep Bootstrap Icons (artifact note + spec:26,174,179), verify live tile 01; ユーザー nav keep (hanako is admin in tour); Tier B reference = tokens + tile 00 + spec §12, mock/ not structural; no app/ change -> ASK-4 not sent, no design issue; finish 16/16 Tier B + tour-data re-shoot + figdiff retry (mcompare).
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
 
 ## needs owner
