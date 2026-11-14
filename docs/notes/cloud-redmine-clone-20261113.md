@@ -2,6 +2,15 @@
 
 新しい記録を上に書く。マージはしない（持ち主が「merge #N」と書いたときだけ）。
 
+## 2026-11-14T03:55Z（訂正）
+
+件数: a 0 / b 1（#171）/ c 1（#172）/ d 0。対象外 1（#155）。どちらも「マージ不可（must 未解決）」。前の版の表の「MERGE-WITH-FOLLOWUP」はこの意味に読み替える。
+
+- 取り下げ: 「#163 の照合は古い画像」は誤り。照合したブランチ ccr-4b857f40-nu5lp8 の先頭（#166 の head `7eaf02fb`）の Day06・07 の画像は develop と同じ blob。起票の提案から外し、#171 のコメントも直した。
+- 訂正: #172 の meta.shape は自分で計算し直した。develop は 3207・303 で実値と一致、head の実値は 3183・281（前の版の 279 は誤り）、minutes_left_on_other_days は 216 → 218。
+- 付録 01 の照合は 30 行すべてに当たったことを確かめた。
+- S19 で探した範囲: open・closed の issue と PR を「動作確認」「不具合」で検索した。2026-11-11 より後の不具合の一覧は #172 の本文だけだった。
+
 ## 2026-11-14T03:50Z
 
 件数: a（マージ可・持ち主待ち）0 / b（ここで直せる）1 / c（持ち主の判断が要る）1 / d（死んだ・置き換え済み）0。対象外 1（#155）。
@@ -25,8 +34,7 @@
 
 ### 起票の提案（このセッションでは起票していない）
 
-- [SBI] day-budget.json の meta.shape を実値に直す: minutes_needed 3207（Day4〜29 の実合計 3183）、minutes_over_total 303（279）、minutes_left_on_other_days、説明文と over[].accepted.reason の「3207 分」。develop では合っていて、#172 でずれる。#172 の中で直すのが筋。
-- [SBI] #163 の画面画像の照合をやり直す: 照合したのは 3c8325e の画像で、develop の Day06 `top-page.png`・Day07 `error-404.png` はその後 #166 で撮り直されていて blob が違う（Day10 `source.png` は同じ）。
+- [SBI] day-budget.json の meta.shape を実値に直す: minutes_needed 3207（Day4〜29 の実合計 3183）、minutes_over_total 303（281）、minutes_left_on_other_days、説明文と over[].accepted.reason の「3207 分」。develop では合っていて、#172 でずれる。#172 の中で直すのが筋。
 - [SBI] 本文の Step 表と day-budget.json の突き合わせ検査を check_day_budget.py に足す（上の質問 1 の A）。
 
 ### 確かめ方のメモ
