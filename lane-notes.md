@@ -32,6 +32,9 @@ MANAGER 13:41Z bundle 2 (design): app already built from this artifact in #160 (
 174 | LAND | merged squash 179696c | head 8c5fd9a | checks latest all ok (書き方 fixed by body Refs #117, manager ruling) , local pytest 202 | review issuecomment-6878116015 | gate issuecomment-6878158686 | MERGED 13:44Z
 OPEN PRs now: 0 (besides NOTES #176)
 184 | LAND | merged squash 9aa6b9b | head 6c2ecc4 | checks 9 ok 1 neutral, local lint+node tests | review issuecomment-6878234216 | gate issuecomment-6878249695 | MERGED 13:52Z
+MANAGER 13:55Z bundle 4: icons KEEP final (Bootstrap Icons; lessons type bi classes); Tier A leftovers keep; Tier B defects: a) emoji in comment/search labels (.py), b) time_tracking input width, c) user detail 「(Admin)」+ initial; d) overdue row keep; e) 403/404 icon keep. b+c one SBI + one PR (ASK-4 before merge); a) with #182's PR (own ask).
+DECIDED | emoji item a) filed as its own SBI instead of editing #182 | reason psp rule: never edit a filed SBI | revert: close the new SBI and comment on #182
+S19 done, S22 done, S23 done; remainder AGENT_ACTIONABLE=0 (S11,S17,S20,S21 wait on S10/O5)
 issues filed 177-183, 185, 186 (9 SBIs under #175); findings.tsv filed 63 fixed 22 not-filed 1; S22 done; O7 measured 要る (fixed 22, 8 files) -> owner ASK-2
 MANAGER 13:50Z bundle 3: icons keep Bootstrap Icons (artifact note + spec:26,174,179), verify live tile 01; ユーザー nav keep (hanako is admin in tour); Tier B reference = tokens + tile 00 + spec §12, mock/ not structural; no app/ change -> ASK-4 not sent, no design issue; finish 16/16 Tier B + tour-data re-shoot + figdiff retry (mcompare).
 FINDING 12:55Z | a Figma personal access token sits in .devcontainer/setup-mcp.sh on origin/develop (since commit e090762, 2025-11). Not in the learner ZIP (scaffold-manifest.json:295 excludes .devcontainer/**). Validity not checked. Value not copied anywhere.
