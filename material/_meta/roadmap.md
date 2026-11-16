@@ -106,8 +106,14 @@
 6. **セット公開の関門**: 教材・skill・検査道具を他の教材づくりの仕組み（edu-creator）へ組み込む作業は、この関門を通るまで redmine-clone の skill・検査道具・ファイルを
    動かさない・消さない（コピーで進める）。**関門はまだ通っていない**。通ったと数えるのは、次の 3 つがそろった時だけ（`develop` の先頭での手元の検査は関門ではない）:
    (a) 本番の course-library から、買った人と同じ道で、商品の合言葉を使って最新の ZIP を実際に 1 回落とした記録（日時・版・ZIP の sha256）
-   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は `v0.2.1`）の版と同じ。2026-11-11 時点で目録は 30 行目が `0.1.0` のままで、まだ一致していない（2026-11-14 に再確認しようとしたが、course-library の repo をこの環境から読めず、未確認）
+   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は `v0.2.1`）の版と同じ。
+       2026-11-16 に確認: course-library 側の作業ブランチで目録は `0.2.1` を指し、`gh release` 側と一致（本番サイトへ出るのは
+       そのブランチのマージと verify.yml の deploy が済んでから）
    (c) course-library の公開前検査の、この商品の分が通った出力
+   なお配置→昇格の動線は 2026-11-16 に接続済み: deploy-r2.yml が正式版（workflow_dispatch または main push）の配置後に
+   course-library へ `repository_dispatch(product-release)` を送り、向こうの promote-product.yml が manifest 更新 PR を起票する。
+   通知の資格情報（APP_ID/APP_PRIVATE_KEY か COURSE_LIBRARY_TOKEN）はこのリポジトリには未設定なので、入るまでは
+   run summary に手動実行コマンドが出る形（リリース自体は失敗しない）
 7. **動作確認**: Windows・macOS の実機と Render 側（下の「まだ確かめていない物」）。実機と Render は、磯貝さんの機械とアカウントが要る
 8. **人の試し読み**: 事前知識の無い人に Day01 から読んでもらい、詰まった所・かかった時間を記録する（L1a〜L1d と同じ線）
 9. 判断待ちの物（下）が決まるまで、権限の設定（`.claude/settings.json`）・本番・develop へのマージは動かさない
