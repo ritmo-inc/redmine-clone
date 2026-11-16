@@ -103,7 +103,7 @@ Cookie の設定は今日の画面とつながっていません。Day 10 でロ
 ModuleNotFoundError: No module named 'app.routes.task'
 ```
 
-`app.routes.task` モジュールがまだ存在しないため出るエラーで、いま足した `import` の行まで実行が届いた印でもあります。次の Step 2 でファイルを作れば消えます。
+`app.routes.task` モジュールがまだ存在しないため出るエラーです。いま足した `import` の行まで実行が届いた印でもあります。次の Step 2 でファイルを作れば消えます。
 
 #### 確認ポイント
 
@@ -228,7 +228,7 @@ def detail(task_id):
     )
 ```
 
-`/<int:task_id>/` の `<int:task_id>` は、URL のその位置にある数字を整数に変えて引数 `task_id` で受け取る書き方です。`/tasks/1/` を開くと `task_id` に `1` が渡ってきます。
+`/<int:task_id>/` の `<int:task_id>` は URL のその位置にある数字を整数に変えて引数 `task_id` で受け取る書き方です。`/tasks/1/` を開くと `task_id` に `1` が渡ってきます。
 
 処理は上から 3 段です。
 
