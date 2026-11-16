@@ -137,7 +137,7 @@ git init -b main
 git status
 ```
 
-`git status` は「前の記録から何が変わったか」を表示する命令です。1 行目の `On branch main` は「今は `main` というブランチに記録している」という意味です。まだ 1 回も記録していません。だから次のように全部のファイルが `Untracked files`（まだ記録に入れたことの無いファイル）に並びます。
+`git status` は「前の記録から何が変わったか」を表示する命令です。1 行目の `On branch main` は、いま `main` ブランチに記録している状態を表します。まだ 1 回も記録していないので、次のように全部のファイルが `Untracked files`（まだ記録に入れたことの無いファイル）に並びます。
 
 ```text
 On branch main
