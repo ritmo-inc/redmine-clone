@@ -531,7 +531,7 @@ jinja2.exceptions.TemplateAssertionError: No filter named 'nl2br'.
 >>> exit()
 ```
 
-`No filter named 'nl2br'.` は「`nl2br` という名前のフィルターがありません」という意味です。Jinja は読むときに使っているフィルターが全部あるかを確かめます。`nl2br` と `format_time` は Jinja に無い名前です。Step 4 で作るまではこのエラーが出ます。
+`No filter named 'nl2br'.` は `nl2br` の名前で登録されたフィルターが見当たらないときのエラーです。Jinja はテンプレートを読む段階で使われているフィルターがそろっているか調べます。`nl2br` と `format_time` は Jinja に無い名前です。Step 4 で作るまではここで止まります。
 
 このエラーが出たことはファイルの文法が正しく読めた印でもあります。`{% endblock %}` の閉じ忘れがあれば `nl2br` を調べる前の段階で `TemplateSyntaxError` が出ます。
 

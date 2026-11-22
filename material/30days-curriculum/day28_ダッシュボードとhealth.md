@@ -259,7 +259,7 @@ def _get_general_stats(user_id: int) -> Dict[str, Any]:
 
 `get_user_dashboard_data` の関数の下に 2 行空けて書きます。
 
-`func.count(Task.id)` は今日の 4 枚の札のうち 3 枚の数を出す道具です。SQL（データベースに頼みごとをするための言葉）の `count` を呼んで条件に合う行の数を数えます。`db.select(func.count(Task.id))` は「タスクの行を取ってくる」ではなく「タスクの行の数を 1 つ返す」問い合わせになります。
+`func.count(Task.id)` は今日の 4 枚の札のうち 3 枚の数を出す道具です。SQL（データベースへ命令を送る言葉）の `count` を呼んで条件に合う行の数を数えます。`db.select(func.count(Task.id))` は「タスクの行を取ってくる」ではなく「タスクの行の数を 1 つ返す」問い合わせになります。
 
 `db.session.scalar(…)` は問い合わせの結果の最初の 1 つの値だけを返します。Day 9 の `scalars().all()` は行をリストで返しました。`scalar` は数を 1 つ返す問い合わせに使います。
 
