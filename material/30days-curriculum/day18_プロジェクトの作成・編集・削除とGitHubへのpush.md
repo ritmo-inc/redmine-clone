@@ -171,6 +171,7 @@ GitHub のリポジトリの画面を開き直すと、`app` や `config.py` が
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `error: remote origin already exists.` | `git remote add` を 2 回打った | `git remote set-url origin <URL>` で URL を打ち直す |
+| `fatal: 'origin' does not appear to be a git repository` | `git remote add origin <URL>` を打つ前に `git push` を打った | `git remote add origin <URL>` を打ってから `git push -u origin main` を打ち直す |
 | `! [rejected]` と `(fetch first)` を含む行 | リポジトリを作るときに README などを追加した | GitHub のリポジトリの `Settings` の最下部の `Delete this repository` で消し、何も追加せずに作り直す |
 | `fatal: Authentication failed for` で始まる文 | macOS でトークンではなくパスワードを入れた。またはトークンの `repo` にチェックが無い | トークンを作り直し、`git push -u origin main` を打ち直して新しいトークンを貼る |
 | Windows で `fatal: Authentication failed for` で始まる文 | Git Credential Manager の画面を閉じた、ブラウザで許可を押さなかった、または前に覚えさせた古い認証が残っている | スタートメニューで「資格情報マネージャー」を開き、「Windows 資格情報」の一覧に `git:https://github.com` があれば「削除」を押す。`git push -u origin main` を打ち直し、出た画面で `Sign in with your browser` からやり直す |
@@ -778,7 +779,7 @@ To https://github.com/<ユーザー名>/redmine-clone.git
    b1a3d19..92a787f  main -> main
 ```
 
-Step 1 で `-u` を付けたので送り先を書かずに `git push` だけで送れました。`b1a3d19..1309320` は「GitHub の `main` をこの記録からこの記録まで進めた」という意味です。7 文字の英数字はあなたの画面と違います。
+Step 1 で `-u` を付けたので送り先を書かずに `git push` だけで送れました。`b1a3d19..92a787f` は「GitHub の `main` をこの記録からこの記録まで進めた」という意味です。7 文字の英数字はあなたの画面と違います。
 
 ```mermaid
 flowchart LR

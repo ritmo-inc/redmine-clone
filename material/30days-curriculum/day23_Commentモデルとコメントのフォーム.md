@@ -901,13 +901,13 @@ git commit -m "Comment モデルとコメントのフォーム"
 
 ```text
 [main 38080e5] Comment モデルとコメントのフォーム
- 6 files changed, 137 insertions(+)
+ 6 files changed, 139 insertions(+)
  create mode 100644 app/forms/comment.py
  create mode 100644 app/models/comment.py
  create mode 100644 migrations/versions/283fa9b063d9_add_comments_table.py
 ```
 
-`[main` の後ろの 7 文字と、記録のファイルの番号は、あなたの画面では違う文字になります。GitHub（記録をインターネット上に置いておくサービス）にも送るときは `git push` を打ちます（Day 18 と同じ命令です）。
+`[main` の後ろの 7 文字と、記録のファイルの番号は、あなたの画面では違う文字になります。`139 insertions` の数も少し変わることがあります。移行のファイル（`migrations/versions/` の中のファイル）はあなたが `flask db migrate` で作るので、行数がこの例と前後します。GitHub（記録をインターネット上に置いておくサービス）にも送るときは `git push` を打ちます（Day 18 と同じ命令です）。
 
 #### 確認ポイント
 

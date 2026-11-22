@@ -56,6 +56,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 
 | 用語 | 意味 | 初めて説明した Day |
 |---|---|---|
+| `abort(番号)` | ビュー関数の途中で処理を止め、番号のエラーの画面を返す関数 | Day 25 |
 | Alembic | Flask-Migrate が中で使っている、記録を書いて当てる部品 | Day 9 |
 | `any()` | 関係の相手の中に、条件に合う行が 1 つでもあるかを見る探す条件 | Day 17 |
 | `app.debug` | `--debug` を付けて起動したときに `True` になる値 | Day 7 |
@@ -63,18 +64,19 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `@app.template_filter` | 自分で書いた関数をフィルターとして Jinja に登録するデコレーター | Day 17 |
 | `as` | 読み込む名前に別の名前を付ける書き方。`from sqlalchemy import Enum as SQLAlchemyEnum` | Day 16 |
 | `back_populates` | 2 本の `relationship` を対にする引数。片方を変えると、もう片方も合わせて変わる | Day 14 |
-| Blueprint | URL を受け持つ関数を機能ごとにまとめた入れ物。`app.register_blueprint` でアプリに登録する | Day 6 |
+| Blueprint | URL を受け持つ関数を機能ごとにまとめた入れ物。`app.register_blueprint` でアプリに登録する | Day 5 |
 | `buildCommand` | 新しいコードを受け取ったときに 1 回流す、部品を入れる命令 | Day 24 |
 | `cascade="all, delete-orphan"` | `relationship` に書く指定。親（プロジェクト）を SQLAlchemy で消すとき、子（タスク）も一緒に消す | Day 16 |
 | `case((条件, 1), else_=0)` | 行ごとに、条件に合えば 1、合わなければ 0 の値を作る | Day 28 |
 | class | タグに付ける名前。Bootstrap はこの名前で見た目を決める | Day 3 |
-| `coerce=int` | 届いた文字を数に直す `SelectField` の指定 | Day 15 |
+| `coerce=int` | 届いた文字を数に直す `SelectField` の指定 | Day 11 |
 | commit | その時点のファイルを 1 回分の記録として残す操作。`git commit -m "一言"` で行う | Day 4 |
 | Cookie | ブラウザがサイトごとに預かる小さなデータ。同じサイトへのリクエストに毎回付けて送られる | Day 5 |
 | CSRF | 別のサイトから、ログイン中の人のブラウザにリクエストを偽って送らせる攻撃 | Day 11 |
 | CSRF トークン | 自分の画面にだけ入れる合言葉。`form.hidden_tag()` が見えない入力欄として出す | Day 12 |
-| `csrf_token()` | CSRF の合言葉の文字を返す、テンプレートで使える関数。フォームクラスを使わない画面で `<input type="hidden">` に入れる | Day 13 |
+| `csrf_token()` | CSRF の合言葉の文字を返す、テンプレートで使える関数。フォームクラスを使わない画面で、見えない入力欄に入れる | Day 13 |
 | `CSRFProtect` | アプリに届く POST を全部、ビュー関数より先に確かめる部品。合言葉が無ければ 400 で断る | Day 12 |
+| CSS の変数 | `:root` に `--名前: 値;` で色などの値を置き、`var(--名前)` で読み出す書き方。値を 1 か所変えると、読み出している全部の場所が変わる | Day 30 |
 | `current_user` | 今のリクエストのユーザー。ログインしていなければ `AnonymousUserMixin` | Day 10 |
 | `current_user.is_admin` | ログイン中の人が管理者なら `True`。ビューの入口とテンプレートの出し分けの両方で使う | Day 17 |
 
@@ -90,7 +92,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `db.session.add_all` | リストに入れたものをまとめて `add` するメソッド | Day 16 |
 | `db.session.scalar` | 問い合わせの結果の最初の値を 1 つだけ返す。件数のような 1 つの数を受け取るときに使う | Day 28 |
 | `db.Table` | クラスを作らずに表の形だけを決める書き方 | Day 15 |
-| `default=datetime.utcnow` | 保存のときに値が無ければ、その時の日時を入れる。`()` を付けずに関数を渡す | Day 23 |
+| `default=datetime.utcnow` | 保存のときに値が無ければ、その時の日時を入れる。`()` を付けずに関数を渡す | Day 8 |
 | Enum | 選べる値を名前つきで固定するクラス。一覧に無い値は `ValueError` になる | Day 15 |
 | Enum 列 | 決まった一覧の値しか入れられない列。`SQLAlchemyEnum(TaskStatus)` で作る。表には値の名前（`TODO`）が入る | Day 16 |
 | `.env` | 環境変数にする `名前=値` を書いたファイル。`.gitignore` で記録から外す | Day 5 |
@@ -102,7 +104,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `**filters` | 辞書の中身を、名前つきの引数に広げて渡す書き方 | Day 25 |
 | `flash(文, 種類)` | 次に表示する画面に 1 回だけ出す知らせを積む関数。2 つ目の引数が知らせの種類（`success`・`info`・`warning`・`error`） | Day 12 |
 | `flask db init`・`migrate`・`upgrade` | 記録の置き場を作る・モデルと表の差を記録する・記録を表に当てる命令 | Day 9 |
-| `flask routes` | アプリが受け付ける URL と、受け持つビュー関数（エンドポイント）の一覧を出す命令 | Day 4 |
+| `flask routes` | アプリが受け付ける URL と、受け持つビュー関数の一覧を出す命令 | Day 4 |
 | `flask run --debug` | アプリを開発用の動き方で起動する命令。保存し直すと自動で起動し直す | Day 4 |
 | `flask shell` | `create_app` でアプリを作ってから開く対話モード。`db` とモデルのクラスがすぐ使える | Day 9 |
 | `FloatField` | 小数を受け取るフォームの入力欄。HTML では `type="number"` になる | Day 26 |
@@ -119,14 +121,15 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | 用語 | 意味 | 初めて説明した Day |
 |---|---|---|
 | `generateValue` | Render が乱数の値を作って、環境変数に入れる書き方 | Day 24 |
-| Git | ファイルの変更を記録する道具 | Day 4 |
+| Git | ファイルの変更を記録する道具 | Day 3 |
 | `git add` | 次の記録に入れるファイルを選ぶ命令 | Day 4 |
 | `git push` | 手元にあってリモートに無い commit を送る命令。`-u` で送り先を覚えさせる | Day 18 |
-| GitHub | Git の記録をインターネット上で預かるサービス | Day 18 |
+| GitHub | Git の記録をインターネット上で預かるサービス | Day 17 |
 | `.gitignore` | 記録に入れないファイルの一覧 | Day 4 |
 | `group_by` | 同じ値の行を 1 つの組にまとめ、組ごとに数えられるようにする | Day 28 |
 | gunicorn | 公開したアプリへのリクエストを受け、ワーカーに配る Web サーバー | Day 14 |
 | `hasattr` | 値にその名前の属性があるかを `True` か `False` で返す関数 | Day 19 |
+| `healthCheckPath` | `render.yaml` に書ける Render の設定。書いた URL を Render が新しい版のヘルスチェックに使う | Day 28 |
 | `HiddenField` | 画面に見えないが、ボタンを押すと一緒に送られる入力欄 | Day 23 |
 | `ilike` | 部分一致の条件。英字の大文字と小文字を区別しない。`%` は「何文字でもよい」の印 | Day 21 |
 | `in_` | 列の値がリストのどれかに入っている、という条件 | Day 21 |
@@ -148,10 +151,10 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 
 | 用語 | 意味 | 初めて説明した Day |
 |---|---|---|
-| `Markup` | 「安全な HTML」の印を付けた文字。Jinja はエスケープせずに出す | Day 11 |
+| `Markup` | 「この文字は HTML の印として扱ってよい」と印を付けた文字。Jinja は中身を変えずにそのまま出す | Day 11 |
 | `meta={"csrf": False}` | そのフォームだけ、合言葉（`csrf_token`）の確かめを外す指定 | Day 11 |
 | `method="GET"` のフォーム | 入力した値を URL の後ろに `?名前=値` の形で付けて開くフォーム | Day 21 |
-| `next` | `@login_required` が回すときに付ける、元の行き先の URL。ログインの後、このサイトの中のパスのときだけそこへ送る | Day 12 |
+| `next` | ログイン画面へ回すときに付ける、元の行き先の URL。ログインの後、このサイトの中のパスのときだけそこへ送る | Day 12 |
 | `notin_` | 「値がリストに入っていない」という検索の条件。`in_` の逆 | Day 22 |
 | `NumberRange` | 数が `min` 以上 `max` 以下かを確かめるフォームの決まり | Day 26 |
 | `obj=` | フォームの入力欄の最初の値を、オブジェクトの同じ名前の属性から取る指定 | Day 18 |
@@ -165,7 +168,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `POETRY_VIRTUALENVS_CREATE` | `false` にすると、Poetry が `.venv` を作らず、動いている Python へ部品を入れる | Day 24 |
 | PostgreSQL | サーバーで動かすデータベース。アプリはネットワーク越しに URL で接続する | Day 12 |
 | `progress` と `progress-bar` | Bootstrap の進み具合の帯。内側の帯が `width` の割合まで伸びる。色の class が無くても、配布の `tokens.css` が緑にそろえる | Day 17 |
-| `project.members.append` / `remove` | 中間テーブルに組の行を足す・消す書き方。`commit` で書き込まれる | Day 15 |
+| `project.members.append` / `remove` | 中間テーブルに組の行を足す・消す書き方。`commit` で書き込まれる | Day 22 |
 | `@property` | メソッドを `()` 無しの属性のように読ませるデコレーター | Day 15 |
 | Python install manager | Windows で Python の版を入れ分ける道具。`py` 命令を用意する | Day 1 |
 | `PYTHON_VERSION`・`POETRY_VERSION` | Render で使う Python と Poetry の版を決める環境変数 | Day 24 |
@@ -176,6 +179,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `render.yaml` | Render に渡す、本番の作り方と起動のしかたを書いた YAML のファイル | Day 24 |
 | `render_kw` | フォームの入力欄の HTML に付ける属性（`rows`・`placeholder` など）を渡す辞書 | Day 11 |
 | `render_template` | `app/templates` の中のファイルを読み、`{% %}` と `{{ }}` を実行した結果の HTML を返す関数 | Day 6 |
+| `replace()` | 日時の一部（時・分・秒など）を入れ替えた、新しい日時を返すメソッド | Day 29 |
 | `request.args` | URL の `?` の後ろ（クエリ文字列）の値の一覧。`type=int` で数に直し、`getlist` で同じ名前の値を全部取る | Day 11 |
 | `request.form` | POST で送られてきた入力欄の値の一覧。`["email"]` や `.get("email")` で取り出す | Day 11 |
 | `request.form.get(名前, 既定値)` | 送られたフォームの欄の値を読む。欄が無ければ既定値を返す | Day 20 |
@@ -192,13 +196,13 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `SECRET_KEY` | Cookie の署名に使う鍵。人に見せない | Day 5 |
 | `selectattr` | リストから、属性が条件に合うものだけを残す Jinja のフィルター | Day 22 |
 | `selected` | `<option>` を初めから選ばれた状態にする印 | Day 21 |
-| `SelectField` | 選択肢から選ぶ欄。`choices` に `(送る値, 画面の文字)` の組を並べる。送られた値がこの中にあるかをフォームが確かめる | Day 15 |
+| `SelectField` | 選択肢から選ぶ欄。`choices` に `(送る値, 画面の文字)` の組を並べる。送られた値がこの中にあるかをフォームが確かめる | Day 11 |
 | `SESSION_COOKIE_SECURE` | `True` にするとログインの Cookie に Secure の印が付き、ブラウザが HTTPS の通信でしか送らなくなる設定 | Day 19 |
 | SQL | データベースに送る命令の言葉。`SELECT count(*) FROM task` のように書く | Day 8 |
 | `startCommand` | サーバーを起動するたびに流す命令。Day 24 では `flask db upgrade` の後に gunicorn | Day 24 |
 | `__str__` | `str(…)` で文字に直したときの形を決めるメソッド | Day 15 |
 | `strftime` | 日時を `'%Y-%m-%d'` などの決まった形の文字にするメソッド | Day 13 |
-| `sum()` | 並んだ数を全部足す関数 | Day 29 |
+| `sum()` | 並んだ数を全部足す関数 | Day 17 |
 | `super().__init__(…)` | 継ぐ元のクラスの `__init__` を呼ぶ書き方 | Day 20 |
 | `TaskPriority(2)` | 値から Enum を引く書き方。`TaskPriority.MEDIUM` が返る | Day 16 |
 | `Text` | 長さの上限を決めない文字の列の型 | Day 14 |
@@ -208,7 +212,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | Traceback | エラーの知らせ。最後の行にエラーの種類と理由が書いてある | Day 1 |
 | URL | ページの住所。スキーム・ホスト・ポート・パスでできている | Day 3 |
 | `url_for("エンドポイント")` | エンドポイントの名前から URL を作る関数 | Day 12 |
-| `url_prefix` | Blueprint の URL の頭にそろえて付ける文字。Day 17 では `/projects` | Day 17 |
+| `url_prefix` | Blueprint の URL の頭にそろえて付ける文字。Day 17 では `/projects` | Day 6 |
 | `user_loader` | セッションの番号から `User` を取り出す関数を登録するデコレーター | Day 10 |
 | `UserMixin` | `is_authenticated`・`is_active`・`is_anonymous`・`get_id` を `User` に用意する部品 | Day 10 |
 | `users.pages` / `users.page` / `users.iter_pages()` | 全部のページの数、今のページの番号、リンクに並べるページの番号 | Day 25 |
@@ -245,11 +249,11 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | 型ヒント | `Mapped[int]` や `-> str` のように、値の型を書いておく印。動きは変えない | Day 7 |
 | カレントディレクトリ | ターミナルが今いるフォルダ。`pwd` で表示し、`cd` で移る | Day 1 |
 | 環境変数 | プログラムを起動した側から渡す名前付きの値。`os.environ` で読む | Day 5 |
-| 関数 | `def` で名前を付けた命令のまとまり。呼び出すと中身が実行される | Day 2 |
+| 関数 | `def` で名前を付けた命令のまとまり。呼び出すと中身が実行される | Day 1 |
 | キーワード引数 | `done=True` のように名前を書いて渡す引数 | Day 2 |
 | クエリ文字列 | URL の `?` より後ろの `名前=値` の並び。`request.args` で読む | Day 11 |
 | クラス | 属性（名前の付いた値）と関数をひとまとめにする入れ物。`class 名前:` で作る | Day 5 |
-| 継承 | `class 子(親):` と書き、親のクラスの属性と関数を子が受け継ぐこと | Day 8 |
+| 継承 | `class 子(親):` と書き、親のクラスの属性と関数を子が受け継ぐこと | Day 6 |
 
 ## さ行
 
@@ -282,13 +286,13 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | ダッシュボード | 自分に関係する数と一覧を、ひと目で見られるようにまとめた画面 | Day 28 |
 | タプル（`tuple`） | `()` で囲んで値を並べる型。後から中身を変えられない | Day 7 |
 | 中間テーブル | 多対多の組を 1 行ずつ書く表。Day 15 の `project_members` | Day 15 |
-| データベース | 表の形でデータを残しておく場所。このアプリの手元では SQLite のファイル `instance/site.db` | Day 8 |
+| データベース | 表の形でデータを残しておく場所。このアプリの手元では SQLite のファイル `instance/site.db` | Day 2 |
 | テーブル・行・列 | データベースの表、表の横 1 行（1 件分）、縦 1 列（1 項目） | Day 8 |
 | デコレーター | `@` で始まり、すぐ下の関数に役目を付け足す行。`@main_bp.route("/")` は関数を `/` の受け持ちにする | Day 6 |
 | デプロイ | 書いたコードを本番のサーバーに置いて動かすこと | Day 24 |
-| テンプレート | 外枠に中身を差し込んで HTML を作るファイル。`base.html` がその 1 つ | Day 3 |
+| テンプレート | 外枠に中身を差し込んで HTML を作るファイル。`base.html` がその 1 つ | Day 5 |
 | テンプレートフィルター | `{{ 値\|名前 }}` の形で、画面に出す前の値を作り変える関数 | Day 17 |
-| トークン | GitHub が発行する長い合言葉。macOS で Git の送信のパスワードの代わりに使う | Day 18 |
+| トークン | GitHub が発行する長い合言葉。macOS で Git の送信のパスワードの代わりに使う | Day 12 |
 | 独自の例外 | `Exception` を継いで自分で作った例外のクラス。名前で種類を見分けられる | Day 20 |
 | ドライバ | Python から特定のデータベースと話すための部品。PostgreSQL には psycopg を使う | Day 12 |
 
@@ -299,14 +303,14 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | 内包表記 | `[code for code in ERROR_PAGES if code < 500]` のように、リストを 1 行で作る書き方 | Day 7 |
 | 名前付きタプル（`namedtuple`） | 名前で中身を取り出せる、書き換えられない値の組 | Day 28 |
 | 認可 | 確かめた人が、その操作をしてよいかを判定すること。Day 17 の `check_project_access` | Day 17 |
-| 認証 | 来た人が誰かを確かめること。`@login_required` とログイン画面が受け持つ | Day 17 |
+| 認証 | 来た人が誰かを確かめること。`@login_required` とログイン画面が受け持つ | Day 12 |
 
 ## は行
 
 | 用語 | 意味 | 初めて説明した Day |
 |---|---|---|
-| パッケージ | モジュールを入れたフォルダ。中に `__init__.py` を置く | Day 2 |
-| ハッシュ | パスワードから作る元に戻せない文字。照合は作り直して比べる | Day 10 |
+| パッケージ | モジュールを入れたフォルダ。中に `__init__.py` を置く | Day 1 |
+| ハッシュ | パスワードから作る元に戻せない文字。ミキサーにかけたジュースのようなもので、ジュースから果物には戻せない。照合は、ソルトの入った作った文字を読んで同じ作り方で作り直し、比べる | Day 8 |
 | バリデータ | 欄の値が満たす決まり。`DataRequired`・`Email`・`Length`・`EqualTo` など | Day 11 |
 | パンくずリスト | 今いる画面までの道筋を「ホーム / プロジェクト / タスク」のようにリンクで並べたもの | Day 17 |
 | 比較 | `>`・`==` などで 2 つの値を比べること。結果は `True` か `False` | Day 2 |
@@ -325,7 +329,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 
 | 用語 | 意味 | 初めて説明した Day |
 |---|---|---|
-| マイグレーション | データベースの表の変更を 1 回分ずつ書いた記録。`migrations/versions` に 1 ファイルずつ並ぶ | Day 9 |
+| マイグレーション | データベースの表の変更を 1 回分ずつ書いた記録。`migrations/versions` に 1 ファイルずつ並ぶ | Day 8 |
 | モジュール | 関数などをまとめた Python のファイル。`import` で読み込む | Day 2 |
 | モデル | 表の形を書いたクラス。`Base` を親にし、属性 1 つが列 1 つになる | Day 8 |
 | 戻り値 | `return` で関数から返す値 | Day 2 |

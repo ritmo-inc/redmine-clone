@@ -172,6 +172,7 @@ mypy.ini
 poetry.lock
 poetry.toml
 pyproject.toml
+START_HERE.txt
 ```
 
 #### 展開した直後に入っているもの
@@ -188,6 +189,7 @@ pyproject.toml
 | `.env.example` | 秘密の設定を書くファイルの見本 | Day 5 |
 | `.editorconfig` | 改行と字下げの決まり。対応したエディタが読む | 読者は開かない |
 | `.flake8`・`mypy.ini` | コードの書き方を点検する道具の設定 | 読者は開かない |
+| `START_HERE.txt` | 「Day 1 から読み進める」案内。このフォルダを使い始めるのは今日から | Day 1 で読む |
 
 `app` の中にも配布ファイルがあります。`templates/base.html`・`templates/errors/error.html`・`static/favicon.ico`・`static/tokens.css` が見た目の部品です。`seed.py`・`logging_config.py`・`forms/validators.py` が動きの部品です。打たずにそのまま使い、書き換えるときは教材がその日に指示します。
 
@@ -242,7 +244,8 @@ poetry run flask --version
 |-----------------|------|--------|
 | `CERTIFICATE_VERIFY_FAILED` を含む文（macOS） | Day 1 の `Install Certificates.command` を実行していない | Finder でアプリケーションの中の `Python 3.14` フォルダを開き、`Install Certificates.command` をダブルクリックしてから入れ直す |
 | `zsh: command not found: poetry` か `bash: command not found: poetry` か `The term 'poetry' is not recognized` を含む文 | PATH の設定の前に開いたターミナルを使っている。Linux で `~/.zshrc` に書き足したときも出る（Ubuntu は `~/.bashrc` を読む） | ターミナルを開き直す。それでも出るときは、Poetry を入れたときに出たフォルダの場所と PATH に足した場所が同じかを見比べる。Linux は `~/.bashrc` に書き足したかを確かめる |
-| `unzip` が `replace redmine-clone/` で始まる問いを出す、か `Expand-Archive` が `already exists` を含む文を出す | 展開先の `redmine-clone` がすでにあり、中にファイルがある | 大文字の `N`（残りを全部書き換えない）を押すか Ctrl+C で止める。小文字の `n` は 1 ファイル分しか断らないので、同じ問いがファイルの数だけ続く。前の展開で何も書き換えていなければ、`cd ~/projects` に戻って `mv redmine-clone redmine-clone-old` で名前を変え、もう一度展開する |
+| `unzip` が `replace redmine-clone/` で始まる問いを出す | 展開先の `redmine-clone` がすでにあり、中にファイルがある | 大文字の `N`（残りを全部書き換えない）を押すか Ctrl+C で止める。小文字の `n` は 1 ファイル分しか断らないので、同じ問いがファイルの数だけ続く。止めたら `cd ~/projects` に戻って `mv redmine-clone redmine-clone-old` で名前を変え、もう一度展開する |
+| `Expand-Archive` が `は既に存在するため` と `作成できませんでした` を含む文を出す（Windows。英語の画面では `already exists` を含む文） | 展開先の `redmine-clone` がすでにある。`unzip` と違って問いは出ず、そのまま止まる | `cd ~/projects` に戻って `mv redmine-clone redmine-clone-old` で前のフォルダの名前を変え、もう一度 `Expand-Archive` を打つ。`-Force` は前のフォルダの中身ごと上書きするので、書き換えたものが無いときだけにする |
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外で `poetry install` を打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | `Poetry was unable to find a compatible version.` で始まる文 | PATH の `python` が 3.14 ではなく、Poetry が 3.14 を自分で探しても見つからなかった | macOS は `poetry env use python3.14`、Windows は `poetry env use (py -V:3.14 -c "import sys; print(sys.executable)")` で 3.14 の場所を Poetry に教え、`poetry install` を打ち直す |
 | `cannot find or open` を含む文（macOS）か `either does not exist` を含む文（Windows） | 「ダウンロード」に `redmine-clone.zip` という名前の ZIP が無い。2 回目のダウンロードで `redmine-clone (1).zip` のように名前が変わったか、Safari が展開済み | `ls ~/Downloads` で名前を確かめる。名前が違えば、Finder かエクスプローラーでその ZIP の名前を `redmine-clone.zip` に変えてから打ち直す。同じ名前の古い ZIP があれば先にごみ箱へ入れる。`redmine-clone` フォルダになっていれば、上の `mv` の行で移す |
@@ -269,14 +272,7 @@ poetry run python -m http.server 8000 --bind 127.0.0.1
 
 Windows には Edge が最初から入っています。そのまま Edge を使います。
 
-macOS に最初から入っているのは Safari です。Safari の開発者ツールは設定を変えるまで出てきません。画面の名前も Chrome と違います。そこで Mac では Chrome を入れます。今日入れておけば Day 4 からも同じ手順で使えます。
-
-1. Safari で `https://www.google.com/chrome/` を開いて Chrome をダウンロードするボタンを押す
-2. 「ダウンロード」フォルダにできた `googlechrome.dmg` をダブルクリックする
-3. 開いた画面で Google Chrome のアイコンを「Applications」フォルダのアイコンへドラッグする
-4. Finder の「アプリケーション」から Google Chrome をダブルクリックして開く
-
-初めて開くときに「インターネットからダウンロードされたアプリケーションです」という確認が出たら「開く」を押します。既定のブラウザにするかの問いはどちらを選んでも構いません。
+macOS では Day 1 で入れた Chrome を使います。macOS に最初から入っている Safari は、開発者ツールが設定を変えるまで出てこず、画面の名前も Chrome と違います。Day 1 の手順で Chrome を入れていないときは、Day 1 の「始める前に」の節へ戻って入れてから続けます。
 
 日本語の設定のパソコンでは Chrome と Edge の開発者ツールも日本語で表示されます。本文では英語の名前の後ろのかっこに日本語の表示名を書きます。
 
@@ -374,7 +370,7 @@ Web サーバーを起動したターミナルに戻ります。
 
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
-| `Address already in use` を含む文か `[WinError 10048]` | 別のターミナルで同じ番号の Web サーバーが動いている | そのターミナルで Ctrl+C を押して止める。見つからなければ `8000` を `8001` に変え、URL の番号も `8001` にする |
+| `Address already in use` を含む文（macOS・Linux）。`[WinError 10048]` の文が出るか、エラーが出ずに 2 つ目の Web サーバーも起動する（Windows） | 別のターミナルで同じ番号の Web サーバーが動いている | 動いているターミナルで Ctrl+C を押して止め、Web サーバーは 1 つだけにする。止めるターミナルが見つからなければ `8000` を `8001` に変え、URL の番号も `8001` にする |
 | ブラウザに「このサイトにアクセスできません」と出る | Web サーバーが動いていない、か番号が違う | ターミナルで `Serving HTTP on 127.0.0.1 port 8000` が出たままか確かめる |
 | 一覧に `pyproject.toml` が無い | `redmine-clone` の外で起動した | Ctrl+C で止め、`cd ~/projects/redmine-clone` してから起動し直す |
 | Network タブに何も出ない | 開発者ツールを開く前にページを読み込んだ | Network タブを開いたまま、ページを読み込み直す |
