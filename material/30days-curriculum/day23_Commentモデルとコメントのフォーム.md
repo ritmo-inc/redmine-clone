@@ -158,22 +158,22 @@ User や Task のモデルは `db.Integer` と書いていました。今日の 
 
     # === 日時情報 ===
     created_at = mapped_column(
-        DateTime, default=datetime.now, nullable=False, comment="作成日時"
+        DateTime, default=datetime.utcnow, nullable=False, comment="作成日時"
     )
     updated_at = mapped_column(
         DateTime,
-        default=datetime.now,
-        onupdate=datetime.now,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
         nullable=False,
         comment="更新日時",
     )
 ```
 
-`default=datetime.now` は「保存するときに値が無ければ、今の日時を入れる」という指定です。`datetime.now` の後ろに `()` を付けません。`()` を付けると、ファイルを読み込んだ瞬間の日時が 1 つだけ決まり、どのコメントにも同じ日時が入ります。`()` を付けずに関数そのものを渡すと、保存のたびに呼ばれて、その時の日時が入ります。
+`default=datetime.utcnow` は「保存するときに値が無ければ、今の日時を入れる」という指定です。`datetime.utcnow` の後ろに `()` を付けません。`()` を付けると、ファイルを読み込んだ瞬間の日時が 1 つだけ決まり、どのコメントにも同じ日時が入ります。`()` を付けずに関数そのものを渡すと、保存のたびに呼ばれて、その時の日時が入ります。
 
-`onupdate=datetime.now` は「行を書き換えて保存するたびに、今の日時を入れ直す」という指定です。コメントを直すと `updated_at` だけが新しくなります。
+`onupdate=datetime.utcnow` は「行を書き換えて保存するたびに、今の日時を入れ直す」という指定です。コメントを直すと `updated_at` だけが新しくなります。
 
-Task のモデルは `datetime.utcnow`（世界標準時の今の時刻）でした。Comment の `datetime.now` は、パソコンの時計の今の時刻です。日本のパソコンなら日本の時刻が入ります。Task と違う関数なのは、写すコードがこの形だからです。`utcnow` に直さず、そのまま打ちます。
+Task のモデルと同じ `datetime.utcnow`（世界標準時の今の時刻）です。日時の基準を Task とそろえるため、`datetime.now`（パソコンの時計の時刻）ではなく `utcnow` を使います。
 
 #### タスクと投稿者をたどる
 
@@ -558,7 +558,7 @@ class CommentEditForm(AppForm):
         render_kw={"rows": 4},
     )
 
-    submit = SubmitField("✅ 更新")
+    submit = SubmitField("更新")
 ```
 
 編集のフォームには `task_id` がありません。直すコメントは URL の番号で決まり、そのコメントがどのタスクのものかは `comment.task_id` に入っているからです。
@@ -639,7 +639,7 @@ False
 >>> form.errors
 {'content': ['コメントは1000文字以内で入力してください']}
 >>> form.submit()
-Markup('<input id="submit" name="submit" type="submit" value="✅ 更新">')
+Markup('<input id="submit" name="submit" type="submit" value="更新">')
 >>> ctx.pop()
 >>> exit()
 ```
@@ -802,7 +802,7 @@ datetime.datetime(2026, 10, 31, 6, 40, 49, 682295)
 
 `Comment(…)` には `task_id=1` ではなく `task=task` を渡しました。`relationship` の `task` にタスクそのものを入れると、保存するときに SQLAlchemy が番号を `task_id` に写します。`comment.task_id` が `1` になっているのはそのためです。`user_id` の `2` が、はなこの番号です。Day 12 の taro が 1 番、Day 13 に登録したはなこが 2 番になりました。前の Day でユーザーを作り直していると、違う数のこともあります。
 
-`created_at` には保存した時の日時が入りました。`default=datetime.now` が保存のときに呼ばれたからです。あなたの画面では今日の日時になります。
+`created_at` には保存した時の日時が入りました。`default=datetime.utcnow` が保存のときに呼ばれたからです。あなたの画面では今日の日時になります。
 
 #### タスクとユーザーの両方からたどる
 
@@ -931,7 +931,7 @@ git commit -m "Comment モデルとコメントのフォーム"
 | 用語 | 意味 |
 |------|------|
 | `Text` | 長さの上限を決めない文字の列の型 |
-| `default=datetime.now` | 保存のときに値が無ければ、その時の日時を入れる。`()` を付けずに関数を渡す |
+| `default=datetime.utcnow` | 保存のときに値が無ければ、その時の日時を入れる。`()` を付けずに関数を渡す |
 | `onupdate` | 行を書き換えて保存するたびに入れ直す値 |
 | `lazy="dynamic"` | 読んだ時点ではデータを取り出さず、`.all()` や `.count()` を後から付けられる問い合わせを返す |
 | `HiddenField` | 画面に見えないが、ボタンを押すと一緒に送られる入力欄 |
@@ -945,7 +945,7 @@ git commit -m "Comment モデルとコメントのフォーム"
 
 A. Comment の `task = relationship("Task", back_populates="comments")` が、Task の側の `comments` を対の相手として探したからです。Task に `comments` が無かったので、SQLAlchemy は関係を組み立てられずに止まりました。
 
-**Q2. `created_at` の `default=datetime.now` を `default=datetime.now()` と書くと、どうなりますか。**
+**Q2. `created_at` の `default=datetime.utcnow` を `default=datetime.utcnow()` と書くと、どうなりますか。**
 
 A. ファイルを読み込んだ瞬間の日時が 1 つだけ決まり、その後に作るどのコメントにも同じ日時が入ります。`()` を付けずに関数を渡すと、保存のたびに呼ばれてその時の日時が入ります。
 

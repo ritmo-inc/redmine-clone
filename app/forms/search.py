@@ -30,7 +30,7 @@ class SearchForm(AppForm):
             ("all", "すべて"),
             ("todo", "📋 未対応"),
             ("in_progress", "🔄 進行中"),
-            ("done", "✅ 完了"),
+            ("done", "完了"),
         ],
         default="all",
         render_kw={"class": "form-select"},

@@ -63,7 +63,7 @@ def edit_comment(comment_id):
         comment.content = form.content.data
         db.session.commit()
 
-        flash("✅ コメントを更新しました！", "success")
+        flash("コメントを更新しました！", "success")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     return render_template("comment/edit.html", form=form, comment=comment)
