@@ -114,7 +114,7 @@ def edit(task_id):
 
 #### 送られた値で保存する
 
-`edit` を置き換えて、保存の処理を足します。担当者の確かめが入ったのでブロックが 37 行とほかより長めですが、`if form.validate_on_submit():` から最後の `return render_template(…)` までは 1 つのまとまりです。だから途中で切らずに載せています。
+`edit` を置き換えて、保存の処理を足します。担当者の確かめが入ったのでブロックがほかより長めですが、`if form.validate_on_submit():` から最後の `return render_template(…)` までは 1 つのまとまりです。だから途中で切らずに載せています。
 
 <!-- code-block-length-exception: complete-copy-unit -->
 ```python
@@ -556,6 +556,8 @@ poetry run flask run --debug
 
 例外（`raise` で投げ、`try` と `except` で受け取るエラー）は、Python がはじめからいくつも用意しています。`ValueError` や `TypeError` です。それでも自分で作るのは、名前で中身が分かるようにするためです。`except ValidationError:` と書けば、入力の決まりから外れたときだけを拾えます。打ち間違いで起きた `TypeError` は拾わず、別のエラーとして画面に出ます。
 
+Day 11 のフォームクラスにも同じ名前の `ValidationError` が出ました。あれは WTForms（フォームの部品）の中にある別のクラスで、欄の検査でだけ使います。今日作るのはこのアプリ独自のクラスです。読み込み元（`wtforms.validators` と `app.core.exceptions`）が違うので、2 つは別々に動きます。
+
 ```text
 app/core/
 ├── error_handler.py
@@ -828,7 +830,7 @@ poetry run flask run --debug
 
 #### 完了にする
 
-「完了にする」を押します。上に「タスクを完了にしました」が出て、バッジが緑の「完了」に変わります。ボタンは茶色の枠の「再開する」に入れ替わります。画面は「今日のゴール」の画像と同じ形です。
+「完了にする」を押します。上に「タスクを完了にしました」が出て、バッジが緑の「完了」に変わります。ボタンは黄色の枠の「再開する」に入れ替わります。画面は「今日のゴール」の画像と同じ形です。
 
 「再開する」を押すと「タスクを進行中に変更しました」が出て、バッジが「進行中」に戻ります。
 
@@ -920,7 +922,7 @@ git commit -m "タスクの編集・削除・完了の切り替えと、モデ�
 
 ```text
 [main 763a306] タスクの編集・削除・完了の切り替えと、モデルでの入力チェック
- 5 files changed, 186 insertions(+)
+ 5 files changed, 199 insertions(+)
  create mode 100644 app/core/exceptions.py
  create mode 100644 app/templates/task/edit.html
 ```

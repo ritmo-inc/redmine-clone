@@ -257,6 +257,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `Taskfile.yml` | 削除（294379f） | go-task を別に入れる必要があり、完全未経験者の道具が1つ増える。中身は setup.py と何もしない `python -m app.seed` を呼んでいた。教材では `poetry run flask …` を直接教える。Makefile の `-x` と、script/test-ci-fast.sh（ci-fast.sh を直接叩く形に書き直した）も直した | — | — | 削除 |
 | `TUTORIAL_SYSTEM.md` | 削除（294379f） | 「30日間」、削除済みの scripts/check_*.py・.claude/instructions.md・旧教材を前提にしていた。品質ゲートのコマンドは AGENTS.md「品質ゲート」にある。stale-allowlist の4件も削除 | — | — | 削除 |
 | `wsgi.py` | 削除（294379f） | startCommand は `app:create_app()` を直接指し、参照は Taskfile.yml だけだった。SECRET_KEY が無いと固定値を入れる・`app.run(debug=True)` と、教材に写したくない中身だった | — | — | 削除 |
+| `START_HERE.txt` | 新規 | ZIP を受け取った人に「Day 1 から読む」を伝える案内（#185）。購入後の画面は教材の外なので ZIP の中に置く。Day 3 の展開後の一覧と中身を合わせた。日本語の名前は ZIP で文字化けするので ASCII にする | — | — | 配布 |
 <!-- root-triage:end -->
 
 `scripts/curriculum-qa/curriculum_blocks.py` の REAL_ROOT_FILES は、Phase 3.7 から `material/_meta/scaffold-manifest.json` のルート直下の写経（`config.py`・`gunicorn.conf.py`・`render.yaml`）を読んで作る。

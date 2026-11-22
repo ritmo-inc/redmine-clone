@@ -826,7 +826,7 @@ poetry run flask run --debug
 
 #### 決まった分を足すボタンと記録画面へのリンク
 
-`app/templates/task/detail.html` の `block content` を置き換えて表の `</table>` と見出しの「コメント」の間に足します。
+`app/templates/task/detail.html` の `block content` を置き換えて、タスクの内容の表を閉じる `</table>` と見出しの「コメント」の間に足します。
 
 ```html
 {# filepath: app/templates/task/detail.html #}
