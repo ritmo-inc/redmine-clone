@@ -792,14 +792,14 @@ class TaskForm(AppForm):
 
     def validate_due_date(self, due_date: DateField) -> None:
         if due_date.data and due_date.data < date.today():
-            raise ValidationError("期限は現在日付より後に設定してください")
+            raise ValidationError("期限は今日以降の日付に設定してください")
 ```
 
 `priority` の閉じ括弧 `)` のすぐ下に空行をあけずに足します。`submit` の下に空行を 1 行あけて `def validate_due_date` を書きます。
 
 `format="%Y-%m-%d"` は「`2026-11-01` の形の文字を日付として読む」という指定です。ブラウザの日付の入力欄はこの形で送ってきます。コメントの括弧の中はその形の例です。
 
-`validate_due_date` は Day 11 の `validate_email` と同じく `validate()` が自動で呼ぶメソッドです。期限が入っていてそれが今日より前のときは `ValidationError` で断ります。比べ方は `<`（より前）なので今日の日付は断りません。メッセージには「現在日付より後」と書いてあります。それでも今日を期限にしたタスクは作れます。期限が空のときは `due_date.data` が `None` です。`if` の中は飛ばして通ります。
+`validate_due_date` は Day 11 の `validate_email` と同じく `validate()` が自動で呼ぶメソッドです。期限が入っていてそれが今日より前のときは `ValidationError` で断ります。比べ方は `<`（より前）なので今日の日付は断りません。期限が空のときは `due_date.data` が `None` です。`if` の中は飛ばして通ります。
 
 #### 確認方法
 
@@ -843,7 +843,7 @@ False
 title ['タイトルは必須です。']
 project_id ['This field is required.']
 status_id ['Not a valid choice.']
-due_date ['期限は現在日付より後に設定してください']
+due_date ['期限は今日以降の日付に設定してください']
 ```
 
 `for` の行の次の `print` は空白 8 つを打ってから書きます。

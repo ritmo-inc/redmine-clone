@@ -595,3 +595,16 @@ S1〜S21 の外で振る舞いが変わるので記録する。
 - `abort` の import を project.py・task.py・comment.py に足した（project.py と comment.py は同じ行の中、task.py は括弧の中に1行）。
 - テスト: `tests/test_permission_ux.py`（GET の 403 を Day ごとに7本と、POST の拒否が flash＋302 の1本）。古い2本（task.detail と /users の redirect）を 403 に書き換えた。202 passed。
 - 教材: Day07（403 を最初に使う Day を 25 から 17 へ）・17・18・19・20・22・24・25・26・30 のブロックと説明、画像の撮り直し。
+
+## v0.2.1 動作確認で見つかったコメント・絵文字・日時の直し（2026-11-22、#182・#188）
+
+読み手に写させる `app/` の中に、作者の編集メモ・英語のコメント・画面に出る絵文字・基準のずれる日時が残っていた。
+実機の動作確認（v0.2.1）で見つかった分を直した。どれも振る舞いを変えないか、変わっても読み手の見える表示だけの変更。
+
+- `app/__init__.py`（Day 10 で読者が書く `load_user`）: `（重複除去）` の編集メモを外した。
+- `app/routes/user.py`（Day 13）: `# テスト用エイリアス` は誤り（テストはこの URL を使っていない）。`# 別名の URL` に直した。
+- `app/models/task.py`（Day 15）: 英語のコメントを日本語に直した。
+- `app/forms/task.py`（Day 16）: 期限のエラーの文は「現在日付より後」だったが、実際は今日の期限は通る。文を「今日以降の日付」に合わせた。
+- `app/models/comment.py`（Day 23）: `datetime.now` を他のモデルと同じ `datetime.utcnow` にそろえた。DB の列の既定は Python 側の default で、migration（`day23_day_23.py`）は `sa.DateTime()` だけなので移行ファイルは要らない。
+- `app/forms/comment.py`（Day 23）・`app/forms/search.py`（Day 27）・`app/routes/comment.py`（Day 24）: ボタン「✅ 更新」・選択肢「✅ 完了」・通知「✅ コメントを更新しました！」から「✅ 」を外した。ほかの絵文字（📋・🔄・❌ など）はこの範囲に含めない。
+- テスト: `poetry run pytest` 202 passed（文面の変化を見るテストへの影響なし）。

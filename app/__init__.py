@@ -184,6 +184,6 @@ def load_user(user_id):
         current_app.logger.warning(f"Invalid user_id format: {user_id}, error: {e}")
         return None
     except Exception as e:
-        # その他のデータベースエラーなど（重複除去）
+        # その他のデータベースエラーなど
         current_app.logger.error(f"Error loading user {user_id}: {e}")
         return None
