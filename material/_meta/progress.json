@@ -20,9 +20,9 @@
     "days": {
       "00": {
         "tag": "day-00-end",
-        "reader_commit": "036543fe51fd283a274fb9da55bb95b6045a805b",
+        "reader_commit": "e8205e721222931ed9b60450d8d26534203f94a9",
         "material_commit": null,
-        "at": "2026-11-09T02:46:15+00:00"
+        "at": "2026-11-22T18:57:57+00:00"
       },
       "01": {
         "tag": "day-01-end",

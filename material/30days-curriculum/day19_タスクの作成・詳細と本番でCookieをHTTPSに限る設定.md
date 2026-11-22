@@ -842,7 +842,7 @@ False
 | タイトルの欄から入力を促す吹き出しが出て、送信されない（英語の画面では `Please fill out this field.`） | タイトルが空。ブラウザが送る前に止めた | タイトルを入れる |
 | 保存を押すと作成画面に戻り、赤い枠で「タスクの作成に失敗しました。」と出る。ターミナルの `POST /tasks/create/` の行が `302` ではなく `200` になる | `try:` の中の行で例外が起きた。多いのは `url_for("task.detial", …)` のような名前の綴り違いで、このときタスクは保存済み | Step 2 の `try:` から `except` の上までの行を 1 字ずつ見比べる。保存済みのタスクは `/tasks/1/` のように番号で開ける |
 | 「403 アクセスできません」の画面が出る | 自分がメンバーではないプロジェクトのタスクを開いた | 自分のプロジェクトのタスクの番号で開く |
-| 「404 ページが見つかりません」の画面 | その番号のタスクが無い | ターミナルの `GET /tasks/…/` の番号を見直す |
+| 「404 ページが見つかりません」の画面 | その番号のタスクが無い。`/tasks/create/` も含めてタスクの画面が全部 404 になるときは、Step 1 の `app.register_blueprint(task_bp)` の行が無い | ターミナルの `GET /tasks/…/` の番号を見直す。全部が 404 なら Step 1 のコードと見比べて行を足し、`flask run` を起動し直す |
 | 開発者ツールの「Cookies」の下に `http://127.0.0.1:5000` が無い。または表に `session` の行が無い | 開発者ツールを、アプリを開いていない別のタブで開いた。または `http://localhost:5000` で開いた。`localhost` は自分のパソコンを指す名前で、`127.0.0.1` と同じアプリが開くが、ブラウザは別のアドレスとして Cookie を分けて持つ | 同じタブで `http://127.0.0.1:5000/tasks/create/` を開いてから F12 を押し直す |
 | `session` の行の Secure に ✓ が付いている | 前に `--debug` を付けずに `flask run` を起動し、そのときの Cookie が残っている | `poetry run flask run --debug` で起動していることを確かめ、右上の「ログアウト」を押してからログインし直す。Cookie が送り直され、Secure が空になる |
 | `--debug` を付けない `flask shell` でも `app.config["SESSION_COOKIE_SECURE"]` が `False` | Step 1 の `SESSION_COOKIE_SECURE` の行が無いか、`not` が抜けている | Step 1 のコードと見比べて直し、`flask shell` を開き直す |
@@ -887,7 +887,7 @@ git commit -m "タスクの作成・詳細と、本番で Cookie を HTTPS に�
 
 ```text
 [main 3340b34] タスクの作成・詳細と、本番で Cookie を HTTPS に限る設定
- 5 files changed, 192 insertions(+)
+ 5 files changed, 205 insertions(+)
  create mode 100644 app/routes/task.py
  create mode 100644 app/templates/task/_form.html
  create mode 100644 app/templates/task/detail.html
