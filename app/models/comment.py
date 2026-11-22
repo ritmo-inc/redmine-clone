@@ -25,12 +25,12 @@ class Comment(Base):
 
     # === 日時情報 ===
     created_at = mapped_column(
-        DateTime, default=datetime.now, nullable=False, comment="作成日時"
+        DateTime, default=datetime.utcnow, nullable=False, comment="作成日時"
     )
     updated_at = mapped_column(
         DateTime,
-        default=datetime.now,
-        onupdate=datetime.now,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
         nullable=False,
         comment="更新日時",
     )

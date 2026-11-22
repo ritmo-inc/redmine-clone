@@ -59,4 +59,4 @@ class TaskForm(AppForm):
 
     def validate_due_date(self, due_date: DateField) -> None:
         if due_date.data and due_date.data < date.today():
-            raise ValidationError("期限は現在日付より後に設定してください")
+            raise ValidationError("期限は今日以降の日付に設定してください")
