@@ -92,7 +92,7 @@ db: SQLAlchemy = SQLAlchemy(model_class=Base)
 
 `# ◆ create_app の前に追加` は今日初めて出る印です。「この印より下の行を `def create_app` の行の上に足す」という意味です。
 
-今のファイルの import の並びは `import os` で始まり `from app.logging_config import setup_logging` で終わります。`class Base` はこの最後の import の行より下に置きます。上のブロックは `from app.core.error_handler` の行のすぐ下に `class Base` があるように見えます。ですが `from app.core.error_handler` の行と `from app.logging_config` の行の間には入れません。
+上のブロックは `from app.core.error_handler` の行のすぐ下に `class Base` があるように見えますが、その位置には置きません。今のファイルではその行のあとに `from app.logging_config` の行が続きます。import の並びは `import os` で始まり `from app.logging_config import setup_logging` で終わります。`class Base` はこの最後の import の行より下、`def create_app` の行の上に置きます。
 
 空行は 2 行にします。足す行と `def create_app` の間も、足す行と `from app.logging_config` の行の間も同じです。
 

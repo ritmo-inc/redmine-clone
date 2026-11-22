@@ -227,6 +227,11 @@
       "learner_edits_why": "作者の道具（.claude・scripts/curriculum-qa・textlint の node_modules など）を指す行と、作者の個人情報（pyproject の authors）を読者の版から外す。本体のファイルは作者の CI（script/ci-fast.sh が black・isort・flake8・mypy を「.」に当てる）のためにこの行が要るので、本体は変えずに Day0 のツリーでだけ外す"
     },
     {
+      "path": "START_HERE.txt",
+      "category": "配布",
+      "why": "ZIP を受け取った人がどこから読めばよいか分かるようにする案内（#185）。購入後の画面は教材の外なので、ZIP の中に「Day 1 から読む」を書く。写経の対象ではない（Day3 の展開後の一覧と合わせる）。名前は ASCII にする（UTF-8 フラグの無い ZIP では日本語のファイル名が文字化けするため）"
+    },
+    {
       "path": ".markdownlint.json",
       "category": "除外",
       "why": "教材の原稿の lint 設定（作者用）"

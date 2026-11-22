@@ -1087,7 +1087,7 @@ git push
 
 ```text
 [main f6332c9] 横断検索
- 4 files changed, 238 insertions(+)
+ 4 files changed, 239 insertions(+)
  create mode 100644 app/forms/search.py
  create mode 100644 app/routes/search.py
  create mode 100644 app/templates/search/index.html
@@ -1122,7 +1122,7 @@ flowchart LR
 
 #### 確認ポイント
 
-- `git commit` の出力に `4 files changed, 238 insertions(+)` が出る
+- `git commit` の出力に `4 files changed, 239 insertions(+)` が出る
 - 本番の `/search/` に見出し「検索」と 7 つの欄が出る
 
 #### よくあるエラー

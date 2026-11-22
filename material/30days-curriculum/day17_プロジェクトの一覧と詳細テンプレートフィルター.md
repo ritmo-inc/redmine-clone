@@ -105,8 +105,7 @@ project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 ```python
 # filepath: app/routes/project.py
-# ◆ ファイル全体を置き換え
-# ...
+# ◆ project_bp を置き換え
 project_bp = Blueprint("project", __name__, url_prefix="/projects")
 
 
@@ -126,7 +125,7 @@ def check_project_access(project):
     return False
 ```
 
-`# ...` は「ここまでの行は今のまま」という印です。この行は打ちません。その下の `project_bp = …` の行も 1 つ目のブロックで書いた行です。この行の下に空行を 2 行あけて `def check_project_access(project):` から書きます。
+`# ◆ project_bp を置き換え` は「`project_bp = …` の行を、このコードで置き換える」という印です。この行は打ちません。コードの 1 行目は今ある行と同じなのでそのまま残し、その下に空行を 2 行あけて `def check_project_access(project):` から書きます。
 
 この関数は「今ログインしている人はこのプロジェクトを見てよいか」に `True` か `False` で答えます。上から順に 3 つの条件を見ます。1 つ目に当たれば `False`、2 つ目か 3 つ目に当たれば `True` を返して抜けます。
 
