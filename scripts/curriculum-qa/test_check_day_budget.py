@@ -298,6 +298,24 @@ def drop_key(n: int, i: int, key: str) -> Callable[[dict[str, Any]], None]:
     return f
 
 
+# base_budget の days から数えた shape（Day1・2 が写経の Day: 写経 14 行・30 分・概念 2 個）。
+def with_shape(**kv: Any) -> Callable[[dict[str, Any]], None]:
+    def f(b: dict[str, Any]) -> None:
+        b["meta"]["shape"] = {
+            "no_code_days": [],
+            "lines_total": 14,
+            "lines_per_coding_day": 7.0,
+            "minutes_needed": 30,
+            "minutes_capacity": 240,
+            "minutes_over_total": 0,
+            "minutes_left_on_other_days": 210,
+            "concepts_on_coding_days": 2,
+            **kv,
+        }
+
+    return f
+
+
 def set_dist(i: int, **kv: Any) -> Callable[[dict[str, Any]], None]:
     def f(b: dict[str, Any]) -> None:
         b["distributed"][i].update(kv)
@@ -1289,6 +1307,54 @@ CASES: list[tuple[str, Any, dict[str, str] | None, list[str], int, set[str] | No
         [],
         1,
         {"body"},
+    ),
+    (
+        "本文の Step の分だけが steps と違えば body（目次は本文と一致させて、日割りとの比較だけで落とす）",
+        base_budget(),
+        body_files(**{"day01_x.md": body_md(1, "一日目", [10, 12], 22, 20)}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "本文の全部で約だけが minutes_total と違えば body（目次は本文と一致させて、日割りとの比較だけで落とす）",
+        base_budget(),
+        body_files(
+            **{
+                "day02_x.md": body_md(2, "二日目", [5], 9, 5),
+                "appendix_01_目次.md": "\n".join(
+                    [toc_row(1, "一日目", 20, 22), toc_row(2, "二日目", 5, 9), toc_row(3, "三日目", 30, None)]
+                )
+                + "\n",
+            }
+        ),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "全部で約も合計時間も無い本文は body",
+        base_budget(),
+        body_files(**{"day03_x.md": "# Day 3: 三日目\n\n| Step | 内容 | 時間 |\n|---|---|---|\n| Step 1 | s1 | 30分 |\n"}),
+        [],
+        1,
+        {"body"},
+    ),
+    (
+        "meta.shape が days と合っていれば通る",
+        mutate(with_shape()),
+        body_files(),
+        [],
+        0,
+        set(),
+    ),
+    (
+        "meta.shape の数が days から数え直した値と違えば shape",
+        mutate(with_shape(minutes_needed=9999)),
+        body_files(),
+        [],
+        1,
+        {"shape"},
     ),
     (
         "目次の題が本文の見出しと違えば body",
