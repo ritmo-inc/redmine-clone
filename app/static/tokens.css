@@ -560,6 +560,10 @@ a:hover {
   color: var(--rc-text);
   font-size: 0.9375rem;
 }
+/* w-auto の数値入力欄は中身の幅まで縮み、スピナーに隠れて「例: 2.5」が欠ける。下限を置く */
+.form-control.w-auto[type="number"] {
+  min-width: 9rem;
+}
 .form-control:focus,
 .form-select:focus {
   border-color: var(--rc-accent);
@@ -744,7 +748,6 @@ a:hover {
   border: 1px solid var(--rc-border);
   box-shadow: var(--rc-shadow-sm);
   font-size: 1rem;
-  text-transform: uppercase;
 }
 .page-subtitle {
   color: var(--rc-text-muted);

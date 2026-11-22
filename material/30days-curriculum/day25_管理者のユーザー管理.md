@@ -698,7 +698,7 @@ app/templates/user/
 {% extends "base.html" %} {% block title %}{{ user.name }}{% endblock %}
 {% block content %}
 <div class="page">
-  <h1 class="page-title mb-3"><span class="user-avatar me-2">{{ user.name[0] }}</span>{{ user.name }}{% if user.is_admin %} (Admin){% endif %}</h1>
+  <h1 class="page-title mb-3"><span class="user-avatar me-2">{{ user.name[0] }}</span>{{ user.name }}<span class="status-badge status-{{ 'warning' if user.is_admin else 'info' }}">{{ "管理者" if user.is_admin else "一般ユーザー" }}</span></h1>
   <p class="panel">メールアドレス: {{ user.email }}</p>
   {% if current_user.is_admin or current_user.id == user.id %}
   <a href="{{ url_for('user.edit_user', user_id=user.id) }}" class="btn btn-secondary">編集</a>
@@ -707,7 +707,7 @@ app/templates/user/
 {% endblock %}
 ```
 
-見出しの名前の後ろには管理者のときだけ ` (Admin)` を付けます。
+見出しの名前の後ろには、一覧の「権限」の列と同じバッジを付けます。管理者なら「管理者」、それ以外なら「一般ユーザー」です。
 
 「編集」のボタンを出す条件は Step 1 の `edit_user` が通す条件と同じにしています。
 
@@ -727,14 +727,14 @@ poetry run flask run --debug
 
 `http://127.0.0.1:5000/users` を開きます。taro の行の「詳細」を押します。
 
-![見出しが taro で、その下の白いカードにメールアドレス、さらに下に灰色の枠の編集のボタンが出たユーザー詳細](./screenshots/day25/user-detail.png)
+![見出しが taro で、その横に「一般ユーザー」のバッジが付き、その下の白いカードにメールアドレス、さらに下に灰色の枠の編集のボタンが出たユーザー詳細](./screenshots/day25/user-detail.png)
 
-見出しに `taro`、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しが `はなこ (Admin)` になります。自分のユーザーの名前の後ろに ` (Admin)` が付いた形です。作者の手元の名前は `hanako` なので、`hanako (Admin)` と出ました。確かめたら Ctrl+C で止めます。
+見出しに `taro` と「一般ユーザー」のバッジ、その下に `メールアドレス: taro@example.com` と「編集」のボタンが出れば正しく動いています。一覧に戻って自分の行の「詳細」を押すと、見出しの名前の後ろに「管理者」のバッジが付きます。作者の手元の名前は `hanako` なので、`hanako` の後ろに「管理者」と出ました。確かめたら Ctrl+C で止めます。
 
 #### 確認ポイント
 
 - `/user/<taro の番号>` の見出しが `taro` で「編集」のボタンがある
-- 自分の詳細の見出しの後ろに ` (Admin)` が付く
+- 自分の詳細の見出しの後ろに「管理者」のバッジが付く
 
 #### よくあるエラー
 
