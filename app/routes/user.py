@@ -239,7 +239,7 @@ def edit_user(user_id):
 
 
 @user_bp.route("/change_password", methods=["GET", "POST"])
-@user_bp.route("/user/change_password", methods=["GET", "POST"])  # テスト用エイリアス
+@user_bp.route("/user/change_password", methods=["GET", "POST"])  # 別名の URL
 @login_required
 def change_password():
     form = PasswordChangeForm()

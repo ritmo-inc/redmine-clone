@@ -36,4 +36,4 @@ class CommentEditForm(AppForm):
         render_kw={"rows": 4},
     )
 
-    submit = SubmitField("✅ 更新")
+    submit = SubmitField("更新")

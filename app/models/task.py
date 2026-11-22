@@ -13,7 +13,7 @@ class TaskStatus(str, Enum):
 
     TODO = "todo"
     IN_PROGRESS = "in_progress"
-    # IN_REVIEW status removed as it's not used in the application (YAGNI)
+    # in_review の状態はこのアプリでは使わないので置いていない
     DONE = "done"
 
     @property

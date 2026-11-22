@@ -90,7 +90,7 @@ Day 29 で、タスクを 1 件完了にした後の作業レポートです。�
 | `db.session.add_all` | リストに入れたものをまとめて `add` するメソッド | Day 16 |
 | `db.session.scalar` | 問い合わせの結果の最初の値を 1 つだけ返す。件数のような 1 つの数を受け取るときに使う | Day 28 |
 | `db.Table` | クラスを作らずに表の形だけを決める書き方 | Day 15 |
-| `default=datetime.now` | 保存のときに値が無ければ、その時の日時を入れる。`()` を付けずに関数を渡す | Day 23 |
+| `default=datetime.utcnow` | 保存のときに値が無ければ、その時の日時を入れる。`()` を付けずに関数を渡す | Day 23 |
 | Enum | 選べる値を名前つきで固定するクラス。一覧に無い値は `ValueError` になる | Day 15 |
 | Enum 列 | 決まった一覧の値しか入れられない列。`SQLAlchemyEnum(TaskStatus)` で作る。表には値の名前（`TODO`）が入る | Day 16 |
 | `.env` | 環境変数にする `名前=値` を書いたファイル。`.gitignore` で記録から外す | Day 5 |

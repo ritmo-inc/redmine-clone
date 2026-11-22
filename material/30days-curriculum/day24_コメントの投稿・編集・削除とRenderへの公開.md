@@ -227,7 +227,7 @@ def edit_comment(comment_id):
         comment.content = form.content.data
         db.session.commit()
 
-        flash("✅ コメントを更新しました！", "success")
+        flash("コメントを更新しました！", "success")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     return render_template("comment/edit.html", form=form, comment=comment)
@@ -888,7 +888,7 @@ POST の `302` は、`add_comment` が保存した後に詳細画面へ送り返
 
 ![コメント編集の画面。投稿者 hanako と投稿日時の下に、2 行の本文が入った入力欄と、更新とキャンセルのボタンが並ぶ](./screenshots/day24/comment-edit.png)
 
-入力欄の中では `<b>` もそのままの文字で見えます。2 行目を `2行目を直しました` に書き換えて「✅ 更新」を押します。詳細画面に戻り、`✅ コメントを更新しました！` が出て、本文が直っています。
+入力欄の中では `<b>` もそのままの文字で見えます。2 行目を `2行目を直しました` に書き換えて「更新」を押します。詳細画面に戻り、`コメントを更新しました！` が出て、本文が直っています。
 
 次に、同じコメントの「削除」を押します。「本当にこのコメントを削除しますか？」の小窓で「OK」を押すと、`🗑️ コメントを削除しました` が出て、コメントが一覧から消えます。
 

@@ -304,7 +304,7 @@ Day 8 で `User` の `name` 列に `unique=True`（同じ値を 2 つ入れな�
 # filepath: app/routes/user.py
 # ◆ edit_profile の後に追加
 @user_bp.route("/change_password", methods=["GET", "POST"])
-@user_bp.route("/user/change_password", methods=["GET", "POST"])  # テスト用エイリアス
+@user_bp.route("/user/change_password", methods=["GET", "POST"])  # 別名の URL
 @login_required
 def change_password():
     form = PasswordChangeForm()
@@ -332,7 +332,7 @@ def change_password():
 
 `@user_bp.route` が 2 行あります。1 つの関数に URL を 2 つ付けられて、`/change_password` と `/user/change_password` のどちらを開いても同じ画面が出ます。
 
-2 つ目の行は、このアプリの元の版から残っている別名（エイリアス）です。後ろの `# テスト用エイリアス` は元の版の作者が残したコメントです。この教材ではテストを配らず、ほかの画面もこの URL を文字で書いて開くことはしません。それでも写しておくのは、Step 3 のボタンの行き先と Step 6 の記録を教材と同じにするためです（Step 3 で説明します）。
+2 つ目の行は、このアプリの元の版から残っている別名（エイリアス）です。後ろの `# 別名の URL` は、どちらのアドレスでも同じ画面が開くことを書いたコメントです。ほかの画面からこの URL を文字で書いて開くことはしません。それでも写しておくのは、Step 3 のボタンの行き先と Step 6 の記録を教材と同じにするためです（Step 3 で説明します）。
 
 `@login_required` は 2 行の `@user_bp.route` の下、`def` のすぐ上に置きます。
 
