@@ -506,6 +506,38 @@ def check_totals(budget: dict[str, Any]) -> list[Finding]:
     return out
 
 
+def check_shape(budget: dict[str, Any]) -> list[Finding]:
+    """meta.shape の数を days から数え直して比べる（手書きの合計がずれていないか見る）。"""
+    shape = budget.get("meta", {}).get("shape")
+    if not isinstance(shape, dict):
+        return []
+    out: list[Finding] = []
+    overhead = overhead_of(budget)
+    celebration = budget.get("meta", {}).get("policy", {}).get("celebration_day")
+    coding = [d for d in budget["days"] if d["files"]]
+    no_code = [d["day"] for d in budget["days"] if not d["files"] and d["day"] != celebration]
+    per_day = limits_of(budget)["minutes"]
+    minutes_each = {d["day"]: day_values(d, overhead)["minutes"] for d in coding}
+    computed: dict[str, Any] = {
+        "no_code_days": no_code,
+        "lines_total": sum(day_values(d, overhead)["copy_lines"] for d in coding),
+        "minutes_needed": sum(minutes_each.values()),
+        "minutes_capacity": len(coding) * per_day,
+        "minutes_over_total": sum(max(0, m - per_day) for m in minutes_each.values()),
+        "minutes_left_on_other_days": sum(max(0, per_day - m) for m in minutes_each.values()),
+        "concepts_on_coding_days": sum(len(d.get("concepts", [])) for d in coding),
+    }
+    if coding:
+        computed["lines_per_coding_day"] = round(computed["lines_total"] / len(coding), 1)
+    for key, want in computed.items():
+        got = shape.get(key)
+        if got is None:
+            continue
+        if not _same_value(got, want):
+            out.append(("shape", None, f"meta.shape.{key} は {got}、days から数え直すと {want}"))
+    return out
+
+
 # --- 概念・決まり・Step ---------------------------------------------------------
 
 
@@ -1429,6 +1461,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
         findings.append(("over", e["day"], msg))
     findings += check_over(budget, excess)
     findings += check_totals(budget)
+    findings += check_shape(budget)
     findings += check_concepts(budget)
     findings += check_policy(budget)
     findings += check_steps(budget)
