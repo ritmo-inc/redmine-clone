@@ -143,8 +143,10 @@ jobs:
               exit 1
             fi
             PREFIX="releases/redmine-clone/${INPUT_VERSION}/"
+            echo "release_version=${INPUT_VERSION}" >> "$GITHUB_ENV"
           elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
             PREFIX="releases/redmine-clone/${RELEASE_VERSION}/"
+            echo "release_version=${RELEASE_VERSION}" >> "$GITHUB_ENV"
           else
             PREFIX="releases/redmine-clone/dev/${GITHUB_SHA:0:8}/"
           fi
@@ -207,3 +209,61 @@ jobs:
           fi
           rclone copyto -v --stats-one-line "${ZIP_PATH}" "r2:${BUCKET}/${object_key}"
           rclone lsl "r2:${BUCKET}/${object_key}"
+
+      # ==== course-library への昇格通知 ====
+      # 正式版の配置（workflow_dispatch または main push）が終わった時だけ送る —
+      # develop push の dev/<sha> スナップショットは購入者へ出す版ではないので通知しない。
+      # 配置した版を購入者に見せる判断は course-library 側の
+      # promote-product.yml が握る（manifest 更新 PR → レビュー → マージ → deploy）。
+      # 通知の資格情報（どちらも無い時は手動コマンドを summary に出して終わる。
+      # リリース自体は失敗にしない）:
+      # - APP_ID / APP_PRIVATE_KEY: kouiso/course-library にインストール済みの
+      #   GitHub App（contents: write）
+      # - COURSE_LIBRARY_TOKEN: 上記が無い時の fine-grained PAT（contents:write）
+      - name: Create course-library dispatch token
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        id: dispatch-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: kouiso
+          repositories: course-library
+          permission-contents: write
+
+      - name: Notify course-library of the new release
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        env:
+          APP_TOKEN: ${{ steps.dispatch-token.outputs.token }}
+          PAT_TOKEN: ${{ secrets.COURSE_LIBRARY_TOKEN }}
+          PAYLOAD_VERSION: ${{ env.release_version }}
+        run: |
+          TOKEN="${APP_TOKEN:-$PAT_TOKEN}"
+          SHA256="$(sha256sum "${ZIP_PATH}" | cut -d' ' -f1)"
+          SOURCE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          DATE="$(date +%F)"
+          if [ -z "${TOKEN}" ]; then
+            {
+              echo "### course-library への昇格通知: 手動フォールバック"
+              echo "通知用の資格情報（APP_ID/APP_PRIVATE_KEY または COURSE_LIBRARY_TOKEN）が無いため、"
+              echo "manifest の版指し替えは手動で起こしてください:"
+              echo ""
+              echo '```bash'
+              echo "gh workflow run promote-product.yml -R kouiso/course-library \\"
+              echo "  -f collection=redmine-clone -f version=${PAYLOAD_VERSION} -f date=${DATE}"
+              echo '```'
+              echo ""
+              echo "- ZIP sha256: \`${SHA256}\`"
+              echo "- 配置キー: \`${object_key}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          payload=$(printf '{"event_type":"product-release","client_payload":{"collection":"redmine-clone","version":"%s","date":"%s","sha256":"%s","source":"%s"}}' \
+            "${PAYLOAD_VERSION}" "${DATE}" "${SHA256}" "${SOURCE}")
+          if ! curl -fsS -X POST "https://api.github.com/repos/kouiso/course-library/dispatches" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -d "${payload}"; then
+            echo "::warning::course-library への dispatch が失敗しました。手動で promote-product.yml を起こしてください（version=${PAYLOAD_VERSION}）"
+          fi
