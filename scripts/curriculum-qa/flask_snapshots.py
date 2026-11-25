@@ -50,6 +50,10 @@ _WRAP = {
     "html": re.compile(r"^\s*<!--\s*(.*?)\s*-->\s*$"),
 }
 _MARK = re.compile(r"^◆\s*(?P<target>.+?)\s*(?P<op>を置き換え|の後に追加|の前に追加|に追加)$")
+# 「ファイル全体」の印（fence-spec §3）。単位と操作の形ではなく、この一文そのものが印。
+# 「... の行は残す」を名乗るので、節に省略記号が1本も無い形は使い方として誤り（全部を置き換えるなら印の無いブロック）
+WHOLE_FILE_MARK = "◆ ファイルを書き換え（... の行は残す）"
+WHOLE_FILE_MARK_OLD = "◆ ファイル全体を置き換え"
 ELLIPSIS = "..."
 # 書式の違う省略記号（`#  ...`・`# …`・Jinja のファイルの `# ...` など）。黙って本文として書き込まれると、
 # 読者のファイルが壊れたまま照合だけ通るので、正しい書式でなければエラーにする（fence-spec §4）
@@ -118,9 +122,21 @@ def parse_marker(line: str, style: str) -> tuple[str, str] | None:
     inner = comment_inner(line, style)
     if inner is None or not inner.startswith("◆"):
         return None
+    if inner == WHOLE_FILE_MARK:
+        return "replace", WHOLE_FILE
+    if inner == WHOLE_FILE_MARK_OLD:
+        raise FenceError(
+            f"「{WHOLE_FILE_MARK_OLD}」は使いません。"
+            f"既存の行を残すときは「{WHOLE_FILE_MARK}」、全部を置き換えるときは印の無いブロックにします（fence-spec §3）"
+        )
     m = _MARK.match(inner)
     if not m:
         raise FenceError(f"印の書式が読めません: {line.strip()!r}（fence-spec §3）")
+    if m.group("target") == WHOLE_FILE:
+        raise FenceError(
+            f"「{WHOLE_FILE_MARK_OLD}」は使いません。"
+            f"既存の行を残すときは「{WHOLE_FILE_MARK}」、全部を置き換えるときは印の無いブロックにします（fence-spec §3）"
+        )
     return OPS[m.group("op")], m.group("target")
 
 
@@ -277,6 +293,11 @@ def split_sections(path: str, body: list[str], first_lineno: int = 1) -> list[Se
         lines = _strip_blank_ends(body[i + 1 : end])
         if op in ("after", "before") and any(is_ellipsis(line, style) for line in lines):
             raise FenceError(f"{path}: 「{target} {'の後に追加' if op == 'after' else 'の前に追加'}」に省略記号は書けません")
+        if target == WHOLE_FILE and not any(is_ellipsis(line, style) for line in lines):
+            raise FenceError(
+                f"{path}: 「{WHOLE_FILE_MARK}」の節に省略記号（{CANONICAL_ELLIPSIS[style]}）がありません。"
+                "残す行が無いなら印の無いブロック（ファイル全体）で書きます"
+            )
         if not any(line.strip() and not is_ellipsis(line, style) for line in lines):
             raise FenceError(f"{path}: 印「{target}」の節に、省略記号のほかの行がありません（空の節は何も変えません）")
         sections.append(Section(op, target, lines, first_lineno + i))
@@ -929,10 +950,10 @@ def _filepath_line(path: str) -> str:
 
 
 def _marker(path: str, target: str, op: str) -> str:
+    if target == WHOLE_FILE:
+        return _wrap(path, WHOLE_FILE_MARK)
     word = {v: k for k, v in OPS.items()}[op]
-    # 名前（ASCII）と操作の語の間だけ空ける。「ファイル全体を置き換え」は日本語の続きなので空けない
-    sep = "" if target == WHOLE_FILE else " "
-    return _wrap(path, f"◆ {target}{sep}{word}")
+    return _wrap(path, f"◆ {target} {word}")
 
 
 def _show_with_context(new_unit: list[str], is_new: list[bool], ctx: int) -> list[int]:

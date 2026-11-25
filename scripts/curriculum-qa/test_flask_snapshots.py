@@ -135,11 +135,14 @@ def main() -> int:
         got = (t / "app/templates/x/list.html").read_text()
         case("(b) Jinja の block を置き換える", "<h1>一覧</h1>\n<a href=\"#\">新規</a>\n<p>本文</p>\n{% endblock %}" in got, got)
         t = fresh(d)
-        run(t, md(("jinja", "{# filepath: app/templates/x/list.html #}\n{# ◆ ファイル全体を置き換え #}\n{% extends \"base.html\" %}\n{% block head %}{% endblock %}\n{% block title %}一覧{% endblock %}\n{# ... #}")))
+        run(t, md(("jinja", "{# filepath: app/templates/x/list.html #}\n{# ◆ ファイルを書き換え（... の行は残す） #}\n{% extends \"base.html\" %}\n{% block head %}{% endblock %}\n{% block title %}一覧{% endblock %}\n{# ... #}")))
         got = (t / "app/templates/x/list.html").read_text()
-        case("(b) ファイル全体を置き換え（先頭の断片と省略記号）", got.startswith('{% extends "base.html" %}\n{% block head %}{% endblock %}\n{% block title %}'), got)
+        case("(b) ファイルを書き換え（先頭の断片と省略記号）", got.startswith('{% extends "base.html" %}\n{% block head %}{% endblock %}\n{% block title %}'), got)
 
         # エラーになる形
+        raises("旧い「ファイル全体を置き換え」はエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\n# ◆ ファイル全体を置き換え\nx = 1\n# ...")), "d"), "は使いません")
+        raises("空白のある旧い形もエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\n# ◆ ファイル全体 を置き換え\nx = 1\n# ...")), "d"), "は使いません")
+        raises("省略記号の無い「ファイルを書き換え」はエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\n# ◆ ファイルを書き換え（... の行は残す）\nx = 1")), "d"), "省略記号")
         raises("無い単位はエラー", lambda: run(fresh(d), md(("python", "# filepath: app/__init__.py\n# ◆ nothing を置き換え\ndef nothing():\n    pass"))), "見つかりません")
         raises("無い block はエラー", lambda: run(fresh(d), md(("jinja", "{# filepath: app/templates/x/list.html #}\n{# ◆ block side を置き換え #}\n{% block side %}{% endblock %}"))), "見つかりません")
         raises("アンカーで無いファイルはエラー", lambda: run(fresh(d), md(("python", "# filepath: app/routes/none.py\n# ◆ x を置き換え\nx = 1"))), "ファイルがまだありません")

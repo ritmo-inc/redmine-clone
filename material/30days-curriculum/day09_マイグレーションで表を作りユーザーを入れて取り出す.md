@@ -84,7 +84,7 @@ Commands:
 
 ```python
 # filepath: app/__init__.py
-# ◆ ファイル全体を置き換え
+# ◆ ファイルを書き換え（... の行は残す）
 # ...
 from flask import Flask, current_app
 from flask_migrate import Migrate
@@ -110,7 +110,7 @@ def normalize_database_url(database_url: str, project_root: str) -> str:
 # ...
 ```
 
-2 行目の `# ◆ ファイル全体を置き換え` と `# ...`（ここにある行は今のまま残す印）は Day 7 と同じ書き方です。どちらも打ちません。省略記号の前後の行は今のファイルにある行です。足す場所の目印になります。足すのは次の 3 か所です。
+2 行目の `# ◆ ファイルを書き換え（... の行は残す）` と `# ...`（ここにある行は今のまま残す印）は Day 7 と同じ書き方です。どちらも打ちません。省略記号の前後の行は今のファイルにある行です。足す場所の目印になります。足すのは次の 3 か所です。
 
 1. `from flask import Flask, current_app` の下に `from flask_migrate import Migrate` を足す
 2. `db: SQLAlchemy = …` の行の下に `# render_as_batch:` のコメントと `migrate: Migrate = …` の 2 行を足す。`def normalize_database_url` との間の空行は 2 行のまま残す
