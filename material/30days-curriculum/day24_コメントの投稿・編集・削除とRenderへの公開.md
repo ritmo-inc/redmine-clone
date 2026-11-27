@@ -347,7 +347,7 @@ app/
 | 行 | 意味 |
 |----|------|
 | `comment.user.name` | Day 23 の `relationship` で、コメントから書いた人をたどった名前 |
-| `strftime('%Y/%m/%d %H:%M')` | 日時を `2026/11/01 00:44` の形の文字にする |
+| `strftime('%Y/%m/%d %H:%M')` | 日時を `2026/11/01 00:44` の形の文字にする。投稿日時は Day 19 のタスクの作成日時と同じく世界標準時（UTC）で入るので、日本の時刻より 9 時間前に出る |
 | `<form method="POST">` | `action` を書かないフォームは、今開いている URL（`/comments/<番号>/edit`）へ送る |
 | `form.hidden_tag()` | フォームクラスの見えない欄（ここでは合言葉の `csrf_token`）をまとめて書き出す |
 | `form.content(…)` | 本文の `<textarea>`。`obj=comment` のおかげで、今の本文が入って開く |
