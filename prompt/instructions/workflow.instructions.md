@@ -56,7 +56,7 @@ applyTo: "**/*.py,**/*.html"
 #### 実行環境
 - サーバー起動状態（`lsof`, `docker ps`）
 - ログ出力（`docker logs`, アプリケーションログ）
-- API動作（`curl`, `grpcurl`）
+- API動作（`curl`）
 - テスト結果（`poetry run pytest`）
 - lint 結果（`bash script/ci-fast.sh`）
 
@@ -235,11 +235,11 @@ MCPは「AIの手足」である。使えるツールがあるのに使わない
 
 ✅ **テスト実行・検証**
 - `poetry run pytest` → テスト実行
-- `task test` → タスクランナー経由テスト
+- `bash script/ci-fast.sh` → フォーマット・lint・型検査（black, isort, flake8, mypy）
 - 失敗 → ログ分析 → 修正 → 再実行
 
 ✅ **動作確認**
-- `curl`, `grpcurl` → 実際にAPI叩く
+- `curl` → 実際にAPI叩く
 - `docker logs` → コンテナログ確認
 - `docker ps` → サービス起動確認
 - 認証が必要なら → トークン取得 → 認証付きリクエスト
