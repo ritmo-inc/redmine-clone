@@ -3,7 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 と課題 #205・PR #206 で直した。残りは下の「次の一手」）
+- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 と課題 #205・PR #206 で直した。
+  PR #204 のレビューで見つかった Day 3・4 の食い違い（ZIP の 16 本目の START_HERE.txt）を課題 #207・PR #208 で直し、START_HERE.txt の文も変えたので ZIP の中身が変わった。残りは下の「次の一手」）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -132,7 +133,7 @@
    2. deploy-r2.yml の run summary を開く。通知の資格情報（`APP_ID`・`APP_PRIVATE_KEY` か `COURSE_LIBRARY_TOKEN`）が無いと、
       「手動フォールバック」の節に `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.2.2 -f date=<日付>` が出るので、それを打つ。
       summary にこの節が無くても、「course-library への dispatch が失敗しました」の warning が出ていたら、同じコマンドを打つ。
-      deploy ジョブを再実行しても通知はやり直せない。アップロードの前の「既に存在します」の検査で止まるため。通知のやり直しは、このコマンドで行う
+      deploy ジョブを再実行しても通知はやり直せない。アップロードの前の「既に存在します」の検査で止まるため。通知のやり直しは、このコマンドで行う。
       資格情報は 2026-11-16 時点で未設定で、その後は確かめていない（未確認。cloud のセッションからは secrets の API が 403）
    3. course-library 側にできる manifest 更新の PR をマージし、verify.yml の deploy が通るのを待つ
    4. 下の 6 の関門の (a)〜(c) を記録する（買った人と同じ道で ZIP を 1 回落とし、日時・版・sha256 を残す）

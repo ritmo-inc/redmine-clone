@@ -158,7 +158,7 @@ mv ~/Downloads/redmine-clone ~/projects/redmine-clone
 
 `mv` はファイルやフォルダを移す命令です。移した後は `cd redmine-clone` と `ls -a` を打ち、下の一覧と同じかを確かめます。
 
-`ls -a` と `ls -Force` は名前が `.` で始まるファイルも含めて一覧にします。`.` で始まるファイルは普段は隠れていて `ls` だけでは出ません。macOS では次の一覧が出ます。Windows では同じ名前が表の右端の `Name` 列に並びます。ただし Windows の一覧には先頭の `.` と `..` の 2 行が出ません。
+`ls -a` と `ls -Force` は名前が `.` で始まるファイルも含めて一覧にします。`.` で始まるファイルは普段は隠れていて `ls` だけでは出ません。macOS では次の一覧が出ます。Windows では同じ名前が表の右端の `Name` 列に並びます。ただし Windows の一覧には先頭の `.` と `..` の 2 行が出ません。Windows と Linux では並ぶ順番が違うことがあります。名前が全部そろっていれば、正しく展開できています。
 
 ```text
 .
@@ -189,7 +189,7 @@ pyproject.toml
 | `.env.example` | 秘密の設定を書くファイルの見本 | Day 5 |
 | `.editorconfig` | 改行と字下げの決まり。対応したエディタが読む | 読者は開かない |
 | `.flake8`・`mypy.ini` | コードの書き方を点検する道具の設定 | 読者は開かない |
-| `START_HERE.txt` | 「Day 1 から読み進める」案内。このフォルダを使い始めるのは今日から | 受け取ったときに読む |
+| `START_HERE.txt` | 「Day 1 から読み進める」案内。このフォルダを使い始めるのは今日から | 今日（開いて読むだけ） |
 
 `app` の中にも配布ファイルがあります。`templates/base.html`・`templates/errors/error.html`・`static/favicon.ico`・`static/tokens.css` が見た目の部品です。`seed.py`・`logging_config.py`・`forms/validators.py` が動きの部品です。打たずにそのまま使い、書き換えるときは教材がその日に指示します。
 
