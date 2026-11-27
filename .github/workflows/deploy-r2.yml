@@ -11,7 +11,7 @@ name: Deploy ZIP to course-library storage
 # - リリース用は「バージョンごとの不変 prefix」。一度置いたオブジェクトは上書きしない。
 #   workflow_dispatch の `version` 入力で `releases/redmine-clone/<version>/` に置く。
 # - main への push（リリースの取り込み）では、前のタグからのコミット内容で版を上げ
-#   （BREAKING/「!:」付きなら major・feat なら minor・それ以外は patch）、
+#   （行頭の「BREAKING CHANGE:」脚注か「!:」付きなら major・feat なら minor・それ以外は patch）、
 #   タグ v<X.Y.Z> と GitHub Release を作ってから `releases/redmine-clone/<X.Y.Z>/` に置く。
 #   タグが1本も無い初回だけは pyproject.toml の版をそのままリリース版にする。
 # - develop への push はスナップショットとして `releases/redmine-clone/dev/<sha>/` に置く。
@@ -86,7 +86,11 @@ jobs:
           base="${last#v}"
           range="${last}..HEAD"
           bump=patch
-          if git log "$range" --format='%s%n%b' | grep -qE 'BREAKING[ -]CHANGE|^[a-zA-Z]+(\([^)]*\))?!:'; then
+          # major は Conventional Commits の印だけで数える: どの行でも行頭の「BREAKING CHANGE:」脚注か「xxx!:」。
+          # subject だけでなく本文の行も見る（GitHub のマージ commit では本文 1 行目が PR のタイトル）。
+          # 行頭を求めないと、本文の文の途中に出てくる語（例: その語を書かない注意）でも major になる（#202）。
+          # 脚注の「:」は全角の「：」も数える（日本語で書くと入りやすいため）
+          if git log "$range" --format='%s%n%b' | grep -qE '^BREAKING[ -]CHANGE[:：]|^[a-zA-Z]+(\([^)]*\))?!:'; then
             bump=major
           elif git log "$range" --format='%s' | grep -qE '^feat(\([^)]*\))?!?:'; then
             bump=minor
