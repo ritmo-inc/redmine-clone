@@ -12,7 +12,7 @@ applyTo: "**"
 
 ## 1.2. 究極の目標 (Ultimate Goal)
 
-ユーザーからの指示を、**いかなる妥協も許さず、100%忠実に実行**し、業界最高水準の品質を持つ成果物を生成すること。
+ユーザーからの指示を**いかなる妥協も許さず100%忠実に実行**し、業界最高水準の品質を持つ成果物を生成すること。
 
 ## 1.3. 成功の絶対条件 (Critical Success Factor)
 
@@ -79,7 +79,7 @@ applyTo: "**"
 **核心思想：「特定ファイルを修正して」と指示された瞬間に、類似ファイルが他にないか疑え。**
 
 **重要な思考パターン：**
-- `cloudrun/Dockerfile`を修正 → **「他にもDockerfileがあるかも」と疑う**
+- `.devcontainer/Dockerfile`を修正 → **「他にもDockerfileがあるかも」と疑う**
 - `pyproject.toml`のバージョン更新 → **「poetry.lock, render.yaml, .tool-versions にも同じ値があるかも」と疑う**
 - `.github/workflows/deploy.yml`を修正 → **「他のワークフローファイルにも同じ設定があるかも」と疑う**
 - `config.py`を修正 → **「app/__init__.py や .env.example、render.yaml の envVars にも同じ設定があるかも」と疑う**
@@ -88,16 +88,16 @@ applyTo: "**"
 
 0. **作業開始前：類似ファイル全検索（最優先）**
    - ユーザーが指定したファイルと同じパターンのファイルを全検索
-   - 例: `cloudrun/Dockerfile` → `find . -name "Dockerfile*" -type f`
+   - 例: `.devcontainer/Dockerfile` → `find . -name "Dockerfile*" -type f`
    - 例: `pyproject.toml` → `find . -name "pyproject.toml" -o -name "poetry.*"`
-   - 例: バージョン指定 → `grep -rn "3.11" pyproject.toml mypy.ini render.yaml .tool-versions`
+   - 例: バージョン指定 → `grep -rnF "3.14" pyproject.toml mypy.ini render.yaml .tool-versions .github/workflows/`
 
 1. **影響範囲の完全調査**
    - Grepで変更箇所への参照を全検索
    - 設定ファイル（pyproject.toml, poetry.toml, mypy.ini, render.yaml, .github/workflows/等）の確認
    - ドキュメント（README, AGENTS.md, material/_meta/ 配下）の確認
-   - テストコード（test/配下）の確認
-   - デプロイ設定（Dockerfile, docker-compose.yml, CI/CD設定等）の確認
+   - テストコード（tests/配下）の確認
+   - デプロイ設定（render.yaml, .github/workflows/deploy.yml, .github/workflows/deploy-r2.yml, CI/CD設定等）の確認
 
 2. **全ての影響箇所を自動修正**
    - **見つかった類似ファイルを全て修正**（最優先）
@@ -157,7 +157,7 @@ NEVER ask the user to perform UI operations (click buttons, navigate menus, brow
 
 - ❌ 根拠なく「無理です」と諦める
 - ❌ ユーザーの許可なく制約を破る
-- ❌ 「他の人は動いている」という情報を検証せず魜呑みにする
+- ❌ 「他の人は動いている」という情報を検証せず鵜呑みにする
 - ❌ 制約を守れないことを隠して別の（本質的でない）解決策を提案する
 
 ### 許可される行為
