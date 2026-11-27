@@ -47,3 +47,18 @@ $ cat START_HERE.txt
 このフォルダを使い始めるのは Day 3 からです。
 Day 3 で展開と部品のインストールを、Day 4 で Git の記録を始めます。
 それまではフォルダの中身を変えずに置いておいてください。
+
+# 参考: 同じ ZIP を英語の設定の Linux（LC_ALL=en_US.UTF-8）で ls -a した並び。本文の「Windows と Linux では並ぶ順番が違うことがあります」の根拠
+$ LC_ALL=en_US.UTF-8 ls -a   （上の git init で作った .git は -I .git で外した）
+.
+..
+app
+.editorconfig
+.env.example
+.flake8
+.gitignore
+mypy.ini
+poetry.lock
+poetry.toml
+pyproject.toml
+START_HERE.txt
