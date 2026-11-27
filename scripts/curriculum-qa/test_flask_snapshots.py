@@ -210,6 +210,41 @@ def main() -> int:
         case("節の末尾の空行は数えない（空行はエンジンが決める）", got("app/x.py", "a = 1\n", "# filepath: app/x.py\n# ◆ a の後に追加\nb = 2\n\n\n# ◆ import に追加\nimport os") == "import os\n\na = 1\n\n\nb = 2\n")
         case("import の無いファイルへの import に追加は前後1行の空行", got("app/x.py", '"""doc"""\n\nx = 1\n', "# filepath: app/x.py\n# ◆ import に追加\nimport os") == '"""doc"""\n\nimport os\n\nx = 1\n', repr(got("app/x.py", '"""doc"""\n\nx = 1\n', "# filepath: app/x.py\n# ◆ import に追加\nimport os")))
 
+        # 日割りからの生成でも、新しい印の条件（省略記号が1本以上）を守る
+        dense_path = "app/x.py"
+        dense_lines = ["a", "x", "b", "y", "c"]
+        dense_owner = {i: (1 if line in {"x", "y"} else 0) for i, line in enumerate(dense_lines, 1)}
+        dense_plan = fs.Plan({}, fs.REPO, {dense_path: dense_owner}, {dense_path: 0}, {dense_path: dense_lines}, {})
+        dense_secs = fs.generate_file(dense_plan, dense_path, 1)
+        dense_error = None
+        try:
+            fs.parse_fences("説明\n\n" + fs.render_fence(dense_path, dense_secs), "generated.md")
+        except fs.FenceError as e:
+            dense_error = str(e)
+        case(
+            "生成: 省略記号の無いファイル全体の置き換えは印の無いブロックへ倒す",
+            [s.op for s in dense_secs] == ["whole"] and dense_error is None,
+            f"sections={[(s.op, s.target, s.lines) for s in dense_secs]} parse_error={dense_error}",
+        )
+
+        sparse_lines = ["a", "x", "y", "z", "b", "c"]
+        sparse_owner = {i: (1 if line in {"x", "y", "z"} else 0) for i, line in enumerate(sparse_lines, 1)}
+        sparse_plan = fs.Plan({}, fs.REPO, {dense_path: sparse_owner}, {dense_path: 0}, {dense_path: sparse_lines}, {})
+        sparse_secs = fs.generate_file(sparse_plan, dense_path, 1)
+        sparse_error = None
+        try:
+            fs.parse_fences("説明\n\n" + fs.render_fence(dense_path, sparse_secs), "generated.md")
+        except fs.FenceError as e:
+            sparse_error = str(e)
+        case(
+            "生成: 省略記号のあるファイル全体の置き換えは新しい印のまま読める",
+            [s.op for s in sparse_secs] == ["replace"]
+            and sparse_secs[0].target == fs.WHOLE_FILE
+            and any(fs.is_ellipsis(line, "hash") for line in sparse_secs[0].lines)
+            and sparse_error is None,
+            f"sections={[(s.op, s.target, s.lines) for s in sparse_secs]} parse_error={sparse_error}",
+        )
+
         # 作業ツリーの日割りで一周する
         plan = fs.Plan.load()
         scaffold = Path(d) / "scaffold"
