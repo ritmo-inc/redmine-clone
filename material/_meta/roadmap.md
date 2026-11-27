@@ -53,7 +53,8 @@
 - **develop に入った物（#174 の後）**: #184（roadmap の日付と sha256 の注意）・#194（教材の文の言い回し）・#191（正式版の配置の後に course-library へ知らせる）・
   #189（作業時間の入力欄の幅・ユーザー詳細の権限バッジ）・#195（写経されるコードのコメント・絵文字・日時の基準。#182・#188）・#196（check_day_budget の meta.shape の検算。#186）・
   #198（v0.2.1 の動作確認で見つかった本文の食い違いと START_HERE.txt。#177〜#181・#183・#185）・#199（「◆ ファイルを書き換え（... の行は残す）」の印。#197）
-- **main へ取り込んだ時の版**: `v0.2.1..develop` には、subject が `feat:`・`feat(…):` で始まる commit も、行頭が `xxx!:` か `BREAKING CHANGE:` の行（subject・本文とも）も無い。
+- **main へ取り込んだ時の版**: `v0.2.1..develop` には、行頭が `feat:`・`feat(…):`・`xxx!:`・`BREAKING CHANGE:` の行が無い（subject・本文・squash の箇条書きの `* ` の後のどれにも）。
+  判定が squash の箇条書き・PR のタイトル・数字入りの type まで数えるようにしたのは課題 #205。
   #201 の squash commit の本文には文の途中に「BREAKING CHANGE」の語があり、前の判定はこれで major（v1.0.0）と数えていた。課題 #202・PR #203 で、行頭の印だけを数える判定に直した。
   だから deploy-r2.yml の `version` ジョブは patch と数え、**v0.2.2** を作る見込み。ただしジョブが見る範囲は `v0.2.1..HEAD` で、main へのマージ commit の文も入る（下の「次の一手」の 0）
   ZIP の中の `pyproject.toml` の `version` は `0.2.0` のまま（v0.2.1 の ZIP も同じ。リリースの版は tag から決まる）
