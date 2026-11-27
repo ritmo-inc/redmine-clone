@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 で直した。残りは下の「次の一手」）
+- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 と課題 #205・PR #206 で直した。残りは下の「次の一手」）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -121,8 +121,9 @@
 0. **出す日（2026-11-28〜29 の予定）の手順**。版は v0.2.2 の案。リリースは AI が持つ（上の「リリースの持ち主」）。1 のマージだけは親セッションが確かめてから行う:
    1. develop → main の PR を作り、merge commit でマージする（squash しない）。R9 は `-s ours` の手元マージだったが、今は普通のマージで develop と同じ木になる
       （`git merge-tree --write-tree origin/main origin/develop` が rc0 で、`origin/develop^{tree}` と差が無い）。
-      PR のタイトルを `xxx!:` や `BREAKING CHANGE:` で始めない。タイトルはマージ commit の本文 1 行目に入り、`version` ジョブが数えるので、書くと v1.0.0 になる。
-      PR の説明は今の設定ではマージ commit に入らないが、設定が変わると数えられるので、行頭に `BREAKING CHANGE:` を書かない。
+      PR のタイトルを `feat:`・`feat(…):`・`xxx!:`・`BREAKING CHANGE:` で始めない。タイトルはマージ commit の本文 1 行目に入り、`version` ジョブが数える。
+      `feat` で始めると v0.3.0、`xxx!:` か `BREAKING CHANGE:` で始めると v1.0.0 になる。おすすめは `release: v0.2.2 を出す…` の形。
+      PR の説明は今の設定ではマージ commit に入らないが、設定が変わると数えられるので、行頭に `feat:`・`BREAKING CHANGE:` を書かない。
       マージの前に、手元で `origin/main` へ `origin/develop` を `--no-ff` でマージし、deploy-r2.yml の `calc` の `run` を当てて `version=0.2.2` と出ることを確かめる
       （PR #203 が develop に入る前の判定だと v1.0.0 になる）。
       main への push で、deploy-r2.yml の 2 つのジョブが動く。`version` ジョブが tag `v0.2.2` と GitHub Release を作り、deploy ジョブが `releases/redmine-clone/0.2.2/` へ ZIP を置く。
