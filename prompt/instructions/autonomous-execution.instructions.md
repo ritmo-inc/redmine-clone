@@ -24,7 +24,7 @@ applyTo: "**/*.py,**/*.html"
 | architecture, 設計, アーキテクチャ | `architect` | Architecture design & decisions |
 | security, セキュリティ, 脆弱性, vulnerability | `security-reviewer` | Security audit |
 | test, テスト, TDD | `tdd-guide` | Test-driven development |
-| error, エラー, ビルド失敗, build failure | `build-error-resolver` | Build error resolution |
+| error, エラー, ビルド失敗, build failure | `python-reviewer`（`build-error-resolver` は移していない。理由は `material/_meta/prompt-port-triage.md` の C 群。`bash script/ci-fast.sh`・`poetry run pytest` の失敗出力を渡す） | Lint / type check / test failure resolution |
 | refactor, リファクタ, cleanup | `refactor-cleaner` | Code cleanup & refactoring |
 
 **CRITICAL**: When these keywords are detected, **automatically launch agents WITHOUT asking user confirmation**.

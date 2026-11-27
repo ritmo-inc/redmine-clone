@@ -22,7 +22,7 @@ applyTo: "tests/**/*.py"
 
 ```bash
 poetry run pytest --cov=app --cov-report=term-missing
-# Requirements: Statements ≥ 80%, Branches ≥ 80%, Functions ≥ 80%, Lines ≥ 80%
+# Requirement: overall coverage (the TOTAL row) ≥ 80%
 ```
 
 **Critical parts (authentication, payment, personal information handling, etc.) require 100% coverage.**
@@ -39,16 +39,33 @@ poetry run pytest --cov=app --cov-report=term-missing
 ### 1. AAA Pattern Mandatory
 
 ```python
-def test_register_creates_user(client, db_session):
+import pytest
+
+from app import db
+
+
+# day はその機能を教える Day の番号（pytest.ini の markers）。無いテストは Day ごとの検査で回らない
+@pytest.mark.day(13)
+def test_register_with_valid_form_creates_user(client):
     # Arrange
-    form = {"username": "alice", "email": "alice@example.com", "password": "pw12345678"}
+    from app.models.user import User
+
+    form = {
+        "name": "alice",
+        "email": "alice@example.com",
+        "password": "password123",
+        "password_confirm": "password123",
+    }
 
     # Act
-    response = client.post("/register", data=form, follow_redirects=True)
+    response = client.post("/register", data=form)
 
     # Assert
-    assert response.status_code == 200
-    assert db_session.query(User).filter_by(username="alice").one()
+    assert response.status_code == 302
+    user = db.session.execute(
+        db.select(User).filter_by(email="alice@example.com")
+    ).scalar_one()
+    assert user.name == "alice"
 ```
 
 ### 2. Test Naming Convention

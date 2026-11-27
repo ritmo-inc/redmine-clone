@@ -22,7 +22,7 @@ Read the project's AGENTS.md and understand its mission. Then ask: if the projec
 
 Examples:
 - ritmo-corporate: "The corporate site relaunch failed." → Design didn't match Figma, text diverged from WordPress, forms broken, SEO/analytics missing.
-- redmine-clone: "The 21-day Flask course failed to serve complete beginners." → Curriculum quality was poor, UX confused users, features were built but didn't support the learning goal.
+- redmine-clone: "The 30-day Flask course failed to serve complete beginners." → Curriculum quality was poor, UX confused users, features were built but didn't support the learning goal.
 - horsemanager: "The horse management system was unusable." → Core workflows were broken, data integrity issues, performance too slow for daily use.
 
 This question is asked ONCE per session (or when switching projects) and stays in the background as a filter for all decisions.

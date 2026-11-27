@@ -32,7 +32,7 @@ python3 scripts/curriculum-qa/check_visualization.py <day_file>     # テーブ�
 python3 scripts/curriculum-qa/check_no_skip.py <day_file>           # 各Stepに確認ポイント(✅)とコードブロック
 python3 scripts/curriculum-qa/check_step_length.py <day_file>       # 原則25行以下。理由付きの完全コピー単位例外はSKILL.mdに従う
 python3 scripts/curriculum-qa/check_code_completeness.py <day_file> # # filepath: / {# filepath: #} / <!-- filepath: --> 必須
-python3 scripts/curriculum-qa/check_tech_stack.py <day_file>        # 他フレームワークの import と # type: ignore の禁止
+python3 scripts/curriculum-qa/check_tech_stack.py <day_file>        # 他フレームワークの import・# type: ignore・# noqa・範囲外の JS の禁止
 python3 scripts/curriculum-qa/check_tone.py <day_file>              # 敬体一貫・AI構文ゼロ・関西弁混入ゼロ
 python3 scripts/curriculum-qa/check_comprehension.py <day_file>     # 注釈なし専門用語・禁止表現・確認ポイント
 ```
@@ -46,7 +46,7 @@ python3 scripts/curriculum-qa/check_comprehension.py <day_file>     # 注釈な�
 | check_no_skip.py | Every Step has: code block + ✅ confirmation point + filepath comment |
 | check_step_length.py | At most 25 lines, except complete-copy units with the explicit marker and rationale required by material-writing |
 | check_code_completeness.py | Code blocks identify their destination with a syntactically valid `filepath:` marker; Jinja templates use `{# filepath: ... #}` |
-| check_tech_stack.py | Zero Django/FastAPI imports, zero `# type: ignore` |
+| check_tech_stack.py | Zero Django/FastAPI/Bottle/Tornado/Pyramid imports, zero `# type: ignore` / `# noqa`, zero jQuery/Chart.js/D3.js `<script>` tags |
 | check_tone.py | 敬体一貫・AI構文ゼロ・関西弁混入ゼロ・英語直訳調ゼロ |
 
 ## Independent Reader Review
