@@ -150,6 +150,7 @@ Untracked files:
 	.env.example
 	.flake8
 	.gitignore
+	START_HERE.txt
 	app/
 	mypy.ini
 	poetry.lock
@@ -216,7 +217,7 @@ git log --oneline
 
 ![最初の commit と git log の結果](./screenshots/day04/git-first-commit.png)
 
-`15 files changed` は 15 個のファイルを記録に入れたという意味です。`git log --oneline` の行の先頭にある 7 文字の英数字は記録ごとに付く番号です。番号は記録した時刻や名前から作られます。だから画像とは違う文字になります。
+`16 files changed` は 16 個のファイルを記録に入れたという意味です。`git log --oneline` の行の先頭にある 7 文字の英数字は記録ごとに付く番号です。番号は記録した時刻や名前から作られます。だから画像とは違う文字になります。
 
 最後に `git status` をもう一度打つと `nothing to commit, working tree clean` と出ます。「前の記録から何も変わっていない」という意味です。
 
