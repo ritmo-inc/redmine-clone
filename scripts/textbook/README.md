@@ -59,5 +59,6 @@ Playwright が自分の版の Chromium を見つけられない環境（別の�
 - コードブロックは `white-space: pre-wrap` で紙の幅に折り返す。pandoc の構文ハイライトが印刷時に付ける字下げは `print.css` で消している。
 - mermaid は `node_modules/mermaid/dist/mermaid.min.js` をページへ注入して描く（`securityLevel: 'strict'`）。外部のネットワークには出ない。
 - 辺のラベルに丸括弧を書くときは `|"validate()"|` のように `"` で囲む決まりで、囲んでいないと mermaid が構文エラーにする。
-  今の Day 27 には囲んでいない図が 1 つあり、PDF にするときだけスクリプトが囲んで描く（警告を出す）。教材の記法を直すと警告は消える。
+  スクリプトは教材の mermaid を書き換えず、構文エラーはそのまま組版の失敗にする（PDF だけ直すと VS Code や GitHub で見る図が壊れたまま残るため）。
+  Day 27 の図は #212 で教材の側を直した。
 - PDF の中身には作った時刻が入るので、ZIP のバイト列は毎回変わる。固定しているのは ZIP の梱包（順序・更新日時・属性）。

@@ -214,26 +214,16 @@ async function renderPdf(browser, htmlPath, pdfPath, expectedMermaid, label) {
     await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
 
     // pandoc は ```mermaid を <pre class="mermaid"><code>…</code></pre> にする。mermaid には本文だけを渡す
-    const { blocks, quoted } = await page.evaluate(() => {
+    // 教材の mermaid は手を加えずにそのまま描く。書き方の誤り（例: 辺のラベルの丸括弧を "…" で囲んでいない）は
+    // 下の mermaid.run が構文エラーとして止める。PDF だけを直すと、VS Code や GitHub で見る図は壊れたまま残るため
+    const blocks = await page.evaluate(() => {
       // pandoc の lang=ja は翻訳ファイルが無く警告になるので、ここで日本語の字形を指す
       document.documentElement.lang = 'ja';
       const pres = [...document.querySelectorAll('pre.mermaid')];
-      let quoted = 0;
-      for (const pre of pres) {
-        // 辺のラベルに丸括弧を書くときは "…" で囲む決まりで、囲んでいないと mermaid の構文エラーになる
-        // （例: C -->|validate()| D）。教材の記法の直しは別の作業なので、PDF にするときだけ囲む。
-        // 構文エラーの他の原因は直さず、下の mermaid.run が失敗として止める
-        const src = pre.textContent.replace(/(-->|---|-\.->|==>)\|([^"|\n]*[()][^"|\n]*)\|/g, (_, arrow, label) => {
-          quoted++;
-          return `${arrow}|"${label}"|`;
-        });
-        pre.textContent = src;
-      }
-      return { blocks: pres.length, quoted };
+      // <code> の殻を外して本文の文字だけにする（mermaid は要素の中身を図の記法として読む）
+      for (const pre of pres) pre.textContent = pre.textContent;
+      return pres.length;
     });
-    if (quoted > 0) {
-      console.warn(`⚠️  ${label}: 辺ラベルの丸括弧を ${quoted} 個、"…" で囲んで描画しました（教材の mermaid の記法を直すと、この警告は消えます）`);
-    }
     if (blocks !== expectedMermaid) {
       throw new BuildError(`${label}: mermaid のブロックが Markdown に ${expectedMermaid} 個、HTML に ${blocks} 個あります`);
     }
