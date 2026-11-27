@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-14（`v0.2.0`・`v0.2.1` の公開が済み、R9 は済み。develop は #171・#172・#174 を取り込み済み。残りは下の「次の一手」）
+- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。#200。残りは下の「次の一手」）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -33,7 +33,31 @@
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-13）
+## 現在地（2026-11-27）
+
+- **出す前の全検査が develop と main の両方で緑**（#200。2026-11-27 22:30 +09:00 ごろ、cloud の Linux・Python 3.14.6・Poetry 2.5.1。reader-tree は Day0 から作り直した）:
+
+  | 検査 | develop `227e163` | main `0652d1d`（v0.2.1） |
+  |---|---|---|
+  | `poetry run pytest` | 202 passed | 202 passed |
+  | `bash script/ci-fast.sh` | rc0 | rc0 |
+  | `npm run lint:text` | rc0 | rc0 |
+  | `check_quality.sh material/30days-curriculum/` | ALL PASS（32 ファイル。writing-lint FATAL 0／未処置 0／stale 0） | ALL PASS（32 ファイル） |
+  | `check_day_budget.py` | rc0（承認済みの超過 14 日） | rc0（承認済みの超過 14 日） |
+  | reader-tree を作り直して `replay --all` | 30 Day と付録で問題 0 | 30 Day と付録で問題 0 |
+  | day-30-end と `app/` の差 | 0 | 0 |
+  | `make zip-export` | rc0、16 ファイル、59,933 バイト、sha256 `8dca73d6…1c4c` | rc0、15 ファイル、59,441 バイト、sha256 `99697329…be2d` |
+
+  day-30-end と作業ツリーの `migrations/` は、`env.py` の整形（black・isort）と `versions/` の `Create Date` の行だけが違う。読者の `flask db init`・`flask db migrate` が作る物なので、差してよい。
+  ZIP の sha256 は作る機械で変わる（下の「以前の現在地（2026-11-13）」の注意）。16 本目は #198 で足した `START_HERE.txt`
+- **develop に入った物（2026-11-14 の後）**: #184（roadmap の日付と sha256 の注意）・#194（教材の文の言い回し）・#191（正式版の配置の後に course-library へ知らせる）・
+  #189（作業時間の入力欄の幅・ユーザー詳細の権限バッジ）・#195（写経されるコードのコメント・絵文字・日時の基準。#182・#188）・#196（check_day_budget の meta.shape の検算。#186）・
+  #198（v0.2.1 の動作確認で見つかった本文の食い違いと START_HERE.txt。#177〜#181・#183・#185）・#199（「◆ ファイルを書き換え（… の行は残す）」の印。#197）
+- **main へ取り込んだ時の版**: `v0.2.1..develop` の commit に `feat`・`!:`・`BREAKING CHANGE` が無いので、deploy-r2.yml の `version` ジョブは patch と数え、**v0.2.2** を作る見込み。
+  ZIP の中の `pyproject.toml` の `version` は `0.2.0` のまま（v0.2.1 の ZIP も同じ。リリースの版は tag から決まる）
+- **公開・tag・main へのマージは磯貝さんの判断**。出す日の手順は下の「次の一手」の 0
+
+## 以前の現在地（2026-11-13）
 
 - **v0.2.0 と v0.2.1 は公開済み**: GitHub Release は `v0.2.0`（2026-11-09）と `v0.2.1`（2026-11-10。Latest。`0652d1d`）。`main` の先頭は `0652d1d` で、タグ `v0.2.1` と一致する（2026-11-14 に `gh api repos/ritmo-inc/redmine-clone/git/tags/<タグの sha>` で指す先が `0652d1d` と確認。`gh release list` で `v0.2.1` が Latest）。
   R9（develop → main の取り込み）は済み。R2 の置き場にも `releases/redmine-clone/0.2.0/`・`0.2.1/` がある。
@@ -89,6 +113,16 @@
 - 前の PR #159（Day13 のテストの修正）の commit をこのブランチにも cherry-pick した。draft PR は #160
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
+
+0. **出す日（2026-11-28〜29 の予定）に磯貝さんが打つ手順**。どれも磯貝さんの判断で、AI はしない:
+   1. develop → main の PR を作ってマージする（R9 と同じくマージ commit）。main への push で次の 3 つが動く:
+      deploy-r2.yml の `version` ジョブが tag `v0.2.2` と GitHub Release を作り、deploy ジョブが `releases/redmine-clone/0.2.2/` へ ZIP を置く。
+      deploy.yml が Render へ deploy を頼む（`RENDER_API_KEY` が入っていれば）
+   2. deploy-r2.yml の run summary を開く。通知の資格情報（`APP_ID`・`APP_PRIVATE_KEY` か `COURSE_LIBRARY_TOKEN`）が無いと、
+      「手動フォールバック」の節に `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.2.2 -f date=<日付>` が出るので、それを打つ。
+      資格情報が今入っているかは、この cloud のセッションからは見ていない（未確認）
+   3. course-library 側にできる manifest 更新の PR をマージし、verify.yml の deploy が通るのを待つ
+   4. 下の 6 の関門の (a)〜(c) を記録する（買った人と同じ道で ZIP を 1 回落とし、日時・版・sha256 を残す）
 
 1. ~~**R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**~~
    **済み（2026-11-10）**: `R2_ACCOUNT_ID`・`R2_ACCESS_KEY_ID`・`R2_SECRET_ACCESS_KEY` を両リポジトリへ設定済み
@@ -181,6 +215,9 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
   ```
   グローバルの poetry 設定と HOME は変えない。commit は同じシェルでしてよい
 - reader-tree の verify は `build/reader-tree/.venv/bin/python` を絶対パスで `--python` に渡す
+- env314.sh を読んだシェルでは `POETRY_VIRTUALENVS_IN_PROJECT=false` が reader-tree の `poetry.toml`（`in-project = true`）に勝ち、
+  `build/reader-tree/.venv` ができない（2026-11-27 に起きた）。reader-tree の venv は
+  `env -u POETRY_VIRTUALENVS_IN_PROJECT -u POETRY_VIRTUALENVS_PATH poetry env use <3.14 の python>` と、同じ `env -u …` を付けた `poetry install --no-root` で作る
 - `build/` 配下は Read ツールが拒否する。`git --git-dir=build/reader-tree.git show day-NN-end:<path> | cat -n` で読む
 - `build/` はこの機械にしか無い。消えたら `progress.json` の `resume` の手順で戻す
 - `claude -p` で子のセッションを起動するときは `env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID` を付ける（親の印を継いでフックの検査がすり抜ける）
