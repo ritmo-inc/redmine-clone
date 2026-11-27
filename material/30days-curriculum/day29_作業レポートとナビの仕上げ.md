@@ -605,11 +605,11 @@ Day 28 の最後にログアウトしたので、はなこ（`hanako@example.com
 
 ナビに 2 つのリンクと、検索の入力欄を足します。今のナビには「プロジェクト」と「タスク」しか無く、ダッシュボード・レポート・検索の画面は URL を打たないと開けません。
 
-`base.html` のナビは `{% block %}` の外にあるので、ファイル全体を置き換える印で書きます。
+`base.html` のナビは `{% block %}` の外にあるので、`ファイルを書き換え（... の行は残す）` の印で書きます。
 
 ```html
 {# filepath: app/templates/base.html #}
-{# ◆ ファイル全体を置き換え #}
+{# ◆ ファイルを書き換え（... の行は残す） #}
 {# ... #}
           <ul class="navbar-nav me-auto">
             {% if current_user.is_authenticated %}
