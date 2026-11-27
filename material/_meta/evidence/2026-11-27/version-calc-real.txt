@@ -1,8 +1,8 @@
 # 実際の履歴での版（deploy-r2.yml の calc の run を YAML から取り出して当てた）
-## この枝の先頭 7d83839（v0.2.1..HEAD、34 commit）
+## この枝の先頭 5efbcf5（v0.2.1..HEAD、37 commit。bash -eo pipefail で実行）
 前の版 v0.2.1 → 0.2.2（patch、対象: v0.2.1..HEAD）
 version=0.2.2
-## origin/main（0652d1d）へこの枝を GitHub と同じ形の --no-ff でマージした後
+## origin/main（0652d1d）へこの枝を GitHub と同じ形の --no-ff でマージした後（タイトル: release: v0.2.2 を出す…）
 マージ後の木はこの枝と同じ
-前の版 v0.2.1 → 0.2.2（patch、対象: v0.2.1..HEAD）
-version=0.2.2
+LC_ALL=C: version=0.2.2
+LC_ALL=C.UTF-8: version=0.2.2
