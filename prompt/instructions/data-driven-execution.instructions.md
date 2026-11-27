@@ -225,7 +225,7 @@ Deviation thresholds:
 
 **Activation**: When finishing a task, before reporting completion.
 
-**Note**: This scores TASK DELIVERABLES (code quality). It is distinct from prompt quality standards (e.g., core.md Section 10 which scores PROMPT writing quality). They do not overlap.
+**Note**: This scores TASK DELIVERABLES (code quality). It is distinct from prompt-writing quality standards elsewhere, which score PROMPT writing quality. They do not overlap.
 
 ### Phase A — Pre-mortem (task START)
 
@@ -264,9 +264,9 @@ For each review axis, provide SPECIFIC evidence:
 | Edge Cases     | [specific edge case] → [how it's handled + where] |
 
 ❌ "セキュリティ問題なし"
-✅ "SQL injection: bound parameters確認 (app/routes/task.py:45, :78, :112)
-    XSS: Jinja autoescape・bleach適用確認 (app/routes/comment.py:23)
-    Auth: @login_required全ビュー適用確認 (app/routes/project.py:15)"
+✅ "SQL injection: ilike() bound parameters確認 (app/routes/task.py:48, app/routes/search.py:87)
+    XSS: Jinja autoescape・nl2br filter の escape 後 Markup 確認 (app/__init__.py:132, app/templates/task/detail.html:95)
+    Auth: @login_required project.py 全8ビュー適用確認 (app/routes/project.py:38, :51, :86, :125, :170, :194, :230, :273)"
 
 If you cannot provide specific evidence for an axis → you haven't verified it.
 Go back and verify.
