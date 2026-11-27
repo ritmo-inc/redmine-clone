@@ -96,7 +96,7 @@ PRレビュー時、以下を**必ず**全diffファイルで確認すること�
 - **9.5 Code Review Without Purpose**: Follow: (1) What the code does → (2) Why it's a problem → (3) Alternative.
 - **9.6 Skipping Quality Checks Because CI Passed**: CI pass is minimum bar, not quality assurance. Review all new files.
 - **9.7 Reviewing Stale Diffs**: Verify current file state with `git show origin/<branch>:<path>` before commenting.
-- **9.8 Overlooking Inappropriate useLayoutEffect**: useLayoutEffect is only for DOM measurement before repaint. Flag when unjustified.
+- **9.8 Overlooking Jinja Autoescape Bypass**: `|safe` and `Markup(...)` turn autoescape off. Flag them when they wrap user input that was not escaped first. `Markup` over values already passed through `escape()` is fine.
 - **9.9 Review Without "Better Way" Perspective**: Review for: (1) Correctness → (2) Quality → (3) Optimization → (4) Maintainability.
 
 ---
@@ -110,7 +110,7 @@ PRレビュー時、以下を**必ず**全diffファイルで確認すること�
 - Devin Review bot / CodeRabbit / その他レビューbotの指摘は、人間レビュアーの指摘と同等の優先度
 - 🚩（bug/issue）マーク → 必ず修正。放置は絶対禁止
 - 🟡（warning）マーク → 修正するか、明確な理由を返信してresolve
-- 📝（info）マーク → code-style系（arrow function等）はルール準拠なら修正必須
+- 📝（info）マーク → code-style系（import順・命名等）はルール準拠なら修正必須
 - **「前の指摘は直したからOK」ではない。新たに出た指摘も全て対応して初めて完了**
 - **「対応完了」と報告する前に、未解決のbot指摘が0件であることを確認せよ**
 

@@ -32,6 +32,9 @@ max_retries = 3  # API側のレート制限が5回/分のため、余裕を持�
 # ユーザーを取得する
 def get_user(user_id: int) -> User: ...
 
+# ユーザー名を更新する
+def update_user_name(user_id: int, name: str) -> None: ...
+
 # ✅ 許可: 非自明な仕様・制約の説明
 # 削除済みユーザーも監査ログの表示に要るため、is_deleted で絞らない
 def get_user(user_id: int) -> User: ...
@@ -43,6 +46,9 @@ def get_user(user_id: int) -> User: ...
 # ❌ 禁止: コードそのまま
 # ステータスが 'active' の場合
 if status == "active": ...
+
+# Noneチェック
+if user is not None: ...
 
 # ✅ 許可: ビジネスロジックの背景
 # 退会猶予期間（30日）内のユーザーもactiveとして扱う仕様
@@ -64,10 +70,16 @@ from app.models import Task
 
 ```jinja
 {# ❌ 禁止 #}
+{% if tasks %}
+  ...
+{% endif %} {# if文の終わり #}
+
 {% for task in tasks %}
   ...
 {% endfor %} {# forループの終わり #}
 ```
+
+---
 
 ## コメントが正当化される場面
 
