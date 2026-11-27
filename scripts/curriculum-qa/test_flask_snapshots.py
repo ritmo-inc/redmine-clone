@@ -135,11 +135,14 @@ def main() -> int:
         got = (t / "app/templates/x/list.html").read_text()
         case("(b) Jinja の block を置き換える", "<h1>一覧</h1>\n<a href=\"#\">新規</a>\n<p>本文</p>\n{% endblock %}" in got, got)
         t = fresh(d)
-        run(t, md(("jinja", "{# filepath: app/templates/x/list.html #}\n{# ◆ ファイル全体を置き換え #}\n{% extends \"base.html\" %}\n{% block head %}{% endblock %}\n{% block title %}一覧{% endblock %}\n{# ... #}")))
+        run(t, md(("jinja", "{# filepath: app/templates/x/list.html #}\n{# ◆ ファイルを書き換え（... の行は残す） #}\n{% extends \"base.html\" %}\n{% block head %}{% endblock %}\n{% block title %}一覧{% endblock %}\n{# ... #}")))
         got = (t / "app/templates/x/list.html").read_text()
-        case("(b) ファイル全体を置き換え（先頭の断片と省略記号）", got.startswith('{% extends "base.html" %}\n{% block head %}{% endblock %}\n{% block title %}'), got)
+        case("(b) ファイルを書き換え（先頭の断片と省略記号）", got.startswith('{% extends "base.html" %}\n{% block head %}{% endblock %}\n{% block title %}'), got)
 
         # エラーになる形
+        raises("旧い「ファイル全体を置き換え」はエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\n# ◆ ファイル全体を置き換え\nx = 1\n# ...")), "d"), "は使いません")
+        raises("空白のある旧い形もエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\n# ◆ ファイル全体 を置き換え\nx = 1\n# ...")), "d"), "は使いません")
+        raises("省略記号の無い「ファイルを書き換え」はエラー", lambda: fs.parse_fences(md(("python", "# filepath: app/x.py\n# ◆ ファイルを書き換え（... の行は残す）\nx = 1")), "d"), "省略記号")
         raises("無い単位はエラー", lambda: run(fresh(d), md(("python", "# filepath: app/__init__.py\n# ◆ nothing を置き換え\ndef nothing():\n    pass"))), "見つかりません")
         raises("無い block はエラー", lambda: run(fresh(d), md(("jinja", "{# filepath: app/templates/x/list.html #}\n{# ◆ block side を置き換え #}\n{% block side %}{% endblock %}"))), "見つかりません")
         raises("アンカーで無いファイルはエラー", lambda: run(fresh(d), md(("python", "# filepath: app/routes/none.py\n# ◆ x を置き換え\nx = 1"))), "ファイルがまだありません")
@@ -206,6 +209,41 @@ def main() -> int:
         case("全体ブロックの末尾の空行と行末の空白は書き込まない", got("app/x.py", None, "# filepath: app/x.py\nx = 1   \n\n\n") == "x = 1\n")
         case("節の末尾の空行は数えない（空行はエンジンが決める）", got("app/x.py", "a = 1\n", "# filepath: app/x.py\n# ◆ a の後に追加\nb = 2\n\n\n# ◆ import に追加\nimport os") == "import os\n\na = 1\n\n\nb = 2\n")
         case("import の無いファイルへの import に追加は前後1行の空行", got("app/x.py", '"""doc"""\n\nx = 1\n', "# filepath: app/x.py\n# ◆ import に追加\nimport os") == '"""doc"""\n\nimport os\n\nx = 1\n', repr(got("app/x.py", '"""doc"""\n\nx = 1\n', "# filepath: app/x.py\n# ◆ import に追加\nimport os")))
+
+        # 日割りからの生成でも、新しい印の条件（省略記号が1本以上）を守る
+        dense_path = "app/x.py"
+        dense_lines = ["a", "x", "b", "y", "c"]
+        dense_owner = {i: (1 if line in {"x", "y"} else 0) for i, line in enumerate(dense_lines, 1)}
+        dense_plan = fs.Plan({}, fs.REPO, {dense_path: dense_owner}, {dense_path: 0}, {dense_path: dense_lines}, {})
+        dense_secs = fs.generate_file(dense_plan, dense_path, 1)
+        dense_error = None
+        try:
+            fs.parse_fences("説明\n\n" + fs.render_fence(dense_path, dense_secs), "generated.md")
+        except fs.FenceError as e:
+            dense_error = str(e)
+        case(
+            "生成: 省略記号の無いファイル全体の置き換えは印の無いブロックへ倒す",
+            [s.op for s in dense_secs] == ["whole"] and dense_error is None,
+            f"sections={[(s.op, s.target, s.lines) for s in dense_secs]} parse_error={dense_error}",
+        )
+
+        sparse_lines = ["a", "x", "y", "z", "b", "c"]
+        sparse_owner = {i: (1 if line in {"x", "y", "z"} else 0) for i, line in enumerate(sparse_lines, 1)}
+        sparse_plan = fs.Plan({}, fs.REPO, {dense_path: sparse_owner}, {dense_path: 0}, {dense_path: sparse_lines}, {})
+        sparse_secs = fs.generate_file(sparse_plan, dense_path, 1)
+        sparse_error = None
+        try:
+            fs.parse_fences("説明\n\n" + fs.render_fence(dense_path, sparse_secs), "generated.md")
+        except fs.FenceError as e:
+            sparse_error = str(e)
+        case(
+            "生成: 省略記号のあるファイル全体の置き換えは新しい印のまま読める",
+            [s.op for s in sparse_secs] == ["replace"]
+            and sparse_secs[0].target == fs.WHOLE_FILE
+            and any(fs.is_ellipsis(line, "hash") for line in sparse_secs[0].lines)
+            and sparse_error is None,
+            f"sections={[(s.op, s.target, s.lines) for s in sparse_secs]} parse_error={sparse_error}",
+        )
 
         # 作業ツリーの日割りで一周する
         plan = fs.Plan.load()
