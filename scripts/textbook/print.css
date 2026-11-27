@@ -1,0 +1,205 @@
+/* 教材の PDF（scripts/textbook/build_textbook.mjs が pandoc の --css で読む）。
+   紙（A4）に出すための設定。画面向けの見た目ではない。 */
+
+:root {
+  --text: #1f2933;
+  --muted: #52606d;
+  --line: #cbd2d9;
+  --code-bg: #f3f5f7;
+}
+
+html {
+  font-size: 10pt;
+}
+
+body {
+  font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  color: var(--text);
+  line-height: 1.75;
+  margin: 0;
+  max-width: none;
+  padding: 0;
+}
+
+/* pandoc が付ける title-block（pagetitle を使うので出ないが、念のため隠す） */
+header#title-block-header {
+  display: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  break-after: avoid;
+  page-break-after: avoid;
+  line-height: 1.4;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--text);
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+h3 {
+  font-size: 1.15rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+h4 {
+  font-size: 1rem;
+  margin: 1.2rem 0 0.4rem;
+}
+
+p, li {
+  orphans: 2;
+  widows: 2;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+code, pre, kbd, samp {
+  font-family: "DejaVu Sans Mono", "Noto Sans Mono CJK JP", "Noto Sans CJK JP", monospace;
+}
+
+code {
+  background: var(--code-bg);
+  border-radius: 3px;
+  font-size: 0.9em;
+  padding: 0.05em 0.3em;
+  /* 行の中の長いコードも、紙の幅で折り返す */
+  overflow-wrap: anywhere;
+}
+
+/* コードは紙の幅で折り返す（切れると写経できない）。ブロックはページをまたがせない */
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+pre code {
+  background: none;
+  border-radius: 0;
+  font-size: inherit;
+  padding: 0;
+  overflow-wrap: normal;
+}
+
+/* pandoc の構文ハイライトの印刷用 CSS は、折り返した行に字下げを付ける（text-indent / padding-left / inline-block）。
+   コードの先頭が字下げされて写経と食い違うので、字下げなしで素直に折り返す。
+   body を付けるのは、pandoc の同じ強さのセレクタより、読み込み順に関係なく先に勝つため */
+body pre > code.sourceCode {
+  white-space: pre-wrap;
+}
+
+body pre > code.sourceCode > span {
+  display: inline;
+  padding-left: 0;
+  text-indent: 0;
+  line-height: inherit;
+}
+
+body pre > code.sourceCode > span:empty {
+  height: auto;
+}
+
+/* mermaid の図（SVG に変わる）。コードの見た目は付けない */
+pre.mermaid {
+  background: none;
+  border: 0;
+  font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  padding: 0;
+  text-align: center;
+  white-space: normal;
+  word-break: normal;
+}
+
+pre.mermaid svg {
+  height: auto;
+  max-width: 100%;
+}
+
+img, svg {
+  max-width: 100%;
+}
+
+img {
+  border: 1px solid var(--line);
+  break-inside: avoid;
+  height: auto;
+  max-height: 230mm;
+  object-fit: contain;
+}
+
+p > img:only-child {
+  display: block;
+  margin: 0.6rem auto;
+}
+
+blockquote {
+  border-left: 4px solid var(--line);
+  color: var(--muted);
+  margin: 0.8rem 0;
+  padding: 0.1rem 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 0.8rem 0;
+  width: 100%;
+}
+
+/* 表のセルは overflow-wrap: anywhere にしない（列の最小幅が 1 文字になり、「Day 15」のような短い列が縦に割れる）。
+   長いコードだけ、下の td code で折り返す */
+th, td {
+  border: 1px solid var(--muted);
+  overflow-wrap: break-word;
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+td code {
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: var(--code-bg);
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.5rem 0;
+}
+
+ul, ol {
+  padding-left: 1.6rem;
+}
