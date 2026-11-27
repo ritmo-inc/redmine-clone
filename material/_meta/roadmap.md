@@ -3,7 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。残りは下の「次の一手」）
+- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 で直した。残りは下の「次の一手」）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -53,8 +53,8 @@
 - **develop に入った物（#174 の後）**: #184（roadmap の日付と sha256 の注意）・#194（教材の文の言い回し）・#191（正式版の配置の後に course-library へ知らせる）・
   #189（作業時間の入力欄の幅・ユーザー詳細の権限バッジ）・#195（写経されるコードのコメント・絵文字・日時の基準。#182・#188）・#196（check_day_budget の meta.shape の検算。#186）・
   #198（v0.2.1 の動作確認で見つかった本文の食い違いと START_HERE.txt。#177〜#181・#183・#185）・#199（「◆ ファイルを書き換え（... の行は残す）」の印。#197）
-- **main へ取り込んだ時の版**: `v0.2.1..develop` には、subject が `feat:`・`feat(…):`・`xxx!:` で始まる commit も、行頭に `BREAKING CHANGE:` の脚注がある commit も無い。
-  #201 の squash commit の本文には文の途中に「BREAKING CHANGE」の語があり、前の判定はこれで major（v1.0.0）と数えていた。#202 で行頭の脚注だけを数える判定に直した。
+- **main へ取り込んだ時の版**: `v0.2.1..develop` には、subject が `feat:`・`feat(…):` で始まる commit も、行頭が `xxx!:` か `BREAKING CHANGE:` の行（subject・本文とも）も無い。
+  #201 の squash commit の本文には文の途中に「BREAKING CHANGE」の語があり、前の判定はこれで major（v1.0.0）と数えていた。課題 #202・PR #203 で、行頭の印だけを数える判定に直した。
   だから deploy-r2.yml の `version` ジョブは patch と数え、**v0.2.2** を作る見込み。ただしジョブが見る範囲は `v0.2.1..HEAD` で、main へのマージ commit の文も入る（下の「次の一手」の 0）
   ZIP の中の `pyproject.toml` の `version` は `0.2.0` のまま（v0.2.1 の ZIP も同じ。リリースの版は tag から決まる）
 - **リリースの持ち主**: 磯貝さんの答えは「全部あんた」（2026-11-27、親セッション経由）。出す日・版番号・出す操作まで AI が持つ。
@@ -120,7 +120,10 @@
 0. **出す日（2026-11-28〜29 の予定）の手順**。版は v0.2.2 の案。リリースは AI が持つ（上の「リリースの持ち主」）。1 のマージだけは親セッションが確かめてから行う:
    1. develop → main の PR を作り、merge commit でマージする（squash しない）。R9 は `-s ours` の手元マージだったが、今は普通のマージで develop と同じ木になる
       （`git merge-tree --write-tree origin/main origin/develop` が rc0 で、`origin/develop^{tree}` と差が無い）。
-      PR のタイトルを `xxx!:` で始めない。本文の行頭に `BREAKING CHANGE:` を書かない。マージ commit の文も `version` ジョブが数えるので、書くと v1.0.0 になる。
+      PR のタイトルを `xxx!:` や `BREAKING CHANGE:` で始めない。タイトルはマージ commit の本文 1 行目に入り、`version` ジョブが数えるので、書くと v1.0.0 になる。
+      PR の説明は今の設定ではマージ commit に入らないが、設定が変わると数えられるので、行頭に `BREAKING CHANGE:` を書かない。
+      マージの前に、手元で `origin/main` へ `origin/develop` を `--no-ff` でマージし、deploy-r2.yml の `calc` の `run` を当てて `version=0.2.2` と出ることを確かめる
+      （PR #203 が develop に入る前の判定だと v1.0.0 になる）。
       main への push で、deploy-r2.yml の 2 つのジョブが動く。`version` ジョブが tag `v0.2.2` と GitHub Release を作り、deploy ジョブが `releases/redmine-clone/0.2.2/` へ ZIP を置く。
       deploy.yml（Render）は GitHub 上で `disabled_manually` なので動かない。Render の本番は render.yaml の `branch: develop`・`autoDeploy: true` に従い、develop へのマージで deploy される。
       本番 DB を stamp にするか upgrade にするかの判断待ち（下の「ユーザー判断待ち」）は、main へのマージでは決まらない
