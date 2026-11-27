@@ -1038,7 +1038,13 @@ def generate_file(plan: Plan, path: str, n: int) -> list[Section]:
         return secs
     span = whole_span(new_lines)
     sec = _replace_section(path, old_lines, new_lines, is_new, WHOLE_FILE, span)
-    if sec is not None and _try(path, old_text, [sec]) == want:
+    # 新しい印は「... の行は残す」と名乗るので、省略記号の無い密な置き換えに付けると印と中身が矛盾する。
+    # その場合は fence-spec §7 のとおり印の無いブロック（(a)）へ倒す。
+    if (
+        sec is not None
+        and any(is_ellipsis(line, style_of(path)) for line in sec.lines)
+        and _try(path, old_text, [sec]) == want
+    ):
         return [sec]
     return [Section("whole", None, new_lines, 0)]
 

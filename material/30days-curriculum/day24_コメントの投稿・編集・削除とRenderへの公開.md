@@ -736,7 +736,7 @@ flowchart LR
 
 #### データベースと秘密の値
 
-`render.yaml` を置き換えて、残りの 16 行を足します。
+`render.yaml` に残りの 16 行を足します。
 
 ```yaml
 # filepath: render.yaml
