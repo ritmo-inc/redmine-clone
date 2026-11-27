@@ -183,10 +183,10 @@ read('app/routes/task.py');
 
 ```text
 // ✅ Good: Specific pattern
-grep('function calculateTotal', { includePattern: 'app/**/*.py' });
+grep('def _render_task_list', { includePattern: 'app/**/*.py' });
 
 // ❌ Bad: Ambiguous search (too many results)
-grep('calculate');
+grep('render');
 ```
 
 ### Bash Execution
@@ -194,7 +194,7 @@ grep('calculate');
 
 ```text
 // ✅ Good: Narrow down results
-bash('poetry run pytest -q -k UserService');
+bash('poetry run pytest -q tests/test_search.py');
 
 // ❌ Bad: Full output (context pressure)
 bash('poetry run pytest');
@@ -247,7 +247,7 @@ Basic policy: Use sonnet when sufficient
 - [ ] Context window usage
 - [ ] Agent execution time
 - [ ] Test execution speed
-- [ ] Build time
+- [ ] Lint time
 ```
 
 When improvement is needed:
@@ -258,8 +258,6 @@ When improvement is needed:
 <!-- エージェントツールセットを最適化 -->
 3. Enable parallel test execution
 <!-- テスト並列実行を有効化 -->
-4. Utilize build cache
-<!-- ビルドキャッシュを活用 -->
 
 ## Best Practices
 <!-- ベストプラクティス -->
