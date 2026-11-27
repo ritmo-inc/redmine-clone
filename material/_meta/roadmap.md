@@ -3,7 +3,8 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 と課題 #205・PR #206 で直した。残りは下の「次の一手」）
+- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 と課題 #205・PR #206 で直した。
+  PR #204 のレビューで見つかった Day 3・4 の食い違い（ZIP の 16 本目の START_HERE.txt）を課題 #207・PR #208 で直し、START_HERE.txt の文も変えたので ZIP の中身が変わった。残りは下の「次の一手」）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -132,6 +133,7 @@
    2. deploy-r2.yml の run summary を開く。通知の資格情報（`APP_ID`・`APP_PRIVATE_KEY` か `COURSE_LIBRARY_TOKEN`）が無いと、
       「手動フォールバック」の節に `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.2.2 -f date=<日付>` が出るので、それを打つ。
       summary にこの節が無くても、「course-library への dispatch が失敗しました」の warning が出ていたら、同じコマンドを打つ。
+      deploy ジョブを再実行しても通知はやり直せない。アップロードの前の「既に存在します」の検査で止まるため。通知のやり直しは、このコマンドで行う。
       資格情報は 2026-11-16 時点で未設定で、その後は確かめていない（未確認。cloud のセッションからは secrets の API が 403）
    3. course-library 側にできる manifest 更新の PR をマージし、verify.yml の deploy が通るのを待つ
    4. 下の 6 の関門の (a)〜(c) を記録する（買った人と同じ道で ZIP を 1 回落とし、日時・版・sha256 を残す）
@@ -206,6 +208,10 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 - S1〜S21 の外で振る舞いが変わった 406905b・fd8dcf5（行き先・一括完了の範囲・confirm の文）を了承するか（app-triage「Phase 3.6b の追加の変更」）。**残る**: 変更の記録は app-triage の 358〜362 行目にあるが、了承の記録は `course-mission` の決定の表に無い（表にあるのは S1〜S21 の了承だけ）
 - PR をマージするときに本番 DB を `flask db stamp` にするか upgrade にするか、seed を入れるか（マージの判断のとき）。**残る**: `develop` へのマージは Render の本番の deploy になる見込みで、答えはまだ無い
 - `.claude/settings.json` の deny に main への push（`Bash(git push *main*)` など）を足すか。今は develop だけが deny で、main は文書の決まりで守っている。**残る**: `.claude/settings.json` 20〜24 行目は develop だけ
+- CI（`.github/workflows/ci.yml`）を GitHub 上で有効にするか。2026-11-27 に Actions の API で `disabled_manually` と確かめた。run は 0 件で、#174 で足した develop 向けの CI と pytest は動いていない。
+  有効にするのはリポジトリの設定の変更で、磯貝さんの判断が要る。それまでは、PR ごとに手元で `poetry run pytest` と `bash script/ci-fast.sh` を流して PR に書く（PR #204 のレビューの指摘）
+- 検索の状態の選択肢（`app/forms/search.py` の `📋 未対応`・`🔄 進行中`）と、コメントの通知（`app/routes/comment.py` の `❌`）に残る絵文字をどうするか。#188 は「✅」だけを外し、
+  ほかの絵文字は範囲外と決めた。そのため「完了」だけ絵文字が無く、選択肢がそろっていない。外すなら Day 24・27 の本文と画像も一緒に直す（PR #204 のレビューの指摘）
 
 ## まだ確かめていない物（Gate 3 と販売の前に要る）
 
