@@ -253,6 +253,7 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `pytest.ini` | 書き直した（441471a） | `[pytest]`・pythonpath・day マーカー | — | — | 除外 |
 | `render.yaml` | 書き直した（C-PROD） | 下の「render.yaml」節。Phase 3.7 で写経に決めた: Day24 で読者が打つ。読者の版は 14 行目を `branch: main` にした版（day-budget の learner_lines、`python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml`）。本体の版（develop）は scaffold にも ZIP にも入れない | 24 | — | 写経 |
 | `renovate.json` | 残す（変更しない） | 今は動いていない見込み。有効にすると minor/patch の automerge が develop→Render の autoDeploy になる（PR 本文に書く） | — | — | 除外 |
+| `skills-lock.json` | 残す | AI の skill の取得元と版（`npx skills add` が `.claude/skills` の中身と対で書く。#214 で入った） | — | — | 除外 |
 | `setup.py` | 削除（294379f） | setuptools のビルド定義の慣習名なのに、中身は空の instance/site.db と .env を作るだけ。DB は `flask db upgrade`、`instance/` は `create_app` が作る（tests/test_database_config.py で固定）。labeler.yml・dependency-review.yml の paths からも外した | — | — | 削除 |
 | `Taskfile.yml` | 削除（294379f） | go-task を別に入れる必要があり、完全未経験者の道具が1つ増える。中身は setup.py と何もしない `python -m app.seed` を呼んでいた。教材では `poetry run flask …` を直接教える。Makefile の `-x` と、script/test-ci-fast.sh（ci-fast.sh を直接叩く形に書き直した）も直した | — | — | 削除 |
 | `TUTORIAL_SYSTEM.md` | 削除（294379f） | 「30日間」、削除済みの scripts/check_*.py・.claude/instructions.md・旧教材を前提にしていた。品質ゲートのコマンドは AGENTS.md「品質ゲート」にある。stale-allowlist の4件も削除 | — | — | 削除 |

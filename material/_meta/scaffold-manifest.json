@@ -150,7 +150,7 @@
       "why": "pyproject の dev 依存（flake8）が読む設定。読者のエディタの警告を本体と同じ規則にする",
       "learner_edits": [
         {
-          "from": "    migrations,\n    .claude,\n    scripts/curriculum-qa,\n    scripts/loop-runner,\n    node_modules",
+          "from": "    migrations,\n    .claude,\n    .agents/skills/review-pr,\n    scripts/curriculum-qa,\n    scripts/loop-runner,\n    node_modules",
           "to": "    migrations"
         }
       ],
@@ -186,7 +186,7 @@
       "why": "学習者の環境でも使う設定（プラン Phase 3.7）。pyproject の dev 依存（mypy）が読む",
       "learner_edits": [
         {
-          "from": "# build/ は写経ビルドの複製置き場で、app/ の複製が入ると \"Duplicate module named app\" で落ちる。\n# .claude・scripts/curriculum-qa・scripts/loop-runner は移植元・上流の原形を保つ道具、\n# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^build/|^\\.claude/|^scripts/curriculum-qa/|^scripts/loop-runner/|^migrations/versions/|^node_modules/|^\\.venv/)",
+          "from": "# build/ は写経ビルドの複製置き場で、app/ の複製が入ると \"Duplicate module named app\" で落ちる。\n# .claude・.agents/skills/review-pr・scripts/curriculum-qa・scripts/loop-runner は移植元・上流の原形を保つ道具、\n# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^build/|^\\.claude/|^\\.agents/skills/review-pr/|^scripts/curriculum-qa/|^scripts/loop-runner/|^migrations/versions/|^node_modules/|^\\.venv/)",
           "to": "# migrations/versions は Flask-Migrate の生成物。\nexclude = (?x)(^migrations/versions/|^\\.venv/)"
         }
       ],
@@ -216,11 +216,11 @@
           "to": null
         },
         {
-          "from": "# 移植した検査スクリプト（scripts/curriculum-qa・scripts/loop-runner）と vendor（.claude）は\n# 移植元・上流との差分を追えるよう原形を保つので整形しない。build/ は写経ビルドの複製置き場、\n# migrations/versions は Flask-Migrate の生成物。\nextend-exclude = '^/(\\.claude|scripts/curriculum-qa|scripts/loop-runner|migrations/versions|build)/'",
+          "from": "# 移植した検査スクリプト（scripts/curriculum-qa・scripts/loop-runner）と vendor（.claude・.agents/skills/review-pr）は\n# 移植元・上流との差分を追えるよう原形を保つので整形しない。build/ は写経ビルドの複製置き場、\n# migrations/versions は Flask-Migrate の生成物。\nextend-exclude = '^/(\\.claude|\\.agents/skills/review-pr|scripts/curriculum-qa|scripts/loop-runner|migrations/versions|build)/'",
           "to": "# migrations/versions は Flask-Migrate の生成物なので整形しない。\nextend-exclude = '^/migrations/versions/'"
         },
         {
-          "from": "extend_skip_glob = [\".claude/*\", \"scripts/curriculum-qa/*\", \"scripts/loop-runner/*\", \"migrations/versions/*\", \"build/*\"]",
+          "from": "extend_skip_glob = [\".claude/*\", \".agents/skills/review-pr/*\", \"scripts/curriculum-qa/*\", \"scripts/loop-runner/*\", \"migrations/versions/*\", \"build/*\"]",
           "to": "extend_skip_glob = [\"migrations/versions/*\"]"
         }
       ],
@@ -285,6 +285,11 @@
       "path": "renovate.json",
       "category": "除外",
       "why": "本体リポジトリの依存更新の設定"
+    },
+    {
+      "path": "skills-lock.json",
+      "category": "除外",
+      "why": "AI の skill の取得元と版（作者用。npx skills が .claude/skills の中身と対で書く）"
     },
     {
       "glob": ".agents/**",

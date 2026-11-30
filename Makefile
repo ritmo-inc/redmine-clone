@@ -25,6 +25,7 @@ zip-export:
 		-x "package.json" \
 		-x "pytest.ini" \
 		-x "renovate.json" \
+		-x "skills-lock.json" \
 		-x ".agents/*" \
 		-x ".claude/*" \
 		-x ".devcontainer/*" \
