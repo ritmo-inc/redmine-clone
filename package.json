@@ -9,11 +9,15 @@
     "fix:text": "textlint --fix 'material/30days-curriculum/**/*.md'",
     "check:quality": "bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/",
     "generate:html": "./scripts/generate_html.sh",
-    "generate:pdf": "./scripts/generate_pdf.sh"
+    "generate:pdf": "./scripts/generate_pdf.sh",
+    "build:textbook": "node scripts/textbook/build_textbook.mjs",
+    "verify:textbook": "node scripts/textbook/build_textbook.mjs --verify"
   },
   "devDependencies": {
     "@textlint-ja/textlint-rule-preset-ai-writing": "^1.7.0",
     "markdownlint-cli": "^0.38.0",
+    "mermaid": "12.2.0",
+    "playwright": "1.63.0",
     "textlint": "^15.7.1",
     "textlint-filter-rule-comments": "^1.3.0",
     "textlint-rule-preset-ja-spacing": "^2.3.0",

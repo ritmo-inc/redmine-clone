@@ -34,7 +34,7 @@ Day 21 のタスク一覧にも、キーワードの絞り込みがありまし�
 flowchart LR
     A["アドレスバー<br>/search/?keyword=原稿"] -->|GET| B["search.index"]
     B --> C["SearchForm<br>request.args を読む"]
-    C -->|validate()| D{"条件がある?"}
+    C -->|"validate()"| D{"条件がある?"}
     D -->|ある| E["search_tasks<br>search_projects"]
     D -->|ない| F["フォームだけ出す"]
     E --> G["search/index.html"]
