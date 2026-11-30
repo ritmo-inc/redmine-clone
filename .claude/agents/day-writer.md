@@ -13,7 +13,7 @@ model: sonnet
 
 1. Skill ツールで `material-writing` を呼ぶ。呼ばないと `.claude/hooks/material-writing-gate.sh` が教材への書き込みを止める。印を付けるのは Skill ツールの呼び出しだけ（`material-writing-skill-marker.sh`）。`skills:` での事前読み込みでは付かない見込みなので使わない（未確認）。
 2. `parallel-protocol.md` の §6 の手順どおりに進める。canary の確認、`python3 scripts/loop-runner/loop_runner.py context NN`、Day05 の教材（形の見本）の読み込みから始める。
-3. 別の書き手が同じ Day を触っていないか確かめる（`git status --short`、`flock -n build/locks/commit.lock true`）。触っていたら書かずに報告する。
+3. 別の書き手が同じ Day を触っていないか確かめる。`git status --short` で自分の Day のファイル（`material/30days-curriculum/dayNN_*.md` と `screenshots/dayNN/`）に、自分のものではない未 commit の変更が無いことを見る。あれば書かずに報告する。`build/locks/commit.lock` は commit を1本ずつ通すためだけの lock で、他の Day の commit 中にも塞がるため、同じ Day を触っている合図には使わない。
 
 ## 書くとき
 
@@ -29,9 +29,9 @@ model: sonnet
 
 ## 検査と commit
 
-- 検査は §4 の一式。`npm run lint:text`・`check_quality.sh <自分の Day>`・`run_writing_lint.py`・`check_tone.py`・`check_day_budget.py`・`loop_runner.py verify NN`・`replay NN`・`bash script/ci-fast.sh`。Python 3.14 の環境は `material/_meta/roadmap.md` の「環境」で作る。
+- 検査は §4 の一式。`npm run lint:text`・`check_quality.sh <自分の Day>`・`run_writing_lint.py`・`check_tone.py`・`check_day_budget.py`・`loop_runner.py --python /home/user/redmine-clone/build/reader-tree/.venv/bin/python verify NN`・`replay NN`・`bash script/ci-fast.sh`。`--python` を付けないと Flask の無い python で verify が落ちる。Python 3.14 の環境は `material/_meta/roadmap.md` の「環境」で作る。
 - corpus 全体の検査は他の書き手の書きかけも読むので、並行の間は自分の Day の結果で判定する。
-- commit は `scripts/loop-runner/commit-lock.sh` を通し、自分のファイルだけを名指しする。progress は `scripts/loop-runner/progress_update.py` で書く。`git add -A`・`git add .`・`git commit -a`・`git stash`・`git reset`・`--no-verify`・`--force` は使わない。
+- commit は `scripts/loop-runner/commit-lock.sh` を通し、自分のファイルだけを名指しする。progress は `scripts/loop-runner/progress_update.py` で書く。`material/_meta/writing-lint-dispositions.json` の自分の Day の行は Edit で直さず、`progress_update.py` の patch の `dispositions` に自分の Day の行を全部入れて渡す（§3。Edit すると他の書き手の書きかけの行を巻き込む・消す）。`git add -A`・`git add .`・`git commit -a`・`git stash`・`git checkout -- …`・`git reset`・`--no-verify`・`--force` は使わない。
 - commit は Conventional Commits・日本語。末尾の2行（Co-Authored-By と Claude-Session）は、そのセッションのシステムが指定する文面をそのまま写す。前の commit から写さない。
 - push しない。GitHub に書かない。
 
@@ -40,5 +40,5 @@ model: sonnet
 - Day 番号・教材のパス・commit の SHA
 - 流した検査のコマンドと rc。流していない物は「未確認」
 - Step の見積もり分の合計
-- 止まったこと（コード変更の要望・lock が rc=75 など）
+- 止まったこと（コード変更の要望・commit-lock が rc=75 など。rc=75 のときは `flock -n build/locks/commit.lock true` が 1 を返すかを見て、統合担当に報告する。lock ファイルは消さない）
 - 次の Day が知ること・未確認のこと・統合担当に渡すこと

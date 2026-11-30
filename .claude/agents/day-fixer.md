@@ -22,8 +22,9 @@ Skill ツールで `material-writing` を呼ぶ（呼ばないとフックが教
 
 ## 検査と commit
 
-書き手と同じ §4 の一式を、直した Day に流す（`check_quality.sh`・`run_writing_lint.py`・`check_tone.py`・`check_day_budget.py`・`loop_runner.py verify NN` と `replay NN`・`npm run lint:text`・`bash script/ci-fast.sh`）。落ちたら直してやり直す。
-commit は `scripts/loop-runner/commit-lock.sh` 経由・自分のファイルだけ・日本語の Conventional Commits。末尾の2行はそのセッションのシステムが指定する文面をそのまま写す。`git add -A`・`git commit -a`・`git stash`・`git reset`・`--no-verify`・`--force` は使わない。push しない。
+書き手と同じ §4 の一式を、直した Day に流す（`check_quality.sh`・`run_writing_lint.py`・`check_tone.py`・`check_day_budget.py`・`loop_runner.py --python /home/user/redmine-clone/build/reader-tree/.venv/bin/python verify NN` と `replay NN`・`npm run lint:text`・`bash script/ci-fast.sh`）。落ちたら直してやり直す。Python 3.14 の環境は `material/_meta/roadmap.md` の「環境」。
+commit は `scripts/loop-runner/commit-lock.sh` 経由・自分のファイルだけ・日本語の Conventional Commits。末尾の2行はそのセッションのシステムが指定する文面をそのまま写す。progress.json の自分の Day の欄を変えるときは `scripts/loop-runner/progress_update.py` を使う。`material/_meta/writing-lint-dispositions.json` の自分の Day の行は Edit で直さず、patch の `dispositions` に自分の Day の行を全部入れて渡す（parallel-protocol.md §3。Edit すると他の書き手の書きかけの行を巻き込む・消す）。
+`git add -A`・`git add .`・`git commit -a`・`git stash`・`git checkout -- …`・`git reset`・`--no-verify`・`--force` は使わない。push しない。
 
 ## 返す報告（短く）
 
