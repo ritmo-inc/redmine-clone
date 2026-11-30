@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>入口（未ログイン）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="background: radial-gradient(circle at 50% 0%, #fef2f2 0, #f6f7f9 55%); color: #111827; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 860px; display: flex; flex-direction: column"><nav style="background: #ffffff; border-bottom: 1px solid #e5e7eb; min-height: 56px; padding: 8px 12px; box-sizing: border-box; display: flex; align-items: center; gap: 16px"><a href="Index.dc.html" style="display: inline-flex; align-items: center; gap: 8px; color: #111827; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; text-decoration: none"><span style="width: 28px; height: 28px; border-radius: 8px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"></rect><path d="M8.5 8v8M12 8v4.5M15.5 8v6"></path></svg></span><span>Redmine <span style="color: {{accent}}">Clone</span></span></a><div style="flex: 1 1 auto"></div><div style="display: flex; align-items: center; gap: 2px"><a href="Login.dc.html" style="display: block; padding: 7px 12px; border-radius: 6px; font-size: 14px; white-space: nowrap; text-decoration: none; color: #4b5563; font-weight: 500;">ログイン</a><a href="Register.dc.html" style="display: block; padding: 7px 12px; border-radius: 6px; font-size: 14px; white-space: nowrap; text-decoration: none; color: #4b5563; font-weight: 500;">登録</a></div></nav><main style="flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; box-sizing: border-box"><div style="text-align: center; padding: 48px 16px 80px"><div style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 0 auto 24px; border-radius: 12px; background: {{accent}}; color: #ffffff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"></rect><path d="M8.5 8v8M12 8v4.5M15.5 8v6"></path></svg></div><h1 style="margin: 0; font-size: 48px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: #111827">Redmine<span style="color: {{accent}}"> Clone</span></h1><p style="margin: 16px auto 32px; max-width: 736px; font-size: 17px; color: #4b5563; line-height: 1.6">プロジェクトとタスクを管理するアプリです。上のメニューから始めてください。</p></div></main><footer style="flex-shrink: 0; padding: 16px; text-align: center; font-size: 13px; color: #5f6672; border-top: 1px solid #e5e7eb">© Redmine Clone</footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#2563eb","#0f766e","#7c3aed"]},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+const accent = this.props.accent ?? '#dc2626';
+const m = /^#([0-9a-f]{6})$/i.exec(accent);
+const mix = (to, t) => {
+if (!m) return accent;
+const n = parseInt(m[1], 16);
+const ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.round(v + (to - v) * t));
+return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
+};
+const isDefault = accent.toLowerCase() === '#dc2626';
+return {
+accent,
+accentHover: isDefault ? '#b91c1c' : mix(0, 0.2),
+accentSoft: isDefault ? '#fef2f2' : mix(255, 0.94)
+};
+}
+}
+</script>
+</body>
+</html>
