@@ -12,6 +12,7 @@ exclude =
     *.egg,
     migrations,
     .claude,
+    .agents/skills/review-pr,
     scripts/curriculum-qa,
     scripts/loop-runner,
     node_modules
