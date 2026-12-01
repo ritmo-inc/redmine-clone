@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>状態: コメントの編集・削除と flash</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="background: #ffffff; color: #111827; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 640px; padding: 40px 32px; box-sizing: border-box"><header style="margin-bottom: 24px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: 0.01em; color: #111827">状態: コメントの編集・削除と flash</h1><p style="margin: 6px 0 0; font-size: 14px; color: #5f6672; max-width: 900px">コメントの「編集」は書いた本人と管理者、「削除」は書いた本人・タスクの作成者・管理者に出る（models/comment.py）。操作の後は task 詳細に戻り、成功の flash に絵文字が入る（comment.py の実際の文言）。</p></header><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start"><section style="min-width: 0"><div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #111827">taro が見る（作成者でも管理者でもない）</h2><span style="font-size: 12px; color: #5f6672">comment.can_edit / can_delete: 書いた本人だけ</span></div><div style="background: #f6f7f9; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; "><div role="status" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; box-shadow: 0 1px 2px rgba(16,24,40,0.05); font-size: 15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><circle cx="8" cy="8" r="8" fill="currentColor"></circle><path d="M4.6 8.3l2.2 2.2 4.6-4.9" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>💬 コメントを投稿しました！</span></div><div style="height: 16px"></div><h2 style="margin: 0 0 14px; font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: 0.02em; color: #111827">コメント</h2><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 16px 20px; margin-bottom: 8px"><div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; font-size: 13px; color: #5f6672"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #f3f4f6; color: #374151; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">h</span><span style="font-size: 15px; font-weight: 600; color: #111827">hanako</span><span style="font-variant-numeric: tabular-nums">2026-11-08 20:21</span></div><div style="color: #111827; line-height: 1.75">11月号は12ページの予定です。表紙は縦長の写真が合いそうです</div></div><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 16px 20px; margin-bottom: 8px"><div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; font-size: 13px; color: #5f6672"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #f3f4f6; color: #374151; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">t</span><span style="font-size: 15px; font-weight: 600; color: #111827">taro</span><span style="font-variant-numeric: tabular-nums">2026-11-08 20:25</span><a href="#" style="font-size: 12px; font-weight: 500; color: #5f6672; padding: 0 4px">編集</a><a href="#" style="font-size: 12px; font-weight: 500; color: #5f6672; padding: 0 4px">削除</a></div><div style="color: #111827; line-height: 1.75">写真の候補を3枚に絞りました。紅葉の写真がいちばん明るく見えます</div></div></div></section><section style="min-width: 0"><div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #111827">hanako が見る（このタスクの作成者。管理者ではない）</h2><span style="font-size: 12px; color: #5f6672">作成者は他人のコメントを「削除」だけできる</span></div><div style="background: #f6f7f9; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; "><div role="status" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; box-shadow: 0 1px 2px rgba(16,24,40,0.05); font-size: 15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><circle cx="8" cy="8" r="8" fill="currentColor"></circle><path d="M4.6 8.3l2.2 2.2 4.6-4.9" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>🗑️ コメントを削除しました</span></div><div style="height: 16px"></div><h2 style="margin: 0 0 14px; font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: 0.02em; color: #111827">コメント</h2><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 16px 20px; margin-bottom: 8px"><div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; font-size: 13px; color: #5f6672"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #f3f4f6; color: #374151; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">h</span><span style="font-size: 15px; font-weight: 600; color: #111827">hanako</span><span style="font-variant-numeric: tabular-nums">2026-11-08 20:21</span><a href="#" style="font-size: 12px; font-weight: 500; color: #5f6672; padding: 0 4px">編集</a><a href="#" style="font-size: 12px; font-weight: 500; color: #5f6672; padding: 0 4px">削除</a></div><div style="color: #111827; line-height: 1.75">11月号は12ページの予定です。表紙は縦長の写真が合いそうです</div></div><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 16px 20px; margin-bottom: 8px"><div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; font-size: 13px; color: #5f6672"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #f3f4f6; color: #374151; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">t</span><span style="font-size: 15px; font-weight: 600; color: #111827">taro</span><span style="font-variant-numeric: tabular-nums">2026-11-08 20:25</span><a href="#" style="font-size: 12px; font-weight: 500; color: #5f6672; padding: 0 4px">削除</a></div><div style="color: #111827; line-height: 1.75">写真の候補を3枚に絞りました。紅葉の写真がいちばん明るく見えます</div></div></div></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#2563eb","#0f766e","#7c3aed"]},"$preview":{"width":1280,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+const accent = this.props.accent ?? '#dc2626';
+const m = /^#([0-9a-f]{6})$/i.exec(accent);
+const mix = (to, t) => {
+if (!m) return accent;
+const n = parseInt(m[1], 16);
+const ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.round(v + (to - v) * t));
+return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
+};
+const isDefault = accent.toLowerCase() === '#dc2626';
+return {
+accent,
+accentHover: isDefault ? '#b91c1c' : mix(0, 0.2),
+accentSoft: isDefault ? '#fef2f2' : mix(255, 0.94)
+};
+}
+}
+</script>
+</body>
+</html>
