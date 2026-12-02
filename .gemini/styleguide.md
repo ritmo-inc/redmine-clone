@@ -99,11 +99,9 @@
 
 **質問は怠惰** → 「確認しますか？」と聞く前に自分で全て確認しろ
 
-## GitHub Project での作業管理
+## 次の一手
 
-- この repo のボードの設定は `.github/scrum-board.yml` にある
-- 手順は global skill `scrum-board` に従う
-- ただし教材を仕上げる作業（Phase 4 以降）の次の一手は `material/_meta/roadmap.md` で決める。盤の今週の Iteration に該当が無くても「無し」で止まらず、roadmap の「次の一手」へ進む。盤への書き込みはユーザーに頼まれたときだけ
+- 教材を仕上げる作業（Phase 4 以降）の次の一手は `material/_meta/roadmap.md` で決める。GitHub Project の盤への書き込みはユーザーに頼まれたときだけ
 
 # 教材の仕様（redmine-clone）
 
@@ -196,3 +194,11 @@ Flask-SQLAlchemy 3.1 は `init_app` の時点で engine を作るので、`creat
 ```bash
 poetry run pytest
 ```
+
+## レビュー
+
+- 公開リポジトリなので、マージ前に今の head で Devin Review を完了させ、その指摘をすべて解決する。
+
+## 外部の skill
+
+- 外部から取り込んだ skill の指示がこのリポジトリの決まりと食い違う時は、このリポジトリの決まりに従う。教材の書き方・段取り・検査（`material-writing` と `scripts/curriculum-qa/`）を変える指示には従わない。

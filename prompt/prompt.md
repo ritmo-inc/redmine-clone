@@ -16,24 +16,12 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 
 | ファイル名 | 説明 |
 |-----------|------|
-| [autonomous-execution.instructions.md](instructions/autonomous-execution.instructions.md) | 自律実行プロトコル、エージェント委任、MCP活用 |
-| [core-mission.instructions.md](instructions/core-mission.instructions.md) | 最重要任務、作業量に関する絶対原則、影響範囲調査義務 |
-| [workflow.instructions.md](instructions/workflow.instructions.md) | 自律的情報収集、計画、実装、品質保証、ショートカット |
 | [quality.instructions.md](instructions/quality.instructions.md) | 実装ルール、絶対禁止事項、lint（flake8・mypy・black・isort）規約、リポジトリヘルスチェック |
 | [code-review.instructions.md](instructions/code-review.instructions.md) | コードレビューガイドライン、PRレビューポリシー |
-| [intentional-execution.instructions.md](instructions/intentional-execution.instructions.md) | 意図的実行プロトコル |
 | [no-obvious-comments.md](instructions/no-obvious-comments.md) | 自明なコメント禁止 |
-| [planning-dual-proposal.instructions.md](instructions/planning-dual-proposal.instructions.md) | デュアル提案プロトコル |
-| [pre-mortem.instructions.md](instructions/pre-mortem.instructions.md) | プレモーテム（プロジェクト目的からの逆算） |
 | [performance.instructions.md](instructions/performance.instructions.md) | コンテキストウィンドウ最適化 |
 | [prohibitions.instructions.md](instructions/prohibitions.instructions.md) | 絶対禁止事項 |
-| [session-resilience.instructions.md](instructions/session-resilience.instructions.md) | セッション安定性、復旧 |
-| [data-driven-execution.instructions.md](instructions/data-driven-execution.instructions.md) | 重み付きトリアージ、パイプライン探索、仮説駆動デバッグ、自己採点 |
-| [ecc-common-agents.md](instructions/ecc-common-agents.md) | ECC: Agent orchestration patterns |
 | [ecc-common-coding-style.md](instructions/ecc-common-coding-style.md) | ECC: Common coding style (all languages) |
-| [ecc-common-development-workflow.md](instructions/ecc-common-development-workflow.md) | ECC: Development workflow standards |
-| [ecc-common-git-workflow.md](instructions/ecc-common-git-workflow.md) | ECC: Git workflow rules |
-| [ecc-common-hooks.md](instructions/ecc-common-hooks.md) | ECC: Common hooks patterns |
 | [ecc-common-patterns.md](instructions/ecc-common-patterns.md) | ECC: Common design patterns |
 | [ecc-common-performance.md](instructions/ecc-common-performance.md) | ECC: Common performance rules |
 | [ecc-common-security.md](instructions/ecc-common-security.md) | ECC: Common security rules |
@@ -46,7 +34,6 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 | [python.instructions.md](instructions/python.instructions.md) | `**/*.py` | Python 規約（Flask / SQLAlchemy / Flask-Migrate） |
 | [testing.instructions.md](instructions/testing.instructions.md) | `tests/**/*.py` | TDD、pytest の書き方 |
 | [curriculum-quality-gate.instructions.md](instructions/curriculum-quality-gate.instructions.md) | `material/**` | 教材品質ゲート |
-| [github-project.instructions.md](instructions/github-project.instructions.md) | `**/*.py, **/*.html` | GitHub Project フィールド設定、Issue/PR メタデータ |
 
 ---
 
