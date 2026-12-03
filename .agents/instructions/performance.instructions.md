@@ -299,5 +299,3 @@ See also: `data-driven-execution.instructions.md` Section 8 for full protocol.
 ## Related
 <!-- 関連 -->
 
-- `prompt/instructions/autonomous-execution.instructions.md` - Agent delegation rules
-<!-- エージェント委任ルール -->
