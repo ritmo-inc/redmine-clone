@@ -254,7 +254,7 @@ NEVER report a task as complete based solely on surface-level metrics (lint pass
 
 ```
 ❌ Plan covers: fix imports → run check_quality.sh → ci-fast + pytest → "完了"
-   (교材の中身を一切読んでいない)
+   (教材の中身を一切読んでいない)
 
 ✅ Plan covers: fix imports → read EACH file's actual content → verify content meets 
    the stated requirements → THEN run lint/test/build → report

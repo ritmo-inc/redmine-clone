@@ -235,7 +235,7 @@ def load_user(user_id):
         current_app.logger.warning(f"Invalid user_id format: {user_id}, error: {e}")
         return None
     except Exception as e:
-        # その他のデータベースエラーなど（重複除去）
+        # その他のデータベースエラーなど
         current_app.logger.error(f"Error loading user {user_id}: {e}")
         return None
 ```
@@ -267,7 +267,7 @@ sequenceDiagram
 | `except (ValueError, TypeError)` | `'abc'` のように整数に直せない文字が届くと `int` は `ValueError` を起こす。`int(None)` のように文字でも数でもない値が届くと `TypeError` を起こす。どちらも受け止めてログに残し `None` を返す |
 | `except Exception` | データベースが読めないときのような別の例外をまとめて受け止める。Python は `except` を上から順に調べて最初に合った 1 つだけを動かす。`Exception` はほぼ全部の例外に合うので最後に置く。先に置くと上の `except` まで届かない |
 
-`except Exception` の下のコメントの末尾にある `（重複除去）` は、同じ 3 行が 2 回続けて書かれていたのを作者が 1 回にまとめたときのメモです。動きには関係しません。
+`except Exception` の上のコメントは、この `except` がどんなエラーを受け取るかを書いた説明です。コメントなので動きには関係しません。
 
 `None` を返すと Flask-Login は「ログインしていない人」として扱います。書き換えられた Cookie やデータベースの不調でアプリが 500 の画面を出すより、ログイン画面へ回すほうが利用者は困りません。記録を残す `current_app.logger` は、今動いているアプリの記録係です。Day 7 で見た `app.logger` と同じ物です。何が起きたかを記録してから `None` を返します。
 
@@ -424,7 +424,7 @@ Cookie の文字の 2 つ目と 3 つ目は作るたびに変わります。trac
 
 ```jinja
 {# filepath: app/templates/base.html #}
-{# ◆ ファイル全体を置き換え #}
+{# ◆ ファイルを書き換え（... の行は残す） #}
           {# ... #}
           <ul class="navbar-nav">
             {% if current_user.is_authenticated %}
@@ -434,7 +434,7 @@ Cookie の文字の 2 つ目と 3 つ目は作るたびに変わります。trac
           {# ... #}
 ```
 
-`{# ◆ ファイル全体を置き換え #}` は Day 7 の `# ◆ ファイル全体を置き換え` と同じ印です。`{# ... #}` も Day 7 の省略記号 `# ...` と同じ意味です。テンプレートの中では `#` で始まる行が画面にそのまま出てしまいます。そこで Jinja のコメント（`{#` と `#}` で囲んだ、画面に出ない書き込み）の形で書きます。どちらも打ちません。
+`{# ◆ ファイルを書き換え（... の行は残す） #}` は Day 7 の `# ◆ ファイルを書き換え（... の行は残す）` と同じ印です。`{# ... #}` も Day 7 の省略記号 `# ...` と同じ意味です。テンプレートの中では `#` で始まる行が画面にそのまま出てしまいます。そこで Jinja のコメント（`{#` と `#}` で囲んだ、画面に出ない書き込み）の形で書きます。どちらも打ちません。
 
 `<ul class="navbar-nav">` の行とそのすぐ下の `</ul>` の行の間に 3 行を足します。足す 3 行の先頭の空白は `<ul` より 2 つ多い 12 個にします。上の `<ul class="navbar-nav me-auto">` には何も足しません。
 

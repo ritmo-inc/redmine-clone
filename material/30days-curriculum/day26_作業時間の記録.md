@@ -743,7 +743,7 @@ app/
 |----|------|
 | `<form method="POST">` | `action` を書かないので、今の URL（`/tasks/1/time-tracking`）へ送る |
 | `{{ form.hidden_tag() }}` | 見えない欄をまとめて出す。CSRF の合言葉もここに入る |
-| `{{ form.hours(class="form-control w-auto") }}` | Step 2 の `type="number"` の入力欄。`w-auto` で中身の幅に縮める |
+| `{{ form.hours(class="form-control w-auto") }}` | Step 2 の `type="number"` の入力欄。`w-auto` で中身の幅に縮める。配布の `tokens.css` がこの欄に最小幅を置くので「例: 2.5」の表示は欠けない |
 | `{% for error in form.hours.errors %}` | 決まりに合わなかったとき、エラーの文を赤い小さな字で並べる |
 
 #### 選択肢のフォームを足す
@@ -826,7 +826,7 @@ poetry run flask run --debug
 
 #### 決まった分を足すボタンと記録画面へのリンク
 
-`app/templates/task/detail.html` の `block content` を置き換えて表の `</table>` と見出しの「コメント」の間に足します。
+`app/templates/task/detail.html` の `block content` を置き換えて、タスクの内容の表を閉じる `</table>` と見出しの「コメント」の間に足します。
 
 ```html
 {# filepath: app/templates/task/detail.html #}

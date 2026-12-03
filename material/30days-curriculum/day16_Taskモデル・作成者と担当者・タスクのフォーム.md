@@ -94,7 +94,7 @@ redmine-clone/
 
 ```python
 # filepath: app/models/task.py
-# ◆ ファイル全体を置き換え
+# ◆ ファイルを書き換え（... の行は残す）
 from datetime import datetime
 from enum import Enum
 from typing import Optional
@@ -109,7 +109,7 @@ class TaskStatus(str, Enum):
 # ...
 ```
 
-`# ◆ ファイル全体を置き換え` と最後の `# ...` は印なので打ちません。`# ...` は「`class TaskStatus` の行より下は今のまま」という意味です。今のファイルの 1 行目は `from enum import Enum` です。その下の空行 2 行の次に `class TaskStatus(str, Enum):` が続きます。`from enum import Enum` の上に `from datetime import datetime` を足します。下には `from typing import Optional` から `from app import Base, db` までを足します。空行も上のとおりに入れます。`class TaskStatus` の行の上には空行が 2 行残ります。
+`# ◆ ファイルを書き換え（... の行は残す）` と最後の `# ...` は印なので打ちません。`# ...` は「`class TaskStatus` の行より下は今のまま」という意味です。今のファイルの 1 行目は `from enum import Enum` です。その下の空行 2 行の次に `class TaskStatus(str, Enum):` が続きます。`from enum import Enum` の上に `from datetime import datetime` を足します。下には `from typing import Optional` から `from app import Base, db` までを足します。空行も上のとおりに入れます。`class TaskStatus` の行の上には空行が 2 行残ります。
 
 | 足した行 | 読み込む名前 | 使うところ |
 |---------|-------------|-----------|
@@ -694,7 +694,7 @@ from app.models.task import TaskPriority, TaskStatus
 
 ```python
 # filepath: app/forms/task.py
-# ◆ ファイル全体を置き換え
+# ◆ ファイルを書き換え（... の行は残す）
 # ...
 from app.models.task import TaskPriority, TaskStatus
 
@@ -713,7 +713,7 @@ class TaskForm(AppForm):
     assignee_id = SelectField("担当者", coerce=int, validators=[Optional()])
 ```
 
-`# ◆ ファイル全体を置き換え` と `# ...` は「`from app.models.task import …` の行より上は今のまま」という印です。打ちません。`from app.models.task import …` は 1 つ目のブロックの最後の行です。その下に空行を 2 行あけ、`class TaskForm` から足します。
+`# ◆ ファイルを書き換え（... の行は残す）` と `# ...` は「`from app.models.task import …` の行より上は今のまま」という印です。打ちません。`from app.models.task import …` は 1 つ目のブロックの最後の行です。その下に空行を 2 行あけ、`class TaskForm` から足します。
 
 `description` の `widget=TextArea()` は「この欄を `<textarea>` で出す」という指定です。`TextAreaField` はもともと `<textarea>` で出る欄です。この指定を書かなくても画面も動きも変わりません。何で出るかがコードを読んで分かるように書いてあります。
 
@@ -792,14 +792,14 @@ class TaskForm(AppForm):
 
     def validate_due_date(self, due_date: DateField) -> None:
         if due_date.data and due_date.data < date.today():
-            raise ValidationError("期限は現在日付より後に設定してください")
+            raise ValidationError("期限は今日以降の日付に設定してください")
 ```
 
 `priority` の閉じ括弧 `)` のすぐ下に空行をあけずに足します。`submit` の下に空行を 1 行あけて `def validate_due_date` を書きます。
 
 `format="%Y-%m-%d"` は「`2026-11-01` の形の文字を日付として読む」という指定です。ブラウザの日付の入力欄はこの形で送ってきます。コメントの括弧の中はその形の例です。
 
-`validate_due_date` は Day 11 の `validate_email` と同じく `validate()` が自動で呼ぶメソッドです。期限が入っていてそれが今日より前のときは `ValidationError` で断ります。比べ方は `<`（より前）なので今日の日付は断りません。メッセージには「現在日付より後」と書いてあります。それでも今日を期限にしたタスクは作れます。期限が空のときは `due_date.data` が `None` です。`if` の中は飛ばして通ります。
+`validate_due_date` は Day 11 の `validate_email` と同じく `validate()` が自動で呼ぶメソッドです。期限が入っていてそれが今日より前のときは `ValidationError` で断ります。比べ方は `<`（より前）なので今日の日付は断りません。期限が空のときは `due_date.data` が `None` です。`if` の中は飛ばして通ります。
 
 #### 確認方法
 
@@ -843,7 +843,7 @@ False
 title ['タイトルは必須です。']
 project_id ['This field is required.']
 status_id ['Not a valid choice.']
-due_date ['期限は現在日付より後に設定してください']
+due_date ['期限は今日以降の日付に設定してください']
 ```
 
 `for` の行の次の `print` は空白 8 つを打ってから書きます。

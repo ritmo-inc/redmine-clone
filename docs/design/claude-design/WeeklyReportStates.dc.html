@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>状態: 週次レポートの知らせ（黄・青）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="background: #ffffff; color: #111827; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 640px; padding: 40px 32px; box-sizing: border-box"><header style="margin-bottom: 24px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: 0.01em; color: #111827">状態: 週次レポートの知らせ（黄・青）</h1><p style="margin: 6px 0 0; font-size: 14px; color: #5f6672; max-width: 900px">知らせは 3 通り（report/weekly.html）。完了が多いときの緑は「週次レポート」の板（06）にある。ここには残りの黄と青を描いた。</p></header><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start"><section style="min-width: 0"><div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #111827">作成が完了より多い（黄）</h2><span style="font-size: 12px; color: #5f6672">report.weekly: tasks_completed < tasks_created</span></div><div style="background: #f6f7f9; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; "><h1 style="margin: 0 0 0; font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: 0.01em; color: #111827; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px">今週のレポート</h1><p style="margin: 4px 0 24px; font-size: 14px; color: #5f6672">2026年11月02日 ～ 2026年11月08日</p><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px"><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 20px; display: flex; flex-direction: column; gap: 6px; "><div style="font-size: 13px; font-weight: 600; color: #4b5563; white-space: nowrap">今週作成したタスク</div><div style="font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #111827; font-variant-numeric: tabular-nums">4<span style="margin-left: 6px">件</span></div></div><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 20px; display: flex; flex-direction: column; gap: 6px; "><div style="font-size: 13px; font-weight: 600; color: #4b5563; white-space: nowrap">今週完了したタスク</div><div style="font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #111827; font-variant-numeric: tabular-nums">1<span style="margin-left: 6px">件</span></div></div></div><div role="status" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 8px; border: 1px solid #fde68a; background: #fffbeb; color: #b45309; box-shadow: 0 1px 2px rgba(16,24,40,0.05); font-size: 15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><path d="M8 0.8l7.4 13.4H0.6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"></path><path d="M8 5.8v3.8M8 11.6v.01" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"></path></svg><span>作成したタスクが完了したタスクより多くなっています。来週は完了に集中しましょう。</span></div><div style="height: 16px"></div><button type="button" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 7px 14px; font-size: 14px; border-radius: 8px; line-height: 1.5; font-family: inherit; font-weight: 600; white-space: nowrap; text-decoration: none; background: #ffffff; border: 1px solid #d1d5db; color: #111827;">基本レポートに戻る</button></div></section><section style="min-width: 0"><div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #111827">作成と完了が同じ数（青）。0 件と 0 件もここ</h2><span style="font-size: 12px; color: #5f6672">report.weekly: tasks_completed == tasks_created</span></div><div style="background: #f6f7f9; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; "><h1 style="margin: 0 0 0; font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: 0.01em; color: #111827; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px">今週のレポート</h1><p style="margin: 4px 0 24px; font-size: 14px; color: #5f6672">2026年11月02日 ～ 2026年11月08日</p><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px"><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 20px; display: flex; flex-direction: column; gap: 6px; "><div style="font-size: 13px; font-weight: 600; color: #4b5563; white-space: nowrap">今週作成したタスク</div><div style="font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #111827; font-variant-numeric: tabular-nums">0<span style="margin-left: 6px">件</span></div></div><div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); padding: 20px; display: flex; flex-direction: column; gap: 6px; "><div style="font-size: 13px; font-weight: 600; color: #4b5563; white-space: nowrap">今週完了したタスク</div><div style="font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #111827; font-variant-numeric: tabular-nums">0<span style="margin-left: 6px">件</span></div></div></div><div role="status" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 8px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; box-shadow: 0 1px 2px rgba(16,24,40,0.05); font-size: 15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><circle cx="8" cy="8" r="8" fill="currentColor"></circle><path d="M8 7.2v4M8 4.9v.01" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"></path></svg><span>作成したタスクと完了したタスクが同じです。</span></div><div style="height: 16px"></div><button type="button" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 7px 14px; font-size: 14px; border-radius: 8px; line-height: 1.5; font-family: inherit; font-weight: 600; white-space: nowrap; text-decoration: none; background: #ffffff; border: 1px solid #d1d5db; color: #111827;">基本レポートに戻る</button></div></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#2563eb","#0f766e","#7c3aed"]},"$preview":{"width":1280,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+const accent = this.props.accent ?? '#dc2626';
+const m = /^#([0-9a-f]{6})$/i.exec(accent);
+const mix = (to, t) => {
+if (!m) return accent;
+const n = parseInt(m[1], 16);
+const ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.round(v + (to - v) * t));
+return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
+};
+const isDefault = accent.toLowerCase() === '#dc2626';
+return {
+accent,
+accentHover: isDefault ? '#b91c1c' : mix(0, 0.2),
+accentSoft: isDefault ? '#fef2f2' : mix(255, 0.94)
+};
+}
+}
+</script>
+</body>
+</html>

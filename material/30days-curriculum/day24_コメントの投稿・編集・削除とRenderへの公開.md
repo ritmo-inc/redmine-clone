@@ -227,7 +227,7 @@ def edit_comment(comment_id):
         comment.content = form.content.data
         db.session.commit()
 
-        flash("✅ コメントを更新しました！", "success")
+        flash("コメントを更新しました！", "success")
         return redirect(url_for("task.detail", task_id=comment.task_id))
 
     return render_template("comment/edit.html", form=form, comment=comment)
@@ -347,7 +347,7 @@ app/
 | 行 | 意味 |
 |----|------|
 | `comment.user.name` | Day 23 の `relationship` で、コメントから書いた人をたどった名前 |
-| `strftime('%Y/%m/%d %H:%M')` | 日時を `2026/11/01 00:44` の形の文字にする |
+| `strftime('%Y/%m/%d %H:%M')` | 日時を `2026/11/01 00:44` の形の文字にする。投稿日時は Day 19 のタスクの作成日時と同じく世界標準時（UTC）で入るので、日本の時刻より 9 時間前に出る |
 | `<form method="POST">` | `action` を書かないフォームは、今開いている URL（`/comments/<番号>/edit`）へ送る |
 | `form.hidden_tag()` | フォームクラスの見えない欄（ここでは合言葉の `csrf_token`）をまとめて書き出す |
 | `form.content(…)` | 本文の `<textarea>`。`obj=comment` のおかげで、今の本文が入って開く |
@@ -736,11 +736,11 @@ flowchart LR
 
 #### データベースと秘密の値
 
-`render.yaml` を置き換えて、残りの 16 行を足します。
+`render.yaml` に残りの 16 行を足します。
 
 ```yaml
 # filepath: render.yaml
-# ◆ ファイル全体を置き換え
+# ◆ ファイルを書き換え（... の行は残す）
 # ...
         value: "false"
       - key: DATABASE_URL
@@ -761,7 +761,7 @@ databases:
     ipAllowList: []
 ```
 
-`# ◆ ファイル全体を置き換え` は「ファイル全体を、このコードで置き換える」という印です。`# ...` は「ここまでの行はそのまま」です。`value: "false"` の行は今ある行で、足す場所の目印です。その下に `- key: DATABASE_URL` から最後の `ipAllowList: []` までを足します。
+`# ◆ ファイルを書き換え（... の行は残す）` は「`# ...` の行はそのまま残して、あとの行をこのコードのとおりにする」という印です。`# ...` は「ここまでの行はそのまま」です。`value: "false"` の行は今ある行で、足す場所の目印です。その下に `- key: DATABASE_URL` から最後の `ipAllowList: []` までを足します。
 
 `databases:` は、Render に作らせるデータベースです。行の頭に空白を入れず、`services:` と同じ深さで書きます。
 
@@ -843,6 +843,7 @@ Windows では gunicorn が起動しません（Day 14 の `No module named 'fcn
 | `Poetry could not find a pyproject.toml file in` で始まる文 | `redmine-clone` の外でターミナルを開いた | `cd` で `redmine-clone` に入ってから打ち直す |
 | `[ERROR] Connection in use: ('0.0.0.0', 8000)` が 1 秒ごとに出る | 前に起動した gunicorn が止まっていない | 前の gunicorn のターミナルで Ctrl+C を押してから打ち直す |
 | `ModuleNotFoundError: No module named 'fcntl'` | Windows で gunicorn を起動した | 正しい動きです。Windows の確認方法の表で見比べて先へ進む |
+| `ParserError` のあとに `トークン '&&' は、現時点では有効なステートメント区切りではありません` を含む文（Windows の PowerShell） | `&&` でつないだ確認の命令を Windows で打った。PowerShell は `&&` を読めない | Windows では gunicorn が動かないのでこの確認は打たない。「確認方法（Windows）」の表で見比べて進める |
 
 ### Step 6: flask run で画面を開いて確かめる（10分）
 
@@ -888,11 +889,11 @@ POST の `302` は、`add_comment` が保存した後に詳細画面へ送り返
 
 ![コメント編集の画面。投稿者 hanako と投稿日時の下に、2 行の本文が入った入力欄と、更新とキャンセルのボタンが並ぶ](./screenshots/day24/comment-edit.png)
 
-入力欄の中では `<b>` もそのままの文字で見えます。2 行目を `2行目を直しました` に書き換えて「✅ 更新」を押します。詳細画面に戻り、`✅ コメントを更新しました！` が出て、本文が直っています。
+入力欄の中では `<b>` もそのままの文字で見えます。2 行目を `2行目を直しました` に書き換えて「更新」を押します。詳細画面に戻り、`コメントを更新しました！` が出て、本文が直っています。
 
 次に、同じコメントの「削除」を押します。「本当にこのコメントを削除しますか？」の小窓で「OK」を押すと、`🗑️ コメントを削除しました` が出て、コメントが一覧から消えます。
 
-アドレスバーに `http://127.0.0.1:5000/comments/1/delete` と打って開くと、次の画面が出ます。
+アドレスバーに `http://127.0.0.1:5000/comments/1/delete` と打って開くと、次の画面が出ます。`1` は残っているコメントの番号です。番号は、そのコメントの「編集」のリンク先に出ている `/comments/<番号>/edit` の数字で確かめられます。ほかの番号だったときはその数字に置き換えます。
 
 ```text
 Method Not Allowed
@@ -912,7 +913,7 @@ The method is not allowed for the requested URL.
 
 入力欄に `表紙の写真はこちらで用意します` と打って投稿します。taro のコメントには「編集」と「削除」が出ます。
 
-アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。編集画面の代わりに「403 アクセスできません」の画面が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
+アドレスバーに `http://127.0.0.1:5000/comments/1/edit` と打って、hanako のコメントの編集画面を開こうとします。`1` は hanako のコメントの番号です。taro の画面にはリンクが出ないので、ログアウトする前に hanako の画面で「編集」のリンク先を見て確かめておきます。ほかの番号だったときはその数字に置き換えます。編集画面の代わりに「403 アクセスできません」の画面が出ます。リンクが無くても、`edit_comment` の `can_edit` が止めました。
 
 ![taro が hanako のコメントの編集画面を開こうとして、403 アクセスできませんの画面が出た様子](./screenshots/day24/comment-denied.png)
 
@@ -935,7 +936,7 @@ The method is not allowed for the requested URL.
 |-----------------|------|--------|
 | 投稿しても何も増えず、お知らせも出ない | 投稿のフォームの `name="content"` の綴りが違い、`CommentForm` が本文を読めていない | Step 3 の 2 つ目のコードの `<textarea name="content" …>` と見比べる |
 | `400 Bad Request` と `The CSRF token is missing.` の画面 | 投稿か削除のフォームに `<input type="hidden" name="csrf_token" …>` が無い | Step 3 のコードのとおり、`<form …>` のすぐ下に合言葉の欄を足す |
-| 2 行で打ったコメントが 1 行につながって出る | `{{ comment.content|nl2br }}` の `|nl2br` が無い | Step 3 の 1 つ目のコードの `<div class="comment-body mt-1">{{ comment.content|nl2br }}</div>` と見比べる |
+| 2 行で打ったコメントが 1 行につながって出る | `{{ comment.content\|nl2br }}` の `\|nl2br` が無い | Step 3 の 1 つ目のコードの `<div class="comment-body mt-1">{{ comment.content\|nl2br }}</div>` と見比べる |
 | taro で hanako のコメントに「編集」が出る | Step 3 の `{% if comment.can_edit(current_user) %}` が別の条件になっている。または taro が管理者 | Step 3 の 1 つ目のコードの `{% if comment.can_edit(current_user) %}` の行と見比べる |
 | taro で詳細画面を開くと「403 アクセスできません」 | taro が`社内ポータルの改修（第2期）`のメンバーでない | hanako でログインし、そのプロジェクトのメンバー画面で taro を足す（Day 22） |
 

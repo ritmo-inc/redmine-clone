@@ -1,0 +1,105 @@
+# make textbook-export の出力（commit eea8215、2026-11-28 00:15 +09:00 ごろ）
+day12.pdf  図 6・画像 9  1897 KiB
+day13.pdf  図 6・画像 13  1803 KiB
+day14.pdf  図 7・画像 7  1671 KiB
+day15.pdf  図 5・画像 9  1745 KiB
+day16.pdf  図 10・画像 5  1839 KiB
+day17.pdf  図 5・画像 7  1530 KiB
+day18.pdf  図 4・画像 5  1292 KiB
+day19.pdf  図 5・画像 3  1392 KiB
+day20.pdf  図 6・画像 5  1452 KiB
+day21.pdf  図 5・画像 4  1533 KiB
+day22.pdf  図 6・画像 6  1359 KiB
+day23.pdf  図 7・画像 4  1429 KiB
+day24.pdf  図 6・画像 3  1632 KiB
+day25.pdf  図 5・画像 8  1622 KiB
+day26.pdf  図 5・画像 7  1869 KiB
+day27.pdf  図 5・画像 4  1620 KiB
+day28.pdf  図 5・画像 3  1417 KiB
+day29.pdf  図 4・画像 5  1379 KiB
+day30.pdf  図 4・画像 4  1269 KiB
+appendix_01.pdf  図 1・画像 5  689 KiB
+appendix_02.pdf  図 0・画像 4  848 KiB
+dist/redmine-clone-textbook.zip を作成しました
+node scripts/textbook/build_textbook.mjs --verify dist/redmine-clone-textbook.zip
+ページ数:
+day01.pdf	19
+day02.pdf	11
+day03.pdf	22
+day04.pdf	17
+day05.pdf	17
+day06.pdf	17
+day07.pdf	20
+day08.pdf	25
+day09.pdf	23
+day10.pdf	23
+day11.pdf	23
+day12.pdf	33
+day13.pdf	33
+day14.pdf	27
+day15.pdf	27
+day16.pdf	35
+day17.pdf	28
+day18.pdf	26
+day19.pdf	29
+day20.pdf	29
+day21.pdf	31
+day22.pdf	27
+day23.pdf	26
+day24.pdf	37
+day25.pdf	34
+day26.pdf	37
+day27.pdf	33
+day28.pdf	31
+day29.pdf	26
+day30.pdf	20
+appendix_01.pdf	7
+appendix_02.pdf	16
+✅ redmine-clone-textbook.zip: 32 個の PDF、29.2 MiB。検査に通りました
+============================================
+dist/redmine-clone-textbook.zip を作成しました
+============================================
+
+$ unzip -l dist/redmine-clone-textbook.zip
+Archive:  dist/redmine-clone-textbook.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+   705275  2026-01-01 00:00   appendix_01.pdf
+   868454  2026-01-01 00:00   appendix_02.pdf
+  1392636  2026-01-01 00:00   day01.pdf
+   774555  2026-01-01 00:00   day02.pdf
+  1092454  2026-01-01 00:00   day03.pdf
+  1080850  2026-01-01 00:00   day04.pdf
+  1207704  2026-01-01 00:00   day05.pdf
+  1201116  2026-01-01 00:00   day06.pdf
+  1273498  2026-01-01 00:00   day07.pdf
+  1550665  2026-01-01 00:00   day08.pdf
+  1492297  2026-01-01 00:00   day09.pdf
+  1664836  2026-01-01 00:00   day10.pdf
+  1352522  2026-01-01 00:00   day11.pdf
+  1942964  2026-01-01 00:00   day12.pdf
+  1846780  2026-01-01 00:00   day13.pdf
+  1710705  2026-01-01 00:00   day14.pdf
+  1787207  2026-01-01 00:00   day15.pdf
+  1883547  2026-01-01 00:00   day16.pdf
+  1566838  2026-01-01 00:00   day17.pdf
+  1322795  2026-01-01 00:00   day18.pdf
+  1425817  2026-01-01 00:00   day19.pdf
+  1487234  2026-01-01 00:00   day20.pdf
+  1569451  2026-01-01 00:00   day21.pdf
+  1391390  2026-01-01 00:00   day22.pdf
+  1462981  2026-01-01 00:00   day23.pdf
+  1670859  2026-01-01 00:00   day24.pdf
+  1660873  2026-01-01 00:00   day25.pdf
+  1914224  2026-01-01 00:00   day26.pdf
+  1659275  2026-01-01 00:00   day27.pdf
+  1451431  2026-01-01 00:00   day28.pdf
+  1411769  2026-01-01 00:00   day29.pdf
+  1299421  2026-01-01 00:00   day30.pdf
+---------                     -------
+ 46122423                     32 files
+$ pdffonts dist/textbook/day04.pdf（先頭）
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+AAAAAA+NotoSansCJKjp-Bold            Type 3            Custom           yes yes yes      5  0
+AAAAAA+NotoSansCJKjp-Bold            Type 3            Custom           yes yes yes      6  0

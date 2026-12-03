@@ -34,7 +34,7 @@ Day 21 のタスク一覧にも、キーワードの絞り込みがありまし�
 flowchart LR
     A["アドレスバー<br>/search/?keyword=原稿"] -->|GET| B["search.index"]
     B --> C["SearchForm<br>request.args を読む"]
-    C -->|validate()| D{"条件がある?"}
+    C -->|"validate()"| D{"条件がある?"}
     D -->|ある| E["search_tasks<br>search_projects"]
     D -->|ない| F["フォームだけ出す"]
     E --> G["search/index.html"]
@@ -146,7 +146,7 @@ class SearchForm(AppForm):
             ("all", "すべて"),
             ("todo", "📋 未対応"),
             ("in_progress", "🔄 進行中"),
-            ("done", "✅ 完了"),
+            ("done", "完了"),
         ],
         default="all",
         render_kw={"class": "form-select"},
@@ -355,7 +355,7 @@ search_bp = Blueprint("search", __name__, url_prefix="/search")
 
 ```python
 # filepath: app/routes/search.py
-# ◆ ファイル全体を置き換え
+# ◆ ファイルを書き換え（... の行は残す）
 # ...
 search_bp = Blueprint("search", __name__, url_prefix="/search")
 
@@ -377,7 +377,7 @@ def index():
     total_count = 0
 ```
 
-`# ◆ ファイル全体を置き換え` は、ファイルの中でどの関数にも入っていない行（ここでは `search_bp` の行の下）に足すときの印です。先頭の `# ...` は「ここまでの行はそのまま」という意味です。印の行と `# ...` の行は打ちません。`search_bp` の行は、足す場所の目印として書いてあります。
+`# ◆ ファイルを書き換え（... の行は残す）` は、ファイルの中でどの関数にも入っていない行（ここでは `search_bp` の行の下）に足すときの印です。先頭の `# ...` は「ここまでの行はそのまま」という意味です。印の行と `# ...` の行は打ちません。`search_bp` の行は、足す場所の目印として書いてあります。
 
 `@search_bp.route("/")` と `url_prefix` を合わせて、URL は `/search/` です。`methods` を書いていないので、受けるのは GET だけです。検索はデータベースを書き換えないので、GET で十分です。GET なら条件が URL に残るので、ブックマークやブラウザの「戻る」で同じ結果の画面をもう一度開けます（Day 21 の絞り込みと同じ考え方です）。
 
@@ -1017,7 +1017,7 @@ sequenceDiagram
 
 #### ステータスと期限で絞る
 
-「リセット」を押して欄を空にし、ステータスだけを「✅ 完了」にして探します。キーワードは空のままです。`先月号の感想を集める` の 1 件が並びます。Day 21 では `印刷所に入稿する` も完了にしました。ただ Day 26 でタイマーを「開始」したときに「進行中」に変わったので、ここには出ません。
+「リセット」を押して欄を空にし、ステータスだけを「完了」にして探します。キーワードは空のままです。`先月号の感想を集める` の 1 件が並びます。Day 21 では `印刷所に入稿する` も完了にしました。ただ Day 26 でタイマーを「開始」したときに「進行中」に変わったので、ここには出ません。
 
 もう一度「リセット」を押します。期限の開始日と終了日の両方に、`11月号の原稿を書く` の期限の日を入れて探します。`11月号の原稿を書く` が並べば、Step 2 の `time.max` が働いています。開始日と終了日が同じ日でも、その日が期限のタスクが残ります。
 
@@ -1087,7 +1087,7 @@ git push
 
 ```text
 [main f6332c9] 横断検索
- 4 files changed, 238 insertions(+)
+ 4 files changed, 239 insertions(+)
  create mode 100644 app/forms/search.py
  create mode 100644 app/routes/search.py
  create mode 100644 app/templates/search/index.html
@@ -1122,7 +1122,7 @@ flowchart LR
 
 #### 確認ポイント
 
-- `git commit` の出力に `4 files changed, 238 insertions(+)` が出る
+- `git commit` の出力に `4 files changed, 239 insertions(+)` が出る
 - 本番の `/search/` に見出し「検索」と 7 つの欄が出る
 
 #### よくあるエラー

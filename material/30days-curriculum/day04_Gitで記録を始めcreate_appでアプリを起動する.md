@@ -137,7 +137,7 @@ git init -b main
 git status
 ```
 
-`git status` は「前の記録から何が変わったか」を表示する命令です。1 行目の `On branch main` は「今は `main` というブランチに記録している」という意味です。まだ 1 回も記録していません。だから次のように全部のファイルが `Untracked files`（まだ記録に入れたことの無いファイル）に並びます。
+`git status` は「前の記録から何が変わったか」を表示する命令です。1 行目の `On branch main` はいま `main` ブランチに記録している状態を表します。まだ 1 回も記録していないので全部のファイルが `Untracked files`（まだ記録に入れたことの無いファイル）に並びます。
 
 ```text
 On branch main
@@ -150,6 +150,7 @@ Untracked files:
 	.env.example
 	.flake8
 	.gitignore
+	START_HERE.txt
 	app/
 	mypy.ini
 	poetry.lock
@@ -216,7 +217,7 @@ git log --oneline
 
 ![最初の commit と git log の結果](./screenshots/day04/git-first-commit.png)
 
-`15 files changed` は 15 個のファイルを記録に入れたという意味です。`git log --oneline` の行の先頭にある 7 文字の英数字は記録ごとに付く番号です。番号は記録した時刻や名前から作られます。だから画像とは違う文字になります。
+`16 files changed` は 16 個のファイルを記録に入れたという意味です。`git log --oneline` の行の先頭にある 7 文字の英数字は記録ごとに付く番号です。番号は記録した時刻や名前から作られます。だから画像とは違う文字になります。
 
 最後に `git status` をもう一度打つと `nothing to commit, working tree clean` と出ます。「前の記録から何も変わっていない」という意味です。
 
@@ -231,6 +232,7 @@ git log --oneline
 | エラーメッセージ | 原因 | 直し方 |
 |-----------------|------|--------|
 | `Author identity unknown` で始まる文 | 名前とメールアドレスを登録していない | この Step の最初の 2 行を打ってから `git commit` を打ち直す |
+| `Your name and email address were configured automatically` を含む文が `git commit` の後に出る（macOS） | 名前とメールアドレスを登録していない。macOS では警告だけで記録が通り、名前とメールアドレスが Mac の利用者名とホスト名から作られる | 誤った名前が記録に残る。`git config` の 2 行を打ってから `git commit --amend --reset-author` でさっきの記録を付け直す |
 | `fatal: not a git repository` で始まる文 | `redmine-clone` の外で打った | `cd ~/projects/redmine-clone` で中に入ってから打ち直す |
 | `git init` の 1 行が `redmine-clone/.git/` ではなく `projects/.git/` などで終わる。`git status` の一覧に `redmine-clone/` や関係の無いフォルダが並ぶ | `cd ~/projects/redmine-clone` を打たずに、別のフォルダで `git init` を打った | 1 行に出た場所の `.git` が、今作った間違いの記録の置き場。そのフォルダで `git status` を打ち、`No commits yet` が出ることを確かめる。出たら macOS は `rm -rf .git`、Windows は `Remove-Item -Recurse -Force .git` でその `.git` だけを消す。`No commits yet` が出ないときは前からある記録なので消さない。消したら `cd ~/projects/redmine-clone` で入り直し、`git init -b main` から打ち直す |
 | `nothing added to commit but untracked files present` | `git add .` を打たずに `git commit` を打った | `git add .` を打ってから `git commit` を打ち直す |

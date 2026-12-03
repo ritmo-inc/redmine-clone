@@ -1,0 +1,64 @@
+# commit 096aa4e の make zip-export で作った ZIP を空のフォルダに展開し、Day 3・4 の手順を打った出力
+$ LC_ALL=C ls -a
+.
+..
+.editorconfig
+.env.example
+.flake8
+.gitignore
+START_HERE.txt
+app
+mypy.ini
+poetry.lock
+poetry.toml
+pyproject.toml
+$ git init -b main .
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.editorconfig
+	.env.example
+	.flake8
+	.gitignore
+	START_HERE.txt
+	app/
+	mypy.ini
+	poetry.lock
+	poetry.toml
+	pyproject.toml
+
+nothing added to commit but untracked files present (use "git add" to track)
+$ git add .
+$ git commit -m "配布物を展開した直後の状態"
+[main (root-commit) e7d7e11] 配布物を展開した直後の状態
+ 16 files changed, 3734 insertions(+)
+ create mode 100644 .editorconfig
+ create mode 100644 .env.example
+$ cat START_HERE.txt
+これは 30 日でタスク管理アプリを作る教材の、コードの土台（配布物）です。
+
+この中に教材は入っていません。教材は、この ZIP とは別に届いた本文です。
+まず本文の Day 1 から順に読み進めてください。
+
+このフォルダを使い始めるのは Day 3 からです。
+Day 3 で展開と部品のインストールを、Day 4 で Git の記録を始めます。
+それまではフォルダの中身を変えずに置いておいてください。
+
+# 参考: 同じ ZIP を英語の設定の Linux（LC_ALL=en_US.UTF-8）で ls -a した並び。本文の「Windows と Linux では並ぶ順番が違うことがあります」の根拠
+$ LC_ALL=en_US.UTF-8 ls -a   （上の git init で作った .git は -I .git で外した）
+.
+..
+app
+.editorconfig
+.env.example
+.flake8
+.gitignore
+mypy.ini
+poetry.lock
+poetry.toml
+pyproject.toml
+START_HERE.txt

@@ -1,18 +1,19 @@
 name: CI
 
+# なぜ: 作業は develop へ PR で入る。main だけで動かすと、develop に入る変更が一度も検査されない。
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
 
-# なぜ: 置き換えられた PR の検査結果は最新コミットの判定に使えない。
+# なぜ: 置き換えられた PR の検査結果は最新コミットの判定に使えない。develop と main への push は、次のマージに打ち切られると検査が残らないので止めない。
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -53,3 +54,7 @@ jobs:
 
       - name: Local and cloud CI checks
         run: bash script/ci-fast.sh
+
+      # なぜ: lint だけではアプリの振る舞いを見ない。
+      - name: Tests
+        run: poetry run pytest -q

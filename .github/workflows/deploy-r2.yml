@@ -1,17 +1,21 @@
 name: Deploy ZIP to course-library storage
 
-# 販売 ZIP（dist/redmine-clone.zip）を作って course-library の R2 バケット
-# （course-library-materials）に置く。サイト（course-library Worker）が
-# `releases/redmine-clone/<version>/` 配下のオブジェクトを配布元にする。
+# 販売 ZIP を2本作って course-library の R2 バケット（course-library-materials）に置く。
+# サイト（course-library Worker）が `releases/redmine-clone/<version>/` 配下のオブジェクトを配布元にする。
+# - ソースの ZIP（dist/redmine-clone.zip → redmine-clone-source.zip）
+# - 教材の ZIP（dist/redmine-clone-textbook.zip → redmine-clone-textbook.zip。Day 01〜30 と付録の PDF 32 本）
 #
-# ZIP の中身の定義は material/_meta/scaffold-manifest.json と Makefile の zip-export が正
+# ソースの ZIP の中身の定義は material/_meta/scaffold-manifest.json と Makefile の zip-export が正
 # （Day0 の scaffold のみ。完成品 app/・tests/・教材原稿 material/・作者の道具は入らない）。
+# 教材の ZIP は Makefile の textbook-export が作って検査する（手順は scripts/textbook/README.md）。
 #
 # 配置ルール（course-library docs/OPERATIONS.md と同じ考え方）:
 # - リリース用は「バージョンごとの不変 prefix」。一度置いたオブジェクトは上書きしない。
+#   2本のうちどちらかが既にあれば、どちらも置かずに失敗する（同じ版に新旧が混ざらないように）。
 #   workflow_dispatch の `version` 入力で `releases/redmine-clone/<version>/` に置く。
 # - main への push（リリースの取り込み）では、前のタグからのコミット内容で版を上げ
-#   （BREAKING/「!:」付きなら major・feat なら minor・それ以外は patch）、
+#   （どの行でも行頭の「BREAKING CHANGE:」脚注か「!:」付きなら major・feat なら minor・それ以外は patch。
+#   squash の箇条書きの「* 」と、マージ commit の本文 1 行目の PR のタイトルも数える）、
 #   タグ v<X.Y.Z> と GitHub Release を作ってから `releases/redmine-clone/<X.Y.Z>/` に置く。
 #   タグが1本も無い初回だけは pyproject.toml の版をそのままリリース版にする。
 # - develop への push はスナップショットとして `releases/redmine-clone/dev/<sha>/` に置く。
@@ -55,6 +59,8 @@ env:
   RCLONE_RELEASE: "1.75.2"
   ZIP_PATH: dist/redmine-clone.zip
   ZIP_NAME: redmine-clone-source.zip
+  TEXTBOOK_PATH: dist/redmine-clone-textbook.zip
+  TEXTBOOK_NAME: redmine-clone-textbook.zip
   BUCKET: course-library-materials
 
 jobs:
@@ -86,9 +92,20 @@ jobs:
           base="${last#v}"
           range="${last}..HEAD"
           bump=patch
-          if git log "$range" --format='%s%n%b' | grep -qE 'BREAKING[ -]CHANGE|^[a-zA-Z]+(\([^)]*\))?!:'; then
+          # major は Conventional Commits の印だけで数える: どの行でも行頭の「BREAKING CHANGE:」脚注か「xxx!:」。
+          # subject だけでなく本文の行も見る（GitHub のマージ commit では本文 1 行目が PR のタイトル）。
+          # 行頭を求めないと、本文の文の途中に出てくる語（例: その語を書かない注意）でも major になる（#202）。
+          # 脚注の「:」は全角の「：」も数える（日本語で書くと入りやすいため）。ブラケットに入れると C ロケールで
+          # バイトごとに分かれ、他の全角記号にも当たるので「(:|：)」と書く。
+          # squash の本文は元の commit を「* fix: …」の箇条書きで並べるので、行頭の「* 」も許す。
+          # type は小文字で始まり、i18n・build-deps のように数字とハイフンを含めてよい。小文字に限るのは、
+          # 本文の「Note!: …」のような英語の書き出しを数えないため（trailer の Co-Authored-By: は「!:」が無いので当たらない）。
+          # minor も同じく本文の行（PR のタイトル・squash の箇条書き）まで見る（#205）。
+          # 先に変数へ取ってから調べる。パイプの grep -q が早く抜けると、pipefail の下では判定が黙って patch になるため
+          msgs=$(git log "$range" --format='%s%n%b')
+          if grep -qE '^(\* )?BREAKING[ -]CHANGE(:|：)|^(\* )?[a-z][a-z0-9-]*(\([^)]*\))?!:' <<<"$msgs"; then
             bump=major
-          elif git log "$range" --format='%s' | grep -qE '^feat(\([^)]*\))?!?:'; then
+          elif grep -qE '^(\* )?feat(\([^)]*\))?!?:' <<<"$msgs"; then
             bump=minor
           fi
           IFS=. read -r maj min pat <<< "$base"
@@ -114,7 +131,7 @@ jobs:
 
   deploy:
     runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     # version は main push 以外ではスキップされる。スキップは失敗ではないので
     # develop push・手動実行はそのまま進め、main push では版づくりの成功が要る。
     needs: [version]
@@ -143,13 +160,17 @@ jobs:
               exit 1
             fi
             PREFIX="releases/redmine-clone/${INPUT_VERSION}/"
+            echo "release_version=${INPUT_VERSION}" >> "$GITHUB_ENV"
           elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
             PREFIX="releases/redmine-clone/${RELEASE_VERSION}/"
+            echo "release_version=${RELEASE_VERSION}" >> "$GITHUB_ENV"
           else
             PREFIX="releases/redmine-clone/dev/${GITHUB_SHA:0:8}/"
           fi
           echo "object_key=${PREFIX}${ZIP_NAME}" >> "$GITHUB_ENV"
+          echo "textbook_key=${PREFIX}${TEXTBOOK_NAME}" >> "$GITHUB_ENV"
           echo "配置先: r2://${BUCKET}/${PREFIX}${ZIP_NAME}"
+          echo "配置先: r2://${BUCKET}/${PREFIX}${TEXTBOOK_NAME}"
 
       # zip-export は scaffold_manifest.py verify-zip まで通す。manifest と食い違う ZIP は
       # ここで消されて失敗するので、壊れた ZIP が R2 へ出る経路が無い。
@@ -162,6 +183,49 @@ jobs:
         with:
           name: redmine-clone-zip
           path: ${{ env.ZIP_PATH }}
+          retention-days: 7
+
+      # ==== 教材の ZIP（PDF 32 本）====
+      # Node は .node-version に合わせる。npm ci で playwright と mermaid（package.json に版を固定）を入れる。
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      # pandoc（Markdown → HTML）・日本語フォント・poppler-utils（検査の pdfinfo/pdftotext/pdffonts）。
+      # apt のロックを他のプロセスが持っていても 180 秒は待つ。固まったときは timeout で止める。
+      - name: Install pandoc, fonts and poppler
+        run: |
+          echo 'DPkg::Lock::Timeout "180";' | sudo tee /etc/apt/apt.conf.d/99lock-timeout
+          timeout 300 sudo apt-get update
+          timeout 600 sudo apt-get install -y --no-install-recommends pandoc fonts-noto-cjk poppler-utils
+
+      # package-lock.json の playwright の版が期待する Chromium を入れる（OS の依存ライブラリも）
+      - name: Install Chromium for Playwright
+        run: timeout 600 npx playwright install --with-deps chromium
+
+      # 日本語を中国語の字形ではなく Noto Sans CJK JP で描く設定（scripts/screenshots/README.md の「前提」と同じ）
+      - name: Configure Japanese fonts
+        run: |
+          mkdir -p ~/.config/fontconfig
+          cp scripts/screenshots/fonts.conf ~/.config/fontconfig/fonts.conf
+          fc-cache -f
+          fc-match "sans-serif:lang=ja"
+
+      # textbook-export は ZIP の検査（エントリ 32 個・ページ・フォント・mermaid の描画・見出し）まで通す。
+      # 通らない ZIP はここで消されて失敗するので、壊れた教材が R2 へ出る経路が無い。
+      - name: Build textbook ZIP
+        run: make textbook-export
+
+      - name: Upload textbook ZIP as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redmine-clone-textbook-zip
+          path: ${{ env.TEXTBOOK_PATH }}
           retention-days: 7
 
       # secrets は step の if: に書けないので、env に載せて空かどうかをシェルで見る。
@@ -193,6 +257,9 @@ jobs:
 
       # R2 は S3 互換 API。access_key_id / secret_access_key / endpoint を環境変数で渡す。
       # copyto で指定キーへ新規オブジェクトとして置く（prefix は sha・version ごとに新しい）。
+      # 2本とも置く。先にどちらのキーも無いことを確かめ、1本でもあれば何も置かずに失敗する
+      # （片方だけ置いて止まると、再実行で「既に存在」になり、同じ版に旧い片割れが残るため）。
+      # 置く順は教材 → ソース。ソースの ZIP が入口なので、それが在れば教材も在る形にする。
       - name: Upload to R2
         env:
           RCLONE_CONFIG_R2_TYPE: s3
@@ -201,9 +268,74 @@ jobs:
           RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
         run: |
-          if rclone lsf "r2:${BUCKET}/${object_key}" | grep -q .; then
-            echo "::error::${object_key} は既に存在します。不変 prefix の約束により上書きしません（version を上げてください）"
-            exit 1
-          fi
+          for key in "${textbook_key}" "${object_key}"; do
+            if rclone lsf "r2:${BUCKET}/${key}" | grep -q .; then
+              echo "::error::${key} は既に存在します。不変 prefix の約束により、どちらの ZIP も上書きせず置きません（version を上げてください）"
+              exit 1
+            fi
+          done
+          rclone copyto -v --stats-one-line "${TEXTBOOK_PATH}" "r2:${BUCKET}/${textbook_key}"
           rclone copyto -v --stats-one-line "${ZIP_PATH}" "r2:${BUCKET}/${object_key}"
+          rclone lsl "r2:${BUCKET}/${textbook_key}"
           rclone lsl "r2:${BUCKET}/${object_key}"
+
+      # ==== course-library への昇格通知 ====
+      # 正式版の配置（workflow_dispatch または main push）が終わった時だけ送る —
+      # develop push の dev/<sha> スナップショットは購入者へ出す版ではないので通知しない。
+      # 配置した版を購入者に見せる判断は course-library 側の
+      # promote-product.yml が握る（manifest 更新 PR → レビュー → マージ → deploy）。
+      # 通知の資格情報（どちらも無い時は手動コマンドを summary に出して終わる。
+      # リリース自体は失敗にしない）:
+      # - APP_ID / APP_PRIVATE_KEY: kouiso/course-library にインストール済みの
+      #   GitHub App（contents: write）
+      # - COURSE_LIBRARY_TOKEN: 上記が無い時の fine-grained PAT（contents:write）
+      - name: Create course-library dispatch token
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        id: dispatch-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: kouiso
+          repositories: course-library
+          permission-contents: write
+
+      - name: Notify course-library of the new release
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        env:
+          APP_TOKEN: ${{ steps.dispatch-token.outputs.token }}
+          PAT_TOKEN: ${{ secrets.COURSE_LIBRARY_TOKEN }}
+          PAYLOAD_VERSION: ${{ env.release_version }}
+        run: |
+          TOKEN="${APP_TOKEN:-$PAT_TOKEN}"
+          SHA256="$(sha256sum "${ZIP_PATH}" | cut -d' ' -f1)"
+          TEXTBOOK_SHA256="$(sha256sum "${TEXTBOOK_PATH}" | cut -d' ' -f1)"
+          SOURCE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          DATE="$(date +%F)"
+          if [ -z "${TOKEN}" ]; then
+            {
+              echo "### course-library への昇格通知: 手動フォールバック"
+              echo "通知用の資格情報（APP_ID/APP_PRIVATE_KEY または COURSE_LIBRARY_TOKEN）が無いため、"
+              echo "manifest の版指し替えは手動で起こしてください:"
+              echo ""
+              echo '```bash'
+              echo "gh workflow run promote-product.yml -R kouiso/course-library \\"
+              echo "  -f collection=redmine-clone -f version=${PAYLOAD_VERSION} -f date=${DATE}"
+              echo '```'
+              echo ""
+              echo "- ZIP sha256: \`${SHA256}\`"
+              echo "- 配置キー: \`${object_key}\`"
+              echo "- 教材 ZIP sha256: \`${TEXTBOOK_SHA256}\`"
+              echo "- 教材 配置キー: \`${textbook_key}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          payload=$(printf '{"event_type":"product-release","client_payload":{"collection":"redmine-clone","version":"%s","date":"%s","sha256":"%s","source":"%s"}}' \
+            "${PAYLOAD_VERSION}" "${DATE}" "${SHA256}" "${SOURCE}")
+          if ! curl -fsS -X POST "https://api.github.com/repos/kouiso/course-library/dispatches" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -d "${payload}"; then
+            echo "::warning::course-library への dispatch が失敗しました。手動で promote-product.yml を起こしてください（version=${PAYLOAD_VERSION}）"
+          fi
