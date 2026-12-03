@@ -722,7 +722,7 @@ postgresql+psycopg://taro:***@db.example.com:5432/redmine
 
 ```jinja
 {# filepath: app/templates/base.html #}
-{# ◆ ファイル全体を置き換え #}
+{# ◆ ファイルを書き換え（... の行は残す） #}
             {# ... #}
             {% else %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('user.login') }}">ログイン</a></li>
@@ -730,7 +730,7 @@ postgresql+psycopg://taro:***@db.example.com:5432/redmine
             {# ... #}
 ```
 
-`{# ◆ ファイル全体を置き換え #}` と `{# ... #}` は Day 10 と同じ印で、打ちません。`{% else %}` の行と `{% endif %}` の行の間に、`<li` で始まる 1 行を足します。行の先頭は `{% else %}` と同じ空白 12 個です。
+`{# ◆ ファイルを書き換え（... の行は残す） #}` と `{# ... #}` は Day 10 と同じ印で、打ちません。`{% else %}` の行と `{% endif %}` の行の間に、`<li` で始まる 1 行を足します。行の先頭は `{% else %}` と同じ空白 12 個です。
 
 `href="{{ url_for('user.login') }}"` は、Step 1 のビュー関数を指すエンドポイントの名前から `/login` を作ります。`nav-item` と `nav-link` は Bootstrap の class で、ナビの帯の中で文字のリンクとして並べます。
 

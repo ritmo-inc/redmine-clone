@@ -52,13 +52,13 @@ description: redmine-clone で何のために何をしているか・どこま�
 ## 4. 制約（破らない）
 
 - **本番に触らない。** Render・本番 DB・secrets・deploy の操作はしない。develop と main へ push しない（settings.json の deny が止めるのは develop だけ。main は deny に無いので自分で守る）。PR を merge しない。
-- push は作業ブランチだけ。2026-11-01 から、続きの作業は `claude/redmine-clone-teaching-material-ewgl8o`（draft PR #145。base は #144 の `ccr-2d4474a7-dcepn3`）に積んでいる。
-  局長確認（PR #144 のコメント）の1番の答えが出るまでは `git push origin HEAD:refs/heads/claude/redmine-clone-teaching-material-ewgl8o` に push し、`ccr-2d4474a7-dcepn3` へ直接 push しない（#145 の commit が #144 に黙って入るため）。
+- push は作業ブランチだけ。作業ブランチは `develop` から切り、1本ずつ別の作業ツリーに作る（`git worktree add -b <ブランチ> <置き場> origin/develop`）。PR #144・#145 は 2 本とも MERGED（`gh pr view 144 -R ritmo-inc/redmine-clone --json state` が `MERGED`。145 も同じ）で、
+  「#144・#145 をマージするな」「#144 の branch へ直接 push するな」の禁止は済んだ。**ただし理由の「`develop` へのマージは Render 本番の deploy になる」は今も効く**ので、`develop` へのマージはユーザーの許可が先。
   push の直前に `git rev-parse --abbrev-ref HEAD` と `git rev-parse --abbrev-ref @{u}` が作業ブランチを指すことを確かめる。
   push の前に `bash script/ci-fast.sh`・`poetry run pytest`・`bash scripts/curriculum-qa/check_quality.sh material/30days-curriculum/` を通す（環境は roadmap.md の「環境」）。並行の書き手は push しない（まとめ役だけ）。
   merge_pull_request・update_pull_request_branch・automerge ラベルは使わない。
-- PR #144 の本文の冒頭に必ず残す事項: この PR 全体を develop へマージすると Render 本番へのデプロイになるのでマージ禁止、#118 だけ取り込むなら C-118 の commit を develop 向けの別 PR に `git cherry-pick` する手順（別 PR はレビューする側が作る）、draft を外すと有料の claude-code-review が動くこと、`Refs #118`（`Closes` は使わない）。本文を書き直すときもこれを消さない。
-- PR #144 と #145 は **draft のまま**。#145 の本文にも #144 と同じく「develop にマージしない」を冒頭に残す。draft を外すと有料の自動レビューが動く。PR 本文・commit に `@claude` などのボットを呼ぶ語を書かない。
+- ~~PR #144 の本文の冒頭に必ず残す事項~~ **済み**: #144 はマージ済みで、本文を書き直す機会は無い。「Render 本番への deploy になる」「draft を外すと有料の自動レビューが動く」の 2 点は、上と下の行が今の PR にも適用する。
+- PR #144・#145 はマージ済み（上）。これから出す PR も、ユーザーの許可が出るまで **draft のまま**にする。draft を外すと有料の自動レビューが動く。PR 本文・commit に `@claude` などのボットを呼ぶ語を書かない。
 - Issue の起票・Project 盤の操作・コメントは、ユーザーに頼まれたときだけ。盤を読むのは構わない。
 - commit: Conventional Commits・日本語・最後にそのセッションのシステムが指定する trailer（Co-Authored-By と Claude-Session）。
   パスを名指しする。`git add -A`・`git add .`・`git commit -a`・`git stash`・`git reset`・`--no-verify`・`--force` は使わない
@@ -102,5 +102,5 @@ roadmap.md の「次の一手」を読む
 
 - 機能を落とす・日数や1日の上限を変える・学習者の前提を変える（§3 の決定を変える物）
 - S1〜S21 の外で `app/` の振る舞いが変わる
-- 本番・Render・secrets・権限設定・GitHub への書き込み（push と draft PR #144・#145 の本文更新を除く）
+- 本番・Render・secrets・権限設定・GitHub への書き込み（作業ブランチへの push と、自分の draft PR の作成・本文更新を除く。#144・#145 はマージ済み）
 - 消すと戻せない操作（作業ツリーの未 commit の変更・reader-tree の作り直し）

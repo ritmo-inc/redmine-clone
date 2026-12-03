@@ -97,7 +97,7 @@ erDiagram
 <!-- code-block-length-exception: complete-copy-unit -->
 ```python
 # filepath: app/models/project.py
-# ◆ ファイル全体を置き換え
+# ◆ ファイルを書き換え（... の行は残す）
 # ...
 from app import Base, db
 
@@ -125,7 +125,7 @@ class Project(Base):
 # ...
 ```
 
-`# ◆ ファイル全体を置き換え` は印の行です。打ちません。2 つの `# ...` も打ちません。上の `# ...` は「ここまでの行は今のまま」という印です。下の `# ...` は「ここから後ろも今のまま」という印です。`class Project(Base):` から下は昨日のまま 1 文字も変えません。
+`# ◆ ファイルを書き換え（... の行は残す）` は印の行です。打ちません。2 つの `# ...` も打ちません。上の `# ...` は「ここまでの行は今のまま」という印です。下の `# ...` は「ここから後ろも今のまま」という印です。`class Project(Base):` から下は昨日のまま 1 文字も変えません。
 
 打つのは `from app import Base, db` の下に 1 行あけて書く `# プロジェクトメンバーシップの中間テーブル` から `)` までの 18 行です。`)` の後は 2 行あけて昨日の `class Project(Base):` に続けます。
 
@@ -307,7 +307,7 @@ class TaskStatus(str, Enum):
 
     TODO = "todo"
     IN_PROGRESS = "in_progress"
-    # IN_REVIEW status removed as it's not used in the application (YAGNI)
+    # in_review の状態はこのアプリでは使わないので置いていない
     DONE = "done"
 
     @property
@@ -323,7 +323,7 @@ class TaskStatus(str, Enum):
 
 クラスの継承は Day 8 の `class Base(DeclarativeBase):` で見ました。`class TaskStatus(str, Enum):` は親を 2 つ書いています。`Enum` を継ぐと、クラスの中の `TODO = "todo"` の 1 行 1 行が「選べる値」になります。`str` も継いでいるので、`TaskStatus.DONE` は文字の `"done"` と同じものとして比べられます。データベースの列には文字のまま入れられ、フォームから届いた `"done"` とも比べられます。
 
-英語のコメントの行は「レビュー中の状態は使っていないので外した」という作者の記録です。最後の `YAGNI`（ヤグニ）は You Aren't Gonna Need It（それは要らなくなる）の頭文字で、「今使わない物は作らない」という考え方を指します。コメントなので動きは変わりません。このまま写します。
+コメントの行は「`in_review` の状態はこのアプリでは使わないので置いていない」という意味です。`TODO`（未対応）と `DONE`（完了）の間に「レビュー中」の状態が無いのは、使う場面が無いからです。コメントなので動きは変わりません。
 
 `@property`（メソッドを属性のように読ませるデコレーター）を付けた `label` は、`TaskStatus.TODO.label` のように `()` を付けずに呼べます。中身は辞書（Day 7 の `{}`）で、キーが状態、値が画面に出す日本語です。`[self]` で自分の状態をキーにして日本語を引きます。
 

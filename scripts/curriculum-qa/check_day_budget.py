@@ -50,6 +50,10 @@ Step の見積もり合計 120 分を上限にしている。これを超えた�
     master のこともあり、Render の Blueprint が枝を見つけられない）。
 12. 範囲の指定（range）: anchor と、2つ以上の Day に出るファイルの項目は unit か range を必ず持つ。
     無いと、Day の間で行を付け替えても合計が同じなら通ってしまう。
+14. 本文との突き合わせ（body）: material/30days-curriculum/dayNN_*.md があれば、本文の Step の表
+    （`| Step N | 題 | M分 |`）の分の並びが steps の minutes と同じか、「全部で約 N 分」（無い Day は
+    「**合計時間**: 約 N 分」）が minutes_total と同じか。付録 appendix_01_*.md の目次の行の題・手を動かす時間・
+    全部の目安が、本文の見出し・合計時間・全部で約と同じか。数と決まった書き方の文字列が一致するかだけを見る。
 
 モード:
 - 既定（ゲート）: どれか1件でもあれば exit 1。Phase 3.6 の了承後と Phase 4 で使う。
@@ -135,6 +139,12 @@ REGISTER = re.compile(r"register_blueprint\(\s*(\w+)")
 RENDER = re.compile(r"render_template\(\s*['\"]([^'\"]+)['\"]")
 JINJA_LOAD = re.compile(r"{%-?\s*(?:extends|include)\s+['\"]([^'\"]+)['\"]")
 TEMPLATES = "app/templates/"
+CURRICULUM = "material/30days-curriculum"
+BODY_STEP = re.compile(r"^\| Step (\d+) \| .* \| (\d+)分 \|$", re.M)
+BODY_ALL = re.compile(r"全部で約 (\d+) 分")
+BODY_HAND = re.compile(r"^\*\*合計時間\*\*: 約 (\d+) 分", re.M)
+BODY_H1 = re.compile(r"^# Day (\d+): (.+)$", re.M)
+TOC_ROW = re.compile(r"^\| \[Day (\d+)\]\([^)]*\) \| (.*?) \| .*? \| (\d+) 分 \| (なし|\d+ 分) \|$", re.M)
 
 Finding = tuple[str, Any, str]
 
@@ -493,6 +503,38 @@ def check_totals(budget: dict[str, Any]) -> list[Finding]:
                 f"days の lines の合計は {planned_total}",
             )
         )
+    return out
+
+
+def check_shape(budget: dict[str, Any]) -> list[Finding]:
+    """meta.shape の数を days から数え直して比べる（手書きの合計がずれていないか見る）。"""
+    shape = budget.get("meta", {}).get("shape")
+    if not isinstance(shape, dict):
+        return []
+    out: list[Finding] = []
+    overhead = overhead_of(budget)
+    celebration = budget.get("meta", {}).get("policy", {}).get("celebration_day")
+    coding = [d for d in budget["days"] if d["files"]]
+    no_code = [d["day"] for d in budget["days"] if not d["files"] and d["day"] != celebration]
+    per_day = limits_of(budget)["minutes"]
+    minutes_each = {d["day"]: day_values(d, overhead)["minutes"] for d in coding}
+    computed: dict[str, Any] = {
+        "no_code_days": no_code,
+        "lines_total": sum(day_values(d, overhead)["copy_lines"] for d in coding),
+        "minutes_needed": sum(minutes_each.values()),
+        "minutes_capacity": len(coding) * per_day,
+        "minutes_over_total": sum(max(0, m - per_day) for m in minutes_each.values()),
+        "minutes_left_on_other_days": sum(max(0, per_day - m) for m in minutes_each.values()),
+        "concepts_on_coding_days": sum(len(d.get("concepts", [])) for d in coding),
+    }
+    if coding:
+        computed["lines_per_coding_day"] = round(computed["lines_total"] / len(coding), 1)
+    for key, want in computed.items():
+        got = shape.get(key)
+        if got is None:
+            continue
+        if not _same_value(got, want):
+            out.append(("shape", None, f"meta.shape.{key} は {got}、days から数え直すと {want}"))
     return out
 
 
@@ -1338,6 +1380,69 @@ def check_tests(budget: dict[str, Any], repo: Path) -> list[Finding]:
     return out
 
 
+def read_body(repo: Path, day: int) -> dict[str, Any] | None:
+    """Day の本文から、Step の表の分・全部で約・合計時間・見出しを読む。本文が無ければ None。"""
+    found = sorted((repo / CURRICULUM).glob(f"day{day:02d}_*.md"))
+    if not found:
+        return None
+    text = found[0].read_text(encoding="utf-8")
+    h1 = BODY_H1.search(text)
+    whole = BODY_ALL.search(text)
+    hand = BODY_HAND.search(text)
+    return {
+        "file": found[0].name,
+        "steps": [int(m.group(2)) for m in BODY_STEP.finditer(text)],
+        "all": int(whole.group(1)) if whole else None,
+        "hand": int(hand.group(1)) if hand else None,
+        "title": h1.group(2) if h1 and int(h1.group(1)) == day else None,
+    }
+
+
+def check_body(budget: dict[str, Any], repo: Path) -> list[Finding]:
+    """日割りの分と付録の目次が、学習者の読む本文の数と同じか（本文の無いチェックアウトでは見ない）。"""
+    out: list[Finding] = []
+    bodies: dict[int, dict[str, Any]] = {}
+    missing: list[int] = []
+    for d in budget["days"]:
+        b = read_body(repo, d["day"])
+        if b is None:
+            missing.append(d["day"])
+            continue
+        bodies[d["day"]] = b
+        want = [int(s["minutes"]) for s in d["steps"]]
+        if b["steps"] != want:
+            out.append(("body", d["day"], f"{b['file']} の Step の表の分 {b['steps']} が steps の minutes {want} と違います"))
+        total = b["all"] if b["all"] is not None else b["hand"]
+        label = "全部で約" if b["all"] is not None else "合計時間"
+        if total is None:
+            out.append(("body", d["day"], f"{b['file']} に「全部で約 N 分」も「**合計時間**: 約 N 分」もありません"))
+        elif total != d.get("minutes_total"):
+            out.append(("body", d["day"], f"{b['file']} の{label} {total} 分が minutes_total {d.get('minutes_total')} と違います"))
+    if bodies:
+        for day in missing:
+            out.append(("body", day, f"本文 day{day:02d}_*.md が見つかりません（ほかの Day の本文はあります）"))
+    tocs = sorted((repo / CURRICULUM).glob("appendix_01_*.md"))
+    if not tocs or not bodies:
+        return out
+    seen: set[int] = set()
+    for m in TOC_ROW.finditer(tocs[0].read_text(encoding="utf-8")):
+        day = int(m.group(1))
+        seen.add(day)
+        b = bodies.get(day)
+        if b is None:
+            continue
+        whole = None if m.group(4) == "なし" else int(m.group(4)[:-2])
+        if m.group(2) != b["title"]:
+            out.append(("body", day, f"目次の題「{m.group(2)}」が本文の見出し「{b['title']}」と違います"))
+        if int(m.group(3)) != b["hand"]:
+            out.append(("body", day, f"目次の手を動かす時間 {m.group(3)} 分が本文の合計時間 {b['hand']} 分と違います"))
+        if whole != b["all"]:
+            out.append(("body", day, f"目次の全部の目安 {m.group(4)} が本文の全部で約 {b['all']} 分と違います"))
+    for day in sorted(set(bodies) - seen):
+        out.append(("body", day, f"付録 {tocs[0].name} の目次にこの Day の行がありません"))
+    return out
+
+
 def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Finding], dict[str, Any]]:
     budget = load(budget_path)
     limits = limits_of(budget)
@@ -1356,6 +1461,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
         findings.append(("over", e["day"], msg))
     findings += check_over(budget, excess)
     findings += check_totals(budget)
+    findings += check_shape(budget)
     findings += check_concepts(budget)
     findings += check_policy(budget)
     findings += check_steps(budget)
@@ -1366,6 +1472,7 @@ def run(budget_path: Path, repo: Path) -> tuple[list[dict[str, Any]], list[Findi
     findings += check_tests(budget, repo)
     findings += check_endpoints(budget, repo)
     findings += check_forward(budget, repo)
+    findings += check_body(budget, repo)
     return excess, findings, {"budget": budget, "limits": limits, "no_range": no_range, "accepted": notes}
 
 

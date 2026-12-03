@@ -253,10 +253,12 @@ Phase 3.5（`app/` を完成品として確定する）で全体を埋める。P
 | `pytest.ini` | 書き直した（441471a） | `[pytest]`・pythonpath・day マーカー | — | — | 除外 |
 | `render.yaml` | 書き直した（C-PROD） | 下の「render.yaml」節。Phase 3.7 で写経に決めた: Day24 で読者が打つ。読者の版は 14 行目を `branch: main` にした版（day-budget の learner_lines、`python3 scripts/curriculum-qa/scaffold_manifest.py learner-file render.yaml`）。本体の版（develop）は scaffold にも ZIP にも入れない | 24 | — | 写経 |
 | `renovate.json` | 残す（変更しない） | 今は動いていない見込み。有効にすると minor/patch の automerge が develop→Render の autoDeploy になる（PR 本文に書く） | — | — | 除外 |
+| `skills-lock.json` | 残す | AI の skill の取得元と版（`npx skills add` が `.claude/skills` の中身と対で書く。#214 で入った） | — | — | 除外 |
 | `setup.py` | 削除（294379f） | setuptools のビルド定義の慣習名なのに、中身は空の instance/site.db と .env を作るだけ。DB は `flask db upgrade`、`instance/` は `create_app` が作る（tests/test_database_config.py で固定）。labeler.yml・dependency-review.yml の paths からも外した | — | — | 削除 |
 | `Taskfile.yml` | 削除（294379f） | go-task を別に入れる必要があり、完全未経験者の道具が1つ増える。中身は setup.py と何もしない `python -m app.seed` を呼んでいた。教材では `poetry run flask …` を直接教える。Makefile の `-x` と、script/test-ci-fast.sh（ci-fast.sh を直接叩く形に書き直した）も直した | — | — | 削除 |
 | `TUTORIAL_SYSTEM.md` | 削除（294379f） | 「30日間」、削除済みの scripts/check_*.py・.claude/instructions.md・旧教材を前提にしていた。品質ゲートのコマンドは AGENTS.md「品質ゲート」にある。stale-allowlist の4件も削除 | — | — | 削除 |
 | `wsgi.py` | 削除（294379f） | startCommand は `app:create_app()` を直接指し、参照は Taskfile.yml だけだった。SECRET_KEY が無いと固定値を入れる・`app.run(debug=True)` と、教材に写したくない中身だった | — | — | 削除 |
+| `START_HERE.txt` | 新規 | ZIP を受け取った人に「Day 1 から読む」を伝える案内（#185）。購入後の画面は教材の外なので ZIP の中に置く。Day 3 の展開後の一覧と中身を合わせた。日本語の名前は ZIP で文字化けするので ASCII にする | — | — | 配布 |
 <!-- root-triage:end -->
 
 `scripts/curriculum-qa/curriculum_blocks.py` の REAL_ROOT_FILES は、Phase 3.7 から `material/_meta/scaffold-manifest.json` のルート直下の写経（`config.py`・`gunicorn.conf.py`・`render.yaml`）を読んで作る。
@@ -595,3 +597,16 @@ S1〜S21 の外で振る舞いが変わるので記録する。
 - `abort` の import を project.py・task.py・comment.py に足した（project.py と comment.py は同じ行の中、task.py は括弧の中に1行）。
 - テスト: `tests/test_permission_ux.py`（GET の 403 を Day ごとに7本と、POST の拒否が flash＋302 の1本）。古い2本（task.detail と /users の redirect）を 403 に書き換えた。202 passed。
 - 教材: Day07（403 を最初に使う Day を 25 から 17 へ）・17・18・19・20・22・24・25・26・30 のブロックと説明、画像の撮り直し。
+
+## v0.2.1 動作確認で見つかったコメント・絵文字・日時の直し（2026-11-22、#182・#188）
+
+読み手に写させる `app/` の中に、作者の編集メモ・英語のコメント・画面に出る絵文字・基準のずれる日時が残っていた。
+実機の動作確認（v0.2.1）で見つかった分を直した。どれも振る舞いを変えないか、変わっても読み手の見える表示だけの変更。
+
+- `app/__init__.py`（Day 10 で読者が書く `load_user`）: `（重複除去）` の編集メモを外した。
+- `app/routes/user.py`（Day 13）: `# テスト用エイリアス` は誤り（テストはこの URL を使っていない）。`# 別名の URL` に直した。
+- `app/models/task.py`（Day 15）: 英語のコメントを日本語に直した。
+- `app/forms/task.py`（Day 16）: 期限のエラーの文は「現在日付より後」だったが、実際は今日の期限は通る。文を「今日以降の日付」に合わせた。
+- `app/models/comment.py`（Day 23）: `datetime.now` を他のモデルと同じ `datetime.utcnow` にそろえた。DB の列の既定は Python 側の default で、migration（`day23_day_23.py`）は `sa.DateTime()` だけなので移行ファイルは要らない。
+- `app/forms/comment.py`（Day 23）・`app/forms/search.py`（Day 27）・`app/routes/comment.py`（Day 24）: ボタン「✅ 更新」・選択肢「✅ 完了」・通知「✅ コメントを更新しました！」から「✅ 」を外した。ほかの絵文字（📋・🔄・❌ など）はこの範囲に含めない。
+- テスト: `poetry run pytest` 202 passed（文面の変化を見るテストへの影響なし）。

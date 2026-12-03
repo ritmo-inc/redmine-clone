@@ -1,0 +1,55 @@
+# deploy-r2.yml calc の版の判定（仮のリポジトリ、新しい判定。bash material/_meta/evidence/2026-11-27/test_version_calc.sh .github/workflows/deploy-r2.yml）
+## LC_ALL=C
+OK   0.2.2 ← fix: 直す
+OK   0.2.2 ← docs(meta): 注意 ｜ merge commit でマージし、BREAKING CHANGE と / 行頭の xxx!: を書かない注意を足した
+OK   0.2.2 ← docs: 説明 ｜ 途中の BREAKING-CHANGE: は数えない
+OK   0.3.0 ← feat: 足す
+OK   0.3.0 ← feat(app): 足す
+OK   1.0.0 ← feat!: 壊す
+OK   1.0.0 ← fix(api)!: 壊す
+OK   1.0.0 ← refactor: 変える ｜ BREAKING CHANGE: 古い設定を消した
+OK   1.0.0 ← refactor: 変える ｜ BREAKING-CHANGE: 古い設定を消した
+OK   1.0.0 ← refactor: 変える ｜ BREAKING CHANGE：古い設定を消した
+OK   1.0.0 ← Merge pull request #9 from o/develop ｜ feat!: PR のタイトル
+OK   0.2.2 ← Merge pull request #9 from o/develop ｜ docs: PR のタイトル
+OK   0.3.0 ← Merge pull request #9 from o/develop ｜ feat: PR のタイトル
+OK   0.3.0 ← docs: まとめ (#9) ｜ * docs: 説明 / * feat(app): 足す
+OK   1.0.0 ← docs: まとめ (#9) ｜ * fix: 直す / * feat!: 壊す
+OK   1.0.0 ← docs: まとめ (#9) ｜ * BREAKING CHANGE: 古い設定を消した
+OK   1.0.0 ← i18n!: 文言の鍵を変える
+OK   1.0.0 ← build-deps(py)!: 3.14 だけにする
+OK   0.2.2 ← fix: 直す ｜ Co-Authored-By: someone <x@example.invalid> / Claude-Session: https://example.invalid/s / Co-authored-by: Devin <d@example.invalid>
+OK   0.2.2 ← docs: 説明 ｜ featured な所を直す: 見出し
+OK   0.2.2 ← Revert "feat!: 壊す" ｜ This reverts commit abc.
+OK   0.2.2 ← docs: 説明 ｜ Note!: 英語の書き出し
+OK   0.2.2 ← docs: 説明 ｜ * Warning!: 英語の書き出し
+OK   0.2.2 ← docs: 説明 ｜ BREAKING CHANGE（全角の括弧）は脚注ではない
+OK   0.2.2 ← docs: 説明 ｜ * BREAKING CHANGE，全角の読点
+rc=0
+## LC_ALL=C.UTF-8
+OK   0.2.2 ← fix: 直す
+OK   0.2.2 ← docs(meta): 注意 ｜ merge commit でマージし、BREAKING CHANGE と / 行頭の xxx!: を書かない注意を足した
+OK   0.2.2 ← docs: 説明 ｜ 途中の BREAKING-CHANGE: は数えない
+OK   0.3.0 ← feat: 足す
+OK   0.3.0 ← feat(app): 足す
+OK   1.0.0 ← feat!: 壊す
+OK   1.0.0 ← fix(api)!: 壊す
+OK   1.0.0 ← refactor: 変える ｜ BREAKING CHANGE: 古い設定を消した
+OK   1.0.0 ← refactor: 変える ｜ BREAKING-CHANGE: 古い設定を消した
+OK   1.0.0 ← refactor: 変える ｜ BREAKING CHANGE：古い設定を消した
+OK   1.0.0 ← Merge pull request #9 from o/develop ｜ feat!: PR のタイトル
+OK   0.2.2 ← Merge pull request #9 from o/develop ｜ docs: PR のタイトル
+OK   0.3.0 ← Merge pull request #9 from o/develop ｜ feat: PR のタイトル
+OK   0.3.0 ← docs: まとめ (#9) ｜ * docs: 説明 / * feat(app): 足す
+OK   1.0.0 ← docs: まとめ (#9) ｜ * fix: 直す / * feat!: 壊す
+OK   1.0.0 ← docs: まとめ (#9) ｜ * BREAKING CHANGE: 古い設定を消した
+OK   1.0.0 ← i18n!: 文言の鍵を変える
+OK   1.0.0 ← build-deps(py)!: 3.14 だけにする
+OK   0.2.2 ← fix: 直す ｜ Co-Authored-By: someone <x@example.invalid> / Claude-Session: https://example.invalid/s / Co-authored-by: Devin <d@example.invalid>
+OK   0.2.2 ← docs: 説明 ｜ featured な所を直す: 見出し
+OK   0.2.2 ← Revert "feat!: 壊す" ｜ This reverts commit abc.
+OK   0.2.2 ← docs: 説明 ｜ Note!: 英語の書き出し
+OK   0.2.2 ← docs: 説明 ｜ * Warning!: 英語の書き出し
+OK   0.2.2 ← docs: 説明 ｜ BREAKING CHANGE（全角の括弧）は脚注ではない
+OK   0.2.2 ← docs: 説明 ｜ * BREAKING CHANGE，全角の読点
+rc=0

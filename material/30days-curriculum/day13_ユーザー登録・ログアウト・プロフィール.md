@@ -53,7 +53,7 @@ Day 10 で `login_manager` に書いた 3 行（`login_view`・`login_message`�
 | 概念 | 役割 |
 |------|------|
 | 条件式 | `A if 条件 else B` の形で、条件によって 2 つの値の片方を選ぶ 1 行の if |
-| Jinja のフィルター | `値|length` のように `|` の右の名前で、左の値に手を加える |
+| Jinja のフィルター | `値\|length` のように `\|` の右の名前で、左の値に手を加える |
 
 同じ Step で、日時を文字にする `strftime` というメソッドも初めて使います。Step 1 で出る `strip()` や `lower()` と同じく値に付いているメソッドの 1 つで、新しい書き方は要らないので概念には数えていません。
 
@@ -230,7 +230,7 @@ def edit_profile():
     # ...
 ```
 
-`# ◆ edit_profile を置き換え` と `# ...` は Day 8 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 9 行を足します。`# ...` の行は打ちません。
+`# ◆ edit_profile を置き換え` と `# ...` は Day 8 から使っている形です。`flash("名前とメールアドレスを…` の行と、その下の `return` の行は、3 つ目のブロックで書いた行です。この 2 行が足す場所の目印になります。その `return` の行と `# ユーザー情報を更新` の行の間に、空行と 8 行を足します。`# ...` の行は打ちません。
 
 `len(name)` は文字の数を返します。`len(name) > 50 or len(email) > 120` は「名前が 50 文字より多い、またはメールアドレスが 120 文字より多い」です。登録画面は Day 11 の `RegistrationForm` の `Length(min=2, max=50)` と `Length(max=120)` で長さを確かめていました。この画面はフォームクラスを使わないので、同じ上限をここで確かめます。
 
@@ -304,7 +304,7 @@ Day 8 で `User` の `name` 列に `unique=True`（同じ値を 2 つ入れな�
 # filepath: app/routes/user.py
 # ◆ edit_profile の後に追加
 @user_bp.route("/change_password", methods=["GET", "POST"])
-@user_bp.route("/user/change_password", methods=["GET", "POST"])  # テスト用エイリアス
+@user_bp.route("/user/change_password", methods=["GET", "POST"])  # 別名の URL
 @login_required
 def change_password():
     form = PasswordChangeForm()
@@ -332,7 +332,7 @@ def change_password():
 
 `@user_bp.route` が 2 行あります。1 つの関数に URL を 2 つ付けられて、`/change_password` と `/user/change_password` のどちらを開いても同じ画面が出ます。
 
-2 つ目の行は、このアプリの元の版から残っている別名（エイリアス）です。後ろの `# テスト用エイリアス` は元の版の作者が残したコメントです。この教材ではテストを配らず、ほかの画面もこの URL を文字で書いて開くことはしません。それでも写しておくのは、Step 3 のボタンの行き先と Step 6 の記録を教材と同じにするためです（Step 3 で説明します）。
+2 つ目の行は、このアプリの元の版から残っている別名（エイリアス）です。後ろの `# 別名の URL` は、どちらのアドレスでも同じ画面が開くことを書いたコメントです。ほかの画面からこの URL を文字で書いて開くことはしません。それでも写しておくのは、Step 3 のボタンの行き先と Step 6 の記録を教材と同じにするためです（Step 3 で説明します）。
 
 `@login_required` は 2 行の `@user_bp.route` の下、`def` のすぐ上に置きます。
 
@@ -377,7 +377,7 @@ user.register         GET, POST  /register
 
 ![ログインせずに /profile を開くとログイン画面へ回される](./screenshots/day13/s1-login-required.png)
 
-アドレス欄の `?next=%2Fprofile` が、`@login_required` が付けた「元の行き先」のメモです。`%2F` は `/` を URL の中で書くときの形で、読むと `next=/profile` です。黄色の枠の文は Day 10 の `login_message`、黄色は `login_message_category` の `"warning"` です。`/profile` を開いたとき、ターミナルには次の 2 行が出ます。
+アドレス欄の `?next=%2Fprofile` が、`@login_required` が付けた「元の行き先」のメモです。`%2F` は `/` を URL の中で書くときの形で、読むと `next=/profile` です。黄色の枠の文は Day 10 の `login_message`、黄色は `login_message_category` の `"warning"` です。`/logout` と `/profile` を開いたあとのターミナルには、次の 4 行が出ます。
 
 
 ```text
@@ -540,7 +540,7 @@ app/templates/user/
 |--------|------|
 | `"管理者" if user.is_admin else "一般ユーザー"` | 条件式（1 行で書く if）。`is_admin` が `True` なら前の文字、`False` なら後ろの文字になる |
 | `user.created_at.strftime('%Y-%m-%d')` | `strftime`（日時を決まった形の文字にするメソッド）で `2026-10-31` の形にする。`%Y` が年、`%m` が月、`%d` が日 |
-| `user.assigned_tasks|length` | `|length` はフィルター（`|` の左の値に手を加える Jinja の書き方）で、値の個数を数える |
+| `user.assigned_tasks\|length` | `\|length` はフィルター（`\|` の左の値に手を加える Jinja の書き方）で、値の個数を数える |
 
 `assigned_tasks` は「その人が担当しているタスクの一覧」です。タスクの表はまだ無いので、今の `User` にこの名前はありません。Jinja は無い名前を空の値として扱い、`|length` は `0` を返します。だから今は「0 件」と出ます。Day 16 で `User` に `assigned_tasks` を足すと、この行に本物の担当の数が入ります。
 
@@ -904,7 +904,7 @@ git log --oneline -1
 | `request.method` | 届いたリクエストが `"GET"` か `"POST"` かを表す文字 |
 | `csrf_token()` | CSRF の合言葉の文字を返す、テンプレートで使える関数。フォームクラスを使わない画面で `<input type="hidden">` に入れる |
 | 条件式 | `A if 条件 else B` の形で 1 行に書く if。条件が `True` なら A、`False` なら B |
-| フィルター | `値|length` のように `|` で値に手を加える Jinja の書き方 |
+| フィルター | `値\|length` のように `\|` で値に手を加える Jinja の書き方 |
 | `strftime` | 日時を `'%Y-%m-%d'` などの決まった形の文字にするメソッド |
 
 ## 理解チェック

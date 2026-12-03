@@ -1,0 +1,115 @@
+# 出す前の全検査のログの抜粋（2026-11-27、cloud の Linux・Python 3.14.6・Poetry 2.5.1）
+# develop は 227e163、main は 0652d1d（v0.2.1）。どの検査も rc=0。
+# textlint は指摘が無いとコマンドの行だけを出す。reader-tree は Day0 から作り直してから replay --all を回した。
+
+## develop
+### pytest
+===================== 202 passed, 1679 warnings in 54.21s ======================
+### ci-fast
+All done! ✨ 🍰 ✨
+48 files would be left unchanged.
+Skipped 73 files
+Success: no issues found in 48 source files
+### textlint
+> textlint 'material/30days-curriculum/**/*.md'
+
+### check_day_budget
+件数: なし／超過のある Day: [12, 13, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28]
+✅ check_day_budget: 受け入れ済みの見積もり分の超過 14 件を除いて上限内で、app/・tests/ とも一致
+### check_quality
+判定: FATAL 0 / DENSITY 未処置 0 / stale 0（1ファイル、処置記録: なし）
+判定: FATAL 0 / DENSITY 未処置 0 / stale 0（1ファイル、処置記録: なし）
+判定: FATAL 0 / DENSITY 未処置 0 / stale 0（32ファイル、処置記録: material/_meta/writing-lint-dispositions.json）
+✅ ALL CHECKS PASS
+### zip-export
+✅ dist/redmine-clone.zip は Day0 のツリー（16 ファイル）と1バイトも違いません
+dist/redmine-clone.zip を作成しました
+
+## main
+### pytest
+================ 202 passed, 1652 warnings in 63.07s (0:01:03) =================
+### ci-fast
+All done! ✨ 🍰 ✨
+48 files would be left unchanged.
+Skipped 73 files
+Success: no issues found in 48 source files
+### textlint
+> textlint 'material/30days-curriculum/**/*.md'
+
+### check_day_budget
+件数: なし／超過のある Day: [12, 13, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28]
+✅ check_day_budget: 受け入れ済みの見積もり分の超過 14 件を除いて上限内で、app/・tests/ とも一致
+### check_quality
+判定: FATAL 0 / DENSITY 未処置 0 / stale 0（1ファイル、処置記録: なし）
+判定: FATAL 0 / DENSITY 未処置 0 / stale 0（1ファイル、処置記録: なし）
+判定: FATAL 0 / DENSITY 未処置 0 / stale 0（32ファイル、処置記録: material/_meta/writing-lint-dispositions.json）
+✅ ALL CHECKS PASS
+### zip-export
+✅ dist/redmine-clone.zip は Day0 のツリー（15 ファイル）と1バイトも違いません
+dist/redmine-clone.zip を作成しました
+
+## replay --all（develop）
+  ✅ replay Day 01: 問題 0 件
+  ✅ replay Day 02: 問題 0 件
+  ✅ replay Day 03: 問題 0 件
+  ✅ replay Day 04: 問題 0 件
+  ✅ replay Day 05: 問題 0 件
+  ✅ replay Day 06: 問題 0 件
+  ✅ replay Day 07: 問題 0 件
+  ✅ replay Day 08: 問題 0 件
+  ✅ replay Day 09: 問題 0 件
+  ✅ replay Day 10: 問題 0 件
+  ✅ replay Day 11: 問題 0 件
+  ✅ replay Day 12: 問題 0 件
+  ✅ replay Day 13: 問題 0 件
+  ✅ replay Day 14: 問題 0 件
+  ✅ replay Day 15: 問題 0 件
+  ✅ replay Day 16: 問題 0 件
+  ✅ replay Day 17: 問題 0 件
+  ✅ replay Day 18: 問題 0 件
+  ✅ replay Day 19: 問題 0 件
+  ✅ replay Day 20: 問題 0 件
+  ✅ replay Day 21: 問題 0 件
+  ✅ replay Day 22: 問題 0 件
+  ✅ replay Day 23: 問題 0 件
+  ✅ replay Day 24: 問題 0 件
+  ✅ replay Day 25: 問題 0 件
+  ✅ replay Day 26: 問題 0 件
+  ✅ replay Day 27: 問題 0 件
+  ✅ replay Day 28: 問題 0 件
+  ✅ replay Day 29: 問題 0 件
+  ✅ replay Day 30: 問題 0 件
+  ✅ replay 付録: 問題 0 件
+
+## replay --all（main）
+  ✅ replay Day 01: 問題 0 件
+  ✅ replay Day 02: 問題 0 件
+  ✅ replay Day 03: 問題 0 件
+  ✅ replay Day 04: 問題 0 件
+  ✅ replay Day 05: 問題 0 件
+  ✅ replay Day 06: 問題 0 件
+  ✅ replay Day 07: 問題 0 件
+  ✅ replay Day 08: 問題 0 件
+  ✅ replay Day 09: 問題 0 件
+  ✅ replay Day 10: 問題 0 件
+  ✅ replay Day 11: 問題 0 件
+  ✅ replay Day 12: 問題 0 件
+  ✅ replay Day 13: 問題 0 件
+  ✅ replay Day 14: 問題 0 件
+  ✅ replay Day 15: 問題 0 件
+  ✅ replay Day 16: 問題 0 件
+  ✅ replay Day 17: 問題 0 件
+  ✅ replay Day 18: 問題 0 件
+  ✅ replay Day 19: 問題 0 件
+  ✅ replay Day 20: 問題 0 件
+  ✅ replay Day 21: 問題 0 件
+  ✅ replay Day 22: 問題 0 件
+  ✅ replay Day 23: 問題 0 件
+  ✅ replay Day 24: 問題 0 件
+  ✅ replay Day 25: 問題 0 件
+  ✅ replay Day 26: 問題 0 件
+  ✅ replay Day 27: 問題 0 件
+  ✅ replay Day 28: 問題 0 件
+  ✅ replay Day 29: 問題 0 件
+  ✅ replay Day 30: 問題 0 件
+  ✅ replay 付録: 問題 0 件

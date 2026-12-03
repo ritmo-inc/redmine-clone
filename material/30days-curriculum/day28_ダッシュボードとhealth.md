@@ -259,7 +259,7 @@ def _get_general_stats(user_id: int) -> Dict[str, Any]:
 
 `get_user_dashboard_data` の関数の下に 2 行空けて書きます。
 
-`func.count(Task.id)` は今日の 4 枚の札のうち 3 枚の数を出す道具です。SQL（データベースに頼みごとをするための言葉）の `count` を呼んで条件に合う行の数を数えます。`db.select(func.count(Task.id))` は「タスクの行を取ってくる」ではなく「タスクの行の数を 1 つ返す」問い合わせになります。
+`func.count(Task.id)` は今日の 4 枚の札のうち 3 枚の数を出す道具です。SQL（データベースへ命令を送る言葉）の `count` を呼んで条件に合う行の数を数えます。`db.select(func.count(Task.id))` は「タスクの行を取ってくる」ではなく「タスクの行の数を 1 つ返す」問い合わせになります。
 
 `db.session.scalar(…)` は問い合わせの結果の最初の 1 つの値だけを返します。Day 9 の `scalars().all()` は行をリストで返しました。`scalar` は数を 1 つ返す問い合わせに使います。
 
@@ -343,12 +343,12 @@ def _get_project_progress(user_id: int) -> List[ProjectProgress]:
 | join と filter の後の行 | Project.name | Task.title | Task.status |
 |------|------|------|------|
 | 1 | 社内報 | 11月号の原稿を書く | 未対応 |
-| 2 | 社内報 | 印刷所に入稿する | 完了 |
+| 2 | 社内報 | 印刷所に入稿する | 進行中 |
 | 3 | 社内報 | 先月号の感想を集める | 完了 |
 
 `group_by` の後は社内報の組の 1 行になります。担当のタスクが別のプロジェクトにもあれば組の行がもう 1 つ増えます。`func.count(Task.id)` は組の中の行を数えます。社内報は `3` です。
 
-完了の数は `case` と `func.sum` の組み合わせで数えます。`case((条件, 1), else_=0)` は行ごとに「条件に合えば 1、合わなければ 0」の値を作ります。それを `func.sum` で組ごとに足した数は完了の行の数と同じです。社内報は `0 + 1 + 1` で `2` です。
+完了の数は `case` と `func.sum` の組み合わせで数えます。`case((条件, 1), else_=0)` は行ごとに「条件に合えば 1、合わなければ 0」の値を作ります。それを `func.sum` で組ごとに足した数は完了の行の数と同じです。`印刷所に入稿する` は Day 26 でタイマーを動かして「進行中」に戻ったので、社内報は `0 + 0 + 1` で `1` です。
 
 `.label("total_tasks")` は数えた結果の列に名前を付けます。名前があると後で `row.total_tasks` の形で取り出せます。
 
@@ -660,9 +660,7 @@ flowchart TD
 
 `{# ◆ block content を置き換え #}` は「`{% block content %}` から `{% endblock %}` までを、このコードで置き換える」という印です。`{# ... #}` は「ここは今の行のまま」の印で、打ちません。完了率のカードの最後の 2 行（`stat-legend` の行と `  </div>`）の下に、`<div class="row g-3 mb-4">` から `  </div>` までの 15 行を足します。
 
-`{% for %}` の行は長いので 3 行に折り返しています。2 行目と 3 行目も同じ `{% for … %}` の続きです。
-
-`{% for %}` に渡しているのは `(見出し, 数, アイコンの名前, 色)` の組を 4 つ並べたリストです。`{% for label, value, icon, tone in … %}` と書けば、組の中の 4 つの値が前から順に 4 つの名前へ入ります。
+`{% for %}` の行は長いので 3 行に折り返しています。2 行目と 3 行目も同じ `{% for … %}` の続きです。渡しているのは `(見出し, 数, アイコンの名前, 色)` の組を 4 つ並べたリストです。`{% for label, value, icon, tone in … %}` と書けば、組の中の 4 つの値が前から順に 4 つの名前へ入ります。
 
 | 回目 | `label` | `value` | `icon` | `tone` |
 |------|------|------|------|------|
@@ -754,7 +752,7 @@ flowchart TD
 {# ... #}
 ```
 
-プロジェクト進捗の `{% endfor %}` の下に `      </div>` と `    </div>` の 2 行があります。その 2 行と、下の段を閉じる `  </div>` の行の間に `<div class="col-lg-6 mb-4">` から 2 つ目の `</div>` までを足します。
+プロジェクト進捗の `{% endfor %}` の下に `      </div>` と `    </div>` の 2 行があります。その `    </div>` の行と、下の段を閉じる `  </div>` の行の間に、`<div class="col-lg-6 mb-4">` から `      </ul>` と `    </div>` の 2 行で終わる 13 行を足します。
 
 `col-lg-6` は 12 のうち 6 で半分の幅です。左の進み具合と右の一覧が横に半分ずつ並びます。`lg` は「大きな画面のとき」の意味です。幅の狭い画面では上下に並びます。
 
@@ -993,7 +991,7 @@ git push
 
 ```text
 [main ec62c12] ダッシュボードと /health を足す
- 5 files changed, 181 insertions(+)
+ 5 files changed, 192 insertions(+)
  create mode 100644 app/core/dashboard_service.py
  create mode 100644 app/routes/dashboard.py
  create mode 100644 app/templates/dashboard/index.html
@@ -1029,7 +1027,7 @@ Render の無料のプランでは 15 分のあいだ誰も開かないと Web �
 
 #### 確認ポイント
 
-- `git commit` の出力に `5 files changed, 181 insertions(+)` が出る
+- `git commit` の出力に `5 files changed, 192 insertions(+)` が出る
 - 本番の URL の `/health` を開くと `{"status":"ok"}` が出る
 
 #### よくあるエラー
@@ -1074,7 +1072,7 @@ A. Python で数えると数える前に全部の行の中身をデータベー�
 
 **Q2. taro のダッシュボードで、`社内ポータルの改修（第2期）`の帯が `0%` だったのはなぜですか。このプロジェクトには完了したタスクがあります。**
 
-A. `_get_project_progress` は `Task.assignee_id == user_id` で taro が担当の行だけを残してから `group_by` で数えているからです。完了した「印刷所に入稿する」と「先月号の感想を集める」は hanako の担当です。taro の組には入りません。
+A. `_get_project_progress` は `Task.assignee_id == user_id` で taro が担当の行だけを残してから `group_by` で数えているからです。「印刷所に入稿する」と「先月号の感想を集める」は hanako の担当です。taro の組には入りません。
 
 **Q3. `/health` に `@login_required` を付けないのはなぜですか。**
 

@@ -1,4 +1,4 @@
-.PHONY: zip-export zip-list zip-clean
+.PHONY: zip-export zip-list zip-clean textbook-export
 
 SCAFFOLD_DIR := build/scaffold
 
@@ -25,6 +25,7 @@ zip-export:
 		-x "package.json" \
 		-x "pytest.ini" \
 		-x "renovate.json" \
+		-x "skills-lock.json" \
 		-x ".agents/*" \
 		-x ".claude/*" \
 		-x ".devcontainer/*" \
@@ -64,3 +65,16 @@ zip-list:
 zip-clean:
 	rm -f dist/redmine-clone.zip
 	@echo "dist/redmine-clone.zip を削除しました"
+
+# 教材（Day 01〜30 と付録 2 本）を PDF にして dist/redmine-clone-textbook.zip に固める。
+# pandoc で HTML にし、Playwright の Chromium で mermaid を SVG にして PDF へ出す。
+# 要るもの: Node 22・npm ci・pandoc・poppler-utils・日本語フォント（手順は scripts/textbook/README.md）。
+# 2 本目の呼び出しは、できた ZIP を検査する（エントリが 32 個・ページ・フォント・mermaid の生の記法・見出し）。
+# 違えば ZIP を消して失敗するので、zip-export の verify-zip と同じく、壊れた ZIP が dist/ に残らない。
+textbook-export:
+	node scripts/textbook/build_textbook.mjs
+	node scripts/textbook/build_textbook.mjs --verify dist/redmine-clone-textbook.zip
+	@echo ""
+	@echo "============================================"
+	@echo "dist/redmine-clone-textbook.zip を作成しました"
+	@echo "============================================"

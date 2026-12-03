@@ -229,7 +229,7 @@ Python の版は `3.14.10` のように点で区切った 3 つの数です。
 
 Windows では「Python install manager」（Python の版を入れ分けるアプリ）を先に入れます。そのアプリに 3.14 を入れさせます。
 
-1. [python.org の Windows 向けページ](https://www.python.org/downloads/windows/) を開いて Python install manager のファイルをダウンロードする
+1. [python.org の Windows 向けページ](https://www.python.org/downloads/windows/) を開く。Python install manager のファイルをダウンロードする
 2. ダウンロードしたファイルをダブルクリックして Install を押す
 3. PowerShell をいったん閉じて開き直す
 4. 次の命令を打つ
@@ -260,7 +260,7 @@ py -V:3.14 --version
 
 #### macOS に入れる
 
-1. [python.org の macOS 向けページ](https://www.python.org/downloads/macos/) を開いて `Python 3.14.` で始まる版のうち先頭にあるものの macOS 64-bit universal2 installer をダウンロードする
+1. [python.org の macOS 向けページ](https://www.python.org/downloads/macos/) を開く。`Python 3.14.` で始まる先頭の版から macOS 64-bit universal2 installer をダウンロードする
 2. ダウンロードした `.pkg` ファイルをダブルクリックして画面の案内のまま進める
 3. 最後に Finder のウィンドウが開く。その中の `Install Certificates.command` をダブルクリックする
 4. ターミナルをいったん閉じて開き直す
@@ -487,7 +487,7 @@ A. `残り20分` です。f 文字列の `{` と `}` の中には計算も書け
 
 **Q3. Windows で Python を入れるとき `python` と打つ前に `py install 3.14` を打つのはなぜですか。**
 
-A. Python がまだ 1 つも無い状態で `python` か `py` とだけ打つと install manager がその時点の最新版を自動で入れるためです。今は 3.15 が入ります。この教材の部品は 3.14 で動くことしか確かめていません。だから版を指定して入れます。
+A. Python がまだ 1 つも無い状態で `python` か `py` とだけ打つと install manager がその時点の最新版を自動で入れるためです。今は 3.15 が入ります。この教材の部品は 3.14 でしか動作を確かめていないので、先に版を指定します。
 
 ## 次回予告
 
