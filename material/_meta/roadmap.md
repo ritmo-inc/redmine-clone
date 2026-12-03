@@ -54,10 +54,11 @@
 - **develop に入った物（#174 の後）**: #184（roadmap の日付と sha256 の注意）・#194（教材の文の言い回し）・#191（正式版の配置の後に course-library へ知らせる）・
   #189（作業時間の入力欄の幅・ユーザー詳細の権限バッジ）・#195（写経されるコードのコメント・絵文字・日時の基準。#182・#188）・#196（check_day_budget の meta.shape の検算。#186）・
   #198（v0.2.1 の動作確認で見つかった本文の食い違いと START_HERE.txt。#177〜#181・#183・#185）・#199（「◆ ファイルを書き換え（... の行は残す）」の印。#197）
-- **main へ取り込んだ時の版**: `v0.2.1..develop` には、行頭が `feat:`・`feat(…):`・`xxx!:`・`BREAKING CHANGE:` の行が無い（subject・本文・squash の箇条書きの `* ` の後のどれにも）。
+- **main へ取り込んだ時の版**: `v0.2.1..develop` には、行頭が `feat:` の commit が 2 本ある（#214 の e1f8783・#216 の eb4a97e）。`xxx!:`・`BREAKING CHANGE:` の行は無い。
+  持ち主が「v0.3.0 で出す」と決めた（2026-12-01）。deploy-r2.yml の `version` ジョブは minor と数え、**v0.3.0** を作る。
   判定が squash の箇条書き・PR のタイトル・数字入りの type まで数えるようにしたのは課題 #205。
   #201 の squash commit の本文には文の途中に「BREAKING CHANGE」の語があり、前の判定はこれで major（v1.0.0）と数えていた。課題 #202・PR #203 で、行頭の印だけを数える判定に直した。
-  だから deploy-r2.yml の `version` ジョブは patch と数え、**v0.2.2** を作る見込み。ただしジョブが見る範囲は `v0.2.1..HEAD` で、main へのマージ commit の文も入る（下の「次の一手」の 0）
+  ジョブが見る範囲は `v0.2.1..HEAD` で、main へのマージ commit の文も入る（下の「次の一手」の 0）
   ZIP の中の `pyproject.toml` の `version` は `0.2.0` のまま（v0.2.1 の ZIP も同じ。リリースの版は tag から決まる）
 - **リリースの持ち主**: 磯貝さんの答えは「全部あんた」（2026-11-27、親セッション経由）。出す日・版番号・出す操作まで AI が持つ。
   main へのマージは、このリポジトリの係が「マージ待ち」で親セッションへ送り、親が確かめてから行う。course-library 側のリリースは course-library の係が持つ。出す日の手順は下の「次の一手」の 0
@@ -119,19 +120,19 @@
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-0. **出す日（2026-11-28〜29 の予定）の手順**。版は v0.2.2 の案。リリースは AI が持つ（上の「リリースの持ち主」）。1 のマージだけは親セッションが確かめてから行う:
+0. **出す日（2026-11-28〜29 の予定）の手順**。版は v0.3.0。リリースは AI が持つ（上の「リリースの持ち主」）。1 のマージだけは親セッションが確かめてから行う:
    1. develop → main の PR を作り、merge commit でマージする（squash しない）。R9 は `-s ours` の手元マージだったが、今は普通のマージで develop と同じ木になる
       （`git merge-tree --write-tree origin/main origin/develop` が rc0 で、`origin/develop^{tree}` と差が無い）。
       PR のタイトルを `feat:`・`feat(…):`・`xxx!:`・`BREAKING CHANGE:` で始めない。タイトルはマージ commit の本文 1 行目に入り、`version` ジョブが数える。
-      `feat` で始めると v0.3.0、`xxx!:` か `BREAKING CHANGE:` で始めると v1.0.0 になる。おすすめは `release: v0.2.2 を出す…` の形。
+      `feat` で始めると v0.3.0、`xxx!:` か `BREAKING CHANGE:` で始めると v1.0.0 になる。おすすめは `release: v0.3.0 を出す…` の形。
       PR の説明は今の設定ではマージ commit に入らないが、設定が変わると数えられるので、行頭に `feat:`・`BREAKING CHANGE:` を書かない。
-      マージの前に、手元で `origin/main` へ `origin/develop` を `--no-ff` でマージし、deploy-r2.yml の `calc` の `run` を当てて `version=0.2.2` と出ることを確かめる
+      マージの前に、手元で `origin/main` へ `origin/develop` を `--no-ff` でマージし、deploy-r2.yml の `calc` の `run` を当てて `version=0.3.0` と出ることを確かめる
       （PR #203 が develop に入る前の判定だと v1.0.0 になる）。
-      main への push で、deploy-r2.yml の 2 つのジョブが動く。`version` ジョブが tag `v0.2.2` と GitHub Release を作り、deploy ジョブが `releases/redmine-clone/0.2.2/` へ ZIP を置く。
+      main への push で、deploy-r2.yml の 2 つのジョブが動く。`version` ジョブが tag `v0.3.0` と GitHub Release を作り、deploy ジョブが `releases/redmine-clone/0.3.0/` へソースの ZIP と教材の ZIP の 2 本を置く（どちらかが既にあれば、2 本とも置かずに失敗する）。
       deploy.yml（Render）は GitHub 上で `disabled_manually` なので動かない。Render の本番は render.yaml の `branch: develop`・`autoDeploy: true` に従い、develop へのマージで deploy される。
       本番 DB を stamp にするか upgrade にするかの判断待ち（下の「ユーザー判断待ち」）は、main へのマージでは決まらない
    2. deploy-r2.yml の run summary を開く。通知の資格情報（`APP_ID`・`APP_PRIVATE_KEY` か `COURSE_LIBRARY_TOKEN`）が無いと、
-      「手動フォールバック」の節に `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.2.2 -f date=<日付>` が出るので、それを打つ。
+      「手動フォールバック」の節に `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.3.0 -f date=<日付>` が出るので、それを打つ。
       summary にこの節が無くても、「course-library への dispatch が失敗しました」の warning が出ていたら、同じコマンドを打つ。
       deploy ジョブを再実行しても通知はやり直せない。アップロードの前の「既に存在します」の検査で止まるため。通知のやり直しは、このコマンドで行う。
       資格情報は 2026-11-16 時点で未設定で、その後は確かめていない（未確認。cloud のセッションからは secrets の API が 403）
