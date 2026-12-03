@@ -5,7 +5,7 @@
 # 次に同じ古い記述を書いたとき黙って通るため）。
 AGENTS.md	npm run lint:text	教材の textlint は npm で動かす（package.json の lint:text）。古い記述ではなく現行のコマンド
 prompt/prompt.md	`npm run lint:text`	同上（技術スタック表の教材 lint の行）
-prompt/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	同上（Gate 1 のコマンド）
+.agents/instructions/curriculum-quality-gate.instructions.md	npm run lint:text	同上（Gate 1 のコマンド）
 .claude/skills/material-writing/SKILL.md	npm run lint:text	同上（このリポジトリの値の節のゲートのコマンド）
 .claude/skills/material-writing/SKILL.md	task-app の30日分に writing-lint を当てたヒット561件	共通節（正本は姉妹教材、sync-skill-common.sh が写す）。精度表の出典としての記述で、このリポジトリでは直せない
 .claude/skills/material-writing/SKILL.md	### writing-lint の精度表（2026-10-30、task-app の day01〜30）	同上（共通節の見出し）
