@@ -17,7 +17,6 @@ REPO_NAME="redmine-clone"
 AGENTS="$REPO_ROOT/AGENTS.md"
 GEMINI="$REPO_ROOT/.gemini/styleguide.md"
 GEMINI_CONFIG="$REPO_ROOT/.gemini/config.yaml"
-COPILOT="$REPO_ROOT/.github/copilot-instructions.md"
 
 check=0
 [[ "${1:-}" == "--check" ]] && check=1
@@ -43,10 +42,6 @@ GEMINI_PROLOG="<!-- AUTO-GENERATED from AGENTS.md by scripts/sync-ai-rules.sh --
 
 <!-- ===== AGENTS.md CONTENT (auto-synced) ===== -->"
 
-COPILOT_PROLOG='<!-- AUTO-GENERATED from AGENTS.md by scripts/sync-ai-rules.sh -->
-<!-- DO NOT HAND-EDIT — changes will be overwritten on next sync -->
-<!-- To update: edit AGENTS.md, then run: bash scripts/sync-ai-rules.sh -->'
-
 generate_gemini() {
   printf '%s\n\n%s\n' "$GEMINI_PROLOG" "$AGENTS_CONTENT"
 }
@@ -67,23 +62,16 @@ code_review:
 YAML
 }
 
-generate_copilot() {
-  printf '%s\n\n%s\n' "$COPILOT_PROLOG" "$AGENTS_CONTENT"
-}
-
 if [[ "$check" -eq 1 ]]; then
   failed=0
   cmp -s <(generate_gemini) "$GEMINI" || { echo "差分あり: $GEMINI" >&2; failed=1; }
   cmp -s <(generate_gemini_config) "$GEMINI_CONFIG" || { echo "差分あり: $GEMINI_CONFIG" >&2; failed=1; }
-  cmp -s <(generate_copilot) "$COPILOT" || { echo "差分あり: $COPILOT" >&2; failed=1; }
   [[ "$failed" -eq 0 ]] && echo "OK: bridge ファイルは AGENTS.md と一致"
   exit "$failed"
 fi
 
-mkdir -p "$REPO_ROOT/.gemini" "$REPO_ROOT/.github"
+mkdir -p "$REPO_ROOT/.gemini"
 generate_gemini > "$GEMINI"
 generate_gemini_config > "$GEMINI_CONFIG"
-generate_copilot > "$COPILOT"
 echo "Generated: $GEMINI"
 echo "Generated: $GEMINI_CONFIG"
-echo "Generated: $COPILOT"

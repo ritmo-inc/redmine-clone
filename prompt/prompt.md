@@ -9,31 +9,30 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 
 ## Instructions一覧
 
-`prompt/instructions/` が正本。Copilot は `.github/instructions/` の symlink 経由で、Claude は必要な時にこのディレクトリを直接読む。
-エージェント定義は `prompt/agents/`（`.claude/agents/` が symlink）、作業モード別の補足は `prompt/contexts/`（`.claude/contexts/` が symlink）。
+`.agents/instructions/` が正本。Claude Code・Codex などは必要な時にこのディレクトリを直接読む。エージェント定義は `.claude/agents/`、作業モード別の補足は `.claude/contexts/` に置く。
 
 ### 常時読み込み（すべての作業で適用）
 
 | ファイル名 | 説明 |
 |-----------|------|
-| [quality.instructions.md](instructions/quality.instructions.md) | 実装ルール、絶対禁止事項、lint（flake8・mypy・black・isort）規約、リポジトリヘルスチェック |
-| [code-review.instructions.md](instructions/code-review.instructions.md) | コードレビューガイドライン、PRレビューポリシー |
-| [no-obvious-comments.md](instructions/no-obvious-comments.md) | 自明なコメント禁止 |
-| [performance.instructions.md](instructions/performance.instructions.md) | コンテキストウィンドウ最適化 |
-| [prohibitions.instructions.md](instructions/prohibitions.instructions.md) | 絶対禁止事項 |
-| [ecc-common-coding-style.md](instructions/ecc-common-coding-style.md) | ECC: Common coding style (all languages) |
-| [ecc-common-patterns.md](instructions/ecc-common-patterns.md) | ECC: Common design patterns |
-| [ecc-common-performance.md](instructions/ecc-common-performance.md) | ECC: Common performance rules |
-| [ecc-common-security.md](instructions/ecc-common-security.md) | ECC: Common security rules |
-| [ecc-common-testing.md](instructions/ecc-common-testing.md) | ECC: Common testing standards |
+| [quality.instructions.md](../.agents/instructions/quality.instructions.md) | 実装ルール、絶対禁止事項、lint（flake8・mypy・black・isort）規約、リポジトリヘルスチェック |
+| [code-review.instructions.md](../.agents/instructions/code-review.instructions.md) | コードレビューガイドライン、PRレビューポリシー |
+| [no-obvious-comments.md](../.agents/instructions/no-obvious-comments.md) | 自明なコメント禁止 |
+| [performance.instructions.md](../.agents/instructions/performance.instructions.md) | コンテキストウィンドウ最適化 |
+| [prohibitions.instructions.md](../.agents/instructions/prohibitions.instructions.md) | 絶対禁止事項 |
+| [ecc-common-coding-style.md](../.agents/instructions/ecc-common-coding-style.md) | ECC: Common coding style (all languages) |
+| [ecc-common-patterns.md](../.agents/instructions/ecc-common-patterns.md) | ECC: Common design patterns |
+| [ecc-common-performance.md](../.agents/instructions/ecc-common-performance.md) | ECC: Common performance rules |
+| [ecc-common-security.md](../.agents/instructions/ecc-common-security.md) | ECC: Common security rules |
+| [ecc-common-testing.md](../.agents/instructions/ecc-common-testing.md) | ECC: Common testing standards |
 
 ### 条件付きルール（該当ファイル編集時のみ自動適用）
 
 | ファイル名 | 対象 | 説明 |
 |-----------|------|------|
-| [python.instructions.md](instructions/python.instructions.md) | `**/*.py` | Python 規約（Flask / SQLAlchemy / Flask-Migrate） |
-| [testing.instructions.md](instructions/testing.instructions.md) | `tests/**/*.py` | TDD、pytest の書き方 |
-| [curriculum-quality-gate.instructions.md](instructions/curriculum-quality-gate.instructions.md) | `material/**` | 教材品質ゲート |
+| [python.instructions.md](../.agents/instructions/python.instructions.md) | `**/*.py` | Python 規約（Flask / SQLAlchemy / Flask-Migrate） |
+| [testing.instructions.md](../.agents/instructions/testing.instructions.md) | `tests/**/*.py` | TDD、pytest の書き方 |
+| [curriculum-quality-gate.instructions.md](../.agents/instructions/curriculum-quality-gate.instructions.md) | `material/**` | 教材品質ゲート |
 
 ---
 
