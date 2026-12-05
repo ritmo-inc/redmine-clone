@@ -1,6 +1,6 @@
 ## Issue リンク / Link to Issue
-<!-- Issue へのリンク（あれば）を記載します。#のあとにissue番号を記載 -->
-close #
+<!-- Issue へのリンクを記載します。SBI（作業の単位）を片付ける PR は「Closes #<SBI番号>」、PBI（仕様の親）は閉じないので「Refs #<PBI番号>」。Issue が無い PR は「なし」と理由を書く -->
+Closes #
 
 ### 概要
 
