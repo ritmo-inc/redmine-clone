@@ -108,6 +108,7 @@ bash /workspace/.devcontainer/setup-mcp.sh
 - tavily の API key は、ホスト側の環境変数 `TAVILY_API_KEY` に設定してからコンテナを起動してください（空や空白だけの場合は tavily の設定を飛ばします）。キーをファイルに書かないでください
 - そのほかの API key は環境に合わせて`setup-mcp.sh`を編集してください
 - figma の API token は[こちら](https://www.figma.com/developers/api#access-tokens)から取得し、ホスト側の環境変数 `FIGMA_TOKEN` に設定してからコンテナを起動してください（空や空白だけの場合は figma の設定を飛ばします）。キーをファイルに書かないでください
+- 作成済みのコンテナには `containerEnv` の変更が反映されません。値をあとから設定した時は、コンテナを作り直してから `setup-mcp.sh` を実行してください
 
 ### ネットワークエラー
 - init-firewall.shのログを確認
