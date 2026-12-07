@@ -53,7 +53,8 @@
         "NODE_OPTIONS": "--max-old-space-size=4096",
         "CLAUDE_CONFIG_DIR": "/home/node/.claude",
         "POWERLEVEL9K_DISABLE_GITSTATUS": "true",
-        "TAVILY_API_KEY": "${localEnv:TAVILY_API_KEY}"
+        "TAVILY_API_KEY": "${localEnv:TAVILY_API_KEY}",
+        "FIGMA_TOKEN": "${localEnv:FIGMA_TOKEN}"
     },
     "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
     "workspaceFolder": "/workspace",

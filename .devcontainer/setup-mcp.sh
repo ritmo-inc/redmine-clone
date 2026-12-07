@@ -25,7 +25,8 @@ claude mcp add playwright --scope user -- npx -y @playwright/mcp@latest
 claude mcp add puppeteer --scope user -- npx -y @modelcontextprotocol/server-puppeteer
 
 # tavily (API キーは環境変数 TAVILY_API_KEY から読む)
-if [ -n "${TAVILY_API_KEY:-}" ]; then
+# 空や空白だけの値は未設定として扱う
+if [ -n "${TAVILY_API_KEY//[[:space:]]/}" ]; then
   claude mcp add tavily --scope user --env TAVILY_API_KEY="$TAVILY_API_KEY" -- npx -y tavily-mcp@latest
 else
   echo "注意: TAVILY_API_KEY が空のため tavily の設定を飛ばします"
@@ -38,9 +39,13 @@ claude mcp add filesystem --scope user -- npx -y @modelcontextprotocol/server-fi
 claude mcp add mobile-mcp --scope user --env ANDROID_HOME=/home/kouiso/Android/SDK -- node /home/node/.mcp-servers/mobile-mcp/lib/index.js
 
 # figma (thirdstrandstudio - full Figma API implementation, all methods)
-# Requires FIGMA_TOKEN environment variable
+# API トークンは環境変数 FIGMA_TOKEN から読む（キーをファイルに書かない）
 # Get your token from: https://www.figma.com/developers/api#access-tokens
-claude mcp add figma --scope user --env FIGMA_TOKEN=***REMOVED*** -- npx -y @thirdstrandstudio/mcp-figma
+if [ -n "${FIGMA_TOKEN//[[:space:]]/}" ]; then
+  claude mcp add figma --scope user --env FIGMA_TOKEN="$FIGMA_TOKEN" -- npx -y @thirdstrandstudio/mcp-figma
+else
+  echo "注意: FIGMA_TOKEN が空のため figma の設定を飛ばします"
+fi
 
 # sqlite
 claude mcp add sqlite --scope user -- npx -y mcp-server-sqlite-npx /workspace/database.db
