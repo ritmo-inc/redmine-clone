@@ -105,7 +105,8 @@ bash /workspace/.devcontainer/setup-mcp.sh
 - sqlite, github, notion, gdrive, postgres
 
 **注意：**
-- API keyなどは環境に合わせて`setup-mcp.sh`を編集してください
+- tavily の API key は、ホスト側の環境変数 `TAVILY_API_KEY` に設定してからコンテナを起動してください（空の場合は tavily の設定を飛ばします）。キーをファイルに書かないでください
+- そのほかの API key は環境に合わせて`setup-mcp.sh`を編集してください
 - Figma API tokenは[こちら](https://www.figma.com/developers/api#access-tokens)から取得
 
 ### ネットワークエラー

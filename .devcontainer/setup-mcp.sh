@@ -24,8 +24,12 @@ claude mcp add playwright --scope user -- npx -y @playwright/mcp@latest
 # puppeteer
 claude mcp add puppeteer --scope user -- npx -y @modelcontextprotocol/server-puppeteer
 
-# tavily (with API key)
-claude mcp add tavily --scope user --env TAVILY_API_KEY=***REMOVED*** -- npx -y tavily-mcp@latest
+# tavily (API キーは環境変数 TAVILY_API_KEY から読む)
+if [ -n "${TAVILY_API_KEY:-}" ]; then
+  claude mcp add tavily --scope user --env TAVILY_API_KEY="$TAVILY_API_KEY" -- npx -y tavily-mcp@latest
+else
+  echo "注意: TAVILY_API_KEY が空のため tavily の設定を飛ばします"
+fi
 
 # filesystem
 claude mcp add filesystem --scope user -- npx -y @modelcontextprotocol/server-filesystem /workspace /home/node
