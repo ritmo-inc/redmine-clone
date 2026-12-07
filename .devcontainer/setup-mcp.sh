@@ -3,26 +3,37 @@ set -e
 
 echo "Setting up MCP servers..."
 
+# 同じ名前の再登録で途中終了しないようにする。一覧の行頭は `名前:` の形で出る
+add_mcp_if_missing() {
+  local name="$1"
+  shift
+  if claude mcp list 2>/dev/null | grep -qE "^${name}([[:space:]:]|$)"; then
+    echo "注意: ${name} は登録済みのため追加を飛ばします"
+    return 0
+  fi
+  claude mcp add "$name" "$@"
+}
+
 # github-remote (HTTP transport)
-claude mcp add github-remote --transport http --scope user https://api.githubcopilot.com/mcp/
+add_mcp_if_missing github-remote --transport http --scope user https://api.githubcopilot.com/mcp/
 
 # notion-remote (HTTP transport) - add your notion remote URL here if available
 # claude mcp add notion-remote --transport http --scope user https://your-notion-remote-url/
 
 # serena
-claude mcp add serena --scope user -- /home/kouiso/.local/bin/uvx --from git+https://github.com/oraios/serena serena start-mcp-server
+add_mcp_if_missing serena --scope user -- /home/kouiso/.local/bin/uvx --from git+https://github.com/oraios/serena serena start-mcp-server
 
 # vscode
-claude mcp add vscode --scope user -- npx -y github:malvex/mcp-server-vscode
+add_mcp_if_missing vscode --scope user -- npx -y github:malvex/mcp-server-vscode
 
 # chrome-devtools
-claude mcp add chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest
+add_mcp_if_missing chrome-devtools --scope user -- npx -y chrome-devtools-mcp@latest
 
 # playwright
-claude mcp add playwright --scope user -- npx -y @playwright/mcp@latest
+add_mcp_if_missing playwright --scope user -- npx -y @playwright/mcp@latest
 
 # puppeteer
-claude mcp add puppeteer --scope user -- npx -y @modelcontextprotocol/server-puppeteer
+add_mcp_if_missing puppeteer --scope user -- npx -y @modelcontextprotocol/server-puppeteer
 
 # tavily (API キーは環境変数 TAVILY_API_KEY から読む)
 # 空や空白だけの値は未設定として扱う
@@ -36,10 +47,10 @@ else
 fi
 
 # filesystem
-claude mcp add filesystem --scope user -- npx -y @modelcontextprotocol/server-filesystem /workspace /home/node
+add_mcp_if_missing filesystem --scope user -- npx -y @modelcontextprotocol/server-filesystem /workspace /home/node
 
 # mobile-mcp (with ANDROID_HOME)
-claude mcp add mobile-mcp --scope user --env ANDROID_HOME=/home/kouiso/Android/SDK -- node /home/node/.mcp-servers/mobile-mcp/lib/index.js
+add_mcp_if_missing mobile-mcp --scope user --env ANDROID_HOME=/home/kouiso/Android/SDK -- node /home/node/.mcp-servers/mobile-mcp/lib/index.js
 
 # figma (thirdstrandstudio - full Figma API implementation, all methods)
 # API トークンは環境変数 FIGMA_TOKEN から読む（キーをファイルに書かない）
@@ -54,18 +65,18 @@ else
 fi
 
 # sqlite
-claude mcp add sqlite --scope user -- npx -y mcp-server-sqlite-npx /workspace/database.db
+add_mcp_if_missing sqlite --scope user -- npx -y mcp-server-sqlite-npx /workspace/database.db
 
 # github
-claude mcp add github --scope user -- npx -y @modelcontextprotocol/server-github
+add_mcp_if_missing github --scope user -- npx -y @modelcontextprotocol/server-github
 
 # notion
-claude mcp add notion --scope user -- npx -y @modelcontextprotocol/server-notion
+add_mcp_if_missing notion --scope user -- npx -y @modelcontextprotocol/server-notion
 
 # gdrive
-claude mcp add gdrive --scope user -- npx -y @modelcontextprotocol/server-gdrive
+add_mcp_if_missing gdrive --scope user -- npx -y @modelcontextprotocol/server-gdrive
 
 # postgres
-claude mcp add postgres --scope user -- npx -y @modelcontextprotocol/server-postgres postgresql://localhost/mydb
+add_mcp_if_missing postgres --scope user -- npx -y @modelcontextprotocol/server-postgres postgresql://localhost/mydb
 
 echo "MCP servers setup complete!"
