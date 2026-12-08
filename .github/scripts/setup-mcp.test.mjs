@@ -106,7 +106,7 @@ test('鍵は参照のまま登録し、ダミー値そのものはコマンド�
 });
 
 test('登録済み表示の揺れを検出し、github を github-remote と混同しない', () => {
-  const fake = makeFakeClaude('* github-remote - connected\ntavily: connected\nfigma - connected\n');
+  const fake = makeFakeClaude('* github-remote - connected\n  • tavily: connected\nfigma - connected\n');
   const env = {
     ...fake.env,
     TAVILY_API_KEY: 'dummy-tavily-value',

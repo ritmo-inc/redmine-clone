@@ -17,17 +17,24 @@ ensure_mcp_list_loaded() {
 
 mcp_registered() {
   local name="$1"
+  local line first
   ensure_mcp_list_loaded
-  printf '%s\n' "$mcp_list_cache" | awk -v wanted="$name" '
-    {
-      line = $0
-      sub(/^[[:space:]]*[-*•][[:space:]]+/, "", line)
-      sub(/^[[:space:]]+/, "", line)
-      split(line, fields, /[[:space:]:]+/)
-      if (fields[1] == wanted) found = 1
-    }
-    END { exit(found ? 0 : 1) }
-  '
+  while IFS= read -r line; do
+    line="$(printf '%s' "$line" | sed 's/^[[:space:]]*//')"
+    case "$line" in
+      -*) line="${line#-}" ;;
+      \**) line="${line#\*}" ;;
+      •*) line="${line#•}" ;;
+    esac
+    line="$(printf '%s' "$line" | sed 's/^[[:space:]]*//')"
+    first="${line%%[[:space:]:]*}"
+    if [ "$first" = "$name" ]; then
+      return 0
+    fi
+  done <<EOF
+$mcp_list_cache
+EOF
+  return 1
 }
 
 mark_mcp_registered() {

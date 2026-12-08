@@ -106,7 +106,7 @@ bash /workspace/.devcontainer/setup-mcp.sh
 
 **注意：**
 - tavily の API key は、ホスト側の環境変数 `TAVILY_API_KEY` に設定してからコンテナを起動してください（空や空白だけの場合は tavily の設定を飛ばします）。キーをファイルに書かないでください
-- そのほかの API key は環境に合わせて`setup-mcp.sh`を編集してください
+- そのほかの MCP の鍵も `setup-mcp.sh` に書かないでください。必要な値はホスト側の環境変数に設定し、`devcontainer.json` の `remoteEnv` に同じ名前で渡し、script 側では参照だけを使ってください
 - figma の API token は[こちら](https://www.figma.com/developers/api#access-tokens)から取得し、ホスト側の環境変数 `FIGMA_TOKEN` に設定してからコンテナを起動してください（空や空白だけの場合は figma の設定を飛ばします）。キーをファイルに書かないでください
 - コンテナの起動コマンドへ値を載せないよう、2つの値は `remoteEnv` で渡します。作成済みのコンテナで値をあとから設定した時は、値を設定した環境から VS Code を起動し直し、コンテナを作り直すか接続し直してから `setup-mcp.sh` を実行してください
 - `setup-mcp.sh` は Claude の MCP 設定に値そのものではなく `${TAVILY_API_KEY}`・`${FIGMA_TOKEN}` の参照だけを書きます。それでも起動ログや設定ファイルを共有する時は、値が混ざっていないか先に確かめてください
