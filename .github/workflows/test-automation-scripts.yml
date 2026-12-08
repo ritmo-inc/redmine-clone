@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/scripts/**'
       - '.github/workflows/test-automation-scripts.yml'
+      - '.devcontainer/setup-mcp.sh'
   workflow_dispatch:
 
 permissions:
