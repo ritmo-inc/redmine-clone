@@ -14,7 +14,7 @@ permissions:
 jobs:
   test:
     name: 自動化スクリプトの単体テスト
-    runs-on: ${{ vars.RUNNER_LINUX || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.RUNNER_LINUX || 'ubuntu-latest' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
