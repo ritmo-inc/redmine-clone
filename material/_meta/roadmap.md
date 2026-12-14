@@ -46,8 +46,9 @@
   v0.3.0 の run は `6b39e5f` から、v0.3.1 の run は `6c45225` から作った。差は `.devcontainer/setup-mcp.sh` の2行だけで `scaffold-manifest.json` の「除外」に当たるため、ソースの ZIP も教材の ZIP も両版で同じ。
 
 - **本番の Worker に出ている版は未確認（verify.yml の deploy job が動いた run が無い。Cloudflare の connector で出した記録も未確認）**。
-  course-library の目録（`src/manifest.ts`）は `0.3.0`（`date: '2026-12-04'`）のまま。
-  `gh run list -R kouiso/course-library --workflow verify.yml` で確認した6本はすべて `verify` ジョブが `success` で `deploy` ジョブが `skipped`。
+  course-library の目録（`src/manifest.ts`）は `0.3.1`（`date: '2026-12-08'`）で、最新の v0.3.1 と一致している。
+  昇格は `promote-product.yml` の手動実行（2026-12-14T14:07:31Z、[run 49304935532](https://github.com/kouiso/course-library/actions/runs/49304935532)、`success`）で manifest 更新 PR [kouiso/course-library#125](https://github.com/kouiso/course-library/pull/125) を作り、2026-12-14T14:14:21Z にマージした。
+  `gh run list -R kouiso/course-library --workflow verify.yml` で確認した完了済みの9本は、すべて `verify` ジョブが `success` で `deploy` ジョブが `skipped`（`deploy` は `deploy=true` を指定した時だけ動く）。
   Render の deploy 時刻と `/health` の応答も未確認。本番 URL がこのリポジトリの文書に無く、Render の画面と API を見ていないため。
   GitHub 上で `deploy.yml` は `disabled_manually`。Render の設定は `render.yaml` の `branch: develop` に従う。
 
@@ -166,15 +167,15 @@
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-### **今の次の一手: course-library の目録を v0.3.1 へ進める（関門 6 (b)）**
+### **今の次の一手: 本番の Worker が v0.3.1 を配っているかを確かめる（関門 6 (a)）**
 
-(1) `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.3.1 -f date=2026-12-08` を実行して目録の更新を始める。入力名は 2026-12-14 に workflow の定義で確認した。この回では実行していない。
+(1) ~~`promote-product.yml` を手動で実行して目録を v0.3.1 へ進める~~ **済み**: 2026-12-14T14:07:31Z に実行（[run 49304935532](https://github.com/kouiso/course-library/actions/runs/49304935532)、`success`）。
 
-(2) 作られた manifest 更新 PR をマージし、`verify.yml` の `deploy` ジョブが実行されて `success` になることを確かめる。
+(2) ~~作られた manifest 更新 PR をマージする~~ **済み**: [kouiso/course-library#125](https://github.com/kouiso/course-library/pull/125) を 2026-12-14T14:14:21Z にマージ。目録は `0.3.1`。残りは `verify.yml` の `deploy` ジョブの実行で、`deploy=true` を指定して手動実行し、`success` になることを確かめる。この回では実行していない。
 
 (3) 本番の Worker に出た版は `deploy` が成功した run と、購入者と同じ手順で ZIP をダウンロードした記録（関門 6 の (a)）を照合して確かめる。
 
-0. ~~出す日の手順~~ **済み**: v0.3.0（2026-12-03）と v0.3.1（2026-12-08 08:49 +09:00）は公開済み。どちらも `deploy-r2.yml` の `deploy` ジョブが `success` で ZIP を R2 へ配置した。残りは course-library 側（上の「今の次の一手」）。以下は次の版を出す時の旧手順。0.3.0 は次の版の数字に読み替える。
+0. ~~出す日の手順~~ **済み**: v0.3.0（2026-12-03）と v0.3.1（2026-12-08 08:49 +09:00）は公開済み。どちらも `deploy-r2.yml` の `deploy` ジョブが `success` で ZIP を R2 へ配置した。目録は 2026-12-14 に 0.3.1 へ進んだ。残りは本番の Worker への deploy の確認（上の「今の次の一手」）。以下は次の版を出す時の旧手順。0.3.0 は次の版の数字に読み替える。
 
    1. develop → main の PR を作り、merge commit でマージする（squash しない）。R9 は `-s ours` の手元マージだったが、今は普通のマージで develop と同じ木になる
       （`git merge-tree --write-tree origin/main origin/develop` が rc0 で、`origin/develop^{tree}` と差が無い）。
@@ -211,7 +212,7 @@
    動かさない・消さない（コピーで進める）。**関門はまだ通っていない**。通ったと数えるのは、次の 3 つがそろった時だけ（`develop` の先頭での手元の検査は関門ではない）:
    (a) 本番の course-library から、買った人と同じ道で、商品の合言葉を使って最新の ZIP を実際に 1 回落とした記録（日時・版・ZIP の sha256）
    (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は v0.3.1）の版と同じ。
-       2026-12-14 に確認: 最新 v0.3.1・目録 0.3.0 で未達。本番の Worker への deploy は未確認。目録をそろえる手順は上の「今の次の一手」。
+       2026-12-14 に確認: 目録 0.3.1 と最新 v0.3.1 は一致している。本番の Worker は deploy 未実行で未確認（`verify.yml` の完了済み 9 本はすべて deploy が skipped）。確かめる手順は上の「今の次の一手」。
        2026-11-16 の確認（v0.2.1 の時）: course-library の作業ブランチの目録は `0.2.1` で当時のリリースと一致していた。
    (c) course-library の公開前検査の、この商品の分が通った出力
    なお配置→昇格の動線は 2026-11-16 に接続済み: deploy-r2.yml が正式版（workflow_dispatch または main push）の配置後に
