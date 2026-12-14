@@ -3,8 +3,7 @@
 目的・完了の定義・決定・制約は `.agents/skills/course-mission/SKILL.md`（変わらない層）。このファイルは**変わる層**で、
 作業単位（Day 1本・統合作業1つ）が終わるたびに書き直して commit する。Day×Step の細かい記録は `progress.json` が正本。
 
-- 最終更新: 2026-11-27（出す前の全検査を develop と main の両方で流し、全部緑。課題 #200・PR #201。版の判定の誤りを課題 #202・PR #203 と課題 #205・PR #206 で直した。
-  PR #204 のレビューで見つかった Day 3・4 の食い違い（ZIP の 16 本目の START_HERE.txt）を課題 #207・PR #208 で直し、START_HERE.txt の文も変えたので ZIP の中身が変わった。残りは下の「次の一手」）
+- 最終更新: 2026-12-14（v0.3.0 と v0.3.1 が公開済みであること、本番の Worker への配置の確認状況、v0.3.2 を切るかの判定を「現在地（2026-12-14）」に記録した。2026-11-27 の表にある全検査は今の `develop` で流し直していない）
 - push 先は、作業ごとに `develop` から切った作業ブランチ。develop・main へは直接 push しない。作業ブランチは1本ずつ別の作業ツリー（`git worktree add -b <ブランチ> <置き場> origin/develop`）に作り、clone 本体は `develop` のまま動かさない
 - 新しいセッションでは build/ が無い。次の順で作り直す（2026-11-01 に実際にこの順で戻した。progress.json の resume の5番より早い）:
   1. `python3 scripts/loop-runner/loop_runner.py init`（Day0）と、reader-tree の venv（`build/reader-tree` で `poetry install --no-root`）
@@ -34,7 +33,54 @@
 | 5（別リポジトリ） | sns-app の準備（章本文・アプリは書かない） | 済み。draft PR kouiso/sns-app#73。このリポジトリの作業の対象外 |
 | 6（別リポジトリ） | kouiso/course-library の open issue | 済み。draft PR kouiso/course-library#9。このリポジトリの作業の対象外 |
 
-## 現在地（2026-11-27）
+## 現在地（2026-12-14）
+
+- **v0.3.0 と v0.3.1 は公開済み**。GitHub Release の公開と R2 への配置は次のとおり。
+
+  | 版 | 公開日時（UTC） | 公開日時（日本時間） | `deploy-r2.yml` の run | R2 への配置完了（UTC） |
+  |---|---|---|---|---|
+  | v0.3.0 | 2026-12-03T18:45:08Z | 2026-12-04 03:45 +09:00 | [47177287949](https://github.com/ritmo-inc/redmine-clone/actions/runs/47177287949) | 2026-12-03T18:48:17Z |
+  | v0.3.1（Latest） | 2026-12-07T23:49:28Z | 2026-12-08 08:49 +09:00 | [47947997809](https://github.com/ritmo-inc/redmine-clone/actions/runs/47947997809) | 2026-12-07T23:51:19Z |
+
+  注釈付きタグ `v0.3.0` と `v0.3.1` はどちらも `main` の先頭 `6c45225`（v0.3.0 を出す [PR #204](https://github.com/ritmo-inc/redmine-clone/pull/204) のマージ commit）を指す。
+  v0.3.0 の run は `6b39e5f` から、v0.3.1 の run は `6c45225` から作った。差は `.devcontainer/setup-mcp.sh` の2行だけで `scaffold-manifest.json` の「除外」に当たるため、ソースの ZIP も教材の ZIP も両版で同じ。
+
+- **本番の Worker に出ている版は未確認（verify.yml の deploy job が動いた run が無い。Cloudflare の connector で出した記録も未確認）**。
+  course-library の目録（`src/manifest.ts`）は `0.3.0`（`date: '2026-12-04'`）のまま。
+  `gh run list -R kouiso/course-library --workflow verify.yml` で確認した6本はすべて `verify` ジョブが `success` で `deploy` ジョブが `skipped`。
+  Render の deploy 時刻と `/health` の応答も未確認。本番 URL がこのリポジトリの文書に無く、Render の画面と API を見ていないため。
+  GitHub 上で `deploy.yml` は `disabled_manually`。Render の設定は `render.yaml` の `branch: develop` に従う。
+
+- **v0.3.2 は切らない**。`main...develop` の compare に出る14 commit・46本はすべて `scaffold-manifest.json` の「除外」に当たり、外れは0件。教材 PDF の入力の差も0件。
+  判定コマンドはリポジトリの直下で実行する。compare API が返す `files` の上限は300本。
+
+  ```bash
+  git fetch origin
+  gh api repos/ritmo-inc/redmine-clone/compare/main...develop --paginate --jq '.files[].filename' | python3 -c '
+  import json, sys
+  sys.path.insert(0, "scripts/curriculum-qa")
+  import scaffold_manifest as m
+  es = json.load(open("material/_meta/scaffold-manifest.json"))["entries"]
+  hit = []
+  n = 0
+  for f in (l.strip() for l in sys.stdin if l.strip()):
+      n += 1
+      hs = [e for e in es if m.matches(e, f)]
+      hs = [e for e in hs if "path" in e] or hs
+      cat = hs[0]["category"] if hs else "区分なし"
+      if cat != "除外":
+          hit.append((f, cat))
+  print(f"compare の道 {n} 本。配布・写経・区分なしに当たる道:", hit)
+  sys.exit(1 if hit else 0)'
+  git diff --name-only origin/main...origin/develop -- material/30days-curriculum scripts/textbook scripts/screenshots package.json package-lock.json
+  ```
+
+  切り直す条件は「compare に出る道のうち、scaffold-manifest で『配布』か『写経』に当たる物、または教材 PDF の入力（material/30days-curriculum・scripts/textbook・scripts/screenshots・package.json・package-lock.json）が1本でもある時」。
+  条件に当たったら「次の一手」の 0 の旧手順に従い `develop` を `main` へ取り込む release PR を作る。版は v0.3.2。
+
+- `main` より14 commit 進んだ `develop` の変更はすべて作者の道具・CI・指示ファイル（除外）に当たるため購入者に届く物は変わっていない。
+
+## 以前の現在地（2026-11-27）
 
 - **出す前の全検査が develop と main の両方で緑**（課題 #200・PR #201。2026-11-27 22:30 +09:00 ごろ、cloud の Linux・Python 3.14.6・Poetry 2.5.1。reader-tree は Day0 から作り直した）:
 
@@ -120,7 +166,16 @@
 
 ## 次の一手（上から順に。判断待ちの物は飛ばす）
 
-0. **出す日（2026-11-28〜29 の予定）の手順**。版は v0.3.0。リリースは AI が持つ（上の「リリースの持ち主」）。1 のマージだけは親セッションが確かめてから行う:
+### **今の次の一手: course-library の目録を v0.3.1 へ進める（関門 6 (b)）**
+
+(1) `gh workflow run promote-product.yml -R kouiso/course-library -f collection=redmine-clone -f version=0.3.1 -f date=2026-12-08` を実行して目録の更新を始める。入力名は 2026-12-14 に workflow の定義で確認した。この回では実行していない。
+
+(2) 作られた manifest 更新 PR をマージし、`verify.yml` の `deploy` ジョブが実行されて `success` になることを確かめる。
+
+(3) 本番の Worker に出た版は `deploy` が成功した run と、購入者と同じ手順で ZIP をダウンロードした記録（関門 6 の (a)）を照合して確かめる。
+
+0. ~~出す日の手順~~ **済み**: v0.3.0（2026-12-03）と v0.3.1（2026-12-08 08:49 +09:00）は公開済み。どちらも `deploy-r2.yml` の `deploy` ジョブが `success` で ZIP を R2 へ配置した。残りは course-library 側（上の「今の次の一手」）。以下は次の版を出す時の旧手順。0.3.0 は次の版の数字に読み替える。
+
    1. develop → main の PR を作り、merge commit でマージする（squash しない）。R9 は `-s ours` の手元マージだったが、今は普通のマージで develop と同じ木になる
       （`git merge-tree --write-tree origin/main origin/develop` が rc0 で、`origin/develop^{tree}` と差が無い）。
       PR のタイトルを `feat:`・`feat(…):`・`xxx!:`・`BREAKING CHANGE:` で始めない。タイトルはマージ commit の本文 1 行目に入り、`version` ジョブが数える。
@@ -155,9 +210,9 @@
 6. **セット公開の関門**: 教材・skill・検査道具を他の教材づくりの仕組み（edu-creator）へ組み込む作業は、この関門を通るまで redmine-clone の skill・検査道具・ファイルを
    動かさない・消さない（コピーで進める）。**関門はまだ通っていない**。通ったと数えるのは、次の 3 つがそろった時だけ（`develop` の先頭での手元の検査は関門ではない）:
    (a) 本番の course-library から、買った人と同じ道で、商品の合言葉を使って最新の ZIP を実際に 1 回落とした記録（日時・版・ZIP の sha256）
-   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は `v0.2.1`）の版と同じ。
-       2026-11-16 に確認: course-library 側の作業ブランチで目録は `0.2.1` を指し、`gh release` 側と一致（本番サイトへ出るのは
-       そのブランチのマージと verify.yml の deploy が済んでから）
+   (b) course-library の目録（`src/manifest.ts`）の redmine-clone の版が、redmine-clone の最新リリース（今は v0.3.1）の版と同じ。
+       2026-12-14 に確認: 最新 v0.3.1・目録 0.3.0 で未達。本番の Worker への deploy は未確認。目録をそろえる手順は上の「今の次の一手」。
+       2026-11-16 の確認（v0.2.1 の時）: course-library の作業ブランチの目録は `0.2.1` で当時のリリースと一致していた。
    (c) course-library の公開前検査の、この商品の分が通った出力
    なお配置→昇格の動線は 2026-11-16 に接続済み: deploy-r2.yml が正式版（workflow_dispatch または main push）の配置後に
    course-library へ `repository_dispatch(product-release)` を送り、向こうの promote-product.yml が manifest 更新 PR を起票する。
