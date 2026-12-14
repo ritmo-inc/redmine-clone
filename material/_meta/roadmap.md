@@ -171,9 +171,9 @@
 
 (1) ~~`promote-product.yml` を手動で実行して目録を v0.3.1 へ進める~~ **済み**: 2026-12-14T14:07:31Z に実行（[run 49304935532](https://github.com/kouiso/course-library/actions/runs/49304935532)、`success`）。
 
-(2) ~~作られた manifest 更新 PR をマージする~~ **済み**: [kouiso/course-library#125](https://github.com/kouiso/course-library/pull/125) を 2026-12-14T14:14:21Z にマージ。目録は `0.3.1`。残りは `verify.yml` の `deploy` ジョブの実行で、`deploy=true` を指定して手動実行し、`success` になることを確かめる。この回では実行していない。
+(2) ~~作られた manifest 更新 PR をマージする~~ **済み**: [kouiso/course-library#125](https://github.com/kouiso/course-library/pull/125) を 2026-12-14T14:14:21Z にマージ。目録は `0.3.1`。次は本番の Worker への deploy だが、**deploy は未実行**。出す道は手作業の deploy（Cloudflare の connector。`course-library/docs/OPERATIONS.md` の「Before activation」4）で、持ち主の承認が要る。`verify.yml` を `deploy=true` で手動実行する道は使えない。`deploy` ジョブが最初の検査で、変数 `CLOUDFLARE_SETUP_VERIFIED`・秘密 `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`・`production` の environment を求めるが、2026-12-14 に `gh variable list`・`gh secret list`・environments の API で数えると、どれも 0 件で、必ず落ちる。OPERATIONS.md は承認前の資格情報の作成を禁じているので、作らない。
 
-(3) 本番の Worker に出た版は `deploy` が成功した run と、購入者と同じ手順で ZIP をダウンロードした記録（関門 6 の (a)）を照合して確かめる。
+(3) 手作業の deploy が済んだ後に、購入者と同じ手順で ZIP をダウンロードした記録（関門 6 の (a)。日時・版・sha256）を取り、目録の `0.3.1` と照合して確かめる。deploy が未実行の間は、本番の Worker が配る版は未確認のままにする。
 
 0. ~~出す日の手順~~ **済み**: v0.3.0（2026-12-03）と v0.3.1（2026-12-08 08:49 +09:00）は公開済み。どちらも `deploy-r2.yml` の `deploy` ジョブが `success` で ZIP を R2 へ配置した。目録は 2026-12-14 に 0.3.1 へ進んだ。残りは本番の Worker への deploy の確認（上の「今の次の一手」）。以下は次の版を出す時の旧手順。0.3.0 は次の版の数字に読み替える。
 
@@ -192,7 +192,7 @@
       summary にこの節が無くても、「course-library への dispatch が失敗しました」の warning が出ていたら、同じコマンドを打つ。
       deploy ジョブを再実行しても通知はやり直せない。アップロードの前の「既に存在します」の検査で止まるため。通知のやり直しは、このコマンドで行う。
       資格情報は 2026-11-16 時点で未設定で、その後は確かめていない（未確認。cloud のセッションからは secrets の API が 403）
-   3. course-library 側にできる manifest 更新の PR をマージし、verify.yml の deploy が通るのを待つ
+   3. course-library 側にできる manifest 更新の PR をマージする。本番の Worker への deploy は、持ち主の承認を取って手作業で行う（`verify.yml` の `deploy=true` は、必要な変数・秘密・environment が無く落ちるので使わない）
    4. 下の 6 の関門の (a)〜(c) を記録する（買った人と同じ道で ZIP を 1 回落とし、日時・版・sha256 を残す）
 
 1. ~~**R2 secrets の設定（ユーザーが入れる。両リポジトリとも未設定・`gh secret list` で確認済み）**~~
