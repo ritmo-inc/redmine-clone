@@ -13,7 +13,7 @@ model: haiku
 
 - 呼び出し元から範囲を渡される。「Day NN」なら Day の検査、「push 前」なら push 前の検査。渡されなければ聞き返す。
 - 教材のパスを含むコマンドは、先に Skill ツールで `material-writing` を呼ばないと `.claude/hooks/material-writing-gate.sh` が止める。区切り記号（`;` `&&` `|`）やリダイレクトを付けず、1コマンドずつ流す。
-- Python 3.14・Poetry 2.5.1 が要る検査（`poetry run pytest`・`bash script/ci-fast.sh`。Day の検査の最後の `ci-fast.sh` も同じ）は、`source scripts/loop-runner/env314.sh <置き場のフォルダ>` を読んだシェルで流す。置き場は呼び出し元が指定する。指定が無ければ聞く。Bash の呼び出しごとにシェルの状態は消えるので、`source` と検査は同じ呼び出しに入れる（これらは教材のパスを含まないので、`&&` で繋いでよい）。新しい clone には依存が入っていないので、`poetry run pytest` の前に同じ呼び出しの中で `poetry install --no-interaction` を流す（`material/_meta/roadmap.md` の「環境」）。
+- Python 3.14・Poetry 2.5.3 が要る検査（`poetry run pytest`・`bash script/ci-fast.sh`。Day の検査の最後の `ci-fast.sh` も同じ）は、`source scripts/loop-runner/env314.sh <置き場のフォルダ>` を読んだシェルで流す。置き場は呼び出し元が指定する。指定が無ければ聞く。Bash の呼び出しごとにシェルの状態は消えるので、`source` と検査は同じ呼び出しに入れる（これらは教材のパスを含まないので、`&&` で繋いでよい）。新しい clone には依存が入っていないので、`poetry run pytest` の前に同じ呼び出しの中で `poetry install --no-interaction` を流す（`material/_meta/roadmap.md` の「環境」）。
 - Bash は呼ぶたびに新しいシェルなので、`F=… ` のような変数は次の呼び出しに残らず、`$F` は空になる（`check_quality.sh ""` になる）。さらにフックは `F=… bash …` のように先頭が変数代入のコマンドを教材の検査と認めず止める（`material-writing-gate.sh` の `CHECKER`）。Day のパスは、Glob ツールで `material/30days-curriculum/dayNN_*.md` を引いて出た1本を、コマンドの中に文字のまま書く。
 
 ## Day NN の検査（`<Day のパス>` は上のとおり Glob で引いた `material/30days-curriculum/dayNN_….md` を文字のまま書く。`NN` は2桁の Day 番号）

@@ -1,4 +1,4 @@
-# Python 3.14.6 と Poetry 2.5.1 の検査用の環境を、リポジトリの外の1つのフォルダに作って有効にする。
+# Python 3.14.6 と Poetry 2.5.3 の検査用の環境を、リポジトリの外の1つのフォルダに作って有効にする。
 # 使い方（bash で source する。初回だけ Python と Poetry をダウンロードする）:
 #   source scripts/loop-runner/env314.sh <置き場のフォルダ>   # 例: そのセッションの scratchpad/env314
 #   poetry install --no-interaction && bash script/ci-fast.sh && poetry run pytest
@@ -20,8 +20,8 @@ if [[ ! -x "$E314_ROOT/poetry/bin/poetry" ]]; then
   uv python install 3.14.6 || { echo "uv python install 3.14.6 に失敗" >&2; return 1 2>/dev/null || exit 1; }
   # Poetry 自身は system の python3 の venv に入れる（プロジェクトの venv とは別）
   python3 -m venv "$E314_ROOT/poetry" &&
-    "$E314_ROOT/poetry/bin/pip" install --quiet "poetry==2.5.1" ||
-    { echo "Poetry 2.5.1 の導入に失敗" >&2; return 1 2>/dev/null || exit 1; }
+    "$E314_ROOT/poetry/bin/pip" install --quiet "poetry==2.5.3" ||
+    { echo "Poetry 2.5.3 の導入に失敗" >&2; return 1 2>/dev/null || exit 1; }
 fi
 export PATH="$E314_ROOT/poetry/bin:$PATH"
 E314_PY="$(uv python find 3.14.6)" || { echo "3.14.6 が見つからない" >&2; return 1 2>/dev/null || exit 1; }

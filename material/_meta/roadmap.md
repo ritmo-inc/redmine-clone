@@ -288,7 +288,7 @@ push 前の片付け（済み・2026-10-31 13:45 UTC）: 署名の無かった 6
 
 ## 環境（次のセッションが詰まる所）
 
-- Python 3.14・Poetry 2.5.1 が要る。新しい clone に `.venv` は無い（以前の作業場所では 3.11.11 だった）ので、`poetry run pytest` はそのままでは動かない。
+- Python 3.14・Poetry 2.5.3 が要る。新しい clone に `.venv` は無い（以前の作業場所では 3.11.11 だった）ので、`poetry run pytest` はそのままでは動かない。
   リポジトリの外に作る（初回だけダウンロード。2026-10-31 に空のフォルダから作って ci-fast rc=0・pytest 122 passed を確かめた）:
   ```bash
   source scripts/loop-runner/env314.sh <そのセッションの scratchpad>/env314
