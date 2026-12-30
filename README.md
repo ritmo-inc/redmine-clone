@@ -15,7 +15,7 @@ Redmine にインスパイアされた、最新の Python プラクティスと 
 ## 要件
 
 - Python 3.14 系（手元で確かめた版は 3.14.6）
-- Poetry 2.5.1
+- Poetry 2.5.3
 - SQLite3
 
 ## クイックスタート
@@ -167,7 +167,7 @@ app/
 3. フォークしたリポジトリを接続
 4. 環境変数の追加:
    - `PYTHON_VERSION`: 3.14.6
-   - `POETRY_VERSION`: 2.5.1
+   - `POETRY_VERSION`: 2.5.3
    - `POETRY_VIRTUALENVS_CREATE`: false（値は `render.yaml` の envVars と同じ）
    - `SECRET_KEY`: あなたのシークレットキー
    - `DATABASE_URL`: あなたのデータベース URL

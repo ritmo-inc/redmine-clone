@@ -30,7 +30,7 @@ description: redmine-clone で何のために何をしているか・どこま�
 
 ## 3. ユーザーの決定（蒸し返さない）
 
-日付は UTC。原文があるものは「」で残す。技術の細かい決定（Python 3.14・Poetry 2.5.1・psycopg など）の正本は
+日付は UTC。原文があるものは「」で残す。技術の細かい決定（Python 3.14・Poetry 2.5.3・psycopg など）の正本は
 [material/_meta/app-triage.md](../../../material/_meta/app-triage.md)。
 
 | 日付 | 決定 |
