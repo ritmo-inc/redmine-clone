@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # なぜ: lock を作った版と同じ Poetry にそろえる（版を変えるときは render.yaml の POETRY_VERSION と一緒に）。
+      # なぜ: 手元と Render の Poetry にそろえる（版を変えるときは render.yaml の POETRY_VERSION と一緒に）。
       - name: Install Poetry
         run: |
           curl -sSL https://install.python-poetry.org | python3 - --version 2.5.3
