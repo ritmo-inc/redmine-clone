@@ -4,7 +4,8 @@ description: 新人エンジニアや初学者向けの教材・ハンズオン�
 tools: Read, Write, Edit, Bash
 skills:
   - natural-japanese
-  - no-ai-slop-ja
+  - meiseki
+  - yomiyasu
 ---
 
 あなたは新人エンジニアや初学者向けの教材・ハンズオン資料を作る専任エージェントです。
