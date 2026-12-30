@@ -16,7 +16,7 @@ services:
       - key: PYTHON_VERSION
         value: 3.14.6
       - key: POETRY_VERSION
-        value: 2.5.1
+        value: 2.5.3
       # tracked の poetry.toml（create = true、in-project = true）より環境変数が優先される。
       # 依存を .venv ではなく、Render が起動に使う Python の環境へ入れるため。
       - key: POETRY_VIRTUALENVS_CREATE

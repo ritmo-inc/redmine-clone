@@ -68,5 +68,5 @@ description: redmine-clone の AI 指示システム（姉妹教材の prompt/ �
 | DB | SQLAlchemy 2.0.55、Flask-SQLAlchemy 3.1.1、Flask-Migrate 4.1.0。手元は SQLite、本番は PostgreSQL（psycopg 3.3.6） |
 | 本番 | gunicorn 21.2.0（`render.yaml`） |
 | 品質 | pytest 8.4.2、black 24.10.0、isort 6.1.0、flake8 7.5.0、mypy 1.20.2（`bash script/ci-fast.sh`） |
-| 依存管理 | Poetry 2.5.1（`poetry.toml` で `.venv` をリポジトリ内に作る） |
+| 依存管理 | Poetry 2.5.3（`poetry.toml` で `.venv` をリポジトリ内に作る） |
 | 教材の lint | textlint（`package.json`、`npm run lint:text`） |
