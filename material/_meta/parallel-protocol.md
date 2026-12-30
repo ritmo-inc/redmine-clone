@@ -83,7 +83,7 @@ python3 scripts/loop-runner/progress_update.py --day NN --patch p4/dayNN/progres
 
 ## 4. 確かめ方（Day N の合格条件）
 
-venv: Python 3.14・Poetry 2.5.1 の環境（作り方は material/_meta/roadmap.md の「環境」。リポジトリの .venv は 3.11 のままで使えない）。
+venv: Python 3.14・Poetry 2.5.3 の環境（作り方は material/_meta/roadmap.md の「環境」。リポジトリの .venv は 3.11 のままで使えない）。
 reader-tree の python: `/home/user/redmine-clone/build/reader-tree/.venv/bin/python`（絶対パスで渡す）。
 
 ```bash
