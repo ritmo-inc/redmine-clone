@@ -48,7 +48,7 @@ claude --dangerously-skip-permissions
 
 ### devcontainer.json
 - Claude Code拡張機能を自動インストール
-- ESLint、Prettier、GitLensも含む
+- GitLensも含む
 - コマンド履歴を永続化
 - **ホストの`~/.claude`フォルダをマウント**（認証情報を共有）
 - **ホストの`~/.claude.json`をマウント**（MCP設定を共有）
