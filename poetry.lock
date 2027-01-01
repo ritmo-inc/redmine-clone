@@ -1253,4 +1253,4 @@ email = ["email-validator (>=2.0)"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "9fbc7f1836cd49e8d26524f4e8c591daf667675f4ce6ce321eed35fa85135329"
+content-hash = "f43d332dced542756f9785f27a17f704f2189c51dbff8da3cb5032d4a64209ab"
