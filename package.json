@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@textlint-ja/textlint-rule-preset-ai-writing": "^1.7.2",
-    "markdownlint-cli": "^0.38.0",
+    "markdownlint-cli": "^0.50.1",
     "mermaid": "12.2.0",
     "playwright": "1.63.0",
     "textlint": "^15.8.0",
