@@ -27,7 +27,7 @@ psycopg = {extras = ["binary"], version = "^3.3.6"}
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.4.2"
-black = "^24.2.0"
+black = "^24.10.0"
 flake8 = "^7.5.0"
 isort = "^6.1.0"
 mypy = "^1.15.0"
