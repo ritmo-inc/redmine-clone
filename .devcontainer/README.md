@@ -56,7 +56,7 @@ claude --dangerously-skip-permissions
 - **ホストの`~/.gitconfig`と`~/.ssh`をマウント**（コンテナ内でもgit操作可能）
 
 ### Dockerfile
-- Node.js 20ベース
+- Node.js 24ベース
 - 必要な開発ツールをインストール
 - ZSH + Powerline10kテーマ
 - Claude Code CLIをグローバルインストール
