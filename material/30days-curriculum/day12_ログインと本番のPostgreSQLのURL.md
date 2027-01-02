@@ -567,7 +567,7 @@ postgres://taro:pw@db.example.com:5432/redmine
 ドライバは、Python から PostgreSQL と話すための部品です。SQLite は Python に `sqlite3` が付いているので、何も足さずに使えました。PostgreSQL の部品は Python に付いていません。そこで `pyproject.toml` に `psycopg` を書いてあり、Day 3 の `poetry install` で入っています。
 
 ```text
-psycopg = {extras = ["binary"], version = "^3.3.6"}
+psycopg = {extras = ["binary"], version = "^3.3.11"}
 ```
 
 `pyproject.toml` のこの行は読むだけで、打ちません。`extras = ["binary"]` は、PostgreSQL と話すための C 言語の部品をあらかじめ組み立てた版を入れる指定です。Windows でも macOS でも、組み立ての道具を入れずに `poetry install` だけで入ります。手元では SQLite しか使わないのにこの部品を入れておくのは、公開するサーバーも同じ `pyproject.toml` から部品を入れるからです。

@@ -23,7 +23,7 @@ gunicorn = "^21.2.0"
 werkzeug = "^3.0.1"
 sqlalchemy = ">=2.0.55,<2.1"
 python-dotenv = "^1.0.1"
-psycopg = {extras = ["binary"], version = "^3.3.6"}
+psycopg = {extras = ["binary"], version = "^3.3.11"}
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.4.2"
