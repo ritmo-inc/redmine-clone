@@ -5,8 +5,8 @@ on:
     types: [opened, edited]
   issue_comment:
     types: [created, edited]
-  pull_request_target:
-    types: [opened, edited, reopened, ready_for_review]
+  pull_request:
+    types: [opened, edited, reopened, ready_for_review, synchronize]
   pull_request_review_comment:
     types: [created, edited]
 
@@ -25,13 +25,13 @@ jobs:
     if: >-
       (github.event_name == 'issues' && github.event.issue.user.type != 'Bot') ||
       (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' && !contains(github.event.comment.body, 'public-content-scan:')) ||
-      (github.event_name == 'pull_request_target' && github.event.pull_request.draft != true && github.event.pull_request.user.type != 'Bot') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft != true && github.event.pull_request.user.type != 'Bot') ||
       (github.event_name == 'pull_request_review_comment' && github.event.comment.user.type != 'Bot')
     steps:
       - name: Checkout base code
         uses: actions/checkout@v7
         with:
-          # PR 系イベントでも base 側のコードだけを使う（issue #143 の要件）。
+          # 検査のスクリプトは base 側から読む（issue #143 の要件）。この workflow の定義は PR 側の物が動く。
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
 
       - name: Scan body
@@ -60,7 +60,7 @@ jobs:
               body = p.comment.body;
               number = p.issue.number;
               markerTarget = `comment-${p.comment.id}`;
-            } else if (name === 'pull_request_target') {
+            } else if (name === 'pull_request') {
               body = p.pull_request.body;
               number = p.pull_request.number;
               markerTarget = 'pr-body';
